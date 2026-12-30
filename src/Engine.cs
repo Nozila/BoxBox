@@ -363,8 +363,7 @@ namespace BoxBox
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
             if (Overlay < 0 || Overlay > BoxBox.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
-            if (Layout < 4) { Layout = 4; if (Shape == "arco") Shape = ""; if (Palette == "lima") Palette = ""; } // the old mark was written here even for who never chose it; whoever wants it back can still pick it
-            Palette = BoxBox.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
+            Layout = Math.Max(Layout, 4); Palette = BoxBox.Palette.All[0].Id; Shape = Form.All[0].Id; // both are read only so that an older file opens: the identity is one, and any other name goes back to it
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);
             IdleMinutes = Math.Max(0, IdleMinutes);

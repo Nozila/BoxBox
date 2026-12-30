@@ -36,7 +36,7 @@ namespace BoxBox
         Test chosen, other; string shownTests, sure;
         void ShowTests()
         {
-            List<Test> all = book.Tests; ListBox list = Get<ListBox>("TestList"); string key = bookSeen + bookLost + all.Count + "|" + (all.Count > 0 ? all[0].File + all[0].When : ""); if (key == shownTests) return; bool fresh = shownTests != null; shownTests = key; if (fresh || chosen == null || !all.Contains(chosen)) chosen = all.Count > 0 ? all[0] : null; if (other != null && !all.Contains(other) || other == chosen) other = null; FillTests(); TestDetail();
+            if (shownBlank != BlankKey_(config)) TestBlank_(); /* another shortcut or another area was chosen since */ List<Test> all = book.Tests; ListBox list = Get<ListBox>("TestList"); string key = bookSeen + bookLost + all.Count + "|" + (all.Count > 0 ? all[0].File + all[0].When : ""); if (key == shownTests) return; bool fresh = shownTests != null; shownTests = key; if (fresh || chosen == null || !all.Contains(chosen)) chosen = all.Count > 0 ? all[0] : null; if (other != null && !all.Contains(other) || other == chosen) other = null; FillTests(); TestDetail();
         }
         void FillTests()
         {
@@ -107,7 +107,7 @@ namespace BoxBox
             ListBox versus = Get<ListBox>("VersusList"); versus.SelectionChanged += delegate { ListBoxItem i = versus.SelectedItem as ListBoxItem; if (loading || i == null) return; other = i.Tag as Test; Window.Dispatcher.BeginInvoke(new Action(delegate { FillTests(); TestDetail(); })); };
             ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
             Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = Lang.T("Apagar mesmo?"); return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { Fail_(Lang.T("Não consegui apagar: outro programa está usando esse teste.")); } catch (UnauthorizedAccessException) { Fail_(Lang.T("O Windows não deixou apagar esse teste.")); } chosen = null; shownTests = null; ShowTests(); };
-            WirePlan(); WireDials(); WireFits(); WireControls(); WireReels(); WireLook(); WireDesk(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); WireLegend(); Get<Button>("FreeAgain").Click += delegate { Seek(true); shownGifts = null; Gifts_(); };
+            WirePlan(); WireDials(); WireFits(); WireControls(); WireReels(); WireLook(); WireDesk(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); Get<Button>("FreeAgain").Click += delegate { Seek(true); shownGifts = null; Gifts_(); };
         }
 
         /// A recording that never happened, only for the pictures and the tests.

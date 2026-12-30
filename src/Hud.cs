@@ -25,7 +25,7 @@ namespace BoxBox
         static int Key(int k) { int key = k & 255, with = k >> 8; return key < 8 || with < 1 || with > 15 || with == 4 ? 0 : k; } // a key on its own, or with Shift only, would be taken from every other program
         public void Repair()
         {
-            X = Within(X, 0, 100); Y = Within(Y, 0, 100); Edge = Within(Edge, 0, 80); Scale = Within(Scale, 60, 200); Back = Within(Back, 0, 100); Round = Within(Round, 0, 28); Text = Color(Text); Accent = Color(Accent); Cpu = Color(Cpu); Gpu = Color(Gpu); Shape = Within(Shape, 0, 2); Every = Every == 2 || Every == 5 ? Every : 1;
+            X = Within(X, 0, 100); Y = Within(Y, 0, 100); Edge = Within(Edge, 0, 80); Scale = Within(Scale, 60, 200); Back = Within(Back, 0, 100); Round = Within(Round, 0, 28); Text = Color(Text); Accent = ""; /* read from older files and no longer obeyed: it is the color of the house */ Cpu = Color(Cpu); Gpu = Color(Gpu); Shape = Within(Shape, 0, 2); Every = Every == 2 || Every == 5 ? Every : 1;
             CpuWarn = CpuWarn < 60 || CpuWarn > 105 ? 0 : CpuWarn; GpuWarn = GpuWarn < 50 || GpuWarn > 100 ? 0 : GpuWarn; FpsWarn = FpsWarn < 20 || FpsWarn > 360 ? 0 : FpsWarn; KeyNext = Key(KeyNext); KeyHide = Key(KeyHide); KeyTest = Key(KeyTest); KeyFilm = Key(KeyFilm); KeyLast = Key(KeyLast); KeyPhoto = Key(KeyPhoto);
             List<string> l = new List<string>(); if (Pieces != null) foreach (string p in Pieces) if (Metric.Get(p) != null && !l.Contains(p)) l.Add(p); if (l.Count == 0) l.AddRange(Starts[0]); Pieces = l;
         }

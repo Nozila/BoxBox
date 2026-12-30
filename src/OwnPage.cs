@@ -10,6 +10,15 @@ namespace BoxBox
     /// Recording the user's own voice. The microphone only opens on their click, with the sentence in front of them, and closes when they stop, leave the page or thirty seconds pass.
     sealed partial class Ui
     {
+        string mindMore;
+        /// Around the memories: what to do when they did not open, and what else about the person goes into every answer. Looked at in each round of the window, drawn only when it changed.
+        void MindMore_()
+        {
+            if (page != "mind") return; bool shut = Blind_; string key = shut ? "shut|" + talkTrouble + Keeper_(example ? "" : DiaryFile, MindMore_) : "open|" + S_.Name + "|" + diary.City + "|" + S_.Tone + S_.Style + "|" + (S_.Calendar == null) + "|" + (diary.Memories.Count > 12); if (key == mindMore) return; mindMore = key; StackPanel top = Get<StackPanel>("MindMore"), also = Get<StackPanel>("MindAlso");
+            Glide.Clear(top); Glide.Clear(also); top.Visibility = If(shut); Get<Grid>("MindGrid").Visibility = also.Visibility = If(!shut); if (shut) { Shut_(top, Lang.T("O arquivo das memórias não abriu"), delegate { mindMore = null; MindMore_(); }); return; } if (diary.Memories.Count > 12) { also.Visibility = Visibility.Collapsed; return; }
+            Action go = delegate { Page("settings"); Part("assist"); }; Func<string, string> none = delegate(string v) { return string.IsNullOrEmpty(v) ? Lang.T("Ainda não sei") : v; };
+            Put_(also, Exits_(Lang.T("Também levo em conta"), 2, Exit_("\uE77B", Lang.T("Seu nome"), none(S_.Name), go), Exit_("\uE81D", Lang.T("Cidade"), none(diary.City), go), Exit_("\uE8BD", Lang.T("Jeito de falar"), Manner.All[Manner.At(S_.Tone)][1] + (string.IsNullOrEmpty(S_.Style) ? "" : ", " + Lang.T("com as suas palavras")), go), Exit_("\uE787", Lang.T("Sua agenda"), string.IsNullOrEmpty(S_.Calendar) ? Lang.T("Não ligada") : Lang.T("Ligada, só para ler"), go)));
+        }
         string ownState = "", ownNote, ownPhrase; string[] ownKeys; bool ownYes, ownGone; volatile bool ownStop, ownQuit; readonly Random ownLuck = new Random(); TextBlock ownClock; bool? sampleOwn; bool HasOwn { get { return sampleOwn ?? (!example && Own.Here); } }
         void OwnOpen() { ownPhrase = Own.Phrase(ownLuck, out ownKeys); ownState = "ask"; ownYes = false; ownGone = false; ownNote = null; ShowAssist(); }
         void OwnRow(StackPanel to)

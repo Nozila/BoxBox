@@ -1,0 +1,22 @@
+name: Avaliação de uma IA
+description: Conte como uma IA se saiu no Box Box. O botão Avaliar do programa já preenche tudo
+title: "Avaliação: "
+labels: [avaliacao]
+body:
+  - type: input
+    id: ia
+    attributes: { label: IA, description: "O nome e, entre parênteses, como o Box Box conhece ela" }
+    validations: { required: true }
+  - type: input
+    id: nota
+    attributes: { label: Nota, description: "De 1 a 5" }
+    validations: { required: true }
+  - type: input
+    id: uso
+    attributes: { label: Para que você usou, description: "Só se quiser dizer" }
+  - type: input
+    id: versao
+    attributes: { label: Versão do Box Box }
+  - type: textarea
+    id: palavras
+    attributes: { label: O que foi bom ou ruim, description: "Só se quiser contar. Esta página é pública: não escreva dados seus" }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -20,6 +21,25 @@ namespace BoxBox
         }
         /// The first of them that does not open.
         internal static string Among(string folder, params string[] names) { foreach (string n in names) { string why = folder == null ? null : Why(Path.Combine(folder, n)); if (why != null) return why; } return null; }
+    }
+
+    /// Which programs have a file open, asked to the part of Windows that installers use to know what has to be closed. It only asks: nothing is closed.
+    static class Holding
+    {
+        [StructLayout(LayoutKind.Sequential)] struct One { public int Id; public System.Runtime.InteropServices.ComTypes.FILETIME From; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Info { public One Who; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string Service; public int Kind; public uint State, Session; [MarshalAs(UnmanagedType.Bool)] public bool Again; }
+        [DllImport("rstrtmgr", CharSet = CharSet.Unicode)] static extern int RmStartSession(out uint session, int flags, StringBuilder key); [DllImport("rstrtmgr")] static extern int RmEndSession(uint session);
+        [DllImport("rstrtmgr", CharSet = CharSet.Unicode)] static extern int RmRegisterResources(uint session, uint files, string[] names, uint programs, IntPtr p, uint services, IntPtr s); [DllImport("rstrtmgr", CharSet = CharSet.Unicode)] static extern int RmGetList(uint session, out uint need, ref uint count, [In, Out] Info[] all, out uint why);
+        /// Their names, without repeating. Empty when nobody has it, or when Windows does not say.
+        internal static List<string> Of(string file)
+        {
+            List<string> l = new List<string>(); uint s; try
+            {
+                if (RmStartSession(out s, 0, new StringBuilder(64)) != 0) return l; try { if (RmRegisterResources(s, 1, new string[] { file }, 0, IntPtr.Zero, 0, IntPtr.Zero) != 0) return l; uint need, count = 16, why; Info[] all = new Info[count]; if (RmGetList(s, out need, ref count, all, out why) != 0) return l; for (int i = 0; i < count; i++) { string n = (all[i].Name ?? "").Trim(); if (n != "" && !l.Contains(n)) l.Add(n); } }
+                finally { RmEndSession(s); }
+            }
+            catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } return l;
+        }
     }
 
     /// The three things a card says when it has nothing to show: it is empty, it is still reading, or it failed. Each card that reads something uses these.
@@ -50,6 +70,21 @@ namespace BoxBox
         {
             Border b = next.Parent as Border; Grid g = b == null ? null : b.Parent as Grid; if (g == null) return; b.Visibility = If(!alone); foreach (UIElement e in g.Children) if (e != b) { Grid.SetColumn(e, alone ? 0 : 2); Grid.SetColumnSpan(e, alone ? 3 : 1); }
         }
+        string keptFile, keptBy = ""; int keptAt; bool keeping;
+        /// Who has the file that did not open, said when Windows knows. It is asked away from the window, again every ten seconds, and told is called when the answer is another one.
+        string Keeper_(string file, Action told)
+        {
+            if (example) return Fails_ ? string.Format(Lang.T(" Quem está com ele: {0}."), "Cópia na Nuvem") : ""; if (file == null) return ""; if (keptFile != file) { keptFile = file; keptBy = ""; keptAt = 0; } int now = Environment.TickCount; if (keeping || keptAt != 0 && unchecked(now - keptAt) < 10000) return keptBy; keeping = true; keptAt = now == 0 ? 1 : now;
+            Behind_(delegate { List<string> l = Holding.Of(file); string say = l.Count == 0 ? "" : string.Format(Lang.T(" Quem está com ele: {0}."), string.Join(", ", l.GetRange(0, Math.Min(3, l.Count)).ToArray())); Window.Dispatcher.BeginInvoke(new Action(delegate { keeping = false; if (keptFile != file || keptBy == say) return; keptBy = say; told(); })); }, delegate(string say) { keeping = false; }); return keptBy;
+        }
+        /// The file with the conversation, the tasks and the memories did not open: who has it, and what can be done from here. again draws the page.
+        void Shut_(StackPanel to, string title, Action again)
+        {
+            string file = example ? @"X:\exemplo\" + Diary.Name : DiaryFile, why = (talkTrouble ?? Lang.T("Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho.")) + Keeper_(file, again) + Lang.T(" Nada foi apagado.");
+            Put_(to, Beside_(new double[] { 1.35, 1 }, State_("\uE783", title, why, Strong_(Lang.T("Tentar de novo"), delegate { if (example) return; diaryStamp = DateTime.MaxValue; shownTalk = null; TalkTick(); })), Exits_(Lang.T("O que dá para fazer"), 1, Exit_("\uE9D9", Lang.T("Gerenciador de Tarefas"), Lang.T("Para fechar o programa que está com o arquivo."), Tasks__), Exit_("\uE838", Lang.T("Mostrar o arquivo"), Diary.Name + Lang.T(", na pasta do Box Box."), delegate { Point_(file); }), Exit_("\uE777", Lang.T("Usar uma cópia sua"), Lang.T("Exportar e importar ficam em Ajustes."), delegate { Page("settings"); Part("areas"); }))));
+        }
+        /// Shows a file inside its folder.
+        void Point_(string file) { if (example) return; try { using (System.Diagnostics.Process.Start("explorer.exe", File.Exists(file) ? "/select,\"" + file + "\"" : "\"" + Path.GetDirectoryName(file) + "\"")) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu a pasta.")); } }
         FrameworkElement Reading_(string title, string text) { FrameworkElement f = Nothing("\uE9D9", title, text); f.Tag = "reading"; return f; }
         Button Retry_(Action again) { return Act(Lang.T("Tentar de novo"), delegate { if (!example) again(); }); }
         bool Fails_ { get { return example && staged_ == "falha"; } } bool Waits_ { get { return example && staged_ == "lendo"; } }
@@ -78,7 +113,7 @@ namespace BoxBox
         /// For what is written to the disk: false means that it was not kept.
         bool Saved_(bool saved) { if (!saved) Fail_(Lang.T("Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar.")); return saved; }
         /// Opens a page of Windows, or says that it did not open.
-        void Settings_(string page) { Open(page); }
+        void Settings_(string page) { if (!example) Open(page); }
         /// Opens a page, a folder or a file with what Windows uses for it. When it does not open, that is said by what it was.
         void Open(string where)
         {

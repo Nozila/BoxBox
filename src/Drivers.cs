@@ -50,12 +50,17 @@ namespace BoxBox
             object session = null; try
             {
                 Type t = Type.GetTypeFromProgID("Microsoft.Update.Session"); if (t == null) return Lang.T("O Windows Update não está disponível neste computador."); session = Activator.CreateInstance(t); object found = Call(Call(session, "CreateUpdateSearcher"), "Search", "IsInstalled=0 and Type='Driver'"), list = Get(found, "Updates"); int n = Convert.ToInt32(Get(list, "Count")); List<string[]> offers = new List<string[]>();
-                for (int i = 0; i < n; i++) { object u = list.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, list, new object[] { i }); offers.Add(new string[] { Get(u, "Title") as string, Get(u, "DriverModel") as string, Convert.ToDateTime(Get(u, "DriverVerDate")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Get(u, "DriverClass") as string }); } Match_(mine, offers); Firmware = Firm(offers); Offers = offers; Official.Ask(mine); return null;
+                for (int i = 0; i < n; i++) { object u = list.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, list, new object[] { i }); offers.Add(new string[] { Get(u, "Title") as string, Get(u, "DriverModel") as string, Convert.ToDateTime(Get(u, "DriverVerDate")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Get(u, "DriverClass") as string }); } Match_(mine, offers); Firmware = Firm(offers); Offers = Joined_(mine, offers, delegate { Official.Ask(mine); }); return null;
             }
             catch (TargetInvocationException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (COMException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (MissingMemberException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (InvalidCastException) { return Lang.T("O Windows Update não respondeu. Confira a internet e tente de novo."); } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou consultar as atualizações."); }
             finally { if (session != null && Marshal.IsComObject(session)) Marshal.ReleaseComObject(session); }
         }
         internal static List<string[]> Offers = new List<string[]>(); // the last answer, to be kept
+        /// The answer of Windows with what the maker of the computer added to it, written the same way, so both are there when the window opens again.
+        internal static List<string[]> Joined_(List<Drive_> mine, List<string[]> offers, Action ask)
+        {
+            Dictionary<Drive_, string> was = new Dictionary<Drive_, string>(); foreach (Drive_ d in mine) was[d] = d.Offer; ask(); List<string[]> l = new List<string[]>(offers); foreach (Drive_ d in mine) if (d.Offer != null && d.Offer != was[d]) l.Add(new string[] { d.Offer, d.Name, d.OfferDate == null ? "" : d.OfferDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), "" }); return l;
+        }
         /// What Windows Update said the last time, put again beside the drivers of now. false: what was kept is of no use.
         internal static bool Back(List<Drive_> mine, string kept) { if (kept == null) return false; try { List<string[]> l = Ai.Js().Deserialize<List<string[]>>(kept); if (l == null || l.Exists(delegate(string[] o) { return o == null || o.Length < 3; })) return false; Match_(mine, l); Firmware = Firm(l); return true; } catch (ArgumentException) { } catch (InvalidOperationException) { } return false; }
         /// Firmware of the computer, the BIOS included, that the maker sends through Windows itself.

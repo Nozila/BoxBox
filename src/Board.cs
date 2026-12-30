@@ -224,7 +224,7 @@ namespace BoxBox
         internal static byte[] Icon(int n, bool bare)
         {
             if (!bare) { Config c = new Config(); c.Repair(); return Icon_(n, c, Palette.Get(c.Palette).Dark); }
-            using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) using (System.Drawing.Pen p = new System.Drawing.Pen(System.Drawing.Color.White, n * .09f)) using (MemoryStream m = new MemoryStream()) { g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; float d = n * .12f, w = n - 2 * d; g.DrawArc(p, d, d, w, w, 120, 120); g.DrawArc(p, d, d, w, w, 300, 120); g.FillRectangle(System.Drawing.Brushes.White, n * .36f, n * .38f, n * .09f, n * .24f); g.FillRectangle(System.Drawing.Brushes.White, n * .55f, n * .38f, n * .09f, n * .24f); b.Save(m, System.Drawing.Imaging.ImageFormat.Png); return m.ToArray(); }
+            using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(n, n)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) using (System.Drawing.Pen p = new System.Drawing.Pen(System.Drawing.Color.White, n * .09f)) using (MemoryStream m = new MemoryStream()) { g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; float d = n * .12f, w = n - 2 * d; g.DrawArc(p, d, d, w, w, 120, 120); g.DrawArc(p, d, d, w, w, 300, 120); g.TranslateTransform(n / 2f, n / 2f); g.ScaleTransform(n / 512f, n / 512f); for (int i = -1; i <= 1; i += 2) BoxBox.Mark.Fill(g, System.Drawing.Brushes.White, Stare.Of(Mood.Calm).Eye(Form.All[0].Tiny, i, 0, 0, 0, 0)); b.Save(m, System.Drawing.Imaging.ImageFormat.Png); return m.ToArray(); }
         }
         static byte[] Icon_(int n, Config c, Skin k)
         {

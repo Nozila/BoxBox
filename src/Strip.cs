@@ -54,32 +54,6 @@ namespace BoxBox
         public static bool Worth(List<Active> a, List<Active> b) { if (a == null || a.Count != b.Count) return true; for (int i = 0; i < a.Count; i++) if (a[i].Top != b[i].Top || a[i].Below != b[i].Below || a[i].Warm != b[i].Warm || Math.Abs(a[i].Degrees - b[i].Degrees) >= 4) return true; return false; }
     }
 
-    /// The mark at the size of an icon, for the taskbar. Same polygons as the window, with bolder eyes.
-    public static class Mark
-    {
-        static Color Of(uint c) { return Color.FromArgb((int)(0xFF000000 | c)); }
-        public static void Paint(Graphics g, float x, float y, float size, Mood mood, Form form, Skin skin, double lid = 1, double look = 0)
-        {
-            if (size <= 40) form = form.Tiny;
-            int side = (int)Math.Ceiling(size) * (size > 64 ? 2 : 4); using (Bitmap b = new Bitmap(side, side, PixelFormat.Format32bppPArgb))
-            {
-                using (Graphics q = Graphics.FromImage(b))
-                {
-                    q.SmoothingMode = SmoothingMode.AntiAlias; q.TranslateTransform(side / 2f, side / 2f); q.ScaleTransform(side / 512f, side / 512f); RectangleF box = new RectangleF(-258, -258, 516, 516);
-                    bool wheel = form.Turn == "wheel", flat = wheel && mood == Mood.Hurt; uint band = skin.Band(mood); using (LinearGradientBrush main = new LinearGradientBrush(box, Of(wheel ? band : skin.A1), Of(wheel ? band : skin.A2), 90f)) using (SolidBrush second = new SolidBrush(Of(skin.B))) using (LinearGradientBrush head = new LinearGradientBrush(box, Of(skin.Head1), Of(skin.Head2), 90f))
-                    {
-                        foreach (List<Piece> l in new List<Piece>[] { form.Back, form.Core, form.Front }) foreach (Piece p in l) using (GraphicsPath path = new GraphicsPath(FillMode.Alternate)) { double[] at = flat && p.Role == 'h' ? Form.Tread(1) : p.P; PointF[] v = new PointF[at.Length / 2]; for (int i = 0; i < v.Length; i++) v[i] = flat && p.Role == 'a' ? new PointF((float)(at[2 * i] * .98), (float)(at[2 * i + 1] * (1 - Form.Squash) - Form.Lift)) : new PointF((float)at[2 * i], (float)at[2 * i + 1]); path.AddPolygon(v); q.FillPath(p.Role == 'a' ? (Brush)main : p.Role == 'b' ? (Brush)second : head, path); }
-                        if (form.Turn == "orbit") { double[] m = Form.OnOrbit(.6, 1.015); q.FillEllipse(main, (float)m[0] - 34, (float)m[1] - 34, 68, 68); }
-                    }
-                    bool small = size <= 40; float wide = (float)form.EyeWide * (small ? 1.24f : 1), high = Math.Max(12, (float)(form.EyeHigh * lid) * (small ? 1.12f : 1) * (mood == Mood.Focus ? .72f : 1)), top = (float)form.EyeTop - 4 - (flat ? (float)Form.Lift : 0), apart = (float)form.Apart * (small ? 1.06f : 1); RectangleF eyes = new RectangleF(-256, top - high / 2 - 1, 512, high + 2);
-                    if (flat || wheel && (mood == Mood.Happy || mood == Mood.Better || mood == Mood.Record)) using (Pen line = new Pen(Of(skin.Eye1), wide * (flat ? .4f : small ? .36f : .34f))) { line.StartCap = line.EndCap = LineCap.Round; for (int i = -1; i <= 1; i += 2) { float ex = i * apart, r = wide * .55f, up = flat ? 0 : 20, low = flat ? 26 : -58; GraphicsState was = q.Save(); q.TranslateTransform(ex, top); if (flat) q.RotateTransform(i * 20); q.DrawBezier(line, -r, up, -r / 3, up + low, r / 3, up + low, r, up); q.Restore(was); } }
-                    else using (LinearGradientBrush lit = new LinearGradientBrush(eyes, Of(form.DarkEyes ? skin.EyeOnBody(true) : mood == Mood.Hot ? skin.EyeHot : skin.Eye1), Of(form.DarkEyes ? skin.EyeOnBody(false) : mood == Mood.Hot ? skin.EyeHot : skin.Eye2), 90f)) for (int i = -1; i <= 1; i += 2) using (GraphicsPath eye = new GraphicsPath()) { float ex = i * apart - wide / 2 + (float)(look * 34 * form.Roam), ey = top - high / 2; if (high >= wide) { eye.AddArc(ex, ey, wide, wide, 180, 180); eye.AddArc(ex, ey + high - wide, wide, wide, 0, 180); } else { eye.AddArc(ex, ey, high, high, 90, 180); eye.AddArc(ex + wide - high, ey, high, high, 270, 180); } eye.CloseFigure(); q.FillPath(lit, eye); }
-                }
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(b, new RectangleF(x, y, size, size));
-            }
-        }
-    }
-
     /// The readout that lives on the taskbar. It is a picture handed to Windows only when a character changes or something
     /// moves for a quarter of a second, and it leaves the screen while something is in full screen, so games never have to
     /// share the screen with it. It blinks now and then, except on battery, with a game open or with animations off in Windows.
