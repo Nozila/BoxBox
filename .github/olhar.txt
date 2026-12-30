@@ -313,3 +313,14 @@ memory:x=pc:falha pt
 memory:x=learn:lendo pt
 memory:x=learn:x2 pt
 memory:x=learn:w=900:h=620
+memory:x=pc:pro pt
+memory:x=pc:starts pt
+memory:x=pc:light pt
+memory:vazio
+memory:vazio:w=900:h=620
+memory:vazio:light pt
+memory:open=lessons:s700
+memory pt
+settings:links:s300 pt
+settings:agent pt
+controls:open=presets:s600

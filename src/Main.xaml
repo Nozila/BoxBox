@@ -278,27 +278,23 @@
           </StackPanel></StackPanel></ScrollViewer></Grid>
       <ScrollViewer x:Name="MemoryPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,40">
         <TextBlock x:Name="MemoryTitle" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="MemoryDetail" Style="{StaticResource Soft}" FontSize="14.5" LineHeight="22" Margin="4,6,0,16" MaxWidth="980" HorizontalAlignment="Left"/>
-        <ListBox x:Name="MemoryPart" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,0,0,18" AutomationProperties.Name="Parte do diagnóstico"><ListBoxItem Content="Quedas e calor" Tag="falls" IsSelected="True"/><ListBoxItem Content="Raio-x" Tag="pc"/><ListBoxItem Content="Aprendizado" Tag="learn"/></ListBox>
+        <ListBox x:Name="MemoryPart" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,0,0,18" AutomationProperties.Name="Parte do diagnóstico"><ListBoxItem Content="Quedas e calor" Tag="falls" IsSelected="True"/><ListBoxItem Content="Raio-x" Tag="pc"/></ListBox>
         <StackPanel x:Name="MemFalls">
         <Grid Margin="0,0,0,14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="372"/></Grid.ColumnDefinitions>
-          <Border Style="{StaticResource CardBox}" Padding="22,18,22,16"><DockPanel><UniformGrid x:Name="FallCounts" DockPanel.Dock="Left" Columns="1" Margin="0,0,26,0"/><c:Falls x:Name="FallDays" MinHeight="104" AutomationProperties.Name="Quedas nos últimos 30 dias"/></DockPanel></Border>
+          <Border Style="{StaticResource CardBox}" Padding="22,18,22,16"><DockPanel><StackPanel x:Name="FallWatch" DockPanel.Dock="Bottom"/><UniformGrid x:Name="FallCounts" DockPanel.Dock="Left" Columns="1" Margin="0,0,26,0"/><c:Falls x:Name="FallDays" MinHeight="104" AutomationProperties.Name="Quedas nos últimos 30 dias"/></DockPanel></Border>
           <Border Grid.Column="2" Style="{StaticResource CardBox}" Padding="22,18,22,4"><StackPanel><TextBlock Text="Folga de calor da placa" Style="{StaticResource CardHead}"/><TextBlock x:Name="MarginBig" Style="{StaticResource Number}" FontSize="40"/><TextBlock x:Name="MarginText" Style="{StaticResource Soft}"/>
             <c:Thermal x:Name="HeatScale" Height="76" Margin="0,14,0,6"/><Border Style="{StaticResource Rule}"/>
             <CheckBox x:Name="Steady" Margin="0,13" AutomationProperties.Name="Modo estabilidade"><StackPanel><TextBlock Text="Modo estabilidade"/><TextBlock x:Name="SteadyText" Style="{StaticResource Soft}" Margin="0,2,0,0"/></StackPanel></CheckBox></StackPanel></Border></Grid>
         <StackPanel x:Name="FallTestArea"/>
         <StackPanel x:Name="ClueArea" Margin="0,0,0,14"/>
         <!-- What is only read by who is after the cause: each one is taken from here and folded, in Plan.cs. -->
-        <StackPanel x:Name="MemLoose" Visibility="Collapsed"><StackPanel x:Name="WeighedArea"/><StackPanel x:Name="PeriodList"/>
+        <StackPanel x:Name="MemLoose" Visibility="Collapsed"><StackPanel x:Name="WeighedArea"/><StackPanel x:Name="LearnAll"/><StackPanel x:Name="PeriodList"/>
           <StackPanel x:Name="FallsBody"><ListBox x:Name="FailureKind" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,4,0,4" AutomationProperties.Name="Tipo de queda"><ListBoxItem Content="Tudo" Tag="0"/><ListBoxItem x:Name="FailureMine" Content="Notebook" Tag="1"/><ListBoxItem Content="Disco" Tag="2"/><ListBoxItem Content="Jogos" Tag="3"/></ListBox><StackPanel x:Name="FailureList"/><Button x:Name="MoreFailures" Content="Mostrar mais" HorizontalAlignment="Left" Margin="0,8,0,0"/></StackPanel>
-          <StackPanel x:Name="ChecksBody"><UniformGrid x:Name="CheckList" Columns="2"/></StackPanel><StackPanel x:Name="DrivesBody"><StackPanel x:Name="DriveList"/><Button x:Name="DriversAsk" Content="Procurar mais novos" HorizontalAlignment="Left" Margin="0,10,0,0"/></StackPanel><StackPanel x:Name="MakerArea"/></StackPanel>
+          <StackPanel x:Name="DrivesBody"><StackPanel x:Name="DriveList"/><Button x:Name="DriversAsk" Content="Procurar mais novos" HorizontalAlignment="Left" Margin="0,10,0,0"/></StackPanel><StackPanel x:Name="MakerArea"/></StackPanel>
         <StackPanel x:Name="CauseFine"/>
         </StackPanel><StackPanel x:Name="MemPc" Visibility="Collapsed">
-        <StackPanel x:Name="XrayLost" Margin="0,0,0,14" Visibility="Collapsed"/>
-        <Border x:Name="XrayBad" Style="{StaticResource CardBox}" Padding="24,17,24,6"><StackPanel><DockPanel><TextBlock Text="O que pede atenção" Style="{StaticResource CardHead}" VerticalAlignment="Center"/></DockPanel><StackPanel x:Name="CheckBad"/></StackPanel></Border>
-        <Border Style="{StaticResource CardBox}" Padding="24,17,24,6" x:Name="EaterCard" Margin="0,14,0,14"><StackPanel><DockPanel Margin="0,0,0,4"><TextBlock Text="Programas que mais pesam agora" Style="{StaticResource CardHead}" VerticalAlignment="Center"/></DockPanel><StackPanel x:Name="EaterList"/></StackPanel></Border>
+        <StackPanel x:Name="XrayTop" Margin="0,0,0,14"/>
         <StackPanel x:Name="PartsFine"/>
-        </StackPanel><StackPanel x:Name="MemLearn" Visibility="Collapsed">
-        <StackPanel x:Name="LearnAll"/>
         </StackPanel>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="MachinePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,40">

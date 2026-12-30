@@ -9973,3 +9973,54 @@ ajuste vale a pena	setting is worth changing
 ajustes valem a pena	settings are worth changing
 O que cada mudança rendeu	What each change gave
 O que falta medir em cada jogo	What is left to measure in each game
+, lidos agora. Toque numa peça para ver o que se sabe dela.	, read just now. Tap a part to see what is known about it.
+ de {0} GB de memória em uso	 of {0} GB of memory in use
+Abaixo do que ela aceita	Below what it can do
+Em ordem	All good
+Lendo o modelo	Reading the model
+Mesmo?	Sure?
+O máximo dela	The most it can do
+Para de carregar em	Stops charging at
+Pentes	Sticks
+Perguntando ao Windows. Leva alguns segundos.	Asking Windows. It takes a few seconds.
+Também pede atenção	Also needs attention
+Tarefas ao mesmo tempo	Threads
+Toque de novo para fechar	Tap again to close it
+Windows e os outros programas	Windows and the other programs
+ajuste conferido	setting checked
+ajustes conferidos	settings checked
+do que cabia de fábrica	of its original capacity
+em uso de {0} GB	in use of {0} GB
+{0}% em uso	{0}% in use
+A última queda foi em {0}.	The last crash was on {0}.
+Começo a contar as horas de jogo a partir da primeira partida com o Box Box aberto.	Hours of play start to count from the first match with Box Box open.
+Desligou sozinho	Shut down by itself
+Foram {0} de jogo vigiadas desde {1}.	{0} of play watched since {1}.
+O que é vigiado, sem nenhum caso	What is watched, with no case at all
+O que já aprendi com as partidas	What I have learned from your matches
+Ainda medindo	Still measuring
+O que mudou o FPS, a previsão do calor e o que falta medir em cada jogo.	What changed the FPS, the heat forecast and what is left to measure in each game.
+conclusão	finding
+conclusões	findings
+{0} GB usados	{0} GB used
+Troca com ele parado	Updates while idle
+Você escolhe a hora	You pick the time
+Não procura	Never checks
+Procura uma vez por dia no GitHub, e volta atrás se a versão nova não abrir.	Checks GitHub once a day, and goes back if the new version does not open.
+Dá para acompanhar	Easy to follow
+Menos espera	Less waiting
+O tempo entre um clique e outro.	The time between one click and the next.
+Só o essencial	Just the essentials
+Com o contexto	With context
+Com os porquês	With the reasons
+Cores originais	Original colors
+Menos azul	Less blue
+Bem menos azul	Much less blue
+Todos os ajustes	Every setting
+O resto não muda	The rest stays
+Não mexe	Leaves it alone
+Liga ao abrir	On when it opens
+Desliga ao abrir	Off when it opens
+Tela parada ou bloqueada	Idle or locked
+Nos dois ao mesmo tempo	On both at once
+Só no computador	Only on the computer
