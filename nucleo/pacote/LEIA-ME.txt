@@ -9,6 +9,8 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
   boxbox-linha desenha <pedido> [a.png]    põe o desenho em uma imagem, muda e desfaz, sem abrir programa nenhum
+                                           (tira o fundo e muda uma foto PNG ou JPEG também)
+  boxbox-linha ia                          quais IAs pensam e quem faz os desenhos
   boxbox-linha painel [endereço]           mostra o computador no celular, só para ver
 
 O painel só escuta dentro deste computador, e só mostra a quem entrou com um convite. Para chegar ao celular ele passa pelo
@@ -42,6 +44,8 @@ It asks before what matters. It does not read or use terminals, passwords and ba
   boxbox-linha faz --so-plano <request>    only says what it would do
   boxbox-linha faz <request>               does it
   boxbox-linha desenha <request> [a.png]   draws into a picture, changes it and undoes, opening no program
+                                           (also takes the background out and changes a PNG or JPEG photo)
+  boxbox-linha ia                          which AIs think and who makes the drawings
   boxbox-linha painel [address]            shows the computer on the phone, only to look
 
 The panel only listens inside this computer, and only shows to who came in with an invitation. To get to the phone it goes

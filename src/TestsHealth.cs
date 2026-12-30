@@ -82,6 +82,8 @@ namespace BoxBox
 
         static void Everybody_()
         {
+            Check("nome que não diz de quem é ganha a pasta do programa", Starts.Whose("Universal Updater Agent", @"C:\Program Files\Lua Torta\Mar\x64\lua_Updater.exe") == "Universal Updater Agent (Mar)" && Starts.Whose("Update Helper", @"C:\Program Files\Farol\app-2.1.0\u.exe") == "Update Helper (Farol)");
+            Check("nome que já diz fica como está, e pasta do Windows não vira nome", Starts.Whose("Farol Update Service", @"C:\Program Files\Mar\f.exe") == "Farol Update Service" && Starts.Whose("Update Helper", @"C:\Windows\System32\u.exe") == "Update Helper" && Starts.Whose("Startup", @"C:\Users\ana\AppData\Local\u.exe") == "Startup");
             Check("arquivo dentro de um comando", Starts.File_("\"C:\\a b\\x.exe\" --fundo") == @"C:\a b\x.exe" && Starts.File_(@"C:\a b\x.exe /tray") == @"C:\a b\x.exe" && Starts.File_("") == null && Starts.File_("torta") == null); string box = @"Software\BoxBoxTeste-" + Guid.NewGuid().ToString("N"); try
             {
                 using (Microsoft.Win32.RegistryKey all = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(box)) using (Microsoft.Win32.RegistryKey none = all.CreateSubKey("nada"))

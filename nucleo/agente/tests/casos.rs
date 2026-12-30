@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, redraw, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, cutout, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -406,6 +406,31 @@ fn remade(a: &[String], dots: bool) -> Option<String> {
     })
 }
 
+/// Each step with what it caused after " > "; the first word is the kind of the thing, when it is one of the screen, and its place.
+fn again(request: &str, before: &str, steps: &str) -> String {
+    use boxbox_agente::steps::Line;
+    let (mut twice, mut done, mut told, mut field) = (twice::Twice::new(request), Vec::new(), Vec::new(), String::new());
+    let mut says = |line: &str| {
+        let (step, caused) = line.split_once(" > ").map_or((line, None), |(s, c)| (s, Some(c)));
+        let (thing, step) = step.split_once('#').expect("a kind");
+        let s = Line::parse(step).expect("a step");
+        let at = thing.split_once(',').map(|(kind, x)| Spot { kind: kind.to_owned(), name: s.target.clone(), place: Area { x: x.parse().expect("a place"), y: 50, w: 0, h: 0 }, ..Spot::default() });
+        match twice.stops(&s, at.as_ref(), (&done, &told), &field, before) {
+            Some(twice::Stop::Ask(why)) => return why,
+            Some(twice::Stop::Told(_)) => return "não".to_owned(),
+            None => {}
+        }
+        if let Some(at) = at.as_ref().filter(|_| matches!(s.verb.as_str(), "clicar" | "escrever")) {
+            field.clone_from(&at.name);
+        }
+        done.push(s.clone());
+        told.push(caused.map_or_else(|| step.to_owned(), |c| format!("{step} => {c}")));
+        twice.did(&s, at.as_ref(), (&done, &told), &field);
+        "vai".to_owned()
+    };
+    steps.split(" ;; ").map(&mut says).collect::<Vec<_>>().join("; ")
+}
+
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
     let past = |list: &str| {
@@ -420,6 +445,22 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let screen = |i: usize| window(s(i)).expect("a window");
     let day = moment("2026-12-29 12:00");
     match what {
+        "foto" => {
+            let d = photo::read(&album::unbase64(s(0)).expect("base64"))?;
+            let dots = (0..d.high).step_by(4).flat_map(|y| (0..d.wide).step_by(3).map(move |x| y * d.wide + x));
+            Some(dots.fold(format!("{}x{}", d.wide, d.high), |o, i| format!("{o} {:06X}", d.rgb[i])))
+        }
+        "fundo tirado" => cutout::clear(&drawing(s(0))).map(|c| {
+            let sum = c.argb.iter().fold(0_u32, |s, v| s.wrapping_mul(31).wrapping_add(*v));
+            let row = &c.argb[c.high / 2 * c.wide..(c.high / 2 + 1) * c.wide];
+            row.iter().step_by(3).fold(format!("{}x{} {} {sum}", c.wide, c.high, (c.gone * 10_000.0).round_ties_even()), |o, v| format!("{o} {v:08X}"))
+        }),
+        "vale uma vez só" => yes(twice::lasting(s(0))),
+        "pediu várias vezes" => yes(twice::many(s(0))),
+        "duas vezes" => Some(again(s(0), s(1), s(2))),
+        "número coberto" => Some(twice::covered(s(0))),
+        "quer tirar o fundo" => yes(cutout::wanted(s(0))),
+        "o que desenhar" => artist::asked(s(0)),
         "quantos riscos" => coats(&planned(s(0), s(1), s(2))).split('|').next().map(|c| c.trim().to_owned()),
         "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
         "desenho lido" => Some(listed(&svg::read(s(0), svg::MOST, &letters::no_faces).0, Vec::new())),

@@ -112,8 +112,14 @@ impl Picture {
 
     /// PNG, packed: an AI that looks at every step is sent several of them at once.
     pub fn png(&self) -> Vec<u8> {
-        file(self.wide, self.high, [8, 2], pack::zip(&pack::lines(&self.rgb, self.wide * 3)))
+        file(self.wide, self.high, [8, 2], pack::zip(&pack::lines(&self.rgb, self.wide * 3, 3)))
     }
+}
+
+/// The PNG of a picture where each point also says how much it covers.
+pub(crate) fn see_through(c: &boxbox_agente::cutout::Cut) -> Vec<u8> {
+    let rgba: Vec<u8> = c.argb.iter().flat_map(|v| v.rotate_left(8).to_be_bytes()).collect();
+    file(c.wide, c.high, [8, 6], pack::zip(&pack::lines(&rgba, c.wide * 4, 4)))
 }
 
 /// The parts of a PNG around its packed lines. `form`: how many bits each color has, and which colors there are.

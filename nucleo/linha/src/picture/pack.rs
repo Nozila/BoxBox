@@ -11,8 +11,8 @@ const TRIES: usize = 12;
 const ENOUGH: usize = 64;
 const NOWHERE: u32 = u32::MAX;
 
-/// Each line of so many bytes, with the way of writing it that leaves the smallest numbers in front of it.
-pub(super) fn lines(rgb: &[u8], line: usize) -> Vec<u8> {
+/// Each line of so many bytes, `deep` of them for each point, with the way of writing it that leaves the smallest numbers in front of it.
+pub(super) fn lines(rgb: &[u8], line: usize, deep: usize) -> Vec<u8> {
     let line = line.max(1);
     let mut all = Vec::with_capacity(rgb.len() + rgb.len() / line);
     let first = vec![0; line];
@@ -20,7 +20,7 @@ pub(super) fn lines(rgb: &[u8], line: usize) -> Vec<u8> {
     for row in rgb.chunks_exact(line) {
         let less = |filter: u8| {
             (0..line).map(move |i| {
-                let (left, corner) = if i >= 3 { (row[i - 3], above[i - 3]) } else { (0, 0) };
+                let (left, corner) = if i >= deep { (row[i - deep], above[i - deep]) } else { (0, 0) };
                 row[i].wrapping_sub(guess(filter, left, above[i], corner).unwrap_or(0))
             })
         };

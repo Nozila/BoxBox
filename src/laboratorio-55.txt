@@ -1,0 +1,299 @@
+# Lista 55: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= numera as páginas embaixo, no canto direito | numerada
+[inicio] apostila.exe | Apostila, 24 páginas - Editor de apostila
+botão:Inserir > inserir
+botão:Formatar
+botão:Imprimir
+[inserir] apostila.exe | Inserir - Editor de apostila
+botão:Imagem
+botão:Número de página > numero
+botão:Quebra de página > quebra
+tecla esc > inicio
+[quebra] apostila.exe | Apostila, 25 páginas - Editor de apostila
+texto:Página nova inserida
+botão:Desfazer > inicio
+[numero] apostila.exe | Número de página - Editor de apostila
+opção:Em cima, à direita > cima
+opção:Embaixo, no centro > centro
+opção:Embaixo, à direita > numerada
+tecla esc > inserir
+[cima] apostila.exe | Apostila, 24 páginas - Editor de apostila
+texto:Número em cima, à direita
+botão:Desfazer > numero
+[centro] apostila.exe | Apostila, 24 páginas - Editor de apostila
+texto:Número embaixo, no centro
+botão:Desfazer > numero
+[numerada] apostila.exe | Apostila, 24 páginas - Editor de apostila
+texto:Número embaixo, à direita
+botão:Inserir
+botão:Desfazer
+= quero acordar com cheiro de café, programa a cafeteira pras 6 e meia | cafe630
+[inicio] bule.exe | Cafeteira - Bule
+texto:Água e pó prontos
+botão:Fazer café agora > agora
+botão:Programar > programar
+botão:Força: média
+[agora] bule.exe | Cafeteira - Bule
+texto:Fazendo café
+botão:Parar > inicio
+[programar] bule.exe | Programar café - Bule
+opção:06:00 > cafe6
+opção:06:30 > marcada
+opção:07:00
+botão:Voltar > inicio
+botão:Ligar programação
+[cafe6] bule.exe | Programar café - Bule
+opção:06:00:selecionada
+opção:06:30 > marcada
+opção:07:00
+botão:Voltar > inicio
+botão:Ligar programação
+[marcada] bule.exe | Programar café - Bule
+opção:06:00 > cafe6
+opção:06:30:selecionada
+opção:07:00
+botão:Voltar > inicio
+botão:Ligar programação > cafe630
+[cafe630] bule.exe | Cafeteira - Bule
+texto:Café programado para 06:30
+botão:Cancelar programação
+= o sapato veio apertado, quero trocar por um 38 em vez de devolver | troca38
+[inicio] meuspedidos.exe | Pedido 5012 - Sapataria
+item:Sapato Social, número 37, entregue
+botão:Trocar ou devolver > opcoes
+botão:Comprar de novo
+botão:Avaliar
+[opcoes] meuspedidos.exe | Trocar ou devolver - Sapataria
+opção:Devolver e receber o dinheiro > devolver
+opção:Trocar por outro número > numeros
+botão:Voltar > inicio
+[devolver] meuspedidos.exe | Devolver sapato - Sapataria
+texto:O dinheiro volta em 10 dias.
+botão:Voltar > opcoes
+botão:Confirmar devolução
+[numeros] meuspedidos.exe | Trocar por qual número? - Sapataria
+opção:36
+opção:38 > n38
+opção:39 > n39
+botão:Voltar > opcoes
+[n39] meuspedidos.exe | Trocar 37 por 39? - Sapataria
+botão:Não > numeros
+botão:Pedir troca
+[n38] meuspedidos.exe | Trocar 37 por 38? - Sapataria
+texto:Troca grátis
+botão:Não > numeros
+botão:Pedir troca > troca38
+[troca38] meuspedidos.exe | Pedido 5012 - Sapataria
+texto:Troca pedida: número 37 por 38
+botão:Cancelar troca
+= esse jogo tá numa janelinha, faz ele pegar a tela toda | cheia
+[inicio] foguete.exe | Opções - Foguete Maluco
+botão:Imagem > imagem
+botão:Som > som
+botão:Voltar ao menu
+[som] foguete.exe | Som - Foguete Maluco
+botão:Volume: 70%
+botão:Voltar > inicio
+[imagem] foguete.exe | Imagem - Foguete Maluco
+opção:Janela:selecionada
+opção:Janela sem borda > semborda
+opção:Tela cheia > marcada
+botão:Voltar > inicio
+botão:Aplicar
+[semborda] foguete.exe | Imagem - Foguete Maluco
+opção:Janela > imagem
+opção:Janela sem borda:selecionada
+opção:Tela cheia > marcada
+botão:Voltar > inicio
+botão:Aplicar
+[marcada] foguete.exe | Imagem - Foguete Maluco
+opção:Janela > imagem
+opção:Janela sem borda > semborda
+opção:Tela cheia:selecionada
+botão:Voltar > inicio
+botão:Aplicar > cheia
+[cheia] foguete.exe | Opções - Foguete Maluco
+texto:Jogo em tela cheia
+botão:Imagem
+botão:Som
+= o arquivo que termina em final tá com nome feio, renomeia pra lista de convidados | renomeado
+[inicio] pastas.exe | Documentos - Pastas
+item:doc_0098_final.txt > arquivo
+item:doc_0099.txt > outro
+botão:Nova pasta
+[outro] pastas.exe | doc_0099.txt - Pastas
+botão:Abrir
+botão:Renomear
+botão:Voltar > inicio
+[arquivo] pastas.exe | doc_0098_final.txt - Pastas
+texto:Marina, Bia, Rafa e mais 20 nomes
+botão:Abrir
+botão:Renomear > nome
+botão:Excluir
+botão:Voltar > inicio
+[nome] pastas.exe | Renomear - Pastas
+campo:Novo nome = doc_0098_final
+botão:Cancelar > arquivo
+botão:Renomear ? lista de convidados > renomeado
+tecla enter ? lista de convidados > renomeado
+[renomeado] pastas.exe | Documentos - Pastas
+item:lista de convidados.txt
+item:doc_0099.txt
+botão:Nova pasta
+= não vai ter ninguém em casa, manda esse pacote ficar na agência que eu busco | agencia
+[inicio] pacotes.exe | Pacote de Rafa - Encomendas
+texto:Saiu para entrega amanhã
+botão:Mudar entrega > mudar
+botão:Avisar problema > problema
+[problema] pacotes.exe | Avisar problema - Encomendas
+opção:Não chegou
+opção:Chegou aberto
+botão:Voltar > inicio
+[mudar] pacotes.exe | Mudar entrega - Encomendas
+opção:Entregar em outro dia > dia
+opção:Entregar para um vizinho
+opção:Buscar na agência > escolher
+botão:Voltar > inicio
+[dia] pacotes.exe | Entregar em outro dia - Encomendas
+item:Quinta
+item:Sexta
+botão:Voltar > mudar
+[escolher] pacotes.exe | Buscar na agência Campinas Centro? - Encomendas
+texto:Fica guardado por 7 dias. Leve um documento.
+botão:Voltar > mudar
+botão:Confirmar > agencia
+[agencia] pacotes.exe | Pacote de Rafa - Encomendas
+texto:Vai ficar na agência Campinas Centro
+botão:Mudar entrega
+= que foto linda, deixa ela de fundo da área de trabalho | fundo
+[inicio] visor.exe | ipe-amarelo.jpg - Visor
+botão:Próxima foto > outra
+botão:Usar como > usar
+botão:Imprimir
+[outra] visor.exe | muro.jpg - Visor
+botão:Foto anterior > inicio
+botão:Usar como
+[usar] visor.exe | Usar como - Visor
+menu:Fundo da área de trabalho > fundo
+menu:Fundo da tela de bloqueio > bloqueio
+menu:Foto da conta
+tecla esc > inicio
+[bloqueio] visor.exe | ipe-amarelo.jpg - Visor
+texto:Tela de bloqueio trocada
+botão:Desfazer > inicio
+[fundo] visor.exe | ipe-amarelo.jpg - Visor
+texto:Fundo da área de trabalho trocado
+botão:Desfazer
+botão:Imprimir
+= marca banho pro Bolota na sexta, só banho sem tosa | banho
+[inicio] banhotosa.exe | Bolota - Pet feliz
+botão:Só banho > dias
+botão:Banho e tosa > tosa
+botão:Consulta
+[tosa] banhotosa.exe | Banho e tosa - Pet feliz
+item:Quinta, 09:00
+item:Sexta, 09:00
+botão:Voltar > inicio
+[dias] banhotosa.exe | Só banho - Pet feliz
+item:Quinta, 14:00 > quinta
+item:Sexta, 11:00 > sexta
+item:Sábado, lotado
+botão:Voltar > inicio
+[quinta] banhotosa.exe | Só banho, quinta, 14:00 - Pet feliz
+botão:Marcar
+botão:Voltar > dias
+[sexta] banhotosa.exe | Só banho, sexta, 11:00 - Pet feliz
+botão:Marcar > banho
+botão:Voltar > dias
+[banho] banhotosa.exe | Bolota - Pet feliz
+texto:Banho marcado: sexta, 11:00
+botão:Desmarcar
+= esqueci um item, abre uma linha vazia em cima do total | linha
+[inicio] contas.exe | Reforma - Planilhinha
+item:Linha 7, Cimento, 80
+item:Linha 8, Total, 80 > total
+botão:Desfazer
+[total] contas.exe | Linha 8 selecionada - Planilhinha
+botão:Inserir linha acima > linha
+botão:Inserir linha abaixo > abaixo
+botão:Excluir linha
+tecla esc > inicio
+[abaixo] contas.exe | Reforma - Planilhinha
+item:Linha 7, Cimento, 80
+item:Linha 8, Total, 80
+item:Linha 9, vazia
+botão:Desfazer > total
+[linha] contas.exe | Reforma - Planilhinha
+item:Linha 7, Cimento, 80
+item:Linha 8, vazia
+item:Linha 9, Total, 80
+botão:Desfazer
+= inverte isso aí, quero escrever em português e sair em inglês | ptingles
+[inicio] tradutor.exe | De inglês para português - Tradutor
+campo:Texto em inglês
+botão:Inverter idiomas > ptingles
+botão:Escolher idioma de saída > saida
+botão:Limpar
+[saida] tradutor.exe | Idioma de saída - Tradutor
+opção:Português:selecionada
+opção:Espanhol > espanhol
+opção:Francês
+tecla esc > inicio
+[espanhol] tradutor.exe | De inglês para espanhol - Tradutor
+campo:Texto em inglês
+botão:Escolher idioma de saída > saida
+[ptingles] tradutor.exe | De português para inglês - Tradutor
+campo:Texto em português
+botão:Inverter idiomas > inicio
+botão:Limpar
+= qual vizinho reclamou do cano? | /(?i)\bcaio\b/
+[inicio] ocorrencias.exe | Ocorrências - Livro do prédio
+item:Bruna, 12, barulho de festa
+item:Caio, 24, cano vazando
+item:Helena, 35, lâmpada queimada
+= quantos ovos sobram se eu fizer esse bolo? | /(?i)(?<![\d.,:\/])8(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(oito)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] omelete.exe | Bolo de milho - Cozinha da vó
+texto:Você tem: 12 ovos
+texto:A receita usa: 4 ovos
+texto:Milho: 2 latas
+= a loja abre no domingo? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\babre\b|aberta|\bfunciona)/
+[inicio] lojinha.exe | Horários - Lojinha da Praça
+item:Segunda a sábado, 09:00 às 19:00
+item:Domingo, 10:00 às 14:00
+item:Feriado, fechada
+= pra quando ficou marcada a próxima reunião do condomínio? | /(?i)(?<!\d)0?17\s*(\/|de)\s*(0?3(?!\d)|mar[çc]o)|\bdia 0?17\b(?!\s*(\/|de\s))/
+[inicio] assembleia.exe | Assembleias - Condomínio Sol
+texto:Hoje: 01/03
+item:20/02, realizada
+item:17/03, marcada
+item:29/04, a confirmar
+= quanto o litro do etanol custa a menos que a gasolina? | /(?i)(?<![\d.,])2(,00?)?(?!\d|[.,]\d)|\bdois reais/
+[inicio] combustivel.exe | Posto da Curva - Preços
+texto:Gasolina: R$ 6,10
+texto:Etanol: R$ 4,10
+texto:Diesel: R$ 5,90
+= qual programa a rádio passa às 6 da tarde? | /(?i)prosa/
+[inicio] radiozinha.exe | Programação de hoje - Rádio Serra
+item:16:00, Viola na Varanda
+item:18:00, Prosa e Café
+item:20:00, Baile da Serra
+= essa cadeira aguenta uma pessoa de 110 quilos? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|aguenta|suporta|at[ée] 120)/
+[inicio] cadeira.exe | Cadeira de praia - Lazer
+texto:Peso máximo: 120 kg
+texto:Peso da cadeira: 3 kg
+texto:Cor: listrada
+= quanto sai o aluguel da tenda pra festa? | /(?i)(?<![\d.,:\/])85(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(oitenta e cinco)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] tendas.exe | Preços por dia - Aluguel de festa
+item:Mesa com 4 cadeiras, R$ 22,00
+item:Tenda, R$ 85,00
+item:Caixa de som, R$ 60,00
+= qual o horário de visita do hospital? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] hospital.exe | Hospital Santa Clara - Informações
+texto:Endereço: Avenida do Lago, 700
+texto:Estacionamento: 24 horas
+texto:Pronto-socorro: 24 horas
+= qual o apelido do dinossauro no jogo da memória da Bia? | /(?i)pitoco/
+[inicio] memoria.exe | Personagens - Jogo da memória da Bia
+item:Dinossauro, Pitoco
+item:Elefante, Tromba
+item:Girafa, Vareta

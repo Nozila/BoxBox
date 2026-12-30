@@ -48,7 +48,6 @@ jobs:
           foreach ($f in Get-ChildItem pagina-nova -File | Where-Object { $_.Extension -ne '.png' -and $_.Name -ne 'SHA256SUMS.txt' }) { if ((Get-FileHash $f.FullName).Hash -ne (Get-FileHash "carteiro\pagina\$($f.Name)").Hash) { "Desatualizado: carteiro/pagina/$($f.Name)"; exit 1 } }
       - name: A parte com permissão, aberta pelo Windows deste computador emprestado
         shell: powershell
-        continue-on-error: true # until it has been seen green once
         run: |
           # Only here: the machine is thrown away afterwards. The mark has no effect, it only shows whether a variable of the person arrives.
           if (-not $env:GITHUB_ACTIONS) { exit 1 }; $bad = 0; function Say($what, $ok) { $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $what; if (-not $ok) { $script:bad++ } }

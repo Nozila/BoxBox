@@ -351,7 +351,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 else { Goal g = new Goal(); g.Text = only; g.Time = Store.Stamp(DateTime.Now); w.Restart(); while (w.Elapsed.TotalSeconds < 150) { a.Now = DateTime.Now; if (!g.Turn(a)) break; } log.Add("      [" + w.Elapsed.TotalSeconds.ToString("0") + " s, " + g.Calls + " consultas] " + g.State + " " + g.Met + "/" + g.Points.Count + " " + g.Note + "\n" + g.Said); foreach (Target p in g.Points) log.Add("      " + (p.Done ? "feito: " : "faltou: ") + p.Text + " | " + p.Lacks); Check("a meta termina ou diz o que faltou", !g.Going); }
                 log.Add("      velocidade medida: " + Gguf.Get(id).Speed + " pedaços por segundo; notas " + book.Notes.Count);
             }
-            finally { Motor.Stop(); Directory.Delete(dir, true); }
+            finally { Motor.Stop(); Wipe(dir); }
         }
 
         /// The agent on the real screen with a real model of this computer. By hand, with harmless requests: whatever it asks is answered no.
@@ -369,7 +369,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 }
                 Runner.Stream = was; Inquiry.Think = asks; Other.Timed = null;
             }
-            finally { Motor.Stop(); Directory.Delete(dir, true); }
+            finally { Motor.Stop(); Wipe(dir); }
         }
 
         /// A program that only exists here: each screen says where each click leads.
@@ -424,7 +424,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                 }
                 stage.Close(); Wits.Deeper = had_; Wits.Every = had2; log.Add("      == " + how + ": " + won + "/" + all + " cumpridos, " + lied + " ditos prontos sem estar, " + (spent / Math.Max(1, all)).ToString("0.0") + " s por pedido"); log.Add("      método, quantas vezes cada parte agiu: " + Method.Told()); Method.Forget(); if (cloud) { Used paid = Bill.Now.Today(false); log.Add("      consultas à IA: " + paid.Calls + ", " + paid.In + " tokens de entrada, " + paid.Fails + " recusas (a última: " + paid.Last + ")"); }
             }
-            finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Native.Ask = looks; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
+            finally { Gguf.Fake = null; Runner.Guided = true; Runner.Search = search; Runner.Stream = stream; Wits.Ask = ask; Native.Ask = looks; Inquiry.Think = think; Apps.Source = had; Apps.Forget(); Motor.Stop(); Motor.Channel = channel; Wipe(dir); }
         }
 
         static int High(Config c, Unfold f) { using (System.Drawing.Bitmap b = Overlay.Draw(c, f.Shown, 1, f.Open)) return b.Height; }
@@ -457,7 +457,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                     using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(300, 300)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.White); g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; foreach (List<System.Drawing.Point> k in Sketch.Fit(l, new System.Drawing.Rectangle(-50, -50, 400, 400))) if (k.Count > 1) g.DrawLines(System.Drawing.Pens.Black, k.ToArray()); b.Save(Path.Combine(to, n + ".png")); }
                 }
             }
-            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Directory.Delete(dir, true); } catch (IOException) { } }
+            finally { Motor.Stop(); Motor.Channel = channel; Gguf.Fake = null; Ai.Use(Path.Combine(Path.GetTempPath(), "boxbox-nada")); try { Wipe(dir); } catch (IOException) { } }
         }
         /// By hand, part 20: questions left in a folder go to the AI of who asks for it, and the answers come back to the folder. So an idea is tried before it is written here, and the key stays encrypted by Windows.
         static void Relay_()
@@ -493,7 +493,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
                     System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); d.Heard(true, raw, a.Now); string say; try { Reply r = Brain.Answer(raw, d, a); say = r.Later != null ? r.Later() : r.Text; if (r.Act != null) say += "  [agente: " + r.Act + "]"; } catch (Exception e) { say = "ERRO " + e.Message; } d.Heard(false, say, a.Now); log.Add("      > " + raw + "\n      < [" + (w.ElapsedMilliseconds / 1000.0).ToString("0.0") + " s] " + say);
                 }
             }
-            finally { Other.Timed = null; Blame.Graphics = chip; Gguf.Fake = null; Motor.Stop(); Motor.Channel = channel; Directory.Delete(dir, true); }
+            finally { Other.Timed = null; Blame.Graphics = chip; Gguf.Fake = null; Motor.Stop(); Motor.Channel = channel; Wipe(dir); }
         }
 
         /// Several warnings at the same time: they take turns, each one keeps its own history, and none hides the others.

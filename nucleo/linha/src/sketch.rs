@@ -1,12 +1,14 @@
 //! "desenha": the request of the person as a picture in a file. No program is opened, clicked or painted in: it only reads and writes
-//! the PNG, and what is kept in the folder of Box Box to change it later and to undo. The drawing and the changes are
+//! the picture, and what is kept in the folder of Box Box to change it later and to undo. The drawing and the changes are
 //! `boxbox_agente::artist` and `boxbox_agente::redraw`; here are the files, the fonts and who answers.
 use crate::home;
-use crate::picture::Picture;
+use crate::picture::{see_through, Picture};
 use boxbox_agente::album::{self, Leaf, Page, Was};
 use boxbox_agente::artist::{self, Amended, Studio};
+use boxbox_agente::cutout;
 use boxbox_agente::easel::Dots;
 use boxbox_agente::mind::{Fault, Mind};
+use boxbox_agente::photo;
 use boxbox_agente::redraw::{self, Past};
 use boxbox_agente::retouch::{self, Do};
 use boxbox_agente::shapes::{Frame, Shape, WHITE};
@@ -22,7 +24,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 const LAST: &str = "desenho-ultimo.txt";
 /// The longest side of a new picture.
 const LONG: f32 = 1280.0;
-const NO_SHEET: &str = "Ainda não tem um desenho para mudar. Peça um primeiro, como boxbox-linha desenha um gato, ou diga o arquivo PNG depois do pedido.";
+const NO_SHEET: &str = "Ainda não tem um desenho para mudar. Peça um primeiro, como boxbox-linha desenha um gato, ou diga o arquivo da imagem depois do pedido.";
 const FAILED: &str = "Olhei o desenho, mas não consegui montar essa mudança. Não mexi em nada.";
 
 /// Who is there while it draws.
@@ -148,15 +150,28 @@ fn png(d: &Dots) -> Vec<u8> {
     Picture { wide: d.wide, high: d.high, rgb }.png()
 }
 
-fn dots(file: &[u8]) -> Option<Dots> {
-    let p = Picture::read(file).filter(|p| p.wide >= 8 && p.high >= 8)?;
-    let rgb = p.rgb.as_chunks::<3>().0.iter().map(|c| u32::from(c[0]) << 16 | u32::from(c[1]) << 8 | u32::from(c[2])).collect();
-    Some(Dots { wide: p.wide, high: p.high, rgb })
+/// A picture that was opened, over white where it is transparent.
+struct Opened {
+    dots: Dots,
+    bytes: Vec<u8>,
+    through: bool,
 }
 
-fn opened(file: &Path) -> Result<Dots, String> {
-    let b = read(file).map_err(|e| format!("Não consegui abrir {}: {e}", file.display()))?;
-    dots(&b).ok_or_else(|| format!("{} não é uma imagem PNG que eu consiga ler, então não mexi nela.", file.display()))
+fn dots(file: &[u8]) -> Option<(Dots, bool)> {
+    let (d, through) = if photo::is(file) {
+        (photo::read(file)?, false)
+    } else {
+        let (p, through) = Picture::seen(file)?;
+        let rgb = p.rgb.as_chunks::<3>().0.iter().map(|c| u32::from(c[0]) << 16 | u32::from(c[1]) << 8 | u32::from(c[2])).collect();
+        (Dots { wide: p.wide, high: p.high, rgb }, through)
+    };
+    (d.wide >= 8 && d.high >= 8).then_some((d, through))
+}
+
+fn opened(file: &Path) -> Result<Opened, String> {
+    let bytes = read(file).map_err(|e| format!("Não consegui abrir {}: {e}", file.display()))?;
+    let (dots, through) = dots(&bytes).ok_or_else(|| format!("{} não é uma imagem PNG ou JPEG que eu consiga ler, então não mexi nela.", file.display()))?;
+    Ok(Opened { dots, bytes, through })
 }
 
 fn stamp() -> String {
@@ -180,14 +195,25 @@ fn named(what: &str, here: &Path) -> PathBuf {
     if name.len() < 4 || name.len() == 4 && (name.starts_with("com") || name.starts_with("lpt")) {
         name = format!("desenho-{name}").trim_end_matches('-').to_owned();
     }
+    free(here, &name)
+}
+
+/// A PNG with this name that is not there yet.
+fn free(here: &Path, name: &str) -> PathBuf {
     let first = here.join(format!("{name}.png"));
     (2..).map(|n| here.join(format!("{name}-{n}.png"))).take(999).fold(first, |f, next| if f.exists() { next } else { f })
 }
 
 /// "gato.png" at the end of the request is the file, and not part of the drawing.
 pub fn apart(said: &[String]) -> (String, Option<PathBuf>) {
-    let file = said.last().filter(|f| said.len() > 1 && Path::new(f).extension().is_some_and(|e| e.eq_ignore_ascii_case("png")));
+    let picture = |f: &&String| Path::new(f).extension().is_some_and(|e| ["png", "jpg", "jpeg", "jfif"].iter().any(|x| e.eq_ignore_ascii_case(x)));
+    let file = said.last().filter(|_| said.len() > 1).filter(picture);
     (said[..said.len() - usize::from(file.is_some())].join(" ").trim().to_owned(), file.map(PathBuf::from))
+}
+
+/// Does it need somebody who thinks? A color that changes is measured, and nobody is asked.
+pub fn thinks(request: &str) -> bool {
+    !cutout::wanted(request) && retouch::read(request).is_none_or(|l| l.iter().any(|w| w.kind == Do::Put))
 }
 
 /// The words after the verb: "desenha desenhe um gato" is also only "um gato".
@@ -210,6 +236,13 @@ impl Desk<'_> {
             return Err("Esse tipo de desenho eu não faço.".to_owned());
         }
         let last = || read_to_string(self.folder.join(LAST)).ok().map(|f| PathBuf::from(f.trim())).filter(|f| f.is_absolute() && f.is_file());
+        // With the file told, it is known which picture it is.
+        if cutout::wanted(&if to.is_some() { request.replace("foto", "imagem") } else { request.to_owned() }) {
+            return match to.map(Path::to_owned).or_else(last) {
+                Some(f) => self.cut_out(&f),
+                None => Err(NO_SHEET.to_owned()),
+            };
+        }
         let wants = retouch::read(request);
         // "desenha um sol no céu" is said to the drawing that is there; without one, it is a new drawing.
         let said_draw = bare(request) != request;
@@ -217,6 +250,7 @@ impl Desk<'_> {
         let sheet = match to {
             Some(f) if f.exists() => Some(f.to_owned()),
             Some(f) if changes => return Err(format!("{} não existe, então não tem o que mudar.", f.display())),
+            Some(f) if !f.extension().is_some_and(|e| e.eq_ignore_ascii_case("png")) => return Err("Eu gravo o desenho em PNG. Diga um nome que termine em .png.".to_owned()),
             Some(_) => None,
             None if changes => Some(last().ok_or(NO_SHEET)?),
             None => None,
@@ -275,8 +309,18 @@ impl Desk<'_> {
         Ok(format!("Pronto, o desenho está em {}.{note}{kept}", to.display()))
     }
 
+    /// The drawing without the white around it, in a file of its own beside it.
+    fn cut_out(&self, file: &Path) -> Result<String, String> {
+        let Opened { dots, .. } = opened(file)?;
+        let cut = cutout::clear(&dots).filter(|c| c.gone >= cutout::LEAST).ok_or("Esse desenho ocupa a folha inteira, então não sobrou fundo branco para tirar.")?;
+        let name = file.file_stem().map_or("desenho".into(), std::ffi::OsStr::to_string_lossy);
+        let to = free(file.parent().unwrap_or(self.here), &format!("{name}-sem-fundo"));
+        home::write(&to, &see_through(&cut)).map_err(|e| format!("Não consegui gravar em {}: {e}", to.display()))?;
+        Ok(format!("Pronto, tirei o fundo branco. A imagem está em {}. {} continua como estava.", to.display(), file.display()))
+    }
+
     fn change(&self, request: &str, file: &Path) -> Result<String, String> {
-        let (under, pages) = (opened(file)?, self.pages());
+        let (Opened { dots: under, bytes, through }, pages) = (opened(file)?, self.pages());
         let known = album::find(&pages, &under);
         let s = self.table(known.is_none());
         let past = Past { pages: &pages, before: None };
@@ -304,22 +348,27 @@ impl Desk<'_> {
         if picture == under {
             return Err("Isso já está assim no desenho, então não mexi em nada.".to_owned());
         }
-        let name = self.before(file).map_err(|e| format!("Não consegui guardar como ele era antes, então não mexi nele: {e}"))?;
+        // A photo is not written over: another JPEG would lose a little of all of it each time.
+        let whole = photo::is(&bytes);
+        let to = if whole { free(file.parent().unwrap_or(self.here), &file.file_stem().map_or("desenho".into(), std::ffi::OsStr::to_string_lossy)) } else { file.to_owned() };
+        let (file, was) = (to.as_path(), file);
+        let name = self.before(&if whole { png(&under) } else { bytes }).map_err(|e| format!("Não consegui guardar como ele era antes, então não mexi nele: {e}"))?;
         home::write(file, &png(&picture)).map_err(|e| format!("Não consegui gravar em {}: {e}", file.display()))?;
         let kept = self.after(&name, &picture).and_then(|()| match &leaf {
             Some(l) => self.keeps(l, &picture, file),
             None => self.points(file),
         });
         let kept = kept.err().map_or(String::new(), |e| format!(" Mas não consegui guardar tudo para a próxima mudança: {e}"));
-        Ok(format!("{} Está em {}. Para voltar, peça desfaz.{kept}", says.unwrap_or("Pronto, mudei o desenho."), file.display()))
+        let more = if whole { format!(" {} continua como estava.", was.display()) } else if through { " O que era transparente ficou branco.".to_owned() } else { String::new() };
+        Ok(format!("{} Está em {}.{more} Para voltar, peça desfaz.{kept}", says.unwrap_or("Pronto, mudei o desenho."), file.display()))
     }
 
-    /// The file as it is, byte by byte, before it is changed.
-    fn before(&self, file: &Path) -> std::io::Result<String> {
+    /// Keeps the file as it is, byte by byte, before it is changed.
+    fn before(&self, was: &[u8]) -> std::io::Result<String> {
         let since = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos() / 100);
         // Counted from the year 1, as the main program does.
         let name = format!("desenho-antes-{}.png", since + 621_355_968_000_000_000);
-        home::write(&self.folder.join(&name), &read(file)?)?;
+        home::write(&self.folder.join(&name), was)?;
         let mut l = self.stack();
         let gone = album::push(&mut l, Was { file: name.clone(), after: None });
         home::write(&self.folder.join(album::BEFORE), album::unstack(&l).as_bytes())?;
@@ -341,14 +390,14 @@ impl Desk<'_> {
     /// The same bytes that were there before the last change of this picture.
     fn back(&self, file: &Path) -> Result<String, String> {
         const NONE: &str = "Não tenho guardado como essa folha era antes, então não mexi em nada.";
-        let (now, mut l) = (opened(file)?, self.stack());
+        let (now, mut l) = (opened(file)?.dots, self.stack());
         let was = l.last().filter(|w| album::left(w, &now)).ok_or(NONE)?.file.clone();
         let old = match read(self.folder.join(&was)) {
             Ok(b) => b,
             Err(e) if e.kind() == ErrorKind::NotFound => return Err(NONE.to_owned()),
             Err(e) => return Err(format!("Não consegui abrir como ele era antes, então não mexi em nada: {e}")),
         };
-        if !dots(&old).is_some_and(|o| album::shaped(&o, &now)) {
+        if !dots(&old).is_some_and(|(o, _)| album::shaped(&o, &now)) {
             return Err(NONE.to_owned());
         }
         home::write(file, &old).map_err(|e| format!("Não consegui gravar em {}: {e}", file.display()))?;
@@ -437,17 +486,17 @@ mod tests {
         let file = f.0.join("gato-na-caixa.png");
         assert!(said.contains("gato-na-caixa.png"), "{said}");
         let (first, asked) = (read(&file).expect("a file"), mind.asked.get());
-        let was = dots(&first).expect("a picture");
+        let (was, _) = dots(&first).expect("a picture");
         assert_eq!((was.wide, was.high), (1280, 1024));
         // The measured change asks nobody, and no dot away from the box is another one.
         desk.draw("pinta a caixa de verde", None).expect("a change");
-        let now = opened(&file).expect("a picture");
+        let now = opened(&file).expect("a picture").dots;
         assert_eq!(mind.asked.get(), asked);
         let differ: Vec<(usize, usize)> = (0..now.rgb.len()).filter(|i| now.rgb[*i] != was.rgb[*i]).map(|i| (i % 1280, i / 1280)).collect();
         assert!(differ.len() > 20_000 && differ.iter().all(|(x, y)| (997..=1179).contains(x) && (766..=949).contains(y)), "{}", differ.len());
         desk.draw("tira a caixa", Some(&file)).expect("one more change");
         desk.draw("desfaz", None).expect("the one before");
-        assert_eq!(opened(&file).expect("a picture"), now);
+        assert_eq!(opened(&file).expect("a picture").dots, now);
         desk.draw("desfaz", None).expect("the first");
         assert_eq!(read(&file).expect("a file"), first);
         assert!(desk.draw("desfaz", None).is_err());
@@ -466,10 +515,39 @@ mod tests {
         std::fs::write(&file, png(&d)).expect("it is written");
         let why = desk.draw("tira a bola", Some(&file)).expect_err("nobody agreed");
         assert!(why.contains("não mandar a imagem"), "{why}");
-        assert_eq!((mind.asked.get(), alone.0.get(), opened(&file)), (0, 1, Ok(d)));
+        assert_eq!((mind.asked.get(), alone.0.get(), opened(&file).map(|o| o.dots)), (0, 1, Ok(d)));
         std::fs::write(f.0.join("texto.png"), "não é imagem").expect("it is written");
         assert!(desk.draw("tira a bola", Some(&f.0.join("texto.png"))).is_err());
         assert!(desk.draw("uma mulher nua", None).is_err());
+    }
+
+    #[test]
+    fn takes_the_background_out_and_leaves_a_photo_as_it_was() {
+        let (f, alone) = (Folder::new("recorte"), Alone(Cell::new(0)));
+        let desk = Desk { folder: &f.0, here: &f.0, mind: None, nobody: "ninguém", with: &alone };
+        let file = f.0.join("gota.png");
+        let mut d = Dots { wide: 60, high: 40, rgb: vec![WHITE; 2400] };
+        d.put(&Dots { wide: 20, high: 10, rgb: vec![0x2F_6FD0; 200] }, 20, 15);
+        std::fs::write(&file, png(&d)).expect("it is written");
+        let said = desk.draw("tira o fundo", Some(&file)).expect("it is cut");
+        assert!(said.contains("gota-sem-fundo.png"), "{said}");
+        let cut = opened(&f.0.join("gota-sem-fundo.png")).expect("a picture");
+        assert_eq!((cut.dots.wide, cut.dots.high, cut.through), (36, 26, true));
+        assert_eq!(opened(&file).map(|o| (o.dots, o.through)), Ok((d, false)));
+        assert!(desk.draw("tira o fundo", None).is_err());
+        // The sun of the photo of the common cases becomes another color in a file of its own.
+        let row = include_str!("../../casos/comuns.txt").lines().map(|l| l.split('\t').collect::<Vec<_>>()).find(|l| l.get(1) == Some(&"foto")).expect("a photo");
+        let (photo, jpeg) = (f.0.join("praia.JPG"), album::unbase64(row[2]).expect("base64"));
+        std::fs::write(&photo, &jpeg).expect("it is written");
+        let said = desk.draw("troca o vermelho por verde", Some(&photo)).expect("it is changed");
+        assert!(said.contains("praia.png") && said.contains("praia.JPG continua como estava"), "{said}");
+        assert_eq!(read(&photo).expect("a file"), jpeg);
+        let was = opened(&photo).expect("a photo").dots;
+        assert_ne!(opened(&f.0.join("praia.png")).expect("a picture").dots, was);
+        desk.draw("desfaz", None).expect("it goes back");
+        assert_eq!(opened(&f.0.join("praia.png")).expect("a picture").dots, was);
+        assert!(desk.draw("um gato", Some(&f.0.join("gato.jpg"))).is_err_and(|why| why.contains(".png")));
+        assert_eq!(["tira o fundo", "pinta o sol de azul", "coloca um chapéu no gato", "um gato"].map(thinks), [false, false, true, true]);
     }
 
     #[test]
