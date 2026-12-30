@@ -199,10 +199,11 @@ namespace BoxBox
         void Order(string what)
         {
             string file = Note; MouseWire m = mouse; if (m == null || file == null || inner == null) { note = Lang.T("O mouse não está respondendo. Mexa nele e tente de novo."); return; } if (!m.Free()) { note = Lang.T("O mouse não está respondendo. Mexa nele e tente de novo."); return; }
-            if (what == "save" && Faint(last)) { note = Lang.T("A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo."); return; }
+            string weak = Weary(what, last); if (weak != null) { note = weak; return; }
             if (what == "undo") { note = inner.Give(file) ? Lang.T("O mouse voltou a ter o que tinha antes.") : Lang.T("O mouse não aceitou tudo de volta. A cópia continua guardada. Tente de novo."); return; } List<string> left = new List<string>(); string no = inner.Save(want, delegate(string n) { return book.Agreed == null ? null : book.Macro(n); }, file, left); note = no ?? Lang.T("Gravado no mouse e conferido.") + (left.Count == 0 ? "" : Lang.T(" Só com o Box Box aberto: ") + string.Join(", ", left.ToArray()) + ".");
         }
         /// A memory is not written by a mouse that may switch off halfway.
+        internal static string Weary(string what, MouseState s) { return !Faint(s) ? null : what == "save" ? Lang.T("A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo.") : what == "undo" ? Lang.T("A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e volte ao original de novo. A cópia continua guardada.") : null; }
         internal static bool Faint(MouseState s) { return s.Power == 0 && s.Percent >= 0 && s.Percent < 10; }
         string note;
         /// The battery for the warnings of a game: only when it is low, on battery and was read from a mouse that answered; -1 otherwise.

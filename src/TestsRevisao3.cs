@@ -64,6 +64,11 @@ namespace BoxBox
         {
             DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); string s = Outbox.Tell(Outbox.Order("ana@exemplo.com", "Ana \u202Emoc.olpmexe\u202C", "Re:\u2067 oi\u200F", "Oi", null, now), false); Check("nome e assunto não viram a linha do endereço ao contrário", s.Contains("ana@exemplo.com") && s.IndexOfAny(new char[] { '\u202E', '\u202C', '\u2067', '\u200F' }) < 0); Check("endereço com sinal que não se vê é recusado", !Outbox.Address("ana\u202E@exemplo.com") && !Outbox.Address("a\u200Bna@exemplo.com") && Outbox.Address("ana@exemplo.com"));
         }
+        /// Giving the memory of the mouse back writes it too.
+        static void Weary_()
+        {
+            MouseState low = new MouseState { Percent = 6, Power = 0 }, cable = new MouseState { Percent = 6, Power = 1 }; Check("voltar ao original também espera o cabo quando a bateria está no fim", Mice.Weary("undo", low) != null && Mice.Weary("save", low) != null && Mice.Weary("undo", cable) == null && Mice.Weary("undo", new MouseState()) == null);
+        }
         // ---- fim
     }
 }

@@ -8346,3 +8346,4 @@ Entendi	Got it
 O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.	The graphics driver was changed while Box Box was open. Close this window: it reopens by itself, and the curve comes back.
 Fazendo agora	Doing it now
 Não consegui guardar este e-mail para esperar o seu sim, então ele não vai sair. O disco pode estar cheio. Peça de novo.	I could not keep this e-mail to wait for your yes, so it will not be sent. The disk may be full. Ask again.
+A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e volte ao original de novo. A cópia continua guardada.	The mouse battery is almost empty, and switching off halfway would damage its memory. Plug in the cable and go back to the original again. The copy is still kept.
