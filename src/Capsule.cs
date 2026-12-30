@@ -100,13 +100,14 @@ namespace BoxBox
         {
             if (settling_) return; settling_ = true; Window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Render, (Action)delegate { settling_ = false; if (part_ == null && !Capsule.HasAnimatedProperties) Capsule.Width = Shut_wide; Slide(true); });
         }
-        /// The white drop behind the chosen word glides to the new one, stretching on the way.
+        const double Tail_ = 72; /// The white drop behind the chosen word goes to the new one and pulls its tail along.
         void Slide(bool moving)
         {
             if (!moving && part_ == null) { Glide.Halt(Capsule, FrameworkElement.WidthProperty); Capsule.Width = Shut_wide; } /* the first measure is made before the window has its letters */
             Button to = ways_.Find(delegate(Button b) { return (string)b.Tag == Lit_; }); foreach (Button b in ways_) { AutomationProperties.SetItemStatus(b, b == to ? Lang.T("selecionada") : ""); } if (to == null) return;
             StackPanel nav = Get<StackPanel>("Nav"); nav.UpdateLayout(); if (to.ActualWidth < 1) return; double x = to.TransformToAncestor(nav).Transform(new Point()).X, w = to.ActualWidth; Border drop = Get<Border>("Slide"); TranslateTransform t = (TranslateTransform)Window.FindName("SlideAt"); double from = t.X, wide = drop.ActualWidth; Glide.Halt(t, TranslateTransform.XProperty); Glide.Halt(drop, FrameworkElement.WidthProperty); t.X = x; drop.Width = w; StackPanel inked = Get<StackPanel>("Inked"); RectangleGeometry hole = new RectangleGeometry(new Rect(x, 0, w, nav.ActualHeight), 20, 20); inked.Clip = hole; if (!moving || !Moves || wide < 1 || Math.Abs(from - x) < 1 && Math.Abs(wide - w) < 1) return;
-            Glide.Run(t, TranslateTransform.XProperty, from, x, 0, Glide.Long, Glide.Swift, null); Glide.Run(drop, FrameworkElement.WidthProperty, wide, w, 0, Glide.Long, Glide.Swift, null); RectAnimation cut = new RectAnimation(new Rect(from, 0, wide, nav.ActualHeight), hole.Rect, TimeSpan.FromMilliseconds(Glide.Long)); cut.EasingFunction = Glide.Swift; cut.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(cut, 60); hole.BeginAnimation(RectangleGeometry.RectProperty, cut);
+            /* it covers the new word and its number from the first moment, and what comes after is only its tail, shorter each time: never half a word in it */ double left = from < x ? Math.Max(from, x - Tail_) : x, right = from + wide > x + w ? Math.Min(from + wide, x + w + Tail_) : x + w;
+            Glide.Run(t, TranslateTransform.XProperty, left, x, 0, Glide.Panel, Glide.Swift, null); Glide.Run(drop, FrameworkElement.WidthProperty, right - left, w, 0, Glide.Panel, Glide.Swift, null); RectAnimation cut = new RectAnimation(new Rect(left, 0, right - left, nav.ActualHeight), hole.Rect, TimeSpan.FromMilliseconds(Glide.Panel)); cut.EasingFunction = Glide.Swift; cut.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(cut, 60); hole.BeginAnimation(RectangleGeometry.RectProperty, cut);
         }
         /// Opens on a part, or goes from the one that is open to another.
         internal void Open_(string id)
