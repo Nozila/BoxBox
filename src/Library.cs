@@ -260,7 +260,7 @@ namespace BoxBox
         /// A whole file was once taken for a broken one, in the second the program opened, and nobody knows what got in the way. So nothing is called broken before it was read three times. Why the first time failed stays written beside it, only when a later one went well.
         internal const string Slip = "leitura-repetida.txt"; internal static T Parsed<T>(string file, Func<string, T> parse)
         {
-            Exception why = null; for (int i = 0; ; i++) try { string s = Text(file); T x = parse != null ? parse(s) : Js().Deserialize<T>(s); if (why != null) try { File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file)), Slip), DateTime.Now + " " + Path.GetFileName(file) + "\r\n" + why); } catch (IOException) { } catch (UnauthorizedAccessException) { } return x; } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception e) { if (i == 2) throw; why = e; System.Threading.Thread.Sleep(60); }
+            Exception why = null; for (int i = 0; ; i++) try { string s = Text(file); T x = parse != null ? parse(s) : Js().Deserialize<T>(s); if (why != null) try { File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file)), Slip), DateTime.Now + " " + Path.GetFileName(file) + "\r\n" + why); } catch (IOException) { } catch (UnauthorizedAccessException) { } return x; } catch (IOException) { throw; } catch (UnauthorizedAccessException) { throw; } catch (Exception e) { if (i == 2) { Aside(file); throw; } why = e; System.Threading.Thread.Sleep(60); }
         }
         public static string Text(string file) { string s = Raw(file); return Dear(file) && !Sound(s) ? Mend(file, s) : s; }
         static string Raw(string file) { int most = Shut(file) ? 2 : 20; /* who did not open a moment ago is not waited for so long again */ for (int i = 0; ; i++) try { string s = File.ReadAllText(file); Shut_(file, false); return s; } catch (IOException) { if (!Again_(file, i, most)) throw; } catch (UnauthorizedAccessException) { if (!Again_(file, i, most)) throw; } }
@@ -292,7 +292,7 @@ namespace BoxBox
         /// The file came back from a crash with nothing inside: the one of a moment before takes its place, and the broken one is kept for the notice.
         static string Mend(string file, string broken)
         {
-            string from = file + Copy; if (!Whole(from)) return broken; try { string s = File.ReadAllText(from); try { File.Copy(file, file + ".invalido", true); if (!Whole(file)) Put(file, Encoding.UTF8.GetBytes(s), false); } catch (IOException) { } catch (UnauthorizedAccessException) { } return s; } catch (IOException) { return broken; } catch (UnauthorizedAccessException) { return broken; }
+            string from = file + Copy; if (!Whole(from)) return broken; try { string s = File.ReadAllText(from); try { Aside(file); if (!Whole(file)) Put(file, Encoding.UTF8.GetBytes(s), false); } catch (IOException) { } catch (UnauthorizedAccessException) { } return s; } catch (IOException) { return broken; } catch (UnauthorizedAccessException) { return broken; }
         }
         /// Written beside, made to reach the disk and then swapped, so that a crash in the middle never leaves half a file.
         public static bool Write(string file, string text) { return Write(file, text, Dear(file)); }
@@ -306,11 +306,22 @@ namespace BoxBox
         /// It opened, and what is inside is not whole. In use by another program at that instant is something else: a match history that was fine was announced as damaged because of it.
         internal static bool Spoilt(string file) { try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (StreamReader r = new StreamReader(f, Encoding.UTF8)) return !Sound(r.ReadToEnd()); } catch (IOException) { } catch (UnauthorizedAccessException) { } return false; }
         /// It could not be used, after every try: it is kept for the notice, and the reason stays written beside it.
-        internal static void Bad(string file, Exception why) { try { File.Copy(file, file + ".invalido", true); File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file)), Slip), DateTime.Now + " " + Path.GetFileName(file) + "\r\n" + why); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        internal static void Bad(string file, Exception why) { try { Aside(file); File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file)), Slip), DateTime.Now + " " + Path.GetFileName(file) + "\r\n" + why); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        /// What did not open is kept before anything else is written in its place. A copy that has something is never given up for an empty one, and two different ones stay both.
+        internal static bool Aside(string file)
+        {
+            string to = file + ".invalido"; try { byte[] now = File.ReadAllBytes(file); if (File.Exists(to)) { if (Array.TrueForAll(now, Blank_)) return true; byte[] was = File.ReadAllBytes(to); if (Alike(was, now)) return true; if (!Array.TrueForAll(was, Blank_)) File.Copy(to, to + "-antes", true); } File.WriteAllBytes(to, now); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+        }
+        static bool Blank_(byte b) { return b == 0 || Blank(b); } static bool Alike(byte[] a, byte[] b) { if (a.Length != b.Length) return false; for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false; return true; }
+        /// Whole at both ends and still not readable in the middle: only asked once for each file, before this program writes it for the first time, because from then on what is there is ours.
+        static readonly HashSet<string> ours = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        static bool Torn(string file) { string f = Path.GetFullPath(file); lock (ours) if (ours.Contains(f)) return Spoilt(file); bool bad = Torn(file, true); lock (ours) ours.Add(f); return bad; }
+        /// Is there something inside that cannot be read? Empty or absent is not that.
+        internal static bool Torn(string file, bool deep) { try { if (!File.Exists(file) || new FileInfo(file).Length == 0) return false; if (Spoilt(file)) return true; if (deep) Js().DeserializeObject(File.ReadAllText(file).Trim('\uFEFF')); return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (ArgumentException) { return true; } catch (InvalidOperationException) { return true; } }
         static bool Blank(byte b) { return b == 32 || b == 9 || b == 10 || b == 13 || b == 0xEF || b == 0xBB || b == 0xBF; /* the last three only mark the kind of text */ }
         public static bool Write(string file, string text, bool keep)
         {
-            if (Shut(file)) return false; try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) { if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && File.Exists(file) && new FileInfo(file).Length > 0 && Spoilt(file) && !File.Exists(file + ".invalido")) try { File.Copy(file, file + ".invalido"); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* what was broken may still be worth something */ Put(file, b, keep); } return true; }
+            if (Shut(file)) return false; try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) { if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Torn(file) && !Aside(file)) return false; /* what was broken may still be worth something */ Put(file, b, keep); } return true; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         /// What is already on the disk is not written again: the disk is not woken for nothing.
