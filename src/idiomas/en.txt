@@ -7998,3 +7998,7 @@ Resolução e taxa de atualização.	Resolution and refresh rate.
 Quanto cada disco tem livre.	How much each disk has free.
 Atualizações e drivers que esperam.	Updates and drivers waiting.
 Modo de energia e bateria.	Power mode and battery.
+Os jogos grátis da semana.	The free games of the week.
+Jogos pagos que estão saindo de graça.	Paid games going free.
+Outras lojas	Other stores
+A lista do GamerPower, com GOG, itch.io e mais.	The GamerPower list, with GOG, itch.io and more.
