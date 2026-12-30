@@ -147,7 +147,7 @@ namespace BoxBox
     /// The part "Sobre" of a game that is not of Steam.
     sealed partial class Ui
     {
-        string leafletOf; Leaflet leaflet; List<Feats> won; List<string[]> goals; bool leafletBusy, leafletLost, goalsOpen; internal bool sampleOutside; readonly Dictionary<string, int> sought_ = new Dictionary<string, int>(); /* how many times each game was looked for: only the last one counts */
+        string leafletOf; Leaflet leaflet; List<Feats> won; List<string[]> goals; bool leafletBusy, leafletLost, goalsOpen; internal bool sampleOutside; string sampleSteam; readonly Dictionary<string, int> sought_ = new Dictionary<string, int>(); /* how many times each game was looked for: only the last one counts */
         bool Past__(string at, int turn) { lock (sought_) { int n; return sought_.TryGetValue(at, out n) && n != turn; } }
         /// pick: what the person chose, "" to look again from the start. near: only what is on this disk. The name of the game only goes out with near off.
         void Learn(GameInfo g, string pick, bool near)
