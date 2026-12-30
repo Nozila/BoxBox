@@ -1300,12 +1300,12 @@ nada	tarefa marcada	a cada 200 anos me lembra	2026-12-30 10:00
 todo dia às 20:00 | 2026-12-30 20:00:00 | me lembra do jantar	tarefa marcada	todo dia às 8 da noite me lembra do jantar	2026-12-30 10:00
 toda sexta às 17:00 | 2027-01-01 17:00:00 | me lembra de salvar	tarefa marcada	toda sexta-feira às 17h me lembra de salvar	2026-12-30 10:00
 todo sábado às 9:00 | 2027-01-02 09:00:00 | organiza os downloads	tarefa marcada	todos os sábados às 9h organiza os downloads	2026-12-30 10:00
-?	tarefa marcada	todo dia de manhã me lembra do café	2026-12-30 10:00
-?	tarefa marcada	todo dia à noite me lembra do remédio	2026-12-30 10:00
-?	tarefa marcada	todo fim de semana me lembra de regar	2026-12-30 10:00
-?	tarefa marcada	no fim de semana me lembra de regar	2026-12-30 10:00
-?	tarefa marcada	cria um documento com o roteiro do fim de semana	2026-12-30 10:00
-?	tarefa marcada	responde em 3 dias úteis	2026-12-30 10:00
+todo dia às 8:00 | 2026-12-31 08:00:00 | me lembra do café	tarefa marcada	todo dia de manhã me lembra do café	2026-12-30 10:00
+todo dia às 20:00 | 2026-12-30 20:00:00 | me lembra do remédio	tarefa marcada	todo dia à noite me lembra do remédio	2026-12-30 10:00
+nos fins de semana às 9:00 | 2027-01-02 09:00:00 | me lembra de regar	tarefa marcada	todo fim de semana me lembra de regar	2026-12-30 10:00
+nada	tarefa marcada	no fim de semana me lembra de regar	2026-12-30 10:00
+nada	tarefa marcada	cria um documento com o roteiro do fim de semana	2026-12-30 10:00
+nada	tarefa marcada	responde em 3 dias úteis	2026-12-30 10:00
 2026-12-31 08:00:00 | abre o YouTube	uma vez só	amanhã às 8h abre o YouTube	2026-12-30 10:00
 2026-12-30 23:00:00 | desliga a luz	uma vez só	às 23h desliga a luz	2026-12-30 10:00
 2026-12-30 23:00:00 | desliga a luz	uma vez só	desliga a luz às 23h	2026-12-30 10:00
@@ -1350,7 +1350,7 @@ Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	tare
 Fazer o quê, todo dia às 8:00? Escreva tudo junto: todo dia às 8h me diz o tempo.	tarefas	2026-12-30 10:00	todo dia às 8h
 nada	tarefas	2026-12-30 10:00	todo dia eu corro às 8h
 Combinado: todo dia às 8:00. A próxima é amanhã às 8:00.	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de correr?
-?	tarefas	2026-12-30 10:00	lembra que eu corro todo dia às 8h
+nada	tarefas	2026-12-30 10:00	lembra que eu corro todo dia às 8h
 nada	tarefas	2026-12-30 10:00	anota comprar pão todo dia
 De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo
 Combinado: todo dia às 8:00. A próxima é amanhã às 8:00. ¦ Suas tarefas: / • Me diz o tempo em Campinas, todo dia às 8:00	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo em Campinas ¦ minhas tarefas
@@ -1362,31 +1362,31 @@ nada	tarefas	2026-12-30 10:00	apaga a tarefa
 nada [hoje às 11:00] ¦ Alongar. [amanhã às 11:00] ¦ nada [amanhã às 11:00] ¦ Alongar. [amanhã às 11:00] ¦ nada [amanhã às 11:00]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	30,60,61,1500,1501
 Alongar. Era hoje às 11:00. [amanhã às 11:00] ¦ Alongar. Era hoje às 11:00. [amanhã às 11:00]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	65,1510
 Alongar. Era ontem às 11:00. [hoje às 11:00] ¦ nada [hoje às 11:00] ¦ Alongar. [amanhã às 11:00]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	1000,1000,1500
-?	tarefas na hora	2026-12-30 10:00	a cada 30 minutos me lembra de piscar	30,60,200,229,230
+Piscar. [hoje às 11:00] ¦ Piscar. [hoje às 11:30] ¦ Piscar. [hoje às 13:50] ¦ nada [hoje às 13:50] ¦ Piscar. [hoje às 14:20]	tarefas na hora	2026-12-30 10:00	a cada 30 minutos me lembra de piscar	30,60,200,229,230
 Regar. [amanhã às 9:00; amanhã às 11:00] ¦ Lixo. [07/01 às 9:00; hoje às 11:00] ¦ nada [07/01 às 9:00; hoje às 11:00] ¦ Regar. [07/01 às 9:00; amanhã às 11:00] ¦ Lixo. + Regar. Era 01/01 às 11:00. [14/01 às 9:00; hoje às 11:00]	tarefas na hora	2026-12-30 10:00	toda quinta às 9h me lembra do lixo ¦ todo dia às 11h me lembra de regar	60,1380,1440,1500,11460
 Fechamento. [31/01 às 10:00] ¦ nada [31/01 às 10:00] ¦ nada [hoje às 10:00]	tarefas na hora	2026-12-30 10:00	todo dia 31 às 10h me lembra do fechamento	1440,1441,46000
 nada [Parada] ¦ nada [Parada]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar ¦ pausa a tarefa alongar	60,1500
-?	pedido de meta	meta: comparar três monitores
-?	pedido de meta	cria uma meta de ler dez livros
-?	pedido de meta	pesquisa notebooks até 4 mil e só para quando achar um com 144 Hz
-?	pedido de meta	minha meta é economizar 500 reais
-?	pedido de meta	ele só para quando cansa de jogar bola
-?	pedido de meta	oi
-?	pedido de meta	Meta : arrumar as fotos da viagem
-?	pedido de meta	procura uma receita de bolo e não desiste até achar uma sem leite
-?	pedido de meta	meta: ler
-?	meta provada	R$ 1.389,00 à vista	Monitor X: r$ 1.389,00 à vista hoje
-?	meta provada	R$ 1.399,00 à vista	Monitor X: R$ 1.389,00 à vista
-?	meta provada	ok	ok
-?	meta provada	o total é de 42 reais	Somando tudo, O TOTAL é de 42 reais.
-?	meta provada	umapalavrasocomprida	umapalavrasocomprida
-?	meta do mundo	Preço do monitor em três lojas
-?	meta do mundo	Data de lançamento do jogo
-?	meta do mundo	Somar as despesas de janeiro
-?	meta do mundo	Texto de convite para a festa
-?	meta do mundo	Quem ganhou a copa
-?	meta do mundo	Lista de links úteis
-?	metas	2026-12-30 10:00	minhas metas
-?	metas	2026-12-30 10:00	para a meta
-?	metas	2026-12-30 10:00	continua a meta de somar
-?	metas	2026-12-30 10:00	apaga a meta de somar as contas
+comparar três monitores	pedido de meta	meta: comparar três monitores
+ler dez livros	pedido de meta	cria uma meta de ler dez livros
+pesquisa notebooks até 4 mil e só para quando achar um com 144 Hz	pedido de meta	pesquisa notebooks até 4 mil e só para quando achar um com 144 Hz
+nada	pedido de meta	minha meta é economizar 500 reais
+nada	pedido de meta	ele só para quando cansa de jogar bola
+nada	pedido de meta	oi
+arrumar as fotos da viagem	pedido de meta	Meta : arrumar as fotos da viagem
+procura uma receita de bolo e não desiste até achar uma sem leite	pedido de meta	procura uma receita de bolo e não desiste até achar uma sem leite
+nada	pedido de meta	meta: ler
+sim	meta provada	R$ 1.389,00 à vista	Monitor X: r$ 1.389,00 à vista hoje
+não	meta provada	R$ 1.399,00 à vista	Monitor X: R$ 1.389,00 à vista
+não	meta provada	ok	ok
+sim	meta provada	o total é de 42 reais	Somando tudo, O TOTAL é de 42 reais.
+não	meta provada	umapalavrasocomprida	umapalavrasocomprida
+sim	meta do mundo	Preço do monitor em três lojas
+sim	meta do mundo	Data de lançamento do jogo
+não	meta do mundo	Somar as despesas de janeiro
+não	meta do mundo	Texto de convite para a festa
+sim	meta do mundo	Quem ganhou a copa
+sim	meta do mundo	Lista de links úteis
+Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	metas	2026-12-30 10:00	minhas metas
+Não tenho essa meta.	metas	2026-12-30 10:00	para a meta
+Não tenho essa meta.	metas	2026-12-30 10:00	continua a meta de somar
+Não tenho essa meta.	metas	2026-12-30 10:00	apaga a meta de somar as contas

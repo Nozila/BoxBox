@@ -649,8 +649,8 @@ mod tests {
             heard.borrow_mut().push(system.to_owned());
             Some(Ok(if system.contains("Você é um ajudante") {
                 parts.set(parts.get() + 1);
-                if parts.get() == 1 { "dividir_em_partes {\"partes\": \"um dois tres\\nquatro cinco\"}\nusar_computador {\"tarefa\": \"abre o navegador\"}".to_owned() } else { format!("Feito ({}).", user.contains("Isto já é uma parte") && user.contains("Isso é do pedido inteiro")) }
-            } else if user.contains("Feito (") {
+                if parts.get() == 1 { "dividir_em_partes {\"partes\": \"um dois tres\\nquatro cinco\"}\nusar_computador {\"tarefa\": \"abre o navegador\"}".to_owned() } else { format!("São 42 ({}).", user.contains("Isto já é uma parte") && user.contains("Isso é do pedido inteiro")) }
+            } else if user.contains("São 42 (") {
                 "As duas somas estão prontas.".to_owned()
             } else {
                 "dividir_em_partes {\"partes\": \"- somar janeiro\\n- somar fevereiro\"}".to_owned()
@@ -658,7 +658,7 @@ mod tests {
         };
         let mut kit = Kit::new("soma janeiro e fevereiro", day(), &Nothing, false);
         assert_eq!(kit.work("sistema", "soma janeiro e fevereiro", &think), Some(Ok("As duas somas estão prontas.".to_owned())));
-        assert!(kit.material().contains("Feito (true)") || parts.get() == 3, "{}", kit.material());
+        assert!(kit.material().contains("São 42 (true)") && parts.get() == 3, "{}", kit.material());
         assert!(kit.hand.is_none() && !heard.borrow()[1].contains("\n- usar_computador"));
     }
 }

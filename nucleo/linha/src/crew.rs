@@ -230,7 +230,12 @@ mod tests {
         {
             let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
             assert_eq!(hears(&mut bell, &crew, 2), ["Hora da tarefa: abre o YouTube. Vou usar a tela.", "Fiz “abre o YouTube”: Pronto, Abre o YouTube."]);
-            assert!(bell.look(home::now()).is_empty() && bell.due().0.is_empty() && idle(&book));
+            assert!(bell.look(home::now()).is_empty() && bell.due().0.is_empty());
+            // It is told a moment before the turn is given back.
+            assert!((0..100).any(|_| {
+                thread::sleep(Duration::from_millis(50));
+                idle(&book)
+            }));
         }
         assert!(book.read().expect("read").write().contains("Pronto, Abre o YouTube."));
         // One that only tells takes no task away from who does them.
