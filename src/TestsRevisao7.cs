@@ -80,5 +80,16 @@ namespace BoxBox
             }
             finally { Again.Tidy(true); Hearer.Small = small; Hearer.Sharp = sharp; }
         }
+        /// The name of who gets a message is in no list of this computer.
+        static void Name7_()
+        {
+            Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Krita", "a" } }; }; Apps.Forget(); try
+            {
+                Table("o desempate não troca o nome de quem recebe", new string[] { "manda oi para a Marina;Manda oi para a Malina.;manda oi para a marina|Manda oi para a Malina.", "avisa a Marina que cheguei;Avisa a Malina que cheguei;avisa a marina que cheguei|Avisa a Malina que cheguei", "liga pro Carlo;Liga pro Karlos;liga pro carlo|Liga pro Karlos", "pesquisa uma gaveta de madeira;Pesquisa uma caveta de madeira.;pesquisa uma gaveta de madeira|Pesquisa uma gaveta de madeira." }, delegate(string s) { string[] p = s.Split(';'); return Doubt.Vote(p[0], p[1], p[2]); });
+                string[] often = { "manda oi para a Marina", "manda recado para a Marina", "manda foto para a Marina" }; Check("nem o costume, nem o que está escrito aqui, nem a IA", Doubt.Habit("manda oi para a Malina", often) == "manda oi para a Malina" && Doubt.Fits("manda oi para a Malina", "manda oi para a Marina", often) == "manda oi para a Malina" && !Doubt.Close("manda oi para a Malina", "manda oi para a Marina"));
+                Table("onde vai o nome de alguém", new string[] { "manda oi para a|sim", "envia a foto pra minha|sim", "chama o|sim", "avisa|sim", "manda a foto para a Ana|sim", "procura a foto do|não", "abre o|não", "toca a trilha do|não" }, delegate(string s) { string[] w = (s + " x").Split(' '); return Doubt.Person(w, w.Length - 1) ? "sim" : "não"; });
+            }
+            finally { Apps.Source = had; Apps.Forget(); }
+        }
     }
 }
