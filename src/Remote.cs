@@ -280,7 +280,7 @@ namespace BoxBox
             {
                 using (Pixels.Real()) lock (eyes)
                 {
-                    long until = watch.ElapsedMilliseconds + Wait; if (round < epoch) return null; if (round != epoch) { lock (marks) { epoch = round; number = acked = 0; } shown = null; if (quilt != null) quilt.Forget(); if (mover != null) mover.Fresh(); } while (true)
+                    long until = watch.ElapsedMilliseconds + Wait; if (!Now(k)) return null; /* one of the page of before, still in line, must not say where the count of the new one is */ if (round < epoch) return null; if (round != epoch) { lock (marks) { epoch = round; number = acked = 0; } shown = null; if (quilt != null) quilt.Forget(); if (mover != null) mover.Fresh(); } while (true)
                     {
                         lock (gate) if (state != "on" || key != k) return null; long rest = Rest(watch.ElapsedMilliseconds); if (rest > 0) { Thread.Sleep((int)Math.Min(25, rest)); if (rest > 25) continue; } byte flags = Yielding ? Frame_.Yields : (byte)0; long at = watch.ElapsedMilliseconds; bool dark = locked() || !wrist.Here(); Walls here = Survey(250);
                         if (!dark) { int i = here.Pick(which, Int(body, "s"), watched); Rectangle want = i < 0 ? new Rectangle() : here.All[i].Area; if (i >= 0) { watched = here.All[i].Id; showing = i; } if (i < 0) dark = true; else if (eye == null || eye.Where != want) { Blind(); try { eye = open(want); quilt = new Quilt(want.Width, want.Height); seen = want; } catch (InvalidOperationException) { dark = true; } } }
