@@ -31,23 +31,11 @@ fn clean(text: &str) -> String {
 }
 
 /// What this program itself says to write, and that the forms do not have.
-const OWN: [(&str, &str); 18] = [
+const OWN: [(&str, &str); 6] = [
     ("always go ahead|go ahead always", "pode fazer sempre"),
     ("(?:yes,? )?go ahead", "pode fazer"),
     ("undo (?:the )?files", "desfaz os arquivos"),
     ("(?:yes,? )?(?:you can|go ahead and) organi[sz]e(?: it| them)?", "pode organizar"),
-    (r"(?:(?:set|put|turn) )?(?:the )?(?:volume|sound) (?:to |at |down to |up to )?(\d{1,3}) ?(?:%|percent)?", "volume em {1}"),
-    (r"(?:turn|bring) (?:the )?(?:volume|sound) up|(?:turn|bring) up (?:the )?(?:volume|sound)|(?:raise|increase) (?:the )?(?:volume|sound)", "aumenta o volume"),
-    (r"(?:turn|bring) (?:the )?(?:volume|sound) down|(?:turn|bring) down (?:the )?(?:volume|sound)|(?:lower|decrease|reduce) (?:the )?(?:volume|sound)", "abaixa o volume"),
-    (r"mute(?: (?:the )?(?:volume|sound|computer|pc))?|turn off (?:the )?sound", "tira o som"),
-    (r"unmute(?: (?:the )?(?:volume|sound|computer|pc))?|turn on (?:the )?sound", "liga o som"),
-    (r"(?:(?:set|put|turn) )?(?:the )?(?:screen )?brightness (?:to |at |down to |up to )?(\d{1,3}) ?(?:%|percent)?", "brilho em {1}"),
-    (r"(?:turn|bring) (?:the )?(?:screen )?brightness up|(?:turn|bring) up (?:the )?(?:screen )?brightness|(?:raise|increase) (?:the )?(?:screen )?brightness", "aumenta o brilho"),
-    (r"(?:turn|bring) (?:the )?(?:screen )?brightness down|(?:turn|bring) down (?:the )?(?:screen )?brightness|(?:lower|decrease|reduce|dim) (?:the )?(?:screen )?brightness", "abaixa o brilho"),
-    (r"(?:what's|what is|how loud is) (?:the |my )?(?:volume|sound)(?: level| at)?", "qual o volume"),
-    (r"(?:what's|what is) (?:the |my )?(?:screen )?brightness(?: level| at)?", "qual o brilho"),
-    (r"(?:turn|switch) (on|off) (?:the |my )?(wi-?fi|bluetooth)", "{1m} o {2}"),
-    (r"(?:turn|switch) (?:the |my )?(wi-?fi|bluetooth) (on|off)", "{2m} o {1}"),
     (r"(?:what|which) games? (?:do i have|are)(?: installed)?(?: (?:on|in) (?:this|my) (?:pc|computer|laptop))?|(?:list|show)(?: me)? (?:all )?my games", "quais jogos tenho instalados"),
     (r"(?:let me know|notify me|alert me|tell me) when (?:a |an |any |the )?(?:new )?(?:file|download) (?:arrives|shows up|finishes|is done)(?: in (?:the |my )?downloads)?", "me avisa quando chegar um arquivo nos downloads"),
 ];

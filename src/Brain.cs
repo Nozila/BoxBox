@@ -79,7 +79,7 @@ namespace BoxBox
         internal static bool Works(string text, Around a) { return a.Config.Has("agent") && Reflex.Acts(text) && Talk.Words(text).Count >= 7 && Apps.Named(text).Count > 0 && Songs.Parse(text) == null && !Regex.IsMatch(Talk.Plain(text), @"\b(?:lembr\w*|anot\w*|timer|alarme|despert\w*|cronometr\w*)\b"); }
         /// "faz o que eu pedi": the last request, done for real this time.
         internal static bool Asked(string text) { return Regex.IsMatch(Talk.Plain(text ?? "").Trim().TrimEnd('.', '!', '?'), @"^(?:(?:mas|cara|po|mano|nao|entao|so|agora)[, ]+)*(?:faz|faca|fazer|executa|cumpre|do|just do)(?: ai| logo| entao| direito| so)* (?:o que|oq|o q|aquilo que|what)(?: eu| i)?(?: te| ja)? (?:pedi|falei|mandei|disse|asked|said)(?: \w+){0,3}$"); }
-        static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a); d.Quick = r != null; if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
+        static Reply Fixed(string text, Diary d, Around a) { Reply r = Rules(text, d, a) ?? Bared(text, d, a); d.Quick = r != null; if (r != null && r.Later == null && r.Act == null) Bill.Free(); return r; }
         /// Something to be done on the screen goes to the agent. Without a key, only what it knows how to do by itself.
         static Reply Doing(string text, Diary d, Around a)
         {
@@ -256,7 +256,7 @@ namespace BoxBox
 
         static Reply Morning(string all, Diary d, Around a)
         {
-            if (!Regex.IsMatch(all, "^ (?:bom dia|meu resumo|resumo|resumo do dia|o que tenho (?:pra )?hoje|me atualiza|briefing) $")) return null; if (a.Read != null && (!string.IsNullOrEmpty(d.Setup.Calendar) || Ai.Ready && d.Setup.Mode != "saver")) return Slow(Lang.T("Montando seu resumo…"), delegate { return Brief(a); }); return new Reply(Summary(d, a));
+            return Dawn.IsMatch(all) ? Today_(d, a) : null;
         }
         /// Each kind apart: a disk that went away is not a computer that fell.
         internal static string Fell(List<Failure> l)

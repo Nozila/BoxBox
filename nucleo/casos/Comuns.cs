@@ -329,12 +329,25 @@ namespace BoxBox
                 case "quem faz o quê": return Landed.Role(a(0), a(1));
                 case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
-                case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "já acabou": return Landed.Ended(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); } break;
+                case "casa": return Housed_(a(0));
+                case "porta do roteador": return Doored_(a(0));
+                case "preço": return Wishes.Cost(a(0), delegate(string url) { return a(url.Contains("storesearch") ? 1 : 2); }, new DateTime(2026, 12, 30, 9, 0, 0));
+                case "ordem": return Reflex.Acts(a(0)) ? "sim" : "não";
+                case "correio": switch (a(0))
+                    {
+                        case "servidor": { string h = Letters.Host(a(1)); return h == null ? "não dá" : h == "" ? "inválido" : h; }
+                        case "saída": return Outbox.Server(new Postbox { Address = a(1) });
+                        case "endereço": return Outbox.Address(a(1)) ? "sim" : "não";
+                        case "palavras": return Letters.Words(a(1));
+                        case "escreve": { bool reply; string to, about, say; return Outbox.Split(a(1), out reply, out to, out about, out say) ? (reply ? "responde " : "") + to + "|" + about + "|" + say : null; }
+                        default: return Posted_(a);
+                    }
+                case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "já acabou": return Landed.Ended(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); case "a hora de": return Landed.At(a(1), a(2)); case "falta até": return Landed.Until(a(1), a(2)); case "economiza": return Landed.Saves(a(1), a(2)); case "comigo": return Landed.Heads(a(1), a(2)); case "sem preço": return Landed.Unpriced(a(1), a(2)); } break;
                 case "o certo ao lado":
                     {
                         Sight w = Window_(a(2), "app.exe"); foreach (Spot x in w.Spots) { if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } int k = x.Name.LastIndexOf(" ["); if (k > 0 && x.Name.EndsWith("]")) { x.Mark = x.Name.Substring(k + 2, x.Name.Length - k - 3); x.Name = x.Name.Substring(0, k); } }
                         List<string> had = new List<string>(a(4).Split('|')); Predicate<string> past = delegate(string n) { return had.Contains(n); };
-                        switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
+                        switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "caixa pronta": return Landed.Boxed(a(1), new List<string>(a(3).Split('|')), w, past); case "hora antiga": return Landed.Unmoved(a(1), w, past); case "um passo": return Landed.Notch(a(1), w); case "chegou no número": return Landed.Level(a(1), w); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
                     }
                 case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3)).ToArray()); return l == "" ? null : l; }
                 case "foi ditado": return Landed.Dictated(a(0), a(1));
@@ -434,6 +447,29 @@ namespace BoxBox
             Action<string, string> list = delegate(string name, string fields) { List<string> s = new List<string>(); foreach (object x in (System.Collections.IEnumerable)all[name]) s.Add(string.Join("|", Array.ConvertAll<string, string>(fields.Split(' '), delegate(string f) { return value(((Dictionary<string, object>)x)[f], f); }))); if (s.Count > 0) o.Add(name + ": " + string.Join("; ", s.ToArray())); };
             list("Alarms", "Kind Text At Made"); list("Shopping", "Name Done"); list("Money", "Value Title Group Time Earned"); list("Pacts", "What Mine Due Done Timed"); list("Events", "Title At Minutes"); list("Notes", "Text Time"); list("Memories", "Text Time"); list("Topics", "Name Time Count About Doubt"); list("Talk", "Mine Topic");
             Dictionary<string, object> setup = (Dictionary<string, object>)all["Setup"]; foreach (string n in new string[] { "Refused", "Last", "City", "Name", "Mode" }) { string v = value(n == "Name" || n == "Mode" ? setup[n] : all[n], n); if (v != "" && v != "normal") o.Add(n + ": " + v); } if (d.Unsure) o.Add("Unsure"); return string.Join(" # ", o.ToArray());
+        }
+
+        /// What a sentence asks of a house that was made up: the service and what goes with it, or what is said back.
+        static string Housed_(string text)
+        {
+            string sent = null; House was = House.Test; House.Test = new House { Address = "http://127.0.0.1" }; foreach (string g in "light.sala|Luz da Sala;light.quarto|Quarto;light.varanda|Luz da varanda;climate.quarto|Ar do quarto;cover.sala|Cortina da sala;fan.sala|Ventilador da sala;switch.cafe|Cafeteira;switch.abajur|Abajur azul;scene.filme|Filme;sensor.t|Temperatura da sala;sensor.u|Umidade do quarto".Split(';')) House.Test.All.Add(new Gadget { Id = g.Split('|')[0], Name = g.Split('|')[1] });
+            House.Fake = delegate(string how, string path, string body) { if (how == "GET") return path.EndsWith("sensor.t") ? "{\"state\":\"23.4\",\"attributes\":{\"unit_of_measurement\":\"°C\"}}" : "{\"state\":\"unknown\",\"attributes\":{\"unit_of_measurement\":\"%\"}}"; sent = path.Substring(14) + " " + body; return "[]"; }; try { Reply r = House.Answer(" " + string.Join(" ", Talk.Words(text).ToArray()) + " "); if (r == null) return "nada"; string said = r.Later == null ? r.Text : r.Later(); return sent == null ? said : sent + " " + said; } finally { House.Fake = null; House.Test = was; }
+        }
+        /// The question about a door of a router that was made up, or what is asked back.
+        static string Doored_(string text)
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-comuns-rede"), was = Lan.Folder; Func<Subnet> net = HomeTalk.Net; Directory.CreateDirectory(dir); try
+            {
+                Lan.Look(dir); Lan.Edit(delegate(Lan w) { w.All.Clear(); w.When = "2026-12-30 08:00:00"; w.All.Add(new Thing { Id = "g", Ip = "192.168.0.1", Kind = "router", Name = "Roteador", Here = true, Doors = new Dictionary<string, string> { { "igd", "http://192.168.0.1:1/a.xml" } } }); w.All.Add(new Thing { Id = "k", Ip = "192.168.0.12", Kind = "tv", Name = "Console da Bia", Here = true }); w.All.Add(new Thing { Id = "c", Ip = "192.168.0.21", Kind = "camera", Name = "Quintal", Here = true }); });
+                HomeTalk.Net = delegate { return new Subnet { Mine = System.Net.IPAddress.Parse("192.168.0.10"), Gate = System.Net.IPAddress.Parse("192.168.0.1"), Bits = 24 }; }; Around a = new Around(); a.Now = new DateTime(2026, 12, 30, 9, 0, 0); Diary d = new Diary(); Reply r = HomeTalk.Answer(text, " " + string.Join(" ", Talk.Words(text).ToArray()) + " ", d, a); return r == null ? "nada" : (r.Text + (d.Wish == null ? "" : " / " + d.Wish.Tool + " " + d.Wish.Data)).Replace("\n", " / ");
+            }
+            finally { HomeTalk.Net = net; Lan.Look(was); try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+        /// A sentence, and the letters that are in the box: "uid¦head¦body" each.
+        static string Posted_(Func<int, string> a)
+        {
+            List<string[]> l = new List<string[]>(); for (int i = 2; a(i) != ""; i++) l.Add(a(i).Split('¦')); Diary d = new Diary(); Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 9, 0, 0); r.Edit = delegate(Action<Diary> e) { e(d); };
+            Letters.Fake = delegate { return new Postman_(Posted(l.ToArray())); }; try { string text = a(1), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; Reply y = a(0) == "manda" ? Outbox.Answer(text, d, r) : Letters.Answer(text, all, r); return y == null ? "nada" : (y.Later != null ? y.Later() : y.Text).Replace("\n", " / "); } finally { Letters.Fake = null; }
         }
 
         /// How many were read, and every one that is different.

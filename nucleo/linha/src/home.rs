@@ -159,6 +159,13 @@ pub fn money() -> &'static str {
     sign(&locale("LC_MONETARY"))
 }
 
+/// "br": the country of the person, for the prices of the stores.
+pub fn land() -> String {
+    let l = locale("LC_MONETARY");
+    let place = l.split(['.', '@']).next().and_then(|l| l.split_once('_')).map_or("", |l| l.1).to_ascii_lowercase();
+    if place.len() == 2 && place.bytes().all(|b| b.is_ascii_lowercase()) { place } else { "us".to_owned() }
+}
+
 fn sign(l: &str) -> &'static str {
     match l.split(['.', '@']).next().and_then(|l| l.split_once('_')).map_or("", |l| l.1) {
         "BR" => "R$",

@@ -441,6 +441,10 @@ pub fn hasty(request: &str, w: &Sight, to: &Spot, past: &dyn Fn(&str) -> bool) -
     let (ask, head) = (asked_for(request), words(&plain(&w.title)));
     let of = |l: &[String], x: &str| l.iter().any(|a| twin(a, x));
     let ways = ways(request, w, past);
+    // The photo that is to be thrown away is this one.
+    if crate::rather::bins(request, w, past).is_some() {
+        return true;
+    }
     let tried = |x: &Spot| !std::ptr::eq(x, to) && !x.off && !x.name.is_empty() && past(x.name.trim());
     // Nothing here was tried yet: a closed question costs less than going back and coming in again.
     if ways.len() > 1 && near(&ask, w) && !w.spots.iter().any(tried) {

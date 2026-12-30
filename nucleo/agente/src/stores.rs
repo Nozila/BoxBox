@@ -29,7 +29,7 @@ pub struct Game {
 /// What games share, and the runtimes of Linux: nobody plays them.
 const TOOLS: [&str; 5] = ["228980", "250820", "1070560", "1391110", "1628350"];
 
-fn clean(name: &str) -> String {
+pub(crate) fn clean(name: &str) -> String {
     rx!(r"\s+").swap(&name.replace(['™', '®', '©'], ""), " ").trim().trim_end_matches('.').to_owned()
 }
 

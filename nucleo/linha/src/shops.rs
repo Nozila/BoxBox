@@ -2,6 +2,7 @@
 //! asked to the internet nor to the stores, and nothing of theirs is changed.
 use boxbox_agente::lang::t;
 use boxbox_agente::played::{self, Played};
+use boxbox_agente::prices::{self, Gets, Wishes};
 use boxbox_agente::stores::{self, Ask, Game};
 use boxbox_sistema::registry::{self, Hive};
 use std::fs::{metadata, read, read_dir, read_to_string, File};
@@ -22,6 +23,7 @@ pub struct Shops {
 const COUNTS: Duration = Duration::from_secs(12);
 /// More than any of these files has.
 const BIG: u64 = 64 << 20;
+const WISHES: &str = "desejos.json";
 
 fn text(file: &Path) -> Option<String> {
     metadata(file).ok().filter(|m| m.is_file() && m.len() <= BIG)?;
@@ -189,6 +191,43 @@ impl Shops {
     }
 }
 
+/// What the person asked of the prices, of the wish list or of the achievements. The number of the account is only told to Steam here.
+pub fn steam(shops: &Shops, folder: &Path, ask: &prices::Ask, get: Gets) -> Option<String> {
+    let people = || -> Vec<(String, String)> { shops.steam.iter().find_map(|r| text(&r.join("config/loginusers.vdf"))).map_or_else(Vec::new, |t| prices::accounts(&t)) };
+    let (now, zone, land) = (crate::home::now(), crate::home::zone(), crate::home::land());
+    Some(match ask {
+        prices::Ask::Price(name) => prices::cost(name, &land, now, zone, get),
+        prices::Ask::Won(name) => {
+            let people = people();
+            let kept = |app: &str| {
+                let users = shops.steam.iter().flat_map(|r| read_dir(r.join("userdata")).into_iter().flatten().flatten());
+                users.filter_map(|u| prices::feats(&text(&u.path().join("config/librarycache").join(format!("{app}.json")))?).map(|(got, of)| (prices::who(&u.file_name().to_string_lossy(), &people), got, of))).collect()
+            };
+            return prices::won(name, &shops.games(false, false), &kept);
+        }
+        prices::Ask::Wishes(of) => {
+            let file = folder.join(WISHES);
+            let was = Wishes::read(&text(&file).unwrap_or_default());
+            let account = match prices::whose(of.as_deref(), &was.account, &people()) {
+                Ok(id) => id,
+                Err(why) => return Some(why),
+            };
+            if was.account == account && !was.old(now) {
+                return Some(was.says(now, false));
+            }
+            match Wishes::fresh(&account, &land, now, zone, get) {
+                Ok(new) => {
+                    // Not kept, it is only asked again the next time.
+                    let _ = crate::home::write(&file, new.write().as_bytes());
+                    new.says(now, false)
+                }
+                Err(_) if was.account == account && !was.list.is_empty() => was.says(now, true),
+                Err(why) => why,
+            }
+        }
+    })
+}
+
 /// Is Steam open? With it closed nothing is coming.
 fn steam_open() -> bool {
     crate::eyes::programs().iter().any(|p| matches!(p.to_lowercase().as_str(), "steam" | "steam_osx" | "steam.exe"))
@@ -210,6 +249,36 @@ pub fn uncounted() -> String {
 mod tests {
     use super::*;
     use std::fs::{create_dir_all, write};
+
+    #[test]
+    fn the_wishes_and_the_achievements_of_an_account() {
+        let root = std::env::temp_dir().join(format!("boxbox-desejos-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let put = |f: &str, s: &str| {
+            let f = root.join(f);
+            create_dir_all(f.parent().expect("a folder")).and_then(|()| write(f, s)).expect("written");
+        };
+        put("steam/config/loginusers.vdf", "\"users\" { \"76561197960265735\" { \"AccountName\" \"lia\" \"PersonaName\" \"Lia\" } }");
+        put("steam/steamapps/appmanifest_10.acf", "\"AppState\" { \"appid\" \"10\" \"name\" \"Lua Torta\" \"StateFlags\" \"4\" \"installdir\" \"Lua\" }");
+        put("steam/userdata/7/config/librarycache/10.json", r#"[["achievements",{"data":{"nAchieved":12,"nTotal":40}}]]"#);
+        let s = Shops { steam: vec![root.join("steam")], ..Shops::default() };
+        assert_eq!(steam(&s, &root, &prices::Ask::Won("lua torta".to_owned()), &|_| None).as_deref(), Some("Lua Torta: 12 de 40."));
+        let asked = std::cell::RefCell::new(Vec::new());
+        let get = |url: &str| {
+            asked.borrow_mut().push(url.to_owned());
+            Some(if url.contains("GetWishlist") { r#"{"response":{"items":[{"appid":10}]}}"# } else { r#"{"response":{"store_items":[{"appid":10,"name":"Lua Torta","best_purchase_option":{"formatted_final_price":"R$ 5,00"}}]}}"# }.to_owned())
+        };
+        let ask = prices::Ask::Wishes(None);
+        let says = Some("Nenhum dos 1 jogos da sua lista está com desconto.");
+        assert_eq!(steam(&s, &root, &ask, &get).as_deref(), says);
+        assert!(asked.borrow()[0].ends_with("steamid=76561197960265735"));
+        // What was asked less than an hour ago is not asked again, and what is kept is told when nobody answers.
+        assert_eq!((steam(&s, &root, &ask, &get).as_deref(), asked.borrow().len()), (says, 2));
+        let old = Wishes { time: None, ..Wishes::read(&text(&root.join(WISHES)).expect("kept")) };
+        put(WISHES, &old.write());
+        assert!(steam(&s, &root, &ask, &|_| None).is_some_and(|s| s.ends_with("Isto é da última vez.")));
+        let _ = std::fs::remove_dir_all(root);
+    }
 
     #[test]
     fn the_games_of_every_store() {

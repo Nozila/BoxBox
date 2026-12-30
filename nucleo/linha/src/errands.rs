@@ -19,9 +19,11 @@ use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
 use boxbox_agente::own::Own;
 use boxbox_agente::page;
+use boxbox_agente::post::{self, Post};
 use boxbox_agente::shelf::{data, order, Files};
 use boxbox_agente::term;
 use boxbox_agente::tr;
+use boxbox_agente::yard::{self, Yard};
 use boxbox_agente::{counsel, knobs, played};
 use boxbox_sistema::machine::{self, Battery};
 use std::path::{Path, PathBuf};
@@ -43,6 +45,8 @@ pub struct Errands<'a> {
     pub own: &'a dyn Fn(&Own) -> Option<String>,
     /// None when this computer does not say where the person's folders are.
     pub drawer: Option<&'a Drawer>,
+    pub mail: &'a dyn Post,
+    pub yard: &'a dyn Yard,
 }
 
 /// An address of the internet, by the curl of the system.
@@ -66,6 +70,7 @@ pub fn own(book: &Book, stop: &Stop, what: &Own) -> Option<String> {
         Own::Knob(said) => knobs::turn(said, &panel, cfg!(windows)),
         Own::Song(song) => Some(knobs::play(song, &panel)),
         Own::Shops(ask) => Shops::here().answer(ask),
+        Own::Steam(ask) => shops::steam(&Shops::here(), book.folder(), ask, &|url| get(url, stop).ok()),
         Own::Played(said) => {
             let (l, open) = (shops::played(book.folder(), &Shops::here()), Games::here().name().filter(|n| !n.is_empty()));
             Some(if l.is_empty() && open.is_none() { shops::uncounted() } else { played::answer(said, &l, open.as_deref()) })
@@ -120,6 +125,14 @@ impl Errands<'_> {
         let (tool, files, goal) = order(wish);
         if tool == term::TOOL {
             return self.command(&data(wish));
+        }
+        if tool == post::TOOL {
+            aside(&t("Mandando o e-mail…"));
+            return self.mail.send(&data(wish));
+        }
+        if yard::TOOLS.contains(&tool.as_str()) {
+            aside(&t("Falando com a casa…"));
+            return yard::sure(&tool, &data(wish), self.yard);
         }
         if tool == cells::OP {
             return self.shift(&tool, &data(wish));
@@ -188,6 +201,14 @@ impl House for Errands<'_> {
 
     fn battery(&self) -> bool {
         machine::battery() != Battery::Absent
+    }
+
+    fn mail(&self) -> Option<&dyn Post> {
+        Some(self.mail)
+    }
+
+    fn yard(&self) -> Option<&dyn Yard> {
+        Some(self.yard)
     }
 
     fn own(&self, what: &Own) -> Option<String> {

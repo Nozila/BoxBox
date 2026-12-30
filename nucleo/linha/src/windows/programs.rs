@@ -134,6 +134,12 @@ pub fn named(w: &Window, name: &str) -> bool {
     plain(&format!("{} {}", w.title, w.app)).contains(name.split(' ').next().unwrap_or(""))
 }
 
+/// A window that was open before, came to the front after "abrir" and has not the name of what was opened. After four seconds it is
+/// taken: a few programs show in it another name. `Hands.Other_`.
+pub fn other(named: bool, spent: u64) -> bool {
+    !named && spent < 4000
+}
+
 /// A window of it that is already open.
 pub fn open_already<'a>(all: &'a [Window], name: &str) -> Option<&'a Window> {
     let ends = [format!(" - {name}"), format!(" – {name}")];
@@ -238,6 +244,11 @@ mod tests {
         let here = std::env::current_exe().expect("this program").to_string_lossy().into_owned();
         assert_eq!(located("Google Chrome", &|_, _, _| Some(here.clone())), None);
         assert_eq!((located("Steam", &|_, _, _| Some(here.clone())), located("edge", &|_, _, _| None)), (None, None));
+    }
+
+    #[test]
+    fn a_window_that_only_came_to_the_front_is_not_it() {
+        assert!(other(false, 800) && !other(true, 800) && !other(false, 4500));
     }
 
     /// "programa que já estava aberto, com outro título", in src/TestsAgent.cs.

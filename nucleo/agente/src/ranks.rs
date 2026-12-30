@@ -15,7 +15,18 @@ struct Value {
 fn side(ask: &str) -> Option<f64> {
     let low = rx!(r"\bmais (?:em conta|cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?|vazi[oa]s?|ras[oa]s?|estreit[oa]s?|fri[oa]s?|pequen[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
     let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?|chei[oa]s?|fund[oa]s?|larg[oa]s?|quentes?|grandes?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
-    (low != high).then_some(if high { 1.0 } else { -1.0 })
+    if low == high {
+        // "Ocupa mais", "pesa menos", "custa mais": the measure is in the verb.
+        let verb = takes(ask).filter(|_| !low)?;
+        return Some(if verb.1 { 1.0 } else { -1.0 });
+    }
+    Some(if high { 1.0 } else { -1.0 })
+}
+
+/// The verb of "ocupa mais", and whether it wants the most.
+fn takes(ask: &str) -> Option<(String, bool)> {
+    let m = rx!(r"\b(ocup(?:a|am|ando)|pes(?:a|am)|cust(?:a|am)|takes?(?: up)?|weighs?|costs?) (?:o |a |the )?(mais|menos|most|least)\b").caps(ask)?;
+    Some((group(&m, 1).to_owned(), matches!(group(&m, 2), "mais" | "most")))
 }
 
 fn value(m: &Captures, clock: bool) -> Option<Value> {
@@ -63,6 +74,13 @@ fn suits(ask: &str, unit: &str) -> bool {
         "c" => "heat",
         _ => return true,
     };
+    if let Some((verb, _)) = takes(ask) {
+        return match &verb[..4] {
+            "ocup" | "take" => matches!(kind, "data" | "share"),
+            "cust" | "cost" => kind == "money",
+            _ => matches!(kind, "weight" | "data"),
+        };
+    }
     let of = if rx!(r"\b(?:quentes?|fri[oa]s?|hot|cold)\b").hit(ask) {
         "heat"
     } else if rx!(r"\b(?:pesad[oa]s?|leves?|heaviest|lightest)\b").hit(ask) {

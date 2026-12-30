@@ -11,7 +11,7 @@ use boxbox_guarda::guard::{Sight, Spot};
 use boxbox_guarda::text::{plain, units, words};
 use std::collections::BTreeMap;
 
-type Past<'a> = &'a dyn Fn(&str) -> bool;
+pub(crate) type Past<'a> = &'a dyn Fn(&str) -> bool;
 
 fn any(ask: &[String], w: &str) -> bool {
     ask.iter().any(|a| twin(a, w))
@@ -211,7 +211,7 @@ pub fn rather(request: &str, label: &str, seen: &Sight) -> Option<String> {
     choice(request, label, seen).or_else(|| firm(request, label, seen)).or_else(|| slot(request, label, seen)).or_else(|| mirror(request, label, seen))
 }
 
-fn taps(seen: &Sight) -> impl Iterator<Item = &Spot> {
+pub(crate) fn taps(seen: &Sight) -> impl Iterator<Item = &Spot> {
     seen.spots.iter().filter(|x| !x.off && !x.name.is_empty() && matches!(x.kind.as_str(), "botão" | "menu" | "opção" | "item"))
 }
 

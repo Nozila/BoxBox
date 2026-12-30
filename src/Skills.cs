@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace BoxBox
 {
@@ -136,12 +137,29 @@ namespace BoxBox
         }
 
         // ---- the day, told by the AI when there is one
-        public static string Brief(Around a)
+        /// The ways of asking for it. With other words around, only what is of the day counts: "me dá um resumo" is of what was being talked about.
+        static readonly Regex Dawn = new Regex("^ (?:(?:oi|ei|opa|por favor|box box|entao|agora) )*(?:bom dia|meu resumo|resumo|me atualiza|briefing|(?:(?:me|voce|vc|pode|poderia|consegue|quero|queria|preciso|gostaria de|da|dar|de|passa|passar|manda|mandar|mostra|mostrar|faz|fazer|monta|montar|conta|contar|diz|dizer|fala|falar|ver|le|ler|traz|qual e|cade) )*(?:o |um |meu )*resum(?:o|inho) (?:da manha|do dia|do meu dia|de hoje|da tarde|da noite|diario|matinal)(?: (?:de agora|de hoje|agora|por favor|pra mim|para mim|ai))*|(?:o que|oq) (?:e que )?(?:eu )?(?:tenho|tem) (?:(?:pra|para) )?(?:fazer |mim )?hoje|como (?:esta|ta|vai ser|e) (?:o )?meu dia(?: hoje)?) $");
+        /// The day, at once: it is all here already. The mail and the weather have a few seconds, and so has the AI, which only makes the text better and only when it is ready and fast.
+        static Reply Today_(Diary d, Around a)
         {
-            Diary d = a.Read(); if (a.Mail == null) a.Mail = delegate { return Letters.Today(a.Now); }; string plain = Summary(d, a); if (!Ai.Ready || d.Setup.Mode == "saver") return plain; try
+            bool post = a.Mail == null && Letters.On, sky = !string.IsNullOrEmpty(d.City), mind = Ai.Ready && d.Setup.Mode != "saver" && Fluent.Swift(); if (a.Read == null || !post && !sky && !mind && string.IsNullOrEmpty(d.Setup.Calendar)) return new Reply(Summary(d, a)); string city = d.City; DateTime now = a.Now;
+            return Slow(Lang.T("Montando seu resumo…"), delegate
+            {
+                Soon mail = post ? Soon.Begin(delegate { return Letters.Today(now); }) : null, air = sky ? Soon.Begin(delegate { return Web.Weather(city, false); }) : null; if (post) a.Mail = delegate { return mail.Within(2500); }; bool late = false; Soon told = mind ? Soon.Begin(delegate { return Brief(a, delegate { return Volatile.Read(ref late); }); }) : null, own = Soon.Begin(delegate { return Summary(a.Read(), a); });
+                string plain = own.Within(4000); if (plain == null) { Diary bare = Diary.Parse(a.Read().Json()); bare.Setup.Calendar = null; plain = Summary(bare, a); } /* the agenda of the internet did not come: the rest does not wait for it */ string best = told == null ? null : told.Within(5000); Volatile.Write(ref late, true); if (best != null && best != "") return best; string out_ = air == null ? null : air.Within(3000); return out_ != null && out_.Contains("°") ? plain + "\n• " + out_ : plain;
+            });
+        }
+        static readonly Regex Shell = new Regex(@"^\s*(?:(?:oi|ei|opa|por favor|pfv|box box|ent[aã]o|agora)[, ]+)*(?:(?:voc[eê]\s+|vc\s+)?(?:pode|consegue|quero|queria|preciso)\s+)?(?:me\s+)?(?:d[aá]|dar|diz|dizer|diga|fala|falar|fale|mostra|mostre|mostrar|ver|passa|l[eê]|leia|ler|conta|qual\s+[eé]|quais\s+s[aã]o|como\s+(?:est[aá]|t[aá]))\s+(?:(?:a[ií]|pra\s+mim|para\s+mim)\s+)?(?:(?:a|o|as|os)\s+)?(?=\S)", RegexOptions.IgnoreCase), Kept_ = new Regex(@"^(?:(?:minha|minhas|meu|meus) )?(?:agenda|compromissos|lista de compras|tarefas|lembretes|alarmes|anotacoes|notas|gastos|previsao|clima)\b");
+        /// "me mostra a minha agenda de amanhã": what the program itself keeps is asked for in many ways, and none of them needs an AI. Only what is read: nothing is done from here.
+        static Reply Bared(string text, Diary d, Around a) { Match m = Shell.Match(text ?? ""); if (!m.Success) return null; string core = text.Substring(m.Length); core = Regex.Replace(core, @"\s*(?:por favor|pfv|agora|pra mim|para mim)\s*[.!?]*\s*$", "", RegexOptions.IgnoreCase); if (core == text || core.IndexOf(':') >= 0 || Talk.Words(core).Count > 7 || !Kept_.IsMatch(Talk.Plain(core))) return null; Reply r = Rules(core, d, a); return r == null || r.Act != null || r.Change != null || r.Command > 0 ? null : r; }
+        public static string Brief(Around a) { return Brief(a, null); }
+        /// late: nobody waits for it any more, and then it marks nothing.
+        static string Brief(Around a, Func<bool> late)
+        {
+            Diary d = a.Read(); if (a.Mail == null) a.Mail = delegate { return Letters.Today(a.Now); }; string plain = Summary(d, a); if (!Ai.Ready || d.Setup.Mode == "saver" || Fluent.Alone() != null) return plain; try
             {
                 Converter<Event, string> line = delegate(Event e) { return Agenda.Line(e, a.Now); }; string news = string.IsNullOrEmpty(d.City) ? "" : Web.Weather(d.City, false); try { List<string[]> from; news += " " + Ai.Search("As três principais notícias do Brasil hoje, em uma frase cada", a.Now, out from); } catch (AiError) { }
-                List<KeyValuePair<DateTime, string>> warn; string s = Ai.Morning(d, Agenda.Between(d, a.Now, a.Now.Date.AddDays(1)).ConvertAll<string>(line), Agenda.Between(d, a.Now.Date.AddDays(1), a.Now.Date.AddDays(2)).ConvertAll<string>(line), news.Trim(), plain, a.Now, out warn); if (warn.Count > 0 && a.Edit != null) a.Edit(delegate(Diary x) { foreach (KeyValuePair<DateTime, string> w in warn) if (!x.Alarms.Exists(delegate(Alarm y) { return y.At == Store.Stamp(w.Key) || Recall.Alike(y.Text, w.Value) > .6; })) x.Ring("reminder", w.Value.TrimEnd('.'), w.Key); }); return s;
+                List<KeyValuePair<DateTime, string>> warn; string s = Ai.Morning(d, Agenda.Between(d, a.Now, a.Now.Date.AddDays(1)).ConvertAll<string>(line), Agenda.Between(d, a.Now.Date.AddDays(1), a.Now.Date.AddDays(2)).ConvertAll<string>(line), news.Trim(), plain, a.Now, out warn); if (late != null && late()) return null; if (Dross.Of(s, plain + "\n" + news, null) != Dross.None) return plain; if (warn.Count > 0 && a.Edit != null) a.Edit(delegate(Diary x) { foreach (KeyValuePair<DateTime, string> w in warn) if (!x.Alarms.Exists(delegate(Alarm y) { return y.At == Store.Stamp(w.Key) || Recall.Alike(y.Text, w.Value) > .6; })) x.Ring("reminder", w.Value.TrimEnd('.'), w.Key); }); return s;
             }
             catch (AiError) { return plain; }
         }
