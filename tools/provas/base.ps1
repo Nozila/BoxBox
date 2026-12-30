@@ -1,7 +1,7 @@
 ﻿# A parte comum das provas na tela: abre o programa de verdade em uma pasta nova, clica e escreve como uma pessoa, lê o que está à vista e fotografa a tela inteira.
 # Só para uma máquina emprestada: move o mouse, digita e fecha programas.
 if (-not $env:GITHUB_ACTIONS) { throw 'Só roda na máquina do GitHub: mexe no mouse e no teclado de quem está usando.' }
-$ErrorActionPreference = 'Stop'; $AQUI = $PSScriptRoot; $RAIZ = (Resolve-Path "$PSScriptRoot\..\..").Path; $SAIDA = "$RAIZ\provas-saida"; $CASA = "$RAIZ\casa-das-provas"; $IA = 'http://127.0.0.1:8765'
+$ErrorActionPreference = 'Stop'; $AQUI = $PSScriptRoot; $RAIZ = (Resolve-Path "$PSScriptRoot\..\..").Path; $SAIDA = "$RAIZ\provas-saida"; $CASA = "$RAIZ\casa-das-provas"; $SERVE = 'http://127.0.0.1:8765'
 New-Item $SAIDA -ItemType Directory -Force | Out-Null; $utf = New-Object Text.UTF8Encoding $false
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 Add-Type -TypeDefinition @'
@@ -43,9 +43,9 @@ function Casa-Nova($ia, $config) {
   Fecha; Remove-Item $CASA -Recurse -Force -ErrorAction SilentlyContinue; New-Item $CASA -ItemType Directory | Out-Null; Copy-Item "$RAIZ\BoxBox.exe" $CASA; $c = @{ Language = 'pt' }; if ($config) { foreach ($k in $config.Keys) { $c[$k] = $config[$k] } }; [IO.File]::WriteAllText("$CASA\boxbox.json", ($c | ConvertTo-Json -Depth 6), $utf)
   if ($ia) { [IO.File]::WriteAllText("$CASA\ia.json", ($ia | ConvertTo-Json -Depth 6), $utf) }
 }
-$DEMENTIRA = @{ Use = 'other'; Address = "$IA/v1/"; Models = @{ other = 'roteiro' } }
-function Roteiro($o, $em = $IA) { [void](Invoke-RestMethod "$em/roteiro" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($o | ConvertTo-Json -Depth 8))) -ContentType 'application/json') }
-function Pedidos($em = $IA) { $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; @((ConvertFrom-Json $w.DownloadString("$em/pedidos")) | ForEach-Object { $_ }) }
+$DEMENTIRA = @{ Use = 'other'; Address = "$SERVE/v1/"; Models = @{ other = 'roteiro' } }
+function Roteiro($o, $em = $SERVE) { [void](Invoke-RestMethod "$em/roteiro" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($o | ConvertTo-Json -Depth 8))) -ContentType 'application/json') }
+function Pedidos($em = $SERVE) { $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; @((ConvertFrom-Json $w.DownloadString("$em/pedidos")) | ForEach-Object { $_ }) }
 function Servidor($porta) { $p = Start-Process node -ArgumentList "`"$AQUI\ia-de-mentira.mjs`"", $porta, "`"$SAIDA\ia-$porta.jsonl`"" -PassThru -WindowStyle Hidden; if (-not (Espera { try { [void](Invoke-RestMethod "http://127.0.0.1:$porta/pedidos"); $true } catch { $false } } 20)) { throw "a IA de mentira não abriu na porta $porta" }; $p }
 $CAMPO = '^Mensagem para o Box Box$'
 function Manda($frase) { [void](Clica $CAMPO 'Edit'); Start-Sleep -Milliseconds 200; [Mao]::Aperta(0x11, 0x41); [Mao]::Escreve($frase); Start-Sleep -Milliseconds 300; [void](Clica '^Enviar$' 'Button'); Diz "mandei: $frase" }
