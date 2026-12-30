@@ -9428,3 +9428,5 @@ Só você pode me contar isso, numa conversa.	Only you can tell me that, in a co
 O Windows não deu permissão para isto.	Windows did not give permission for this.
 Não consegui ler ou gravar um arquivo de que preciso.	I could not read or write a file that I need.
 O Windows recusou este pedido. O código dele é 	Windows refused this request. Its code is 
+Desenha uma casa de tijolo na beira da estrada	Draw a brick house by the road
+Pinta o telhado de azul	Paint the roof blue
