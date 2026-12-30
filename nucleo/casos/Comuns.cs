@@ -121,6 +121,10 @@ namespace BoxBox
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
                     }
+                case "foto": using (MemoryStream m = new MemoryStream(Convert.FromBase64String(a(0)))) using (Bitmap b = new Bitmap(m)) { StringBuilder o = new StringBuilder(b.Width + "x" + b.Height); for (int y = 0; y < b.Height; y += 4) for (int x = 0; x < b.Width; x += 3) o.Append(' ').Append((b.GetPixel(x, y).ToArgb() & 0xFFFFFF).ToString("X6")); return o.ToString(); }
+                case "fundo tirado": { double gone; using (Bitmap from = Drawing_(a(0))) using (Bitmap b = Cutout.Clear(from, out gone)) { if (b == null) return null; StringBuilder o = new StringBuilder(b.Width + "x" + b.Height + " " + Math.Round(gone * 10000) + " "); uint sum = 0; for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++) sum = unchecked(sum * 31 + (uint)b.GetPixel(x, y).ToArgb()); o.Append(sum); for (int x = 0; x < b.Width; x += 3) o.Append(' ').Append(b.GetPixel(x, b.Height / 2).ToArgb().ToString("X8")); return o.ToString(); } }
+                case "quer tirar o fundo": return Cutout.Wanted(a(0)) ? "sim" : "não";
+                case "o que desenhar": return Sketch.Wanted(a(0));
                 case "quantos riscos": return Coats_(Planned_(a(0), a(1), a(2))).Split('|')[0].Trim();
                 case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
                 case "desenho lido": { SizeF z; return Listed_(Artist.Read(a(0), out z), new List<string>()); }

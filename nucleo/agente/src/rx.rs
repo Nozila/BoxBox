@@ -109,6 +109,7 @@ mod tests {
             include_str!("clock.rs"),
             include_str!("collage.rs"),
             include_str!("course.rs"),
+            include_str!("cutout.rs"),
             include_str!("detour.rs"),
             include_str!("direct.rs"),
             include_str!("done.rs"),
