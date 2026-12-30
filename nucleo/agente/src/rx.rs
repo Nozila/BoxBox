@@ -134,6 +134,7 @@ mod tests {
             include_str!("strokes.rs"),
             include_str!("sums.rs"),
             include_str!("talk.rs"),
+            include_str!("voice.rs"),
         ];
         let (mut built, mut wrong) = (0, Vec::new());
         for source in all {

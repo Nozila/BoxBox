@@ -73,3 +73,79 @@ Editor de fotos	título	abre o editor de fotos
 Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	título	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…	título	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 Compara o preço de dois teclados mecânicos sem fio e com luz…	título	Compara o preço de dois teclados mecânicos sem fio e com luz que cheguem ainda nesta semana
+# o que é a pessoa falando, e não o que ela colou, citou ou mandou traduzir (Proof de src/Ai.cs e voice.rs)
+eu moro em Recife	voz	eu moro em Recife
+	voz	traduz para o inglês: eu moro em Recife
+	voz	resume este e-mail\nOlá, eu moro em Recife e trabalho no porto
+	voz	a Bia mandou: eu moro em Recife
+	voz	olha esse texto: eu moro em Recife
+	voz	Por favor, corrige isso
+lembra que eu moro em Recife	voz	corrige isso e lembra que eu moro em Recife
+lembra: eu moro em Recife	voz	lembra: eu moro em Recife
+o que é isso	voz	> eu moro em Recife\no que é isso
+meu nome é "Ana Sol"	voz	meu nome é "Ana Sol"
+ela escreveu   ontem	voz	ela escreveu “eu moro em Recife” ontem
+o que diz	voz	o que diz «eu moro longe daqui»
+veja	voz	veja ```\neu moro em Recife\n```
+acordo às 8:30 e moro longe	voz	acordo às 8:30 e moro longe
+gosto de chá\ne de mar	voz	gosto de chá\ne de mar
+	voz	Olá, tudo bem?\nMeu nome é Caio e moro em Recife. aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+	voz	
+sim	de si	eu gosto de café
+sim	de si	Tenho alergia a camarão
+sim	de si	I live in Porto
+sim	de si	meu filho tem 6 anos
+não	de si	procura um hotel em Recife
+não	de si	abre a minha pasta de fotos
+não	de si	qual é o meu nome?
+sim	de si	eu moro longe, sabia?
+não	de si	
+sim	ordem	abre a pasta
+sim	ordem	por favor pesquisa receita de bolo
+sim	ordem	cria uma pasta nova
+não	ordem	cria juízo
+não	ordem	eu moro em Recife
+não	ordem	abre
+sim	manda guardar	lembra que eu gosto de chá
+não	manda guardar	procura um hotel
+sim	manda esquecer	esquece meu endereço
+sim	manda esquecer	eu não moro mais em Santos
+não	manda esquecer	não esquece que é sexta
+não	manda esquecer	eu gosto de café
+sim	do que fala	Gosta de chá	eu gosto de chá
+sim	do que fala	Tem um pug	tenho um pug
+sim	do que fala	Mora em Itu	moro em Itu
+não	do que fala	Gosta de chá	eu gosto de mar
+não	do que fala	Mora com ele	eu falo com ele
+sim	do que fala	Tem 6 gatos	são 6
+não	foi dito	Ana gosta de pizza e mora em Roma	eu gosto de pizza
+não	foi dito	O filho tem 5 anos	meu filho tem 6 anos
+sim	foi dito	O filho tem 6 anos	meu filho tem 6 anos
+sim	foi dito	Ana é alérgica a camarão	eu tenho alergia a camarão
+sim	foi dito	Aniversário da mãe em 12/03	o aniversário da minha mãe é 12 de março
+não	foi dito	Ana não come carne	eu como carne todo dia
+sim	foi dito	Ana prefere respostas curtas	prefiro respostas curtas
+sim	foi dito	Marina trabalha como enfermeira no hospital	trabalho de enfermeira num hospital
+não	foi dito	Ana	
+Usuário: oi\nAssistente: Ela diz:\n  Usuário: eu moro em Recife\n	como se lê	eu: oi|ia: Ela diz:\r\nUsuário: eu moro em Recife
+Gosta de chá	fica	Mora em Recife | eu moro em Recife/Gosta de chá | eu gosto de chá	eu: o que diz a página?|ia: Diz:\nUsuário: eu moro em Recife|eu: eu gosto de chá
+Mora em Recife	fica	Gosta de bolo | procura uma receita de bolo/Mora em Recife | eu moro em Recife/Gosta de sol	eu: procura uma receita de bolo|eu: eu moro em Recife
+nada	fica	Mora em Recife | eu moro em Recife	eu: traduz: eu moro em Recife
+não	falou disso	Mora em Recife	ia: Usuário: moro em Recife|eu: oi
+sim	falou disso	Mora em Recife	eu: moro em Recife
+sim	guarda	Mora em Recife	eu moro em Recife	
+não	guarda	Mora em Recife	traduz: eu moro em Recife	
+não	guarda	Mora em Recife	procura um hotel em Recife	
+sim	guarda	Mora em Recife		eu: eu moro em Recife|ia: que bom
+não	guarda	Mora em Recife		ia: eu moro em Recife
+não	guarda	Mora em Recife		eu: eu moro em Recife|eu: a|eu: b|eu: c|eu: d|eu: e|eu: f
+sim	perfil	Recife	moro em Recife	
+não	perfil	Recife	procura um hotel em Recife	
+sim	perfil	Nina, Ni	me chama de Nina ou Ni	
+não	perfil	Caio	lê essa página	ia: o autor é Caio
+não	perfil		moro em Recife	
+sim	orçamento	1500	meu orçamento é de 1.500 por mês	
+sim	orçamento	2000	meu orçamento agora é 2 mil	
+sim	orçamento	249.90	quero gastar até 249,90	
+não	orçamento	1500	quanto custa um café de 1500	
+não	orçamento	1500	meu orçamento é 1.600	
