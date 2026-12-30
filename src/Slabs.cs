@@ -17,13 +17,16 @@ namespace BoxBox
         internal static int Across(double w) { return Math.Max(1, (int)((w + Seam) / (Least + Seam))); }
         /// Rows that fill the width, the first ones with fewer and so larger pieces. Every piece can be read, whatever the sizes are: an area as big as the game
         /// gave one of 70 GB the whole map and left the one beside it a sliver with one letter. The true proportion is in the band of the disk.
-        internal static Rect[] Lay(int n, double w, double h)
+        internal static Rect[] Lay(int n, double w, double h) { return Lay(n, w, h, null); }
+        /// With the sizes, the bigger one of a row is wider, and none gets narrower than what can be read.
+        internal static Rect[] Lay(int n, double w, double h, IList<double> sizes)
         {
             Rect[] r = new Rect[n]; if (n == 0 || w <= 0 || h <= 0) return r; int most = Across(w), rows = (n + most - 1) / most; double best = double.MaxValue; for (int k = rows; k <= n; k++) { double tall = (h + Seam) / k - Seam; if (k > (n + most - 1) / most && tall < Low) break; double wide = (w + Seam) * k / n - Seam, far = Math.Abs(Math.Log(wide / Math.Max(1, tall) / 1.7)); if (far < best) { best = far; rows = k; } }
-            int at = 0; double y = 0, high = (h + Seam) / rows; for (int k = 0; k < rows; k++) { int here = n / rows + (k >= rows - n % rows ? 1 : 0); double wide = (w + Seam) / here; for (int i = 0; i < here; i++) r[at++] = new Rect(i * wide, y, Math.Max(0, wide - Seam), Math.Max(0, high - Seam)); y += high; } return r;
+            int at = 0; double y = 0, high = (h + Seam) / rows; for (int k = 0; k < rows; k++) { int here = n / rows + (k >= rows - n % rows ? 1 : 0); double wide = (w + Seam) / here, low = Math.Min(wide, Least + Seam), rest = w + Seam - low * here, all = 0, x = 0; for (int i = 0; i < here && sizes != null; i++) all += Math.Max(0, sizes[at + i]); for (int i = 0; i < here; i++) { double own = all > 0 ? low + rest * Math.Max(0, sizes[at]) / all : wide; r[at++] = new Rect(x, y, Math.Max(0, own - Seam), Math.Max(0, high - Seam)); x += own; } y += high; } return r;
         }
-        protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Lay(InternalChildren.Count, room.Width, room.Height); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
-        protected override Size ArrangeOverride(Size s) { Rect[] r = Lay(InternalChildren.Count, s.Width, s.Height); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
+        internal readonly List<double> Sizes = new List<double>(); IList<double> Told { get { return Sizes.Count == InternalChildren.Count ? Sizes : null; } }
+        protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Lay(InternalChildren.Count, room.Width, room.Height, Told); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
+        protected override Size ArrangeOverride(Size s) { Rect[] r = Lay(InternalChildren.Count, s.Width, s.Height, Told); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
     }
 
     /// The pieces that Downloads, Friends, Free and Gallery are put together with: glass of different sizes side by side, a number that is
