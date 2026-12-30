@@ -35,6 +35,19 @@ namespace BoxBox
                 File.WriteAllText(now, "{lixo"); Check("arquivo quebrado não para a atualização", Regain.Give(at, "9.1", "9.2") == 0 && File.ReadAllText(now) == "{lixo");
             });
         }
+        /// Many saving the same file at the same moment: nobody hears that it failed, and what stays is one whole version. put: with the turn of each one, and as one that does not know the turn.
+        static void Saving_()
+        {
+            foreach (bool turn in new bool[] { true, false }) Room_(delegate(string at)
+            {
+                string file = Path.Combine(at, "ajustes.json"); int bad = 0, half = 0, left = 6; bool stop = false; Func<int, int, string> text = delegate(int who, int n) { return "{\"who\":" + who + ",\"n\":" + n + ",\"x\":\"" + new string((char)('a' + who), 3000 + who * 500) + "\"}"; };
+                System.Threading.Thread look = new System.Threading.Thread(delegate() { while (!System.Threading.Volatile.Read(ref stop)) try { string s = Store.Text(file); if (!s.StartsWith("{") || !s.EndsWith("\"}")) half++; } catch (IOException) { } catch (UnauthorizedAccessException) { } finally { System.Threading.Thread.Sleep(4); } }); using (System.Threading.ManualResetEvent end = new System.Threading.ManualResetEvent(false))
+                {
+                    for (int w = 0; w < 6; w++) { int who = w; System.Threading.Thread t = new System.Threading.Thread(delegate() { for (int n = 0; n < 25; n++) try { string s = text(who, n); if (turn || who > 0) { if (!Store.Write(file, s, n % 2 == 0)) System.Threading.Interlocked.Increment(ref bad); } else for (int i = 0; !Store.Put_(file, Encoding.UTF8.GetBytes(s), false, i == 5); i++) { } } catch (Exception) { System.Threading.Interlocked.Increment(ref bad); } if (System.Threading.Interlocked.Decrement(ref left) == 0) end.Set(); }); t.IsBackground = true; t.Start(); }
+                    look.IsBackground = true; look.Start(); bool all = end.WaitOne(60000); System.Threading.Volatile.Write(ref stop, true); look.Join(2000); string kept = File.ReadAllText(file); Check((turn ? "seis gravando o mesmo arquivo, cada um na sua vez" : "um que não conhece a vez no meio dos outros") + ": nenhuma falha falsa (" + bad + ")", all && (turn ? bad == 0 : bad <= 1)); Check("e ninguém lê nem guarda metade", half == 0 && kept.StartsWith("{") && kept.EndsWith("\"}") && !File.Exists(file + ".novo"));
+                }
+            });
+        }
         /// One device that thinks for too long: the others go on, and it is named. The devices are invented.
         static void Tardy_()
         {
