@@ -23,8 +23,6 @@ namespace BoxBox
     sealed partial class Ui
     {
         readonly Dictionary<string, Journey> wayWalks = new Dictionary<string, Journey>(); Border workSide; StackPanel workBox; ListBox workTurn; bool workRoom, pastFirst; // pastFirst: in a narrow window the list of conversations and the work take turns in the same place, and the person asked for the list
-        /// The last work of a conversation that is written down. null when none is.
-        Journey LastWalk_(string id) { Line l = diary.Talk.FindLast(delegate(Line x) { return (x.Topic ?? Topic.Day) == id && x.Steps != null && Walked(x.Steps) != null; }); return l == null ? null : Walked(l.Steps); }
         sealed class Effort_ { public Topic Topic; public Line Asked, Said; public Journey Walk; public DateTime At; public List<string> Files = new List<string>(); }
         /// What was done, the newest first: every answer that has steps or a file behind it.
         List<Effort_> Works_(int most)
@@ -77,7 +75,6 @@ namespace BoxBox
         }
         TextBlock Part__(string title) { TextBlock t = Label_(title, 14); t.Margin = new Thickness(0, 18, 0, 7); AutomationProperties.SetHeadingLevel(t, AutomationHeadingLevel.Level2); return t; }
 
-        static string DateOf_(DateTime at) { return Up_(at.ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.')); }
 
         // ---- the sample
         /// Three conversations with works behind them, all invented. w: "chat" opens the first one, "half" the one that stopped, "muitos" makes a long life of it.

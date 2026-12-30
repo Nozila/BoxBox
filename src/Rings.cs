@@ -32,11 +32,6 @@ namespace BoxBox
         internal static string Called_(Thing t) { return t.Nick == null && t.Name == null && t.Model == null && t.Brand == null && !string.IsNullOrEmpty(t.Ip) ? t.Ip : t.Title; }
         static string Sort_(Thing t) { string kind = Lan.Kind(t.Kind), who = Called_(t); return who == t.Ip ? kind : kind + (string.IsNullOrEmpty(t.Brand) || who.Contains(t.Brand) || kind.Contains(t.Brand) ? "" : ", " + t.Brand); }
         void Unfold_(Thing t) { openThing = openThing == t.Id ? null : t.Id; thingNote = null; if (openThing != null) Meet_(t); NetFill(); }
-        Button Station_(string glyph, string title, string about, Thing t)
-        {
-            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(8, 8, 14, 8); DockPanel d = new DockPanel(); Border p = Plate_(glyph, 52, "Text"); p.Margin = new Thickness(0, 0, 14, 0); d.Children.Add(p); StackPanel s = new StackPanel(); s.MaxWidth = 200; s.VerticalAlignment = VerticalAlignment.Center; TextBlock n = Label_(title, 16); n.ToolTip = title; s.Children.Add(n); if (!string.IsNullOrEmpty(about)) s.Children.Add(Brief_(about)); d.Children.Add(s); b.Content = d; AutomationProperties.SetName(b, title + (string.IsNullOrEmpty(about) ? "" : ", " + about));
-            if (t == null) b.IsHitTestVisible = b.Focusable = false; else { b.ToolTip = Lang.T("Ver o que se sabe dele"); if (openThing == t.Id) b.SetResourceReference(Control.BackgroundProperty, "Picked"); b.Click += delegate { Unfold_(t); }; } return b;
-        }
         static Meter Lane__(double level) { Meter m = new Meter(); m.Height = 12; m.MinWidth = 40; m.VerticalAlignment = VerticalAlignment.Center; m.Margin = new Thickness(16, 0, 10, 0); m.Set(level, "Accent"); return m; }
         /// Somebody that was not here before: who it is, asked where it is seen.
         Border Guest_(Thing t, bool first)

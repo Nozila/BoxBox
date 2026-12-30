@@ -37,7 +37,6 @@ namespace BoxBox
         static bool Low_(Check c) { return c.Kind == "warn" || c.Kind == "bad"; }
         List<Check> Read_ { get { return checks ?? seen_; } }
         List<Check> Of_(string id) { return Read_ == null ? new List<Check>() : Read_.FindAll(delegate(Check c) { return Organ_(c) == id; }); }
-        bool Ill_(string id) { return Of_(id).Exists(Low_); }
         string OrganName_(string id) { return id == "screen" ? Lang.T("Tela") : id == "windows" ? "Windows" : id == "cpu" ? Lang.T("Processador") : id == "gpu" ? Lang.T("Placa de vídeo") : id == "ram" ? Lang.T("Memória") : id == "battery" ? Lang.T("Bateria") : Lang.T("Disco ") + id.Substring(4); }
         void Rig_()
         {

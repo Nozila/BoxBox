@@ -24,7 +24,7 @@ namespace BoxBox
         // ---- where the parts stand
         void WayHome_(bool on)
         {
-            bool way = on, a = Draft__ == "a"; DockPanel hello = Get<DockPanel>("Hello"); StackPanel box = Get<StackPanel>("TalkBox"), lines = Get<StackPanel>("TalkLines"); TextBox ask = Get<TextBox>("Ask"); if (startSide == null) StartMake_(); foreach (FrameworkElement f in new FrameworkElement[] { Get<Button>("HelloCall"), Get<Face>("HelloFace") }) f.Width = f.Height = way ? 64 : 112; Get<Button>("HelloCall").Margin = new Thickness(0, 0, way ? 18 : 24, 0); hello.HorizontalAlignment = box.HorizontalAlignment = HorizontalAlignment.Stretch; startSide.Visibility = Visibility.Collapsed; startChips.Visibility = If(way && !Blind_ && !Waits_ && !(a && Nobody_)); if (!on) return; Get<TextBlock>("HelloText").FontSize = way ? 28 : 40; Get<TextBlock>("HelloText").LineHeight = way ? 34 : 46; if (!way) return;
+            bool way = on, a = Way__("talk") == "a"; DockPanel hello = Get<DockPanel>("Hello"); StackPanel box = Get<StackPanel>("TalkBox"), lines = Get<StackPanel>("TalkLines"); TextBox ask = Get<TextBox>("Ask"); if (startSide == null) StartMake_(); foreach (FrameworkElement f in new FrameworkElement[] { Get<Button>("HelloCall"), Get<Face>("HelloFace") }) f.Width = f.Height = way ? 64 : 112; Get<Button>("HelloCall").Margin = new Thickness(0, 0, way ? 18 : 24, 0); hello.HorizontalAlignment = box.HorizontalAlignment = HorizontalAlignment.Stretch; startSide.Visibility = Visibility.Collapsed; startChips.Visibility = If(way && !Blind_ && !Waits_ && !(a && Nobody_)); if (!on) return; Get<TextBlock>("HelloText").FontSize = way ? 28 : 40; Get<TextBlock>("HelloText").LineHeight = way ? 34 : 46; if (!way) return;
             hello.MaxWidth = lines.MaxWidth = double.PositiveInfinity; if (a)
             {
                 startRoom = WorkRoom_; Get<Border>("TalkPlate").Visibility = Visibility.Visible; hello.Margin = new Thickness(24, 20, 24, 6); DockPanel.SetDock(box, Dock.Bottom); box.Margin = new Thickness(18, 8, 18, 18); box.MaxWidth = 1000; ask.MinHeight = 40; ask.FontSize = Get<TextBlock>("AskHint").FontSize = 15.5; lines.Margin = new Thickness(24, 10, 24, 8); startSide.Visibility = If(startRoom); Get<Border>("TalkCard").Margin = Get<Border>("TalkPlate").Margin = new Thickness(0, 0, startRoom ? Work + 14 : 0, 0);
@@ -33,15 +33,15 @@ namespace BoxBox
         }
         void StartMake_()
         {
-            startBox = new StackPanel(); startBox.Margin = new Thickness(20, 6, 17, 6); ScrollViewer v = new ScrollViewer(); v.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; v.Focusable = false; v.Margin = new Thickness(0, 14, 5, 14); v.Content = startBox; startSide = new Border(); startSide.Style = Get<Border>("PastSide").Style; startSide.Padding = new Thickness(0); startSide.Width = Work; startSide.HorizontalAlignment = HorizontalAlignment.Right; startSide.Child = v; Grid.SetColumn(startSide, 2); Grid page_ = Get<Grid>("TalkPage"); page_.Children.Add(startSide); page_.SizeChanged += delegate { if (Draft__ == "a" && homely == true && page == "talk" && WorkRoom_ != startRoom) { shownTalk = null; TalkPage_(); } };
+            startBox = new StackPanel(); startBox.Margin = new Thickness(20, 6, 17, 6); ScrollViewer v = new ScrollViewer(); v.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; v.Focusable = false; v.Margin = new Thickness(0, 14, 5, 14); v.Content = startBox; startSide = new Border(); startSide.Style = Get<Border>("PastSide").Style; startSide.Padding = new Thickness(0); startSide.Width = Work; startSide.HorizontalAlignment = HorizontalAlignment.Right; startSide.Child = v; Grid.SetColumn(startSide, 2); Grid page_ = Get<Grid>("TalkPage"); page_.Children.Add(startSide); page_.SizeChanged += delegate { if (Way__("talk") == "a" && homely == true && page == "talk" && WorkRoom_ != startRoom) { shownTalk = null; TalkPage_(); } };
             startChips = new WrapPanel(); startChips.Margin = new Thickness(0, 0, -8, 2); Get<StackPanel>("TalkBox").Children.Insert(0, startChips);
         }
         /// The conversations did not open yet, but what it sees of the computer is as good as ever.
-        void WayBeside_() { startBeats.Clear(); startBox.Children.Clear(); if (Draft__ == "a" && startRoom) Watch__(startBox, 30); }
+        void WayBeside_() { startBeats.Clear(); startBox.Children.Clear(); if (Way__("talk") == "a" && startRoom) Watch__(startBox, 30); }
         /// false: this start is drawn as always.
-        bool WayWelcome_(StackPanel to, List<string> ideas)
+        void WayWelcome_(StackPanel to, List<string> ideas)
         {
-            startBeats.Clear(); if (Draft__ == "") return false; startChips.Children.Clear(); foreach (string x in ideas) { string say = x; if (startChips.Children.Count < (Draft__ == "b" ? 2 : 3)) startChips.Children.Add(Idea_(say, delegate { Put_(say); })); } Button all = Idea_(Lang.T("Tudo o que eu sei fazer"), delegate { AskFor(Lang.T("Ajuda")); }); all.ToolTip = Lang.T("Exemplos por assunto"); startChips.Children.Add(all); if (Draft__ == "b") Hub__(to); else Speak__(to); return true;
+            startBeats.Clear(); startChips.Children.Clear(); foreach (string x in ideas) { string say = x; if (startChips.Children.Count < (Way__("talk") == "b" ? 2 : 3)) startChips.Children.Add(Idea_(say, delegate { Put_(say); })); } Button all = Idea_(Lang.T("Tudo o que eu sei fazer"), delegate { AskFor(Lang.T("Ajuda")); }); all.ToolTip = Lang.T("Exemplos por assunto"); startChips.Children.Add(all); if (Way__("talk") == "b") Hub__(to); else Speak__(to);
         }
 
         // ---- the readings, that move

@@ -72,16 +72,7 @@ namespace BoxBox
             one(Lang.T("Overlay"), p.Overlay == 0 ? off : Hud.Levels[Math.Min(Hud.Levels.Length - 1, p.Overlay)]); if (HasBoard) one(Lang.T("Luz do teclado"), p.Light ? EffectInfo.Get(p.Effect).Name : Lang.T("Apagada")); UniformGrid g = Fitted_(130, l.Count); g.Margin = new Thickness(0, 3, -18, 7); foreach (FrameworkElement e in l) g.Children.Add(e); return g;
         }
 
-        // ---- pages whose drawing is decided somewhere else: each one here is a card or a page of its own, that takes one line to be put in its place
-        /// Two of them have a fixed place in the window, and the picture puts them there.
-        void Apart_(string page) { if (page == "hud") { StackPanel p = Get<StackPanel>("HudPart"); StackPanel on = (StackPanel)p.Parent; FrameworkElement e = BareHud_(); e.Margin = new Thickness(0, 0, 0, 14); on.Children.Insert(on.Children.IndexOf(p), e); } else if (page == "desk") { StackPanel info = Get<StackPanel>("MouseInfo"); info.Children.Clear(); info.Children.Add(BareDesk_()); } }
-
-        /// The conversation, for who never talked to him: questions that already have an answer here, with the answer of now, and what he does.
-        FrameworkElement BareTalk_(List<string> does)
-        {
-            StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Isto eu já sei responder"), null)); List<string[]> l = new List<string[]>(); List<string> pc = new List<string>(); if (last.CpuTemp > 0) pc.Add(Num(last.CpuTemp, "0") + Lang.T(" °C no processador")); if (last.FreeGb >= 0) pc.Add(Num(last.FreeGb, "0.0") + Lang.T(" GB de RAM livres")); if (pc.Count > 0) l.Add(new string[] { "\uE977", Lang.T("Como está o PC?"), string.Join(", ", pc.ToArray()) }); List<Loads.Room> rooms = Rooms_(); if (rooms.Count > 0) l.Add(new string[] { "\uEDA2", Lang.T("Quanto espaço tenho livre?"), Drawer.Size(rooms[0].Free) + Lang.T(" livres em ") + rooms[0].Disk }); if (config.Has("games")) { List<Freebie> free = Given_(); if (free.Count > 0) l.Add(new string[] { "\uE8EC", Lang.T("Que jogos estão de graça?"), string.Join(", ", free.ConvertAll<string>(delegate(Freebie f) { return f.Title; }).ToArray()) }); }
-            foreach (string[] x in l) { string say = x[1]; if (s.Children.Count > 1) s.Children.Add(Rule()); Button b = Act(Lang.T("Perguntar"), delegate { if (!example) AskFor(say); }); AutomationProperties.SetName(b, Lang.T("Perguntar") + ": " + say); s.Children.Add(Line__(Glyph__(x[0]), say, x[2], b)); } StackPanel can = new StackPanel(); can.Children.Add(Top_(Lang.T("Isto eu faço para você"), null)); foreach (string x in does) { string say = x; if (can.Children.Count > 1) can.Children.Add(Rule()); Button b = Act(Lang.T("Usar"), delegate { Put_(say); }); AutomationProperties.SetName(b, Lang.T("Usar") + ": " + say); can.Children.Add(Line__(null, say, null, b)); } return Fold__(720, 1.2, 1, Slab_(s), Slab_(can));
-        }
+        // ---- the empty states of the pages that have a drawing of their own
         /// The advices before the first hour measured: how much is left, which game to open, and what can be put right today without measuring.
         void BareAdvice_(StackPanel to, Sommelier r)
         {
@@ -91,12 +82,6 @@ namespace BoxBox
         Border BareCams_(Lan w)
         {
             StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Não sabe o endereço?"), null)); int here = w == null ? 0 : w.All.FindAll(delegate(Thing t) { return t.Here; }).Count; bool seen = w != null && w.When != null; s.Children.Add(Line__(Glyph__("\uE968"), seen ? Count(here, Lang.T("aparelho na sua rede"), Lang.T("aparelhos na sua rede")) : Lang.T("Ainda não olhei a sua rede"), seen ? Lang.T("Nenhum respondeu como câmera. ") + Lang.T("Última olhada ") + Talk.Lower(Clock.When(Store.Time(w.When), Moment_)) : Lang.T("Um ou dois minutos, e nada sai do computador."), Act(Lang.T("Procurar"), delegate { if (example) return; Page("net"); LookAt_(false); }))); foreach (string[] x in new string[][] { new string[] { "ONVIF", Lang.T("Vídeo, giro e posições. Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras.") }, new string[] { "RTSP", Lang.T("Só o vídeo, quando a câmera dá um endereço que começa com rtsp.") }, new string[] { Lang.T("Foto pela rede"), Lang.T("Câmeras simples, que mostram uma foto em um endereço.") } }) { s.Children.Add(Rule()); s.Children.Add(Line__(null, x[0], x[1], null)); } return Slab_(s);
-        }
-        /// The overlay while it is off: what it would show right now. The choice of the level is already the next card of that page, and is not repeated.
-        Border BareHud_()
-        {
-            StackPanel s = new StackPanel(); s.Children.Add(Top_(config.Overlay == 0 ? Lang.T("Desligado. Ligado, ele mostraria isto agora") : Lang.T("O que ele mostra agora"), null)); UniformGrid now = Fitted_(150, 4); now.Margin = new Thickness(0, 12, -18, 0); now.Children.Add(Reading__("FPS", "–", Lang.T("Conta com um jogo aberto"), false)); if (last.CpuTemp > 0) now.Children.Add(Reading__(Lang.T("Processador"), Num(last.CpuTemp, "0") + "°", last.CpuMhz > 0 ? Num(last.CpuMhz / 1000.0, "0.0") + " GHz" : null, last.CpuHot)); if (last.GpuTemp > 0) now.Children.Add(Reading__(Lang.T("Placa de vídeo"), Num(last.GpuTemp, "0") + "°", last.GpuMhz > 0 ? Num(last.GpuMhz, "0") + " MHz" : null, last.GpuHot)); if (last.FreeGb >= 0) now.Children.Add(Reading__(Lang.T("RAM livre"), Num(last.FreeGb, "0.0") + " GB", string.Format(Lang.T("De {0} GB"), Num(last.TotalGb, "0.0")), last.FreeGb < Stats.LowMemory)); s.Children.Add(now);
-            return Slab_(s);
         }
         /// The devices of the house before the first look: the two that Windows already tells, and the button that finds the others.
         Border BareNet_(string bad)

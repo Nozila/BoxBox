@@ -14,9 +14,9 @@ namespace BoxBox
     /// Nothing here is invented: what was not measured says when it will be. A failure keeps the page, with one row that says what happened.
     sealed partial class Ui
     {
-        /// Only for the pictures: the two ends of what may be known, a choice already made, and the pages whose drawing is still being decided somewhere else, with what this one offers them ("aparte").
-        bool scarce_, plenty_, apart_; readonly Dictionary<string, string> chose_ = new Dictionary<string, string>();
-        void Vary_(List<string> w) { foreach (string x in w) if (x.StartsWith("escolha=")) { string[] p = x.Substring(8).Split('='); chose_[p[0]] = p[1].Replace('+', ' '); } scarce_ = w.Contains("pouco"); plenty_ = w.Contains("farto"); apart_ = w.Contains("aparte"); if (apart_) Apart_(w[0]); }
+        /// Only for the pictures: the two ends of what may be known, and a choice already made.
+        bool scarce_, plenty_; readonly Dictionary<string, string> chose_ = new Dictionary<string, string>();
+        void Vary_(List<string> w) { foreach (string x in w) if (x.StartsWith("escolha=")) { string[] p = x.Substring(8).Split('='); chose_[p[0]] = p[1].Replace('+', ' '); } scarce_ = w.Contains("pouco"); plenty_ = w.Contains("farto"); }
         string Chose_(string what, string first) { string v; return chose_.TryGetValue(what, out v) ? v : first; }
 
         // ---- what is known before anything happens

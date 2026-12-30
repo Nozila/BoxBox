@@ -53,12 +53,6 @@ namespace BoxBox
             Report r; if (f.Game != null && book.Reports.TryGetValue(f.Game, out r) && r.Bars.Length > 0) { Bars b = new Bars(); b.Set(r); if (Bars.Spans(r) == null) b.Height = big ? 130 : 92; AutomationProperties.SetName(b, Lang.T("Quanto tempo em cada FPS")); return b; }
             Check c = checks == null || f.Id == null ? null : checks.Find(delegate(Check x) { return x.Id == f.Id; }); if (c == null || c.Fill < 0) return null; StackPanel s = new StackPanel(); Meter m = new Meter(); m.Height = 14; m.Set(c.Fill, "Hot"); s.Children.Add(m); Ends_ ends = new Ends_(c.Fill, Brief_(c.Value), c.Size > 0 ? Brief_(Num(c.Size, "#,0") + (c.Id == "hz" ? " Hz" : " GB")) : null); ends.Margin = new Thickness(0, 5, 0, 0); s.Children.Add(ends); return s;
         }
-        /// The number an advice stands on, taken from the same reading that made it.
-        FrameworkElement Basis_(Tip t, Sommelier r)
-        {
-            string id = t.Id ?? ""; if (id == "steady") return Fell_(Month_(book.Failures, delegate(Failure x) { return x.Graphics || x.Kind == "blue" || x.Kind == "hardware"; }, Moment_), 42); if (id == "fans" || id == "cpu-uv" || id == "ram" && r.Cpu >= .3) return Share_(r.Cpu, Lang.T("do tempo com o processador no limite"), -1); if (id == "uv" || id == "oc" || id == "bar") return Share_(r.Gpu, Lang.T("do tempo com a placa no limite"), -1); if (id == "more") return Share_(r.Short, Lang.T("do tempo com menos de 1,5 GB livres"), -1);
-            if (id == "clean" && t.Proof != null) { MatchCollection m = Regex.Matches(t.Proof, @"(\d{1,3})%"); if (m.Count >= 2) return Share_(int.Parse(m[0].Groups[1].Value) / 100.0, Lang.T("do jogo com a placa a 82 °C ou mais"), int.Parse(m[1].Groups[1].Value) / 100.0); } return null;
-        }
 
         // ---- the warnings
         /// One of the others, the width of the page: what and why, the measurement drawn, and what to do.
@@ -89,11 +83,5 @@ namespace BoxBox
         }
 
         // ---- the advices
-        /// Who held the games back, as one line: each one as wide as its share of the time.
-        Border Holders_(Sommelier r)
-        {
-            string[] names = { Lang.T("Processador"), Lang.T("Placa de vídeo"), Lang.T("Limite de FPS"), Lang.T("Nada segurou") }, ink = { "Cpu", "Gpu", "SoftText", "Track" }; double[] part = { r.Cpu, r.Gpu, r.Lock, Math.Max(0, 1 - r.Cpu - r.Gpu - r.Lock) }; int[] whole = Whole(part[0], part[1], part[2], part[3]); StackPanel all = new StackPanel(); TextBlock when = Small(Num(r.Hours, r.Hours < 10 ? "0.#" : "0") + " h, " + Count(r.Matches, Lang.T("partida"), Lang.T("partidas"))); all.Children.Add(Top_(Lang.T("Quem segura os seus jogos"), when)); Grid g = new Grid(); g.Margin = new Thickness(0, 10, 0, 2);
-            for (int i = 0; i < 4; i++) { if (part[i] < .005) continue; if (g.ColumnDefinitions.Count > 0) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) }); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(part[i], GridUnitType.Star), MinWidth = 104 }); StackPanel s = new StackPanel(); Border b = new Border(); b.Height = 16; b.CornerRadius = new CornerRadius(4); b.SetResourceReference(Border.BackgroundProperty, ink[i]); s.Children.Add(b); TextBlock n = Label_(Portion(part[i], whole[i]), 17), w = Brief_(names[i]); n.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(n); s.Children.Add(w); Grid.SetColumn(s, g.ColumnDefinitions.Count - 1); g.Children.Add(s); } all.Children.Add(g); return Slab_(all);
-        }
     }
 }

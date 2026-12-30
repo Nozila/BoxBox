@@ -9523,7 +9523,6 @@ Ainda não acompanhei nenhuma partida dele aqui.	I haven't followed a match of i
 Olhando quem está no Wi-Fi e no cabo. Um ou dois minutos.	Checking who is on the Wi-Fi and cable. A minute or two.
 Última olhada 	Last scan 
 Esta rede é sua?	Is this your network?
-Quem está na sua rede?	Who is on your network?
 Reconheço cada um só pelo que ele responde: anúncio, nome, portas e começo do endereço físico. Aparelho com o Wi-Fi dormindo pode não aparecer.	I recognize each one only by what it answers: announcement, name, ports and the start of its physical address. A device with sleeping Wi-Fi may not show up.
 Esconder quem saiu	Hide who left
 Avisar quando alguém novo entrar	Tell me when someone new joins
@@ -9544,7 +9543,6 @@ Quem entrar na Steam aparece aqui em até 90 segundos.	Anyone who joins Steam sh
 Quando você adicionar alguém na Steam, aparece aqui.	When you add someone on Steam, they show up here.
 Online, fora de jogo	Online, not in a game
 Ver o jogo	See the game
-Ver o que se sabe dele	See what is known about it
 Novo na rede	New on the network
 Já conheço	I know it
 De quem é? Celular da Ana	Whose is it? Ana's phone
@@ -9947,15 +9945,11 @@ Por quanto tempo guardar, quanto espaço usar e quem pode ver.	How long to keep,
 Conferido e em ordem	Checked and in order
 Há 30 dias	30 days ago
 Quedas nos últimos 30 dias, dia a dia	Crashes in the last 30 days, day by day
-do jogo com a placa a 82 °C ou mais	of play with the card at 82 °C or more
-do tempo com a placa no limite	of the time with the card at its limit
 do tempo com menos de 1,5 GB livres	of the time with less than 1.5 GB free
-do tempo com o processador no limite	of the time with the processor at its limit
 Melhor esperar	Better to wait
  e 1 que você já pegou	 and 1 you already have
  e {0} que você já pegou	 and {0} you already have
 O que mais ajuda vem primeiro. Nada é mudado sem você.	What helps most comes first. Nothing is changed without you.
-Tempo de jogo medido	Play time measured
 {0} instalados de {1}	{0} installed of {1}
 {0} instalado de {1}	{0} installed of {1}
 Não sei se houve quedas	I don't know if there were crashes
@@ -10195,11 +10189,6 @@ Aparelhos em casa	Devices at home
 1 aparelho em casa	1 device at home
  aparelhos em casa	 devices at home
 Ver os {0}	Show all {0}
-Chamo cada endereço desta rede e mostro quem responde. Leva um ou dois minutos e nada sai do computador.	I call each address on this network and show who answers. It takes a minute or two and nothing leaves the computer.
-Nome, fabricante e endereço de cada um	Name, maker and address of each one
-Quando apareceu pela primeira vez e quando foi visto	When it first showed up and when it was last seen
-Câmera ou porta aberta para a internet	Camera or port open to the internet
-Aviso quando alguém novo entrar	A notice when someone new joins
 O que oferece	What it offers
 Desde	Since
 Quanto cada um leva para responder daqui, medido um por vez enquanto a página está aberta.	How long each one takes to answer from here, measured one at a time while the page is open.
@@ -10248,8 +10237,6 @@ Guarda foto e vídeo	Keeps photo and video
  e avisa no celular, sem foto.	 and alerts on the phone, without the photo.
 Não sabe o endereço?	Don't know the address?
 Câmeras na sua rede	Cameras on your network
-Na última olhada nenhuma câmera respondeu. Ligue a câmera e procure de novo.	In the last look no camera answered. Turn the camera on and search again.
-Eu olho a sua rede e mostro as câmeras que responderem, com o endereço pronto.	I look at your network and show the cameras that answer, with the address ready.
 Funciona com	Works with
 Vídeo, giro e posições. Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras.	Video, turning and positions. Intelbras, Hikvision, Dahua, TP-Link Tapo and many others.
 Só o vídeo, quando a câmera dá um endereço que começa com rtsp.	Only the video, when the camera gives an address that starts with rtsp.
@@ -10413,7 +10400,6 @@ Mudar o texto	Change the text
 RAM livre	Free RAM
 Em qual jogo	In which game
 A tela está em {0} Hz	The screen is at {0} Hz
- GB de RAM livres	 GB of RAM free
 Feche programas antes de gravar	Close programs before recording
 Windows em 	Windows on 
 {0} Hz mudam o jogo?	Does {0} Hz change the game?
@@ -10905,13 +10891,7 @@ O que eu já leio aqui, sem você contar	What I already read here, without you t
 Pasta das medições	Measurements folder
 Escolher outra	Choose another
 Pasta do Box Box	Box Box folder
-Isto eu já sei responder	I can already answer this
- °C no processador	 °C on the processor
-Quanto espaço tenho livre?	How much free space do I have?
  livres em 	 free on 
-Que jogos estão de graça?	Which games are free?
-Perguntar	Ask
-Isto eu faço para você	I do this for you
 O que já dá para conferir hoje	What can be checked today
 Um jogo para começar a contar	A game to start the count
 aparelho na sua rede	device on your network
@@ -10919,9 +10899,6 @@ aparelhos na sua rede	devices on your network
 Ainda não olhei a sua rede	I have not looked at your network yet
 Nenhum respondeu como câmera. 	None answered as a camera. 
 Um ou dois minutos, e nada sai do computador.	One or two minutes, and nothing leaves the computer.
-Desligado. Ligado, ele mostraria isto agora	Off. If on, it would show this now
-O que ele mostra agora	What it shows now
-Conta com um jogo aberto	Counts with a game open
 E os outros?	And the others?
 Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador.	Name, maker and open ports of each one. One or two minutes, and nothing leaves the computer.
 No cabo ou no receptor	By cable or receiver

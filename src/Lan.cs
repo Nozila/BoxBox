@@ -105,7 +105,7 @@ namespace BoxBox
         {
             get
             {
-                string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; Lan l = Ai.Js().Deserialize<Lan>(Store.Text(f)); if (l == null || l.All == null) break; l.All.RemoveAll(delegate(Thing t) { return t == null || t.Id == null || !Yard.Home(t.Ip); }); foreach (Thing t in l.All) { if (t.Open == null) t.Open = new List<int>(); if (t.Offers == null) t.Offers = new List<string>(); if (t.Doors == null) t.Doors = new Dictionary<string, string>(); } return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new Lan();
+                string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!Store.There(f)) break; /* in the middle of a swap it is away for an instant, and that is not an empty list */ Lan l = Ai.Js().Deserialize<Lan>(Store.Text(f)); if (l == null || l.All == null) break; l.All.RemoveAll(delegate(Thing t) { return t == null || t.Id == null || !Yard.Home(t.Ip); }); foreach (Thing t in l.All) { if (t.Open == null) t.Open = new List<int>(); if (t.Offers == null) t.Offers = new List<string>(); if (t.Doors == null) t.Doors = new Dictionary<string, string>(); } return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { Thread.Sleep(30); } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new Lan();
             }
         }
         /// The window and the program near the clock write the same file, so each one waits for its turn.
