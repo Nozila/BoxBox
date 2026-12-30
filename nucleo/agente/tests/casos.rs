@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, craft, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, course, craft, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -983,6 +983,9 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "de novo" => landed::again(s(0), s(1)),
         "o que se quer" => Some(landed::wanted(s(0))),
         "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "receita de um texto" => Some(cook::from_text(s(0)).map_or_else(none, |r| dish(&r))),
+        "receita de uma página" => Some(cook::from_page(s(0), "x").map_or_else(none, |r| dish(&r))),
+        "comando da cozinha" => Some(cook::command(s(0)).unwrap_or_else(none)),
         "arquivo ou tela" => Some(if chat::paper(s(0)) { "arquivo" } else { "tela" }.to_owned()),
         "critérios lidos" => Some(craft::read(s(0)).join("/")).filter(|l| !l.is_empty()),
         "critério cumprido" => {
@@ -1112,6 +1115,15 @@ fn what_cannot_be_opened_is_not_traded_for_the_one_beside() {
     }
 }
 
+fn none() -> String {
+    "nada".to_owned()
+}
+
+fn dish(r: &cook::Recipe) -> String {
+    let times: Vec<String> = r.steps.iter().map(|s| cook::wait(s).to_string()).collect();
+    format!("{} / {} / {} / {} / {}", r.title, r.serves, r.needs.join("; "), r.steps.join("; "), times.join(" "))
+}
+
 /// A house with nothing but the diary.
 struct Alone(std::cell::RefCell<diary::Diary>);
 
@@ -1141,6 +1153,9 @@ impl kit::House for Alone {
         String::new()
     }
     fn sheet(&self, _: &str, _: &str, _: &str, _: &str) -> Result<(Json, String), String> {
+        Err(String::new())
+    }
+    fn source(&self, _: &str) -> Result<String, String> {
         Err(String::new())
     }
     fn page(&self, _: &str) -> String {

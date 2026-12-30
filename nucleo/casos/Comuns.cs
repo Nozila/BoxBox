@@ -237,6 +237,8 @@ namespace BoxBox
                         return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
                     }
                 case "disco": return Disk_(a(0), a(1));
+                case "receita de um texto": case "receita de uma página": { Recipe r = what == "receita de um texto" ? Cook.FromText(a(0)) : Cook.FromPage(a(0), "x"); return r == null ? "nada" : r.Title + " / " + r.Serves + " / " + string.Join("; ", r.Needs.ToArray()) + " / " + string.Join("; ", r.Steps.ToArray()) + " / " + string.Join(" ", r.Steps.ConvertAll<string>(delegate(string x) { return Recipe.Wait(x).ToString(CultureInfo.InvariantCulture); }).ToArray()); }
+                case "comando da cozinha": return Cook.Command(a(0)) ?? "nada";
                 case "arquivo ou tela": return Papers.Wanted(a(0)) ? "arquivo" : "tela";
                 case "critérios lidos": { List<string> r_ = Craft.Read(a(0)); return r_.Count == 0 ? null : string.Join("/", r_.ToArray()); }
                 case "critério cumprido": return string.Join("/", Craft.Sort(new List<string>(a(0).Split('\n')), new List<string>(a(1).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)), a(2)).ConvertAll<string>(delegate(Merit m) { return m.Met ? "sim: " + m.Proof : "não: " + m.Lacks; }).ToArray());

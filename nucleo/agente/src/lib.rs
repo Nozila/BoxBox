@@ -15,6 +15,7 @@ pub mod chat;
 pub mod checks;
 pub mod clock;
 pub mod collage;
+pub mod cook;
 pub mod course;
 pub mod crossed;
 pub mod cutout;

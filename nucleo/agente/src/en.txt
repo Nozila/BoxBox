@@ -18,6 +18,38 @@ Essa aba está protegida, então não escrevo nela.	That tab is protected, so I 
 A última linha tem uma conta, que parece ser o total. Não escrevo embaixo dela: diga em que célula colocar.	The last row has a formula that looks like the total. I won't write below it: tell me which cell to use.
 Não cabe mais nada nessa aba.	Nothing else fits in that tab.
 Não entendi o formato dessa planilha, então não mexi nela.	I couldn't make sense of that spreadsheet's format, so I left it alone.
+ Quer um timer de 	 Want a timer for 
+? Diga "começa o timer".	? Say "start the timer".
+Passo 	Step 
+ de 	 of 
+ingrediente	ingredient
+ingredientes	ingredients
+ e 	 and 
+Guardei 	I saved 
+. Diga "cozinhar 	. Say "cook 
+" para começar.	" to start.
+passo	step
+passos	steps
+1 passo	1 step
+ passos	 steps
+Vamos de 	Let us make 
+. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir.\n	. Say "ingredients" to hear the list or "next" to continue.\n
+Essa receita foi apagada.	This recipe was deleted.
+Esse era o último passo. Diga "terminei a receita" para encerrar.	That was the last step. Say "I finished the recipe" to end.
+Receita encerrada. Bom apetite!	Recipe finished. Enjoy your meal!
+Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos.	This step doesn't mention a time. Say, for example: 10 minute timer.
+, passo 	, step 
+Timer de 	Timer for 
+ correndo. Toca às 	 running. It rings at 
+Esta receita não tem lista de ingredientes.	This recipe has no ingredient list.
+Vai 	It takes 
+Não achei isso nos ingredientes.	I couldn't find that in the ingredients.
+A receita vai até o passo 	The recipe goes up to step 
+Suas receitas:	Your recipes:
+\nDiga "cozinhar" e o nome.	\nSay "cook" and its name.
+Apaguei a receita 	I deleted the recipe 
+Não tenho receita de 	I don't have a recipe for 
+Receita	Recipe
 Conferindo o que eu fiz…	Checking what I did…
 Melhorando o que faltou…	Improving what was missing…
 Critérios deste trabalho	Criteria for this work
@@ -132,7 +164,6 @@ Timer cancelado.	Timer canceled.
 Não há alarme marcado.	No alarm set.
 Alarme cancelado.	Alarm canceled.
  alarmes cancelados.	 alarms canceled.
-Timer de 	Timer for 
 . Toca às 	. It goes off at 
 Alarme 	Alarm 
 . Toca se o computador estiver ligado.	. It goes off if the computer is on.
@@ -150,7 +181,6 @@ Lista de compras: 	Shopping list:
 item	item
 itens	items
 Gastos do mês: 	Spending this month: 
- de 	 of 
 . Hoje é 	. Today is 
  Nada marcado.	 Nothing scheduled.
  Próximo aviso: 	 Next reminder: 
@@ -180,6 +210,8 @@ Só até 	Only until
 Vai até 	Until 
 Nenhum jogo grátis para resgatar na Epic nem na Steam agora.	No free games to claim on Epic or Steam right now.
  não respondeu agora.	 didn't answer right now.
+Não achei uma receita nessa página.	I couldn't find a recipe on that page.
+Isso não parece uma receita.	That doesn't look like a recipe.
 \nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.	\nThis idea came after I read something from outside. Only accept it if it makes sense to you.
 Não achei nada sobre isso nas nossas conversas.	I didn't find anything about this in our conversations.
 Achei uma conversa:	I found one conversation:
@@ -199,7 +231,6 @@ Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.	Thi
  por parcela	 per installment
 Isso mesmo: 	That's right: 
 Na verdade, 	Actually, 
- e 	 and 
 Esse arquivo é do Windows ou está escondido. Eu não mexo.	That file belongs to Windows or is hidden. I leave it alone.
 Não achei o arquivo 	I couldn't find the file 
 Não achei nenhum arquivo com “	I couldn't find a file with “
@@ -268,6 +299,7 @@ Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I
 Não achei a cidade 	I couldn't find the city 
 \nFontes: 	\nSources: 
 Perguntando às lojas…	Asking the stores…
+Pegando a receita…	Getting the recipe…
 Não consegui refazer agora. O trabalho ficou como estava.	I couldn't do it again now. The work stayed as it was.
 Tirei o critério. O trabalho já servia como estava.	I removed the criterion. The work was already fine as it was.
 Até mais.	See you.
@@ -316,10 +348,13 @@ Olhando o computador…	Checking the computer…
 Olhando a agenda…	Checking your calendar…
 Um instante…	One moment…
 # daqui para baixo, o que só esta versão diz
+Você ainda não tem receitas. Mande o endereço da página de uma.	You don't have any recipes yet. Send the address of the page of one.
+Não tenho essa receita.	I don't have that recipe.
+. Mande o endereço da página de uma, que eu guardo e leio passo a passo.	. Send the address of the page of one, and I'll save it and read it step by step.
 Isso não tem volta, então não apago tudo de uma vez por aqui. Escreva o que você sabe, e apague uma por uma: esquece que minha placa tem 6 GB.	That can't be undone, so I don't delete everything at once here. Type what do you know about me, and delete one at a time: forget that my card has 6 GB.
 \nA agenda de fora, que você ligou no programa com janela, eu não leio por aqui.	\nThe outside calendar you connected in the app with windows can't be read here.
 Esse horário já passou.	That time has already passed.
-Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha faz
+Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Receitas: mande o endereço de uma, minhas receitas, cozinhar X, próximo, começa o timer\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Recipes: send the address of one, my recipes, cook X, next, start the timer\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha do
 O que se repete eu ainda não marco por aqui: isso fica no programa com janela, em Agente, Tarefas. Um lembrete de uma vez eu marco: me lembra às 19:50 de ver o limite.	I can't set things that repeat from here yet: that's in the app with windows, under Agent, Tasks. A one-time reminder I can set: remind me at 7:50 pm to check the limit.
 Ficar de olho em algo até acontecer eu ainda não faço por aqui: isso fica no programa com janela, em Agente, Tarefas. Com hora marcada eu aviso: me lembra às 19:50 de ver o limite.	I can't watch for something to happen from here yet: that's in the app with windows, under Agent, Tasks. At a set time I can remind you: remind me at 7:50 pm to check the limit.
 Parece um pedido para mais tarde, e fazer sozinho na hora marcada eu ainda não faço por aqui. Se é para agora, peça sem a hora.	This looks like a request for later, and I can't do things on my own at a set time from here yet. If it's for now, ask without the time.
@@ -346,8 +381,8 @@ Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou.	I
 Não achei as suas pastas neste computador.	I couldn't find your folders on this computer.
 Esta parte da conversa não ficou guardada. 	This part of the conversation wasn't saved. 
  O anterior continua lá.	 The previous one is still there.
-Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa	For it to go off on time, the Box Box app must be open, or keep this running: boxbox-linha avisa
-Para tocar na hora, deixe aberto: boxbox-linha avisa	For it to go off on time, keep this running: boxbox-linha avisa
+Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa	For it to go off on time, the Box Box app must be open, or keep this running: boxbox-linha notify
+Para tocar na hora, deixe aberto: boxbox-linha avisa	For it to go off on time, keep this running: boxbox-linha notify
 Escreva sair para terminar.	Type exit to finish.
 Oi, 	Hi, 
 . O que você precisa?	. What do you need?
@@ -358,7 +393,7 @@ De olho no que você marcou. Deixe esta janela aberta; parar ou Ctrl+C desliga.	
 Nada marcado por enquanto.	Nothing scheduled for now.
 O próximo é 	The next one is 
 Avisos desligados.	Alerts are off.
-Isso eu ainda não sei responder. Escreva "ajuda" para ver o que eu entendo. Com uma inteligência artificial ligada, eu respondo perguntas livres: veja boxbox-linha ia.	I can't answer that yet. Type "help" to see what I understand. With an AI turned on, I answer any question: see boxbox-linha ia.
+Isso eu ainda não sei responder. Escreva "ajuda" para ver o que eu entendo. Com uma inteligência artificial ligada, eu respondo perguntas livres: veja boxbox-linha ia.	I can't answer that yet. Type "help" to see what I understand. With an AI turned on, I answer any question: see boxbox-linha ai.
 O arquivo da conversa está aqui e não abriu, então não mexi nele: 	The conversation file is here but didn't open, so I left it alone: 
 O arquivo da conversa está estragado, então não mexi nele: 	The conversation file is damaged, so I left it alone: 
 . Para começar outro, mude o nome desse	. To start a new one, rename that file
@@ -369,8 +404,8 @@ Já existe outro arquivo com esse nome, e não é meu. Não mexi nele: 	There's 
 Os avisos já não abriam sozinhos. Não mudei nada.	The alerts didn't open by themselves already. I didn't change anything.
 Os avisos não abrem mais sozinhos com o computador, e o que estava ligado assim já vai parar.	The alerts no longer open by themselves with the computer, and the one that was running that way is about to stop.
 Não consegui desligar os avisos: 	I couldn't turn the alerts off: 
-Os avisos vão abrir sozinhos na próxima vez que você entrar no computador. Até lá, deixe aberto: boxbox-linha avisa	The alerts will open by themselves the next time you sign in. Until then, keep this running: boxbox-linha avisa
-Agora os avisos abrem sozinhos com o computador, e já estão ligados. Para desligar: boxbox-linha avisa desligar	Now the alerts open by themselves with the computer, and they are already on. To turn it off: boxbox-linha avisa desligar
+Os avisos vão abrir sozinhos na próxima vez que você entrar no computador. Até lá, deixe aberto: boxbox-linha avisa	The alerts will open by themselves the next time you sign in. Until then, keep this running: boxbox-linha notify
+Agora os avisos abrem sozinhos com o computador, e já estão ligados. Para desligar: boxbox-linha avisa desligar	Now the alerts open by themselves with the computer, and they are already on. To turn it off: boxbox-linha notify off
 No Windows, quem avisa e abre sozinho é o Box Box com janela: ligue em Ajustes, em Abrir com o Windows.	On Windows, the Box Box app is what gives alerts and opens by itself: turn it on in Settings, under Open with Windows.
 Falta o notify-send, que mostra o aviso na tela. Ele vem no pacote libnotify-bin (Debian, Ubuntu) ou libnotify (Fedora, Arch). Instale e peça de novo. Não liguei nada.	notify-send is missing, and it's what shows the alert on the screen. It comes in the package libnotify-bin (Debian, Ubuntu) or libnotify (Fedora, Arch). Install it and ask again. I didn't turn anything on.
 O programa está numa pasta que o sistema apaga ou muda de lugar. Ponha ele numa pasta fixa e peça de novo. Não liguei nada.	The program is in a folder that the system deletes or moves. Put it in a permanent folder and ask again. I didn't turn anything on.

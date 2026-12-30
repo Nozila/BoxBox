@@ -13,11 +13,13 @@ use boxbox_agente::lang::{en, t, within};
 use boxbox_agente::tr;
 use boxbox_agente::chat::{asked, beyond, paper, heard, rules};
 use boxbox_agente::clock::{when, Moment};
+use boxbox_agente::cook;
 use boxbox_agente::craft::{self, Change, Craft};
 use boxbox_agente::diary::{Diary, How};
 use boxbox_agente::gifts;
 use boxbox_agente::json::Json;
-use boxbox_agente::kit::{Found, House, Kit};
+use boxbox_agente::kit::{fetch, Found, House, Kit};
+use boxbox_agente::mind::trim;
 use boxbox_agente::reflex::Home;
 use boxbox_agente::shelf::{self, Files, Reply};
 use boxbox_agente::voice::acts;
@@ -67,6 +69,8 @@ enum Ruled {
     Files(Files),
     Goes(Json),
     Gifts,
+    /// The address of a recipe, or a text that has one.
+    Cook,
 }
 
 /// Where what was searched came from. A long address is one that only leads to the page, and there its name says more.
@@ -120,6 +124,7 @@ impl Talker<'_> {
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
                         None if gifts::asked(text) => Ruled::Gifts,
+                        None if cook::brought(&what) => Ruled::Cook,
                         None => Ruled::Says(rules(text, d, now, &|| self.book.old())?),
                     },
                 },
@@ -140,6 +145,10 @@ impl Talker<'_> {
                 house.step(&t("Perguntando às lojas…"));
                 Some(house.gifts())
             }
+            Ok(Some(Ruled::Cook)) => {
+                house.step(&t("Pegando a receita…"));
+                Some(fetch(&house, Some(self.think), &what, now).unwrap_or_else(|why| why))
+            }
             Ok(None) => None,
             // What depends on the diary is not answered as if it had been kept.
             Err(why) if shelf::asked(text, &mut Diary::default(), now).is_some() || rules(text, &mut Diary::default(), now, &Vec::new).is_some() => return Turn::Says(why),
@@ -156,6 +165,17 @@ impl Talker<'_> {
         let (d, from) = (self.book.read().unwrap_or_default(), Instant::now());
         let (system, user) = asked(&what, &d, now, cfg!(windows));
         let system = if en() { english::system(&system) } else { system };
+        if let Some(told) = cook::help(&d, &what, now) {
+            let told = if en() { english::system(&told) } else { told };
+            if let Some(says) = (self.think)(&told, &what) {
+                let says = match says {
+                    Ok(says) => trim(&says, 45),
+                    Err(why) => return Turn::Says(why),
+                };
+                self.did(&says, now);
+                return Turn::Says(says);
+            }
+        }
         let mut kit = Kit::new(&what, now, &house, cfg!(windows));
         let says = match kit.work(&system, &user, self.think) {
             None => t(LOST),

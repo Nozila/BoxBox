@@ -1111,3 +1111,37 @@ nada	critério mudado	troca o critério 2 por x
 ?	arquivo ou tela	escreve uma carta pro vizinho no bloco de notas
 ?	arquivo ou tela	prepara pra mim um relatório do mês
 ?	arquivo ou tela	faz um bolo
+?	comando da cozinha	próximo
+?	comando da cozinha	avançar
+?	comando da cozinha	volta
+?	comando da cozinha	repete
+?	comando da cozinha	quais os ingredientes
+?	comando da cozinha	começa o timer
+?	comando da cozinha	liga o cronômetro
+?	comando da cozinha	passo 3
+?	comando da cozinha	passo três
+?	comando da cozinha	passo 0
+?	comando da cozinha	passo zero
+?	comando da cozinha	quanto de sal
+?	comando da cozinha	quanto
+?	comando da cozinha	terminei a receita
+?	comando da cozinha	o que eu faço agora
+?	comando da cozinha	o que vai no bolo
+?	comando da cozinha	pode ir
+?	comando da cozinha	volta para a página do mercado
+?	comando da cozinha	ontem eu fui no mercado e comprei um monte de coisa
+?	comando da cozinha	feito
+?	comando da cozinha	pronto, pode seguir agora
+?	receita de um texto	Brigadeiro\nIngredientes:\n- 1 lata de leite condensado\n- 1 colher de manteiga\nModo de preparo:\n1. Misture tudo na panela.\n2. Mexa em fogo baixo por 10 minutos.\n
+?	receita de um texto	só uma frase
+?	receita de um texto	Ingredientes\n2 ovos\nPreparo\nAqueça o forno. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Misture a farinha com o açúcar e mexa bem até ficar liso. Asse por 40 minutos!
+?	receita de um texto	# Pão\n**Ingredientes**\n• 500 g de farinha\nPasso a passo\nPasso 1: Sove por meia hora.\nPasso 2 - Asse 1 hora e 20 minutos.
+?	receita de um texto	Bolo\nIngredientes\nModo de fazer\nMisture.
+?	receita de uma página	<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage"},{"@type":"Recipe","name":"Bolo de cenoura","recipeYield":"8 porções","recipeIngredient":["3 cenouras","4 ovos"],"recipeInstructions":[{"@type":"HowToStep","text":"Bata as cenouras com os ovos."},{"@type":"HowToSection","itemListElement":[{"@type":"HowToStep","text":"Asse por 40 minutos."}]}]}]}</script>
+?	receita de uma página	<SCRIPT type='application/ld+json'>[{"@type":["Thing","recipe"],"name":"P&atilde;o &amp;amp; mel","recipeYield":[4],"ingredients":"farinha","recipeInstructions":"<p>Sove.</p> Asse por 2 horas."}]</SCRIPT>
+?	receita de uma página	<script type="application/ld+json">{"@type":"Recipe","name":"x","recipeInstructions":[]}</script>
+?	receita de uma página	<script type="application/ld+json">{"@type":</script><script type="application/ld+json">{"mainEntity":{"@type":"Recipe","recipeInstructions":["Misture tudo.","ok"]}}</script>
+?	conversa	2026-12-30T10:00:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29T10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29T10:00:00"}]}	minhas receitas ¦ cozinhar bolo de cenoura ¦ ingredientes ¦ quanto de fermento ¦ quanto de sal ¦ próximo ¦ começa o timer ¦ próximo ¦ volta ¦ começa o timer ¦ passo 9 ¦ passo 2 ¦ repete ¦ terminei a receita ¦ próximo
+?	conversa	2026-12-30T10:00:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29T10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29T10:00:00"}]}	bora fazer a receita de pão ¦ ingredientes ¦ próximo ¦ fim ¦ apaga a receita do bolo ¦ minhas receitas ¦ apaga a receita de lasanha
+?	conversa	2026-12-30T10:00:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29T10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29T10:00:00"}]}	vamos cozinhar o bolo ¦ apaga a receita bolo de cenoura ¦ próximo
+?	conversa	2026-12-30T10:00:00	{"Recipes":[{"Title":"Bolo de cenoura","Needs":["3 cenouras","1 colher de sopa de fermento"],"Steps":["Bata tudo.","Asse por 40 minutos."],"Time":"2026-12-29T10:00:00"},{"Title":"Pão","Needs":[],"Steps":["Sove."],"Time":"2026-12-29T10:00:00"}]}	cozinhar pão ¦ anota que faltou sal ¦ me lembra de ver o forno em 10 minutos ¦ quanto é 3 vezes 4 ¦ sair

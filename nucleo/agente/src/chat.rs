@@ -1,5 +1,6 @@
 //! What is answered without any AI, from what the person told and from the clock: the rules of src/Brain.cs that need nothing but the
 //! diary, in the same order, which is what decides between two readings of a sentence. And what an AI is told for the rest.
+use crate::cook::{kitchen, pasted};
 use crate::craft;
 use crate::clock::{self, next, reminder, say, span, take, when, Moment, Remind};
 use crate::diary::{amount, is, map, number, said, text, time, Diary};
@@ -34,17 +35,20 @@ pub(crate) fn flat(s: &str) -> String {
 /// The sentence as it is understood: not longer than a conversation needs, and without the name that it was called by.
 pub fn heard(said: &str) -> String {
     let s = said.trim();
-    let s = cut(s, 600);
+    // A recipe that was pasted has its own lines.
+    let s = cut(s, if s.contains('\n') { 8000 } else { 600 });
     rx!(r"(?i)^(?:(?:oi|ei|ok|ol[aá]|opa)[ ,]+)?(?:box,? ?box\b)[ ,:!]*").swap(s, "")
 }
 
 /// The answer of the first rule that applies.
 pub fn rules(what: &str, d: &mut Diary, now: Moment, old: Old) -> Option<String> {
     let all = flat(what);
-    marked(&all, d, now)
+    pasted(what, &all, d, now)
+        .or_else(|| marked(&all, d, now))
         .or_else(|| amend(what, &all, d, now))
         .or_else(|| unmark(what, d, now))
         .or_else(|| past(what, d, now, old))
+        .or_else(|| kitchen(what, &all, d, now))
         .or_else(|| repeat(&all, d))
         .or_else(|| habit(what, &all, d))
         .or_else(|| shopping(what, d))
@@ -68,6 +72,7 @@ const HELP: &str = "Alguns exemplos do que eu entendo aqui:
 • Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340
 • Combinados: fiquei de mandar X sexta, meus combinados, cumpri X
 • Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo
+• Receitas: mande o endereço de uma, minhas receitas, cozinhar X, próximo, começa o timer
 • Lembrar: o que a gente falou sobre X
 • Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos
 • Com uma inteligência artificial: perguntas livres
@@ -908,7 +913,7 @@ pub const NOTHING: &str = "Não fiz isso: nada foi marcado nem mudado. Peça de 
 /// agent. `Papers.Wanted`.
 pub fn paper(asked: &str) -> bool {
     let t = format!(" {} ", words(asked).join(" "));
-    rx!(r"^ (?:(?:por favor |voce |pode |consegue |me |agora )*(?:faz|faca|fazer|cria|crie|criar|monta|monte|montar|gera|gere|gerar|escreve|escreva|escrever|prepara|prepare|preparar) (?:pra mim |para mim |ai )?(?:um|uma) (?:\w+ )?(?:documento|planilha|pdf|apresentacao|powerpoint|slides?|video|arquivo|relatorio|tabela|word|excel|csv|contrato|curriculo|carta) |(?:please |can you |could you |now )*(?:make|create|write|prepare|generate|build|draft) (?:me |for me )?(?:a|an) (?:\w+ )?(?:document|spreadsheet|pdf|presentation|powerpoint|slides?|file|report|table|word|excel|csv|contract|resume|cv|letter) )").hit(&t)
+    rx!(r"^ (?:(?:por favor |voce |pode |consegue |me |agora )*(?:faz|faca|fazer|cria|crie|criar|monta|monte|montar|gera|gere|gerar|escreve|escreva|escrever|prepara|prepare|preparar) (?:pra mim |para mim |ai )?(?:um|uma|outro|outra|mais um|mais uma) (?:\w+ )?(?:documento|planilha|pdf|apresentacao|powerpoint|slides?|video|arquivo|relatorio|tabela|word|excel|csv|contrato|curriculo|carta) |(?:please |can you |could you |now )*(?:make|create|write|prepare|generate|build|draft) (?:me |for me )?(?:a|an|another) (?:\w+ )?(?:document|spreadsheet|pdf|presentation|powerpoint|slides?|file|report|table|word|excel|csv|contract|resume|cv|letter) )").hit(&t)
         && !rx!(" (?:google|docs|sheets|drive|notion|canva|site|navegador|chrome|edge|bloco de notas|na tela|aberto|aberta|abre|abra|website|browser|notepad|open) ").hit(&t)
 }
 

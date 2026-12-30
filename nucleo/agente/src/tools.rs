@@ -36,6 +36,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("lista_de_compras", "Lê ou muda a lista de compras.", &[("acao", true, "ler, adicionar, remover ou limpar"), ("itens", false, "separados por vírgula")]),
     ("gastos", "Consulta, registra ou desfaz gastos.", &[("acao", true, "consultar, gasto, entrada, listar ou desfazer"), ("valor", false, "em reais"), ("descricao", false, "onde ou com o quê"), ("periodo", false, "hoje, ontem, semana, mes ou mes_passado")]),
     ("combinados", "O que a pessoa prometeu e o que prometeram a ela.", &[("acao", true, "listar, criar ou concluir"), ("o_que", false, "a ação no infinitivo"), ("quem", false, "a outra pessoa"), ("meu", false, "true se foi a pessoa que prometeu"), ("prazo", false, "AAAA-MM-DD ou AAAA-MM-DDTHH:MM")]),
+    ("receitas", "Receitas guardadas.", &[("acao", true, "listar, ver, comecar ou parar"), ("nome", false, "qual")]),
+    ("importar_receita", "Guarda uma receita de uma página ou de um texto.", &[("origem", true, "o endereço ou o texto inteiro"), ("comecar", false, "true para já começar a cozinhar")]),
     ("perfil", "Lê ou muda nome, apelidos, cidade e orçamento do mês.", &[("acao", true, "ler ou mudar"), ("nome", false, "nome"), ("apelidos", false, "separados por vírgula"), ("cidade", false, "cidade"), ("orcamento", false, "em reais")]),
     ("computador", "Como está este computador agora: processador, placa de vídeo, temperaturas, ventoinhas, memória, disco e bateria.", &[]),
     ("usar_computador", "Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, ou para saber o que está dentro de um programa ou da internet.", &[("tarefa", true, "o pedido completo, com todos os detalhes")]),
@@ -54,8 +56,6 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
     ("tarefas_agendadas", "a lista de tarefas que se repetem"),
     ("criar_meta", "o trabalho longo em segundo plano"),
     ("dividir_em_partes", "dividir um pedido em partes"),
-    ("receitas", "as receitas"),
-    ("importar_receita", "guardar receitas"),
     ("terminal", "rodar comandos"),
     ("ajustar_box_box", "mudar os ajustes do Box Box"),
 ];
@@ -74,7 +74,7 @@ pub fn listed(windows: bool, careful: bool) -> String {
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, receitas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.

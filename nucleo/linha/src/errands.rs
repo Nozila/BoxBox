@@ -87,6 +87,10 @@ impl House for Errands<'_> {
         }
     }
 
+    fn source(&self, url: &str) -> Result<String, String> {
+        (self.get)(url)
+    }
+
     fn search(&self, question: &str) -> Found {
         (self.search)(question)
     }

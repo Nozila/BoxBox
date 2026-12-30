@@ -1,5 +1,6 @@
 //! The text of a web page without menus, scripts and decoration: the class Page of src/Cook.cs. Read in one pass, because a page
 //! comes from anybody and may be written to keep an expression busy.
+use crate::rx::rx;
 use boxbox_guarda::text::units;
 
 /// The names of the letters from 160 to 255, in order.
@@ -156,6 +157,11 @@ pub(crate) fn cut(s: &str, most: usize) -> &str {
         size > most
     });
     end.map_or(s, |(i, _)| &s[..i])
+}
+
+/// A piece of text of a page without its tags, on one line.
+pub(crate) fn clean(s: &str) -> String {
+    spaced(&decode(&rx!("<[^>]+>").swap(s, " ")))
 }
 
 /// A piece of text of a page, with its letters in place of their names.

@@ -2,6 +2,7 @@
 //! what is only of the person to say, and to what a page or a file could have asked for. What touches the disk or the internet is of
 //! [`House`].
 use crate::cells;
+use crate::cook::{self, Recipe};
 use crate::craft::{self, Craft};
 use crate::chat::{self, claims, correct, elsewhere as other_calendar, events, events_say, jot, learn, long, promise, room, schedule, spoken, underway, writing, LATE, NOTHING};
 use crate::clock::{next, say, when, Moment};
@@ -10,6 +11,7 @@ use crate::facts::COINS;
 use crate::json::Json;
 use crate::lang::t;
 use crate::mind::trim;
+use crate::page;
 use crate::past;
 use crate::proof;
 use crate::recall::find;
@@ -50,6 +52,8 @@ pub trait House {
     fn stopped(&self) -> bool;
     /// The text of a page, already without what is not to be read.
     fn page(&self, url: &str) -> String;
+    /// A page as it came.
+    fn source(&self, url: &str) -> Result<String, String>;
     fn search(&self, question: &str) -> Found;
     /// The games that are free now.
     fn gifts(&self) -> String;
@@ -148,6 +152,7 @@ fn label(tool: &str) -> &'static str {
         "buscar_na_web" => "Buscando na web…",
         "ler_pagina" => "Lendo a página…",
         "jogos_gratis" => "Perguntando às lojas…",
+        "importar_receita" => "Pegando a receita…",
         "clima" => "Olhando o tempo…",
         "cotacao" => "Vendo a cotação…",
         "arquivos" | "ler_arquivo" | "mexer_em_arquivos" | "editar_planilha" => "Olhando seus arquivos…",
@@ -157,6 +162,19 @@ fn label(tool: &str) -> &'static str {
         "ver_agenda" | "procurar_na_agenda" | "criar_compromisso" => "Olhando a agenda…",
         _ => "Um instante…",
     }
+}
+
+/// A recipe out of an address or of a text, organized by the AI when the page does not say it in the usual way.
+pub fn fetch(house: &dyn House, think: Option<Think>, source: &str, now: Moment) -> Result<String, String> {
+    let order = |what: &str| cook::ordered(&think?(cook::ORDER, prefix(what, 6000))?.ok()?);
+    let r = if let Some(at) = cook::address(source) {
+        let html = house.source(&at)?;
+        let read = || Some(page::read(&html, 6000)).filter(|t| units(t) >= 80).and_then(|t| order(&t)).map(|r| Recipe { source: at.clone(), ..r });
+        cook::from_page(&html, &at).or_else(read).ok_or_else(|| t("Não achei uma receita nessa página."))?
+    } else {
+        cook::from_text(source).or_else(|| order(source)).ok_or_else(|| t("Isso não parece uma receita."))?
+    };
+    house.edit(&mut |d| r.keep(d, now))
 }
 
 impl<'a> Kit<'a> {
@@ -305,6 +323,37 @@ impl<'a> Kit<'a> {
                     return none("Depois de ler um arquivo da pessoa, só aceito o nome da cidade.");
                 }
                 if city.is_empty() { none("Falta a cidade. Pergunte à pessoa.") } else { house.weather(&city, i(g, "dias", 2).clamp(1, 5)) }
+            }
+            "receitas" => {
+                let (what, name) = (plain(&s(g, "acao")), s(g, "nome"));
+                if begins(&what, &["com", "inic"]) {
+                    self.say(&format!("cozinhar {name}"), true)
+                } else if what.starts_with("par") {
+                    self.say("para a receita", true)
+                } else if what.starts_with("ver") {
+                    cook::named(&house.diary(), &name).map_or_else(|| none("Não tenho essa receita."), |r| r.whole())
+                } else {
+                    self.say("minhas receitas", false)
+                }
+            }
+            "importar_receita" => {
+                if self.closed.get() {
+                    return none("Não abro páginas depois de ler um arquivo da pessoa.");
+                }
+                let source = s(g, "origem");
+                if cook::address(&source).is_some() {
+                    self.outside.set(true);
+                }
+                let got = fetch(house, self.think, &source, now);
+                let kept = got.is_ok();
+                let says = self.did(got);
+                match house.diary().list("Recipes").last().filter(|_| kept && b(g, "comecar")) {
+                    Some(r) => {
+                        let first = format!("cozinhar {}", said(r, "Title"));
+                        self.say(&first, true)
+                    }
+                    None => says,
+                }
             }
             "cotacao" => {
                 let (coin, v) = (s(g, "moeda").to_uppercase(), m(g, "valor"));
