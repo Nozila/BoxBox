@@ -59,6 +59,17 @@ namespace BoxBox
             TextBlock t = Small(half); t.VerticalAlignment = VerticalAlignment.Center; t.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); t.Margin = new Thickness(0, 0, 14, 0); w.Children.Insert(1, t);
         }
 
+        /// An answer that did not come: the question goes again with one click, instead of being written again.
+        void Retry_(WrapPanel w, Line l)
+        {
+            string again = Unanswered_(diary.Talk, l); if (again == null) return; Button go = Act(Lang.T("Pedir de novo"), delegate { AskFor(again); }); go.ToolTip = Which.Cover(again); go.Margin = new Thickness(0, 0, 12, 0); w.Children.Insert(0, go);
+        }
+        /// What was asked before an answer that says that it failed. null when it did not fail, or when files went with it, which would be left out.
+        internal static string Unanswered_(List<Line> talk, Line l)
+        {
+            if (l == null || l.Mine || !Temper.Failed(l.Text)) return null; int i = talk.FindLastIndex(delegate(Line x) { return x == l || !x.Mine && x.Time == l.Time && x.Text == l.Text; }); for (i--; i >= 0; i--) if (talk[i].Topic == l.Topic) return talk[i].Mine && (talk[i].With == null || talk[i].With.Count == 0) && !string.IsNullOrEmpty(talk[i].Text) ? talk[i].Text : null; return null;
+        }
+
         /// For the pictures: what was asked by voice, in each of its moments.
         internal void SampleHeed(string how)
         {

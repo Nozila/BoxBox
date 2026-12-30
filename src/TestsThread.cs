@@ -117,6 +117,7 @@ namespace BoxBox
         }
         static void Threads_()
         {
+            string long_ = Topic.Cut("Compara o preço de dois teclados mecânicos sem fio e com luz que cheguem ainda nesta semana"); Check("nome da conversa: inteiro quando cabe, e com reticências quando foi cortado: " + long_, Topic.Cut("Compara o preço de dois teclados mecânicos") == "Compara o preço de dois teclados mecânicos" && long_ == "Compara o preço de dois teclados mecânicos sem fio e com luz…");
             Diary d = new Diary(); DateTime n = new DateTime(2026, 5, 4, 10, 0, 0), first = n; Dictionary<string, string> ids = new Dictionary<string, string>(); List<string> bad = new List<string>(); foreach (string row in weeks_)
             {
                 string[] x = row.Split('|'); n = n.AddMinutes(int.Parse(x[0].Substring(1))); d.Quick = x[1] == "q"; d.Heard(true, x[2], n); string at = Topic.Now(d), want; bool known = ids.TryGetValue(x[3], out want); if (x[3] == "dia") { if (at != Topic.Day) bad.Add(x[2] + " -> " + Topic.Title(d, at)); } else if (known ? at != want : at == Topic.Day || ids.ContainsValue(at)) bad.Add(x[2] + " -> " + Topic.Title(d, at) + ", e não " + x[3]); else ids[x[3]] = at;

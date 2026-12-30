@@ -43,7 +43,12 @@ namespace BoxBox
             List<FrameworkElement> side = new List<FrameworkElement>(); int beside = Math.Min(3, rest.Count); for (int i = 0; i < beside; i++) side.Add(Offer(rest[i], now)); if (lead != null) { Border hero = Lead_(lead, now, beside == 0); Put_(to, Beside_(new double[] { 1.35, 1 }, hero, beside == 0 ? null : Above_(side))); if (freeLead != null && freeLead != lead.Id) Glide.Come(hero, 0, 14, 0, 360); freeLead = lead.Id; }
             else if (rest.Count > 0) Put_(to, Beside_(new double[] { 1.35, 1 }, State_("\uE73E", Lang.T("Tudo resgatado"), Lang.T("Você já pegou os jogos grandes desta vez.")), Above_(side))); else if (only.Count == 0 && none.Count == 2) { Put_(to, State_("\uE8EC", Lang.T("Nenhum jogo grande de graça agora"), bare)); bare = null; }
             for (int i = beside; i < rest.Count; i += 2) Put_(to, Beside_(new double[] { 1, 1 }, Offer(rest[i], now), i + 1 < rest.Count ? Offer(rest[i + 1], now) : null)); if (bare != null) { TextBlock t = Small(bare); Put_(to, t); t.Margin = new Thickness(4, 12, 0, 0); }
-            Border wish = Loose_(Wishes_), other = small.Count == 0 ? null : Lesser_(small, now, wish == null ? 3 : 2); if (wish != null || other != null) Put_(to, Beside_(new double[] { 1.7, 1 }, other, wish)); Put_(to, Loose_(GogWishes_));
+            Border wish = Loose_(Wishes_), gog = Loose_(GogWishes_), other = small.Count == 0 ? null : Lesser_(small, now, 2); if (other == null) Put_(to, Beside_(new double[] { 1, 1 }, wish, gog)); else Put_(to, Beside_(new double[] { 1.7, 1 }, other, Under_(wish, gog)));
+        }
+        /// The two wish lists share the column beside the promotions, each as tall as it needs, and the last one goes down to the end.
+        static FrameworkElement Under_(Border first, Border last)
+        {
+            if (first == null || last == null) return first ?? last; Grid g = new Grid(); g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(14) }); g.RowDefinitions.Add(new RowDefinition()); first.Margin = last.Margin = new Thickness(0); Grid.SetRow(last, 2); g.Children.Add(first); g.Children.Add(last); return g;
         }
         /// No answer: the pages where each store gives its games still open in the browser, and the wish list has its own answer.
         void NoGifts_(StackPanel to, string title, string text) { NoGifts_(to, title, text, false); }

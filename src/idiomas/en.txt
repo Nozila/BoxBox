@@ -4717,7 +4717,7 @@ Entendendo o que você disse…	Working out what you said…
 A resposta não chegou. Tente de novo.	The answer did not arrive. Try again.
   ·  ouvindo você	  ·  listening to you
 Modelo de IA deste computador	AI model of this computer
- ligados de 	 on out of 
+Abrem com o Windows: {0} de {1}	Open with Windows: {0} of {1}
 Desligar aqui só impede de abrir sozinho. O programa continua instalado e abre quando você quiser.	Turning it off here only keeps it from opening by itself. The program stays installed and opens whenever you want.
 O Windows não deixou mudar esse. Tente nas configurações do Windows.	Windows did not let me change this one. Try it in the Windows settings.
 . Vale para todos os usuários: só um administrador muda.	. It is for all users: only an administrator changes it.
@@ -8706,7 +8706,7 @@ Medições|*.csv;*.json	Measurements|*.csv;*.json
 Lendo o arquivo.	Reading the file.
 Aberto de 	Opened from 
 Tempo abaixo de 	Time below 
-Abrir medição de outro programa	Open a measurement from another program
+Abrir arquivo de medição	Open a measurement file
 CSV do PresentMon, do OCAT e do FrameView, ou o arquivo do CapFrameX	CSV from PresentMon, OCAT and FrameView, or the CapFrameX file
 Há um driver preparado para 	There is a driver prepared for 
 As notas da 	The notes of 
@@ -9389,3 +9389,9 @@ Emoticons	Emoticons
 Pacotes	Packs
 Itens de jogos	Game items
 Você saiu do Box Box no meio.	You left Box Box in the middle.
+Nada mais vai ser feito.	Nothing else will be done.
+Sem resposta	No answer
+Aqui fica a descrição que a loja dá para este jogo.	This is where the description from the store goes.
+Estúdio de exemplo	Example studio
+Versão 1.4	Version 1.4
+Menos espera ao carregar e consertos.	Shorter loading and fixes.

@@ -151,7 +151,7 @@ namespace BoxBox
             titles = l; unnamed_ = no; mine_.Clear(); Dictionary<string, string> apps = new Dictionary<string, string>(); foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null && g.Value.App != null) apps[g.Value.App] = g.Key; foreach (KeyValuePair<string, Installed.Entry> g in onDisk) if (g.Value.Game.App != null && !apps.ContainsKey(g.Value.Game.App)) apps[g.Value.Game.App] = g.Key;
             foreach (Owned.Title t in l) { string k; if (t.App == null || !apps.TryGetValue(t.App, out k)) k = Library.Slug(t.Name); Owned.Title had; if (string.IsNullOrEmpty(k)) continue; if (mine_.TryGetValue(k, out had)) { if (had != t) had.By.AddRange(t.By); } else { Owned.Title copy = new Owned.Title { Name = t.Name, Source = t.Source, App = t.App, Install = t.Install }; copy.By.AddRange(t.By); mine_[k] = copy; } }
         }
-        bool OnDisk_(string k) { if (example) return book.Games.ContainsKey(k); if (k == last.Key || onDisk.ContainsKey(k)) return true; GameInfo g; if (!book.Games.TryGetValue(k, out g) || g == null || string.IsNullOrEmpty(g.Path)) return false; return File.Exists(g.Path) || g.External && g.Path.Length > 3 && !Directory.Exists(g.Path.Substring(0, 3)); }
+        bool OnDisk_(string k) { if (example) return book.Games.ContainsKey(k) || onDisk.ContainsKey(k); if (k == last.Key || onDisk.ContainsKey(k)) return true; GameInfo g; if (!book.Games.TryGetValue(k, out g) || g == null || string.IsNullOrEmpty(g.Path)) return false; return File.Exists(g.Path) || g.External && g.Path.Length > 3 && !Directory.Exists(g.Path.Substring(0, 3)); }
         /// What the list shows, after the two filters.
         List<string> Shelved(List<string> keys)
         {
