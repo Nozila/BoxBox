@@ -1,31 +1,46 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
+desk
+desk:mouse
+desk:mic
+desk:off
+desk:light pt
+desk:mouse:light pt
+desk:mouse:edit pt
+desk:mouse:edit:s420 pt
+desk:mouse:asleep pt
+desk:mouse:none pt
+desk:mouse:lendo pt
+desk:mouse:falha pt
+desk:mic:none pt
+desk:w=900:h=620 pt
+desk:mouse:w=900:h=620 pt
+desk:x2 pt
 alerts
 alerts:s620 pt
-alerts:vazio
+alerts:vazio pt
 alerts:lendo pt
 alerts:falha pt
-alerts:pro pt
-alerts:x2 pt
 advice
-advice:s420 pt
 advice:vazio pt
-advice:falha pt
 advice:pro pt
-advice:x2 pt
+advice:light pt
 cams
-cams:s400 pt
-cams:open=camkeep:s600 pt
-cams:w=900:h=620 pt
-cams:x2 pt
-desk:mouse:s420 pt
-desk:mic:s420 pt
-desk:s420 en
-desk:mouse:edit:s420 pt
-desk:x2 pt
-desk:mic:x2 pt
-desk:mouse:none pt
-free:x2 pt
-games:x2 pt
-settings:areas:x2 pt
-settings:links:x2 pt
+cams:vazio pt
+cams:light pt
+free
+free:vazio pt
+games
+games:vazio pt
+games:lendo pt
+games:light pt
+loads pt
+memory pt
+memory:vazio pt
+memory:falha pt
+memory:x=pc pt
+memory:x=pc:light pt
+memory:x=pc:lendo pt
+settings:areas pt
+settings:links pt
+settings:general pt
