@@ -1,43 +1,28 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-now:gta:semplaca
 now:semplaca pt
-tasks en
-tasks:empty
-settings:general:open pt
-settings:agent:open pt
-settings:areas:open pt
-settings:links:s500 pt
-settings:links:vazio pt
+settings:general
+settings:general:w=900:h=620
+settings:general:light pt
+settings:general:x2 pt
+settings:agent
+settings:agent:w=900:h=620
+settings:agent:light pt
+settings:agent:x2 pt
+settings:agent:s400 pt
+settings:areas
+settings:areas:w=900:h=620
+settings:areas:light pt
+settings:areas:x2 pt
+settings:links
+settings:links:phone pt
+settings:links:phone:s500 pt
+settings:links:netaway pt
+settings:links:netaway:s600 pt
+settings:links:pair pt
+settings:links:net0:light pt
 settings:links:falha pt
-settings:assist:open:s1300 pt
-machine:s1700:open pt
-games pt
-games:vazio pt
-games:lendo pt
-games:falha pt
-games:lone pt
-games:bfsel:x=tune:s400 pt
-games:bfsel:x=tune:s1100 pt
-games:bfsel:x=log pt
-games:bfsel:x=about pt
-memory pt
-memory:s600 pt
-memory:vazio pt
-memory:lendo pt
-memory:falha pt
-memory:x=pc pt
-memory:x=pc:s600 pt
-memory:x=learn pt
-memory:x=pc:falha pt
-memory:x=learn:vazio pt
-mind pt
-mind:s500 pt
-mind:new pt
-mind:falha pt
-mind:lendo pt
-controls pt
-controls:s600 pt
-controls:falha pt
-controls:lendo pt
-controls:vazio pt
+settings:links:w=900:h=620
+settings:links:s700 pt
+settings:assist:open=me:s1500 pt
+settings:assist:open=me:s2200 pt

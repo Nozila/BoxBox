@@ -41,9 +41,11 @@ namespace BoxBox
             hudShow.Add(delegate { string v = now(); for (int i = 0; i < all.Count; i++) if (Inks[i] == v) all[i].SetResourceReference(Control.BorderBrushProperty, "Text"); else if (Inks[i] == "#FFFFFF" && !dark) all[i].SetResourceReference(Control.BorderBrushProperty, "Track"); else all[i].BorderBrush = Brushes.Transparent; if (!t.IsKeyboardFocused) t.Text = v == "" ? Lang.T("Automática") : v; }); t.GotKeyboardFocus += delegate { if (t.Text == Lang.T("Automática")) { loading = true; t.Text = "#"; loading = false; t.CaretIndex = 1; } }; t.LostKeyboardFocus += delegate { ShowHud(); }; return p;
         }
         /// Click, press the keys, done. Backspace leaves it without a shortcut and Esc gives up.
-        FrameworkElement Keys_(string name, Func<int> now, Action<int> set)
+        FrameworkElement Keys_(string name, Func<int> now, Action<int> set) { return Keys_(name, now, set, null); }
+        /// rest: what the button says when it is not waiting for the keys, for where they are already drawn beside it.
+        FrameworkElement Keys_(string name, Func<int> now, Action<int> set, string rest)
         {
-            Button b = new Button(); b.MinWidth = 190; bool waiting = false; Action show = delegate { b.Content = waiting ? Lang.T("Aperte as teclas") : Hud.Say(now()); }; rows.Add(show); b.Click += delegate { waiting = true; show(); }; b.LostKeyboardFocus += delegate { waiting = false; show(); };
+            Button b = new Button(); if (rest == null) b.MinWidth = 190; bool waiting = false; Action show = delegate { b.Content = waiting ? Lang.T("Aperte as teclas") : rest ?? Hud.Say(now()); }; rows.Add(show); b.Click += delegate { waiting = true; show(); }; b.LostKeyboardFocus += delegate { waiting = false; show(); };
             b.PreviewKeyDown += delegate(object o, KeyEventArgs e)
             {
                 if (!waiting) return; e.Handled = true; Press k = e.Key == Press.System ? e.SystemKey : e.Key; if (k == Press.Escape) { waiting = false; show(); return; } if (k == Press.Back || k == Press.Delete) { waiting = false; set(0); Changed(true); return; } if (k == Press.LeftCtrl || k == Press.RightCtrl || k == Press.LeftShift || k == Press.RightShift || k == Press.LeftAlt || k == Press.RightAlt || k == Press.LWin || k == Press.RWin) return;

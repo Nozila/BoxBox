@@ -9801,3 +9801,25 @@ Vídeo e uso leve	Video, light use
  do dia seguinte	 the next day
 Preencher	Fill in
 Preencher: 	Fill in: 
+Código aberto, sem conta e sem anúncio.	Open source, with no account and no ads.
+Antivírus	Antivirus
+Apostas	Betting
+Bancos	Banks
+Cartões	Cards
+Escolha as teclas para me chamar de qualquer programa.	Choose the keys that call me from any program.
+Gerenciadores de senha	Password managers
+Investimentos	Investments
+Isso não tem como desligar. Em jogo, só faço o que você ensinar nele.	This cannot be turned off. In a game, I only do what you teach me there.
+Me chama de qualquer programa. Durante uma tarefa, para tudo.	Calls me from any program. During a task, it stops everything.
+Proibir	Block
+Senhas	Passwords
+Telas de login	Sign-in screens
+Terminal	Terminal
+Tirar da lista: 	Remove from the list: 
+O que eu faço sozinho	What I do on my own
+Casa e programas	Home and programs
+Celular	Phone
+Este computador na tela do celular	This computer on the phone's screen
+Nada ligado	Nothing connected
+conversa com agente	agent conversation
+conversas com agentes	agent conversations
