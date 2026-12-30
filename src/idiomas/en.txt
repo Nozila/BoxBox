@@ -7011,7 +7011,6 @@ O Windows não deixou mudar o volume.	Windows did not allow changing the volume.
 Ainda não há planilhas. A primeira aparece depois de uma partida.	There are no spreadsheets yet. The first one appears after a match.
 Lendo a ficha do jogo	Reading the game's page
 Não havia cópia guardada da ficha deste jogo. Confira a internet e tente de novo.	There was no saved copy of this game's page. Check the internet and try again.
-Não consegui ler as conquistas guardadas neste disco.	I could not read the achievements stored on this disk.
 Nenhuma notícia deste jogo	No news about this game
 O estúdio não publicou nada na Steam. Se publicar, aparece aqui.	The studio has not published anything on Steam. If it does, it appears here.
 A procura parou no meio.	The search stopped halfway.
@@ -9417,3 +9416,5 @@ Tirar desta leva	Leave out this time
 Só desta vez. A próxima leva pode trazer este item de novo.	Only this time. The next load may bring this item again.
 Vai para a lista Nunca vender, na regra acima. De lá você pode tirar.	Goes to the Never sell list, in the rule above. You can take it out from there.
 Se você deixar a regra ligada, o que tirou desta leva vai para Nunca vender. Senão, ela venderia depois.	If you leave the rule on, what you left out of this load goes to Never sell. Otherwise it would sell it later.
+Não consegui ler as conquistas	I could not read the achievements
+O arquivo que as guarda neste disco não abriu agora. Nada foi mexido.	The file that keeps them on this disk did not open now. Nothing was touched.
