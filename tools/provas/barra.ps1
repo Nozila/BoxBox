@@ -20,9 +20,8 @@ public static class Barra
 '@
 $LINHAS = New-Object Collections.ArrayList; $FALHAS = 0; $n = 0
 function Linha($s) { Diz $s; [void]$LINHAS.Add([string]$s) }
-# No Windows 11 a leitura comum às vezes volta vazia; aí vale a do programa, e quem confirma é a foto.
-$lida = $null; function Do-Programa { if (-not $script:lida) { $script:lida = [Reflection.Assembly]::LoadFile("$RAIZ\BoxBox.exe").GetType('BoxBox.Ledge') }; $f = [Reflection.BindingFlags]'Instance,NonPublic,Public'; $l = [Activator]::CreateInstance($script:lida, $f, $null, @([Action] { }), $null); try { $o = $script:lida.GetMethod('Read', $f).Invoke($l, @()); if ($o) { foreach ($t in $o.GetType().GetField('Taken', $f).GetValue($o)) { , @('bloco', 'Button', '', '', "$($t[0])", "$($t[1])") } } } catch { } finally { $l.Dispose() } }
-function Icones { $l = @(Icones-De); if (-not $l.Count) { $l = @(Do-Programa) }; $l }
+# A barra que acabou de mudar às vezes responde vazia: pergunto de novo.
+function Icones { for ($i = 0; $i -lt 8; $i++) { $l = @(Icones-De); if ($l.Count) { return $l }; Start-Sleep -Milliseconds 500 } }
 function Icones-De { $r = [Barra]::Relogio(); $fim = $(if ($r) { $r[0] } else { 99999 }); @([Barra]::Coisas() | Where-Object { $_[1] -match '^(Button|MenuItem|Edit|CheckBox|ListItem|SplitButton|ComboBox)$' -and [int]$_[4] -lt $fim - 3 -and $_[2] -notmatch '^SystemTray' }) }
 function Encosta { $m = [Barra]::Medidor(); if (-not $m) { return }; $r = [Barra]::Relogio(); if ($r -and $m[2] -gt $r[0]) { 'o relógio' }; foreach ($i in Icones) { if ($m[0] -lt [int]$i[5] -and $m[2] -gt [int]$i[4]) { $i[0] } } }
 function Amplia($nome) { $b = [Barra]::Toda(); if (-not $b) { return }; $w = $b[2] - $b[0]; $h = [Math]::Max(8, [Math]::Min(1080, $b[3]) - $b[1]); $i = New-Object Drawing.Bitmap $w, $h; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b[0], $b[1], 0, 0, $i.Size); $g.Dispose(); $o = New-Object Drawing.Bitmap $w, ($h * 4 + 6); $g = [Drawing.Graphics]::FromImage($o); $g.InterpolationMode = 'HighQualityBicubic'; $m = [int]($w / 2); $g.DrawImage($i, (New-Object Drawing.Rectangle 0, 0, $w, ($h * 2)), (New-Object Drawing.Rectangle 0, 0, $m, $h), 'Pixel'); $g.DrawImage($i, (New-Object Drawing.Rectangle 0, ($h * 2 + 6), $w, ($h * 2)), (New-Object Drawing.Rectangle $m, 0, $m, $h), 'Pixel'); $g.Dispose(); $o.Save("$SAIDA\$nome.png"); $i.Dispose(); $o.Dispose() }
