@@ -5,7 +5,7 @@
 //! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
 use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
-use crate::done::{settle, Case, Judged};
+use crate::done::{going, offers, settle, twisted, Case, Judged};
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
@@ -20,7 +20,7 @@ use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
 use crate::proofs::{bare, hollow, payload};
 use crate::routine::{self, Routine};
-use crate::runner::{accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
+use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
@@ -222,6 +222,16 @@ struct Thinking {
     rounds: usize,
     quits: usize,
     early: usize,
+    /// What it said was over in the same answer as the steps: the screen after them answers, and not the AI again.
+    claimed: Option<String>,
+    /// The screen whose picture it asked for, and how many times.
+    peered: (Option<String>, usize),
+    /// The window that it only reads, waiting for something, and how many times in a row.
+    watched: (String, usize),
+    /// The screens whose picture it already had.
+    viewed: HashSet<String>,
+    /// The screens that were already checked because a step changed nothing.
+    judged: HashSet<String>,
     blanks: usize,
     /// It asked for the picture of the window, and whether this round has one.
     eyes: bool,
@@ -1083,6 +1093,15 @@ impl<'a> Agent<'a> {
                 return Ok(Some(end));
             }
         }
+        let (claim, calm) = (t.claimed.take(), t.choice.is_none() && !typed && !asking);
+        let end = match claim {
+            Some(claim) if calm && t.did_last > 0 => self.over(mind, t, &claim)?,
+            None if calm && !t.small && t.stuck > 0 => self.arrived(mind, t)?,
+            _ => None,
+        };
+        if end.is_some() {
+            return Ok(end);
+        }
         let picture = match (t.own.is_some(), std::mem::take(&mut t.eyes)) {
             (true, _) => self.view(mind, t)?,
             (_, true) => self.picture(mind)?,
@@ -1090,6 +1109,9 @@ impl<'a> Agent<'a> {
         };
         t.shown = picture.is_some();
         let page = self.page(t, typed);
+        if t.shown {
+            t.viewed.insert(mark(&page.seen));
+        }
         let user = self.tell(t, &page, round);
         self.answer(mind, t, &page, (&user, picture.as_deref()))
     }
@@ -1232,6 +1254,37 @@ impl<'a> Agent<'a> {
             return Ok(None);
         }
         self.keep(before, &now)?;
+        let says = judged.says.trim_end_matches('.');
+        Ok(Some(good(if says.is_empty() { "Pronto.".to_owned() } else { format!("{}.", upper(says)) })))
+    }
+
+    /// It said that it was over together with the last steps. None when the screen does not show that.
+    fn over(&mut self, mind: &dyn Mind, t: &Thinking, claim: &str) -> Result<Option<End>, Halt> {
+        if self.done.is_empty() || !open_window(&self.look.sight) {
+            return Ok(None);
+        }
+        let judged = self.judged(mind, &self.past(t.small), &list(&self.look.sight, 9000), Some(claim));
+        self.check()?;
+        if judged.done == Some(true) {
+            return Ok(Some(good(if claim.is_empty() { "Pronto.".to_owned() } else { trim(claim, 70) })));
+        }
+        if judged.done == Some(false) && !judged.says.is_empty() {
+            self.told.push(format!("quis terminar -> ainda não está pronto: {}", short(&judged.says, 120)));
+        }
+        Ok(None)
+    }
+
+    /// It may be where it was asked to be and not see it: instead of trying one thing after the other, the screen is checked, once.
+    fn arrived(&mut self, mind: &dyn Mind, t: &mut Thinking) -> Result<Option<End>, Halt> {
+        let seen = &self.look.sight;
+        if self.done.is_empty() || !open_window(seen) || !t.judged.insert(mark(seen)) {
+            return Ok(None);
+        }
+        let judged = self.judged(mind, &self.past(t.small), &list(seen, 9000), None);
+        self.check()?;
+        if judged.done != Some(true) {
+            return Ok(None);
+        }
         let says = judged.says.trim_end_matches('.');
         Ok(Some(good(if says.is_empty() { "Pronto.".to_owned() } else { format!("{}.", upper(says)) })))
     }
@@ -1469,8 +1522,8 @@ impl<'a> Agent<'a> {
             t.did += 1;
             return Ok(None);
         };
-        // A small AI made up something to open: it was not opened, and the request goes on. Twice, it stops.
-        if self.refused && !self.denied && t.small && s.verb == "abrir" && !t.strayed {
+        // An AI that is stuck made up something to open: it was not opened, and the request goes on. Twice, it stops.
+        if self.refused && !self.denied && s.verb == "abrir" && !t.strayed {
             (t.strayed, self.refused) = (true, false);
         }
         if self.refused {
@@ -1521,6 +1574,29 @@ impl<'a> Agent<'a> {
                 return Ok(Next::Leave);
             }
             "ler" | "ver" => {
+                if s.verb == "ver" {
+                    let now = Some(mark(&page.seen));
+                    t.peered = if t.peered.0 == now { (now, t.peered.1 + 1) } else { (now, 1) };
+                    if t.peered.1 > 2 {
+                        let had = if t.viewed.contains(&mark(&page.seen)) { "você já viu a imagem dela" } else { "não há imagem dela" };
+                        return Ok(self.wait(t, format!("quis ver a imagem de novo -> a tela é a mesma e {had}: decida pelo que a lista diz, faça o que falta ou termine")));
+                    }
+                }
+                if s.verb == "ler" {
+                    let now = format!("{}{}", page.seen.app, page.seen.title);
+                    if t.watched.0 != now {
+                        t.watched = (now, 0);
+                    }
+                    if t.did == 0 {
+                        t.watched.1 += 1;
+                        let start = self.start.as_deref().unwrap_or("");
+                        let line = if t.watched.1 > 2 { going(&self.request, &self.past(t.small), start, &page.text) } else { None };
+                        if let Some(line) = line {
+                            a.end = Some(format!("Comecei, e ainda está em andamento: {}.", short(&line, 90).trim_end_matches('.')));
+                            return Ok(Next::Leave);
+                        }
+                    }
+                }
                 t.eyes = s.verb == "ver";
                 a.asked = true;
                 return Ok(Next::Leave);
@@ -1534,6 +1610,11 @@ impl<'a> Agent<'a> {
             _ => {}
         }
         let s = if t.small { self.better(mind, t, page, s) } else { s };
+        if s.verb == "perguntar" && self.done.is_empty() && !asks(&self.request) {
+            if let Some(here) = here_of(&self.request, &page.seen).filter(|_| t.doubts.insert("aqui".to_owned())) {
+                return Ok(self.wait(t, format!("quis perguntar à pessoa antes de olhar -> a janela que já está aberta fala disso (“{}”): comece por ela, e pergunte só se ainda houver mais de um jeito de entender o pedido", short(&here, 60))));
+            }
+        }
         if t.small && s.verb == "perguntar" {
             match self.question(t, page, &s) {
                 Some(Next::Go(left)) => return self.sound(t, page, left),
@@ -1627,6 +1708,7 @@ impl<'a> Agent<'a> {
         if !t.small && t.did > 0 && t.early < 6 {
             t.early += 1;
             a.asked = true;
+            t.claimed = Some(text);
             self.told.push("quis terminar junto com os passos, sem ver no que deram -> veja a tela de agora: se ainda falta algo, como confirmar numa janela aberta, faça; se o resultado aparece, termine".to_owned());
             return Ok(Next::Leave);
         }
@@ -1644,6 +1726,12 @@ impl<'a> Agent<'a> {
         if seeks(&request) && !t.sought && (listing(&self.look.sight.address) || text.is_empty()) {
             t.sought = true;
             return Ok(self.wait(t, "quis terminar na lista de resultados -> a lista é só o caminho: abra o resultado que melhor atende, veja se é isso mesmo e termine contando em uma ou duas frases o que achou"));
+        }
+        if asking && twisted(&text) && t.doubts.insert("torta".to_owned()) {
+            return Ok(self.wait(t, format!("quis responder “{}” -> a primeira palavra diz sim e o resto diz não: leia a linha da tela de novo e responda de um jeito só, começando por sim ou por não", short(&text, 90))));
+        }
+        if offers(&request, &text) && t.doubts.insert("oferta".to_owned()) {
+            return Ok(self.wait(t, "quis terminar oferecendo fazer o que já foi pedido -> a pessoa já mandou: faça agora"));
         }
         if let Some((choice, _)) = t.choice.clone().filter(|(_, at)| *at == mark(&page.seen)) {
             t.chosen += 1;

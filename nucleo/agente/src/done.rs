@@ -1,10 +1,10 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
-use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, settled, shut, sure, swapped, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
+use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, pressed, settled, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
 use crate::hope;
 use crate::proofs::{became, buttons, echo, gone, grown, hollow, idle, named, opened, real, shown, turned, unturned};
 use crate::rx::{escape, group, rx, Rx};
-use boxbox_guarda::text::{plain, short, units};
+use boxbox_guarda::text::{plain, short, units, words};
 
 /// What the AI answers when it is asked whether the request is done.
 #[derive(Debug, Clone, Default)]
@@ -180,7 +180,7 @@ impl Case<'_> {
         let looks = asked(request);
         if let Some(m) = rx!(r"^\d+ (?:item|menu|botão|opção|link) ([^=\[\]]+)$").caps(proof).filter(|_| !looks) {
             let name = group(&m, 1);
-            if meant(name, request) && !clicked(past, name) {
+            if meant(name, request) && !clicked(past, name) && !came(name, past, start.unwrap_or("")) {
                 return Some(format!("falta clicar em {}", name.trim()));
             }
         }
@@ -216,6 +216,57 @@ impl Case<'_> {
         let line = full.and_then(|r| r.caps(screen).map(|m| group(&m, 0).trim().to_owned()));
         idle(request, past, line.as_deref().unwrap_or(real), screen, start)
     }
+}
+
+/// "Lanche da casa" became "Lanche da casa, sem cebola" after "Salvar": the line is what came out of it, and not something that
+/// is still to be opened. `Wits.Came`.
+pub fn came(name: &str, past: &str, start: &str) -> bool {
+    let (name, last) = (plain(name).trim().to_owned(), past.trim_end().rsplit('\n').next().unwrap_or(""));
+    let press = rx!(r#"^.*?\b(?:clicar|duplo)(?: \d+)? "([^"]+)"(?! -> (?:falhou|não fiz|não repeti))"#).caps(last);
+    let keeps = rx!(r"^(?:ok|salvar|save|aplicar|apply|confirmar|confirm|concluir|concluido|done|gravar|definir|set)\b");
+    if name.is_empty() || start.is_empty() || !press.is_some_and(|m| keeps.hit(plain(group(&m, 1)).trim())) {
+        return false;
+    }
+    let rows = rx!(r"(?m)^\s*\d+ \S+ ([^\[\]=\r\n]{3,60}?)\s*(?:\[[^\]]*\])?\s*$").all(start);
+    let olds: Vec<String> = rows.iter().map(|m| plain(group(m, 1)).trim().to_owned()).collect();
+    let grew = |old: &String| units(old) > 2 && name.strip_prefix(old.as_str()).and_then(|r| r.chars().next()).is_some_and(|c| !c.is_alphanumeric());
+    !olds.contains(&name) && olds.iter().any(grew)
+}
+
+/// "It is unlocked. If you want me to lock it, just say so", to who already said "if it is not locked, lock it": it offers what
+/// was asked. The verb is of the request, so an offer of something else is only good manners. `Wits.Offers`.
+pub fn offers(request: &str, says: &str) -> bool {
+    let offer = rx!(r"\b(?:(?:se )?(?:voce )?(?:quiser|quer|prefere|preferir) que eu|posso|want me to|would you like me to|if you want,? i can|i can)\s+(?:(?:ja|a|o|as|os|it|also|tambem)\s+)*([a-z]{4,})");
+    let says = plain(says);
+    let Some(m) = offer.caps(&says) else { return false };
+    let ask = then(request).map_or_else(|| if asks(request) { Vec::new() } else { words(request) }, |v| vec![v]);
+    let to = group(&m, 1);
+    let stem = &to[..if to.len() < 6 { to.len() - 1 } else { (to.len() - 3).max(4) }];
+    ask.iter().any(|w| units(w) > 3 && w.starts_with(stem))
+}
+
+/// "Yes, what is on sale is not exchanged": the first word says the contrary of the rest. It may still be right ("yes, there is
+/// nothing to pay"), so it is only asked to look at it again. `Wits.Twisted`.
+pub fn twisted(says: &str) -> bool {
+    let t = plain(says).trim().to_owned();
+    rx!(r"^(?:sim|yes)\b[^.;!?]{0,120}\b(?:nao|nunca|nenhum\w*|not|never|no|isn'?t|aren'?t|doesn'?t|don'?t|can'?t)\b").hit(&t)
+        && !rx!(r"^(?:sim|yes)\b[^.;!?]*\b(?:mas|porem|so que|embora|but|though|except|menos)\b").hit(&t)
+}
+
+/// "Copiando 1.204 arquivos, 12%", that was not there before the button was pressed: what was asked began, and how long it takes is
+/// up to the computer. The line, or None. `Wits.Going`.
+pub fn going(request: &str, past: &str, start: &str, screen: &str) -> Option<String> {
+    let waits = rx!(r"\b(?:quando|ate|depois|assim que|espera\w*|termin\w*|when|until|after|wait)\b").hit(&plain(request));
+    if asked(request) || asks(request) || start.is_empty() || waits || pressed(past).is_empty() {
+        return None;
+    }
+    let runs = |p: &str| {
+        rx!(r"\b(?:em andamento|in progress)\b").hit(p)
+            || rx!(r"\b[a-z]{3,}(?:ando|endo|indo|ing)\b").hit(p)
+                && rx!(r"\d ?%|\b\d+ (?:de|of) \d+\b|\b(?:falta|faltam|resta|restam|remaining|left)\b|(?:\.\.\.|…)$").hit(p)
+    };
+    let lines = rx!(r"(?m)^\s*\d+ (?:texto|item|barra|andamento|escrito) ([^\r\n]{3,120}?)\s*$").all(screen);
+    lines.iter().map(|m| group(m, 1).trim()).find(|l| !start.contains(l) && runs(&plain(l))).map(str::to_owned)
 }
 
 /// What the AI answers to a question of yes or no: the line of the screen that decides it, and "sim", "não" or "falta".
