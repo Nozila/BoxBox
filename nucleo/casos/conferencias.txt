@@ -1626,3 +1626,8 @@ nada	endereço da busca	lojalua.com.br/busca?cliente=bota	bota
 a busca “Pesquisar”, “Mais”, “Exibir”	caminhos desta tela	Editor|botão:Cor|campo:Pesquisar|botão:Mais|menu:Exibir	muda a grade		cor
 “Exibir”	caminhos desta tela	Editor|botão:Cor|botão:Mais|menu:Exibir	muda a grade	Mais	cor
 nada	caminhos desta tela	Vazio	muda a grade		
+# dizer que alguém não vai não é pedir para ver, e a pessoa certa tem de estar na linha
+não	procura	a Bia não vai terça, põe o Leo no lugar dela
+sim	procura	vai na lista de compras
+sim	procura	vê as fotos
+não: “Terça: ninguém” mudou, mas sem Leo: falta pôr Leo	terminou	a Bia não vai terça, põe o Leo no lugar dela	clicar "Deixar vaga"	Janela: rota.exe - Carona\n1 item Segunda: Leo\n2 item Terça: ninguém\n3 botão Apagar		Janela: rota.exe - Carona\n1 item Segunda: Leo\n2 item Terça: Bia\n3 botão Apagar	Terça: ninguém	A Bia saiu	sim	sim		

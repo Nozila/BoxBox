@@ -1,4 +1,5 @@
 //! What is kept in the folder of the person, and what their system says of itself.
+use crate::store;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::direct::{self, Shops};
@@ -7,8 +8,8 @@ use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::twice::covered;
 use boxbox_guarda::text::plain;
 use boxbox_sistema::{place, vault};
-use std::fs::{create_dir_all, read, read_to_string, remove_file, rename, OpenOptions};
-use std::io::{ErrorKind, Write};
+use std::fs::{read, read_to_string, remove_file};
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -84,22 +85,9 @@ pub fn seal(file: &Path, text: &str) -> std::io::Result<()> {
     write(file, &vault::close(text.as_bytes())?)
 }
 
-/// Writes beside and changes at once, so that the old one is never lost by half.
+/// Without a copy of the one of before: see [`store::put`].
 pub(crate) fn write(file: &Path, what: &[u8]) -> std::io::Result<()> {
-    if let Some(folder) = file.parent() {
-        create_dir_all(folder)?;
-    }
-    let new = file.with_extension("novo");
-    let mut how = OpenOptions::new();
-    how.write(true).create(true).truncate(true);
-    // What the person asked for is only theirs.
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
-    let mut out = how.open(&new)?;
-    out.write_all(what)?;
-    out.sync_all()?;
-    drop(out);
-    rename(&new, file)
+    store::put(file, what, false)
 }
 
 /// "-0300", in seconds.
