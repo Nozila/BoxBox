@@ -17000,3 +17000,8 @@ ligo	turn it on
 desligo	turn it off
  agora.	 now.
 Esse aparelho não está mais na lista da rede.	That device is no longer in the network list.
+ Para trocar mesmo assim, peça de novo.	 To change anyway, ask again.
+A Steam está baixando 	Steam is downloading 
+. Trocar de conta para o download, e ele só continua numa conta que tenha esse jogo.	. Changing the account stops the download, and it only goes on in an account that has that game.
+A Steam não lembra a senha da conta 	Steam does not remember the password of the account 
+: ela vai pedir, e às vezes também o código do celular. Digite só na janela dela.	: it will ask for it, and sometimes for the code on the phone too. Type them only in its own window.

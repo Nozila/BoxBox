@@ -48,6 +48,15 @@ namespace BoxBox
         }
         internal static string Tail(string file, int most) { try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { long from = Math.Max(0, f.Length - most); f.Seek(from, SeekOrigin.Begin); byte[] b = new byte[(int)(f.Length - from)]; int n = 0, k; while (n < b.Length && (k = f.Read(b, n, b.Length - n)) > 0) n += k; return Encoding.UTF8.GetString(b, 0, n); } } catch (IOException) { return ""; } catch (UnauthorizedAccessException) { return ""; } }
         internal static bool Open { get { System.Diagnostics.Process[] l = System.Diagnostics.Process.GetProcessesByName("steam"); foreach (System.Diagnostics.Process p in l) p.Dispose(); return l.Length > 0; } }
+        /// What Steam wrote about each game, in every disk where it keeps them.
+        static void Cards(List<Load> l, string steam)
+        {
+            List<string> places; try { places = Installed.Libraries(steam); } catch (IOException) { places = new List<string>(); } catch (UnauthorizedAccessException) { places = new List<string>(); }
+            foreach (string lib in places) { string apps = Path.Combine(lib, "steamapps"); string[] files; try { if (!Directory.Exists(apps)) continue; files = Directory.GetFiles(apps, "appmanifest_*.acf"); } catch (IOException) { continue; } catch (UnauthorizedAccessException) { continue; } foreach (string f in files) { string t = Tail(f, 1 << 20); Load x = t == "" ? null : Card(t); if (x == null || l.Exists(delegate(Load y) { return y.App == x.App; })) continue; x.Folder = Path.Combine(apps, "common", Library.Field(t, "installdir") ?? ""); if (!Library.Other_(Library.Kind(x.App))) l.Add(x); /* a store also sells programs, and this page is of games */ } }
+        }
+        /// The game Steam itself is bringing at this moment, or null. Nothing is measured: it is asked before a click is obeyed.
+        internal static string Coming() { string steam = Library.SteamFolder(); return steam == null || !Open ? null : Coming(steam, true); }
+        internal static string Coming(string steam, bool open) { List<Load> l = new List<Load>(); Cards(l, steam); Merge(l, Tail(Path.Combine(steam, @"logs\content_log.txt"), 1 << 18), open); Load x = l.Find(delegate(Load y) { return y.State == "down"; }) ?? l.Find(delegate(Load y) { return y.State == "build"; }); return x == null ? null : x.Name; }
         /// Everything installed or arriving, and how fast it comes, in bytes a second. -1: nobody said.
         public static List<Load> All(out double rate) { return All(out rate, true); }
         /// weigh: count the files of the games whose store does not say the size, which takes a while the first time.
@@ -55,9 +64,7 @@ namespace BoxBox
         {
             List<Load> l = new List<Load>(); rate = -1; string steam = Library.SteamFolder(); if (steam != null)
             {
-                List<string> places; try { places = Installed.Libraries(steam); } catch (IOException) { places = new List<string>(); } catch (UnauthorizedAccessException) { places = new List<string>(); }
-                foreach (string lib in places) { string apps = Path.Combine(lib, "steamapps"); string[] files; try { if (!Directory.Exists(apps)) continue; files = Directory.GetFiles(apps, "appmanifest_*.acf"); } catch (IOException) { continue; } catch (UnauthorizedAccessException) { continue; } foreach (string f in files) { string t = Tail(f, 1 << 20); Load x = t == "" ? null : Card(t); if (x == null || l.Exists(delegate(Load y) { return y.App == x.App; })) continue; x.Folder = Path.Combine(apps, "common", Library.Field(t, "installdir") ?? ""); if (!Library.Other_(Library.Kind(x.App))) l.Add(x); /* a store also sells programs, and this page is of games */ } }
-                string log = Tail(Path.Combine(steam, @"logs\content_log.txt"), 1 << 18); bool open = Open; Merge(l, log, open); if (open) rate = Rate(log, DateTime.Now); Depot.Work w = Depot.Settle(); Loads.Load d = Depot.Look(w); if (d != null) { Loads.Load had = l.Find(delegate(Load y) { return y.Source == "Steam" && y.App == d.App; }); if (had == null) l.Add(d); else { had.State = d.State; had.Direct = true; had.Got = d.Got; had.Total = d.Total; } if (Depot.Busy) rate = Depot.Rate(); } Depot.Mark(l, w);
+                Cards(l, steam); string log = Tail(Path.Combine(steam, @"logs\content_log.txt"), 1 << 18); bool open = Open; Merge(l, log, open); if (open) rate = Rate(log, DateTime.Now); Depot.Work w = Depot.Settle(); Loads.Load d = Depot.Look(w); if (d != null) { Loads.Load had = l.Find(delegate(Load y) { return y.Source == "Steam" && y.App == d.App; }); if (had == null) l.Add(d); else { had.State = d.State; had.Direct = true; had.Got = d.Got; had.Total = d.Total; } if (Depot.Busy) rate = Depot.Rate(); } Depot.Mark(l, w);
             }
             foreach (EpicHall.One o in EpicHall.All()) { Load x = EpicCard(o); if (x == null) continue; if (x.Size == 0 && weigh) x.Size = Rivals.Weight(x.Folder); l.Add(x); } /* the new launcher does not write the size */
             foreach (Load x in Rivals.All(weigh)) if (!l.Exists(delegate(Load y) { return string.Equals(y.Folder, x.Folder, StringComparison.OrdinalIgnoreCase); })) l.Add(x);
