@@ -31,7 +31,7 @@ namespace BoxBox
             new string[] { "memory", "checks", Lang.T("O que está em ordem"), "raio x bateria tela windows iniciar startup checks" },
             new string[] { "memory", "drivers", Lang.T("Drivers das peças"), "driver versao audio rede version" },
             new string[] { "memory", "maker", Lang.T("Fabricante e BIOS"), "modelo suporte serial model support" },
-            new string[] { "tasks", "skills", Lang.T("O que eu já sei fazer"), "rotina ensinada ensinar repetir passos routine teach repeat" },
+            new string[] { "tasks", "skills", Lang.T("O que eu aprendi a fazer"), "rotina ensinada ensinar repetir passos routine teach repeat" },
             new string[] { "tasks", "files", Lang.T("Organizar arquivos"), "downloads pasta area trabalho desfazer mover files folder desktop undo" },
             new string[] { "mind", "learned", Lang.T("O que eu aprendi a fazer"), "rotina ensinada ensinar repetir passos tarefas routine teach repeat tasks" },
             new string[] { "mind", "call", Lang.T("Como me chamar"), "atalho parar mouse shortcut stop" },
@@ -54,7 +54,7 @@ namespace BoxBox
             new string[] { "#links", "music", "Spotify", "musica tocar playlist music play" },
             new string[] { "#links", "agents", Lang.T("Agentes de programação"), "agente codigo acp programar conversa coding agent" },
             new string[] { "#links", "tools", Lang.T("Ferramentas externas"), "mcp conexao plugin servidor tools server" },
-            new string[] { "#agent", "taught", Lang.T("O que eu já aprendi"), "rotina ensinar tarefa repetir routine teach repeat" },
+            new string[] { "#agent", "taught", Lang.T("O que eu aprendi a fazer"), "rotina ensinar tarefa repetir routine teach repeat" },
             new string[] { "#agent", "plays", Lang.T("Dentro dos jogos"), "farmar macro anti cheat offline gravar farm record" },
             new string[] { "#areas", "share", Lang.T("Tarefas ensinadas"), "exportar importar passar export import share" },
             new string[] { "#areas", "leave", Lang.T("Tirar o Box Box deste computador"), "desinstalar uninstall" } };

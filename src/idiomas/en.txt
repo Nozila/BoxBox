@@ -2449,7 +2449,6 @@ O que aparece: 	What appears:
 O que cada cor quer dizer	What each color means
 O que cada teste mostra	What each test shows
 O que ele aprende	What it learns
-O que eu já aprendi	What I've learned
 O que está segurando o jogo?	What's holding the game back?
 O que eu medi nas partidas e conferi no Windows está em ordem.	Everything I measured in your sessions and checked in Windows looks fine.
 O que eu sei de você	What I know about you
@@ -6440,8 +6439,6 @@ coisa que eu sei	thing I know
 coisas que eu sei	things I know
 aparelho conhecido	known device
 aparelhos conhecidos	known devices
-Tema escuro	Dark theme
-Tema claro	Light theme
 Nada marcado	Nothing scheduled
 Nada marcado para os próximos dias.	Nothing scheduled for the next few days.
 Cada parte em uma palavra	Each part in one word
@@ -7255,7 +7252,6 @@ Abrir um site	Open a site
 Nada marcado ainda	Nothing scheduled yet
 Peça ao lado, do seu jeito: todo dia às 8h me diz o tempo.	Ask here, your way: every day at 8 tell me the weather.
 Faça uma vez, em qualquer programa, e eu repito quando você pedir.	Do it once, in any program, and I repeat it when you ask.
-O que eu já sei fazer	What I already know how to do
 Organizar arquivos	Organize files
 Repete	Repeats
 Conte e ele lembra	Tell it and it remembers
@@ -9488,7 +9484,6 @@ Escolha a conta	Choose the account
 FPS nos últimos 2 minutos	FPS over the last 2 minutes
 Falta ligar	Not set up
 Garagem	Garage
-Igual ao Windows	Same as Windows
 Lojas sem resposta	Stores didn't answer
 Luz apagada	Lights off
 Meu teclado é sem fio	My keyboard is wireless
