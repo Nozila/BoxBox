@@ -26,7 +26,7 @@ namespace BoxBox
         }
         Journey Walked(string id)
         {
-            if (example) return sampleWalk != null && sampleWalk.Id == id ? sampleWalk : null; DateTime t; try { t = File.GetLastWriteTimeUtc(System.IO.Path.Combine(Folder, Journal.Name)); } catch (IOException) { t = DateTime.MinValue; } catch (UnauthorizedAccessException) { t = DateTime.MinValue; }
+            if (example && wayWalks.ContainsKey(id)) return wayWalks[id]; if (example) return sampleWalk != null && sampleWalk.Id == id ? sampleWalk : null; DateTime t; try { t = File.GetLastWriteTimeUtc(System.IO.Path.Combine(Folder, Journal.Name)); } catch (IOException) { t = DateTime.MinValue; } catch (UnauthorizedAccessException) { t = DateTime.MinValue; }
             if (walked == null || t != walkedStamp) { walkedStamp = t; walked = new Dictionary<string, Journey>(); foreach (Journey x in Journal.Load(Folder)) walked[x.Id] = x; } Journey j; return walked.TryGetValue(id, out j) ? j : null;
         }
         Border Plate_(UIElement inside) { Border b = new Border(); b.CornerRadius = new CornerRadius(16); b.Margin = new Thickness(0, 6, 0, 0); b.MaxWidth = 620; b.HorizontalAlignment = HorizontalAlignment.Left; b.SetResourceReference(Border.BackgroundProperty, "Fill"); b.Child = inside; return b; }
