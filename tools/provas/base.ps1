@@ -28,15 +28,15 @@ public static class Mao {
   public static string Tela(int w, int h) { byte[] m = new byte[156]; BitConverter.GetBytes((short)156).CopyTo(m, 36); if (!EnumDisplaySettings(null, -1, m)) return "sem resposta"; BitConverter.GetBytes(w).CopyTo(m, 108); BitConverter.GetBytes(h).CopyTo(m, 112); BitConverter.GetBytes(0x180000).CopyTo(m, 40); return ChangeDisplaySettings(m, 0).ToString(); }
 }
 '@
-[void][Mao]::SetProcessDPIAware(); $U = [Windows.Automation.AutomationElement]; $TUDO = [Windows.Automation.Condition]::TrueCondition
+[void][Mao]::SetProcessDPIAware(); $UIA = [Windows.Automation.AutomationElement]; $TUDO = [Windows.Automation.Condition]::TrueCondition
 function Diz($s) { "$(Get-Date -Format HH:mm:ss) $s" | Out-Host }
 function Guarda($nome, $s) { [IO.File]::WriteAllText("$SAIDA\$nome", $s, $utf) }
 function Le-Arquivo($f) { if (-not (Test-Path $f)) { return '' }; $s = New-Object IO.StreamReader (New-Object IO.FileStream $f, 'Open', 'Read', 'ReadWrite,Delete'), ([Text.Encoding]::UTF8); try { $s.ReadToEnd() } finally { $s.Dispose() } }
 
 # ---- o que está à vista nas janelas do Box Box (ou nas de outro programa, pelo nome do processo)
-function Janelas($de = 'BoxBox') { $ids = @(Get-Process $de -ErrorAction SilentlyContinue | ForEach-Object Id); if ($ids.Count) { foreach ($w in $U::RootElement.FindAll('Children', $TUDO)) { try { if ($ids -contains $w.Current.ProcessId -and -not $w.Current.IsOffscreen) { $w } } catch { } } } }
+function Janelas($de = 'BoxBox') { $ids = @(Get-Process $de -ErrorAction SilentlyContinue | ForEach-Object Id); if ($ids.Count) { foreach ($w in $UIA::RootElement.FindAll('Children', $TUDO)) { try { if ($ids -contains $w.Current.ProcessId -and -not $w.Current.IsOffscreen) { $w } } catch { } } } }
 function Ve($de = 'BoxBox') {
-  $q = New-Object Windows.Automation.CacheRequest; foreach ($p in $U::NameProperty, $U::ControlTypeProperty, $U::IsOffscreenProperty, $U::BoundingRectangleProperty, $U::AutomationIdProperty, $U::IsEnabledProperty) { $q.Add($p) }
+  $q = New-Object Windows.Automation.CacheRequest; foreach ($p in $UIA::NameProperty, $UIA::ControlTypeProperty, $UIA::IsOffscreenProperty, $UIA::BoundingRectangleProperty, $UIA::AutomationIdProperty, $UIA::IsEnabledProperty) { $q.Add($p) }
   foreach ($w in @(Janelas $de)) { for ($i = 0; $i -lt 4; $i++) { try { $a = $q.Activate(); try { $l = @($w.FindAll('Subtree', $TUDO)) } finally { $a.Dispose() }; foreach ($e in $l) { $c = $e.Cached; if ($c.Name -and -not $c.IsOffscreen -and -not $c.BoundingRectangle.IsEmpty) { [pscustomobject]@{ Nome = $c.Name; Tipo = $c.ControlType.ProgrammaticName -replace '^ControlType\.', ''; Id = $c.AutomationId; R = $c.BoundingRectangle; E = $e; Pode = $c.IsEnabled } } }; break } catch { Start-Sleep -Milliseconds 300 } } }
 }
 function Acha($rx, $tipo, $l = $(Ve)) { @($l | Where-Object { $_.Nome -match $rx -and (-not $tipo -or $_.Tipo -eq $tipo) }) | Select-Object -First 1 }
@@ -87,7 +87,7 @@ function Sem-Quadro { Get-Process Quadro -ErrorAction SilentlyContinue | Stop-Pr
 
 # ---- o placar. Cada item diz o que olhou; um "não" basta para reprovar.
 $PLACAR = New-Object Collections.ArrayList; $script:item = $null
-function Confere($oque, $ok, $vi) { $s = $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $oque + $(if ($vi) { " [$vi]" }); Diz "      $s"; [void]$script:item.Linhas.Add($s); if (-not $ok) { $script:item.Bom = $false } }
+function Confere($oque, $ok, $vi) { $s = $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $oque + $(if ($vi) { " [$vi]" }); Diz "      $s"; [void]$script:item.Linhas.Add([string]$s); if (-not $ok) { $script:item.Bom = $false } }
 function Anota($s) { Diz "      nota: $s"; [void]$script:item.Linhas.Add("nota  $s") }
 function Prova($n, $nome, [scriptblock]$faz, [switch]$Segue) { # Segue: continua na mesma pasta do item de antes
   $so = $(if ($env:SO_ESTES) { $env:SO_ESTES } elseif ("$env:MENSAGEM" -match '\[só ([\d ]+)\]') { $matches[1] }); if ($so -and ($so.Trim() -split '[ ,]+') -notcontains "$n") { return }; if ($env:PARTE -and ($env:PARTE -split ' ') -notcontains "$n") { return }

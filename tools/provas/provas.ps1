@@ -15,12 +15,12 @@ try {
   }
 
   Prova 75 'Cada passo com o motivo' {
-    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('clicar {botão:Contar}'), @('escrever {campo:Recado} | oi Leo')); fim = @('pronto Deixei azul, contei uma vez e escrevi o recado.'); formas = @(, (Cumprido 'Já feito:[\s\S]*escrever' 'Contagem: 1' 'Azul, uma contagem e o recado oi Leo')) }
-    Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, depois em Contar, e escreve oi Leo no Recado'; [void](Acaba 60); Foto '75-fim'; Frente
+    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('clicar {botão:Contar}'), @('escrever {campo:Recado} | oi Leo', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul, contei uma vez e salvei o recado.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Salvar"' 'Recado salvo: oi Leo' 'Recado salvo: oi Leo')) }
+    Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, depois em Contar, escreve oi Leo no Recado e clica em Salvar'; [void](Acaba 60); Foto '75-fim'; Frente
     Confere 'os botões foram mesmo apertados' ((Feito 'clicou Azul').Count -eq 1 -and (Feito 'clicou Contar').Count -eq 1) ((Feito 'clicou') -join '; ')
     $p = @(Passos)[-1]; Guarda '75-passos.json' ($p | ConvertTo-Json -Depth 6); Confere 'todo passo guardado tem motivo' (@($p.Steps).Count -ge 3 -and @($p.Steps | Where-Object { -not $_.Why }).Count -eq 0) (@($p.Steps | ForEach-Object { "$($_.Say) = $($_.Why)" }) -join ' | ')
     [void](Clica '^O que eu fiz: ' 'Button'); Start-Sleep 1; Foto '75-lista'
-    foreach ($s in @($p.Steps)) { $rx = '^' + [regex]::Escape($s.Say) + '(,|$)'; $b = Acha $rx 'Button'; if (-not $b) { Confere "o passo está na tela: $($s.Say)" $false; continue }; [Mao]::Clica([int]($b.R.X + 80), [int]($b.R.Y + 14)); Start-Sleep -Milliseconds 700; $t = Tela-Dita; Confere "o motivo aparece ao abrir: $($s.Say)" ($t -match [regex]::Escape($s.Why)) }
+    foreach ($s in @($p.Steps)) { $rx = '^' + [regex]::Escape($s.Say) + '(,|$)'; $b = Acha $rx 'Button'; if (-not $b) { Confere "o passo está na tela: $($s.Say)" $false; continue }; [Mao]::Clica([int]($b.R.X + 80), [int]($b.R.Y + 14)); Start-Sleep -Milliseconds 700; $t = Tela-Dita; Confere "o motivo aparece ao abrir: $($s.Say)" ($t -match [regex]::Escape($s.Why)); if ($s.N -eq 2) { Foto '75-aberto' }; if ($s.N -ne 1) { $b = Acha $rx 'Button'; if ($b) { [Mao]::Clica([int]($b.R.X + 80), [int]($b.R.Y + 14)); Start-Sleep -Milliseconds 500 } } }
     Foto '75-passos'
   }
 
@@ -46,8 +46,8 @@ try {
 
   Prova 90 'Falar com o agente no meio da tarefa' {
     Quadro; Roteiro @{ regras = @(@{ se = 'Pedido da pessoa:[^\n]*(verde|Verde)(?!.*clicar[^\n]*Verde[^\n]*->)'; linhas = @('motivo A pessoa trocou para verde', 'clicar {botão:Verde}') }, @{ se = 'Pedido da pessoa:[^\n]*(verde|Verde)'; linhas = @('pronto Deixei verde.') }); agente = @(1..20 | ForEach-Object { , @('motivo Falta contar mais', 'clicar {botão:Contar}', "escrever {campo:Recado} | vez $_") }); demora = 900 }
-    Conversa-Nova; Manda 'Clica em Contar vinte vezes no Quadro da Marina, depois clica em Azul'; [void](Espera { (Feito 'clicou Contar').Count -ge 1 } 40); Confere 'estava no meio do trabalho' (Trabalha); Manda 'na verdade clica em Verde em vez de Azul'; [void](Espera { (Feito 'clicou Verde').Count -ge 1 } 30); Foto '90-trocou'; [void](Acaba 40); Frente; Foto '90-fim'
-    Confere 'a correção foi cumprida' ((Feito 'clicou Verde').Count -ge 1 -and (Feito 'clicou Azul').Count -eq 0) ((Feito 'clicou') -join '; '); $u = @(Agente)[-1].mensagens[-1].texto; Confere 'sem perder o pedido de antes' ($u -match 'Contar' -and $u -match '(?i)verde') (($u -split "`n")[0]); Confere 'na mesma conversa' ((Tela-Dita) -match 'Contar vinte vezes' -and (Tela-Dita) -match 'em vez de Azul')
+    Conversa-Nova; Manda 'Clica em Contar vinte vezes no Quadro da Marina, depois clica em Azul'; [void](Espera { (Feito 'clicou Contar').Count -ge 1 } 40); Confere 'estava no meio do trabalho' (Trabalha); Manda 'na verdade, em vez de azul pode ser verde'; [void](Espera { (Feito 'clicou Verde').Count -ge 1 } 30); Foto '90-trocou'; [void](Acaba 40); Frente; Foto '90-fim'
+    Confere 'a correção foi cumprida' ((Feito 'clicou Verde').Count -ge 1 -and (Feito 'clicou Azul').Count -eq 0) ((Feito 'clicou') -join '; '); $u = @(Agente)[-1].mensagens[-1].texto; Confere 'sem perder o pedido de antes' ($u -match 'Contar' -and $u -match '(?i)verde') (($u -split "`n")[0]); Confere 'na mesma conversa' ((Tela-Dita) -match 'Contar vinte vezes' -and (Tela-Dita) -match 'em vez de azul')
   }
 
   Prova 92 'A barra do agente fica até a resposta' {
@@ -98,7 +98,7 @@ try {
   Prova 59 'Acordar a tela antes de agir' {
     Quadro; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.') }; Conversa-Nova; $antes = [Mao]::Acesa(); [Mao]::Apaga(); $apagou = Espera { [Mao]::Acesa() -eq 0 } 20; Anota "estado da tela: antes $antes, depois de apagar $([Mao]::Acesa())"
     if (-not $apagou) { Confere 'a tela desta máquina apagou, para haver o que acordar' $false; return }
-    Start-Sleep 3; Manda-Calado 'Clica na cor da grama no Quadro da Marina'; $acendeu = Espera { [Mao]::Acesa() -eq 1 } 30; Confere 'a tela acendeu sozinha' ([bool]$acendeu); [void](Espera { (Feito 'clicou Verde').Count } 30); Foto '59-acordou'; Confere 'e o pedido foi feito' ((Feito 'clicou Verde').Count -eq 1)
+    Start-Sleep 3; Manda-Calado 'Clica na cor da grama no Quadro da Marina'; $acendeu = Espera { [Mao]::Acesa() -eq 1 } 30; Confere 'a tela acendeu sozinha' ([bool]$acendeu); if (-not $acendeu) { [Mao]::Mexe(); Start-Sleep 3; Anota "controle: mexendo o mouse de fora, o estado da tela é $([Mao]::Acesa())" }; [void](Espera { (Feito 'clicou Verde').Count } 30); Foto '59-acordou'; Confere 'e o pedido foi feito' ((Feito 'clicou Verde').Count -eq 1)
   }
 
   Prova 12 'Arrastar, segurar e selecionar área' {
@@ -115,7 +115,7 @@ try {
   }
 
   Prova 121 'O jeito de trabalhar: confere antes de dizer pronto, abre direto a tela certa e troca de caminho' {
-    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('pronto Fiz tudo.'), @('motivo Faltava o recado', 'escrever {campo:Recado} | oi Rafa', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul e salvei o recado.'); formas = @(, (Cumprido 'Já feito:[\s\S]*Salvar' 'Recado salvo: oi Rafa' 'Recado salvo: oi Rafa')) }
+    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('pronto Fiz tudo.'), @('motivo Faltava o recado', 'escrever {campo:Recado} | oi Rafa', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul e salvei o recado.'); formas = @(, (Cumprido 'Já feito:[\s\S]*clicar "Salvar"' 'Recado salvo: oi Rafa' 'Recado salvo: oi Rafa')) }
     Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, escreve oi Rafa no Recado e clica em Salvar'; [void](Acaba 60); Foto '121-partes'; Confere 'a IA disse pronto no meio, e o programa não aceitou: o recado foi salvo' ((Feito 'salvou oi Rafa').Count -eq 1) ((Feito 'clicou|salvou') -join '; ')
     Roteiro @{ fim = @('pronto A tela de Bluetooth está aberta.') }; Conversa-Nova; Manda 'abre as configurações de Bluetooth'; [void](Acaba 40); Start-Sleep 2; Foto '121-direto'; $n = @(Janelas 'SystemSettings') + @(Janelas 'ApplicationFrameHost'); Confere 'as Configurações abriram' ($n.Count -gt 0) (@($n | ForEach-Object { $_.Current.Name }) -join ', ')
     Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -125,7 +125,7 @@ try {
     foreach ($p in 'now', 'alerts', 'games', 'loads', 'friends', 'free', 'bench', 'reels', 'hud', 'machine', 'controls', 'desk', 'advice', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams', 'settings', 'assist') { Vai $p; Frente; Start-Sleep 3; Foto "114-vazio-$p"; $t = @(Ve | Where-Object { $_.Tipo -eq 'Text' -and $_.Nome.Length -gt 12 }); Confere "${p}: a página vazia explica o que é ou o que fazer" ($t.Count -ge 3) "$($t.Count) textos" }
     # Agora com os arquivos dela estragados: a página tem de dizer, e nunca escrever por cima.
     Fecha; $maus = 'conversa', 'jogos', 'partidas', 'falhas', 'rotinas', 'passos', 'cameras', 'rede', 'testes', 'provas', 'conversas'; foreach ($n in $maus) { [IO.File]::WriteAllText("$CASA\$n.json", '{estragado', $utf) }; Abre 'now'
-    foreach ($p in 'now', 'games', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams') { Vai $p; Frente; Start-Sleep 3; Foto "114-erro-$p" }; $f = Le-Arquivo "$CASA\conversa.json"; Confere 'o arquivo que não abriu continua como estava' ($f -eq '{estragado') ($f.Substring(0, [Math]::Min(60, $f.Length)))
+    foreach ($p in 'now', 'games', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams') { Vai $p; Frente; Start-Sleep 3; Foto "114-erro-$p"; if ($p -eq 'now') { Confere 'com os arquivos estragados, a página Agora avisa' ([bool](Acha 'estava(m)? danificado')) }; if ($p -ne 'now') { Anota "${p}: $(if (Acha 'danificad') { 'avisa' } else { 'não avisa, mostra o vazio de sempre' })" } }; $f = Le-Arquivo "$CASA\conversa.json"; Confere 'o arquivo que não abriu continua como estava' ($f -eq '{estragado') ($f.Substring(0, [Math]::Min(60, $f.Length)))
   }
 
   Prova 119 'Menos passos desnecessários' {
