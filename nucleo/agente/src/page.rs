@@ -23,7 +23,7 @@ fn letter(name: &str) -> Option<char> {
     OTHERS.iter().find(|(n, _)| *n == name).map(|(_, c)| *c).or_else(latin)
 }
 
-fn once(s: &str) -> String {
+pub(crate) fn once(s: &str) -> String {
     let (mut out, mut left) = (String::with_capacity(s.len()), s);
     while let Some(at) = left.find('&') {
         out.push_str(&left[..at]);

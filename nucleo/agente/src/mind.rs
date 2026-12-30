@@ -61,6 +61,14 @@ pub trait Mind {
     fn yields(&self) -> Option<String> {
         None
     }
+    /// The picture of the window would leave this computer: then the person is asked first.
+    fn away(&self) -> bool {
+        false
+    }
+    /// Who gave the last answer and why, when it was not who the person expects. Told only once.
+    fn note(&self) -> Option<String> {
+        None
+    }
     /// What the internet says about how something is done. None when it does not search.
     fn search(&self, _question: &str) -> Option<String> {
         None

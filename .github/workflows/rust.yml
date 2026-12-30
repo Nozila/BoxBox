@@ -114,11 +114,16 @@ jobs:
         if: always() && matrix.os == 'windows-latest' && (startsWith(github.ref, 'refs/heads/rust-') || startsWith(github.ref, 'refs/heads/frente-rust-'))
         working-directory: .
         shell: powershell
+        # Comuns.cs is only compiled here: a new common case does not need a change in src.
         run: |
-          .\build.ps1
+          $utf8 = New-Object Text.UTF8Encoding $true; $was = [IO.File]::ReadAllText("$pwd\build.ps1"); $now = $was.Replace('"$src\Tests.cs"', '"$src\Tests.cs" "$PSScriptRoot\nucleo\casos\Comuns.cs"')
+          if ($now -eq $was) { 'build.ps1 mudou de forma'; exit 1 }
+          [IO.File]::WriteAllText("$pwd\build.ps1", $now, $utf8); .\build.ps1
+          $common = [Reflection.Assembly]::LoadFrom("$pwd\BoxBox.exe").GetType('BoxBox.Tests').GetMethod('Common').Invoke($null, @("$pwd\nucleo\casos\comuns.txt")); $common
           $p = Start-Process .\BoxBox.exe -ArgumentList '--test','nucleo.txt','2' -PassThru -Wait
           $all = Get-Content nucleo.txt -Encoding UTF8; $all | Select-Object -Last 1; $text = $all -join [char]10
           $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
+          if (-not $common.StartsWith('ok')) { exit 1 }
           if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
   # Only kept with this run, for who wants to try it: nothing is released or published.
   pacotes:

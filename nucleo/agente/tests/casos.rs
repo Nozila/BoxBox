@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, parts, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -625,6 +625,38 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let hits: Vec<String> = recall::find(s(0), &texts).iter().map(usize::to_string).collect();
             Some(hits.join(" ")).filter(|l| !l.is_empty())
         }
+        "cursor na barra" => {
+            let w = Sight { app: s(1).to_owned(), ..window(s(0)).expect("a window") };
+            let done: Vec<steps::Line> = s(2).split(';').filter_map(steps::Line::parse).collect();
+            let line = steps::Line::parse(&format!("escrever - | {}", s(3))).expect("a step");
+            let step = Step { verb: line.verb.clone(), text: line.text.clone(), ..Step::default() };
+            let at = direct::aimed(&line, &w, &done).map(|(_, x)| x);
+            let never = ["lojalua".to_owned()];
+            let q = Question { step: &step, at: at.as_ref(), window: Some(&w), request: "faz isso", last_box: "", never: &never, buys: false };
+            Some(format!("{:?}", judge(&q).verdict))
+        }
+        "quanto falta" => Some(quota::span(s(0), s(1).parse().expect("a time")).floor().to_string()),
+        "recusa" => {
+            let head: Vec<(String, String)> = s(3).split('|').filter_map(|h| h.split_once('=')).map(|(n, v)| (n.to_owned(), v.to_owned())).collect();
+            let now = quota::Now { here: 1_798_556_400, utc: 1_798_556_400 };
+            let e = quota::judge(s(0), s(1).parse().expect("a code"), s(2), &head, now);
+            let n = |v: i64| if v < 0 { "não informado".to_owned() } else { v.to_string() };
+            let told: Vec<String> = e.told.iter().map(|q| format!("{} {} {} {}", q.kind, q.per.as_deref().unwrap_or("não informado"), n(q.most), n(q.left))).collect();
+            // The day of the services of Google ends by the clock of the moment.
+            let pause = if s(0) == "gemini" && e.daily { "a virada".to_owned() } else { e.pause.to_string() };
+            Some(format!("{} {} {pause}{}", e.code, e.why(), told.iter().map(|t| format!("; {t}")).collect::<String>()))
+        }
+        "descansa" => {
+            let e = quota::Fail { pause: s(1).parse().expect("seconds"), daily: s(2) == "dia", ..quota::Fail::new(s(0).parse().expect("a code")) };
+            let at = 1_798_556_400;
+            quota::until(&e, s(3).parse().expect("times"), s(4).parse().expect("a choice"), at).map(|t| if t >= quota::NEVER { "nunca".to_owned() } else { (t - at).to_string() })
+        }
+        "pesquisa em inglês" => yes(inquiry::english(s(0))),
+        // What comes after the kind and the size is the name of a piece and what is in it, one after the other.
+        "lê o arquivo" => {
+            let pieces = |name: &str| a[2..].chunks(2).find(|p| p[0] == name).map(|p| p[1].clone());
+            Some(papers::read(s(0), &pieces, s(1).parse().expect("a size")).expect("a kind").unwrap_or_else(|_| "danificado".to_owned()))
+        }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),
         _ => panic!("nobody answers {what}"),
@@ -659,6 +691,12 @@ fn understands_like_the_csharp() {
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 40);
+}
+
+/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled.
+#[test]
+fn does_the_same_as_the_csharp() {
+    same("comuns.txt", include_str!("../../casos/comuns.txt"), 20);
 }
 
 #[test]

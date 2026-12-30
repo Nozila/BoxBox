@@ -183,6 +183,14 @@ pub(crate) fn loose(b: &[u8], most: usize) -> Vec<u8> {
     out
 }
 
+/// Without the two bytes before it, as in a package. None when it is broken, and cut at `most` when it is longer.
+pub(crate) fn raw(b: &[u8], most: usize) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    let whole = unpack(&mut Bits { b, at: 0, had: 0, many: 0 }, &mut out, most).is_some();
+    // No piece adds more than this at once, except one that was not squeezed.
+    (whole || out.len() + 0xFFFF >= most).then_some(out)
+}
+
 fn unpack(bits: &mut Bits, out: &mut Vec<u8>, size: usize) -> Option<()> {
     let b = bits.b;
     loop {

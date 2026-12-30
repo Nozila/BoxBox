@@ -59,7 +59,7 @@ pub fn seal(file: &Path, text: &str) -> std::io::Result<()> {
 }
 
 /// Writes beside and changes at once, so that the old one is never lost by half.
-fn write(file: &Path, what: &[u8]) -> std::io::Result<()> {
+pub(crate) fn write(file: &Path, what: &[u8]) -> std::io::Result<()> {
     if let Some(folder) = file.parent() {
         create_dir_all(folder)?;
     }

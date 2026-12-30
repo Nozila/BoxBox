@@ -153,6 +153,8 @@ pub struct Agent<'a> {
     pub(crate) mind: Option<&'a dyn Mind>,
     /// Who goes on when that one has to stop: see [`Mind::yields`]. What was already done stays.
     pub reserve: Vec<&'a dyn Mind>,
+    /// What the person said about a picture leaving this computer.
+    may: Option<bool>,
     pub(crate) person: &'a mut dyn Person,
     pub(crate) pace: &'a mut dyn Pace,
     pub(crate) request: String,
@@ -426,6 +428,7 @@ impl<'a> Agent<'a> {
             screen,
             mind,
             reserve: Vec::new(),
+            may: None,
             person,
             pace,
             request: request.trim().to_owned(),
@@ -997,7 +1000,7 @@ impl<'a> Agent<'a> {
         let mut yes: Option<String> = None;
         for _ in 0..5 {
             let (request, heard) = (format!("{}{}", self.request, self.extra), format!("{}{}", self.request, self.heard));
-            let rules = Rules { request: &request, heard: &heard, last: &self.last, never: &self.never };
+            let rules = Rules { request: &request, heard: &heard, last: &self.last, done: &self.done, never: &self.never };
             let w = match weigh_at(&self.look, s, index, to, &rules) {
                 Ok(w) => w,
                 Err(Did::Missing) if index.is_some() => return Ok(Some(self.dead(s, index))),
@@ -1279,7 +1282,7 @@ impl<'a> Agent<'a> {
         }
         let picture = match (t.own.is_some(), std::mem::take(&mut t.eyes)) {
             (true, _) => self.view(mind, t)?,
-            (_, true) => self.picture(mind)?,
+            (_, true) => self.picture(mind, t.blind)?,
             _ => None,
         };
         t.shown = picture.is_some();
@@ -1291,9 +1294,24 @@ impl<'a> Agent<'a> {
         self.answer(mind, t, &page, (&user, picture.as_deref()))
     }
 
+    /// A picture only leaves this computer with a yes, that is worth for this task.
+    fn lets(&mut self, mind: &dyn Mind) -> Result<bool, Halt> {
+        if !mind.away() {
+            return Ok(true);
+        }
+        if self.may.is_none() {
+            self.may = Some(self.allowed("Travei aqui. Posso mandar uma imagem desta janela para a sua IA, para eu entender melhor?")?);
+        }
+        Ok(self.may == Some(true))
+    }
+
     /// The picture that the AI asked for, or beside what it did why there is none.
-    fn picture(&mut self, mind: &dyn Mind) -> Result<Option<Vec<u8>>, Halt> {
-        let why = if mind.sees() {
+    fn picture(&mut self, mind: &dyn Mind, blind: bool) -> Result<Option<Vec<u8>>, Halt> {
+        let why = if blind {
+            "esta IA não aceitou a imagem".to_owned()
+        } else if mind.sees() && !self.lets(mind)? {
+            "a pessoa não deixou a imagem sair do computador".to_owned()
+        } else if mind.sees() {
             self.person.shows("Olhando a imagem da janela");
             match self.screen.shot(self.look.turn) {
                 Ok(shot) => {
@@ -1629,6 +1647,9 @@ impl<'a> Agent<'a> {
                 Err(fault) => (Vec::new(), Some(fault)),
             },
         };
+        if let Some(note) = mind.note() {
+            self.person.because(&note);
+        }
         self.check()?;
         (t.bad, t.did) = (None, 0);
         let mut a = Answered::default();
@@ -1737,7 +1758,7 @@ impl<'a> Agent<'a> {
             return Ok(());
         }
         let (enter, request) = (key("enter"), format!("{}{}", self.request, self.extra));
-        let rules = Rules { request: &request, heard: &request, last: &last.target, never: &self.never };
+        let rules = Rules { request: &request, heard: &request, last: &last.target, done: &self.done, never: &self.never };
         if !weigh_at(&self.look, &enter, None, None, &rules).is_ok_and(|w| w.answer.verdict == Verdict::Go) {
             return Ok(());
         }
@@ -2375,7 +2396,7 @@ impl<'a> Agent<'a> {
                 return Ok(None);
             }
             // One that does not take the picture still gets the names of what is on the screen.
-            if t.own.is_some() && t.shown {
+            if t.shown && !t.blind {
                 t.blind = true;
                 return Ok(None);
             }
