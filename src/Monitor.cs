@@ -420,7 +420,7 @@ namespace BoxBox
                 else { int to = gameId != 0 ? before >= 0 ? 2 : -1 : Behind ? -1 : config.PowerMode >= 0 ? config.PowerMode : left_; left_ = -1; resend = false; chosen = gameId == 0 && !Behind ? config.PowerMode : chosen; if (to >= 0) Send(to); else Cool(true); } // whoever was there may have chosen another mode
             }
             if (yielded && gameId != 0) Hold_(); if (gameId != 0 || careful && !yielded || Tuning != null && Tuning()) due = false; if (!due) return;
-            Hold_(); double use = Use_ != null ? Use_() : Read().GpuUse; calm = use >= 0 && use < Parting.Light ? calm + passed : 0; if (calm < Parting.Rest) return; due = false; calm = 0; control.Release(); if (Card != null) { Card.Set(null, "", false); if (Card.Left || Card.Owes) Card.Restore(); } // the game that closed was of this user, and the other one may have another open: the card has to be resting
+            Hold_(); if (Behind) { calm = 0; return; } /* open, only not in front: a menu is not the end of the match */ double use = Use_ != null ? Use_() : Read().GpuUse; calm = use >= 0 && use < Parting.Light ? calm + passed : 0; if (calm < Parting.Rest) return; due = false; calm = 0; control.Release(); if (Card != null) { Card.Set(null, "", false); if (Card.Left || Card.Owes) Card.Restore(); } // the game that closed was of this user, and the other one may have another open: the card has to be resting
         }
         internal static string Behind_ { get { return Lang.T("Outro usuário do Windows está na tela. As luzes, as ventoinhas e a placa ficam com ele, e a escuta da voz está parada. Volto a cuidar de tudo quando você voltar."); } }
         public Action<Config, Stats> Glance; public Action<Config, Stats, bool, double> Testing; readonly Watcher watcher = new Watcher(); int hz; Stopwatch hzAge; public int GameId { get { return gameId != 0 ? gameId : near; } } volatile int near; // near: a game in front while the part for games is off, which only matters to keep the agent away from it
@@ -582,6 +582,10 @@ namespace BoxBox
         /// Closing with nothing of this user open and somebody else on the computer: their game may be on the card, so it goes back when the card rests, by the elevated side or by the part that waits.
         internal void Leave_()
         {
+            if (After == null && Behind) // a game that was open before this program, and never came to the front: what is on the card from before stays until it ends
+            {
+                Handover b = After = owed ?? new Handover(); owed = null; b.Pid = behind; b.Exe = Handover.PathOf(behind); b.Boot = Handover.Booted; b.Rest = true; b.Key = b.Title = b.Part = null; if (b.Mode < 0) b.Mode = left_; if (Card != null && (Card.On || Card.Left)) { b.Brand = Card.Brand; b.Card = Card.Sign_; } IPart on = control as IPart; if (on != null) { on.Part(); b.Beat = on.Hasty; } else control.Release(); due = careful = false; if (b.Owes) b.Keep(folder); return;
+            }
             if (After != null || !yielded && !Presence_.Crowd() || !due && !careful && left_ < 0 && (Card == null || !Card.On && !Card.Left)) return; Handover h = After = new Handover(); h.Rest = true; h.Boot = Handover.Booted; h.Mode = left_; if (Card != null && (Card.On || Card.Left)) { h.Brand = Card.Brand; h.Card = Card.Sign_; }
             if (due || careful) { IPart part = control as IPart; if (part != null) { part.Part(); h.Beat = part.Hasty; } else control.Release(); } due = careful = false; h.Keep(folder);
         }
@@ -592,6 +596,8 @@ namespace BoxBox
             if (!stays) { if (before >= 0 && before != 2) Send(before); before = -1; Cool(false); } // only undo what was changed here
             if (session.Hot >= 60 && Scorched != null) Scorched((int)(session.Hot / 60)); Keep(session); session = null; scanIn = 10; // Windows takes a moment to write down why a program closed
         }
+        /// For the tests: a game that was already open.
+        internal void Hidden_(int id) { behind = id; }
         /// They did not open at the start.
         void Matches_() { if (!Store.Shut(file)) return; List<Session> had = Session.Load(file); foreach (Session x in had) if (!sessions.Exists(delegate(Session y) { return y.When == x.When; })) sessions.Add(x); }
         internal const double Later = 120; double waited;
