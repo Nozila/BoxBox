@@ -100,7 +100,7 @@ namespace BoxBox
     }
 
     /// Columns of the same width where each row is only as tall as what is in it. In the common grid one tall piece stretches every row, and the short ones get a hole under them.
-    sealed class Rows_ : System.Windows.Controls.Primitives.UniformGrid
+    sealed class Tiers_ : System.Windows.Controls.Primitives.UniformGrid
     {
         List<double> highs = new List<double>();
         int Across { get { return Math.Max(1, Columns); } }
