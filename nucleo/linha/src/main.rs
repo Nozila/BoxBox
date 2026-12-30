@@ -181,7 +181,8 @@ fn does(request: &str, only_plan: bool) -> End {
         (&mut acting, &mut console)
     };
     let web = Web::here();
-    let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
+    let begun = home::now();
+    let mut agent = Agent::new(request, begun, screen, mind, person, &mut clock);
     agent.stop = stop;
     agent.reserve = others;
     agent.month_first = home::month_first();
@@ -192,7 +193,14 @@ fn does(request: &str, only_plan: bool) -> End {
         return agent.plan();
     }
     agent.ways = file.as_deref().and_then(home::ways);
+    agent.tried = file.as_deref().map_or_else(String::new, |f| home::tried(f, request, begun));
     let end = agent.run();
+    if let Some(f) = &file {
+        let trail = Some(agent.left()).filter(|t| !end.good && !t.is_empty());
+        if let Err(e) = home::try_later(f, request, home::now(), trail.as_deref()) {
+            eprintln!("Não consegui guardar onde parei, então a próxima tentativa recomeça do início: {e}");
+        }
+    }
     if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
         if let Err(e) = home::keep(file, ways) {
             eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");

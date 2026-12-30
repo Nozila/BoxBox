@@ -62,6 +62,7 @@ pub mod strokes;
 pub mod sums;
 pub mod svg;
 pub mod talk;
+pub mod twice;
 pub mod veil;
 pub mod vista;
 pub mod voice;

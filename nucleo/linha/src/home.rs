@@ -2,9 +2,12 @@
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::direct::{self, Shops};
+use boxbox_agente::json::Json;
 use boxbox_agente::routine::{self, Routine};
+use boxbox_agente::twice::covered;
+use boxbox_guarda::text::plain;
 use boxbox_sistema::{place, vault};
-use std::fs::{create_dir_all, read, read_to_string, rename, OpenOptions};
+use std::fs::{create_dir_all, read, read_to_string, remove_file, rename, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -42,6 +45,29 @@ pub fn shops(ways: &Path) -> Option<Shops> {
 
 pub fn keep_shops(ways: &Path, shops: &[(String, String)]) -> std::io::Result<()> {
     write(&ways.with_file_name(direct::FILE), direct::save(shops).as_bytes())
+}
+
+/// The last request that did not get to its end. For a quarter of an hour, asking it again goes on from there.
+const TRIED: &str = "pedido-no-meio.dat";
+const SOON: i64 = 15 * 60;
+
+/// What the try before this one did, when it was at this same request. "" when there was none.
+pub fn tried(ways: &Path, request: &str, now: Moment) -> String {
+    let was = unseal(&ways.with_file_name(TRIED)).ok().and_then(|t| Json::read(&t));
+    let same = was.filter(|j| plain(&j.text("Request")) == plain(&covered(request)));
+    let at = same.as_ref().and_then(|j| j.get("Time")).and_then(Json::number);
+    let soon = at.is_some_and(|at| (-60..SOON).contains(&(now.seconds() - at as i64)));
+    same.filter(|_| soon).map_or_else(String::new, |j| j.text("Trail"))
+}
+
+/// Kept as the keys are, because it has what was on the screen. None: it ended well, and nothing is left to go on from.
+pub fn try_later(ways: &Path, request: &str, now: Moment, trail: Option<&str>) -> std::io::Result<()> {
+    let file = ways.with_file_name(TRIED);
+    let Some(trail) = trail else {
+        return remove_file(file).or_else(|e| if e.kind() == ErrorKind::NotFound { Ok(()) } else { Err(e) });
+    };
+    let all = [("Request", Json::Text(covered(request))), ("Time", Json::Number(now.seconds() as f64)), ("Trail", Json::Text(trail.to_owned()))];
+    seal(&file, &Json::Map(all.map(|(n, v)| (n.to_owned(), v)).to_vec()).write())
 }
 
 pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
@@ -120,6 +146,19 @@ mod tests {
     fn the_hour_of_each_place() {
         assert_eq!((offset("-0300\n"), offset("+0530"), offset("+0000")), (Some(-10_800), Some(19_800), Some(0)));
         assert_eq!((offset(""), offset("UTC"), offset("+9900"), offset("-030")), (None, None, None, None));
+    }
+
+    #[test]
+    fn a_request_that_was_cut_goes_on_for_a_while() {
+        let ways = std::env::temp_dir().join(format!("boxbox-meio-{}", std::process::id())).join("rotinas.json");
+        let at = Moment::new(2026, 12, 29, 15, 0).expect("a moment");
+        assert_eq!(tried(&ways, "manda oi pra Ana", at), "");
+        try_later(&ways, "Manda oi pra Ana", at, Some("clicar \"Enviar\" => deu certo")).expect("it is kept");
+        assert_eq!(tried(&ways, "manda oi pra ana", at.plus(600)), "clicar \"Enviar\" => deu certo");
+        assert_eq!((tried(&ways, "manda oi pro Leo", at), tried(&ways, "manda oi pra Ana", at.plus(901))), (String::new(), String::new()));
+        try_later(&ways, "manda oi pra Ana", at, None).and_then(|()| try_later(&ways, "manda oi pra Ana", at, None)).expect("it is gone");
+        assert_eq!(tried(&ways, "manda oi pra Ana", at), "");
+        let _ = std::fs::remove_dir_all(ways.parent().expect("a folder"));
     }
 
     #[test]

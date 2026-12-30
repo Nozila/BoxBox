@@ -111,6 +111,18 @@ namespace BoxBox
             }
         }
 
+        /// Each step with what it caused after " > "; the first word is the kind of the thing, when it is one of the screen, and its place.
+        static string Again_(string request, string before, string[] steps)
+        {
+            Twice o = new Twice(request, before); List<Step> done = new List<Step>(); List<string> told = new List<string>(), all = new List<string>(); string box = "";
+            foreach (string line in steps)
+            {
+                string[] p = line.Split(new string[] { " > " }, StringSplitOptions.None), k = p[0].Split('#'); Step s = Step.Parse(k[1]); Spot at = k[0] == "" ? null : new Spot { Kind = k[0].Split(',')[0], Name = s.Target, X = int.Parse(k[0].Split(',')[1]), Y = 50 };
+                bool ask; string say = o.Stops(s, at, done, told, box, out ask); all.Add(say == null ? "vai" : ask ? say : "não"); if (say != null) continue; if (at != null && (s.Verb == "clicar" || s.Verb == "escrever")) box = at.Name; done.Add(s); told.Add(k[1] + (p.Length > 1 ? " => " + p[1] : "")); o.Done(s, at, done, told, box);
+            }
+            return string.Join("; ", all.ToArray());
+        }
+
         static string Same_(string what, Func<int, string> a)
         {
             switch (what)
@@ -123,6 +135,10 @@ namespace BoxBox
                     }
                 case "foto": using (MemoryStream m = new MemoryStream(Convert.FromBase64String(a(0)))) using (Bitmap b = new Bitmap(m)) { StringBuilder o = new StringBuilder(b.Width + "x" + b.Height); for (int y = 0; y < b.Height; y += 4) for (int x = 0; x < b.Width; x += 3) o.Append(' ').Append((b.GetPixel(x, y).ToArgb() & 0xFFFFFF).ToString("X6")); return o.ToString(); }
                 case "fundo tirado": { double gone; using (Bitmap from = Drawing_(a(0))) using (Bitmap b = Cutout.Clear(from, out gone)) { if (b == null) return null; StringBuilder o = new StringBuilder(b.Width + "x" + b.Height + " " + Math.Round(gone * 10000) + " "); uint sum = 0; for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++) sum = unchecked(sum * 31 + (uint)b.GetPixel(x, y).ToArgb()); o.Append(sum); for (int x = 0; x < b.Width; x += 3) o.Append(' ').Append(b.GetPixel(x, b.Height / 2).ToArgb().ToString("X8")); return o.ToString(); } }
+                case "vale uma vez só": return Twice.Final(a(0)) ? "sim" : "não";
+                case "pediu várias vezes": return Twice.Many(a(0)) ? "sim" : "não";
+                case "duas vezes": return Again_(a(0), a(1), a(2).Split(new string[] { " ;; " }, StringSplitOptions.None));
+                case "número coberto": return Which.Cover(a(0));
                 case "quer tirar o fundo": return Cutout.Wanted(a(0)) ? "sim" : "não";
                 case "o que desenhar": return Sketch.Wanted(a(0));
                 case "quantos riscos": return Coats_(Planned_(a(0), a(1), a(2))).Split('|')[0].Trim();
