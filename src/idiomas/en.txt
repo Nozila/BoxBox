@@ -7977,3 +7977,18 @@ Os jogos estão em dia	The games are up to date
 Jogo para atualizar	Game to update
 Jogos para atualizar	Games to update
  para baixar	 to download
+O que sai deste computador	What leaves this computer
+Só o número da conta	Only the account number
+Vai para a Steam, sem senha.	It goes to Steam, with no password.
+A Steam só mostra os amigos desta conta para quem entra nela.	Steam shows the friends of this account only to who signs in to it.
+Como abrir a lista	How to open the list
+Abra a privacidade na Steam, com esta conta.	Open privacy on Steam, with this account.
+Em Lista de amigos, escolha Público.	Under Friends List, choose Public.
+Volte para cá. Eu confiro sozinho a cada 90 segundos.	Come back here. I check by myself every 90 seconds.
+A outra conta deste computador.	The other account of this computer.
+Lista de amigos na Steam	Friends list on Steam
+Abre a janela dela, com as conversas.	Opens its window, with the chats.
+Adicionar um amigo	Add a friend
+Abre a página da Steam que procura pelo nome ou pelo código.	Opens the Steam page that searches by name or code.
+Direto na Steam	Straight on Steam
+Em jogo	In a game
