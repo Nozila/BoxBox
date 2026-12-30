@@ -8012,3 +8012,43 @@ Um instante	One moment
 Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
 Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
 Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
+Teclado com QMK	Keyboard with QMK
+Tela 	Screen 
+, a principal	, the main one
+Teclado, mouse e microfone com luz seguem o mesmo efeito, ao mesmo tempo. Vale para Logitech, a família Redragon, teclados com QMK e o que aceita a Iluminação Dinâmica do Windows.	Keyboards, mice and microphones with lights follow the same effect, at the same time. Works with Logitech, the Redragon family, keyboards with QMK and whatever accepts Windows Dynamic Lighting.
+Ligar ou desligar o mudo	Mute or unmute
+Acertar a cor	Match the color
+No mudo, o vermelho dele continua. A cor de antes volta ao tirar o cabo da USB.	When muted, its red stays. The earlier color comes back when the USB cable is unplugged.
+Guarda a cor na memória dele, então só muda quando ela para. No arco-íris, usa o efeito dele mesmo.	It keeps the color in its own memory, so it only changes when the color stops moving. For the rainbow, it uses its own effect.
+Mesma cor em tudo	Same color on everything
+Força da luz	Light strength
+Abaixe se este aparelho brilha mais que os outros.	Lower it if this device shines more than the others.
+Tom	Tone
+Para a esquerda fica mais frio, para a direita mais quente.	Left is colder, right is warmer.
+Luz da mesa	Desk light
+Segunda camada enquanto segura	Second layer while held
+a segunda camada do botão 	the second layer of button 
+Nenhum aparelho escolhido para seguir a cor.	No device chosen to follow the color.
+Na mesma cor: 	In the same color: 
+ A Iluminação Dinâmica do Windows também está ligada e disputa a cor. Desligue em Configurações, Personalização.	 Windows Dynamic Lighting is also on and competes for the color. Turn it off in Settings, Personalization.
+Toque num aparelho para ajustar. No mouse, toque direto no botão que quer mudar.	Press a device to adjust it. On the mouse, press the very button you want to change.
+A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo.	The mouse battery is almost empty, and switching off halfway would damage its memory. Plug in the cable and save again.
+Sensibilidade por tela	Sensitivity per screen
+Muda sozinha quando o ponteiro passa para a outra tela. Vazio usa a de cima.	Changes by itself when the pointer moves to the other screen. Empty uses the one above.
+Curva da respiração	Breathing curve
+Como a luz sobe e desce em cada volta.	How the light rises and falls in each turn.
+Redonda	Round
+Liga e apaga	On and off
+Reta	Straight
+Sobe e corta	Rise and cut
+Barbatana	Shark fin
+Começa devagar	Slow start
+Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.	Right now the mouse follows the other devices. To use this light, take it out of Same color on everything, just above.
+Os dois cliques e o botão da segunda camada fazem o mesmo nas duas.	The two clicks and the button of the second layer do the same in both.
+O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.	What each button does while the one of the second layer is held. A button with nothing here does the usual.
+O mesmo da primeira	Same as the first
+Segunda camada	Second layer
+. Dura mais 	. Lasts another 
+ h de uso	 h of use
+menos de 1 h de uso	less than 1 h of use
+Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
