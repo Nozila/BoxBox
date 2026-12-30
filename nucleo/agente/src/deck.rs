@@ -334,7 +334,7 @@ impl Deck {
         let top = y + ((room - 420.0) / 2.2).max(0.0);
         for (i, (n, what)) in l.iter().enumerate() {
             let (x, c) = (LEFT + i as f64 * (each + 56.0), fit(what, (36.0, 26.0), false, each, 230.0));
-            s.drawn.push(Item { what: What::Box, fill: self.rule.to_owned(), ..self.words("", (x, top), (each, 4.0), 0.0, false) });
+            s.drawn.push(Item { what: What::Box, ink: String::new(), fill: self.rule.to_owned(), ..self.words("", (x, top), (each, 4.0), 0.0, false) });
             s.drawn.push(Item { ink: self.loud.clone(), ..self.words(n, (x, top + 34.0), (each, z * LEADING), z, true) });
             s.drawn.push(self.words(what, (x, top + 34.0 + z * LEADING + 12.0), (each, tall(what, c, false, each)), c, false));
         }

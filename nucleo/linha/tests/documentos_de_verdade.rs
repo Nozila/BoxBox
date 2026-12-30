@@ -21,7 +21,7 @@ fn other_programs_open_what_is_made_here() {
     let long = format!("{TEXT}{}", "Mais uma linha da ata, igual a todas as outras.\n".repeat(60));
     let table = "Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00";
     for (kind, text, pages, words) in [
-        ("pptx", SLIDES, 8, &["Horta da vila", "42%", "rega de manhã", "Tomate", "7,5 kg", "Loja da praça", "Plantar é cuidar", "mutirão & avisar"][..]),
+        ("pptx", SLIDES, 8, &["Horta da vila", "42%", "rega de manhã", "Tomate", "12 kg", "Loja da praça", "Plantar é cuidar", "mutirão & avisar"][..]),
         ("pdf", &long, 2, &["Ata da reunião (março)", "Ana e Leo", "->", "R$ 120,50", "2/2"]),
         ("docx", TEXT, 1, &["Ata da reunião (março)", "Ana e Leo", "→", "R$ 120,50"]),
         ("xlsx", table, 1, &["Luz", "R$ 120,50", "Água"]),

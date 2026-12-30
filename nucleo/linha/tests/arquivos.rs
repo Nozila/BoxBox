@@ -155,6 +155,10 @@ fn what_is_in_a_spreadsheet_stays() {
     let now = page(&std::fs::read(&f).expect("there"));
     assert!(!now.contains("<f>") && now.contains("ref=\"A1:C5\"") && now.contains("<c r=\"C4\" s=\"2\">"), "{now}");
     assert!(d.files(&Files::Undo, home::now()).starts_with("Voltei a planilha") && std::fs::read(&f).is_ok_and(|b| b == first));
+    // A cell that was emptied leaves its place, and what comes after it stays under its own name.
+    let (empty, _) = d.sheet("contas.xlsx", "", "trocar", "B3:").expect("an order");
+    d.write(&empty, home::now());
+    assert!(papers::read(&f).is_ok_and(|s| s.contains("02/12/2026 | | 60")) && d.files(&Files::Undo, home::now()).starts_with("Voltei"));
     // Somebody wrote in it after: it does not go back over that.
     d.write(&data, home::now());
     let mut later = std::fs::read(&f).expect("there");
@@ -245,7 +249,7 @@ fn only_the_folders_of_the_person() {
 /// What is made here can be read here, whatever the kind.
 #[test]
 fn reads_what_it_makes() {
-    let dir = std::env::temp_dir().join(format!("boxbox-feitos-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("boxbox-lidos-{}", std::process::id()));
     create_dir_all(&dir).expect("a folder");
     for (kind, text) in [("pdf", "# Ata (março)\n- **Ana** paga R$ 20"), ("docx", "# Ata (março)\n- **Ana** paga R$ 20"), ("pptx", "cor: 0F766E\n# Ata (março)\n## Contas\n- Ana paga R$ 20"), ("txt", "Ata (março)\nAna paga R$ 20")] {
         let f = dir.join(format!("ata.{kind}"));
