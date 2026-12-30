@@ -20,6 +20,12 @@ namespace BoxBox
             string t = (text ?? "").Trim(); if (t == "" || t.Length > 300 || t.IndexOf('\n') >= 0 || t.IndexOf("\\n", StringComparison.Ordinal) >= 0) return null; if (Regex.IsMatch(t, @"^https?://\S+$", RegexOptions.IgnoreCase)) return t; if (Regex.IsMatch(t, @"^[a-z][a-z0-9+.-]*:", RegexOptions.IgnoreCase)) return null;
             return Regex.IsMatch(t, @"^(?:[\w-]+\.)+[a-z]{2,24}(?:[/?#]\S*)?$", RegexOptions.IgnoreCase) && !Regex.IsMatch(t, @"^[^/?#]*\.(?:pdf|docx?|xlsx?|pptx?|txt|png|jpe?g|zip|rar|mp[34]|exe|csv)$", RegexOptions.IgnoreCase) ? "https://" + t : Apps.Site("google", t);
         }
+        static readonly Regex Runs = new Regex(@"^\W*(?:(?:javascript|vbscript|livescript)\s*:\s*\S|data\s*:\s*[a-z]+/|file\s*:\s*[/\\]|view-source\s*:)", RegexOptions.IgnoreCase);
+        /// What is typed in the bar goes somewhere, so it is judged as what it is: an address. null when it is not the bar, or it is only words to search for.
+        internal static Step Typed(Step s, Spot at, Sight w)
+        {
+            if (s.Verb != "escrever" || w == null || !Guard.Browser(w.App) || at != null && !IsBar(at, w)) return null; string t = Talk.Clear((s.Text ?? "").Trim()); if (Runs.IsMatch(t)) return new Step("abrir", t, null); if (at == null) return null; string to = Goes(t); return to == null || !Regex.IsMatch(t, @"^https?://", RegexOptions.IgnoreCase) && to != "https://" + t ? null : new Step("abrir", to, null);
+        }
         /// Writing in the bar of the browser would take the person's page away: the same place opens in a tab of its own, in one step and by the rules that every address goes through. null when it is not that.
         internal static Step Tab(Step s, Spot at, Sight w, Step last, string request)
         {
