@@ -2,7 +2,7 @@
 //! made beside and takes the place of the old one in one step, and who loses the race tries again a little later each time.
 use boxbox_sistema::turn::{self, Turn};
 use std::ffi::OsString;
-use std::fs::{copy, create_dir_all, hard_link, read, remove_file, rename, OpenOptions};
+use std::fs::{copy, create_dir_all, hard_link, metadata, read, remove_file, rename, OpenOptions};
 use std::io::{Error, ErrorKind, Result, Write};
 use std::path::{absolute, Path, PathBuf};
 use std::thread::sleep;
@@ -10,6 +10,8 @@ use std::time::Duration;
 
 /// The version before the last one, for what cannot be made again.
 pub const COPY: &str = ".copia";
+/// One that opened and was not whole.
+pub const BROKEN: &str = ".invalido";
 /// The new one, before it has its name.
 const NEW: &str = ".novo";
 /// Each try waits a little more than the one before, so that two that collide do not go on colliding.
@@ -49,6 +51,21 @@ pub fn whole(text: &[u8]) -> bool {
     let blank = |b: &&u8| !matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0xEF | 0xBB | 0xBF);
     let ends = (text.iter().find(blank), text.iter().rfind(blank));
     text.len() > 1 && matches!(ends, (Some(b'{'), Some(b'}')) | (Some(b'['), Some(b']')))
+}
+
+/// It opened, and what is inside is not whole. In use by another program at that instant is something else: a history that was fine
+/// was announced as damaged because of it.
+pub fn spoilt(file: &Path) -> bool {
+    read(file).is_ok_and(|b| !whole(&b))
+}
+
+/// What was broken may still be worth something: the first one of them is kept before the good one takes its place.
+fn rescue(file: &Path) {
+    let json = file.extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
+    let broken = beside(file, BROKEN);
+    if json && metadata(file).is_ok_and(|m| m.len() > 0) && spoilt(file) && !broken.exists() {
+        let _ = copy(file, &broken);
+    }
 }
 
 /// Somebody has it open at this very moment. Windows says it in more than one way.
@@ -102,6 +119,7 @@ pub fn put(file: &Path, what: &[u8], keep: bool) -> Result<()> {
         create_dir_all(folder)?;
     }
     let _turn = held(file);
+    rescue(file);
     let mut i = 0;
     while !once(file, what, keep, i == TRIES)? {
         sleep(Duration::from_millis(2 + 3 * i));
@@ -200,6 +218,32 @@ mod tests {
             put(&file, what.as_bytes(), false).expect("it is written");
             assert_eq!(read(&file).expect("it is there"), what.as_bytes());
             thief.join().expect("a thief");
+        }
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn what_is_in_use_is_not_broken() {
+        let folder = folder("danificado");
+        let (file, broken) = (folder.join("a.json"), folder.join("a.json.invalido"));
+        assert!(!spoilt(&file));
+        std::fs::write(&file, "[1,2]").expect("whole");
+        assert!(!spoilt(&file));
+        #[cfg(windows)]
+        {
+            let mut how = OpenOptions::new();
+            std::os::windows::fs::OpenOptionsExt::share_mode(&mut how, 0);
+            let _open = how.read(true).open(&file).expect("only for this one");
+            assert!(read(&file).is_err() && !spoilt(&file));
+        }
+        put(&file, b"[3]", false).expect("it is written");
+        assert!(!broken.exists());
+        // The first broken one is the one that is worth something.
+        for half in ["[1,", "[2,"] {
+            std::fs::write(&file, half).expect("half");
+            assert!(spoilt(&file));
+            put(&file, b"[3]", false).expect("it is written");
+            assert_eq!(read(&broken).expect("kept"), b"[1,");
         }
         let _ = std::fs::remove_dir_all(folder);
     }
