@@ -631,6 +631,17 @@ const EN = {
   "Como está": "As it is",
   "Aperta Enter a cada linha, e isso pode enviar": "Presses Enter at each line, and that may send it",
   " linhas para digitar": " lines to type",
+  "O controle saiu. Soltei o que ele apertava.": "The controller left. I let go of what it was pressing.",
+  "Controle ligado: ele anda, mira e aperta as teclas do jogo. Os botões se trocam em Mais.": "Controller connected: it walks, aims and presses the keys of the game. The buttons are changed in More.",
+  "Nada": "Nothing",
+  "Botão do mouse": "Mouse button",
+  "Botão ": "Button ",
+  "Controle ligado ao celular": "Controller tied to the phone",
+  "Alavanca esquerda anda, a direita mira. Toque em um botão para trocar a tecla dele.": "The left stick walks, the right one aims. Touch a button to change its key.",
+  "Nenhum controle ligado agora. Conecte pelo Bluetooth do celular e aperte um botão dele.": "No controller connected now. Connect it by the Bluetooth of the phone and press one of its buttons.",
+  "Controle físico": "Real controller",
+  "Ligado agora": "Connected now",
+  "Ligado a este celular": "Tied to this phone",
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';
