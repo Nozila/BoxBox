@@ -17037,3 +17037,308 @@ O programa fechou no meio.	The program closed halfway.
 Ver a conversa	See the conversation
 . Continuo de onde parei, sem repetir o que já foi feito?	. Shall I go on from where I stopped, without repeating what is done?
 O programa fechou no meio do pedido. Continuo de onde parei: 	The program closed in the middle of the request. Going on from where I stopped: 
+Outra parte do Box Box ainda está falando com a Steam. Tente de novo em um minuto.	Another part of Box Box is still talking to Steam. Try again in a minute.
+A Steam pediu para esperar. Volto a perguntar às 	Steam asked to wait. I will ask again at 
+A entrada na Steam venceu. Entre de novo para continuar.	The sign-in to Steam expired. Sign in again to go on.
+Entre na Steam por aqui primeiro.	Sign in to Steam here first.
+A Steam não mostra isso para esta conta.	Steam does not show this for this account.
+A Steam recusou o pedido.	Steam refused the request.
+A Steam não mostrou o preço de agora.	Steam did not show the price of now.
+A Steam respondeu em duas moedas. Não uso esse preço.	Steam answered in two currencies. I do not use that price.
+O preço veio em outra moeda.	The price came in another currency.
+Ninguém está comprando agora.	Nobody is buying now.
+Sem venda em 30 dias.	No sale in 30 days.
+Sem oferta para comparar.	No offer to compare with.
+Vale menos que o mínimo do mercado.	Worth less than the smallest sale of the market.
+Abaixo do seu piso.	Below your floor.
+Acima do limite da carteira.	Above the limit of the wallet.
+Vende pouco: não há preço para comparar.	It sells little: there is no price to compare with.
+Preço estranho: o normal do mês é 	Strange price: the usual of the month is 
+É raro.	It is rare.
+Vale mais que 	Worth more than 
+A Steam não disse a taxa deste jogo. Sem ela, não vendo.	Steam did not say the fee of this game. Without it, I do not sell.
+A Steam não disse a moeda da sua carteira. Sem ela, não vendo.	Steam did not say the currency of your wallet. Without it, I do not sell.
+A Steam não mostrou os seus anúncios.	Steam did not show your listings.
+Não foi confirmado no celular.	It was not confirmed on the phone.
+Não chegou à Steam. Pode ir de novo.	It did not reach Steam. It can go again.
+Não consegui ler ou gravar o registro das vendas. Sem ele, não vendo, para nunca anunciar duas vezes.	I could not read or write the record of the sales. Without it I do not sell, so that nothing is ever listed twice.
+A Steam não respondeu. Vou conferir nos anúncios antes de tentar de novo.	Steam did not answer. I will look at the listings before trying again.
+A Steam recusou sem dizer o motivo.	Steam refused without saying why.
+Parei no meio.	I stopped halfway.
+A Steam parou de responder, então parei. Nada vai duas vezes.	Steam stopped answering, so I stopped. Nothing goes twice.
+1 item à venda	1 item for sale
+ itens à venda	 items for sale
+1 espera o seu sim no aplicativo da Steam	1 waits for your yes in the Steam app
+ esperam o seu sim no aplicativo da Steam	 wait for your yes in the Steam app
+1 não foi	1 did not go
+ não foram	 did not go
+Nada foi anunciado	Nothing was listed
+Tirei 1 anúncio. O item volta ao inventário.	I took 1 listing off. The item goes back to the inventory.
+ anúncios. Os itens voltam ao inventário.	 listings off. The items go back to the inventory.
+Há um pedido sem resposta. Confiro de novo na próxima volta.	There is a request without an answer. I check it again on the next round.
+O limite de hoje já foi.	Today's limit is already used.
+Nada novo para vender dentro da regra.	Nothing new to sell inside the rule.
+Baixei o preço de 1 anúncio parado.	I lowered the price of 1 listing that had stopped.
+Baixei o preço de 	I lowered the price of 
+ anúncios parados.	 listings that had stopped.
+Insígnia feita: 	Badge made: 
+A Steam não fez a insígnia. Veja na página dela.	Steam did not make the badge. See it on its page.
+A Steam não abriu o pacote. Veja no seu inventário.	Steam did not open the pack. See your inventory.
+Pacote aberto.	Pack opened.
+Saíram do pacote: 	Out of the pack came: 
+ virou 	 became 
+ gemas.	 gems.
+A Steam não trocou por gemas. Nada foi feito.	Steam did not turn it into gems. Nothing was done.
+A Steam não respondeu. Veja no seu inventário se foi feito antes de pedir de novo.	Steam did not answer. See in your inventory whether it was done before asking again.
+A Steam mandou uma página que eu não conheço.	Steam sent a page that I do not know.
+A Steam não mostrou o inventário.	Steam did not show the inventory.
+Lendo as contas deste computador.	Reading the accounts of this computer.
+Para contar as cartas, a Steam precisa saber quem é você.	To count the cards, Steam needs to know who you are.
+ Em Downloads, abra Cartas, horas e mercado e entre na Steam.	 In Downloads, open Cards, hours and market and sign in to Steam.
+Nenhum jogo seu tem carta para cair agora.	None of your games has a card to drop now.
+Falta cair 1 carta: 	1 card still to drop: 
+Faltam cair 	Still to drop: 
+ cartas: 	 cards: 
+Não consegui ler as contas da Steam deste computador.	I could not read the Steam accounts of this computer.
+Nenhum jogo que você já completou ganhou conquista nova, desde que comecei a acompanhar.	No game you already completed gained a new achievement since I started following.
+Ganharam conquista nova: 	Gained a new achievement: 
+Mais da Steam	More from Steam
+Cartas, horas e mercado	Cards, hours and market
+Quais jogos ainda dão carta, conquistas novas, inventário e todas as contas deste computador.	Which games still drop cards, new achievements, inventory and every account of this computer.
+Cartas, horas e mercado da Steam.	Cards, hours and market of Steam.
+Cartas, horas e mercado da Steam, na conta 	Cards, hours and market of Steam, in the account 
+Voltar aos downloads	Back to downloads
+Cartas e horas	Cards and hours
+Contas	Accounts
+Sair da Steam	Sign out of Steam
+Saí da Steam e apaguei a entrada deste computador.	I signed out of Steam and erased the sign-in from this computer.
+Não consegui apagar a entrada. Tente de novo.	I could not erase the sign-in. Try again.
+O que fica onde	What stays where
+Senha e código	Password and code
+Só na página da Steam. O Box Box não vê nem pede.	Only on the page of Steam. Box Box does not see them and does not ask for them.
+A sua entrada	Your sign-in
+Fica neste computador, em um arquivo que só o seu Windows abre.	It stays on this computer, in a file that only your Windows opens.
+O seu navegador	Your browser
+Não é aberto nem lido.	It is not opened and not read.
+A entrada na Steam venceu	The sign-in to Steam expired
+Entre na Steam	Sign in to Steam
+Isso acontece depois de um tempo parado ou quando você sai de todos os aparelhos. Entre de novo na página dela.	It happens after some time without use or when you sign out of every device. Sign in again on its page.
+A Steam só mostra as cartas que faltam e o seu inventário para quem entrou. Abro a página dela, e você entra com a senha ou com o código QR.	Steam only shows the cards that are left and your inventory to who signed in. I open its page, and you sign in with the password or the QR code.
+Abrir a página da Steam	Open the page of Steam
+Lendo as suas insígnias na Steam. Quem tem muitas espera mais: pergunto uma página por vez.	Reading your badges at Steam. Whoever has many waits longer: I ask for one page at a time.
+Não consegui contar as cartas	I could not count the cards
+Ainda não perguntei à Steam.	I have not asked Steam yet.
+O motivo está acima. Nada mudou na sua conta.	The reason is above. Nothing changed in your account.
+Contar de novo	Count again
+Cartas para cair	Cards to drop
+Contando	Counting
+carta, em 1 jogo.	card, in 1 game.
+cartas, em 	cards, in 
+Contado 	Counted 
+Todas já caíram	All of them dropped
+Um jogo novo com cartas aparece aqui na próxima contagem.	A new game with cards appears here at the next count.
+ h de jogo	 h played
+Nunca aberto	Never opened
+ cartas do conjunto	 cards of the set
+Conjuntos prontos	Complete sets
+Nenhum conjunto completo	No complete set
+Quando você tiver todas as cartas de um jogo, a insígnia dele aparece aqui.	When you have every card of a game, its badge appears here.
+, brilhantes	, foil
+Ver na Steam	See at Steam
+Não consegui ler as contas	I could not read the accounts
+Os arquivos da Steam neste computador não abriram agora.	The files of Steam on this computer did not open now.
+Entre uma vez na Steam neste computador, e a conta aparece aqui.	Sign in to Steam once on this computer, and the account appears here.
+ h, 	 h, 
+Horas sem registro	Hours not recorded
+Sem jogar	No play
+O número é o de conquistas do mês. A Steam só guarda a soma das horas, então conto as de cada mês desde 	The number is of the achievements of the month. Steam only keeps the sum of the hours, so I count those of each month since 
+ ganhou conquista nova: você tem 	 gained a new achievement: you have 
+Entrar na Steam	Sign in to Steam
+Esta é a página da Steam. O Box Box não vê a sua senha nem o seu código.	This is the page of Steam. Box Box does not see your password or your code.
+Abrindo a página da Steam.	Opening the page of Steam.
+Este Windows não tem o WebView2, a peça da Microsoft que abre a página da Steam. Ele vem com o Microsoft Edge: atualize o Edge e tente de novo.	This Windows does not have WebView2, the piece from Microsoft that opens the page of Steam. It comes with Microsoft Edge: update Edge and try again.
+O WebView2 deste Windows não abriu.	WebView2 of this Windows did not open.
+Parei porque um jogo abriu. Volto um minuto depois que ele fechar.	I stopped because a game opened. I come back one minute after it closes.
+A Steam está fechada, ou sem conta. Continuo quando ela abrir.	Steam is closed, or without an account. I go on when it opens.
+Outra conta está aberta na Steam. A fila é da conta em que foi feita.	Another account is open in Steam. The queue belongs to the account it was made in.
+A Steam fechou este jogo três vezes.	Steam closed this game three times.
+A fila acabou.	The queue is over.
+Sem isso não sei quando as cartas acabam, então parei.	Without that I do not know when the cards end, so I stopped.
+A página da Steam não diz quantas cartas este jogo ainda dá.	The page of Steam does not say how many cards this game still gives.
+Não sei se este jogo tem proteção contra trapaça. Por isso fica de fora.	I do not know whether this game has protection against cheats. That is why it stays out.
+Tem proteção contra trapaça, 	It has protection against cheats, 
+. Por isso fica de fora.	. That is why it stays out.
+A Steam não diz quando você comprou. Se ainda puder pedir o dinheiro de volta, as horas tiram esse direito.	Steam does not say when you bought it. If you can still ask for the money back, the hours take that right away.
+Você ainda pode pedir o dinheiro de volta deste jogo, e as horas tiram esse direito.	You can still ask for the money back for this game, and the hours take that right away.
+A conta que entrou no Box Box não é a que está aberta na Steam.	The account signed in to Box Box is not the one open in Steam.
+Não consegui gravar a fila. Tente de novo.	I could not write the queue. Try again.
+Parei. A fila continua guardada.	Stopped. The queue is kept.
+Já estava parado.	It was already stopped.
+Abra a Steam na sua conta primeiro.	Open Steam in your account first.
+Não achei esse jogo na sua conta da Steam: 	I did not find this game in your Steam account: 
+ já tem 	 already has 
+as cartas de 	the cards of 
+as horas de 	the hours of 
+Pus na fila 	Added to the queue: 
+Falta só você ler o aviso e ligar, em Downloads, Cartas e horas.	All that is left is for you to read the notice and turn it on, in Downloads, Cards and hours.
+Certo, na fila: 	Right, in the queue: 
+Paro na hora se um jogo abrir.	I stop at once if a game opens.
+A fila não abriu	The queue did not open
+O arquivo da fila não pôde ser lido agora.	The file of the queue could not be read now.
+Entendi, ligar	I understand, turn on
+Fila de cartas e horas	Queue of cards and hours
+Ligada. Um jogo por vez conta como aberto na Steam, e seus amigos veem isso. Paro na hora se um jogo abrir.	On. One game at a time counts as open in Steam, and your friends see it. I stop at once if a game opens.
+O contrato da Steam não permite contar horas sem jogar. Os bloqueios conhecidos foram de quem tinha muitas contas, e a decisão é sua. O jogo aparece como aberto para a Steam e para os seus amigos.	The agreement of Steam does not allow counting hours without playing. The known bans were of people with many accounts, and the decision is yours. The game shows as open to Steam and to your friends.
+A fila está vazia	The queue is empty
+Toque em Pegar as cartas em um jogo abaixo, ou abra a página de um jogo para escolher as horas.	Tap Get the cards on a game below, or open the page of a game to choose the hours.
+As cartas acabaram.	The cards are over.
+Cartas que faltam: 	Cards left: 
+Cartas, até acabarem.	Cards, until they end.
+, pronto.	, done.
+Incluir mesmo assim	Include it all the same
+Sim, incluir	Yes, include
+, contando agora	, counting now
+Para saber quando as cartas acabam, entre na Steam abaixo.	To know when the cards end, sign in to Steam below.
+Pegar as cartas	Get the cards
+Horas na Steam	Hours in Steam
+A Steam está fechada, ou sem conta	Steam is closed, or without an account
+Abra a Steam na sua conta para contar horas ou mexer nas conquistas.	Open Steam in your account to count hours or change achievements.
+Este jogo está na fila.	This game is in the queue.
+Ver a fila	See the queue
+Escolha até quantas horas contar. Já tem 	Choose how many hours to count up to. It already has 
+Marcar conquistas	Mark achievements
+Falando com a Steam	Talking to Steam
+Isto leva alguns segundos.	This takes a few seconds.
+Nenhuma conquista lida	No achievement read
+Abra a página deste jogo na Steam uma vez, para ela deixar a lista neste computador.	Open the page of this game in Steam once, so that it leaves the list on this computer.
+Mexer mesmo assim	Change them all the same
+Marque ou desmarque o que quiser e grave. Todos veem no seu perfil, e o contrato da Steam não permite. Guardo como estava, para desfazer.	Mark or unmark what you want and save. Everybody sees it on your profile, and the agreement of Steam does not allow it. I keep how it was, to undo.
+Só o servidor do jogo pode dar esta.	Only the server of the game can give this one.
+Ver as 	See all 
+Gravar 1 mudança	Save 1 change
+Gravar 	Save 
+ mudanças	 changes
+Desfazer a última mudança	Undo the last change
+Feche o jogo, ou pare a fila de horas, antes de mexer nas conquistas.	Close the game, or stop the queue of hours, before changing achievements.
+Abri o Mercado. Você vê cada item com o preço e quanto recebe, e só vai o que você aprovar.	I opened the Market. You see each item with its price and what you receive, and only what you approve goes.
+Parei de vender sozinho. O que já está anunciado continua lá.	I stopped selling by myself. What is already listed stays there.
+A venda automática já estava desligada.	Automatic selling was already off.
+Hoje não anunciei nada na Steam.	I listed nothing on Steam today.
+Hoje foi 1 item anunciado. Vendendo, você recebe 	1 item was listed today. If it sells, you receive 
+Hoje foram 	Listed today: 
+ itens anunciados. Vendendo todos, você recebe 	 items. If all of them sell, you receive 
+1 venda espera o seu sim no aplicativo da Steam, no celular.	1 sale waits for your yes in the Steam app, on the phone.
+ vendas esperam o seu sim no aplicativo da Steam, no celular.	 sales wait for your yes in the Steam app, on the phone.
+O registro das vendas não abriu	The record of the sales did not open
+Conferir agora	Check now
+Lendo o seu inventário na Steam.	Reading your inventory at Steam.
+O inventário não apareceu	The inventory did not appear
+Parar de vender sozinho	Stop selling by itself
+O que vender	What to sell
+Ligado: a regra anda sozinha a cada duas horas, sem jogo aberto, dentro do piso e do limite por dia.	On: the rule walks by itself every two hours, with no game open, inside the floor and the daily limit.
+Você mudou a regra. Aprove a primeira leva de novo para ela voltar a andar.	You changed the rule. Approve the first load again for it to walk.
+Monte a regra, veja a primeira leva inteira e aprove. Antes disso, nada é anunciado.	Build the rule, see the whole first load and approve it. Before that, nothing is listed.
+Tipos	Kinds
+Só o que o mercado aceita	Only what the market accepts
+Guardar uma de cada	Keep one of each
+Sim, só as repetidas	Yes, only the duplicates
+Não, vender todas	No, sell all
+Menor oferta	Lowest offer
+Maior compra, vende na hora	Highest order, sells right away
+Média da semana	Average of the week
+Escreva o valor assim: 0,50.	Write the amount like this: 0.50.
+Escreva um número de 0 a 200.	Write a number from 0 to 200.
+Piso	Floor
+O mínimo que você recebe	The least you receive
+Perguntar acima de	Ask above
+Raro também pergunta	Rare ones ask too
+Limite por dia	Limit per day
+Itens	Items
+Anúncio parado	Listing that stopped
+Dias até baixar o preço. 0 não baixa	Days before the price goes down. 0 never
+Nunca vender	Never sell
+Última volta 	Last round 
+A leva	The load
+Vendo os preços	Looking at the prices
+Anunciando	Listing
+Um pedido por vez, no ritmo que a Steam aceita.	One request at a time, at the pace Steam accepts.
+Nada para vender com esta regra	Nothing to sell with this rule
+O seu inventário não tem item vendável desses tipos e jogos. Mude os filtros acima.	Your inventory has no sellable item of these kinds and games. Change the filters above.
+1 item entra na regra.	1 item fits the rule.
+ itens entram na regra.	 items fit the rule.
+Vejo o preço de cada um antes de qualquer anúncio.	I look at the price of each one before any listing.
+Ver a leva com os preços	See the load with the prices
+Nenhum item passou	No item passed
+Veja abaixo por que cada um ficou de fora.	See below why each one stayed out.
+Comprador paga 	Buyer pays 
+Fora desta leva	Out of this load
+Pôr de volta	Put back
+é o que você recebe se vender tudo. Os compradores pagam 	is what you receive if everything sells. The buyers pay 
+, e a diferença é a taxa da Steam e do jogo.	, and the difference is the fee of Steam and of the game.
+O contrato da Steam fala contra automatizar o mercado. Extensões de navegador fazem isso há anos, e a decisão é sua. Ao vender, você aceita os termos do mercado dela, como na página.	The agreement of Steam speaks against automating the market. Browser extensions have done it for years, and the decision is yours. By selling, you accept the terms of its market, as on the page.
+Vender e deixar a regra ligada	Sell and leave the rule on
+Vender estes	Sell these
+Vender só estes	Sell only these
+Com a regra ligada, o que você tirou vai para Nunca vender.	With the rule on, what you took out goes to Never sell.
+Pedem o seu sim	They ask for your yes
+A regra nunca vende estes sozinha.	The rule never sells these by itself.
+Vender este	Sell this one
+Sim, vender	Yes, sell
+Ficaram de fora	Stayed out
+Ver os meus anúncios	See my listings
+À venda	For sale
+Lendo os anúncios	Reading the listings
+Tirando os anúncios	Taking the listings off
+Ainda não olhei os seus anúncios.	I have not looked at your listings yet.
+ na última conferência, 	 at the last check, 
+Nenhum anúncio seu	No listing of yours
+O que você vender aparece aqui.	What you sell appears here.
+Espera o seu sim no celular. 	Waits for your yes on the phone. 
+Retido pela Steam por uns dias. 	Held by Steam for some days. 
+Tirar todos	Take all off
+Sim, tirar os 	Yes, take off the 
+Pacotes e gemas	Packs and gems
+Isto não tem volta. Faço só o item em que você tocar, um de cada vez.	This has no way back. I do only the item you tap, one at a time.
+Abrir dá as cartas que estão dentro.	Opening gives the cards that are inside.
+Abrir o pacote	Open the pack
+Sim, abrir	Yes, open
+Repetido, e o mercado não aceita.	A duplicate, and the market does not accept it.
+Trocar por 	Turn into 
+ gemas	 gems
+Sim, trocar	Yes, turn
+Quantas gemas vale	How many gems it is worth
+A Steam não troca este por gemas.	Steam does not turn this one into gems.
+O que já foi feito	What was already done
+Nenhuma venda pelo Box Box	No sale by Box Box
+Cada anúncio fica registrado aqui, com a hora, o preço e o que a Steam respondeu.	Each listing is recorded here, with the hour, the price and what Steam answered.
+Espera o celular	Waits for the phone
+Sem resposta, conferindo	No answer, checking
+Não foi	Did not go
+Tirado	Taken off
+Saiu dos anúncios	No longer listed
+, pela regra	, by the rule
+Fazer a insígnia	Make the badge
+Sim, gastar as cartas	Yes, use the cards
+Pacote de Lua Torta	Lua Torta pack
+Nada mudou.	Nothing changed.
+Não consegui guardar a cópia de como estava, então não mudei nada.	I could not keep the copy of how it was, so I changed nothing.
+1 conquista mudada na Steam.	1 achievement changed in Steam.
+ conquistas mudadas na Steam.	 achievements changed in Steam.
+Não há mudança para desfazer.	There is no change to undo.
+Voltou como estava. A Steam põe a data de hoje nas que foram marcadas de novo.	It is back as it was. Steam puts today's date on the ones that were marked again.
+A Steam está fechada.	Steam is closed.
+Nenhuma conta está aberta na Steam.	No account is open in Steam.
+Esta conta não é a dona do jogo.	This account does not own the game.
+Outro jogo está aberto.	Another game is open.
+O arquivo da Steam não tem a assinatura da Valve.	The file of Steam does not have the signature of Valve.
+A Steam não mandou as conquistas deste jogo.	Steam did not send the achievements of this game.
+Uma delas só o servidor do jogo pode mudar. Nada foi gravado.	Only the server of the game can change one of them. Nothing was saved.
+O jogo não tem mais uma dessas conquistas. Nada foi gravado.	The game no longer has one of these achievements. Nothing was saved.
+A Steam não confirmou a gravação. Confira na página do jogo.	Steam did not confirm the change. Check on the page of the game.
+Não consegui falar com a Steam.	I could not talk to Steam.
+Cartas	Cards
+Cartas brilhantes	Foil cards
+Fundos	Backgrounds
+Emoticons	Emoticons
+Pacotes	Packs
+Itens de jogos	Game items

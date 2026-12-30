@@ -83,7 +83,7 @@ namespace BoxBox
         internal static Func<string, string, int, string> Send = Post; internal static string Fake;
 
         // ---- the key
-        public static void Use(string folder) { lock (rest) { rest.Clear(); held = null; } Relief.Forget(); file = Path.Combine(folder, KeyName); Thinker.Look(folder); Letters.Look(folder); House.Look(folder); Lan.Look(folder); Bill.Look(folder); Plugs.Look(folder); Crew.Look_(folder); Porter.Box.Look(folder); Songs.Box.Look(folder); Phones.Box.Look(folder); Once.Box.Look(folder); Own.Box.Look(folder); Past.Folder = Drawer.Folder = folder; }
+        public static void Use(string folder) { lock (rest) { rest.Clear(); held = null; } Relief.Forget(); file = Path.Combine(folder, KeyName); Thinker.Look(folder); Letters.Look(folder); House.Look(folder); Lan.Look(folder); Bill.Look(folder); Plugs.Look(folder); Crew.Look_(folder); Porter.Box.Look(folder); Songs.Box.Look(folder); Fare.Look(folder); Phones.Box.Look(folder); Once.Box.Look(folder); Own.Box.Look(folder); Past.Folder = Drawer.Folder = folder; }
         static string Key()
         {
             if (Fake != null) return Fake; if (file == null) return null; try { if (!File.Exists(file)) return key = null; DateTime t = File.GetLastWriteTimeUtc(file); if (key == null || t != stamp) { key = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); stamp = t; } return key; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; }
