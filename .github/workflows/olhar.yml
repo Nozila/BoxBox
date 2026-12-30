@@ -73,6 +73,21 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: filme, path: filme, retention-days: 3 }
+  medir:
+    if: contains(github.event.head_commit.message, '[medir')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 40 }
+      - name: Compilar as duas
+        shell: powershell
+        run: |
+          .\build.ps1; if ('${{ github.sha }}' -and (git log -1 --format=%B | Out-String) -match '\[medir ([0-9a-f]{7,40})\]') { git worktree add ..\antes $Matches[1]; ..\antes\build.ps1 }; exit 0
+      - name: A primeira abertura do menu, no mesmo computador
+        shell: powershell
+        run: |
+          New-Item medidas -ItemType Directory | Out-Null
+          foreach ($n in 1..4) { foreach ($e in @('antes', '..\antes\BoxBox.exe', 'pronto'), @('frio', '.\BoxBox.exe', 'frio'), @('agora', '.\BoxBox.exe', 'pronto')) { if (-not (Test-Path $e[1])) { continue }; $f = "$pwd\medidas\$($e[0])-$n.txt"; $p = Start-Process $e[1] -ArgumentList '--shot',"`"$f`"","now:abre:$($e[2])",'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(120000)) { $p.Kill(); "$($e[0]) nao terminou"; $bad = 1 } elseif ($p.ExitCode) { $bad = 1 }; "== $($e[0]) $n, saiu com $($p.ExitCode)"; if (Test-Path $f) { Get-Content $f -Encoding UTF8 } } }; exit [int]$bad
   provar:
     if: contains(github.event.head_commit.message, '[provar]')
     runs-on: windows-latest
