@@ -130,7 +130,7 @@ namespace BoxBox
     }
 
     /// The process that stays: light engine and tray icon. It never loads the window toolkit.
-    sealed class Host
+    sealed partial class Host
     {
         readonly string file; Config config; readonly Firmware lights = new Firmware(); readonly Sensors sensors = new Sensors(); readonly Engine engine; readonly Monitor monitor; readonly GpuControl gpu = new GpuControl(); readonly Tuner tuner; string note;
         readonly Link link = new Link("BoxBox", true); readonly KeyWatcher keys; readonly NotifyIcon tray = new NotifyIcon(); QuickMenu quick; volatile Stats latest; Mail mail; volatile bool shut; int hidden = 2; bool playing;
@@ -220,7 +220,7 @@ namespace BoxBox
         /// Called now and then: the plug, the hour and, once a week when asked for, the driver.
         void Rounds()
         {
-            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); House_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
+            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); Renew_(); House_(); Stroll_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
                 try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; Store.Write(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
