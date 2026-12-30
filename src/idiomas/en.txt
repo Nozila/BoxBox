@@ -9943,7 +9943,6 @@ A última queda foi em {0}.	The last crash was on {0}.
 Começo a contar as horas de jogo a partir da primeira partida com o Box Box aberto.	Hours of play start to count from the first match with Box Box open.
 Desligou sozinho	Shut down by itself
 Foram {0} de jogo vigiadas desde {1}.	{0} of play watched since {1}.
-O que é vigiado, sem nenhum caso	What is watched, with no case at all
 O que já aprendi com as partidas	What I have learned from your matches
 Ainda medindo	Still measuring
 O que mudou o FPS, a previsão do calor e o que falta medir em cada jogo.	What changed the FPS, the heat forecast and what is left to measure in each game.
@@ -9952,7 +9951,6 @@ conclusões	findings
 {0} GB usados	{0} GB used
 Troca com ele parado	Updates while idle
 Você escolhe a hora	You pick the time
-Não procura	Never checks
 Procura uma vez por dia no GitHub, e volta atrás se a versão nova não abrir.	Checks GitHub once a day, and goes back if the new version does not open.
 Dá para acompanhar	Easy to follow
 Menos espera	Less waiting
@@ -9971,3 +9969,29 @@ Desliga ao abrir	Off when it opens
 Tela parada ou bloqueada	Idle or locked
 Nos dois ao mesmo tempo	On both at once
 Só no computador	Only on the computer
+30 segundos bastam	30 seconds is enough
+A procura parou no meio	The search stopped halfway
+Abra um jogo qualquer, mesmo sem loja ou em disco externo, e ele entra aqui sozinho.	Open any game, even without a store or on an external drive, and it shows up here by itself.
+Benchmark	Benchmark
+Cada jogo aparece aqui assim que eu acho.	Each game shows up here as soon as I find it.
+Em pausa	Paused
+Há atualização	Update available
+Lendo: 	Reading: 
+Na nuvem da 	In the cloud of 
+Nenhum jogo neste computador	No games on this computer
+Nenhum jogo	No games
+No disco 	On drive 
+Onde procurei	Where I looked
+Parou aqui	Stopped here
+Pastas de jogos	Game folders
+Pode haver jogos que não vi. Procure de novo ou abra o jogo: ele entra aqui sozinho.	There may be games I missed. Search again or open the game: it shows up here by itself.
+Sem cópia guardada	No copy kept
+Sem o disco	Drive away
+Ver em Amigos	See in Friends
+amigo	friend
+amigos	friends
+Último salvo	Last save
+Último teste	Last test
+Fica nesta versão	Stays on this version
+Horas de jogo por dia, sem nenhuma queda	Hours of play a day, with no crash
+O que é vigiado	What is watched
