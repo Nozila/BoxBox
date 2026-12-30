@@ -5,7 +5,7 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_, Line4_ }) a(); }
         sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
         static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
         /// Asked by voice in one conversation, answered while the person writes in another one.
@@ -32,6 +32,16 @@ namespace BoxBox
         static void Own4_()
         {
             DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); Diary d = new Diary(); d.Into = Topic.New; d.Heard(true, "compara os preços dos teclados mecânicos", now); Topic t = Topic.Get(d, Topic.Now(d)); int about = t.About.Count, count = t.Count; string time = t.Time; d.Told("Hora de comprar ração do cachorro.", now.AddMinutes(20)); Check("lembrete não entra na conversa aberta, nem nas palavras dela", t.About.Count == about && t.Count == count && t.Time == time && d.Talk[1].Topic == Topic.Day && Topic.Now(d) == t.Id);
+        }
+        /// Two requests before the agent took the first one: both arrive, in order, and the shortcut takes the place of none.
+        static void Line4_()
+        {
+            Reach r = Reach.One; int id = r.Process_, none = r.Order; string had = r.Request; try
+            {
+                using (System.Diagnostics.Process me = System.Diagnostics.Process.GetCurrentProcess()) { r.Process_ = me.Id; if (me.ProcessName != "BoxBox") return; } Reach.Ask("abre a calculadora"); Reach.Ask("abre a agenda"); Reach.Call(Reach.Show, null, false); int order = r.Order; string[] l = Reach.Each(r.Request); Check("dois pedidos seguidos chegam os dois ao agente", order == Reach.Do && l.Length == 2 && l[0] == "abre a calculadora" && l[1] == "abre a agenda");
+                Reach.Ask("abre o mapa"); Check("e o que ele já pegou não volta", r.Order == Reach.Do && Reach.Each(r.Request).Length == 1);
+            }
+            finally { r.Process_ = id; r.Request = had; none = r.Order; }
         }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
