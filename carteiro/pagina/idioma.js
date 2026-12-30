@@ -330,6 +330,8 @@ const EN = {
   "O Windows está pedindo uma confirmação. Ela só pode ser respondida no computador.": "Windows is asking for a confirmation. It can only be answered on the computer.",
   "Quem está no computador está usando o mouse. Espere um instante.": "Whoever is at the computer is using the mouse. Wait a moment.",
   "Campo de senha: escreva no próprio computador.": "Password field: type it on the computer itself.",
+  "De volta.": "Back again.",
+  "A conexão caiu. Se ela voltar em até 2 minutos, continuo sem pedir de novo.": "The connection dropped. If it returns within 2 minutes, I go on without asking again.",
   "Esquerda": "Left",
   "Cima": "Up",
   "Baixo": "Down",

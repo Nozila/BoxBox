@@ -21,7 +21,8 @@ Em Ajustes, Conexões, dá para escolher um agente já instalado que fale o [Age
 - Permitir pelo celular exige a mesma licença de mexer na tela. Se uma parte foi escondida por parecer segredo, só dá para permitir no computador.
 - Formulário que pede senha ou chave é recusado.
 - As conversas terminam quando o Box Box fecha. As 30 últimas ficam em "Conversas anteriores", só com o número, o nome e a pasta: o que foi dito fica com o agente.
-- Reabrir usa [`session/load`](https://agentclientprotocol.com/protocol/v1/session-setup), só quando o agente diz que sabe (`loadSession`). Quando não sabe, o Box Box avisa e não tenta outra coisa.
+- Reabrir usa [`session/load`](https://agentclientprotocol.com/protocol/v1/session-setup), só quando o agente diz que sabe (`loadSession`). Se ele só anuncia [`session/resume`](https://agentclientprotocol.com/protocol/v1/session-setup), a conversa continua, mas as mensagens antigas não aparecem aqui. Quando não sabe nenhum dos dois, o Box Box avisa e não tenta outra coisa.
+- As conversas que o agente guarda, mesmo as que não começaram aqui, aparecem em "Conversas guardadas no agente" quando você pede. O Box Box abre o agente, usa [`session/list`](https://agentclientprotocol.com/protocol/v1/session-list) só se ele anunciar (`sessionCapabilities.list`), e fecha. São até 200, em até 10 páginas. Só abre daqui uma que ele acabou de contar, e nunca em pasta do Windows ou no disco inteiro.
 - Imagens e arquivos vão dentro do pedido, só os que você escolheu e só quando o agente diz que aceita (`image` e `embeddedContext`). São até 8 anexos e 10 MB no total. Se ele não aceita, nada é mandado, nem o texto.
 
 ## Outros programas perguntando ao Box Box

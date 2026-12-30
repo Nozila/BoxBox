@@ -21,6 +21,8 @@ namespace BoxBox
         internal static bool? Seen { get { try { return GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext()) == 2; } catch (EntryPointNotFoundException) { return null; } } }
         /// How much larger things are on the screen that has this point, compared with the one scale this program believes in. Windows stretches our own windows by this much there.
         internal static double Ratio(int x, int y) { try { using (Real()) { At p = new At(); p.X = x; p.Y = y; uint a, b, all = GetDpiForSystem(); return GetDpiForMonitor(MonitorFromPoint(p, 2), 0, out a, out b) != 0 ? 1 : Of(a, all); } } catch (EntryPointNotFoundException) { return 1; } catch (DllNotFoundException) { return 1; } }
+        /// The scale of the monitor that has this real point: 1 is 100%, 1.5 is 150%. On a Windows that cannot tell, the one scale of everything.
+        internal static double Scale(int x, int y) { try { using (Real()) { At p = new At(); p.X = x; p.Y = y; uint a, b; if (GetDpiForMonitor(MonitorFromPoint(p, 2), 0, out a, out b) == 0) return Of(a, 96); } } catch (EntryPointNotFoundException) { } catch (DllNotFoundException) { } using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) return g.DpiX / 96.0; }
         internal static double Of(uint screen, uint all) { return screen == 0 || all == 0 ? 1 : Math.Max(.25, Math.Min(5, screen / (double)all)); }
         /// The screen that has a point given in real pixels.
         internal static Rectangle Screen(int x, int y, bool free) { using (Real()) { System.Windows.Forms.Screen s = System.Windows.Forms.Screen.FromPoint(new Point(x, y)); return free ? s.WorkingArea : s.Bounds; } }

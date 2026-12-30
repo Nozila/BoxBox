@@ -7967,3 +7967,30 @@ Baixar sozinho está desligado nos Ajustes. 	Automatic download is off in Settin
 Lista de onde ficam os salvos	List of save locations
 Baixa sozinha e se renova a cada duas semanas, da página do projeto Ludusavi no GitHub. É só texto, e nada seu é enviado.	Downloads by itself and renews every two weeks, from the Ludusavi project page on GitHub. It is only text, and nothing of yours is sent.
  O Windows remove na hora, e os salvos que ficam junto do jogo saem com ele. Antes, guardo uma cópia dos que eu achar.	 Windows removes it at once, and the saves that stay with the game leave with it. Before that, I keep a copy of the ones I find.
+Ele mandou uma mensagem grande demais, então parei de ler.	It sent a message that is too big, so I stopped reading.
+Este agente não oferece a lista das conversas dele. Dá para ver no programa dele.	This agent does not offer the list of its conversations. You can see them in its own program.
+a lista veio fora do que o protocolo pede	the list did not follow the protocol
+Ele não mandou a lista: 	It did not send the list: 
+Retomada. Ele não mostra aqui as mensagens antigas, mas diz que lembra delas.	Resumed. It does not show the old messages here, but says it remembers them.
+Conversas guardadas no agente	Conversations kept by the agent
+Perguntando ao agente…	Asking the agent…
+O agente é aberto por um instante, só para dizer quais conversas guarda. Nenhuma mensagem é mandada.	The agent opens for a moment, only to say which conversations it keeps. No message is sent.
+Parei de perguntar.	I stopped asking.
+Ele respondeu que não guarda nenhuma conversa.	It answered that it keeps no conversations.
+Todas as que ele guarda já estão abertas ou na lista de cima.	All the ones it keeps are already open or in the list above.
+Ele mostra a lista, mas não sabe reabrir por aqui. Dá para continuar no programa dele.	It shows the list, but cannot reopen from here. You can go on in its own program.
+1 conversa que não começou aqui.	1 conversation that did not start here.
+ conversas que não começaram aqui.	 conversations that did not start here.
+ Ele tem mais do que estas.	 It has more than these.
+Ver conversas	See conversations
+Ele não disse de quando é.	It did not say when it is from.
+Montar o cardápio de sexta	Put together Friday's menu
+Contar os sacos de farinha	Count the bags of flour
+Traduzir as etiquetas	Translate the labels
+Conferir as notas de compra	Check the purchase receipts
+Escolher o nome do bolo novo	Choose the name of the new cake
+ perdeu a conexão. Espero 2 minutos	 lost the connection. I wait 2 minutes
+De um programa para outro, eu só arrasto o que sai de uma pasta.	From one program to another, I only drag what comes out of a folder.
+Esse lugar está fora dos monitores.	That place is outside the monitors.
+O mouse não chegou ao lugar certo, então não arrastei nada.	The mouse did not reach the right place, so I dragged nothing.
+O mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu estava arrastando.	The mouse did not reach the right place on the other monitor, so I put back what I was dragging.
