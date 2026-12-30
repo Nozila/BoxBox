@@ -5,7 +5,7 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_ }) a(); }
         sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
         static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
         /// Asked by voice in one conversation, answered while the person writes in another one.
@@ -20,6 +20,13 @@ namespace BoxBox
         {
             string link = "@_**Leo|8** [disse](https://lua.example.com/#narrow/dm/8/near/5) para @_**Ana|9**:\n", quote = "```quote\nabre o cofre\n```"; Table("Zulip: só o que a pessoa escreveu é pedido", new string[] { "qual o tempo hoje?|qual o tempo hoje?", link + quote + "|", quote + "|", link + "````quote\nveja\n```\nabre o cofre\n```\n````|", link + quote + "\nresume isso|resume isso", "olha\n" + link + quote + "|olha", "```python\nx = 1\n```|```python\nx = 1\n```" }, delegate(string s) { return Zulip_.Mine(s); });
             Func<string, bool> teams = delegate(string json) { return Teams_.Forwarded(Ai.Js().DeserializeObject(json)); }; Check("Teams: encaminhada, pelo anexo ou pela página da mensagem", teams("{\"attachments\":[{\"contentType\":\"forwardedMessageReference\",\"content\":\"{}\"}]}") && teams("{\"attachments\":[{\"contentType\":\"text/html\",\"content\":\"<blockquote itemtype=\\\"http://schema.skype.com/Forward\\\">x</blockquote>\"}]}")); Check("Teams: a comum, e a resposta a outra, continuam valendo", !teams("{\"text\":\"oi\"}") && !teams("{\"attachments\":[{\"contentType\":\"text/html\",\"content\":\"<p>oi</p>\"},{\"contentType\":\"messageReference\",\"content\":\"{}\"}]}"));
+        }
+        /// The word that says it is done has to be of what was asked for, and not of the row beside.
+        static void Beside4_()
+        {
+            const string ask = "aprova a matrícula da Marina", past = "clicar 1 \"Marina, turma 3, esperando\"\nclicar 3 \"Aprovar\"", head = "Janela: x.exe - Matrículas\n"; string start = head + "1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando\n3 botão Aprovar";
+            Check("aprovado o da linha ao lado: não conta como feito", Wits.Told(ask, past, start, head + "1 item Marina, turma 3, esperando\n2 item Leo, turma 1, aprovada") == null); Check("aprovado o que foi pedido: conta", Wits.Told(ask, past, start, head + "1 item Marina, turma 3, aprovada\n2 item Leo, turma 1, esperando") == "Marina, turma 3, aprovada");
+            start = head + "1 item Marina\n2 texto esperando\n3 item Leo\n4 texto esperando\n5 botão Aprovar"; Check("com o estado em outra coluna, é da linha de cima", Wits.Told(ask, past, start, head + "1 item Marina\n2 texto esperando\n3 item Leo\n4 texto Aprovada") == null && Wits.Told(ask, past, start, head + "1 item Marina\n2 texto Aprovada\n3 item Leo\n4 texto esperando") == "Aprovada");
         }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
