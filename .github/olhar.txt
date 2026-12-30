@@ -1,44 +1,30 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
-# antes: e4be8ea
-hud pt
-hud:o2 pt
-hud:o3
-hud:o3:x2 pt
-hud:o3:tam=75:x2 pt
-hud:o3:tam=150 pt
-hud:o4:poucas pt
-hud:o4:poucas:colunas pt
-hud:o4:poucas:colunas:tam=75:x2 pt
-hud:o4:poucas:colunas:tam=150 pt
-games:bfsel
-games:bfsel:x2 pt
-games pt
+# antes: 8c778a7
 games:bfsel:mudo pt
-machine pt
-machine:falha pt
-machine:aponta pt
-day pt
-day:new pt
-day:falha pt
-now pt
-now:gta pt
-now:new pt
-now:falha pt
-talk pt
-talk:new pt
-talk:steps pt
-talk:falha pt
-advice pt
-friends pt
-friends:muitos pt
-friends:falha pt
-net pt
-net:falha pt
-mind pt
-mind:new pt
-mind:falha pt
-loads:steam:mercado pt
-loads:steam:mercado:aviso pt
-now:larguras
-now:new:larguras
-now:falha:larguras
+games:bfsel:mudo:s700 pt
+games:bfsel pt
+games pt
+games:lone pt
+reels pt
+reels:s700 pt
+reels:vazio pt
+reels:lendo pt
+reels:falha pt
+settings:general pt
+settings:assist pt
+settings:assist:s600 pt
+settings:assist:s1200 pt
+settings:assist:voice pt
+settings:assist:voice:s600 pt
+settings:assist:new pt
+settings:assist:falha pt
+settings:assist:lendo pt
+settings:agent pt
+settings:links pt
+settings:areas pt
+tasks pt
+tasks:s600 pt
+tasks:empty pt
+tasks:falha pt
+tasks:lendo pt
+tasks:new pt

@@ -65,4 +65,7 @@ jobs:
         if: always()
         shell: powershell
         run: |
-          foreach ($l in 'en', 'pt') { $env:BOXBOX_TESTE_IDIOMA = $l; foreach ($t in 'now:gta:pro:larguras:somenu', 'now:gta:cheio:larguras:somenu', 'now:new:larguras:somenu', 'now:larguras:somenu', 'now:falha:larguras:somenu') { $f = 'l.txt'; if (Test-Path $f) { Remove-Item $f }; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(200000)) { $p.Kill() }; "== $l $t"; if (Test-Path $f) { Get-Content $f -Encoding UTF8 } } }; exit 0
+          # reprova com qualquer aviso, menos os escritos em .github/aceitos.txt ("expressão    motivo"); tela que não mediu também reprova
+          $ok = @(Get-Content .github\aceitos.txt -Encoding UTF8 | Where-Object { $_.Trim() -and $_[0] -ne '#' } | ForEach-Object { ($_ -split '\t')[0] }); $bad = 0
+          foreach ($l in 'en', 'pt') { $env:BOXBOX_TESTE_IDIOMA = $l; foreach ($t in 'now:gta:pro:larguras:somenu', 'now:gta:cheio:larguras:somenu', 'now:new:larguras:somenu', 'now:larguras:somenu', 'now:falha:larguras:somenu') { $f = 'l.txt'; if (Test-Path $f) { Remove-Item $f }; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(200000)) { $p.Kill() }; "== $l $t"; if (-not (Test-Path $f)) { 'FALHA não mediu'; $bad++; continue }
+            foreach ($x in Get-Content $f -Encoding UTF8) { if ($x -notmatch '^\d+ \| ') { $x; continue }; $why = $ok | Where-Object { $x -match $_ } | Select-Object -First 1; if ($why) { "aceito: $x" } else { "FALHA $x"; $bad++ } } } }; "$bad sem motivo escrito"; exit [Math]::Min($bad, 1)
