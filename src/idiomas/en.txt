@@ -9511,7 +9511,6 @@ mais de uma mudança	more than one change
  No mesmo período mudou: 	 Also changed around the same time: 
 Não achei: esta tela não mostra isso.	I didn't find it: this screen doesn't show that.
 A janela da frente é protegida, então fui direto ao que o pedido precisa.	The window in front is protected, so I went straight to what the request needs.
- não conseguiu dar uma resposta que faça sentido. Pergunte de outro jeito, ou use outra IA em Ajustes, Voz e IA.	 couldn't give an answer that makes sense. Ask it another way, or use another AI in Settings, Voice and AI.
 Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
@@ -9595,3 +9594,23 @@ Este arquivo foi fechado por outra conta do Windows, ou em outro computador.	Thi
 O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum.	Windows could not encrypt right now, so nothing was written in plain text.
 O Windows não abriu agora o que esta conta cifrou.	Windows did not open what this account encrypted right now.
 Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
+Capital	Capital
+Moeda	Currency
+Idioma oficial	Official language
+Continente	Continent
+População	Population
+Altura	Height
+Área	Area
+Autor	Author
+Criador	Creator
+Direção	Directed by
+Composição	Composed by
+Invenção ou descoberta	Invented or discovered by
+Fundação	Founded by
+Procurando na Wikipédia…	Looking on Wikipedia…
+O resto da pergunta eu não achei lá.	I didn't find the rest of the question there.
+Wikipédia	Wikipedia
+, e 	, and 
+ está no limite de uso até 	 is at its usage limit until 
+Pesquisar no navegador	Search in the browser
+ não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
