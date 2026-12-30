@@ -37,7 +37,11 @@ namespace BoxBox
         void Ended(Process p) { try { int id = p.Id; p.EnableRaisingEvents = true; p.Exited += delegate { if (Process_ == 0 || Process_ == id) Loosen(); p.Dispose(); }; if (p.HasExited && (Process_ == 0 || Process_ == id)) Loosen(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } }
         /// What the agent did, as numbers only, for whoever is far: how many there were since ever, and the last ones, each in its place.
         internal void Mark(byte fact) { int n = view.ReadInt32(32); view.Write(36 + (n & int.MaxValue) % Gist.Room, fact); view.Write(32, n + 1); } internal int Marks { get { return view.ReadInt32(32); } } internal byte[] Ring { get { byte[] b = new byte[Gist.Room]; view.ReadArray(36, b, 0, b.Length); return b; } }
-        public WaitHandle Bell { get { return bell; } } public void Send(int order) { view.Write(1, (byte)order); bell.Set(); } public void Dispose() { view.Dispose(); map.Dispose(); bell.Dispose(); }
+        public WaitHandle Bell { get { return bell; } } public void Send(int order) { view.Write(20, Environment.TickCount); view.Write(1, (byte)order); bell.Set(); }
+        /// The order that waits for an agent that is still being started. 0: none, or one so old that whoever would take it never came.
+        int Untaken { get { int o = view.ReadByte(1); return o != 0 && unchecked((uint)(Environment.TickCount - view.ReadInt32(20))) < 15000 ? o : 0; } }
+        /// Takes the work back before the agent sees it. False when there was none waiting.
+        bool Recall() { if (Untaken != Do) return false; view.Write(1, (byte)0); return true; } public void Dispose() { view.Dispose(); map.Dispose(); bell.Dispose(); }
 
         [DllImport("user32")] static extern bool AllowSetForegroundWindow(int process); static Reach one; static readonly object gate = new object();
         public static Reach One { get { lock (gate) return one ?? (one = new Reach()); } }
@@ -46,9 +50,9 @@ namespace BoxBox
         /// Starts the agent when it is not there and gives it the order. False when Windows did not let it start.
         internal static bool Call(int order, string request, bool told)
         {
-            Reach r = One; if (request != null) { r.Request = request; r.view.Write(2, (byte)(told ? 1 : 0)); } if (r.Alive) { AllowSetForegroundWindow(r.Process_); r.Send(order); return true; } if (order == Halt) return true; r.State = Off; r.Send(order); try { Process p = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--agent") { UseShellExecute = false }); AllowSetForegroundWindow(p.Id); r.Ended(p); return true; } catch (System.ComponentModel.Win32Exception) { return false; }
+            Reach r = One; if (order == Heard) { int first = r.Untaken; if (first != 0) return first == Heard; } /* there is place for one order only: showing the bar must not take the place of a work that the agent did not see yet */ if (request != null) { r.Request = request; r.view.Write(2, (byte)(told ? 1 : 0)); } if (r.Alive) { AllowSetForegroundWindow(r.Process_); r.Send(order); return true; } if (order == Halt) return true; r.State = Off; r.Send(order); try { Process p = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--agent") { UseShellExecute = false }); AllowSetForegroundWindow(p.Id); r.Ended(p); return true; } catch (System.ComponentModel.Win32Exception) { return false; }
         }
-        public static bool Ask(string request) { return Call(Do, request, true); } public static void Stop() { if (Busy) Call(Halt, null, false); }
+        public static bool Ask(string request) { return Call(Do, request, true); } /* also what was handed over and did not begin yet; false when there was nothing to stop */ public static bool Stop() { bool back = One.Recall(); if (Busy) { Call(Halt, null, false); return true; } return back; }
         /// "para de desenhar", "cancela o pedido", "fecha o overlay de estudando": it is about the work of the program itself, never about what is on the screen.
         internal static bool Ends(string text)
         {

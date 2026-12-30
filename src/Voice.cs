@@ -492,7 +492,7 @@ namespace BoxBox
         }
         void Act(Hint h)
         {
-            if (h.Kind == "bye" || h.Kind == "stop") doubted = null; if (h.Kind == "bye") { Speech.Stop = true; Show(Lang.T("Até mais.")); return; } if (h.Kind == "stop") { bool mine = Quit(true); if (Reach.Busy) { Reach.Stop(); Show(Lang.T("Parando…")); } else if (!mine) Show(Lang.T("Certo.")); return; } Mouth.Warm(diary.Setup); if (h.Kind == "call") { Beep(); Begin(null); if (!barred) Show(Lang.T("Estou ouvindo.")); return; }
+            if (h.Kind == "bye" || h.Kind == "stop") doubted = null; if (h.Kind == "bye") { Speech.Stop = true; Show(Lang.T("Até mais.")); return; } if (h.Kind == "stop") { bool mine = Quit(true), works = Reach.Busy; if (Reach.Stop()) Show(works ? Lang.T("Parando…") : Lang.T("Parei.")); else if (!mine) Show(Lang.T("Certo.")); return; } Mouth.Warm(diary.Setup); if (h.Kind == "call") { Beep(); Begin(null); if (!barred) Show(Lang.T("Estou ouvindo.")); return; }
             if (h.Kind == "note") { if (h.Text != "") Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(h.Text); j.Time = Store.Stamp(DateTime.Now); d.Notes.Add(j); d.Heard(false, Lang.T("Anotado: ") + h.Text + ".", DateTime.Now); }); Show(h.Text == "" ? Lang.T("Não ouvi nada para anotar.") : Lang.T("Anotado.")); return; }
             if (h.Kind == "rule") { aside.TryAdd(delegate { Notice(h.Rule, h.Text); }); return; } string text = Doubt.Grammar(h.Text), was_ = doubted; doubted = null; bool sure = false; if (was_ != null && (DateTime.Now - doubtedAt).TotalSeconds < 40) { int yes = Doubt.Answer(text); if (yes < 0) { Show(Lang.T("Certo, deixei para lá.")); return; } if (yes > 0) { text = was_; sure = true; } else text = Doubt.Again(text); } else if (h.First != null)
             {

@@ -20,7 +20,13 @@ namespace BoxBox
             Check("nome cortado da frase por um fôlego não é chamado", hear("a gente quer que todo mundo use o", 0, false) == "nada" && hear("Box Box. Simplifica demais o dia", 1.5, false) == "nada"); Check("e um pedido claro depois da frase pendurada ainda vale", hear("eu fui lá buscar o", 20, false) == "nada" && hear("box box que horas são", 21.5, false) == "command:que horas são");
             Check("ditando em outro programa, o nome sozinho só espera um pedido claro", hear("Box Box", 60, true) == "nada" && hear("que horas são", 62, true) == "command:que horas são"); Check("e não toma o resto do ditado", hear("Box Box", 90, true) == "nada" && hear("simplifica demais a vida", 92, true) == "nada" && hear("e que horas são", 99, true) == "nada");
             l.Answered(t.AddSeconds(120), true); Check("depois da resposta, o ditado também não vira conversa", hear("o relatório ficou bom e a Ana gostou", 122, true) == "nada" && hear("qual a temperatura da placa", 124, true) == "command:qual a temperatura da placa"); l.Answered(t.AddSeconds(150), true); Check("sem outro programa ouvindo, a conversa segue como antes", hear("o relatório ficou bom e a Ana gostou", 152, false).StartsWith("command:")); l.Call(t.AddSeconds(200), 10); Check("quem apertou o botão fala como quiser", hear("o relatório da Ana ficou bom", 202, true).StartsWith("command:"));
-            Spoken_(); Switched_(); Musing_(); Half_();
+            Spoken_(); Switched_(); Musing_(); Half_(); Untaken_();
+        }
+        /// What was handed to an agent that is still being started: nothing takes its place, and a stop takes it back.
+        static void Untaken_()
+        {
+            Reach r = Reach.One; int none = r.Order; r.Request = "abre o relatório da Lua Torta"; r.Send(Reach.Do); bool shown = Reach.Call(Reach.Heard, null, false); Check("um pedido novo por voz não apaga o trabalho que o agente ainda vai pegar", !shown && r.Order == Reach.Do && r.Request == "abre o relatório da Lua Torta");
+            r.Send(Reach.Heard); Check("a barra que já vem vindo serve para o seguinte também", Reach.Call(Reach.Heard, null, false) && r.Order == Reach.Heard); r.Send(Reach.Do); Check("parar antes de o agente abrir: ele abre sem nada para fazer", Reach.Stop() && r.Order == 0); Check("e sem nada esperando, não há o que parar", !Reach.Stop());
         }
         /// Where what was said out loud is kept.
         static void Spoken_()
