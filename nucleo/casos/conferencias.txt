@@ -1567,6 +1567,13 @@ nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|ca
 o campo “Apelido” continua com o texto de antes: o que foi escrito não entrou	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
 nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Lua Torta|texto:10:01
 nada	não valeu	clicar "Outro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01
+# abriu uma pergunta na própria página: o passo valeu, e falta a resposta; anúncio e pergunta que já estava lá não contam
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Are you sure?|botão:Continue|botão:Cancel
+nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|botão:Comprar meias
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|botão:Sim (não dá)
 # as partes de um pedido, e a que ninguém tocou
 abre o bloco|cria uma lista|salva	partes do pedido	Abre o bloco, cria uma lista e salva
 compra leite e pao	partes do pedido	compra leite e pão
