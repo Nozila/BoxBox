@@ -51,7 +51,13 @@ jobs:
       - name: A tela de verdade do Windows
         if: ${{ !cancelled() && matrix.os == 'windows-latest' }}
         timeout-minutes: 10
-        run: cargo test --locked -p boxbox-linha --test windows_de_verdade -- --ignored --test-threads=1 --nocapture
+        # One program for each test: one that stops does not take the others with it.
+        run: |
+          $test = 'test', '--locked', '-p', 'boxbox-linha', '--test', 'windows_de_verdade', '--', '--ignored'
+          $all = @(cargo $test --list | Where-Object { $_ -match ': test$' } | ForEach-Object { $_ -replace ': test$', '' })
+          $bad = @($all | Where-Object { cargo $test --exact $_ --nocapture | Out-Host; $LASTEXITCODE -ne 0 })
+          "de $($all.Count), falharam $($bad.Count): $bad"
+          if ($all.Count -eq 0 -or $bad.Count -ne 0) { exit 1 }
       # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
       # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
       - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele

@@ -8,14 +8,17 @@ use boxbox_guarda::guard::Spot;
 use boxbox_linha::screen::{Reader, SECRET};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 /// The program and its folder, that go away with it.
-struct Window(Child, PathBuf);
+struct Window(Child, PathBuf, Arc<AtomicBool>);
 
 impl Drop for Window {
     fn drop(&mut self) {
+        self.2.store(true, Ordering::Relaxed);
         let _ = self.0.kill();
         let _ = self.0.wait();
         let _ = std::fs::remove_dir_all(&self.1);
@@ -46,7 +49,20 @@ fn open_at(name: &str, title: &str, more: &[&str]) -> (Window, Reader, Look) {
     let folder = std::env::temp_dir().join(format!("boxbox-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&folder).expect("a folder");
     let program = build(&folder, name);
-    let window = Window(Command::new(&program).arg(title).args(more).spawn().expect("the window opens"), folder);
+    // A test that stops for ever says where, by the last line it wrote, and lets the others run.
+    let name = format!("{name}.exe");
+    let over = Arc::new(AtomicBool::new(false));
+    let known = Arc::clone(&over);
+    std::thread::spawn(move || {
+        sleep(Duration::from_secs(100));
+        if known.load(Ordering::Relaxed) {
+            return;
+        }
+        println!("\nparou: passou de 100 segundos");
+        let _ = Command::new("taskkill.exe").args(["/f", "/im", &name]).output();
+        std::process::exit(9);
+    });
+    let window = Window(Command::new(&program).arg(title).args(more).spawn().expect("the window opens"), folder, over);
     let mut screen = Reader::new("", &Stop::default()).acting();
     let (from, mut last) = (Instant::now(), String::new());
     while from.elapsed() < Duration::from_secs(60) {
@@ -79,6 +95,7 @@ fn value(look: &Look, name: &str) -> String {
 /// Looks until this text shows.
 fn until(screen: &mut Reader, text: &str) -> Look {
     let from = Instant::now();
+    println!("espera por “{text}”");
     loop {
         let look = screen.look().expect("a look");
         if look.sight.title == text || look.sight.spots.iter().any(|s| s.name == text) {
@@ -137,6 +154,7 @@ fn goes_on_in_what_the_window_opens() {
     let from = Instant::now();
     assert_eq!(screen.click(at(&seen, "botão", "Perguntar"), Click::Once), Ok(()));
     assert!(from.elapsed() < Duration::from_secs(5), "{:?}", from.elapsed());
+    println!("o clique voltou em {:?}", from.elapsed());
     let now = until(&mut screen, "Quer mesmo?");
     assert_eq!(screen.click(at(&now, "botão", "Quero"), Click::Once), Ok(()));
     let now = until(&mut screen, "Ana quis");

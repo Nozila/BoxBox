@@ -80,6 +80,13 @@ fn within<T: Send + 'static>(ms: u64, f: impl FnOnce() -> Option<T> + Send + 'st
     }
 }
 
+/// Lets go of what is of another program, away from this thread: while that program is busy, with a box open by the last click for
+/// instance, even letting go may wait for it, and nothing says until when.
+fn let_go<T: Send + 'static>(what: T) {
+    // When there is no thread for it, it is dropped here by the closure that was not run.
+    let _ = thread::Builder::new().spawn(move || drop(what));
+}
+
 /// The apartment of COM where every thread is, from now until the end of the program.
 fn apartment() -> bool {
     static OPEN: OnceLock<bool> = OnceLock::new();
@@ -212,6 +219,12 @@ pub struct Desk {
     known: Vec<Known>,
     /// The program whose drawing is being followed.
     drawing: Option<(u32, Drawing, Instant, f64)>,
+}
+
+impl Drop for Desk {
+    fn drop(&mut self) {
+        let_go((std::mem::take(&mut self.known), self.tree.take()));
+    }
 }
 
 impl Desk {
@@ -407,7 +420,7 @@ impl Desk {
 
     /// Everything in these windows, in order. None when they took too long. The numbers below are places in this list.
     pub fn read(&mut self, windows: &[u64]) -> Option<Vec<Thing>> {
-        self.known.clear();
+        let_go(std::mem::take(&mut self.known));
         let (tree, windows) = (self.tree()?, windows.to_vec());
         let (known, things) = within(5000, move || Some(tree.read(&windows, 4000))).got()?.into_iter().unzip();
         self.known = known;
