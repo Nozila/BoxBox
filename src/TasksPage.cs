@@ -53,7 +53,10 @@ namespace BoxBox
             Glide.Clear(taskGoals); ((Border)taskGoals.Tag).Visibility = If(diary.Goals.Count > 0); List<Goal> l = new List<Goal>(diary.Goals); l.Reverse(); l.Sort(delegate(Goal x, Goal y) { return x.Going == y.Going ? string.CompareOrdinal(y.Time, x.Time) : x.Going ? -1 : 1; }); foreach (Goal g in l) { if (g != l[0]) taskGoals.Children.Add(Rule()); Goal_(taskGoals, g, now); }
             ((Border)taskPlaces.Tag).Visibility = If(!none || diary.Sites.Count > 0); if (((Border)taskPlaces.Tag).Visibility == Visibility.Visible) Places_(); taskSkills.Children.Clear(); Skills_(taskSkills); taskFiles.Children.Clear(); Files_(taskFiles, now); Tucks_(); Grid even = Get<Grid>("TaskEven"); string shape = on.Count + "/" + off.Count + "/" + l.Count + "/" + fresh.Count; if (shape != taskShape) { taskShape = shape; evened.Remove(even); } Whole_(Get<StackPanel>("TaskLeft"), none && l.Count == 0 && diary.Sites.Count == 0); Window.Dispatcher.BeginInvoke(new Action(delegate { Even_(even, taskCards); }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
-        void Fill_(string say) { TextBox box = Get<TextBox>("TaskAsk"); box.Text = say; box.Focus(); box.CaretIndex = say.Length; }
+        void Fill_(string say)
+        {
+            TextBox box = Get<TextBox>("TaskAsk"); box.Text = say; box.Focus(); System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(say, @"\S+\.com\b"); if (m.Success) box.Select(m.Index, m.Length); /* what has to be changed comes selected: typing goes over it */ else box.CaretIndex = say.Length;
+        }
         /// The ways he keeps, to do again or to forget, and how to show him a new one.
         void Skills_(StackPanel s)
         {
@@ -62,7 +65,7 @@ namespace BoxBox
         /// The line puts the words in the box, to change them; the button marks them as they are. ready: nothing in it has to be changed first.
         FrameworkElement Starter(string glyph, string say, string sub, bool ready)
         {
-            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 1, 14, 1); if (ready) { Button go = Act(Lang.T("Marcar"), delegate { NewTask(say); }); go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(8, 0, 0, 0); AutomationProperties.SetName(go, Lang.T("Marcar: ") + say); DockPanel.SetDock(go, Dock.Right); d.Children.Add(go); }
+            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 1, 14, 1); Button go = Act(ready ? Lang.T("Marcar") : Lang.T("Preencher"), delegate { if (ready) NewTask(say); else Fill_(say); }); go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(8, 0, 0, 0); AutomationProperties.SetName(go, (ready ? Lang.T("Marcar: ") : Lang.T("Preencher: ")) + say); DockPanel.SetDock(go, Dock.Right); d.Children.Add(go);
             Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Cursor = Cursors.Hand; b.Padding = new Thickness(12, 9, 10, 10); b.VerticalAlignment = VerticalAlignment.Center; DockPanel p = new DockPanel(); TextBlock g = Symbol(glyph, "SoftText"); g.FontSize = 18; g.Width = 36; g.Margin = new Thickness(0); g.VerticalAlignment = VerticalAlignment.Center; p.Children.Add(g); StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = Talk.Upper(say); t.FontSize = 14.5; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); s.Children.Add(Small(sub)); p.Children.Add(s); b.Content = p; b.ToolTip = Lang.T("Colocar no campo de texto"); AutomationProperties.SetName(b, say); b.Click += delegate { Fill_(say); }; d.Children.Add(b); return d;
         }
         readonly HashSet<string> opened = new HashSet<string>();
