@@ -16958,3 +16958,14 @@ Painel sobre o jogo	Panel over the game
 O que aparece	What shows
 Vale só neste jogo. O atalho de trocar o modelo também passa a valer só nele.	It counts only in this game. The shortcut that changes the model also starts to count only here.
 0,1%	0.1%
+Escreva o seu nome na GOG, como aparece no endereço do perfil.	Type your name on GOG, as it shows in the address of the profile.
+A GOG não mostrou essa lista. Confira o nome e veja se a lista está aberta para todos na Privacidade da GOG.	GOG did not show this list. Check the name and see whether the list is open to everyone in GOG's Privacy settings.
+A GOG respondeu de um jeito que não entendi.	GOG answered in a way I did not understand.
+A GOG não respondeu. A lista pode estar fechada para quem não é seu amigo.	GOG did not answer. The list may be closed to those who are not your friends.
+Lista de desejos da GOG	GOG wish list
+Escreva o seu nome na GOG. Vai só ele, sem senha, e funciona se a lista estiver aberta para todos.	Type your name on GOG. Only that goes, no password, and it works if the list is open to everyone.
+Seu nome na GOG	Your name on GOG
+Ver a lista	See the list
+Coloque um jogo na lista de desejos da GOG e ele aparece aqui com o preço.	Put a game on the GOG wish list and it shows up here with the price.
+Perguntando à GOG.	Asking GOG.
+A da Epic fica de fora: ela só abre com a sua conta conectada, e o Box Box não pede a sua senha.	Epic's stays out: it only opens with your account signed in, and Box Box does not ask for your password.
