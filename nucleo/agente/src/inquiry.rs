@@ -63,9 +63,20 @@ pub fn asks(text: &str) -> bool {
         && rx!(r"\b(?:qual|quais|quem|quando|quant[oa]s?|onde|o que|por ?que|se (?:o|a|os|as|tem|ja|ainda)|which|what|who|when|where|why|how (?:much|many|long|old|far)|if|whether)\b").hit(&t)
 }
 
+/// The same as [`wanted`] for who writes in English: a search that wants an answer back, with several sites read. `English.Research`.
+pub fn english(text: &str) -> bool {
+    let s = rx!(r"[ \t]+").swap(&text.replace(['\u{2019}', '\u{2018}'], "'"), " ");
+    // "hey, can you please search ...".
+    let s = rx!(r"(?i)^(?:(?:hey|ok|okay|please|now|so|and)[, ]+)*(?:(?:can|could|would|will) you (?:please )?|i(?:'d| would) like you to |i want you to )?(?:please )?").swap(s.trim(), "");
+    !rx!(r"(?i)\b(?:files?|folders?|emails?|messages?|friends?|playlist|youtube|spotify|steam|discord|whatsapp|calendar|my (?:pc|computer|notes))\b").hit(&s)
+        && rx!(r"(?i)^(?:search|look|find|research|list|gather|get|compare|show)\b").hit(&s)
+        && rx!(r"(?i)\b(?:internet|web|online)\b|^research").hit(&s)
+        && (rx!(r"(?i)\b(?:list|send me|bring me|tell me|group|compare|summari[sz]e|give me|which|that|with|who)\b").hit(&s) || words(&s).len() > 8)
+}
+
 /// Is it a question for the internet that wants an answer back, and not only a page open?
 pub fn wanted(text: &str) -> bool {
-    if asks(text) {
+    if asks(text) || english(text) {
         return true;
     }
     let t = plain(text);
