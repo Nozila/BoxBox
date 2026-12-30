@@ -8289,3 +8289,5 @@ Leio os jogos de cada conta, as horas, os instalados e o que ficou pela metade.	
 Abro a página do jogo no programa do itch.io, e você desinstala nela. Antes, guardo uma cópia dos salvos que eu achar.	I open the game's page in the itch.io app, and you uninstall it there. Before that, I keep a copy of the saves I find.
 Abri no itch.io a página de 	I opened in itch.io the page of 
 . Desinstale nela.	. Uninstall it there.
+Leio os jogos da conta e os instalados. As horas não estão no disco.	I read the games of the account and the installed ones. The hours are not on the disk.
+Leio os instalados. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones. The list of the account is encrypted, and the hours are not on the disk.
