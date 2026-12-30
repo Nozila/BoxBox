@@ -10042,3 +10042,4 @@ O que mais ajuda vem primeiro. Nada é mudado sem você.	What helps most comes f
 Tempo de jogo medido	Play time measured
 {0} instalados de {1}	{0} installed of {1}
 Não sei se houve quedas	I don't know if there were crashes
+O pedido fala deste, e não do outro.	The request is about this one, not the other.
