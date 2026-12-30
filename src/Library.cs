@@ -71,6 +71,9 @@ namespace BoxBox
         static bool Helper(string exe) { string n = exe.ToLowerInvariant(); foreach (string h in Helpers) if (n.Contains(h)) return true; return false; }
         public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0 && !Program(path); }
 
+        /// The same first look, only at the address: for the part with permission, which must not read what the stores wrote.
+        internal static bool Looks(string path) { string exe = Path.GetFileName(path); if (Known.ContainsKey(exe)) return true; if (Helper(exe) || Tool(path) || Never.Contains(Path.GetFileNameWithoutExtension(path))) return false; foreach (string f in Folders) if (path.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
+
         static readonly Dictionary<string, Found> cache = new Dictionary<string, Found>(StringComparer.OrdinalIgnoreCase);
         /// null when it is not a game, as far as anyone knows.
         public static Found Identify(string path, IList<string> added, IList<string> refused)

@@ -140,11 +140,11 @@ namespace BoxBox
         public static int Prepare(string ts)
         {
             if (ts != null && !ThrottleStop.Valid(ts)) return 2;
-            bool old = Directory.Exists(Before.Folder), cooling = false; string self = Assembly.GetExecutingAssembly().Location, folder = New, helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask }) Schtasks("/End /TN \"" + t + "\"");
+            bool old = Directory.Exists(Before.Folder), cooling = false; string self = Assembly.GetExecutingAssembly().Location, folder = New, helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask, Steward.Task }) Schtasks("/End /TN \"" + t + "\"");
             if (!Put(self, helper, 10)) return 5;
             string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
             string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
-            int r = Register(GpuTask, helper, "--gpu"); if (r != 0) return r; if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
+            int r = Register(GpuTask, helper, "--gpu"); if (r != 0) return r; Steward.Settle(folder); /* from here on it renews itself */ if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
             if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
         }
         /// A program that only keeps the old file open lets it change its name, and the new one takes the place. false: nothing changed.
@@ -185,7 +185,7 @@ namespace BoxBox
         /// Runs elevated, for the uninstaller: the two tasks and the folder that Prepare made. Returns 0 when nothing is left.
         public static int Clean()
         {
-            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); }
+            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName, Steward.Task }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); }
             if (Directory.Exists(Before.Folder)) Before.Retire(Schtasks); for (int i = 0; Directory.Exists(New); i++) try { Directory.Delete(New, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
         }
         public static bool RunTask(string task) { return Schtasks("/Run /TN \"" + task + "\"") == 0; }
@@ -411,7 +411,7 @@ namespace BoxBox
                     if (Bad > 0 && offset >= Bad) break;
                     foreach (int cap in Points)
                     {
-                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz");
+                        Percent = 5 + 90 * at++ / total; Text = Lang.T("Testando +") + offset + " MHz" + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ", "at") + cap + " MHz");
                         if (!Holds(read, l, load, offset, cap, 6)) { failed = true; break; } if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; }
                     }
                     if (failed) { r.Bad = offset; break; } good = offset;
@@ -436,7 +436,7 @@ namespace BoxBox
         {
             gpu.Curve(r.Curve); int total = Points.Length * 3 + 24, at = 0; string failed = Lang.T("A curva falhou no teste. A placa voltou ao original, e esta curva não será usada."); for (int turn = 0; turn < 3; turn++) foreach (int cap in Points)
             {
-                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
+                Percent = 5 + 85 * at++ / total; Text = Lang.T("Testando a sua curva") + (cap == 0 ? Lang.T(" no clock livre") : Lang.T(" em ", "at") + cap + " MHz"); bool ok = Holds(read, l, load, 0, cap, 8); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (gpu.CurveError != 0 || !gpu.CurveOn) { r.Text = gpu.CurveError != 0 ? VoltCurve.Why(gpu.CurveError) : Lang.T("A curva não entrou em uso. Atualize a parte com permissão."); return r; } if (!ok) { r.Bad = 1; r.Text = failed; return r; }
             }
             Text = Lang.T("Mudando a carga de repente"); for (int n = 0; n < 24; n++) { Percent = 5 + 85 * at++ / total; if (!Holds(read, l, load, 0, Points[n * 3 % Points.Length], 1)) { r.Bad = cancel ? 0 : 1; r.Text = cancel ? Lang.T("Teste cancelado. Nada mudou.") : failed; return r; } }
             r.After = Watts(read, l, load, 0); gpu.Curve(""); double again = Watts(read, l, load, 0); if (cancel) { r.Text = Lang.T("Teste cancelado. Nada mudou."); return r; } if (DriverErrors(from) > 0) { r.Bad = 1; r.Text = Lang.T("O Windows registrou um erro do driver durante o teste. A placa fica no original."); return r; }

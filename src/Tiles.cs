@@ -35,7 +35,7 @@ namespace BoxBox
         FrameworkElement Item_(FrameworkElement mark, string what, string aside, bool strong)
         {
             DockPanel d = new DockPanel(); d.Height = 25; if (mark != null) { mark.VerticalAlignment = VerticalAlignment.Center; mark.Margin = new Thickness(0, 0, 9, 0); d.Children.Add(mark); } if (!string.IsNullOrEmpty(aside)) { TextBlock a = Brief_(aside); a.VerticalAlignment = VerticalAlignment.Center; a.MaxWidth = 190; a.Margin = new Thickness(12, 0, 0, 0); DockPanel.SetDock(a, Dock.Right); d.Children.Add(a); }
-            TextBlock t = new TextBlock(); t.Text = what; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; if (strong) t.FontWeight = FontWeights.SemiBold; d.Children.Add(t); return d;
+            TextBlock t = new TextBlock(); t.Text = what; t.ToolTip = what; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; if (strong) t.FontWeight = FontWeights.SemiBold; d.Children.Add(t); return d;
         }
         /// Words that stand by themselves begin with a capital, whatever they were written for.
         internal static string Up_(string s) { return string.IsNullOrEmpty(s) || !char.IsLower(s[0]) ? s : char.ToUpper(s[0], Lang.Culture) + s.Substring(1); }
@@ -101,7 +101,7 @@ namespace BoxBox
                         StackPanel row = new StackPanel(); row.Orientation = Orientation.Horizontal; row.VerticalAlignment = VerticalAlignment.Bottom; foreach (string k in keys)
                         {
                             string game_ = k; GameInfo g = Of(k); Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(0); b.Margin = new Thickness(0, 0, 10, 0); b.Cursor = System.Windows.Input.Cursors.Hand; StackPanel one = new StackPanel(); one.Width = size; Grid pic = new Grid(); pic.Children.Add(Badge(k, g, size)); Border play = new Border(); play.CornerRadius = new CornerRadius(size * .235); play.Background = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)); TextBlock go = new TextBlock(); go.Text = "\uF5B0"; go.FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"); go.FontSize = size * .32; go.Foreground = Brushes.White; go.HorizontalAlignment = HorizontalAlignment.Center; go.VerticalAlignment = VerticalAlignment.Center; play.Child = go; play.Opacity = 0; pic.Children.Add(play); one.Children.Add(pic); b.Content = one;
-                            bool can = example || Starter(k, g) != null; if (!can) b.IsEnabled = false; b.ToolTip = Lang.T("Jogar ") + (g.Name ?? k); AutomationProperties.SetName(b, Lang.T("Jogar ") + (g.Name ?? k)); b.MouseEnter += delegate { Feel.SetShow(play, 1); }; b.MouseLeave += delegate { Feel.SetShow(play, 0); }; b.Click += delegate { if (!example) Start(game_); Close_(); }; row.Children.Add(b);
+                            bool can = example || Starter(k, g) != null; if (!can) b.IsEnabled = false; b.ToolTip = Lang.T("Jogar ", "do") + (g.Name ?? k); AutomationProperties.SetName(b, Lang.T("Jogar ", "do") + (g.Name ?? k)); b.MouseEnter += delegate { Feel.SetShow(play, 1); }; b.MouseLeave += delegate { Feel.SetShow(play, 0); }; b.Click += delegate { if (!example) Start(game_); Close_(); }; row.Children.Add(b);
                         }
                         double left_ = wide - keys.Count * (size + 10); int told = Math.Min(keys.Count, (int)(left_ / 110)); for (int i = told - 1; i >= 0; i--)
                         {

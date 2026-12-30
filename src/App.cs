@@ -297,8 +297,8 @@ namespace BoxBox
         }
         void Now(Stats s, bool playing)
         {
-            Session q = book.Sessions.Find(delegate(Session x) { return x.Fps > 0; }); string[] rest = Rest_(s, q); Jump_(s); if (told < 0 || (DateTime.Now - toldAt).TotalSeconds > 16) { told = -1; Say("Headline", rest != null ? rest[0] : s.Headline()); Say("Detail", rest != null ? rest[1] : s.Problem == null ? s.Detail() : (s.Detail() + " " + s.Problem).Trim()); } bool old = File.Exists(Setup.Helper); Get<Border>("UnlockBox").Visibility = If(!s.Ready || !example && (!Setup.Fresh || !Setup.Gentle && s.Game == null)); /* the installed part of before still orders the card in the middle of a game */
-            Say("UnlockTitle", old ? Lang.T("Atualize a parte com permissão") : Lang.T("Libere os controles do computador")); if (!unlocking) Say("UnlockText", old ? Lang.T("O Box Box mudou de versão. Um toque atualiza o contador de FPS e os ajustes da placa. O Windows pede permissão uma vez.") : Lang.T("Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pede permissão uma vez."));
+            Session q = book.Sessions.Find(delegate(Session x) { return x.Fps > 0; }); string[] rest = Rest_(s, q); Jump_(s); if (told < 0 || (DateTime.Now - toldAt).TotalSeconds > 16) { told = -1; Say("Headline", rest != null ? rest[0] : s.Headline()); Say("Detail", rest != null ? rest[1] : s.Problem == null ? s.Detail() : (s.Detail() + " " + s.Problem).Trim()); } string need = Owed_(s); Get<Border>("UnlockBox").Visibility = If(need != "" || unlocking);
+            if (need != "" || unlocking) { if (need == "") need = "last"; Say("UnlockTitle", need == "first" ? Lang.T("Libere os controles do computador") : need == "last" ? Lang.T("Falta um último Liberar") : Lang.T("Atualize a parte com permissão")); if (!unlocking) Say("UnlockText", OwedText_(need)); }
             bool live = playing && s.Usual.Length > 1; List<Moment> m = null; if (!playing && q != null) book.Moments.TryGetValue(q.Id, out m);
             bool past = !live && m != null && m.Count > 12; double fps = live ? s.Fps : past ? q.Fps : 0, low = live ? s.Low : past ? q.Low : 0; Get<StackPanel>("FpsBox").Visibility = If(fps > 0); Say("FpsBig", fps.ToString("0")); Say("FpsLow", low > 0 ? Lang.T("1% mais lentos: ") + low.ToString("0") : past ? Lang.T("Média da partida") : "");
             if (live) { Say("TraceTitle", Lang.T("Tempo de cada quadro")); double u = s.Usual[s.Usual.Length - 1] / 10.0, w = 0; foreach (int p in s.Peaks) w = Math.Max(w, p / 10.0); Say("TraceText", Lang.T("Agora ") + Num(u, "0.0") + Lang.T(" ms, pior dos últimos minutos ") + Num(w, "0") + " ms" + (s.Stutters > 0 ? ", " + Count((int)s.Stutters, "engasgo", "engasgos") + Lang.T(" na partida") : "")); Get<Trace>("FrameTrace").Set(s.Usual, s.Peaks); shownNow = null; }
@@ -428,6 +428,18 @@ namespace BoxBox
         }
 
         // ---- controls -> state
+        string owed_ = "", unlockSaid; DateTime owedAt; bool lastShown;
+        /// Why the button to allow shows, "" when it does not. The part with permission renews itself, so this is for the first time, for a part of before that cannot, and for when it is off or did not manage.
+        string Owed_(Stats s)
+        {
+            if (example) return s.Ready ? "" : "first"; if (!s.Ready) return File.Exists(Setup.Helper) ? "last" : "first"; if (s.Game != null) return owed_ == "last" ? "" : owed_; // in the middle of a game nothing new is asked
+            if ((DateTime.UtcNow - owedAt).TotalSeconds > 5 || owedAt > DateTime.UtcNow) { owedAt = DateTime.UtcNow; bool lacks = !Setup.Fresh || !Setup.Gentle; owed_ = Steward.Need(Setup.Current, true, Steward.Knows(Setup.New), lacks, Steward.On(Folder), Steward.Stuck(Steward.Read(Setup.New), DateTime.UtcNow), !lastShown && Steward.Asked(Folder)); }
+            if (owed_ == "last" && !lastShown && Window.IsActive) { lastShown = true; Steward.Ask(Folder); } return owed_; // asked once: the next time the window opens it is only in the settings
+        }
+        string OwedText_(string need)
+        {
+            string off = " " + Lang.T("Dá para desligar em Ajustes."); switch (need) { case "first": return Lang.T("Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pergunta uma vez. Daí em diante essa parte se atualiza sozinha, pela página oficial no GitHub.") + off; case "last": return Lang.T("A parte com permissão daqui ainda não sabe se atualizar. Depois deste toque ela busca as versões novas sozinha, na página oficial no GitHub, e o Windows não pergunta de novo.") + off; case "off": return Lang.T("Você desligou em Ajustes a atualização sozinha desta parte. Por isso o Windows pergunta de novo quando ela muda."); default: return Lang.T("Ela não conseguiu se atualizar sozinha: ") + Steward.Said(Steward.Read(Setup.New).Why) + " " + Lang.T("Um toque resolve, e o Windows pergunta uma vez."); }
+        }
         /// One Windows prompt installs the elevated part and, when ThrottleStop is open, a protected copy of it as a fallback.
         void Unlock()
         {
@@ -438,7 +450,7 @@ namespace BoxBox
         }
         void Unlocked(string say)
         {
-            unlocking = say != null; if (say != null) { Say("UnlockText", say); Say("TestUnlockText", say); } tick = 90;
+            unlocking = say != null; unlockSaid = say; owedAt = DateTime.MinValue; if (page == "settings") RenewFill(); if (say != null) { Say("UnlockText", say); Say("TestUnlockText", say); } tick = 90;
         }
         void OnCheck(string name, Action<bool> set) { CheckBox c = Get<CheckBox>(name); c.Click += delegate { set(c.IsChecked == true); Changed(true); }; }
         void Wire()
@@ -585,7 +597,13 @@ namespace BoxBox
                     }
                     run(400); if (Glide.Moving != 0) bad += id + ": " + Glide.Moving + " movimentos sem fim; "; if (tiles.Children.Count > 0 && tiles.Children[0] is Canvas) bad += id + ": a figura antiga ficou; "; foreach (Leaf_ x in leaves) if (x.Cell.Opacity != 1 || x.Cell.CacheMode != null) { bad += id + ": " + x.Id + " não terminou; "; break; }
                 }
-                if (seen == 0) bad += "o painel não mudou de altura, então nada foi provado; "; Close_(); run(700); if (Glide.Moving != 0 || Get<Border>("Shade").Visibility == Visibility.Visible) bad += "fechado, algo continua; "; return bad;
+                if (seen == 0) bad += "o painel não mudou de altura, então nada foi provado; "; Close_(); run(700); if (Glide.Moving != 0 || Get<Border>("Shade").Visibility == Visibility.Visible) bad += "fechado, algo continua; ";
+                /* a dot that comes or goes while the page stays: the drop and the menu follow the words */ UIElement dot = ((StackPanel)ways_.Find(delegate(Button b) { return (string)b.Tag == "games"; }).Content).Children[1]; double before = Capsule.ActualWidth; Visibility had = dot.Visibility; foreach (string id in new string[] { "memory", "games" }) { Page(id); run(700); for (int i = 0; i < 2; i++)
+                {
+                    dot.Visibility = dot.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; run(600); StackPanel nav = Get<StackPanel>("Nav"); Button on = ways_.Find(delegate(Button b) { return (string)b.Tag == Lit_; }); double x = on.TranslatePoint(new Point(), nav).X, drop = ((TranslateTransform)Window.FindName("SlideAt")).X, wide = Get<Border>("Slide").ActualWidth, left = nav.TranslatePoint(new Point(), Capsule).X, right = Capsule.ActualWidth - left - nav.ActualWidth;
+                    if (Math.Abs(x - drop) > 1 || Math.Abs(wide - on.ActualWidth) > 1) bad += id + ": a pílula ficou em " + drop.ToString("0") + " com " + wide.ToString("0") + " de largura, e a palavra em " + x.ToString("0") + " com " + on.ActualWidth.ToString("0") + "; "; if (Math.Abs(left - right) > 1.5) bad += id + ": o menu tem " + left.ToString("0") + " de um lado e " + right.ToString("0") + " do outro; ";
+                } }
+                dot.Visibility = had; return bad;
             }
             finally { Glide.Allowed = was; Glide.Forget(); }
         }

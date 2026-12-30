@@ -17,6 +17,9 @@ namespace BoxBox
         static FormattedText Drawn(TextBlock t, string s) { return new FormattedText(s, Lang.Culture, t.FlowDirection, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch), t.FontSize, Brushes.Black, 1); }
         static double Wide(TextBlock t, string s) { return Drawn(t, s).Width; }
         static bool Pressed(DependencyObject o) { for (int i = 0; o != null && i < 8; i++) { if (o is ButtonBase || o is ListBoxItem || o is ComboBox) { StackPanel many = ((ContentControl_(o)) as StackPanel); return many == null || many.Orientation == Orientation.Horizontal; } o = VisualTreeHelper.GetParent(o); } return false; }
+        /// The line that explains, under the name of a button or of a choice: it may take two lines, the name may not.
+        static bool Note(TextBlock t) { DependencyObject o = t; for (int i = 0; o != null && i < 8; i++) { if (o is ButtonBase || o is ListBoxItem || o is ComboBox) { TextBlock first = First(o); return first != null && first != t; } o = VisualTreeHelper.GetParent(o); } return false; }
+        static TextBlock First(DependencyObject o) { TextBlock t = o as TextBlock; if (t != null) return t.Visibility == Visibility.Visible && Said(t).Trim() != "" && !Icon(Said(t)) ? t : null; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) { t = First(VisualTreeHelper.GetChild(o, i)); if (t != null) return t; } return null; }
         static object ContentControl_(DependencyObject o) { ContentControl c = o as ContentControl; return c == null ? null : c.Content; }
         static string Said(TextBlock t) { return new System.Windows.Documents.TextRange(t.ContentStart, t.ContentEnd).Text.Replace("\r", ""); }
         /// null when the words fit. A name that is cut and shows whole when the mouse rests on it is not a fault.
@@ -26,7 +29,7 @@ namespace BoxBox
             foreach (string piece in wraps ? s.Split(' ', '\n') : s.Split('\n')) { double w = Wide(t, piece); if (w > need) { need = w; worst = piece; } }
             if (need > have + Slack) { if (t.ToolTip != null) return null; return (wraps ? "palavra partida (" + worst + ")" : "cortado") + ", tem " + have.ToString("0") + " e precisa de " + need.ToString("0"); }
             Geometry g = LayoutInformation.GetLayoutClip(t); if (g != null && (g.Bounds.Width < t.ActualWidth - Slack || g.Bounds.Height < t.ActualHeight - Slack)) return "coberto pela borda, mostra " + g.Bounds.Width.ToString("0") + " x " + g.Bounds.Height.ToString("0") + " de " + t.ActualWidth.ToString("0") + " x " + t.ActualHeight.ToString("0");
-            if (wraps && s.Length <= 40 && s.IndexOf('\n') < 0 && Pressed(t) && t.ActualHeight > 1.7 * Math.Max(double.IsNaN(t.LineHeight) ? 0 : t.LineHeight, t.FontSize * 1.33)) return "botão em " + Math.Round(t.ActualHeight / (t.FontSize * 1.33)) + " linhas"; return null;
+            if (wraps && s.Length <= 40 && s.IndexOf('\n') < 0 && Pressed(t) && !Note(t) && t.ActualHeight > 1.7 * Math.Max(double.IsNaN(t.LineHeight) ? 0 : t.LineHeight, t.FontSize * 1.33)) return "botão em " + Math.Round(t.ActualHeight / (t.FontSize * 1.33)) + " linhas"; return null;
         }
         /// Every fault under this element. wide: where the page ends.
         internal static List<string> All(FrameworkElement root, double wide) { List<string> l = new List<string>(); Look(root, root, wide, l); return l; }

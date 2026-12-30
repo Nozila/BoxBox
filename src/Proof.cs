@@ -62,7 +62,7 @@ namespace BoxBox
         }
         public static string Text(Result r)
         {
-            if (!r.Ready) { List<string> l = new List<string>(); if (r.With < Need) l.Add(More(Need - r.With) + Lang.T(" com o ajuste")); if (r.Without < Need) l.Add(More(Need - r.Without) + Lang.T(" no original")); return Lang.T("Faltam ") + string.Join(Lang.T(" e "), l.ToArray()) + Lang.T(", de 10 minutos ou mais.") + (r.Without < Need ? " " + Lang.T("Para jogar no original, desligue o ajuste acima e ligue de novo depois.") : ""); }
+            if (!r.Ready) { List<string> l = new List<string>(); if (r.With < Need) l.Add(More(Need - r.With) + Lang.T(" com o ajuste")); if (r.Without < Need) l.Add(More(Need - r.Without) + Lang.T(" no original")); return Lang.T("Faltam ", "items") + string.Join(Lang.T(" e "), l.ToArray()) + Lang.T(", de 10 minutos ou mais.") + (r.Without < Need ? " " + Lang.T("Para jogar no original, desligue o ajuste acima e ligue de novo depois.") : ""); }
             return Lang.T("Valor do meio de ") + r.Without + Lang.T(" partidas no original e ") + r.With + Lang.T(" com o ajuste.") + (r.Capped ? " " + Lang.T("O jogo ficou preso em ") + r.CapAt + Lang.T(" FPS dos dois lados, então o ganho aparece no calor e na energia.") : "") + " " + Lang.T("Se você mudou os gráficos do jogo entre elas, a comparação não vale.");
         }
         static string More(int n) { return n == 1 ? Lang.T("1 partida") : n + Lang.T(" partidas"); }

@@ -216,7 +216,7 @@
  e outros.	 and others.
  e traduzo para português.	 and translate it.
  e voz	 and voice
- em 	 on 
+ em 	 in 
  em 30 dias	 in 30 days
  em 7 dias	 in 7 days
  em 7 dias, sem ajuste nenhum	 in 7 days, with no tuning at all
@@ -452,7 +452,7 @@
 , contra 	, against 
 , cortada	, throttled
 , código da cor	, color code
-, de 	, on 
+, de 	, from 
 , depois de 	, after 
 , depois de repetir 	, after repeating 
 , desligado.	, off.
@@ -1330,7 +1330,7 @@ Ele segura o clock do processador.	It limits the processor clock.
 Ele segurou o jogo em 	It held the game back in 
 Ele separa os arquivos soltos por tipo ou por mês. Mostra antes o que vai mover, nunca apaga e desfaz tudo.	It sorts loose files by type or by month. It first shows what it will move, never deletes, and can undo everything.
 Ele tem um cursor só dele, que vai até cada botão ou campo, com um contorno em volta. O seu mouse continua livre.	It has its own cursor, which goes to each button or field and outlines it. Your mouse stays free.
-Em 	At 
+Em 	In 
 Em Basic Information, App-Level Tokens, gere uma chave com connections:write.	In Basic Information, App-Level Tokens, generate a key with connections:write.
 Em Configuration, copie o Microsoft App ID.	In Configuration, copy the Microsoft App ID.
 Em Desempenho, Encontrar o ponto ideal sobe a curva aos poucos, para no primeiro erro e recua com folga. Feche o jogo antes.	In Performance, Find the sweet spot raises the curve little by little, stops at the first error and backs off with a margin. Close the game first.
@@ -1798,7 +1798,6 @@ Leva alguns segundos.	Takes a few seconds.
 Leva uns 6 minutos, na tomada e sem jogo. Confere a placa no original, procura, confirma o valor e mede se valeu.	Takes about 6 minutes, plugged in and with no game open. It checks the card at stock, searches, confirms the value and measures whether it was worth it.
 Leve e entende imagens.	Light, and understands images.
 Leve, feito para usar ferramentas.	Light, made to use tools.
-Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pede permissão uma vez.	Allows the FPS counter, heat sharing and undervolt. Windows asks for permission once.
 Liberando…	Allowing…
 Liberar	Allow
 Liberar espaço	Free up space
@@ -2239,7 +2238,6 @@ O Box Box ainda está aberto. Feche pelo ícone perto do relógio e tente de nov
 O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.	Box Box lowers the value after each crash. If it happens again, leave the card at stock.
 O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio.	Box Box is still looking after your games and keyboard. To close it completely, use the icon near the clock.
 O Box Box lê os registros do Windows e guarda tela azul, tela preta, driver que cai, disco que some e jogo que fecha.	Box Box reads the Windows logs and records blue screens, black screens, driver crashes, drives that disappear and games that close.
-O Box Box mudou de versão. Um toque atualiza o contador de FPS e os ajustes da placa. O Windows pede permissão uma vez.	Box Box was updated. One click updates the FPS counter and the card settings. Windows asks for permission once.
 O Discord não deixa o bot escrever para você. Deixe o bot em um servidor seu e aceite mensagens dele.	Discord doesn't let the bot message you. Keep the bot in one of your servers and accept messages from it.
 O Discord não reconheceu essa chave. Gere outra em Bot, Reset Token.	Discord didn't recognize this key. Generate another one in Bot, Reset Token.
 O Discord não respondeu. Continuo tentando.	Discord didn't answer. I'll keep trying.
@@ -3409,7 +3407,7 @@ garoa	drizzle
 gastei 249,90 na steam	I spent 249.90 on Steam
 gastei 320 no mercado	I spent 320 on groceries
 gastei 40 no iFood	I spent 40 on Uber Eats
-Gastei 40 no iFood, põe café na lista, dentista segunda às 15h	Spent 40 on food, add coffee to the list, dentist Monday at 3pm
+Gastei 40 no iFood, põe café na lista, dentista às 15h	Spent 40 on food, add coffee to the list, dentist at 3pm
 gastei 40 no uber	I spent 40 on Uber
 gastei 86 no ifood	I spent 86 on food delivery
 ggml-org, do motor	ggml-org, from the engine
@@ -3549,7 +3547,7 @@ todo dia	every day
 todo dia {0}	on the {0} of every month
 todo dia 5 às 9h me lembra de pagar o aluguel	on the 5th of every month at 9 am remind me to pay the rent
 todo dia às 8h me diz o tempo	every day at 8 am tell me the weather
-Todo dia às 8h me diz o tempo, me avisa quando o dólar passar de 6	Every day at 8am tell me the weather, tell me when the dollar goes over 6
+Me diz o tempo às 8h, me avisa se o dólar passar de 6	Tell me the weather at 8am, tell me if the dollar goes over 6
 Tokens em 30 dias	Tokens in 30 days
 tomada	plugged in
 treinar no saco de pancada	train on the punching bag
@@ -4267,6 +4265,8 @@ A IA está na placa de vídeo	The AI is on the graphics card
 É o mais rápido. Se a placa cair com a IA ligada, ela passa sozinha para o processador.	This is the fastest. If the card crashes with the AI on, it moves to the processor on its own.
 A placa caiu com a IA ligada em 	The card crashed with the AI on, on 
 . No processador a IA responde mais devagar e não encosta na placa.	. On the processor the AI answers more slowly and doesn't touch the card.
+A placa já caiu neste computador, e sem a permissão do Windows não consigo limitar o clock dela enquanto a IA trabalha. No processador é mais devagar e mais seguro.	The card has already crashed on this computer, and without permission from Windows I can't limit its clock while the AI works. The processor is slower and safer.
+A placa já caiu neste computador, e desta vez o limite de clock não respondeu ou havia um jogo aberto. Por segurança a IA ficou no processador, e tenta a placa de novo quando reabrir.	The card has already crashed on this computer, and this time the clock limit didn't respond or a game was open. To be safe, the AI stayed on the processor, and it will try the card again when it reopens.
 Foi você que escolheu. Ela responde mais devagar e não encosta na placa.	You chose this. It answers more slowly and doesn't touch the card.
  Por isso a IA passou para o processador. Dá para voltar em Ajustes, Voz e IA.	 That's why the AI moved to the processor. You can go back in Settings, Voice and AI.
 Estudando como desenhar 	Studying how to draw 
@@ -4847,7 +4847,7 @@ Baixando	Downloading
 Montando os arquivos	Putting the files together
 Conferindo os arquivos	Checking the files
 Desinstalando	Uninstalling
-Parado	Stopped
+Parado	Paused
 Esperando a vez	Waiting its turn
 Faltam arquivos. Consertar baixa só o que está faltando.	Files are missing. Repair downloads only what's missing.
 Atualização de 	Update of 
@@ -6241,7 +6241,7 @@ Valor do meio de 	Median of
 O jogo ficou preso em 	The game was held at 
  FPS dos dois lados, então o ganho aparece no calor e na energia.	 FPS on both sides, so the gain shows in heat and energy.
 Se você mudou os gráficos do jogo entre elas, a comparação não vale.	If you changed the game's graphics between them, the comparison isn't valid.
-1 partida	1 match
+1 partida	1 session
 Jogo da comparação	Game to compare
 Antes e depois do ajuste da placa	Before and after the card settings
 Nenhuma partida com ajuste da placa ainda	No match with card settings yet
@@ -8054,8 +8054,8 @@ Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um j
 Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I'll check again. I only use the account number.
 Leio quando você abre esta parte. Ler não muda nada.	I read it when you open this part. Reading changes nothing.
 Aperte agora o botão redondo da ponte Hue. Espero até 30 segundos.	Press the round button on the Hue bridge now. I'll wait up to 30 seconds.
-Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Press Turn on and then the round button on the Hue bridge. I'll wait up to 30 seconds.
-Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.	I didn't detect the Hue bridge button. Press Turn on again and then its round button.
+Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Press Connect and then the round button on the Hue bridge. I'll wait up to 30 seconds.
+Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.	I didn't detect the Hue bridge button. Press Connect again and then its round button.
 Entre nos dois com a mesma conta. Eu percebo sozinho quando este computador estiver pronto.	Sign in on both with the same account. I'll notice when this computer is ready.
  Depois de permitir, eu percebo sozinho.	 Once you allow it, I'll notice.
 Para começar, sem chave e sem instalar nada. Um toque liga, e só o que você pedir a ela vai para o endereço dela:	To start, with no key and nothing to install. One click connects it, and only what you ask of it goes to its address:
@@ -9443,3 +9443,47 @@ Ver a página da Steam	See the Steam page
 Não consegui mandar a mensagem das 	I couldn't send the message from 
  Se ainda quiser, responda “manda de novo”.	 If you still want it, reply “send it again”.
 Enquanto outro usuário estava na tela: 	While another user was on screen: 
+Gravar§save	Save
+Média§average	Average
+Ligar§connect	Connect
+Desligar§disconnect	Disconnect
+Economia§agent	Economy
+Mudo§state	Muted
+ em §at	 at 
+ em §for	 for 
+ em §over	 over 
+ em §on	 on 
+ dos §of the	 of the 
+, em §on	, on 
+, em §at	, at 
+em §on	on 
+, até §until	, until 
+ até §up to	, up to 
+Faltam §items	Still to go: 
+faltam §amount	left: 
+Falta: §missing	Missing: 
+Em §at	At 
+Jogar §do	Play 
+Falta um último Liberar	One last Allow is needed
+Dá para desligar em Ajustes.	You can turn this off in Settings.
+Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pergunta uma vez. Daí em diante essa parte se atualiza sozinha, pela página oficial no GitHub.	Allows the FPS counter, heat sharing and undervolt. Windows asks once. From then on this part updates itself from the official page on GitHub.
+A parte com permissão daqui ainda não sabe se atualizar. Depois deste toque ela busca as versões novas sozinha, na página oficial no GitHub, e o Windows não pergunta de novo.	The part that needs permission can't update itself yet. After this click it gets new versions by itself from the official page on GitHub, and Windows won't ask again.
+Você desligou em Ajustes a atualização sozinha desta parte. Por isso o Windows pergunta de novo quando ela muda.	You turned off automatic updates for this part in Settings, so Windows asks again when it changes.
+Ela não conseguiu se atualizar sozinha: 	It couldn't update itself: 
+Um toque resolve, e o Windows pergunta uma vez.	One click fixes it, and Windows asks once.
+Parte com permissão sozinha	Automatic updates for the part that needs permission
+O contador de FPS e os ajustes da placa ficam em uma parte à parte. Ela se atualiza pela página oficial no GitHub, sem jogo aberto. Desligada, o Windows volta a perguntar a cada mudança.	The FPS counter and graphics card settings run in a separate part. It updates from the official page on GitHub, with no game open. When this is off, Windows asks again at each change.
+há dias não consigo falar com o GitHub.	I haven't been able to reach GitHub for days.
+o GitHub mandou para um endereço que não é dele.	GitHub pointed to an address that isn't its own.
+o arquivo veio maior do que devia.	the file was larger than it should be.
+o arquivo baixado não é igual ao publicado.	the downloaded file doesn't match the published one.
+o arquivo mudou depois de conferido.	the file changed after it was checked.
+a assinatura da versão nova não confere.	the new version's signature doesn't match.
+o arquivo publicado não é a versão que ele diz ser.	the published file isn't the version it says it is.
+a versão nova não respondeu neste computador, e voltei para a anterior.	the new version didn't respond on this computer, so I went back to the previous one.
+outro programa segurou o arquivo, talvez o antivírus.	another program held the file, maybe the antivirus.
+o Windows não deixou gravar.	Windows didn't allow writing the file.
+Versão instalada: 	Installed version: 
+Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update itself yet. One last Allow fixes that.
+Última troca sozinha: da 	Last automatic update: from 
+A mais nova não entrou: 	The newest one didn't go in: 

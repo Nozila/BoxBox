@@ -37,6 +37,11 @@ namespace BoxBox
         {
             Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.Ordinal); using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("en.txt")) { if (x == null) return d; using (StreamReader r = new StreamReader(x, Encoding.UTF8)) for (string l = r.ReadLine(); l != null; l = r.ReadLine()) { int i = l.IndexOf('\t'); if (i > 0) d[l.Substring(0, i).Replace("\\n", "\n")] = l.Substring(i + 1).Replace("\\n", "\n"); } } return d;
         }
+        /// The same Portuguese word with another meaning, which in English is another word: "Média" is a middle level and also an average. The list keeps it as "Média§average".
+        public static string T(string s, string sense)
+        {
+            if (s == null || !En) return s; string r; if (words == null) words = Load(); return words.TryGetValue(s + "§" + sense, out r) ? r : T(s);
+        }
         /// The way a date is written: "d 'de' MMMM" becomes "MMMM d".
         public static string F(string f)
         {
