@@ -1059,7 +1059,7 @@ nada	de graça em outras	{}	2026-12-30 18:00
 Posso escrever na planilha contas.xlsx, aba Planilha? / • 03/12/2026 | Internet | R$ 99,90 / • 04/12/2026 | =1+1 | 5 / Para fazer, diga “pode fazer”. ¦ Acrescentei 2 linhas em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 / 03/12/2026 | Internet | 99,9 / 04/12/2026 | =1+1 | 5	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar=03/12/2026;Internet;R$ 99,90\n04/12/2026;=1+1;5
 Posso escrever na planilha contas.xlsx, aba Planilha? / • C2: 120.5 → 130 / • B2: Luz → Luz e gás / Para fazer, diga “pode fazer”. ¦ Troquei 2 células em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Voltei a planilha como estava: contas.xlsx. ¦ Não há nada para desfazer. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=C2; 130\nB2; Luz e gás ¦ desfaz ¦ desfaz
 Posso escrever na planilha contas.xlsx, aba Planilha? / • 05/12/2026 | Gás | 10 / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Posso escrever na planilha contas.xlsx, aba Planilha? / • 06/12/2026 | Pão | 3,5 / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Voltei a planilha como estava: contas.xlsx. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 / 05/12/2026 | Gás | 10	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar=05/12/2026;Gás;10 ¦ acrescentar=06/12/2026;Pão;3,5 ¦ desfaz
-?	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=D9; longe\n$A$1 = Quando
+Posso escrever na planilha contas.xlsx, aba Planilha? / • D9: vazia → longe / • A1: Dia → Quando / Para fazer, diga “pode fazer”. ¦ Troquei 2 células em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. # Planilha Planilha / Quando | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 /  | | | longe	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=D9; longe\n$A$1 = Quando
 Posso escrever na planilha contas.xlsx, aba Planilha? / • a | b | c / Para fazer, diga “pode fazer”. ¦ Acrescentei 1 linha em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. ¦ Não há essa aba. As que existem: Planilha. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 / a | b | c	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar@Planilha=a;b;c ¦ acrescentar@Outra=a;b
 Escreva cada troca assim: B3; valor novo. ¦ Use acrescentar ou trocar. ¦ Falta dizer o que escrever. ¦ Falta dizer o que escrever. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	trocar=sem célula ¦ apagar=a ¦ trocar= ¦ acrescentar=---
 Posso escrever na planilha contas.xlsx, aba Planilha? / •  | só o meio |  / • 0123 | 12% | -5 / Para fazer, diga “pode fazer”. ¦ Acrescentei 2 linhas em contas.xlsx, aba Planilha. Para voltar, diga “desfaz os arquivos”. # Planilha Planilha / Dia | O quê | Valor / 01/12/2026 | Luz | 120,5 / 02/12/2026 | Água | 60 /  | só o meio / 0123 | 0,12 | -5	disco planilha	xlsx	Dia;O quê;Valor\n01/12/2026;Luz;R$ 120,50\n02/12/2026;Água;R$ 60,00	acrescentar=;só o meio;\n0123;12%;-5
@@ -1074,30 +1074,40 @@ Amarelo () 413D00: round  9B9000 ; text FFFFFF  Amarelo ¦ Texto e lista (fala i
 Sem marca nenhuma () 101010: round  4C4C4C ; text FFFFFF  Sem marca nenhuma; text CFCFCF  outra linha ¦ Só título () FFFFFF: text 15171C  Só título ¦ Gastos () FFFFFF: text 15171C  Gastos; text 5B606B  barra: Gás; muito; bars 15171C 101010 Luz=1234.5/Água=80  ¦ Muitos números () FFFFFF: text 15171C  Muitos números; box  D9DCE2 ; text 101010  1; text 15171C  a; box  D9DCE2 ; text 101010  2; text 15171C  b; box  D9DCE2 ; text 101010  3; text 15171C  c; box  D9DCE2 ; text 101010  4; text 15171C  d ¦ Muitos números () FFFFFF: text 15171C  Muitos números; box  D9DCE2 ; text 101010  5; text 15171C  e	apresentação	cor: 101010\nSem marca nenhuma\noutra linha\n## Só título\n## Gastos\nbarra: Luz; R$ 1.234,50\nbarra: Água | 80\nbarra: Gás; muito\n## Muitos números\n> 1 | a\n> 2 | b\n> 3 | c\n> 4 | d\n> 5 | e
 Só a capa () 0A4541: round  0F766E ; text FFFFFF  Só a capa	apresentação	cor: 0F766E\n# Só a capa
 Tabela () 721138: round  9D174D ; text FFFFFF  Tabela ¦ Torta () FFFFFF: text 15171C  Torta; grid 15171C D9DCE2 a|b|/1|2|3/x|| ¦ Uma dupla só () FFFFFF: text 15171C  Uma dupla só; list 15171C 9D174D Nome: valor ¦ Duplas () FFFFFF: text 15171C  Duplas; grid 15171C D9DCE2 Nome|Valor/Outro|E: dois ¦ Item com barra () FFFFFF: text 15171C  Item com barra; list 15171C 9D174D isto | aquilo	apresentação	cor: 9D174D\n# Tabela\n## Torta\na | b\n1 | 2 | 3\n|x|\n## Uma dupla só\n- Nome: valor\n## Duplas\n- Nome: valor\n- Outro: e: dois\n## Item com barra\n- isto | aquilo
-?	critérios lidos	1. Cabe em 900 reais\n2) Diz o horário de cada parada\n- Tem plano para chuva.
-?	critérios lidos	Cabe em 900 reais; Tem plano para chuva;curto
-?	critérios lidos	Tem data\ntem data\nok
-?	critérios lidos	3 - um\n**quatro critérios bons**\n• cada parada, com hora;\n10 | o décimo\n  mais um aqui\nseis que não cabe\nsete que não cabe
-?	critérios lidos	
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu fica a duas quadras.;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	2. “Total previsto: 310 reais”;1. se chover o museu fica	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, vá ao cinema do centro;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | FALTA: nada sobre chuva;2 | cumprido	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Tem plano para chuva;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu … Total previsto: 310 reais;2 | sim	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu ... cinema do centro da cidade	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	Se chover, o museu fica a duas quadras;Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | [...] o museu fica a duas [...];2 | MISSING - the total	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais	**1** | feira do porto, com 40;1 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério cumprido	Tem plano para chuva\nCabe em 900 reais		Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
-?	critério mudado	Troca o critério 2 por caber em um dia
-?	critério mudado	muda o criterio 1 para sem carne.
-?	critério mudado	tira o critério 3
-?	critério mudado	acrescenta um critério: ter plano para chuva
-?	critério mudado	change criterion 2 to fit in one day
-?	critério mudado	drop criterion 1
-?	critério mudado	add a criterion: no meat at all
-?	critério mudado	qual o critério 2 do edital?
-?	critério mudado	troca a música
-?	critério mudado	tira o critério 3 do contrato e manda para o Leo
-?	critério mudado	troca o critério 2 por x
+Cabe em 900 reais/Diz o horário de cada parada/Tem plano para chuva	critérios lidos	1. Cabe em 900 reais\n2) Diz o horário de cada parada\n- Tem plano para chuva.
+Cabe em 900 reais/Tem plano para chuva	critérios lidos	Cabe em 900 reais; Tem plano para chuva;curto
+Tem data	critérios lidos	Tem data\ntem data\nok
+Quatro critérios bons**/Cada parada, com hora/O décimo/Mais um aqui/Seis que não cabe	critérios lidos	3 - um\n**quatro critérios bons**\n• cada parada, com hora;\n10 | o décimo\n  mais um aqui\nseis que não cabe\nsete que não cabe
+nada	critérios lidos	
+sim: Se chover, o museu fica a duas quadras./sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu fica a duas quadras.;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: se chover o museu fica/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	2. “Total previsto: 310 reais”;1. se chover o museu fica	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, vá ao cinema do centro;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: nada sobre chuva/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | FALTA: nada sobre chuva;2 | cumprido	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Tem plano para chuva;2 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: Se chover, o museu … Total previsto: 310 reais/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu … Total previsto: 310 reais;2 | sim	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | Se chover, o museu ... cinema do centro da cidade	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: Se chover, o museu fica a duas quadras/sim: Total previsto: 310 reais	critério cumprido	Tem plano para chuva\nCabe em 900 reais	Se chover, o museu fica a duas quadras;Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: [...] o museu fica a duas [...]/não: the total	critério cumprido	Tem plano para chuva\nCabe em 900 reais	1 | [...] o museu fica a duas [...];2 | MISSING - the total	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+sim: Total previsto: 310 reais/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais	**1** | feira do porto, com 40;1 | Total previsto: 310 reais	Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+não: não achei o trecho que mostra isso/não: não achei o trecho que mostra isso	critério cumprido	Tem plano para chuva\nCabe em 900 reais		Sábado, 9h: feira do porto, com 40 reais.\nSe chover, o museu fica a duas quadras.\nTotal previsto: 310 reais.
+s2 Caber em um dia	critério mudado	Troca o critério 2 por caber em um dia
+s1 Sem carne	critério mudado	muda o criterio 1 para sem carne.
+d3 	critério mudado	tira o critério 3
+a0 Ter plano para chuva	critério mudado	acrescenta um critério: ter plano para chuva
+s2 Fit in one day	critério mudado	change criterion 2 to fit in one day
+d1 	critério mudado	drop criterion 1
+a0 No meat at all	critério mudado	add a criterion: no meat at all
+nada	critério mudado	qual o critério 2 do edital?
+nada	critério mudado	troca a música
+nada	critério mudado	tira o critério 3 do contrato e manda para o Leo
+nada	critério mudado	troca o critério 2 por x
+?	arquivo ou tela	faz uma planilha com meus gastos
+?	arquivo ou tela	cria um documento word com a ata
+?	arquivo ou tela	me faz um pdf disso
+?	arquivo ou tela	cria uma planilha no google sheets
+?	arquivo ou tela	abre o word
+?	arquivo ou tela	cria uma pasta no desktop
+?	arquivo ou tela	Por favor, você pode montar uma linda apresentação sobre a horta?
+?	arquivo ou tela	escreve uma carta pro vizinho no bloco de notas
+?	arquivo ou tela	prepara pra mim um relatório do mês
+?	arquivo ou tela	faz um bolo

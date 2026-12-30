@@ -983,6 +983,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "de novo" => landed::again(s(0), s(1)),
         "o que se quer" => Some(landed::wanted(s(0))),
         "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "arquivo ou tela" => Some(if chat::paper(s(0)) { "arquivo" } else { "tela" }.to_owned()),
         "critérios lidos" => Some(craft::read(s(0)).join("/")).filter(|l| !l.is_empty()),
         "critério cumprido" => {
             let (points, said): (Vec<String>, Vec<String>) = (s(0).split('\n').map(str::to_owned).collect(), s(1).split(';').filter(|x| !x.is_empty()).map(str::to_owned).collect());

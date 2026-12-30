@@ -237,6 +237,7 @@ namespace BoxBox
                         return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
                     }
                 case "disco": return Disk_(a(0), a(1));
+                case "arquivo ou tela": return Papers.Wanted(a(0)) ? "arquivo" : "tela";
                 case "critérios lidos": { List<string> r_ = Craft.Read(a(0)); return r_.Count == 0 ? null : string.Join("/", r_.ToArray()); }
                 case "critério cumprido": return string.Join("/", Craft.Sort(new List<string>(a(0).Split('\n')), new List<string>(a(1).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)), a(2)).ConvertAll<string>(delegate(Merit m) { return m.Met ? "sim: " + m.Proof : "não: " + m.Lacks; }).ToArray());
                 case "critério mudado": { char what_; int which_; string to_; return Craft.Asked(a(0), out what_, out which_, out to_) ? what_ + "" + which_ + " " + to_ : null; }

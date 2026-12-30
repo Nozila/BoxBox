@@ -904,6 +904,14 @@ pub fn writing(asked: &str) -> bool {
 
 pub const NOTHING: &str = "Não fiz isso: nada foi marcado nem mudado. Peça de um jeito direto, com o quê e quando, por exemplo: me lembra às 19:50 de ver o limite. Escreva \"ajuda\" para ver o que eu sei fazer.";
 
+/// "faz uma planilha com meus gastos": a file to be made, that needs no screen. Where a program or a site is named, it is work for the
+/// agent. `Papers.Wanted`.
+pub fn paper(asked: &str) -> bool {
+    let t = format!(" {} ", words(asked).join(" "));
+    rx!(r"^ (?:(?:por favor |voce |pode |consegue |me |agora )*(?:faz|faca|fazer|cria|crie|criar|monta|monte|montar|gera|gere|gerar|escreve|escreva|escrever|prepara|prepare|preparar) (?:pra mim |para mim |ai )?(?:um|uma) (?:\w+ )?(?:documento|planilha|pdf|apresentacao|powerpoint|slides?|video|arquivo|relatorio|tabela|word|excel|csv|contrato|curriculo|carta) |(?:please |can you |could you |now )*(?:make|create|write|prepare|generate|build|draft) (?:me |for me )?(?:a|an) (?:\w+ )?(?:document|spreadsheet|pdf|presentation|powerpoint|slides?|file|report|table|word|excel|csv|contract|resume|cv|letter) )").hit(&t)
+        && !rx!(" (?:google|docs|sheets|drive|notion|canva|site|navegador|chrome|edge|bloco de notas|na tela|aberto|aberta|abre|abra|website|browser|notepad|open) ").hit(&t)
+}
+
 /// How many words an answer may have.
 pub fn room(d: &Diary) -> usize {
     if d.mode() == "saver" { 60 } else { 160 }

@@ -11,7 +11,7 @@ use boxbox_agente::agent::Stop;
 use boxbox_agente::english;
 use boxbox_agente::lang::{en, t, within};
 use boxbox_agente::tr;
-use boxbox_agente::chat::{asked, beyond, heard, rules};
+use boxbox_agente::chat::{asked, beyond, paper, heard, rules};
 use boxbox_agente::clock::{when, Moment};
 use boxbox_agente::craft::{self, Change, Craft};
 use boxbox_agente::diary::{Diary, How};
@@ -150,7 +150,7 @@ impl Talker<'_> {
             return Turn::Says(says);
         }
         self.keep(|d| d.heard(true, &what, now, &How { acts: Some(&orders), ..How::default() }));
-        if acts {
+        if acts && !paper(text) && !(en() && paper(&what)) {
             return Turn::Does(text.to_owned());
         }
         let (d, from) = (self.book.read().unwrap_or_default(), Instant::now());
@@ -206,7 +206,7 @@ impl Talker<'_> {
         match self.hear(said, home::now()) {
             Turn::Says(says) => says,
             Turn::Does(request) => {
-                // The work on the screen thinks and answers in Portuguese.
+                // The work on the screen thinks in Portuguese, and what it says crosses before it gets here.
                 let says = within(false, || does(&request, console));
                 self.did(&says, home::now());
                 says
