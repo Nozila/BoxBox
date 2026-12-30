@@ -4717,7 +4717,7 @@ Entendendo o que você disse…	Working out what you said…
 A resposta não chegou. Tente de novo.	The answer did not arrive. Try again.
   ·  ouvindo você	  ·  listening to you
 Modelo de IA deste computador	AI model of this computer
- ligados de 	 on out of 
+Abrem com o Windows: {0} de {1}	Open with Windows: {0} of {1}
 Desligar aqui só impede de abrir sozinho. O programa continua instalado e abre quando você quiser.	Turning it off here only keeps it from opening by itself. The program stays installed and opens whenever you want.
 O Windows não deixou mudar esse. Tente nas configurações do Windows.	Windows did not let me change this one. Try it in the Windows settings.
 . Vale para todos os usuários: só um administrador muda.	. It is for all users: only an administrator changes it.
