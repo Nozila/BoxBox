@@ -129,7 +129,6 @@ namespace BoxBox
 
         // ---- two columns that end together
         readonly Dictionary<Grid, string> evened = new Dictionary<Grid, string>();
-        /// Shares the cards between two columns by the height each one has now. Done again only when a card comes or goes, or when the window changes.
         /// Two columns of cards that nearly end together do end together: the last card of the shorter one takes what is missing. A bigger difference stays as it is, because a card with a hole in it is worse.
         void Flush_(Panel left, Panel right, double most)
         {
@@ -139,10 +138,11 @@ namespace BoxBox
                 left.UpdateLayout(); for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e.Visibility == Visibility.Visible) high[i] += e.DesiredSize.Height; int less = high[0] < high[1] ? 0 : 1; double gap = high[1 - less] - high[less]; if (last[less] == null || last[1 - less] == null || gap < .5 || gap > most || Math.Abs(left.TranslatePoint(new Point(), right).X) < 60) return; last[less].MinHeight = last[less].ActualHeight + gap;
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
+        /// Shares the cards between two columns by the height each one has now. Done again only when a card comes or goes, or when the window changes.
         void Even_(Grid g, params FrameworkElement[] cards)
         {
             if (g.ActualWidth < 100) return; StackPanel left = (StackPanel)g.Children[0], right = (StackPanel)g.Children[1]; List<FrameworkElement> l = new List<FrameworkElement>(); string key = Math.Round(g.ActualWidth / 30).ToString(); for (int i = 0; i < cards.Length; i++) if (cards[i].Visibility == Visibility.Visible) { l.Add(cards[i]); key += "|" + i; } string was; if (evened.TryGetValue(g, out was) && was == key) return; evened[g] = key;
-            double[] high = new double[l.Count]; for (int i = 0; i < high.Length; i++) { bool here = left.Children.Contains(l[i]); l[i].Measure(new Size((here ? left : right).ActualWidth, double.PositiveInfinity)); high[i] = l[i].DesiredSize.Height; } int[] at = Folds.Level(high); int[] n = new int[2]; bool same = true; for (int i = 0; i < l.Count; i++) { StackPanel to = at[i] == 0 ? left : right; same &= to.Children.Contains(l[i]) && to.Children.IndexOf(l[i]) >= n[at[i]]; n[at[i]] = to.Children.IndexOf(l[i]) + 1; } if (same) return; foreach (FrameworkElement e in cards) ((Panel)e.Parent).Children.Remove(e); for (int i = 0; i < l.Count; i++) (at[i] == 0 ? left : right).Children.Add(l[i]); foreach (FrameworkElement e in cards) if (e.Parent == null) left.Children.Add(e);
+            double[] high = new double[l.Count]; for (int i = 0; i < high.Length; i++) { bool here = left.Children.Contains(l[i]); l[i].Measure(new Size((here ? left : right).ActualWidth, double.PositiveInfinity)); high[i] = l[i].DesiredSize.Height; } int[] at = Folds.Level(high); int[] n = new int[2]; bool same = true; for (int i = 0; i < l.Count; i++) { StackPanel to = at[i] == 0 ? left : right; same &= to.Children.Contains(l[i]) && to.Children.IndexOf(l[i]) >= n[at[i]]; n[at[i]] = to.Children.IndexOf(l[i]) + 1; } Flush_(left, right, 60); if (same) return; foreach (FrameworkElement e in cards) ((Panel)e.Parent).Children.Remove(e); for (int i = 0; i < l.Count; i++) (at[i] == 0 ? left : right).Children.Add(l[i]); foreach (FrameworkElement e in cards) if (e.Parent == null) left.Children.Add(e);
         }
     }
 }

@@ -67,7 +67,7 @@ namespace BoxBox
 
         void WireDesk()
         {
-            deskTimer.Interval = TimeSpan.FromMilliseconds(120); deskTimer.Tick += delegate { DeskTick(); }; Pair_(null); rows = deskShow; first = true; after = delegate(bool all) { deskNote = null; Changed(false); DeskFill(); }; board = Get<StackPanel>("MouseLeft"); MouseHead(); MotionBox(); LightBox(); PowerBox(); board = Get<StackPanel>("MouseRight"); first = true; ButtonBox(); MacroBox(); MemoryBox(); HubBox(); OthersBox(); ScopeBar(Get<StackPanel>("MouseTop")); MicHead(); board = Get<StackPanel>("MicLeft"); first = true; YetiBox(); WireScene();
+            deskTimer.Interval = TimeSpan.FromMilliseconds(120); deskTimer.Tick += delegate { DeskTick(); }; Pair_(null); rows = deskShow; first = true; after = delegate(bool all) { deskNote = null; Changed(false); DeskFill(); }; board = Get<StackPanel>("MouseLeft"); MouseHead(); MotionBox(); LightBox(); PowerBox(); board = Get<StackPanel>("MouseRight"); first = true; ButtonBox(); MacroBox(); MemoryBox(); HubBox(); OthersBox(); ScopeBar(Get<StackPanel>("MouseTop")); MicHead(); board = Get<StackPanel>("MicLeft"); first = true; YetiBox(); WireScene(); StackPanel l_ = Get<StackPanel>("MouseLeft"), r_ = Get<StackPanel>("MouseRight"); Get<Grid>("DeskMouse").SizeChanged += delegate { Flush_(l_, r_, 60); };
         }
 
         // ---- the mouse
