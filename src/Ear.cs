@@ -153,6 +153,8 @@ namespace BoxBox
         readonly List<Said> past = new List<Said>(), claims = new List<Said>(); readonly Dictionary<string, DateTime> cool = new Dictionary<string, DateTime>(); readonly Dictionary<string, List<DateTime>> hour = new Dictionary<string, List<DateTime>>();
         DateTime awake, held, noting, summed, saidAt, after, hinted; string part, note, sum, said; int follow; // hinted: the name alone was said while another program listens too, so only an order right after it counts; said: the last request, for the next piece of it; after: when somebody began to speak again
         public bool Awake(DateTime now) { return now < awake || now < noting; }
+        /// A request was left in the middle, and its end may still come.
+        internal bool Halfway { get { return part != null; } }
         /// What was said in the last seconds, oldest first.
         public string Recent(int seconds, DateTime now) { StringBuilder b = new StringBuilder(); foreach (Said s in past) if ((now - s.At).TotalSeconds <= seconds) b.Append(b.Length > 0 ? ". " : "").Append(s.Text); return b.ToString(); }
         public void Forget() { past.Clear(); }

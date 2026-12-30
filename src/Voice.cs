@@ -396,6 +396,10 @@ namespace BoxBox
         }
         /// Is what was opened early still part of the sentence, now that it is whole?
         internal static bool Wanted(string target, string final) { if (final == "") return false; string t = Talk.Plain(target).Trim(); if ((" " + string.Join(" ", Talk.Words(final).ToArray()) + " ").Contains(" " + string.Join(" ", Talk.Words(t).ToArray()) + " ")) return (" " + string.Join(" ", Talk.Words(Due(final)).ToArray()) + " ").Contains(" " + string.Join(" ", Talk.Words(t).ToArray()) + " "); List<Step> l = Reflex.Plan(final, true); return l != null && l.Exists(delegate(Step s) { return Talk.Plain(s.Target ?? "").Trim() == t; }); }
+        /// How many seconds something opened early may still be of the sentence that is ending: more than the longest one that is heard at once.
+        const int Fresh = 30;
+        /// What was opened early and is not wanted any more, now that the sentence is whole. What was opened long before is of another sentence, that never got here: the person may be using it, and it is left alone.
+        internal static List<KeyValuePair<string, DateTime>> Astray(List<KeyValuePair<string, DateTime>> early, string final, DateTime now) { return early.FindAll(delegate(KeyValuePair<string, DateTime> x) { double old = (now - x.Value).TotalSeconds; return old >= 0 && old < Fresh && !Wanted(x.Key, final); }); }
         /// How long a silence ends the sentence, in tenths of a second: little when the request is whole, more when it was left in the middle.
         public static int Rest(string said) { if (said == null) return 7; if (Cues.Stop(said)) return 2; if (said == "") return 6; if (Cues.Unfinished(said) || Course.Turning(said)) return 12; return Reflex.Plan(said) != null ? 4 : 6; }
     }
@@ -486,7 +490,7 @@ namespace BoxBox
         /// Closes what was opened before the sentence changed its mind. Only a program that was not running when this one opened it, so nothing of the person is in it.
         void Undo(string final)
         {
-            List<KeyValuePair<string, DateTime>> l; lock (early) { l = new List<KeyValuePair<string, DateTime>>(early); early.Clear(); } l.RemoveAll(delegate(KeyValuePair<string, DateTime> x) { return Ahead.Wanted(x.Key, final); }); if (l.Count == 0) return; Thread was = opening; ThreadPool.QueueUserWorkItem(delegate
+            List<KeyValuePair<string, DateTime>> l; lock (early) { l = Ahead.Astray(early, final, DateTime.Now); early.Clear(); } if (l.Count == 0) return; Thread was = opening; ThreadPool.QueueUserWorkItem(delegate
             {
                 if (was != null) was.Join(9000); foreach (KeyValuePair<string, DateTime> x in l) foreach (Process p in Process.GetProcesses()) using (p) try { if (p.MainWindowHandle != IntPtr.Zero && p.StartTime >= x.Value && Happens.Named(p.ProcessName, p.MainWindowTitle, x.Key)) p.CloseMainWindow(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
             });
@@ -501,7 +505,7 @@ namespace BoxBox
         bool warm; volatile bool taken; /* another program has the microphone open: a call, a dictation */ volatile bool noisy; // the microphone hisses, so half of the name counts as the name
         void Heard(string text)
         {
-            text = Mine(text); if (text == null) { ahead.Clear(); warm = false; return; } pulse.Text = text; pulse.Count++; ahead.Clear(); warm = false; DateTime now = DateTime.Now; if (pressed) Note(hearer, 0); if (text.Split(' ').Length >= 3 && !Speech.Busy) Compare(false); if (Pondering && Cues.Stop(wake.Match(text, noisy) ?? text)) { Act(new Hint("stop", "")); return; } /* "para", while it thinks, needs no name */ if (Speech.Busy) { string tail = wake.Match(text, noisy, taken); Across(text); if (!Speech.Stop || Cues.Stop(tail ?? text)) return; } /* with the silence it asked for, what the person said over it is a request like any other */ if (Reach.Busy && Reach.One.State == Reach.Running && (Reach.Ends(text) || Deed.Amends(text) || Deed.Corrects(text))) { Hint c = new Hint("command", text); Act(c); return; } /* while it works, what stops or changes the work needs no name; anything else said around does */ Hint h; lock (listener) h = listener.Hear(text, now, diary, wake, noisy, taken); if (h != null) Act(h);
+            text = Mine(text); if (text == null) { ahead.Clear(); warm = false; return; } pulse.Text = text; pulse.Count++; ahead.Clear(); warm = false; DateTime now = DateTime.Now; if (pressed) Note(hearer, 0); if (text.Split(' ').Length >= 3 && !Speech.Busy) Compare(false); if (Pondering && Cues.Stop(wake.Match(text, noisy) ?? text)) { Act(new Hint("stop", "")); return; } /* "para", while it thinks, needs no name */ if (Speech.Busy) { string tail = wake.Match(text, noisy, taken); Across(text); if (!Speech.Stop || Cues.Stop(tail ?? text)) return; } /* with the silence it asked for, what the person said over it is a request like any other */ if (Reach.Busy && Reach.One.State == Reach.Running && (Reach.Ends(text) || Deed.Amends(text) || Deed.Corrects(text))) { Hint c = new Hint("command", text); Act(c); return; } /* while it works, what stops or changes the work needs no name; anything else said around does */ Hint h; lock (listener) h = listener.Hear(text, now, diary, wake, noisy, taken); if (h != null) { Act(h); return; } bool half; lock (listener) half = listener.Halfway; if (!half) lock (early) early.Clear(); /* the sentence is over and was not for it: what was opened stays, and is not of the next one */
         }
         internal void Act(Hint h)
         {
