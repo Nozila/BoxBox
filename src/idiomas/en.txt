@@ -8325,3 +8325,8 @@ Boa para quem já tem modelos nele. Nem tão boa durante um jogo: o Box Box não
 Boa para um serviço seu ou da sua empresa. O Box Box não conhece os limites nem o preço dele.	Good for a service of yours or of your company. Box Box does not know its limits or its price.
 Usando o computador, a ordem automática terminou 85 de 100 pedidos no nosso teste, em telas de exemplo, e em 2 disse que terminou sem ter terminado.	Using the computer, the automatic order finished 85 of 100 requests in our test, on example screens, and in 2 it said it had finished without having.
 Para que serve, teto e permissões: 	What it is for, ceiling and permissions: 
+ não fala este protocolo sozinho. O programa que se escolhe aqui é o 	 does not speak this protocol by itself. The program to choose here is 
+, do projeto do protocolo.	, from the project of the protocol.
+Está aqui, mas para conversar com ele por esta tela falta o 	It is here, but to talk to it from this screen you still need 
+, do projeto do protocolo. O Box Box não instala: quando você instalar, ele aparece aqui.	, from the project of the protocol. Box Box does not install it: once you do, it shows up here.
+Abrir o site	Open the site

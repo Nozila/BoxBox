@@ -16,6 +16,8 @@ O Box Box lê só o fim desses arquivos, só com a aba aberta e só depois que v
 
 Em Ajustes, Conexões, dá para escolher um agente já instalado que fale o [Agent Client Protocol](https://agentclientprotocol.com/protocol/v1/overview), versão 1, e conversar com ele em uma pasta. Essas conversas aparecem na mesma lista do celular, uma vez só, e lá também dá para responder às perguntas.
 
+- Quais ligam hoje, pelo comando que o próprio projeto publica na [página](https://agentclientprotocol.com/get-started/agents) ou no [registro](https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json) do protocolo: Gemini CLI, GitHub Copilot, OpenCode, Goose, Kimi, Mistral Vibe, Junie, Kiro, Augment, Grok, Hermes, OpenHands, Qwen Code, Cline, Cursor, Kilo, Qoder, CodeBuddy, Pi, OpenClaw, Devin e Amp. Outro que fale o protocolo entra pelo comando dele. Nos testes, quem responde é um agente imitado; com cada programa de verdade, falta conferir.
+- Claude Code e Codex não falam o protocolo sozinhos: precisam do [claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp) e do [codex-acp](https://github.com/agentclientprotocol/codex-acp). Se só o programa está instalado, o Box Box diz qual peça falta, sem instalar.
 - O Box Box não oferece ao agente arquivos nem terminal. O que ele faz, faz por conta própria, e pergunta quando as regras dele mandam.
 - A pergunta mostra o comando e os lugares como vieram, além das palavras do agente. O que não cabe inteiro só pode ser recusado.
 - Permitir pelo celular exige a mesma licença de mexer na tela. Se uma parte foi escondida por parecer segredo, só dá para permitir no computador.
