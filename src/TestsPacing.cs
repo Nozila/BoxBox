@@ -23,7 +23,7 @@ namespace BoxBox
             }
             using (Bitmap b = new Bitmap(640, 480)) // two eyes are small and are never what is left out
             {
-                using (Graphics g = Graphics.FromImage(b)) { g.Clear(Color.White); g.FillEllipse(Brushes.Orange, 170, 90, 300, 300); g.FillEllipse(Brushes.Black, 250, 190, 26, 36); g.FillEllipse(Brushes.Black, 364, 190, 26, 36); } Easel e = Easel.Plan(b, Color.Empty, false, Easel.Few); e.Trim(0, 1); Check("sem tempo nenhum, os olhos ficam", e.Coats.Exists(delegate(Coat c) { return c.Ink.R + c.Ink.G + c.Ink.B < 60; }) && e.Coats.Exists(delegate(Coat c) { return c.Ink.R > 200; }));
+                using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) { g.Clear(Color.White); g.FillEllipse(Brushes.Orange, 170, 90, 300, 300); g.FillEllipse(Brushes.Black, 250, 190, 26, 36); g.FillEllipse(Brushes.Black, 364, 190, 26, 36); } Easel e = Easel.Plan(b, Color.Empty, false, Easel.Few); e.Trim(0, 1); Check("sem tempo nenhum, os olhos ficam", e.Coats.Exists(delegate(Coat c) { return c.Ink.R + c.Ink.G + c.Ink.B < 60; }) && e.Coats.Exists(delegate(Coat c) { return c.Ink.R > 200; }));
             }
             Check("o tempo é dito como gente diz: " + Easel.Say(3) + ", " + Easel.Say(38) + ", " + Easel.Say(70) + ", " + Easel.Say(170), Easel.Say(38) == "40 s" && Easel.Say(70) == "1 minuto" && Easel.Say(170) == "3 minutos");
         }
