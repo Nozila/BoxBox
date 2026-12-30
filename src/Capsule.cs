@@ -32,9 +32,18 @@ namespace BoxBox
         /// Goes from where it was to where it is.
         bool told; /// The first one is simply there.
         public void To(double share, bool arc, string color) { double from = (double)GetValue(LevelProperty); Set(share, arc, color); double to = (double)GetValue(LevelProperty); bool first = !told; told = true; if (first || !Glide.Watched || Math.Abs(from - to) < .002) return; Glide.Run(this, LevelProperty, from, to, 0, Glide.Long, Glide.Swift, null); }
+        /// The open one is the instrument of the pages in a small size: blocks, lit from the left.
+        void Blocks_(DrawingContext d, Point c, double far, double near, Brush none, Brush lit)
+        {
+            Func<double, double, Point> on = delegate(double q, double a) { return new Point(c.X + q * Math.Cos(a), c.Y + q * Math.Sin(a)); }; double rad = Math.PI / 180, first = 135 * rad, whole = 270 * rad; int n = Math.Max(8, (int)Math.Round(whole * far / 9)); double cut = 1 / far, full = (double)GetValue(LevelProperty) * n; for (int i = 0; i < n; i++)
+            {
+                double a = first + whole * i / n + cut, z = first + whole * (i + 1) / n - cut; StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext s = g.Open()) { s.BeginFigure(on(far, a), true, true); s.ArcTo(on(far, z), new Size(far, far), 0, false, SweepDirection.Clockwise, false, false); s.LineTo(on(near, z), false, false); s.ArcTo(on(near, a), new Size(near, near), 0, false, SweepDirection.Counterclockwise, false, false); } g.Freeze();
+                d.DrawGeometry(none, null, g); double much = i == 0 && full > 0 ? 1 : Math.Max(0, Math.Min(1, full - i)); if (much <= .02) continue; d.PushOpacity(much); d.DrawGeometry(lit, null, g); d.Pop();
+            }
+        }
         protected override void OnRender(DrawingContext d)
         {
-            double thick = open ? 12 : 7, r = Math.Min(ActualWidth, ActualHeight) / 2 - thick / 2 - 1; if (r < 4) return; Point m = new Point(ActualWidth / 2, ActualHeight / 2); Brush b = TryFindResource(ink) as Brush ?? Brushes.Gray, back = TryFindResource("Track") as Brush ?? Brushes.Gray; double from = open ? 135 : -90, all = open ? 270 : 359.9; Action<double, Brush> draw = delegate(double share, Brush with)
+            double thick = open ? 12 : 7, r = Math.Min(ActualWidth, ActualHeight) / 2 - thick / 2 - 1; if (r < 4) return; Point m = new Point(ActualWidth / 2, ActualHeight / 2); Brush b = TryFindResource(ink) as Brush ?? Brushes.Gray, back = TryFindResource("Track") as Brush ?? Brushes.Gray; if (open) { Blocks_(d, m, r + thick / 2, r - thick / 2, back, b); return; } double from = -90, all = 359.9; Action<double, Brush> draw = delegate(double share, Brush with)
             {
                 if (share <= 0) return; Func<double, Point> on = delegate(double a) { return new Point(m.X + r * Math.Cos(a * Math.PI / 180), m.Y + r * Math.Sin(a * Math.PI / 180)); }; StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) { c.BeginFigure(on(from), false, false); c.ArcTo(on(from + all * share), new Size(r, r), 0, all * share > 180, SweepDirection.Clockwise, true, true); } g.Freeze(); Pen p = new Pen(with, thick); p.StartLineCap = p.EndLineCap = PenLineCap.Round; p.Freeze(); d.DrawGeometry(null, p, g);
             }; draw(1, back); draw((double)GetValue(LevelProperty), b);
