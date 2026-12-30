@@ -115,3 +115,30 @@ fn what_opens_by_itself_lives_while_its_file_does() {
     assert_eq!(said, "");
     let _ = std::fs::remove_dir_all(folder);
 }
+
+/// Somebody that reads English goes through the commands, also the wrong way, and never meets a sentence in Portuguese.
+#[test]
+fn in_english_nothing_comes_out_in_portuguese() {
+    let folder = folder("ingles");
+    std::fs::write(folder.join("idioma.txt"), "en").expect("written");
+    let note = folder.join("note.txt");
+    std::fs::write(&note, "two eggs").expect("written");
+    let note = note.to_string_lossy().into_owned();
+    let mut wrong = Vec::new();
+    for args in [
+        &["--help"][..], &["help"], &["ai"], &["ai", "help"], &["ai", "line"], &["ai", "line", "nobody/x"], &["ai", "key"], &["ai", "key", "nobody"], &["ai", "key", "groq", "remove"], &["ai", "picture", "groq/x", "yes"], &["ai", "ceiling", "groq/x", "many"], &["ai", "ceiling", "groq/x", "1000"], &["ai", "back", "groq"], &["ai", "drawing", "same"], &["ai", "address", "http://1.2.3.4/v1"], &["ai", "what"],
+        &["language"], &["language", "klingon"], &["computer"], &["read"], &["read", &note], &["read", "nothing-here.txt"], &["draw"], &["draw", "paint the house blue"], &["draw", "a cat"], &["do"], &["do", "--plan-only"], &["do", "--plan-only", "open the calculator"], &["plan", "open the terminal"], &["plan", "find a nice gift for my aunt"],
+        &["chat", "help"], &["chat", "add coffee to the list"], &["chat", "remind me to stretch in 10 minutes"], &["chat", "my recipes"], &["chat", "why is the sky blue?"], &["chat", "every day at 8 remind me to stretch"], &["notify", "maybe"], &["panel", "not an address"], &["dance"],
+    ] {
+        let out = program(&folder, args).env_remove("BOXBOX_RESERVA_PORTA").output().expect("it runs");
+        let said = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        println!("== {}\n{}", args.join(" "), said.trim_end());
+        // The names of the variables are the same in the two languages.
+        let bad = |w: &str| w.contains(['ã', 'õ', 'ç', 'á', 'é', 'í', 'ó', 'ú', 'â', 'ê', 'ô']) || matches!(w.to_lowercase().as_str(), "nao" | "uma" | "para" | "com" | "este" | "esse" | "isso" | "pelo" | "diga" | "peça" | "nenhuma" | "nenhum" | "arquivo" | "desta" | "sem" | "ou" | "seu" | "sua");
+        if said.trim().is_empty() || said.split(|c: char| !c.is_alphanumeric()).any(bad) {
+            wrong.push(format!("{}: {}", args.join(" "), said.trim()));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
+    let _ = std::fs::remove_dir_all(folder);
+}

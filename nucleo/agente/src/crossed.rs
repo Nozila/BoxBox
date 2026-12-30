@@ -145,6 +145,11 @@ pub fn crossed(s: &str) -> String {
     near(s, DEEP).unwrap_or_else(|| format!("{edge}{}", all(bare, DEEP)))
 }
 
+/// The step that is about to be done, for the person to agree to: only its form crosses, and what it carries is shown letter by letter.
+pub fn exact(s: &str) -> String {
+    spoken().then(|| near(s, 0)).flatten().unwrap_or_else(|| s.to_owned())
+}
+
 /// An AI that is told to write in English what the person is going to read.
 pub struct English<'a>(pub &'a dyn Mind);
 
@@ -229,6 +234,11 @@ mod tests {
         ] {
             assert_eq!(to(from), english, "{from}");
         }
+        // What is agreed to is never another text than the one that is written.
+        within(true, || {
+            assert_eq!(exact("Escrever “Parei. Não mexi em nada.” em “Recado”"), "Type “Parei. Não mexi em nada.” in “Recado”");
+            assert_eq!(exact("Parei. Pensando… e depois Apagar tudo"), "Parei. Pensando… e depois Apagar tudo");
+        });
         // In Portuguese nothing changes.
         assert_eq!(crossed("Parei."), "Parei.");
     }

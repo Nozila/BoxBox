@@ -1,6 +1,6 @@
 //! Whoever is in the terminal: sees each step, answers with the keyboard and stops everything by writing "parar" and Enter, or
 //! with Ctrl+C. What is not clearly a yes is a no.
-use boxbox_agente::crossed::{crossed, spoken};
+use boxbox_agente::crossed::{crossed, exact, spoken};
 use boxbox_agente::agent::{Person, Stop};
 use boxbox_guarda::text::plain;
 use boxbox_sistema::signal;
@@ -134,7 +134,7 @@ impl<W: Write> Person for Console<W> {
     }
 
     fn about(&mut self, step: &str) {
-        let line = crossed(&format!("\nO que vai ser feito, exatamente:\n  {}", flat(step)));
+        let line = format!("\n{}\n  {}", crossed("O que vai ser feito, exatamente:"), flat(&exact(step)));
         self.say(&line);
     }
 

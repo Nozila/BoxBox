@@ -6,6 +6,7 @@
    Neste computador: nada sai dele	   On this computer: nothing leaves it
    Teto que você pôs: {} tokens por dia	   Ceiling you set: {} tokens a day
  Atenção: {}	 Watch out: {}
+ Quer um timer de {}? Diga "começa o timer".	 Want a timer for {}? Say "start the timer".
  do dia seguinte	 the next day
 (Enter sem nada = não respondo) >	(Enter alone = no answer) >
 (esta página é uma imagem, e eu não li)	(this page is a picture, and I didn't read it)
@@ -32,6 +33,7 @@ A janela está coberta por outra.	The window is covered by another one.
 A janela mudou enquanto eu lia. Tente de novo.	The window changed while I was reading. Try again.
 A opção já estava escolhida, e faltava salvar.	The option was already chosen, it just had to be saved.
 A página respondeu com erro {}.	The page returned an error {}.
+A receita vai até o passo {}.	The recipe goes up to step {}.
 A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
 A tela não parou de mudar, e eu não consegui ler.	The screen kept changing, and I couldn't read it.
 Abri a busca, mas não consegui ler os resultados no navegador. Veja se ele está mostrando algum aviso e peça de novo.	I opened the search, but couldn't read the results in the browser. See if it's showing a notice and ask again.
@@ -42,6 +44,7 @@ Achei sites, mas nenhum me deixou ler a página. A busca ficou aberta no navegad
 Ainda não leio esse tipo de arquivo. {}	I don't read that kind of file yet. {}
 Ainda não tem um desenho para mudar. Peça um primeiro, como boxbox-linha desenha um gato, ou diga o arquivo da imagem depois do pedido.	There is no drawing to change yet. Ask for one first, like boxbox-linha draw a cat, or give the picture file after the request.
 Apagar o que está selecionado?	Delete what's selected?
+Apaguei a receita {}.	I deleted the recipe {}.
 Aparelhos desligados: {}. O convite de antes também não vale mais.	Devices disconnected: {}. The previous invite is no longer good either.
 Apertando {}	Pressing {}
 Apertar {}	Press {}
@@ -89,6 +92,7 @@ Essa imagem não diz o que é. Clico?	That picture doesn't say what it is. Shoul
 Essa janela demorou demais para dizer o que tem nela.	That window took too long to say what is in it.
 Essa janela foi aberta como administrador, e o Windows não deixa o Box Box mexer nela. Não cliquei nem escrevi nada ali. Abra o programa do jeito comum, ou faça essa parte você.	This window was opened as administrator, and Windows doesn't let Box Box touch it. I didn't click or type anything there. Open the program normally, or do this part yourself.
 Essa janela não mostra a imagem dela.	That window doesn't show its picture.
+Essa receita foi apagada.	This recipe was deleted.
 Esse atalho é só seu.	Only you can use that shortcut.
 Esse botão não diz para que serve. Clico?	That button doesn't say what it does. Should I click?
 Esse desenho ocupa a folha inteira, então não sobrou fundo branco para tirar.	That drawing fills the whole sheet, so there is no white background left to remove.
@@ -98,14 +102,17 @@ Esse endereço não está certo.	That address isn't right.
 Esse endereço não faz sentido.	That address doesn't make sense.
 Esse endereço não serve: precisa de https, ou ser deste computador ou da rede da casa.	That address won't do: it needs https, or to be of this computer or of the home network.
 Esse endereço não é uma página de texto.	That address isn't a text page.
+Esse era o último passo. Diga "terminei a receita" para encerrar.	That was the last step. Say "I finished the recipe" to end.
 Esse lugar está fora dos monitores.	That place is outside the monitors.
 Esse não é um endereço. Ele é parecido com meu-pc.minha-rede.ts.net:8443, e quem dá é o Tailscale.	That is not an address. It looks like my-pc.my-network.ts.net:8443, and Tailscale is who gives it.
 Esse tipo de desenho eu não faço.	That kind of drawing I don't do.
 Esta IA não conversa desse jeito.	This AI doesn't talk that way.
 Esta janela é de outro assistente ({}). Só mexo nela quando o pedido diz o nome dele.	This window belongs to another assistant ({}). I only touch it when the request says its name.
+Esta receita não tem lista de ingredientes.	This recipe has no ingredient list.
 Este PDF está protegido, e eu ainda não leio um assim. Abra ele e salve uma cópia sem proteção.	This PDF is protected, and I don't read those yet. Open it and save an unprotected copy.
 Este PDF não tem texto escrito: as páginas são imagens, e ler as letras de uma imagem eu ainda não sei por aqui.	This PDF has no written text: its pages are pictures, and I can't read the letters of a picture here yet.
 Este convite abre neste computador. Para o celular, veja o LEIA-ME.txt.	This invite opens on this computer. For the phone, see LEIA-ME.txt.
+Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos.	This step doesn't mention a time. Say, for example: 10 minute timer.
 Este sistema não tem o curl, e é ele que busca páginas.	This system doesn't have curl, which is what fetches pages.
 Estou sem a imagem da janela: {}. Sigo pelos nomes do que há na tela.	I don't have the picture of the window: {}. I'll go by the names of what is on the screen.
 Estudando como desenhar {}	Studying how to draw {}
@@ -126,6 +133,7 @@ Guardado: quem pensa também desenha.	Saved: the one that thinks also draws.
 Guardado: {} está sem teto.	Saved: {} has no ceiling.
 Guardado: {} faz os desenhos. {}.	Saved: {} makes the drawings. {}.
 Guardado: {} para ao chegar a {} tokens no dia.	Saved: {} stops at {} tokens in a day.
+Guardei {}: {}{}. Diga "cozinhar {}" para começar.	I saved {}: {}{}. Say "cook {}" to start.
 Indo para {}	Going to {}
 Ir para a janela {}	Go to the window {}
 Isso abriria um programa baixado: {}. Abro?	That would open a downloaded program: {}. Open it?
@@ -169,6 +177,7 @@ Não achei a sua pasta neste computador, e é nela que eu guardo o desenho para 
 Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.	I couldn't find your folder on this computer, and that is where the notices are kept.
 Não achei essa cor no desenho, então não mexi em nada.	I couldn't find that color in the drawing, so I didn't change anything.
 Não achei isso no desenho que está na folha: {}. {}Não mexi em nada.	I couldn't find this in the drawing on the sheet: {}. {}I didn't change anything.
+Não achei isso nos ingredientes.	I couldn't find that in the ingredients.
 Não achei nada separado para mexer nesse desenho. Não mexi em nada.	I couldn't find anything separate to change in this drawing. I didn't change anything.
 Não achei o total na tela, então o último passo fica com você.	I couldn't find the total on the screen, so the last step is yours.
 Não achei para onde arrastar.	I couldn't find where to drag it.
@@ -245,6 +254,7 @@ O próximo passo fica em uma tela anterior, então voltei.	The next step is on a
 O que era transparente ficou branco.	What was transparent became white.
 O que eu faria:	What I would do:
 O que eu tenho nele: {}. 	What I have in it: {}. 
+O que vai ser feito, exatamente:	What will be done, exactly:
 O serviço {}	The service {}
 O sistema não guardou a chave.	The system didn't keep the key.
 O sistema vai abrir a captura de tela dele. Escolha só a janela “{}”, e não a tela inteira.	The system will open its screen capture. Choose only the window “{}”, and not the whole screen.
@@ -276,6 +286,7 @@ Parei no meio do texto.	I stopped in the middle of the text.
 Parei. Nada mais vai ser feito.	I stopped. Nothing else will be done.
 Parei. Não mexi em nada.	I stopped. I didn't touch anything.
 Passar o mouse não mostrou nada, então abri o item.	Hovering showed nothing, so I opened the item.
+Passo {} de {}. {}	Step {} of {}. {}
 Pensando no que pesquisar	Thinking about what to search for
 Pensando…	Thinking…
 Pesquisando como fazer	Looking up how to do it
@@ -295,6 +306,7 @@ Pronto, pelo caminho que eu já sabia.	Done, using a way I already knew.
 Pronto, tirei o fundo branco. A imagem está em {}. {} continua como estava.	Done, I removed the white background. The picture is at {}. {} is still as it was.
 Página {}	Page {}
 Quem desenha: {}	Who draws: {}
+Receita encerrada. Bom apetite!	Recipe finished. Enjoy your meal!
 Recortando a peça: {}	Cutting out the piece: {}
 Relógio do processador: {}	Processor clock: {}
 Rolando a tela	Scrolling
@@ -308,6 +320,7 @@ Sem ver a tela: {}	Without seeing the screen: {}
 Senha é você quem digita. Escreva e me peça para continuar.	Passwords are for you to type. Type it and ask me to go on.
 Senha, documento e cartão é você quem digita. Escreva e me peça para continuar.	Passwords, documents and cards are for you to type. Type it in and ask me to continue.
 Separando as peças de {}	Working out the parts of {}
+Suas receitas:	Your recipes:
 Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele	Only what you ask to be drawn and the drawing itself go to its service
 Só seguro uma tecla ou um atalho por vez.	I can only hold one key or one shortcut at a time.
 Tem mais de uma coisa com esse nome no desenho: {} ({}). Diga qual: a da esquerda, a da direita, a maior, ou todas.	There is more than one thing with that name in the drawing: {} ({}). Say which one: the one on the left, the one on the right, the biggest, or all of them.
@@ -319,6 +332,7 @@ Tentei montar essa mudança, conferi e não ficou boa, então não mexi no desen
 Tentei vários caminhos e não consegui	I tried several ways and couldn't do it
 Terminal e senhas ficam só com você.	Terminals and passwords are yours only.
 Terminal, senhas e segurança do Windows ficam só com você.	Terminal, passwords and Windows security are yours alone.
+Timer de {} correndo. Toca às {}.	Timer for {} running. It rings at {}.
 Tirar um print	Take a screenshot
 Travei aqui. Posso mandar uma imagem desta janela para a sua IA, para eu entender melhor?	I'm stuck here. Can I send a picture of this window to your AI, so I can understand it better?
 Tudo bem, não fiz isso.	Okay, I didn't do that.
@@ -326,6 +340,7 @@ Tudo bem, não vou {}.	Okay, I won't {}.
 Um serve	One fits
 Use boxbox-linha avisa, avisa ligar ou avisa desligar.	Use boxbox-linha notify, notify on or notify off.
 Use boxbox-linha idioma pt, en ou sistema.	Use boxbox-linha language pt, en or system.
+Vamos de {}. {}. Diga "ingredientes" para ouvir a lista ou "próximo" para seguir.\n	Let us make {}. {}. Say "ingredients" to hear the list or "next" to continue.\n
 Vendo as opções de {}	Looking at the options for {}
 Vendo o que aparece com o mouse em cima	Seeing what shows up under the mouse
 Vendo o que aparece em {}	Looking at what shows up on {}
@@ -337,7 +352,7 @@ Você pôs ela para este tipo de pedido	You picked it for this kind of request
 [s = sim, Enter = não, parar = para tudo]	[y = yes, Enter = no, stop = stops everything]
 \n(li {} das {} páginas)	\n(I read {} of the {} pages)
 \nConvite: {}\n{}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha.	\nInvite: {}\n{}\nGood for 15 minutes and three devices. Enter makes another one, forget disconnects every device, stop closes it.
-\nO que vai ser feito, exatamente:\n  {}	\nWhat will be done, exactly:\n  {}
+\nDiga "cozinhar" e o nome.	\nSay "cook" and its name.
 \n\nIsso é o que cada página diz hoje. Confira antes de passar seus dados, e desconfie de quem cobra para dar algo de graça.	\n\nThis is what each page says today. Check before giving your details, and be wary of anyone who charges to give something for free.
 a barra de rolagem desta janela não aceita ser movida pela acessibilidade	the scroll bar of this window can't be moved through accessibility
 a chave foi recusada	the key was refused
@@ -553,6 +568,7 @@ você já mudou “{}”: estava {} e agora está {}. Clicar de novo desfaz. Se 
 {} não usa chave, ou eu não conheço.	{} doesn't use a key, or I don't know it.
 {} não é uma imagem PNG ou JPEG que eu consiga ler, então não mexi nela.	{} is not a PNG or JPEG picture that I can read, so I didn't touch it.
 {} parada	{} stopped
+{} passos	{} steps
 {} servem	{} fit
 {} tokens, e {} sem informar	{} tokens, and {} not reported
 {} volta a ser usada.	{} is used again.
