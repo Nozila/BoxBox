@@ -5,7 +5,7 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_, Line4_, Shut4_, Sums4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_, Line4_, Shut4_, Sums4_, Stuck4_ }) a(); }
         sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
         static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
         /// Asked by voice in one conversation, answered while the person writes in another one.
@@ -51,6 +51,12 @@ namespace BoxBox
             List<object[]> l = Wits.Figures_("Janela: x\n1 item Hotel, US$ 20,00\n2 item Museu, US$ 30,00\n3 item Almoço, R$ 40,00"); Check("dólar não vira real", l.Count == 3 && Wits.Sum("soma", null, new List<object[]> { l[0], l[1] }) == "US$ 50,00 (US$ 20,00 + US$ 30,00)" && Wits.Sum("soma", null, new List<object[]> { l[0], l[2] }) == null);
             Func<string, string, string, string> had = Inquiry.Think; try { Inquiry.Think = delegate(string system, string user, string shape) { List<string> n = new List<string>(System.Text.RegularExpressions.Regex.Match(shape, "parte1:string:([^,]*)").Groups[1].Value.Split('/')); n.Remove("nenhum"); for (int i = 0; i < 4; i++) if (i >= n.Count) n.Add("nenhum"); return "{\"conta\":\"soma\",\"inteiro\":\"nenhum\",\"parte1\":\"" + n[0] + "\",\"parte2\":\"" + n[1] + "\",\"parte3\":\"" + n[2] + "\",\"parte4\":\"" + n[3] + "\"}"; };
                 string four = "Janela: x.exe - Gastos da viagem\n1 item Hotel, R$ 100\n2 item Museu, R$ 20\n3 item Almoço, R$ 30\n4 item Ônibus, R$ 10", ask = "quanto deu ao todo os gastos da viagem?"; string whole = Wits.Reckon(ask, null, four), cut = Wits.Reckon(ask, null, four + "\n5 item Lanche, R$ 15"); Check("com mais parcelas do que cabem na conta, nenhuma soma é dita (" + whole + " / " + cut + ")", whole != null && whole.StartsWith("R$ 160,00") && cut == null); } finally { Inquiry.Think = had; }
+        }
+        /// A window that hangs has one thread waiting for it, and not one more at each look.
+        static void Stuck4_()
+        {
+            int asked = 0; IntPtr h = new IntPtr(-4444); using (System.Threading.ManualResetEvent go = new System.Threading.ManualResetEvent(false)) { Func<System.Drawing.Bitmap> draw = delegate { System.Threading.Interlocked.Increment(ref asked); go.WaitOne(20000); return null; }; System.Drawing.Bitmap a = Hands.Drawn(h, draw, 300), b = Hands.Drawn(h, draw, 300); Check("janela travada não junta leituras presas", a == null && b == null && asked == 1); go.Set(); System.Threading.Thread.Sleep(200); }
+            using (System.Drawing.Bitmap c = Hands.Drawn(new IntPtr(-4445), delegate { return new System.Drawing.Bitmap(4, 4); }, 5000)) Check("a que responde é desenhada", c != null && c.Width == 4);
         }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
