@@ -64,8 +64,8 @@ namespace BoxBox
         {
             List<Artist.Shape> kin = Anatomy.Kin(l, root), face = Line(l, hit[0].What); kin.RemoveAll(delegate(Artist.Shape s) { return face.Contains(s); }); bool word = hit.Exists(delegate(Seen e) { return e.Word; }); if (!word && Is(hair, root)) { Cut(l, kin, hit, n.K); return true; }
             bool[] keep = new bool[n.W * n.H]; foreach (Seen e in all) { if (kin.Contains(e.What) || e.Lips && Is(mouths, root)) continue; foreach (int i in e.At) for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { int u = i % n.W + x, v = i / n.W + y; if (u >= 0 && v >= 0 && u < n.W && v < n.H) keep[v * n.W + u] = true; } }
-            List<int> mine = n.On(n.Of(kin)); if (mine.Count == 0 || mine.Count > n.W * n.H * .3) return false; Artist.Shape on = Up(l, root); if (on != null && Vista.Scene(on, sheet)) on = null; if (on == null && !word && Is(worn, root)) on = face.Count > 1 ? face[1] : null; bool tied = on != null && !word; bool[] hold = null, busy = new bool[n.W * n.H]; double held = 0; int at = l.IndexOf(root);
-            if (tied) hold = n.Of(new List<Artist.Shape> { on }); else
+            List<int> mine = n.On(n.Of(kin)); if (mine.Count == 0 || mine.Count > n.W * n.H * .3) return false; Artist.Shape on = Up(l, root); if (on != null && Vista.Scene(on, sheet)) on = null; if (!word && Is(worn, root)) on = face.Find(delegate(Artist.Shape s) { return !Is(eye, s) && !Is(mouth, s); }) ?? on; /* worn on the head that has the eyes, whatever it was said to be on */ bool tied = on != null && !word; bool[] hold = null, busy = new bool[n.W * n.H]; double held = 0; int at = l.IndexOf(root);
+            if (tied) { hold = n.Of(new List<Artist.Shape> { on }); if (Share(mine, hold) == 0) hold = null; } else
             {
                 Artist.Shape box = on; double least = double.MaxValue; if (box == null) for (int i = 0; i < at; i++) { Artist.Shape s = l[i]; if (kin.Contains(s) || s.Fill.IsEmpty || s.Text != null || Vista.Scene(s, sheet)) continue; double big = Anatomy.Area(s); if (big < least && big > mine.Count * n.K * n.K * 1.5 && Share(mine, n.Of(new List<Artist.Shape> { s })) > .85) { box = s; least = big; } }
                 if (box != null) { hold = n.Of(new List<Artist.Shape> { box }); held = Math.Min(.985, Share(mine, hold)); } List<Artist.Shape> under = box == null ? new List<Artist.Shape>() : Line(l, box); foreach (Artist.Shape s in l) if (s.Of == null && s.Text == null && !kin.Contains(s) && !under.Contains(s) && !Vista.Scene(s, sheet) && (box == null || !Anatomy.Box(s).Contains(Anatomy.Box(box)))) n.Put(s, busy);
@@ -77,7 +77,7 @@ namespace BoxBox
                 for (int dy = y0; dy <= y1; dy++) for (int dx = x0; dx <= x1; dx++)
                 {
                     double cost = dx * dx * (up ? 4 : 1) + dy * dy * (root.Casts ? 9 : 1); if (cost >= best) continue; int touch = 0, crowd = 0; bool bad = false; foreach (int i in dots) { int x = i % n.W + dx, y = i / n.W + dy; if (x < 0 || y < 0 || x >= n.W || y >= n.H) continue; int j = y * n.W + x; if (keep[j]) { bad = true; break; } if (hold != null && hold[j]) touch++; if (busy[j]) crowd++; }
-                    if (bad || tied && touch < Math.Max(2, dots.Count * .03) || !tied && hold != null && touch < dots.Count * held || crowd > dots.Count * (was + .03)) continue; best = cost; bx = dx; by = dy;
+                    if (bad || tied && hold != null && touch < Math.Max(2, dots.Count * .03) || !tied && hold != null && touch < dots.Count * held || crowd > dots.Count * (was + .03)) continue; best = cost; bx = dx; by = dy;
                 }
                 if (best == double.MaxValue) continue; foreach (Artist.Shape s in kin) { Anatomy.Bend(s, delegate(PointF p) { PointF q = small(p); return new PointF(q.X + bx * n.K, q.Y + by * n.K); }); if (!s.Ink.IsEmpty) s.Width = Math.Max(Math.Min(s.Width, 3), s.Width * k); } return true;
             }
