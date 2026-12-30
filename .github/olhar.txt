@@ -1,36 +1,35 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
-now
-now:gta
-now:new pt
-now:gta:pro en
-now:gta:w=900:h=620 pt
-now:w=1920:h=1040 pt
-machine
-machine:s700 pt
-machine:falha pt
+now pt
+now:gta pt
+now:light pt
+now:x2 pt
+now:vazio pt
+machine pt
+machine:light pt
+machine:x2 pt
 day
 day:agenda
-day:new pt
+day:new
 day:falha pt
-day:lendo pt
-day:voice pt
-day:light pt
-day:agenda:w=900:h=620
+day:light:agenda pt
+day:x2:agenda pt
+day:new:w=900:h=620 pt
 day:agenda:w=1920:h=1040 pt
 talk
 talk:new
 talk:steps pt
-talk:chat pt
-talk:meio pt
-talk:pensando pt
-talk:doing pt
-talk:light pt
-talk:steps:light en
-talk:falha pt
+talk:x2 pt
+talk:steps:x2 pt
+talk:falha
 talk:lendo pt
-talk:w=900:h=620
-talk:new:w=900:h=620 pt
+talk:new:light pt
+talk:doing:light pt
+talk:falha:w=900:h=620 pt
+talk:new:w=1920:h=1040 pt
 talk:w=1920:h=1040 pt
-talk:hear pt
 talk:clip pt
-talk:quem pt
+games:bfsel pt
+games:bfsel:mudo
+games:bfsel:mudo:light pt
+hud pt
+hud:o3 pt
