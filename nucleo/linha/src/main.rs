@@ -14,6 +14,7 @@ use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
 use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
+use boxbox_linha::playing::Games;
 use boxbox_linha::screen::Reader;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::process::ExitCode;
@@ -36,7 +37,10 @@ O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1
   BOXBOX_MOTOR_PORTA     a porta dela
   BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma
   BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um. O mage-4b trabalha olhando a janela a cada passo
-  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela";
+  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela
+  BOXBOX_MOTOR_COM_JOGO  sim, para ela trabalhar também com um jogo aberto. Sem isso, ela espera o jogo fechar
+  BOXBOX_RESERVA_PORTA   outra IA deste computador, que continua a tarefa quando um jogo abre. Escolha uma que não use a
+                         placa de vídeo. _CHAVE, _MODELO e _VE valem como nas de cima";
 
 const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
 
@@ -89,22 +93,39 @@ fn no(why: &str) -> End {
     End { says: why.to_owned(), ..End::default() }
 }
 
+/// The AI of this computer whose port, key and model are in the variables that begin like this.
+fn named(name: &str, stop: &Stop) -> Option<Engine> {
+    let says = |part: &str| std::env::var(format!("{name}_{part}")).unwrap_or_default();
+    let engine = Engine::new(says("PORTA").trim().parse().ok()?, says("CHAVE").trim(), &says("MODELO"))?;
+    Some(engine.seeing(yes(&says("VE"))).until(stop))
+}
+
+fn yes(said: &str) -> bool {
+    said.trim().eq_ignore_ascii_case("sim")
+}
+
+/// It leaves the computer to a game that is open, unless the person said otherwise.
 fn engine(stop: &Stop) -> Option<Engine> {
-    let says = |name: &str| std::env::var(name).unwrap_or_default();
-    let port = says("BOXBOX_MOTOR_PORTA").trim().parse().ok()?;
-    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.seeing(says("BOXBOX_MOTOR_VE").trim().eq_ignore_ascii_case("sim")).until(stop))
+    let engine = named("BOXBOX_MOTOR", stop)?;
+    let stays = yes(&std::env::var("BOXBOX_MOTOR_COM_JOGO").unwrap_or_default());
+    Some(if stays { engine } else { engine.leaving(Games::here()) })
+}
+
+/// The one that goes on when a game opens. What it runs on is up to the person, so it does not leave.
+fn reserve(stop: &Stop) -> Option<Engine> {
+    named("BOXBOX_RESERVA", stop)
 }
 
 /// Does the request, or only says how it would be done.
 fn does(request: &str, only_plan: bool) -> End {
     let stop = Stop::default();
-    let (engine, mut reader, mut clock) = (engine(&stop), Reader::new(request, &stop), Clock::default());
+    let (engine, reserve, mut reader, mut clock) = (engine(&stop), reserve(&stop), Reader::new(request, &stop), Clock::default());
     let mind = engine.as_ref().map(|e| e as &dyn Mind);
     let (apps, browser) = reader.installed();
     // The voice wrote what it heard: from here on the request has the name that the program really has.
     let request = &apps::heard(request, &apps, browser.as_deref());
     reader = reader.about(request);
-    if mind.is_some_and(Mind::native) {
+    if mind.is_some_and(Mind::native) || reserve.as_ref().is_some_and(Mind::native) {
         reader = reader.wide(WIDE as usize);
     }
     let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point() };
@@ -122,6 +143,7 @@ fn does(request: &str, only_plan: bool) -> End {
     };
     let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
     agent.stop = stop;
+    agent.reserve = reserve.iter().map(|e| e as &dyn Mind).collect();
     agent.month_first = home::month_first();
     agent.plans = Some(&plans);
     agent.apps = apps;

@@ -18,8 +18,8 @@ namespace BoxBox
         /// One drawing. Box: the part of its sheet that was painted; Part: where that part is in the room of the program, from 0 to 1; Room: the size of the room, in dots.
         internal sealed class Leaf
         {
-            public string What; public List<Artist.Shape> Shapes; public SizeF Sheet; public RectangleF Box, Part; public Size Room; public DateTime When; public byte[] Face;
-            internal Leaf Twin() { return new Leaf { What = What, Shapes = new List<Artist.Shape>(Shapes), Sheet = Sheet, Box = Box, Part = Part, Room = Room, When = When, Face = Face }; }
+            public string What; public List<Artist.Shape> Shapes; public SizeF Sheet; public RectangleF Box, Part; public Size Room, Own; /* Own: of the picture that was painted, before it was put in the middle of a white one */ public DateTime When; public byte[] Face;
+            internal Leaf Twin() { return new Leaf { What = What, Shapes = new List<Artist.Shape>(Shapes), Sheet = Sheet, Box = Box, Part = Part, Room = Room, Own = Own, When = When, Face = Face }; }
         }
         /// What is in the file: the pieces as the drawing every AI writes.
         public sealed class Page { public string Nome { get; set; } public string Desenho { get; set; } public string Lugar { get; set; } public string Quando { get; set; } public string Cara { get; set; } }
@@ -52,8 +52,21 @@ namespace BoxBox
         /// Keeps what was painted, with the sheet as it was left. The one it was before stays too: whoever undoes the change goes back to it.
         internal static void Keep(string folder, Leaf leaf, Bitmap sheet)
         {
-            if (folder == null || leaf == null || leaf.Shapes == null || leaf.Shapes.Count == 0 || sheet == null) return; List<Page> l = All(folder); Page p = new Page { Nome = leaf.What, Desenho = Write(leaf.Shapes, leaf.Sheet), Quando = Store.Stamp(DateTime.Now), Cara = Convert.ToBase64String(Look(sheet)), Lugar = string.Join(" ", new string[] { N(leaf.Box.X), N(leaf.Box.Y), N(leaf.Box.Width), N(leaf.Box.Height), F(leaf.Part.X), F(leaf.Part.Y), F(leaf.Part.Width), F(leaf.Part.Height), sheet.Width.ToString(), sheet.Height.ToString() }) }; l.Add(p); while (l.Count > Most) l.RemoveAt(0); Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l));
+            if (folder == null || leaf == null || leaf.Shapes == null || sheet == null) return; List<Page> l = All(folder); Page p = new Page { Nome = leaf.What, Desenho = Write(leaf.Shapes, leaf.Sheet), Quando = Store.Stamp(DateTime.Now), Cara = Convert.ToBase64String(Look(sheet)), Lugar = string.Join(" ", new string[] { N(leaf.Box.X), N(leaf.Box.Y), N(leaf.Box.Width), N(leaf.Box.Height), F(leaf.Part.X), F(leaf.Part.Y), F(leaf.Part.Width), F(leaf.Part.Height), sheet.Width.ToString(), sheet.Height.ToString() }) }; l.Add(p); while (l.Count > Most) l.RemoveAt(0); Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l));
         }
+        /// The sheet as it was before each change, for "desfaz": the picture itself, so that what the person drew there comes back too.
+        public sealed class Was { public string Arquivo { get; set; } public string Depois { get; set; } }
+        internal const string Back = "desenho-antes.json"; const int Deep = 5; static string open_; static bool undo_;
+        static List<Was> Stack(string folder) { try { string f = Path.Combine(folder, Back); List<Was> l = !File.Exists(f) ? null : new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<List<Was>>(Store.Text(f)); if (l != null) { l.RemoveAll(delegate(Was w) { return w == null || w.Arquivo == null || Path.GetFileName(w.Arquivo) != w.Arquivo || !File.Exists(Path.Combine(folder, w.Arquivo)); }); return l; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return new List<Was>(); }
+        static void Stack(string folder, List<Was> l) { while (l.Count > Deep) { Gone(folder, l[0]); l.RemoveAt(0); } Store.Write(Path.Combine(folder, Back), new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l)); }
+        static void Gone(string folder, Was w) { try { File.Delete(Path.Combine(folder, w.Arquivo)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        internal static bool Has(string folder) { return folder != null && Stack(folder).Count > 0; }
+        /// Right before the brush touches the sheet. undo: it is going back, and nothing new is kept.
+        internal static void Before(string folder, Bitmap sheet, bool undo) { undo_ = undo; open_ = null; if (folder == null || undo) return; try { string name = "desenho-antes-" + DateTime.Now.Ticks + ".png"; sheet.Save(Path.Combine(folder, name), System.Drawing.Imaging.ImageFormat.Png); List<Was> l = Stack(folder); l.Add(new Was { Arquivo = name }); Stack(folder, l); open_ = name; } catch (System.Runtime.InteropServices.ExternalException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        /// Right after: how it was left, so that "desfaz" is only for this sheet.
+        internal static void After(string folder, Bitmap sheet, bool undone) { if (folder == null) return; List<Was> l = Stack(folder); if (undone) { if (undo_ && l.Count > 0) { Gone(folder, l[l.Count - 1]); l.RemoveAt(l.Count - 1); Stack(folder, l); } undo_ = false; return; } Was w = open_ == null ? null : l.Find(delegate(Was x) { return x.Arquivo == open_; }); open_ = null; if (w == null) return; w.Depois = Convert.ToBase64String(Look(sheet)); Stack(folder, l); }
+        /// How this sheet was before the last change. null when it is not this one. A change that was stopped in the middle has no "after", and can be undone too.
+        internal static Bitmap Last(string folder, Bitmap sheet) { if (folder == null) return null; List<Was> l = Stack(folder); if (l.Count == 0) return null; Was w = l[l.Count - 1]; try { if (w.Depois != null && Apart(Convert.FromBase64String(w.Depois), Look(sheet)) > .06) return null; using (Bitmap b = new Bitmap(Path.Combine(folder, w.Arquivo))) return Math.Abs(b.Width / (double)b.Height - sheet.Width / (double)sheet.Height) > .03 ? null : new Bitmap(b); } catch (FormatException) { return null; } catch (ArgumentException) { return null; } }
         static string F(float v) { return v.ToString("0.######", CultureInfo.InvariantCulture); }
         /// The drawing that is on the sheet now, when it is one of these. null: somebody else made it, or it was changed too much.
         internal static Leaf Find(string folder, Bitmap sheet)

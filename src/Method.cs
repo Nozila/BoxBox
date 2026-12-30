@@ -9,7 +9,9 @@ namespace BoxBox
     {
         internal static readonly string[] Parts = { "aba", "direto", "foco", "longe", "busca", "cego", "espero", "efeito", "desvio", "carga", "perto", "partes", "enxuto" };
         /// The parts that are off, with commas between them; "metodo" is all of them. Only to compare.
-        internal static volatile string Off = Environment.GetEnvironmentVariable("BOXBOX_TESTE_SEM") ?? "";
+        internal static volatile string Off = Without(Environment.GetCommandLineArgs(), Environment.GetEnvironmentVariable("BOXBOX_TESTE_SEM"));
+        /// Only when the program was opened to be tested: a variable that was left in Windows, or put there by another program, does not take from the person what keeps the agent from answering a question that nobody read.
+        internal static string Without(string[] args, string asked) { return args != null && args.Length > 1 && args[1] == "--test" ? asked ?? "" : ""; }
         static readonly Dictionary<string, int> used = new Dictionary<string, int>();
         internal static bool On(string part) { string off = Off; return off == "" || off != "metodo" && Array.IndexOf(off.Split(','), part) < 0; }
         /// How many times each part really did something: a part that never acts explains no difference.

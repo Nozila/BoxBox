@@ -1,6 +1,6 @@
 """A small window for the test of the real screen. Everything that happens in it is written in a file, line by line.
 
-caderno.py <title> <file> [aberto | conversa | terminal]
+caderno.py <title> <file> [aberto | conversa | pasta | gaveta | terminal] [how far from the left]
 """
 import sys
 
@@ -13,6 +13,9 @@ kind = sys.argv[3] if len(sys.argv) > 3 else ""
 if kind == "terminal":
     # The name that the system tells of the program is the one of a terminal. It is read once, when the toolkit begins.
     GLib.set_prgname("xterm")
+if kind == "pasta":
+    # And here the one of what shows the folders.
+    GLib.set_prgname("org.gnome.Nautilus")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
@@ -29,6 +32,8 @@ def called(widget, name):
 
 window = Gtk.Window(title=title)
 window.set_default_size(500, 400)
+if len(sys.argv) > 4 and sys.argv[4]:
+    window.move(int(sys.argv[4]), 60)
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
 window.add(box)
 
@@ -62,18 +67,48 @@ def notebook():
     box.pack_start(scroll, True, True, 0)
 
 
-def desk():
-    """No password: something to drag, somewhere to drop it, something to copy and a red stripe."""
+def paper():
+    """Something to drag."""
     note = Gtk.Button(label="Bilhete")
     note.drag_source_set(Gdk.ModifierType.BUTTON1_MASK, [], Gdk.DragAction.COPY)
     note.drag_source_add_text_targets()
     note.connect("drag-begin", lambda *_: tell("bilhete saiu"))
     note.connect("drag-data-get", lambda _w, _c, data, _i, _t: data.set_text("bilhete", -1))
-    note.connect("drag-end", lambda *_: tell("arrasto acabou"))
+    return note
+
+
+def drawer():
+    """Somewhere to drop it."""
     case = Gtk.Button(label="Caixa")
     case.drag_dest_set(Gtk.DestDefaults.ALL, [], Gdk.DragAction.COPY)
     case.drag_dest_add_text_targets()
     case.connect("drag-data-received", lambda _w, _c, _x, _y, data, _i, _t: tell(f"caixa recebeu {data.get_text()}"))
+    return case
+
+
+def folder():
+    """Only what is dragged, and it says when it went."""
+    note, status = paper(), Gtk.Label(label="Nada levado")
+
+    def on_end(*_):
+        tell("arrasto acabou")
+        status.set_text("Bilhete levado")
+
+    note.connect("drag-end", on_end)
+    for widget in (Gtk.Label(label="Documentos"), Gtk.Label(label="Fotos"), note, status, Gtk.Button(label="Voltar"), Gtk.Button(label="Subir")):
+        box.add(widget)
+
+
+def chest():
+    """Only where it is dropped."""
+    for widget in (Gtk.Label(label="Primeira gaveta"), Gtk.Label(label="Vazia"), drawer(), Gtk.Label(label="Chaves"), Gtk.Button(label="Abrir"), Gtk.Button(label="Fechar gaveta")):
+        box.add(widget)
+
+
+def desk():
+    """No password: something to drag, somewhere to drop it, something to copy and a red stripe."""
+    note, case = paper(), drawer()
+    note.connect("drag-end", lambda *_: tell("arrasto acabou"))
     clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
     copy = Gtk.Button(label="Copiar")
     copy.connect("clicked", lambda _: clipboard.set_text("bolo da Helena", -1))
@@ -106,7 +141,7 @@ def talk():
         box.add(widget)
 
 
-{"aberto": desk, "conversa": talk}.get(kind, notebook)()
+{"aberto": desk, "conversa": talk, "pasta": folder, "gaveta": chest}.get(kind, notebook)()
 
 
 def on_key(_, event):

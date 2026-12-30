@@ -6,13 +6,14 @@ use super::{on, place, place_by, Ask, Id, Linux, Seen, ACTIVE, ROOT, SHOWING};
 use crate::picture::Picture;
 use crate::screen::{cannot, private};
 use boxbox_agente::agent::Stop;
-use boxbox_agente::carry::{along, go, End, Mouse, Point};
+use boxbox_agente::carry::{along, go, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost};
 use boxbox_guarda::guard::Area;
 use std::thread::sleep;
 use std::time::{Duration, SystemTime};
 
 pub(super) const BEHIND: &str = "a janela certa não está na frente, e no Wayland só você pode trazê-la. Clique nela e me peça de novo. Não fiz nada";
+const NOT_LENT: &str = "no Wayland o mouse só vai aonde o sistema deixar, e eu não peço essa permissão só para olhar. Não passei o mouse ali";
 const UNSURE: &str = "não consegui confirmar que a imagem é da janela certa, então joguei fora";
 
 /// The mouse of the portal with the button down. Its places count from the corner of the window, not of the screen.
@@ -88,7 +89,7 @@ fn hold(mut hand: Hand, from: Point, how: &mut dyn FnMut(&mut Hand) -> End) -> R
         // Who asked to stop is told so by the loop.
         End::Dropped | End::Halted => Ok(()),
         End::Covered => Err(cannot("a janela mudou no caminho, então devolvi ao lugar o que eu estava arrastando")),
-        End::Broken => Err(cannot("o sistema parou de obedecer no meio, e soltei o que eu estava arrastando")),
+        End::Broken | End::Missed => Err(cannot("o sistema parou de obedecer no meio, e soltei o que eu estava arrastando")),
     }
 }
 
@@ -155,6 +156,19 @@ impl Linux {
         let (bus, stop, title) = (self.bus().map_err(Lost::Broken)?, self.stop.clone(), self.whole.0.clone());
         let hand = Hand { portal: self.portal()?, bus: &*bus, window: window.clone(), title, to: None, stop };
         hold(hand, from, &mut |hand| along(hand, &line))
+    }
+
+    /// The mouse stays over a point of the window. It is only a look, so nobody is asked anything for it: it is done where the mouse
+    /// was already lent, for a click or a drag. Nobody tells where it was, so it does not go back.
+    pub(super) fn over_there(&mut self, window: &Id, at: Point) -> Result<(), Lost> {
+        if !self.portal()?.lent(&format!("{}{}", window.own, window.path)) {
+            return Err(cannot(NOT_LENT));
+        }
+        let point = self.within(window, &[at], "não passei o mouse ali")?.first().copied().ok_or(Lost::Changed)?;
+        let portal = self.portal()?;
+        portal.walk((point.0 - 1, point.1)).and_then(|()| portal.walk(point)).map_err(cannot)?;
+        sleep(Duration::from_millis(900));
+        Ok(())
     }
 
     /// The same points counted from the corner of the window, with the mouse of the portal over it. `so` is what was not done when
@@ -261,7 +275,8 @@ impl Linux {
         self.after_asking(false)?;
         let stop = self.stop.clone();
         let hand = Hand { portal: self.portal()?, bus: &*bus, window: a.window.clone(), title: a.title.clone(), to: Some(b.clone()), stop };
-        hold(hand, from, &mut |hand| go(hand, from, to))
+        let way = route(&[], from, to).ok_or(Lost::Changed)?;
+        hold(hand, from, &mut |hand| go(hand, from, &way))
     }
 
     /// The picture of the window it works in, that has to be the one in front before and after it is taken.
@@ -273,15 +288,18 @@ impl Linux {
             return Err(cannot(BEHIND));
         }
         let since = SystemTime::now();
-        let file = self.portal()?.shot().map_err(cannot)?;
-        let same = window.states(&*bus).is_some_and(|s| on(s, ACTIVE)) && window.name(&*bus).as_deref() == Some(&title);
+        let (file, by_hand) = self.portal()?.shot(&title).map_err(cannot)?;
+        // The window of the system was in front, and this one takes a moment to be again.
+        let same = (!by_hand || self.in_front(&window)?) && window.states(&*bus).is_some_and(|s| on(s, ACTIVE)) && window.name(&*bus).as_deref() == Some(&title);
         // It is deleted also when it is not wanted, and then nobody opens it.
         let data = collect(&file, since, same);
         if !same {
             return Err(cannot(UNSURE));
         }
         let picture = data.and_then(|d| Picture::read(&d)).ok_or_else(|| cannot("não consegui ler a imagem que o portal do sistema tirou"))?;
-        let all = place_by(&*bus, &window, "1").filter(|a| alike(&picture, *a)).ok_or_else(|| cannot(UNSURE))?;
+        // One that the person took may be of anything: only its size says which window it is of, and only when no other has it.
+        let fits = |a: &Area| if by_hand { whole(&picture, *a) && !rivals(&*bus, &window, (a.w, a.h)) } else { alike(&picture, *a) };
+        let all = place_by(&*bus, &window, "1").filter(fits).ok_or_else(|| cannot(UNSURE))?;
         let area = place(&*bus, &window).filter(|_| whole(&picture, all));
         Ok((picture, area))
     }

@@ -27,7 +27,7 @@ namespace BoxBox
         static IntPtr client; static int pipe, user; static Next next; static Free free;
         static string Join()
         {
-            if (IntPtr.Size != 8) return "old"; string f = Value(Root + @"\ActiveProcess", "SteamClientDll64") as string; object pid = Value(Root + @"\ActiveProcess", "pid"); if (f == null || !File.Exists(f) || !(pid is int) || (int)pid == 0) return "closed"; if (!Depot.By(f, Depot.Maker)) return "maker"; /* only a library signed by Valve is opened */ IntPtr m = LoadLibraryEx(f, IntPtr.Zero, 8); if (m == IntPtr.Zero) return "library";
+            if (IntPtr.Size != 8) return "old"; string f = Value(Root + @"\ActiveProcess", "SteamClientDll64") as string; object pid = Value(Root + @"\ActiveProcess", "pid"); if (f == null || !File.Exists(f) || !(pid is int) || (int)pid == 0) return "closed"; if (!Seal.By(f, Depot.Maker)) return "maker"; /* only a library signed by Valve is opened */ IntPtr m = LoadLibraryEx(f, IntPtr.Zero, 8); if (m == IntPtr.Zero) return "library";
             Create make = Of<Create>(m, "CreateInterface"); next = Of<Next>(m, "Steam_BGetCallback"); free = Of<Free>(m, "Steam_FreeLastCallback"); if (make == null || next == null || free == null) return "library"; int bad; foreach (string v in new string[] { "SteamClient020", "SteamClient021" }) { client = make(v, out bad); if (client != IntPtr.Zero) break; } if (client == IntPtr.Zero) return "library";
             pipe = Fare.At<PipeOf>(client, 0)(client); if (pipe == 0) return "closed"; user = Fare.At<UserOf>(client, 2)(client, pipe); return user == 0 ? "account" : null;
         }

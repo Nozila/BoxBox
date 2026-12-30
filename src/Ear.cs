@@ -47,7 +47,13 @@ namespace BoxBox
         static readonly Regex Faint = new Regex("^(?:a|e|ei|ey|em|he|hey|oi|o|k)?[bv]o(?:x|cs|ks|cks|ss|s|z)?e?(?:[bv]o(?:x|cs|ks|cks|ss|s|z)?e?|o)$");
         /// What only somebody talking to a computer says right after calling it. Used when the name is in doubt, so it is short on purpose.
         static readonly Regex Asks = new Regex(@"^(?:que horas? (?:sao|estao|e|tem)\b|que dia e hoje\b|como (?:esta|ta|anda) (?:o|a|meu|minha) (?:computador|pc|notebook|processador|placa|temperatura|jogo)\b|qual (?:e )?a (?:temperatura|hora|previsao)\b|quanto (?:e|sao|da) \d|(?:coloca|coloque|bota|aumenta|aumente|abaixa|abaixe|diminui|sobe|baixa|poe) (?:o |a |um )?(?:volume|brilho|som)\b|(?:anota|me lembra|lembra de|me avisa|pausa) )");
-        static bool Called(string rest) { string first = Regex.Match(Talk.Plain(rest), @"\p{L}+").Value; return Asks.IsMatch(string.Join(" ", Talk.Words(rest).ToArray()) + " ") || !first.EndsWith("r") /* "vou abrir" is somebody saying what they will do */ && !Talk.In(first, "agora ai entao por favor pode voce poderia consegue quero que me ei oi") && Reflex.Acts(rest); }
+        /// Orders that are only given to a computer, and the things of it that the other ones are done to. "Vó, abre a porta" is said to a person: the order alone does not tell, and what is opened does.
+        static readonly Regex Screen = new Regex(@"^(?:pesquis|clic|cliq|digit|minimiz|maximiz|acess|renome|instal|desenh|rabisc|google|search|click|type|minimize|maximize|install|draw)"), Machine = new Regex(@"\b(?:arquivos?|pastas?|abas?|sites?|paginas?|programas?|aplicativos?|apps?|planilhas?|navegador|chrome|edge|word|excel|whatsapp|zap|discord|youtube|gmail|spotify|instagram|google|steam|paint|downloads?|e ?mails?|bloco de notas|calculadora|computador|pc|notebook|internet|wi ?fi|bluetooth|volume|brilho|videos?|musicas?|playlists?|configuracoes|ajustes|prints?|jogos?|overlay|microfone|files?|folders?|tabs?|browser|website|notepad|calculator|computer|settings|music|games?)\b");
+        static bool Its(string rest, string first)
+        {
+            string p = string.Join(" ", Talk.Words(rest).ToArray()); if (Regex.IsMatch(p, @"^vai? \p{L}+[aei]r\b")) return false; /* "vai abrir a janela" tells what somebody will do */ if (Screen.IsMatch(first) || Machine.IsMatch(p) || Apps.Named(p).Count > 0) return true; Match m = Regex.Match(p, @"^\p{L}+ (?:(?:o|a|os|as|um|uma|meu|minha|the|my) )?(.+?)(?: (?:e|and|pra|para) .*)?$"); return m.Success && Exists(m.Groups[1].Value);
+        }
+        static bool Called(string rest) { string first = Regex.Match(Talk.Plain(rest), @"\p{L}+").Value; return Asks.IsMatch(string.Join(" ", Talk.Words(rest).ToArray()) + " ") || !first.EndsWith("r") /* "vou abrir" is somebody saying what they will do */ && !Talk.In(first, "agora ai entao por favor pode voce poderia consegue quero que me ei oi") && Reflex.Acts(rest) && Its(rest, first); }
         bool Is(string k, bool noisy) { return known.Contains(k) || target == "boxbox" && Twice.IsMatch(k) && (noisy || Crisp.IsMatch(k)) || target.Length >= 6 && k.Length >= 5 && Talk.Distance(k, target) <= 1; }
         static readonly Regex Starts = new Regex(@"^(?:a|e|ei|em|en|k|x)?[bvpmx]o\p{L}{0,8}$");
         /// Through hiss: may this have been said to it? Something at the beginning sounds like the first half of the name, or it asks for something. Whoever only talks in the same room is not worth a second reading, which takes 700 MB. Measured with two voices and strong hiss: it lets 33 of 34 calls go by, and six tenths of what was said around stay out.
@@ -153,13 +159,20 @@ namespace BoxBox
         readonly List<Said> past = new List<Said>(), claims = new List<Said>(); readonly Dictionary<string, DateTime> cool = new Dictionary<string, DateTime>(); readonly Dictionary<string, List<DateTime>> hour = new Dictionary<string, List<DateTime>>();
         DateTime awake, held, noting, summed, saidAt, after, hinted; string part, note, sum, said; int follow; // hinted: the name alone was said while another program listens too, so only an order right after it counts; said: the last request, for the next piece of it; after: when somebody began to speak again
         public bool Awake(DateTime now) { return now < awake || now < noting; }
+        /// A request was left in the middle, and its end may still come.
+        internal bool Halfway { get { return part != null; } }
         /// What was said in the last seconds, oldest first.
         public string Recent(int seconds, DateTime now) { StringBuilder b = new StringBuilder(); foreach (Said s in past) if ((now - s.At).TotalSeconds <= seconds) b.Append(b.Length > 0 ? ". " : "").Append(s.Text); return b.ToString(); }
         public void Forget() { past.Clear(); }
         /// Somebody pressed the button to speak: the name is not needed.
         public void Call(DateTime now, int seconds) { follow = 0; awake = now.AddSeconds(seconds); }
         /// Somebody is in the middle of a sentence: do not give up on it yet.
-        public void Hold(DateTime now) { if (now < awake && awake < now.AddSeconds(2)) awake = now.AddSeconds(2); if (part != null) held = now; if (said != null && after <= saidAt && now > saidAt) after = now; }
+        public void Hold(DateTime now)
+        {
+            if (now < awake && awake < now.AddSeconds(2)) { if (awake != reached) since = now; if ((now - since).TotalSeconds < Most) awake = reached = now.AddSeconds(2); } if (part != null && (now - split).TotalSeconds < Most) held = now; if (said != null && after <= saidAt && now > saidAt) after = now;
+        }
+        /// Seconds: longer than the longest sentence heard at once. Music or a television sound like somebody speaking and never write a word, and the request would wait for its end for ever, with the program listening to everybody.
+        const int Most = 30; DateTime reached, since, split; // reached: until where Hold took it, since when; split: when the request was left in the middle
         /// After answering, it listens a little longer without needing the name: twice in a row at most or, in a conversation, for as long as the person goes on answering.
         public void Answered(DateTime end, bool on, bool chat = false) { said = null; if (on && follow < (chat ? 60 : 2)) { follow++; awake = end.AddSeconds(8); } else awake = DateTime.MinValue; }
         /// It was stopped: neither the half of a sentence that was waiting for its end nor the rest of the last request come back after that.
@@ -189,9 +202,9 @@ namespace BoxBox
             if (tail == null) { Hint more = Grow(text, now); if (more != null) return more; }
             if (tail != null)
             {
-                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) return Stopped(); if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
+                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) return Stopped(); if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = split = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
             }
-            if (now < awake && (!busy || follow == 0 || Wake.Clear(text))) { if (Cues.Stop(text)) return Stopped(); if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
+            if (now < awake && (!busy || follow == 0 || Wake.Clear(text))) { if (Cues.Stop(text)) return Stopped(); if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = split = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
             if (d.Stove != null && Cook.Command(text) != null || d.Trip != null && Brain.Buying(text)) return new Hint("command", text);
             Said s = new Said(); s.At = now; s.Text = text; past.Add(s); return Watch(text, now, d);
         }

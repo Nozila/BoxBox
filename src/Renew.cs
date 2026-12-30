@@ -13,7 +13,7 @@ using System.Windows.Controls;
 namespace BoxBox
 {
     /// What is known about the next version. It stays in atualizacao.json, so that the window and the program near the clock say the same thing.
-    public sealed class Renewal { public string Looked { get; set; } public string Version { get; set; } public string Url { get; set; } public string Hash { get; set; } public long Size { get; set; } public bool Ready { get; set; } public string Refused { get; set; } /* did not open here: never put by itself again */ public string From { get; set; } public string Said { get; set; } public string Why { get; set; } public string Stuck { get; set; } /* Stuck: when it could not be put in place, which says nothing about the version */ }
+    public sealed class Renewal { public string Looked { get; set; } public string Version { get; set; } public string Url { get; set; } public string Hash { get; set; } public long Size { get; set; } public bool Ready { get; set; } public string Refused { get; set; } /* did not open here: never put by itself again */ public string From { get; set; } public string Said { get; set; } public string Why { get; set; } public string Stuck { get; set; } /* Stuck: when it could not be put in place, which says nothing about the version */ public string Slow { get; set; } /* the one that was still opening when the time ended, once */ }
 
     /// Finds a newer version in the page of releases, checks the file against the fingerprint that page gives, swaps it with everything closed
     /// and goes back to the version before when the new one does not open.
@@ -52,7 +52,7 @@ namespace BoxBox
             lock (gate) try
             {
                 string text; using (WebResponse r = Call(List).GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) text = t.ReadToEnd();
-                Renewal was = Read(home), now = Parse(text, Mine) ?? new Renewal(); now.Looked = Store.Stamp(DateTime.Now); now.Refused = was.Refused; now.From = was.From; now.Said = was.Said; now.Why = was.Why; now.Stuck = was.Stuck; now.Ready = was.Ready && was.Hash == now.Hash && File.Exists(At(home)); Keep(home, now); if (now.Version == null) Tidy(home); return null;
+                Renewal was = Read(home), now = Parse(text, Mine) ?? new Renewal(); now.Looked = Store.Stamp(DateTime.Now); now.Refused = was.Refused; now.From = was.From; now.Said = was.Said; now.Why = was.Why; now.Stuck = was.Stuck; now.Slow = was.Slow; now.Ready = was.Ready && was.Hash == now.Hash && File.Exists(At(home)); Keep(home, now); if (now.Version == null) Tidy(home); return null;
             }
             catch (WebException) { return Lang.T("Não consegui falar com o GitHub. Confira a internet e tente de novo."); } catch (IOException) { return Lang.T("A resposta do GitHub veio cortada. Tente de novo."); }
         }
@@ -83,7 +83,7 @@ namespace BoxBox
         internal static string Accept(string part, string to, string hash) { if (Print(part) != hash) { File.Delete(part); return Lang.T("O arquivo baixado não é igual ao publicado. Joguei fora e não instalei nada."); } if (File.Exists(to)) File.Delete(to); File.Move(part, to); return null; }
 
         /// Opens the new copy, which closes this one and takes its place. window: whether the window comes back by itself.
-        public static bool Go(string home, bool window) { Renewal r = Read(home); string f = At(home); if (!window && Waits(r, DateTime.Now)) return false; if (!r.Ready || !File.Exists(f) || Print(f) != r.Hash) return false; try { using (Process.Start(new ProcessStartInfo(f, "--renew " + (window ? "window" : "quiet")) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(f) })) return true; } catch (System.ComponentModel.Win32Exception) { return false; } }
+        public static bool Go(string home, bool window) { if (Handover.Game(home)) return false; Renewal r = Read(home); string f = At(home); if (!window && Waits(r, DateTime.Now)) return false; if (!r.Ready || !File.Exists(f) || Print(f) != r.Hash) return false; try { using (Process.Start(new ProcessStartInfo(f, "--renew " + (window ? "window" : "quiet")) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(f) })) return true; } catch (System.ComponentModel.Win32Exception) { return false; } }
 
         /// It could not be put in place a while ago (a full disk, a held file): closing the program every ten minutes to try again would only be a nuisance. By itself, once a day.
         internal static bool Waits(Renewal r, DateTime now) { DateTime t = Store.Time(r.Stuck); return t != DateTime.MinValue && t <= now && (now - t).TotalHours < 24; }
@@ -96,7 +96,7 @@ namespace BoxBox
         /// This same version, in the folder of the change, does it: the one that is running cannot take its own place. Null when it opened.
         public static string Back(string home)
         {
-            lock (gate) try { if (Kept(home, Mine) == null) return Lang.T("A versão de antes não está mais guardada."); string f = At(home); Install.Over(Install.Self, f, 3000); Renewal r = Read(home); r.Ready = false; Keep(home, r); using (Process.Start(new ProcessStartInfo(f, "--renew back") { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(f) })) return null; }
+            if (Handover.Game(home)) return Handover.Busy; lock (gate) try { if (Kept(home, Mine) == null) return Lang.T("A versão de antes não está mais guardada."); string f = At(home); Install.Over(Install.Self, f, 3000); Renewal r = Read(home); r.Ready = false; Keep(home, r); using (Process.Start(new ProcessStartInfo(f, "--renew back") { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(f) })) return null; }
             catch (IOException e) { return Install.Why(e, home); } catch (UnauthorizedAccessException e) { return Install.Why(e, home); } catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows ou o antivírus não deixou abrir."); }
         }
 
@@ -104,21 +104,29 @@ namespace BoxBox
         public static int Run(bool window) { string[] a = Environment.GetCommandLineArgs(); return Run(window, a.Length > 2 && a[2] == "back"); }
         internal static int Run(bool window, bool back)
         {
-            string me = Path.GetDirectoryName(Install.Self), home = Path.GetDirectoryName(me); if (!string.Equals(Path.GetFileName(me), Folder, StringComparison.OrdinalIgnoreCase) || !File.Exists(Path.Combine(home, "BoxBox.exe"))) return 1; if (!Install.Quit(home)) { Renewal r = Read(home); r.Said = "stuck"; r.Why = Lang.T("O Box Box ainda está aberto. Feche pelo ícone perto do relógio e tente de novo."); r.Stuck = Store.Stamp(DateTime.Now); Keep(home, r); return 2; }
+            string me = Path.GetDirectoryName(Install.Self), home = Path.GetDirectoryName(me); if (!string.Equals(Path.GetFileName(me), Folder, StringComparison.OrdinalIgnoreCase) || !File.Exists(Path.Combine(home, "BoxBox.exe"))) return 1; if (Handover.Game(home)) return 4; /* a game opened in the meantime: another time, and nobody is to blame */ if (!Install.Quit(home)) { if (Handover.Game(home)) return 4; Renewal r = Read(home); r.Said = "stuck"; r.Why = Lang.T("O Box Box ainda está aberto. Feche pelo ícone perto do relógio e tente de novo."); r.Stuck = Store.Stamp(DateTime.Now); Keep(home, r); return 2; }
             string from = Install.Self; if (back) { window = true; from = Before_(home, Mine); if (from == null) { using (Open(home, "")) { } return 3; } }
-            return Swap(home, from, delegate { using (Open(home, window ? "" : "--tray")) { } return Lives(); }, delegate { Install.Quit(home); }, delegate { using (Open(home, window ? "" : "--tray")) { } }, back) ? 0 : 3;
+            Process born = null; bool slow = false; int most = Patience(Opening.Past(home, Opened)) * (Read(home).Slow == null ? 1 : 2); try { return Swap(home, from, delegate { born = Open(home, window ? "" : "--tray"); int how = Lives(Beats, delegate { return born == null || Ended(born); }, most, Thread.Sleep); slow = how < 0; return how > 0; }, delegate { Handover.Hold(home, 5000); if (!Install.Quit(home) && born != null) Kill(born); /* it was opened from here, and holds the file the other one needs */ }, delegate { Handover.Hold(home, 5000); using (Open(home, window ? "" : "--tray")) { } }, back, delegate { return slow ? most : 0; }) ? 0 : 3; } finally { if (born != null) born.Dispose(); }
         }
         static Process Open(string home, string how) { try { return Process.Start(new ProcessStartInfo(Path.Combine(home, "BoxBox.exe"), how) { UseShellExecute = false, WorkingDirectory = home }); } catch (System.ComponentModel.Win32Exception) { return null; } }
-        /// It is alive when the program near the clock answers, and still does eight seconds later.
-        static bool Lives() { for (int i = 0; i < 90; i++) { Thread.Sleep(500); if (!Beats()) continue; Thread.Sleep(8000); return Beats(); } return false; }
+        static bool Ended(Process p) { try { return p.HasExited; } catch (InvalidOperationException) { return true; } catch (System.ComponentModel.Win32Exception) { return false; } }
+        static void Kill(Process p) { try { p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } }
+        // ---- how long this computer takes to open it near the clock, measured here at each opening
+        internal const string Opened = "abertura-fundo.txt";
+        /// Four times the slowest of the last ones, because the first opening of a new file is also read whole by the antivirus. Without any measure yet, three minutes; never less than 45 s nor more than ten minutes.
+        internal static int Patience(List<int> past) { int worst = 0; foreach (int n in past) worst = Math.Max(worst, n); return worst == 0 ? 180000 : (int)Math.Max(45000, Math.Min(600000, worst * 4L)); }
+        /// Said by the program near the clock, when it is ready to answer.
+        internal static void Clocked(string home) { try { int ms; using (Process p = Process.GetCurrentProcess()) ms = (int)Math.Min(599000, (DateTime.Now - p.StartTime).TotalMilliseconds); if (ms > 0) Opening.Learn(home, ms, Opened); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } }
+        /// It is alive when the program near the clock answers, and still does eight seconds later. 1: alive; 0: it closed by itself, or went away after answering; -1: still opening when the time ended.
+        internal static int Lives(Func<bool> beats, Func<bool> ended, int most, Action<int> sleep) { int shut = 0; for (int i = 0; i < most; i += 500) { sleep(500); if (beats()) { sleep(8000); return beats() ? 1 : 0; } if (ended() && ++shut == 4) return 0; /* the one that closed may have left another one opening */ } return -1; }
         static bool Beats() { EventWaitHandle e; try { if (!EventWaitHandle.TryOpenExisting("BoxBox.Quit", out e)) return false; e.Dispose(); return true; } catch (UnauthorizedAccessException) { return false; } }
         /// Puts the new one, sees if it opens and, when it does not, brings back the one that was there. The choices and the matches are never touched.
         /// When it could not even be put in place, that is told as it is, and the version is not blamed for it.
-        internal static bool Swap(string home, string from, Func<bool> opens, Action close, Action again, bool back = false)
+        internal static bool Swap(string home, string from, Func<bool> opens, Action close, Action again, bool back = false, Func<int> late = null)
         {
             string exe = Path.Combine(home, "BoxBox.exe"), old = Install.Number(exe), kept = Path.Combine(home, Folder, "BoxBox-antes.exe"), now = Install.Number(from), wrong = null; try { Install.Over(exe, kept, 3000); } catch (IOException e) { wrong = Install.Why(e, home); } catch (UnauthorizedAccessException e) { wrong = Install.Why(e, home); }
             if (wrong == null) wrong = Install.Put(from, home, delegate { }); bool ok = wrong == null && opens(); if (!ok && wrong == null) { close(); Undo(kept, exe); }
-            Renewal r = Read(home); if (wrong != null) { r.Said = "stuck"; r.Why = wrong; r.Stuck = Store.Stamp(DateTime.Now); } else { r.Ready = false; r.Stuck = r.Why = null; r.From = old; r.Said = !ok ? "back" : back ? null : "new"; if (!ok) r.Refused = back ? now : r.Version ?? now; else if (back) r.Refused = old; /* whoever left it does not get it again by itself */ } Keep(home, r); if (!ok) again(); return ok;
+            Renewal r = Read(home); int most = !ok && wrong == null && late != null ? late() : 0; if (most > 0 && !Same(r.Slow, now)) { wrong = Lang.T("A nova ainda não tinha terminado de abrir depois de ") + Math.Max(1, most / 60000) + Lang.T(" min. Pode ser só este computador ocupado, então na próxima vez espero o dobro."); r.Slow = now; } else if (wrong == null) r.Slow = null; if (wrong != null) { r.Said = "stuck"; r.Why = wrong; r.Stuck = Store.Stamp(DateTime.Now); } else { r.Ready = false; r.Stuck = r.Why = null; r.From = old; r.Said = !ok ? "back" : back ? null : "new"; if (!ok) r.Refused = back ? now : r.Version ?? now; else if (back) r.Refused = old; /* whoever left it does not get it again by itself */ } Keep(home, r); if (!ok) again(); return ok;
         }
         /// The one that was there comes back. It changes names instead of being copied, so that it also comes back with the disk full.
         static void Undo(string kept, string exe) { try { Install.Take_(kept, exe, 6000, Stopwatch.StartNew()); return; } catch (IOException) { } catch (UnauthorizedAccessException) { } for (int i = 0; i < 20; i++) try { File.Copy(kept, exe, true); return; } catch (IOException) { Thread.Sleep(300); } catch (UnauthorizedAccessException) { Thread.Sleep(300); } }
@@ -147,7 +155,7 @@ namespace BoxBox
         void RenewGo()
         {
             if (example || renewing) return; string home = Folder; Renewal r = Renew.Read(home); bool put = r.Version != null && Renew.Newer(r.Version, Renew.Mine); if (put && link.Stats.Game != null) { renewNote = Lang.T("Há um jogo aberto. Tente de novo quando ele fechar."); RenewFill(); return; } renewing = true; renewNote = null; renewAt = put ? 0 : -1; RenewFill(); int shown = -1;
-            ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = put ? Renew.Fetch(home, delegate(double v) { int p = (int)(v * 100); if (p == shown) return; shown = p; Window.Dispatcher.BeginInvoke(new Action(delegate { renewAt = v; RenewFill(); })); }) : Renew.Look(home); if (put && bad == null && !Renew.Go(home, true)) bad = Lang.T("Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir."); } catch (UnauthorizedAccessException) { bad = Lang.T("O Windows ou o antivírus não deixou gravar em ") + home + "."; } catch (IOException e) { bad = Lang.T("Não consegui gravar: ") + e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { renewing = false; renewAt = -1; renewNote = bad; RenewFill(); })); });
+            ThreadPool.QueueUserWorkItem(delegate { string bad; try { bad = put ? Renew.Fetch(home, delegate(double v) { int p = (int)(v * 100); if (p == shown) return; shown = p; Window.Dispatcher.BeginInvoke(new Action(delegate { renewAt = v; RenewFill(); })); }) : Renew.Look(home); if (put && bad == null && !Renew.Go(home, true)) bad = Handover.Game(home) ? Handover.Busy : Lang.T("Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir."); } catch (UnauthorizedAccessException) { bad = Lang.T("O Windows ou o antivírus não deixou gravar em ") + home + "."; } catch (IOException e) { bad = Lang.T("Não consegui gravar: ") + e.Message; } Window.Dispatcher.BeginInvoke(new Action(delegate { renewing = false; renewAt = -1; renewNote = bad; RenewFill(); })); });
         }
     }
 }

@@ -36,7 +36,7 @@ namespace BoxBox
             /// One look. It is called every few seconds and never twice at the same time.
             public void Tick(DateTime at)
             {
-                if (!Monitor.TryEnter(turn)) return; try
+                if (!System.Threading.Monitor.TryEnter(turn)) return; try
                 {
                     Queue_ q = Read(folder); Job j = q == null || now == null ? null : q.Jobs.Find(delegate(Job x) { return x.App == now; }); bool alive = now != null && w.Alive(); if (now != null && alive && last <= at) held += Math.Min(60, (at - last).TotalSeconds); last = at; if (w.Game()) { gamed = at; if (now != null || q != null && q.Jobs.Exists(delegate(Job x) { return x.State == "run"; })) { Job was = j ?? (q == null ? null : q.Jobs.Find(delegate(Job x) { return x.State == "run"; })); Rest(was); Say(Lang.T("Parei porque um jogo abriu. Volto um minuto depois que ele fechar."), false); } return; }
                     if (q == null || !q.On) { if (now != null) Rest(j); return; } if (now != null && j == null) { now = null; held = 0; w.Stop(); } if (at >= gamed && (at - gamed).TotalSeconds < 60) return; string seat = w.Seat(); if (seat == null || seat != q.Account) { Rest(j); Say(seat == null ? Lang.T("A Steam está fechada, ou sem conta. Continuo quando ela abrir.") : Lang.T("Outra conta está aberta na Steam. A fila é da conta em que foi feita."), false); return; }
@@ -45,7 +45,7 @@ namespace BoxBox
                     q = Read(folder); if (q == null) return; j = q.Jobs.Find(delegate(Job x) { return x.State == "wait" || x.State == "run"; }); if (j == null) { Say(Lang.T("A fila acabou."), true); return; } if (Reached(j, 0)) { Mark(j.App, delegate(Job x) { x.State = "done"; }); return; } string why = j.Sure ? null : w.Guard(j) ?? w.Refund(j); if (why != null) { Mark(j.App, delegate(Job x) { x.State = "out"; x.Why = why; }); return; }
                     if (j.Cards && !Count(j, at)) return; if (w.Game()) return; string bad = w.Start(j.App); if (bad != null) { failed = at; if (++fails >= 3) { fails = 0; Mark(j.App, delegate(Job x) { x.State = "out"; x.Why = bad; }); } else Say(bad, false); return; } if (w.Game()) { w.Stop(); return; } fails = 0; held = 0; now = j.App; saved = at; Mark(j.App, delegate(Job x) { x.State = "run"; x.Why = null; }); Say(null, false);
                 }
-                finally { Monitor.Exit(turn); }
+                finally { System.Threading.Monitor.Exit(turn); }
             }
             /// How many cards are left. False when this game does not go on now.
             bool Count(Job j, DateTime at)

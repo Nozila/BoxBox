@@ -46,10 +46,12 @@ namespace BoxBox
         }
 
         /// Not twice about the same thing, not too often, and not while the user asked for silence. said: "key|time", the oldest first.
-        public static Nudge Pick(List<Nudge> l, List<string> said, Habits h, DateTime now)
+        public static Nudge Pick(List<Nudge> l, List<string> said, Habits h, DateTime now) { return Pick(l, said, h, now, 0); }
+        /// weary: how many in a row were ignored, about anything. What is serious waits less than what is only news.
+        internal static Nudge Pick(List<Nudge> l, List<string> said, Habits h, DateTime now, int weary)
         {
             if (h.Spark < 1 || h.Mode == "saver" || h.Asleep(now)) return null; int today = 0; DateTime last = DateTime.MinValue; HashSet<string> keys = new HashSet<string>(); foreach (string s in said) { int i = s.LastIndexOf('|'); if (i < 0) continue; DateTime t = Store.Time(s.Substring(i + 1)); keys.Add(s.Substring(0, i)); if (t.Date == now.Date) today++; if (t > last) last = t; }
-            if (today >= (h.Spark > 1 ? 10 : 4) || last != DateTime.MinValue && last <= now && (now - last).TotalMinutes < (h.Spark > 1 ? 15 : 60)) return null; return l.Find(delegate(Nudge n) { return !keys.Contains(n.Key); });
+            int most = h.Spark > 1 ? 10 : 4; double gap = h.Spark > 1 ? 15 : 60, gone = last == DateTime.MinValue || last > now ? double.MaxValue : (now - last).TotalMinutes; return l.Find(delegate(Nudge n) { int w = n.Rank >= 2 ? Math.Max(0, weary - 2) : weary; return today < (n.Rank >= 2 ? most : Math.Max(1, most >> Math.Min(w, 8))) && gone >= Senses.Gap(gap, w) && !keys.Contains(n.Key); });
         }
         public static void Mark(Diary d, Nudge n, DateTime now) { d.Sparks.Add(n.Key + "|" + Store.Stamp(now)); if (d.Sparks.Count > 60) d.Sparks.RemoveRange(0, d.Sparks.Count - 60); d.Dirty = true; }
 

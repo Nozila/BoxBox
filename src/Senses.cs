@@ -33,6 +33,18 @@ namespace BoxBox
         /// By the switch. Turning it on again also forgets the refusals: the person changed their mind.
         public static void Turn(Diary d, string kind, bool on) { Leaning l = Make(d, kind); l.Off = !on; if (on) { l.Until = null; l.Refused = l.Left = 0; } }
 
+        // ---- how often to call at all, whatever the reason
+        const int Rest = 2, Deep = 7; // days of peace that take one step back; the most steps it counts
+        /// How many calls in a row were let pass or refused, whatever each one was about. It comes back by itself, one step every two days, and an answer cuts it by half.
+        internal static int Weary(Diary d, DateTime now) { if (d.Passed <= 0) return 0; DateTime at = Store.Time(d.PassedAt); double days = at == DateTime.MinValue || at > now ? 0 : (now - at).TotalDays; return Math.Max(0, d.Passed - (int)(days / Rest)); }
+        static void Tire(Diary d, bool took, DateTime now) { int n = Weary(d, now); d.Passed = took ? n / 2 : Math.Min(Deep, n + 1); d.PassedAt = d.Passed == 0 ? null : Store.Stamp(now); d.Dirty = true; }
+        /// The person asked for the usual again.
+        internal static void Fresh(Diary d) { d.Passed = 0; d.PassedAt = null; d.Dirty = true; }
+        /// Minutes to wait between two calls: each one ignored doubles it, up to three days.
+        internal static double Gap(double usual, int weary) { return Math.Min(3 * 1440, usual * Math.Pow(2, Math.Max(0, weary))); }
+        /// For the settings, null when it is at its usual pace.
+        internal static string Pace(Diary d, DateTime now) { int n = Weary(d, now); if (n == 0) return null; double m = Gap(d.Setup.Spark > 1 ? 15 : 60, n); string t = m < 60 ? m.ToString("0") + " min" : m < 2880 ? (m / 60).ToString("0.#", Lang.Culture) + " h" : (m / 1440).ToString("0.#", Lang.Culture) + Lang.T(" dias"); return (n == 1 ? Lang.T("Um aviso passou sem resposta, então espero pelo menos ") : string.Format(Lang.T("{0} avisos passaram sem resposta, então espero pelo menos "), n)) + t + Lang.T(" entre um e outro. Volto aos poucos, e mais depressa quando você responde."); }
+
         // ---- what there is to tell
         /// calendar: what the calendar of the user has for the next hours.
         public static List<Nudge> Look(Diary d, List<Event> calendar, Drain battery, List<Fetched> files, DateTime now)
@@ -71,7 +83,7 @@ namespace BoxBox
         public static Nudge Choose(List<Nudge> all, Diary d, Company scene, DateTime now)
         {
             Habits h = d.Setup; if (h.Spark < 1 || h.Mode == "saver" || h.Asleep(now) || Store.Time(d.Calm) > now || scene.Game || now.Hour < Dawn) return null; HashSet<string> told = new HashSet<string>(); foreach (string s in d.Sparks) { int i = s.LastIndexOf('|'); if (i > 0) told.Add(s.Substring(0, i)); }
-            List<Nudge> l = all.FindAll(delegate(Nudge n) { return !told.Contains(n.Key) && Welcome(d, n, now); }); Nudge first = l.Find(delegate(Nudge n) { return n.Rank >= 3; }); if (first != null) return first; if (scene.Quiet) return null; List<Nudge> order = l.FindAll(delegate(Nudge n) { return n.Rank == 2; }); order.AddRange(l.FindAll(delegate(Nudge n) { return n.Rank < 2; })); return Alive.Pick(order, d.Sparks, h, now);
+            List<Nudge> l = all.FindAll(delegate(Nudge n) { return !told.Contains(n.Key) && Welcome(d, n, now); }); Nudge first = l.Find(delegate(Nudge n) { return n.Rank >= 3; }); if (first != null) return first; if (scene.Quiet) return null; List<Nudge> order = l.FindAll(delegate(Nudge n) { return n.Rank == 2; }); order.AddRange(l.FindAll(delegate(Nudge n) { return n.Rank < 2; })); return Alive.Pick(order, d.Sparks, h, now, Weary(d, now));
         }
         /// Does this person want to be called about it? After being ignored it waits longer each time before trying again.
         internal static bool Welcome(Diary d, Nudge n, DateTime now)
@@ -97,17 +109,17 @@ namespace BoxBox
         public static Reply Answer(string text, Diary d, DateTime now)
         {
             Reply calm = Hush(text, d, now); if (calm != null) return calm; Called c = d.Called; if (c == null || (now - Store.Time(c.Time)).TotalMinutes > Wait || now < Store.Time(c.Time)) return null; string kind = Kind(c.Key), p = Flat(text); if (Regex.IsMatch(p, "^(?:e )?(?:por ?que|pq) (?:(?:voce|vc|tu) )?(?:me )?(?:(?:ta|esta) )?(?:chamou|avisou|avisando|falou isso|falando isso|disse isso|contando isso)$|^why (?:did you|are you) (?:call|tell|telling|calling)(?: me)?(?: that| this)?$")) return new Reply(Lang.T("Porque foi isto que eu medi ou você me contou: ") + c.Fact);
-            int no = Refuses(kind, text); if (no == 0) return null; Leaning l = Make(d, kind); l.Last = Store.Stamp(now); d.Called = null; if (no == 2) { l.Off = true; return new Reply(Lang.T("Combinado, não chamo mais você por isso. Dá para ligar de novo em Ajustes, Voz e IA.")); }
+            int no = Refuses(kind, text); if (no == 0) return null; Tire(d, false, now); Leaning l = Make(d, kind); l.Last = Store.Stamp(now); d.Called = null; if (no == 2) { l.Off = true; return new Reply(Lang.T("Combinado, não chamo mais você por isso. Dá para ligar de novo em Ajustes, Voz e IA.")); }
             DateTime until = Hold(l, now); return new Reply(Lang.T("Certo. Sobre isso, fico quieto até ") + until.ToString("d", Lang.Culture) + ".");
         }
         static DateTime Hold(Leaning l, DateTime now) { l.Refused++; DateTime until = now.AddDays(Math.Min(30, Math.Pow(2, Math.Min(5, l.Refused - 1)))); l.Until = Store.Stamp(until); return until; }
         /// The button of the notice: the help was taken, or "not now", which counts as the same words said aloud. What cannot wait is not put off for days because of one refusal.
-        public static void Pressed(Diary d, Nudge n, bool took, DateTime now) { string kind = Kind(n.Key); Leaning l = Make(d, kind); l.Last = Store.Stamp(now); if (took) { l.Took++; l.Refused = Math.Max(0, l.Refused - 1); } else if (n.Rank < 3) Hold(l, now); if (d.Called != null && d.Called.Key == n.Key) d.Called = null; d.Dirty = true; }
+        public static void Pressed(Diary d, Nudge n, bool took, DateTime now) { string kind = Kind(n.Key); Leaning l = Make(d, kind); l.Last = Store.Stamp(now); if (took) { l.Took++; l.Refused = Math.Max(0, l.Refused - 1); } else if (n.Rank < 3) Hold(l, now); if (took || n.Rank < 3) Tire(d, took, now); if (d.Called != null && d.Called.Key == n.Key) d.Called = null; d.Dirty = true; }
         /// Looks back at the last call: did they answer it, or let it pass? Called with the user at the computer.
         public static bool Learn(Diary d, DateTime now)
         {
             Called c = d.Called; if (c == null) return false; DateTime at = Store.Time(c.Time); double passed = (now - at).TotalMinutes; bool took = false; foreach (Line m in d.Talk) { if (!m.Mine) continue; double after = (Store.Time(m.Time) - at).TotalMinutes; if (after < 0 || after > Wait) continue; if (after <= 3 || Recall.Alike(m.Text, c.Fact) > 0) { took = true; break; } }
-            if (!took && passed < Wait) return false; if (!took && passed > 60) { d.Called = null; d.Dirty = true; return true; } /* nobody was here to see it: that says nothing about them */ Leaning l = Make(d, Kind(c.Key)); l.Last = c.Time; if (took) { l.Took++; l.Refused = Math.Max(0, l.Refused - 1); } else l.Left++; if (l.Took + l.Left > 40) { l.Took = l.Took / 2; l.Left /= 2; } /* what was long ago counts less */ d.Called = null; return true;
+            if (!took && passed < Wait) return false; if (!took && passed > 60) { d.Called = null; d.Dirty = true; return true; } /* nobody was here to see it: that says nothing about them */ Leaning l = Make(d, Kind(c.Key)); l.Last = c.Time; if (took) { l.Took++; l.Refused = Math.Max(0, l.Refused - 1); } else l.Left++; if (took || c.Key != null && !Regex.IsMatch(Kind(c.Key), "^(?:bateria|agenda)$")) Tire(d, took, now); /* who plugs the computer in without a word did answer */ if (l.Took + l.Left > 40) { l.Took = l.Took / 2; l.Left /= 2; } /* what was long ago counts less */ d.Called = null; return true;
         }
         /// For the settings: how it has been with this kind.
         public static string Tell(Diary d, string kind, DateTime now)

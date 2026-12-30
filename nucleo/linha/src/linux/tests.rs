@@ -19,6 +19,8 @@ struct Thing {
     value: f64,
     /// Larger than the others.
     size: Option<(i32, i32)>,
+    /// Somewhere else.
+    at: Option<(i32, i32)>,
     /// It does not come to the front when it is asked to.
     stays: bool,
 }
@@ -91,13 +93,18 @@ impl Desk {
 
     fn answer(&self, words: &[&str]) -> Result<Json, Trouble> {
         self.asked.lock().expect("asked").push(words.join(" "));
-        let own = |n: u32| format!("[\":1.5\",\"{}\"]", path(n));
+        // From 100 on they are of a folder that is open beside.
+        let own = |n: u32| format!("[\":1.{}\",\"{}\"]", if n < 100 { 5 } else { 6 }, path(n));
         let mut all = self.things.lock().expect("things");
         let no = || Err(Trouble::Said("Unknown method".to_owned()));
         match words {
-            [_, "org.a11y.atspi.Registry", _, _, "GetChildren"] => return said(&format!("[[[\":1.4\",\"{ROOT}\"],[\":1.5\",\"{ROOT}\"]]]")),
+            [_, "org.a11y.atspi.Registry", _, _, "GetChildren"] => {
+                let more = if all.contains_key(&100) { format!(",[\":1.6\",\"{ROOT}\"]") } else { String::new() };
+                return said(&format!("[[[\":1.4\",\"{ROOT}\"],[\":1.5\",\"{ROOT}\"]{more}]]"));
+            }
             [_, "org.a11y.atspi.Registry", ..] => return Ok(Json::Null),
             ["get-property", ":1.4", ..] => return said("\"gnome-terminal-server\""),
+            [_, ":1.6", _, _, "GetItems"] => return no(),
             [_, _, _, _, "GetItems"] if !self.cache => return no(),
             [_, _, _, _, "GetItems"] => {
                 let item = |(n, (_, t)): (&u32, &(String, Thing))| {
@@ -105,13 +112,20 @@ impl Desk {
                     format!("[{},{},{},0,{kids},[\"x\"],\"{}\",{},\"\",{}]", own(*n), own(0), own(number(t.parent)), t.name, t.role, words_of(&t.states))
                 };
                 let root = format!("[{},{},{},0,2,[\"x\"],\"Notas\",{PROGRAM},\"\",[0,0]]", own(0), own(0), own(99));
-                let items: Vec<String> = std::iter::once(root).chain(all.iter().map(item)).collect();
+                let items: Vec<String> = std::iter::once(root).chain(all.iter().filter(|(n, _)| **n < 100).map(item)).collect();
                 return said(&format!("[[{}]]", items.join(",")));
             }
             _ => {}
         }
         let n = number(words[2]);
         let (what, rest) = (words[4], &words[5..]);
+        if n == 0 && words[1] == ":1.6" {
+            return match what {
+                "Name" => said("\"org.gnome.Nautilus\""),
+                "GetChildren" => said(&format!("[[{}]]", own(100))),
+                _ => no(),
+            };
+        }
         if n == 0 {
             return match what {
                 "Name" => said("\"Notas\""),
@@ -131,7 +145,8 @@ impl Desk {
             ("GetExtents", ["u", _]) if n == 1 => said("[[0,0,600,440]]"),
             ("GetExtents", ["u", _]) => {
                 let (w, h) = t.size.unwrap_or((80, 20));
-                said(&format!("[[10,{},{w},{h}]]", n * 30))
+                let (x, y) = t.at.unwrap_or((10, n as i32 * 30));
+                said(&format!("[[{x},{y},{w},{h}]]"))
             }
             ("NActions", _) => said(&t.actions.len().to_string()),
             ("GetName", ["i", i]) => said(&format!("[\"{}\"]", t.actions[i.parse::<usize>().expect("a number")])),
@@ -286,7 +301,10 @@ fn drags_with_the_mouse_and_puts_it_back() {
         assert!(see(&seen).did.is_empty(), "{word}");
     };
     refused(paint(), bia, at(&s, "Chave"), "Senha");
-    refused(paint(), bia, at(&s, "Agora não"), "mesma janela");
+    // The other window of the same program is not on this screen.
+    refused(paint(), bia, at(&s, "Agora não"), "confirmar");
+    // The end is on no monitor.
+    refused(Paint { walls: vec![Area { x: 0, y: 200, w: 640, h: 280 }], ..paint() }, bia, save, "fora dos monitores");
     refused(Paint { down: true, ..paint() }, bia, save, "apertado");
     refused(Paint { panes: vec![pane("Outra", "")], ..paint() }, bia, save, "confirmar");
     refused(Paint { panes: vec![pane("Lista", "gnome-terminal-server\0")], ..paint() }, bia, save, "Terminal");
@@ -310,6 +328,65 @@ fn drags_with_the_mouse_and_puts_it_back() {
     h.look("").expect("a window");
     assert!(matches!(h.drag(bia, save), Err(Lost::Broken(why)) if why.contains("Wayland")));
     assert_eq!((h.clips(), h.clip()), (None, None));
+}
+
+/// To another window of the same program, and out of a folder that the request talks about.
+#[test]
+fn drags_from_one_window_to_another() {
+    let desk = Desk::new("Lista", true);
+    desk.change(9, |t| (t.at, t.size) = (Some((400, 260)), Some((200, 160))));
+    desk.change(10, |t| t.at = Some((420, 300)));
+    let thing = |parent: &'static str, role, name: &str, at, size| Thing { parent, role, name: name.to_owned(), states: ON.to_vec(), at: Some(at), size: Some(size), ..Thing::default() };
+    desk.things.lock().expect("things").extend([
+        (100, (path(100), thing("0", 23, "Imagens da Ana", (200, 0), (300, 100)))),
+        (101, (path(101), thing("100", 43, "Praia.jpg", (210, 40), (80, 20)))),
+    ]);
+    let other = |id, title: &str, place| Pane { id, place, ..pane(title, "") };
+    let paint = || Paint {
+        panes: vec![pane("Lista", ""), other(20, "Aviso", Area { x: 400, y: 260, w: 200, h: 160 }), other(30, "Imagens da Ana", Area { x: 200, y: 0, w: 300, h: 100 })],
+        active: 12,
+        mouse: (500, 400),
+        walls: vec![Area { x: 0, y: 0, w: 320, h: 480 }, Area { x: 320, y: 0, w: 320, h: 480 }],
+        ..Paint::default()
+    };
+    let go = |request: &str, from: &str, to: &str| {
+        let (mut h, seen) = painted(&desk, paint());
+        let s = h.look(request).expect("a window");
+        assert_eq!(s.sides.iter().map(|w| (w.title.as_str(), w.kin)).collect::<Vec<_>>(), [("Aviso", true), ("Imagens da Ana", false)]);
+        assert!(s.others.is_empty());
+        let r = h.drag(at(&s, from), at(&s, to));
+        (r, left(&seen))
+    };
+    let request = "leva a praia da pasta imagens para a Bia";
+    assert_eq!(go(request, "Bia", "Agora não"), (Ok(()), (vec!["botão 3 desce em 50,340".to_owned(), "botão 3 sobe em 460,310".to_owned()], (500, 400))));
+    let (r, (did, _)) = go(request, "Bia", "Praia.jpg");
+    assert!(matches!(r, Err(Lost::Broken(why)) if why.contains("sai de uma pasta")) && did.is_empty());
+    // The desktop of paper does not change which window is active, and the folder has to be that one.
+    desk.change(100, |t| t.states.push(ACTIVE));
+    desk.change(1, |t| t.states.retain(|s| *s != ACTIVE));
+    let (mut h, seen) = painted(&desk, Paint { active: 30, ..paint() });
+    let s = h.look("leva a praia para a lista").expect("a window");
+    assert_eq!((s.title.as_str(), s.sides[0].title.as_str()), ("Imagens da Ana", "Lista"));
+    assert_eq!(h.drag(at(&s, "Praia.jpg"), at(&s, "Bia")), Ok(()));
+    assert_eq!(left(&seen), (vec!["botão 3 desce em 250,50".to_owned(), "botão 3 sobe em 50,340".to_owned()], (500, 400)));
+    // Nobody talked about the other one: it is only named.
+    let s = hands(&desk).look("").expect("a window");
+    assert_eq!((s.sides.len(), s.others), (0, vec!["Lista".to_owned(), "Aviso".to_owned()]));
+}
+
+#[test]
+fn the_mouse_stays_over_it_until_the_next_look() {
+    let desk = Desk::new("Lista", true);
+    let (mut h, seen) = painted(&desk, Paint { panes: vec![pane("Lista", "")], active: 12, mouse: (500, 400), ..Paint::default() });
+    let s = h.look("").expect("a window");
+    assert_eq!((h.hover(at(&s, "Salvar")), see(&seen).mouse), (Ok(()), (50, 100)));
+    h.look("").expect("a window");
+    assert_eq!(left(&seen), (vec![], (500, 400)));
+    // The person moved it meanwhile: it is theirs.
+    assert_eq!(h.hover(at(&s, "Salvar")), Ok(()));
+    see(&seen).mouse = (9, 9);
+    h.look("").expect("a window");
+    assert_eq!(see(&seen).mouse, (9, 9));
 }
 
 #[test]
@@ -605,6 +682,15 @@ mod wayland {
         h.look("").expect("a window");
         assert_eq!(h.point((300, 20), Click::Right), Ok(()));
         assert_eq!(did(&paper), ["NotifyPointerMotionAbsolute 58 300 20", "NotifyPointerButton 273 1", "NotifyPointerButton 273 0"]);
+        // With the mouse lent it can also only stay over a thing. Nobody is asked for it just to look.
+        see(&paper).did.clear();
+        let save = at(&h.look("").expect("a window"), "Salvar");
+        assert_eq!(h.hover(save), Ok(()));
+        assert_eq!(did(&paper), ["NotifyPointerMotionAbsolute 58 49 100", "NotifyPointerMotionAbsolute 58 50 100"]);
+        let (mut h, paper) = there(&desk, Paper::default());
+        h.look("").expect("a window");
+        broken(h.hover(save), "só para olhar");
+        assert!(did(&paper).is_empty());
         // Another one was chosen, by its size.
         let (mut h, paper) = there(&desk, Paper { shares: (2, 500, 440), ..Paper::default() });
         h.look("").expect("a window");
@@ -668,9 +754,22 @@ mod wayland {
         assert_eq!(did(&paper), ["Screenshot target=8 interactive=false"]);
         // The whole screen came instead, or the portal only knows how to take that.
         broken(go(Paper { picture: photo(1920, 1080), ..Paper::default() }).0, "joguei fora");
-        let (r, asked) = go(Paper { targets: 7, ..Paper::default() });
-        broken(r, "versão 3");
-        assert!(asked.is_empty());
+        // The portal does not know how to take only that window: the person does, and only the size of it is believed.
+        let by_hand = |picture| go(Paper { targets: 7, picture, ..Paper::default() });
+        let (r, asked) = by_hand(photo(600, 440));
+        assert!(r.is_ok_and(|s| s.area.is_some()));
+        assert_eq!(asked, ["Screenshot interactive=true"]);
+        for other in [photo(1920, 1080), photo(560, 410)] {
+            broken(by_hand(other).0, "joguei fora");
+        }
+        let (mut h, paper) = there(&desk, Paper { targets: 7, picture: photo(600, 440), ..Paper::default() });
+        h.look("").expect("a window");
+        assert!((0..3).all(|_| h.shot("").is_ok()));
+        broken(h.shot(""), "pela sua mão");
+        assert_eq!(did(&paper).len(), 3);
+        desk.change(9, |t| t.size = Some((600, 440)));
+        broken(by_hand(photo(600, 440)).0, "joguei fora");
+        desk.change(9, |t| t.size = None);
         broken(go(Paper { says: Says::No, picture: photo(600, 440), ..Paper::default() }).0, "recusada");
 
         // Another window came to the front while the system was asking.
