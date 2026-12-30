@@ -215,7 +215,7 @@ mod tests {
         assert_eq!(load(&file).expect("it opens").as_deref(), Some(&b"{\"a\":1}"[..]));
         assert!(file.exists() && !beside(&file, NEW).exists());
         put(&folder.join("casa.png"), b"png", false).expect("it is written");
-        assert!(!folder.join("casa.png.vez").exists());
+        assert!(!folder.join("casa.png.guarda.vez").exists());
         put(&file, b"{\"a\":2}", true).expect("it is written");
         assert_eq!(read(beside(&file, COPY)).expect("the one of before"), b"{\"a\":1}");
         let _ = std::fs::remove_dir_all(folder);
