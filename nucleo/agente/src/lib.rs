@@ -69,6 +69,7 @@ mod past;
 pub mod photo;
 pub mod places;
 pub mod preview;
+pub mod prices;
 pub mod prints;
 pub mod proof;
 pub mod proofs;

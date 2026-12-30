@@ -2,7 +2,7 @@
 //! music that is playing, the stores, how long was played and what is worth changing in the parts.
 use crate::knobs::{self, Song};
 use crate::rx::rx;
-use crate::{counsel, played, stores};
+use crate::{counsel, played, prices, stores};
 use boxbox_guarda::text::words;
 
 fn flat(s: &str) -> String {
@@ -14,6 +14,8 @@ pub enum Own {
     Knob(String),
     Song(Song),
     Shops(stores::Ask),
+    /// Prices, wishes and achievements.
+    Steam(prices::Ask),
     Played(String),
     /// Only the first ones, for the person: an AI gets it all.
     Counsel(bool),
@@ -27,7 +29,7 @@ pub fn first(what: &str) -> Option<Own> {
     if less || more {
         return Some(Own::Knob(if less { "abaixa o volume" } else { "aumenta o volume" }.to_owned()));
     }
-    stores::asked(what).map(Own::Shops).or_else(|| knobs::asks(what).then(|| Own::Knob(what.to_owned())))
+    stores::asked(what).map(Own::Shops).or_else(|| prices::asked(what).map(Own::Steam)).or_else(|| knobs::asks(what).then(|| Own::Knob(what.to_owned())))
 }
 
 /// The ones whose words belong to other things too: a note, a recipe.
@@ -42,7 +44,8 @@ pub fn any(what: &str) -> Option<Own> {
 /// What is said while it is done.
 pub fn label(own: &Own) -> &'static str {
     match own {
-        Own::Shops(_) => "Olhando as lojas…",
+        Own::Shops(_) | Own::Steam(prices::Ask::Won(_)) => "Olhando as lojas…",
+        Own::Steam(_) => "Perguntando à Steam…",
         Own::Counsel(_) | Own::Played(_) => "Olhando o computador…",
         Own::Knob(_) | Own::Song(_) => "Um instante…",
     }

@@ -623,6 +623,24 @@ Nada novo	Nothing new
 Não consegui falar com o servidor do seu e-mail.	I couldn't reach your email server.
 Olhando seu e-mail…	Checking your email…
 Escrevendo o e-mail…	Writing the email…
+Gratuito	Free
+Sem preço na loja	No price in the store
+, até §until	, until 
+% a menos que 	% less than 
+Não achei esse jogo na Steam: 	I couldn't find that game on Steam: 
+, na Steam: 	, on Steam: 
+Não achei essa conta.	I couldn't find that account.
+A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, game details have to be public.
+Nenhum dos 	None of the 
+ jogos da sua lista está com desconto.	 games on your list is discounted.
+Um jogo da sua lista está com desconto: 	One game on your list is discounted: 
+ jogos da sua lista estão com desconto: 	 games on your list are discounted: 
+ A Steam não respondeu agora. Isto é da última vez.	 Steam didn't answer just now. This is from last time.
+Qual conta da Steam? 	Which Steam account? 
+: as conquistas da 	: the achievements of 
+A Steam ainda não guardou as conquistas de 	Steam hasn't saved the achievements for 
+ neste disco. Ela guarda quando a página do jogo é aberta nela.	 on this disk yet. It saves them when you open the game's page in Steam.
+A Steam não respondeu. Veja a internet e tente de novo.	Steam didn't answer. Check the internet and try again.
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
@@ -808,3 +826,6 @@ Mandando o e-mail…	Sending the email…
 Só mando um e-mail com você aqui para dizer que sim.	I only send an email with you here to say yes.
 A Microsoft não aceita mais senha de programa nesse e-mail, então aqui eu não consigo ligar.	Microsoft no longer accepts app passwords for this email, so I can't connect it here.
 Seu e-mail ainda não está ligado. Para ligar: boxbox-linha email ligar.	Your email isn't connected yet. To connect it: boxbox-linha mail on.
+Não achei uma conta da Steam neste computador.	I couldn't find a Steam account on this computer.
+. Diga assim: lista de desejos da conta 	. Say it like this: lista de desejos da conta 
+ não ficam em um arquivo aberto neste disco.	 aren't kept in an open file on this disk.

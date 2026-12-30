@@ -23,7 +23,7 @@ use crate::recall::find;
 use crate::reflex::Home;
 use crate::rx::rx;
 use crate::shelf;
-use crate::stores;
+use crate::{prices, stores};
 use crate::sums;
 use crate::talk::{lower, money, prefix, upper};
 use crate::tasks;
@@ -659,7 +659,7 @@ impl<'a> Kit<'a> {
                 if rx!(r"^(?:sim|pode|nao)\b").hit(plain(&what).trim()) {
                     return none("Só a pessoa pode dizer isso.");
                 }
-                stores::asked(&what).and_then(|ask| house.own(&Own::Shops(ask))).unwrap_or_else(|| none("Não entendi esse pedido, ou o jogo não está instalado."))
+                stores::asked(&what).map(Own::Shops).or_else(|| prices::asked(&what).map(Own::Steam)).and_then(|o| house.own(&o)).unwrap_or_else(|| none("Não entendi esse pedido, ou o jogo não está instalado."))
             }
             "ajustar_box_box" => {
                 let what = s(g, "pedido");

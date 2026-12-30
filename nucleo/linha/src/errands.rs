@@ -68,6 +68,7 @@ pub fn own(book: &Book, stop: &Stop, what: &Own) -> Option<String> {
         Own::Knob(said) => knobs::turn(said, &panel, cfg!(windows)),
         Own::Song(song) => Some(knobs::play(song, &panel)),
         Own::Shops(ask) => Shops::here().answer(ask),
+        Own::Steam(ask) => shops::steam(&Shops::here(), book.folder(), ask, &|url| get(url, stop).ok()),
         Own::Played(said) => {
             let (l, open) = (shops::played(book.folder(), &Shops::here()), Games::here().name().filter(|n| !n.is_empty()));
             Some(if l.is_empty() && open.is_none() { shops::uncounted() } else { played::answer(said, &l, open.as_deref()) })
