@@ -43,10 +43,10 @@ namespace BoxBox
         /// One more second of the match. At the end the summary stays for a while, and it begins again.
         void Wind()
         {
-            double step = Math.Max(1, H.Every); if (rolled > 0) { rolled -= step; if (rolled > 0) return; reelAt = -1; } Session q = Played_(); double from = 0, end = Demo_; if (q != null) { List<Moment> m = book.Moments[q.Id]; from = m[Math.Min(8, m.Count - 1)].At; end = m[m.Count - 1].At; }
+            double step = Math.Max(1, H.Every); if (rolled > 0) { rolled -= step; if (rolled > 0) return; reelAt = -1; } Session q = Played_(); string of = q == null ? null : q.Id; if (of != reelOf) { reelOf = of; reelAt = -1; } /* a match ended meanwhile, or the first one arrived: its own seconds, from the beginning */ double from = 0, end = Demo_; if (q != null) { List<Moment> m = book.Moments[q.Id]; from = m[Math.Min(8, m.Count - 1)].At; end = m[m.Count - 1].At; }
             if (reelAt < 0) { reelAt = from; reelClock = new DateTime(2026, 1, 1); eyes = new Watcher(); eyes.Clock = delegate { return reelClock; }; } else { reelAt += step; reelClock = reelClock.AddSeconds(step); } if (reelAt > end) { if (q == null) { reelAt = -1; Wind(); return; } rolled = 6; reelNow = Before(out reelFrom, -1); return; } reelNow = q == null ? Demo(reelAt) : Before(out reelFrom, reelAt); eyes.Add(reelNow);
         }
-        const double Demo_ = 75;
+        const double Demo_ = 75; string reelOf;
         /// For who has not played yet: numbers made up to show the panel at work, and the page says so.
         internal static Stats Demo(double t)
         {
