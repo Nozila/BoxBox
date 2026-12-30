@@ -25,14 +25,19 @@ namespace BoxBox
         /// Started by the task. It stays while the helper is there, so that Windows does not start a second one.
         internal static int Run()
         {
-            using (WindowsIdentity me = WindowsIdentity.GetCurrent()) if (!me.IsSystem) return 1; try { SetDefaultDllDirectories(0xA00); } catch (EntryPointNotFoundException) { } string home = Setup.New, exe = Path.Combine(home, "BoxBox.exe"); if (!Steward.Firm(home)) return 2;
+            if (!Alone()) return 1; string home = Setup.New, exe = Path.Combine(home, "BoxBox.exe"); if (!Steward.Firm(home)) return 2;
             return Serve(Sessions(), delegate(int id) { return Open(id, exe, "\"" + exe + "\" --gpu", home, Block(Clean(home))); });
         }
+        /// Opened by the task, and with libraries only from Windows and from its own folder. false: opened by somebody else.
+        internal static bool Alone() { using (WindowsIdentity me = WindowsIdentity.GetCurrent()) if (!me.IsSystem) return false; try { SetDefaultDllDirectories(0xA00); } catch (EntryPointNotFoundException) { } return true; }
+        /// The session that has the screen and somebody in it, -1 when there is none.
+        internal static int Front() { List<int> l = Order(Seats_().FindAll(delegate(int[] s) { return s[1] == 0; }), WTSGetActiveConsoleSessionId()); return l.Count == 0 ? -1 : l[0]; }
         /// Whoever asked is found by trying: the helper leaves with 1 where nobody is asking. Any other answer ends the search.
         internal static int Serve(IEnumerable<int> sessions, Func<int, int> open) { int r = 1; foreach (int id in sessions) if ((r = open(id)) != 1) return r; return r; }
         /// Who has the screen first, then the others in use, then the ones left open. state: 0 in use, 4 left open.
         internal static List<int> Order(IList<int[]> all, int front) { List<int> l = new List<int>(); foreach (int want in new int[] { 0, 4 }) { foreach (int[] s in all) if (s[1] == want && s[0] == front) l.Add(s[0]); foreach (int[] s in all) if (s[1] == want && s[0] != front) l.Add(s[0]); } return l; }
-        static List<int> Sessions() { List<int[]> l = new List<int[]>(); IntPtr p; int n; if (Seats(IntPtr.Zero, 0, 1, out p, out n)) try { for (int i = 0; i < n; i++) { Seat s = (Seat)Marshal.PtrToStructure(new IntPtr(p.ToInt64() + (long)i * Marshal.SizeOf(typeof(Seat))), typeof(Seat)); l.Add(new int[] { s.Id, s.State }); } } finally { WTSFreeMemory(p); } return Order(l, WTSGetActiveConsoleSessionId()); }
+        static List<int> Sessions() { return Order(Seats_(), WTSGetActiveConsoleSessionId()); }
+        static List<int[]> Seats_() { List<int[]> l = new List<int[]>(); IntPtr p; int n; if (Seats(IntPtr.Zero, 0, 1, out p, out n)) try { for (int i = 0; i < n; i++) { Seat s = (Seat)Marshal.PtrToStructure(new IntPtr(p.ToInt64() + (long)i * Marshal.SizeOf(typeof(Seat))), typeof(Seat)); l.Add(new int[] { s.Id, s.State }); } } finally { WTSFreeMemory(p); } return l; }
 
         /// Made from what Windows itself answers, and not from what this process received. Only what a program needs to open.
         internal static SortedDictionary<string, string> Clean(string home)
@@ -50,12 +55,36 @@ namespace BoxBox
         {
             IntPtr mine, token = IntPtr.Zero; if (!OpenProcessToken(GetCurrentProcess(), 0x2A, out mine)) return Failed(); try
             {
-                if (!DuplicateTokenEx(mine, 0x2000000, IntPtr.Zero, 2, 1, out token)) return Failed(); if (session >= 0) { Right r = new Right { Count = 1, State = 2 }; if (LookupPrivilegeValue(null, "SeTcbPrivilege", out r.Id)) AdjustTokenPrivileges(mine, false, ref r, 0, IntPtr.Zero, IntPtr.Zero); if (!SetTokenInformation(token, 12, ref session, 4)) return Failed(); }
-                Startup s = new Startup { Desktop = session < 0 ? null : @"winsta0\default" }; s.Size = Marshal.SizeOf(s); Born p = new Born(); bool ok = false; foreach (uint away in new uint[] { 0x1000000, 0 }) if (ok = CreateProcessAsUser(token, exe, new StringBuilder(line), IntPtr.Zero, IntPtr.Zero, false, 0x8000400 | away, block, folder, ref s, out p)) break; if (!ok) return Failed(); // first out of the group of the task: a group of processes is of one session only
-                CloseHandle(p.Thread); try { int code; WaitForSingleObject(p.Process, uint.MaxValue); return GetExitCodeProcess(p.Process, out code) ? code : -1; } finally { CloseHandle(p.Process); }
+                if (!DuplicateTokenEx(mine, 0x2000000, IntPtr.Zero, 2, 1, out token)) return Failed(); if (session >= 0) { Raise(); if (!SetTokenInformation(token, 12, ref session, 4)) return Failed(); } return Start(token, session >= 0, exe, line, folder, block, true);
             }
             finally { if (token != IntPtr.Zero) CloseHandle(token); CloseHandle(mine); }
         }
+        /// Windows itself has this right, and it is only put to use here.
+        internal static void Raise() { IntPtr mine; if (!OpenProcessToken(GetCurrentProcess(), 0x28, out mine)) return; try { Right r = new Right { Count = 1, State = 2 }; if (LookupPrivilegeValue(null, "SeTcbPrivilege", out r.Id)) AdjustTokenPrivileges(mine, false, ref r, 0, IntPtr.Zero, IntPtr.Zero); } finally { CloseHandle(mine); } }
+        /// screen: on the desktop of the person. wait: until it closes, and its answer comes back.
+        internal static int Start(IntPtr token, bool screen, string exe, string line, string folder, byte[] block, bool wait)
+        {
+            Startup s = new Startup { Desktop = screen ? @"winsta0\default" : null }; s.Size = Marshal.SizeOf(s); Born p = new Born(); bool ok = false; foreach (uint away in new uint[] { 0x1000000, 0 }) if (ok = CreateProcessAsUser(token, exe, new StringBuilder(line), IntPtr.Zero, IntPtr.Zero, false, 0x8000400 | away, block, folder, ref s, out p)) break; if (!ok) return Failed(); // first out of the group of the task: a group of processes is of one session only
+            CloseHandle(p.Thread); try { if (!wait) return 0; int code; WaitForSingleObject(p.Process, uint.MaxValue); return GetExitCodeProcess(p.Process, out code) ? code : -1; } finally { CloseHandle(p.Process); }
+        }
+
+        // ---- before the Windows question
+        /// What would let another program in together with ours, before our first line: .NET obeys these variables and a file of settings beside the program, and Windows looks for libraries in that same folder first.
+        /// machine: what an administrator put there for everybody is theirs to decide. null: nothing found. The first word says which kind it is.
+        internal static string[] Planted(IDictionary<string, string> given, IDictionary<string, string> machine, IEnumerable<string> beside, Func<string, bool> windows)
+        {
+            foreach (KeyValuePair<string, string> v in given) { string n = v.Key.ToUpperInvariant(), all; if ((n == "COR_ENABLE_PROFILING" || n.StartsWith("COR_PROFILER") || n.StartsWith("COMPLUS_") || n.StartsWith("APPDOMAIN_MANAGER_") || n == "DEVPATH") && !(machine.TryGetValue(v.Key, out all) && all == v.Value)) return new string[] { "variavel", v.Key }; }
+            foreach (string f in beside) { string n = Path.GetFileName(f), l = n.ToLowerInvariant(); if (l == "boxbox.exe.config" || l == "boxbox.exe.local" || l.EndsWith(".dll") && windows(n)) return new string[] { "arquivo", n }; } return null;
+        }
+        /// asked: this process already has the permission, and looks at what it received; otherwise, at what the one with permission would receive.
+        internal static string[] Planted(bool asked)
+        {
+            Dictionary<string, string> given = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), machine = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); if (asked) Pour(Environment.GetEnvironmentVariables(), given); else { Pour(Microsoft.Win32.Registry.CurrentUser, "Environment", given); Pour(Microsoft.Win32.Registry.CurrentUser, "Volatile Environment", given); } Pour(Environment.GetEnvironmentVariables(EnvironmentVariableTarget.Machine), machine);
+            string sys = Environment.SystemDirectory, net = RuntimeEnvironment.GetRuntimeDirectory(); try { return Planted(given, machine, Directory.GetFileSystemEntries(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location)), delegate(string n) { return File.Exists(Path.Combine(sys, n)) || File.Exists(Path.Combine(net, n)); }); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; }
+        }
+        static void Pour(System.Collections.IDictionary from, Dictionary<string, string> to) { foreach (System.Collections.DictionaryEntry x in from) to[(string)x.Key] = x.Value as string; }
+        static void Pour(Microsoft.Win32.RegistryKey root, string name, Dictionary<string, string> to) { try { using (Microsoft.Win32.RegistryKey k = root.OpenSubKey(name)) if (k != null) { foreach (string n in k.GetValueNames()) to[n] = Convert.ToString(k.GetValue(n)); foreach (string n in k.GetSubKeyNames()) Pour(k, n, to); } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } }
+        internal static string Warn(string[] found) { return found[0] == "variavel" ? Lang.T("Não pedi a permissão. A variável ") + found[1] + Lang.T(", na sua conta do Windows, pode fazer outro programa entrar junto com o Box Box. Se você não a usa, apague em Editar as variáveis de ambiente para sua conta e tente de novo.") : Lang.T("Não pedi a permissão. O arquivo ") + found[1] + Lang.T(", na pasta do Box Box, não é meu e pode fazer outro programa entrar junto. Tire esse arquivo de lá e tente de novo."); }
 
         /// One hand on the card at a time, also if the task was ended and started again. null: there is one already.
         internal static FileStream Only(string home) { try { return new FileStream(Path.Combine(home, Lock), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
@@ -70,14 +99,15 @@ namespace BoxBox
 
         // ---- the first yes
         /// Who made the folder may be written as its owner, and the owner can always change the rules. false: it stays open to somebody who is not an administrator.
-        internal static bool Shut(string folder)
+        internal static bool Shut(string folder) { return Shut(folder, Path.Combine(folder, "BoxBox.exe")); }
+        internal static bool Shut(string folder, params string[] files)
         {
-            if (Steward.Firm(folder)) return true; SecurityIdentifier boss = new SecurityIdentifier("S-1-5-32-544"), sys = new SecurityIdentifier("S-1-5-18"), all = new SecurityIdentifier("S-1-5-32-545"); InheritanceFlags down = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit; string exe = Path.Combine(folder, "BoxBox.exe"); try
+            if (Steward.Firm(folder, files)) return true; SecurityIdentifier boss = new SecurityIdentifier("S-1-5-32-544"), sys = new SecurityIdentifier("S-1-5-18"), all = new SecurityIdentifier("S-1-5-32-545"); InheritanceFlags down = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit; try
             {
                 DirectorySecurity d = new DirectorySecurity(); d.SetAccessRuleProtection(true, false); d.SetOwner(boss); FileSecurity f = new FileSecurity(); f.SetAccessRuleProtection(true, false); f.SetOwner(boss); foreach (SecurityIdentifier who in new SecurityIdentifier[] { boss, sys, all }) { FileSystemRights may = who == all ? FileSystemRights.ReadAndExecute : FileSystemRights.FullControl; d.AddAccessRule(new FileSystemAccessRule(who, may, down, PropagationFlags.None, AccessControlType.Allow)); f.AddAccessRule(new FileSystemAccessRule(who, may, AccessControlType.Allow)); }
-                Directory.SetAccessControl(folder, d); File.SetAccessControl(exe, f);
+                Directory.SetAccessControl(folder, d); foreach (string x in files) if (File.Exists(x)) File.SetAccessControl(x, f);
             }
-            catch (InvalidOperationException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Steward.Firm(folder);
+            catch (InvalidOperationException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Steward.Firm(folder, files);
         }
         /// The file this very process was opened from, read in one go with nobody able to change it meanwhile, and compared with what Windows put in the memory. null: another one is in its place.
         internal static byte[] Self(string file, IntPtr at)

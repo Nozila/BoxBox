@@ -481,7 +481,7 @@ namespace BoxBox
         static int Go(string[] args)
         {
             string mode = args.Length > 0 ? args[0] : ""; if (Array.IndexOf(new string[] { "--test", "--shot", "--probe", "--slides", "--painel", "--prepare", "--gpu" }, mode) >= 0) Lang.Use(Environment.GetEnvironmentVariable("BOXBOX_TESTE_IDIOMA") == "en" ? "en" : "pt"); // the tests are written in Portuguese, and so is what the helper answers
-            if (mode == Escort.Mode) { try { return Escort.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Mode) { try { return Steward.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Alive) { try { return Steward.Live(); } catch (Exception) { return 4; } } // before anything that reads what is the person's
+            if (mode == Escort.Mode) { try { return Escort.Run(); } catch (Exception) { return 4; } } if (mode == Custody.Mode) { try { return Custody.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Mode) { try { return Steward.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Alive) { try { return Steward.Live(); } catch (Exception) { return 4; } } // before anything that reads what is the person's
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
