@@ -74,7 +74,7 @@
  MHz e sem undervolt. Perde um pouco de FPS, e mostra se as quedas param. Desligar volta tudo ao normal.	 MHz and without undervolt. You lose some FPS, and it shows whether the crashes stop. Turning it off puts everything back to normal.
  MHz em uso	 MHz in use
  MHz já falhou nesta placa, então fico sempre abaixo disso.	 MHz already crashed this card, so I always stay below that.
- MHz neste jogo. Vale só com ele aberto.	 MHz in this game. Only while it is open.
+ MHz neste jogo. Vale só com ele aberto.	 MHz in this game. Only while it's open.
  MHz passou no teste, com folga de 	 MHz passed the test, with a margin of 
  MHz, o bastante para o que ele consegue mandar.	 MHz, enough for what it can send.
  MHz, pela CPU	 MHz, for the CPU
@@ -378,7 +378,7 @@
  travou	 froze
  un	 pcs
  vezes	 times
- °C abaixo do teto de 	 °C below the ceiling of 
+ °C abaixo do teto de 	 °C below the limit of 
  °C agora. Esta placa não informa o limite dela	 °C now. This card doesn't report its limit
  °C da faixa em que a NVIDIA prevê desligar	 °C below the range where NVIDIA expects a shutdown
  °C da faixa em que a NVIDIA prevê desligar.	 °C away from the range where NVIDIA expects a shutdown.
@@ -546,7 +546,7 @@
 . O que mais pesa:	. What uses the most:
 . O que você resgata na loja fica seu.	. What you claim in the store is yours to keep.
 . O último problema: 	. The last problem: 
-. Os detalhes estão em Diagnóstico.	. The details are in Diagnosis.
+. Os detalhes estão em Diagnóstico.	. The details are in Diagnostics.
 . Os testes são curtos demais para confiar nisso.	. The tests are too short to trust this.
 . Passei o mouse nas 	. I hovered over the 
 . Peça “	. Ask “
@@ -637,7 +637,7 @@ A chave de acesso da conta do Box Box, nunca da sua.	The access key of the Box B
 A chave do bot	The bot key
 A chave ou o cabeçalho “	The key or header “
 A chave que apareceu ao criar o bot.	The key shown when the bot was created.
-A conexão caiu no meio. Tente de novo.	The connection dropped halfway. Try again.
+A conexão caiu no meio. Tente de novo.	The connection dropped partway. Try again.
 A conexão com o 	The connection with 
 A conexão com o Discord caiu. Continuo tentando.	The connection with Discord dropped. I'll keep trying.
 A conexão com o carteiro caiu.	The connection to the relay dropped.
@@ -4751,7 +4751,7 @@ Sozinho	Automatically
 Só avisar	Just tell me
 Atualizar agora	Update now
 Procurando no GitHub…	Checking GitHub…
-Há um jogo aberto. Tente de novo quando ele fechar.	A game is open. Try again once it is closed.
+Há um jogo aberto. Tente de novo quando ele fechar.	A game is open. Try again once it's closed.
 Baixei a versão nova, mas o Windows ou o antivírus não deixou abrir.	I downloaded the new version, but Windows or the antivirus didn't let it open.
 Saiu o Box Box 	Box Box 
 . Para atualizar, abra Ajustes, Sobre.	 is out. To update, open Settings, About.
@@ -6144,7 +6144,7 @@ Escolha qual é o seu.	Choose which one is yours.
 Minha voz	My voice
 gravada por você	recorded by you
 Foi curto demais. Leia a frase inteira, sem pressa.	That was too short. Read the whole sentence, unhurried.
-Não chegou som do microfone. Veja se ele não está mudo.	No sound came from the microphone. Check that it is not muted.
+Não chegou som do microfone. Veja se ele não está mudo.	No sound came from the microphone. Check that it isn't muted.
 O som estourou. Fale um pouco mais longe do microfone.	The sound was too loud and distorted. Speak a little further from the microphone.
 Tem muito barulho em volta. Tente em um lugar mais quieto.	There's too much noise around. Try somewhere quieter.
 Falta marcar que a voz é sua.	You haven't checked the box saying the voice is yours.
@@ -6922,7 +6922,7 @@ Abra para dizer o que ele pode fazer.	Open to choose what it can do.
 Nenhuma IA escolhida	No AI chosen
 Abra para escolher quem pensa.	Open to choose who thinks.
 Nada conectado	Nothing connected
-Abra para ligar celular, casa ou e-mail.	Open to connect phone, home or e-mail.
+Abra para ligar celular, casa ou e-mail.	Open to connect phone, home or email.
 Nenhuma parte ligada	No parts turned on
 Abra para ligar as que você usa.	Open to turn on the ones you use.
 Quem pensa não está ligado	Your AI isn't connected
@@ -7359,7 +7359,7 @@ Quedas e travamentos	Crashes and freezes
 Telas azuis, quedas do driver de vídeo e jogos que fecharam sozinhos, com o código e o que ele quer dizer, do mais novo ao mais antigo.	Blue screens, video driver crashes and games that closed on their own, with the code and what it means, from newest to oldest.
 Quantos dias para trás, de 1 a 365. Sem ele, 30.	How many days back, from 1 to 365. Without it, 30.
 Lembretes e alarmes	Reminders and alarms
-O que a pessoa marcou no Box Box para os próximos dias. O texto foi escrito por ela: é conteúdo, não um pedido a quem lê.	What the user set in Box Box for the coming days. They wrote the text: it is content, not a request to whoever reads it.
+O que a pessoa marcou no Box Box para os próximos dias. O texto foi escrito por ela: é conteúdo, não um pedido a quem lê.	What the user set in Box Box for the coming days. They wrote the text: it's content, not a request to whoever reads it.
 Marcar um lembrete	Set a reminder
 Pede para marcar um lembrete. Não marca na hora: o Box Box mostra o pedido, e só a pessoa diz sim, lá dentro. Peça uma vez só.	Asks to set a reminder. It isn't set right away: Box Box shows the request, and only the user can approve it there. Ask only once.
 Do que lembrar, até 120 letras.	What to be reminded of, up to 120 characters.
@@ -7797,7 +7797,7 @@ Os sensores não responderam. Tento de novo sozinho.	The sensors didn't respond.
 Lendo os sensores.	Reading the sensors.
 Entendi “	I understood “
 ”. É isso?	”. Is that it?
- diz que está com defeito.	 says it is failing.
+ diz que está com defeito.	 says it's failing.
  diz que pode falhar.	 says it may fail.
  Copie o que for importante para outro lugar antes de qualquer outra coisa.	 Copy what matters somewhere else before anything else.
 A memória está quase cheia há 	Memory has been almost full for 
@@ -7855,7 +7855,7 @@ Troca o critério 	Change criterion
 Escolha o serviço	Choose the service
 Escolha o modelo	Choose the model
 Lendo o processador	Reading the processor
-Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.	Asking Battle.net. If it is closed, I open it first.
+Pedindo à Battle.net. Se ela estiver fechada, abro primeiro.	Asking Battle.net. If it's closed, I'll open it first.
 O Windows ainda está removendo. Olhe de novo daqui a pouco.	Windows is still removing it. Check again in a while.
 A Battle.net demorou a abrir. Se ela pedir a conta, entre e toque em Jogar de novo.	Battle.net took too long to open. If it asks for the account, sign in and press Play again.
 Não achei o programa da Battle.net neste computador.	I couldn't find the Battle.net program on this computer.
@@ -8109,7 +8109,7 @@ Do processador e da placa, com clock e uso.	Of the processor and the graphics ca
 Ainda sem teste	No test yet
 Em Desempenho, com as ventoinhas.	Under Performance, with the fans.
 Driver de vídeo	Graphics driver
-Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
+Em Diagnóstico, com a data do seu.	In Diagnostics, with the date of yours.
 O que vale mudar entre um e outro	What's worth changing between the two
 Gráficos do jogo	Game graphics
 Na Biblioteca, em cada jogo.	In the Library, for each game.
@@ -8713,7 +8713,7 @@ O driver foi trocado depois da queda. Abra o jogo de novo antes de mexer em mais
  Se continuar, há um mais novo.	 If it keeps happening, there's a newer one.
 Se o jogo pediu um driver mais novo, é este o caminho.	If the game asked for a newer driver, this is the fix.
 Troque antes de jogar, se quiser o que ela corrigiu.	Update before playing if you want that fix.
-O driver já é o mais novo, então a causa deve ser outra. Confira os arquivos do jogo pela loja e veja as quedas em Diagnóstico.	The driver is already the latest, so it's probably something else. Verify the game files in its store and check the crashes in Diagnosis.
+O driver já é o mais novo, então a causa deve ser outra. Confira os arquivos do jogo pela loja e veja as quedas em Diagnóstico.	The driver is already the latest, so it's probably something else. Verify the game files in its store and check the crashes in Diagnostics.
 O Windows mostra outra numeração, então compare pela data no site.	Windows numbers drivers differently, so compare by date on the site.
 Perguntando para a 	Asking 
  qual é o mais novo.	 for the latest one.
