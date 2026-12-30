@@ -76,7 +76,7 @@ namespace BoxBox
 
         // ---- the whole check
         /// Puts the drawing right and says, in notes, what it could not decide by itself. The numbers in the notes are the ones of the list the AI sees.
-        internal static List<Artist.Shape> Set(List<Artist.Shape> from, SizeF sheet, List<string> notes)
+        internal static List<Artist.Shape> Set(List<Artist.Shape> from, SizeF sheet, List<string> notes, bool uneven = false)
         {
             List<Artist.Shape> l = new List<Artist.Shape>(from); float full = Math.Max(sheet.Width, sheet.Height); if (l.Count == 0) return l; notes = notes ?? new List<string>(); List<Artist.Shape> deep = new List<Artist.Shape>(l); Dictionary<Artist.Shape, int> level = new Dictionary<Artist.Shape, int>(); foreach (Artist.Shape s in l) level[s] = Depth(l, s); Dictionary<Artist.Shape, int> was = new Dictionary<Artist.Shape, int>(); for (int i = 0; i < l.Count; i++) was[l[i]] = i; deep.Sort(delegate(Artist.Shape a, Artist.Shape b) { return level[a] != level[b] ? level[a].CompareTo(level[b]) : was[a].CompareTo(was[b]); });
             foreach (Artist.Shape s in deep) // what was said to be on something touches it, and is not under it
@@ -86,7 +86,7 @@ namespace BoxBox
             }
             foreach (Artist.Shape s in deep) { Artist.Shape f = Find(l, s.Back); if (f == null || f == s) continue; int at = l.IndexOf(s), to = l.IndexOf(f); if (at > to) { l.RemoveAt(at); l.Insert(to, s); } }
             foreach (Artist.Shape s in deep) Lit(l, s);
-            Dictionary<Artist.Shape, Artist.Shape> twin = new Dictionary<Artist.Shape, Artist.Shape>(); Twins(l, deep, twin); Pairs(l, twin, notes); Loose(l, twin, sheet, notes); Hidden(l, sheet, notes); Fit(l, sheet); Cast(l, sheet); return l;
+            Dictionary<Artist.Shape, Artist.Shape> twin = new Dictionary<Artist.Shape, Artist.Shape>(); Twins(l, deep, twin); if (!uneven) Pairs(l, twin, notes); Loose(l, twin, sheet, notes); Hidden(l, sheet, notes); Fit(l, sheet); Cast(l, sheet); return l;
         }
         /// One light for the whole drawing: a shade on the side of the light goes to the other side of what it is on.
         static void Lit(List<Artist.Shape> l, Artist.Shape s)
@@ -111,6 +111,8 @@ namespace BoxBox
         }
         sealed class Two { public Artist.Shape A, B, Host; public Axis By; public double Odd; public PointF WasA, WasB; }
         /// Nobody said it, but there are exactly two of them, alike, one on each side: a crooked eye is a mistake of numbers, and not an idea.
+        /// "Um olho maior que o outro", "piscando": the two are different because it was asked, and nobody makes them equal.
+        internal static bool Uneven(string what) { return Regex.IsMatch(Talk.Plain(what ?? ""), @"\b(?:maior|menor|diferente|mais \w+) (?:do )?que [oa] outr[oa]\b|\bum[a]? (?:\w+ ){1,4}e [oa] outr[oa]\b|\b(?:diferentes|assimetric\w*|tort[oa]s?|desigua\w*|pisca(?:ndo|da|dela)?|vesg[oa]s?)\b|\bthan the other\b|\bone (?:\w+ ){1,5}and the other\b|\b(?:asymmetric\w*|uneven|crooked|lopsided|mismatched|winking|cross-eyed)\b"); }
         static void Pairs(List<Artist.Shape> l, Dictionary<Artist.Shape, Artist.Shape> twin, List<string> notes)
         {
             List<Artist.Shape> free = l.FindAll(delegate(Artist.Shape s) { return !twin.ContainsKey(s) && !twin.ContainsValue(s) && s.Lines.Count > 0; }), hosts = l.FindAll(delegate(Artist.Shape s) { return Solid(s); }); if (free.Count > 160) return; Dictionary<Artist.Shape, double> size = new Dictionary<Artist.Shape, double>(), odd = new Dictionary<Artist.Shape, double>(); Dictionary<Artist.Shape, PointF> mid = new Dictionary<Artist.Shape, PointF>(); Dictionary<Artist.Shape, Axis> axes = new Dictionary<Artist.Shape, Axis>(); foreach (Artist.Shape s in l) { size[s] = Area(s); mid[s] = Middle(s); }

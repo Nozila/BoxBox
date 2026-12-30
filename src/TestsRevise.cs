@@ -26,6 +26,8 @@ namespace BoxBox
         static void Revised_()
         {
             SizeF z; List<string> notes = new List<string>(); List<Artist.Shape> l = Artist.Drawn(Head_ + "<circle cx=\"5000\" cy=\"300\" r=\"20\" fill=\"#111111\"/></svg>", out z, notes); Check("peça perdida longe da folha não encolhe o desenho inteiro", Anatomy.Box(l[0]).Width > 395 && At_(l[0], 500, 300, 1)); l = Artist.Drawn(Head_ + "<circle cx=\"500\" cy=\"-60\" r=\"40\" fill=\"#111111\"/></svg>", out z, notes); Check("a que passou só um pouco ainda é trazida para dentro", l.TrueForAll(delegate(Artist.Shape s) { return Anatomy.Box(s).Top >= 0; }));
+            const string eyes = "<circle cx=\"420\" cy=\"290\" r=\"40\" fill=\"#FFFFFF\"/><circle cx=\"580\" cy=\"290\" r=\"31\" fill=\"#FFFFFF\"/></svg>"; l = Artist.Drawn(Head_ + eyes, out z, notes, Anatomy.Uneven("um robô com um olho maior que o outro")); Check("diferença pedida não é corrigida", Anatomy.Box(l[1]).Width > 79 && Anatomy.Box(l[2]).Width < 63); l = Artist.Drawn(Head_ + eyes, out z, notes, Anatomy.Uneven("um robô com olhos grandes")); Check("sem ela no pedido, o par fica igual", Math.Abs(Anatomy.Box(l[1]).Width - Anatomy.Box(l[2]).Width) < .5);
+            Table("pedido que quer os dois diferentes", new string[] { "um gato piscando|sim", "um olho aberto e o outro fechado|sim", "orelhas diferentes|sim", "a cat with one ear bigger than the other|sim", "um gato e um cachorro|não", "um gato maior|não", "um gato laranja sentado|não" }, delegate(string x) { return Anatomy.Uneven(x) ? "sim" : "não"; });
         // fim de Revised_
         }
     }
