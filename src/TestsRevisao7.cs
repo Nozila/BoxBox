@@ -97,5 +97,13 @@ namespace BoxBox
             Func<string, Sight> of = delegate(string mark) { Sight s = Screen_.Of("app.exe", "Ajustes", "caixa:Aviso sonoro", "botão:Cor", "texto:a", "texto:b"); s.Spots[0].Mark = mark; return s; }; List<string> heard = new List<string>(); Screen_ h = new Screen_(); h.Now = of("desmarcada"); h.Next["clicar Aviso sonoro"] = of("marcada"); Turns(h, "cuida dos avisos nesses ajustes", new string[] { "clicar 1 \"Aviso sonoro\"", "desisto Parei." }, heard, null); Check("a caixa que virou não passa a “não valeu” depois de uma desistência (" + heard.Count + ")", heard.Count > 2 && !string.Join("\n", heard.ToArray()).Contains("não valeu"));
             h = new Screen_(); h.Now = of("desmarcada"); List<string> acts = Turns(h, "arruma isso nesse editor pra mim", new string[] { "clicar 2 \"Cor\"", "desisto Parei.", "clicar 2 \"Cor\"", "desisto Parei." }, null, null); int n = acts.FindAll(delegate(string a) { return a == "clicar Cor"; }).Count; Check("uma tentativa conta uma vez só, e a segunda ainda pode ser feita (" + n + ")", n == 2);
         }
+        /// Music in the room sounds like somebody speaking, and never writes a word.
+        static void Waits7_()
+        {
+            DateTime t = new DateTime(2026, 5, 4, 14, 0, 0); Diary d = new Diary(); Wake w = new Wake("Marvin", null); Func<Listener, double, double, double> until = delegate(Listener l, double from, double to) { for (double s = from; s < to; s += .1) { l.Hold(t.AddSeconds(s)); if (l.Tick(t.AddSeconds(s)) != null) return s; } return -1; };
+            Listener a = new Listener(); a.Hear("marvin me lembra de", t, d, w); double sent = until(a, .1, 60); Check("frase deixada no meio, com música tocando, não espera para sempre (" + sent.ToString("0.0") + " s)", sent > 25 && sent < 33 && !a.Halfway);
+            Listener b = new Listener(); b.Hear("marvin", t, d, w); until(b, .1, 25); bool still = b.Awake(t.AddSeconds(25)); until(b, 25, 60); Check("chamada sem pedido também acaba, mas não no meio de uma frase longa", still && !b.Awake(t.AddSeconds(60)));
+            Listener c = new Listener(); c.Hear("marvin me lembra de", t, d, w); until(c, .1, 20); Hint whole = c.Hear("comprar leite", t.AddSeconds(20), d, w); Check("quem fala por muito tempo ainda completa o pedido", whole != null && whole.Text == "me lembra de comprar leite"); b.Call(t.AddSeconds(100), 8); until(b, 100.1, 120); Check("e a próxima chamada tem o tempo inteiro de novo", b.Awake(t.AddSeconds(120)));
+        }
     }
 }
