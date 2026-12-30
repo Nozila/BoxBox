@@ -106,7 +106,7 @@ namespace BoxBox
         void Swap(int a, int b) { string t = H.Pieces[a]; H.Pieces[a] = H.Pieces[b]; H.Pieces[b] = t; Changed(true); }
         void Stage()
         {
-            if (page != "hud" || dragged == null) return; bool live = last.Game != null && last.Fps > 0; string from = null; if (!example && !live && reelNow == null) Wind(); Stats s = live ? last : example ? Before(out from, -1) : reelNow; if (!example && !live) from = reelFrom; bool off = config.Overlay == 0; dragged.Opacity = real.Opacity = off ? .35 : 1;
+            if (page != "hud" || dragged == null) return; bool live = last.Game != null && last.Fps > 0; string from = null; if (!example && !live && reelNow == null) Wind(); Stats s = live ? last : example ? Before(out from, -1) : reelNow; if (!example && !live) from = reelFrom; bool off = config.Overlay == 0; dragged.Visibility = near.Visibility = If(!off); Grid.SetColumnSpan((FrameworkElement)((FrameworkElement)dragged.Parent).Parent, off ? 2 : 1); /* switched off: the game is alone on its screen */
             fold.Take(config, s, example || !SystemParameters.ClientAreaAnimation); Unroll(); if (fold.Moving && !sheet.IsEnabled) sheet.Start(); Tag(off, live, from);
         }
         void Unroll()
