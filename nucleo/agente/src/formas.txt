@@ -37,6 +37,11 @@
 (.+?),? (?:whenever|every time|each time) (?:i unplug (?:it|the (?:computer|laptop|pc))|it is unplugged)	sempre que eu tirar o computador da tomada, {1}
 i(?: am|'m) (?:at )?home(?: now)?	estou em casa
 i(?: am|'m) at work(?: now)?	estou no trabalho
+(?:start|set|begin) (?:the |a )?timer	começa o timer
+(?:(?:what are |list |show )?(?:me )?the )?ingredients(?: list)?	ingredientes
+(?:i(?: have|'ve| am|'m)? )?(?:finished|done with|finish|end|close|stop|leave) the recipe|(?:the )?recipe is (?:done|over|finished)	terminei a receita
+(?:go to |back to )?step (\d{1,2})	passo {1}
+how (?:much|many) (.+?) (?:do i (?:need|use|put|add)|goes in(?: it)?|does it (?:need|take))	quanto de {1}
 (?:yes|yeah|yep|sure|go ahead|do it|ok|okay|confirm)(?: please)?	sim
 (?:no|nope|don't|do not|no thanks|cancel that)	não
 (?:stop|cancel|enough|stop (?:it|that|everything))	para
