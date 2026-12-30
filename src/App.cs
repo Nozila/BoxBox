@@ -86,11 +86,13 @@ namespace BoxBox
             }
             AutomationProperties.SetName(canvas, Lang.T("Prévia das cores do teclado"));
         }
+        /// A page asked from outside: by the icon near the clock, a warning, the voice. An open menu would stay over what was asked for.
+        void Bidden_(int ask) { if (ask > 0 && ask <= Link.Pages.Length) { Close_(); string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); if (to == "talk") { TalkHome(true); TalkPage_(); } } }
         public void Paint()
         {
             if (link.Closing) { Window.Close(); return; }
             if (link.Version != version) { version = link.Version; config = link.Read(); Corrected(); shownGames = null; Show(); } // changed from the tray menu
-            int ask = link.Page; if (ask > 0 && ask <= Link.Pages.Length) { string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); if (to == "talk") { TalkHome(true); TalkPage_(); } }
+            Bidden_(link.Page);
             if (Window.WindowState == WindowState.Minimized) return;
             if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 900 ? 0 : preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } else if (page == "desk") { last = link.Stats; Followers_(); } else if (page == "reels") { last = link.Stats; ReelState(); if (++reelTicks % 5 == 0) ReadReels(); } bool play = (Live(page) || page == "hud" || page == "desk" || page == "reels" ? last : link.Stats).Game != null; if (play != Glide.Playing) { Glide.Playing = play; Live(Window.IsActive); Pace_(); } if (bookTick-- <= 0) { bookTick = 5; Read(); } }
             string error = link.Error; Say("MatchNote", config.Match && Fails_ ? Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho.") : config.Match && last != null && last.Lamps != null ? last.Lamps : config.Match && !example || Waits_ ? Lang.T("Procurando os aparelhos com luz.") : Lang.T("Teclado, mouse e microfone com luz seguem o mesmo efeito, ao mesmo tempo. Vale para Logitech, a família Redragon, teclados com QMK e o que aceita a Iluminação Dinâmica do Windows.")); bool plain = link.KeyboardType == 0 && error != null; if (plain != plainBoard) { plainBoard = plain; Tabs_(); Page(page); } Notice_((plain ? null : error) ?? Failing); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (page != "desk") return; Rgb[] shown = link.ReadColors(); Glow_(shown[2]);
@@ -603,7 +605,7 @@ namespace BoxBox
                     dot.Visibility = dot.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; run(600); StackPanel nav = Get<StackPanel>("Nav"); Button on = ways_.Find(delegate(Button b) { return (string)b.Tag == Lit_; }); double x = on.TranslatePoint(new Point(), nav).X, drop = ((TranslateTransform)Window.FindName("SlideAt")).X, wide = Get<Border>("Slide").ActualWidth, left = nav.TranslatePoint(new Point(), Capsule).X, right = Capsule.ActualWidth - left - nav.ActualWidth;
                     if (Math.Abs(x - drop) > 1 || Math.Abs(wide - on.ActualWidth) > 1) bad += id + ": a pílula ficou em " + drop.ToString("0") + " com " + wide.ToString("0") + " de largura, e a palavra em " + x.ToString("0") + " com " + on.ActualWidth.ToString("0") + "; "; if (Math.Abs(left - right) > 1.5) bad += id + ": o menu tem " + left.ToString("0") + " de um lado e " + right.ToString("0") + " do outro; ";
                 } }
-                dot.Visibility = had; return bad;
+                dot.Visibility = had; Open_("games"); run(600); Bidden_(Array.IndexOf(Link.Pages, "memory") + 1); run(700); if (part_ != null || page != "memory") bad += "uma página pedida de fora ficou atrás do menu; "; TextBlock star = (TextBlock)((StackPanel)((Border)Get<StackPanel>("Inked").Children[0]).Child).Children[1]; if (star.FontFamily.Source != Get<TextBlock>("BadgeStar").FontFamily.Source) bad += "a estrela escura perdeu a fonte dos ícones; "; return bad;
             }
             finally { Glide.Allowed = was; Glide.Forget(); }
         }

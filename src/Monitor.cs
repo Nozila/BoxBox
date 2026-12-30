@@ -204,7 +204,7 @@ namespace BoxBox
             try { if (!Open()) return 999; if (watts <= 0 && !held) return 0; Span r = Reach(); if (r.Watts <= 0) return 0; if (full == 0) PowerNow(device, out full); uint to = watts > 0 ? (uint)Math.Max(r.Least, r.Watts * watts / 100) * 1000 : full; int e = to == 0 ? 0 : PowerSet(device, to); held = watts > 0 || e != 0; return e; }
             catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
-        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); bool moved, held; uint full; // full: the limit found before the first change
+        [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); readonly double[] watts = { -1, -1 }; double limit = -1; bool moved, held; uint full; // full: the limit found before the first change
         [HandleProcessCorruptedStateExceptions] public void Read(Stats s)
         {
             if (broken) return;
@@ -215,7 +215,7 @@ namespace BoxBox
                 if (first == 15 || first == 999) { Close(); return; } // the driver restarted; open it again next time
                 if (first == 0) s.GpuUse = u.Gpu;
                 if (Temperature(device, 0, out v) == 0) s.GpuTemp = v;
-                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (Power(device, out v) == 0) s.GpuWatts = v / 1000.0;
+                Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (limit < 0) { uint most; limit = PowerNow(device, out most) == 0 ? most / 1000.0 : 0; } if (Power(device, out v) == 0) { double w = Cards.Sane(watts, v / 1000.0, limit); if (w >= 0) s.GpuWatts = w; }
                 if (Clock(device, 0, out v) == 0) s.GpuMhz = v; Aside(s);
                 if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
             }

@@ -15,7 +15,7 @@ namespace BoxBox
         /// What moves ends where it should, leaves nothing running, and with movement off everything is ready at once. The surface is real but never shown.
         static void Motion_()
         {
-            Exception wrong = null; Thread ui = new Thread(delegate() { try { Moved_(); } catch (Exception e) { wrong = e; } finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); } }); ui.SetApartmentState(ApartmentState.STA); ui.IsBackground = true; ui.Start(); bool ended = ui.Join(60000); Check("movimento: os testes chegam ao fim" + (wrong == null ? "" : ": " + wrong), ended && wrong == null);
+            Exception wrong = null; Thread ui = new Thread(delegate() { try { Moved_(); Fronts_(); } catch (Exception e) { wrong = e; } finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); } }); ui.SetApartmentState(ApartmentState.STA); ui.IsBackground = true; ui.Start(); bool ended = ui.Join(60000); Check("movimento: os testes chegam ao fim" + (wrong == null ? "" : ": " + wrong), ended && wrong == null);
             using (StreamReader r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))) Check("movimento: nenhum estilo da janela se mexe por conta própria, fora da regra", !r.ReadToEnd().Contains("Storyboard"));
         }
         static void Wait_(int ms) { DispatcherFrame f = new DispatcherFrame(); DispatcherTimer t = new DispatcherTimer(DispatcherPriority.Background); t.Interval = TimeSpan.FromMilliseconds(ms); t.Tick += delegate { t.Stop(); f.Continue = false; }; t.Start(); Dispatcher.PushFrame(f); }
