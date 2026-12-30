@@ -34,6 +34,7 @@ namespace BoxBox
             { DateTime n = new DateTime(2026, 12, 29, 20, 0, 0); string seen = Store.Stamp(n.AddMinutes(-50)); Check("página de downloads aberta muda de botões quando passa a hora e quando a Steam fecha", Ui.Clock_(seen, n, true) == Ui.Clock_(seen, n.AddMinutes(5), true) && Ui.Clock_(seen, n, true) != Ui.Clock_(seen, n.AddMinutes(11), true) && Ui.Clock_(seen, n, true) != Ui.Clock_(seen, n, false)); }
             Check("trocar de rede redesenha o endereço, e a mesma rede não", Ui.Wire_(new string[] { "192.168.0.10", "192.168.0.1", null }) != Ui.Wire_(new string[] { "10.0.0.7", "10.0.0.1", null }) && Ui.Wire_(new string[] { "a", "b", null }) == Ui.Wire_(new string[] { "a", "b", null }) && Ui.Wire_(null) == "");
             { Config c = new Config(); c.Repair(); string blank = Ui.BlankKey_(c); c.Hud.KeyTest = 0; Check("atalho trocado muda a tela de testes vazia", blank != Ui.BlankKey_(c)); }
+            { string past = "clicar 4 \"Lista da Ana\"", first = "Janela: x.exe - Clube\n4 botão Lista da Ana"; Check("nome que termina como verbo não prova que começou", Wits.Going("manda a lista pra Ana", past, first, first + "\n5 texto Fernando, lista da Ana") == null && Wits.Going("manda a lista pra Ana", past, first, first + "\n5 texto Mandando a lista da Ana") != null); }
         // fim de Revised_
         }
     }
