@@ -87,16 +87,18 @@ namespace BoxBox
         public void Heard(bool mine, string text, DateTime now, List<string> with) { Line l = new Line(); if (with != null && with.Count > 0) l.With = new List<string>(with); l.Mine = mine; if (!mine) { l.By = Relief.By(text); l.Out = Stranger.Is(text); } if (mine && Talk.Count > 0) { Line q = Talk[Talk.Count - 1]; if (!q.Mine && q.Text != null && q.Text.IndexOf('?') >= 0 && Math.Abs((now - Store.Time(q.Time)).TotalMinutes) < 10) text = Which.Veil(q.Text, text); } if (mine) text = Which.Cover(text); l.Text = text; l.Time = Store.Stamp(now); l.Topic = forced != null ? forced : mine ? BoxBox.Topic.Place(this, text, now, Quick) : Talk.Count > 0 && Math.Abs((now - Store.Time(Talk[Talk.Count - 1].Time)).TotalMinutes) < 300 ? BoxBox.Topic.Now(this) : BoxBox.Topic.Day; BoxBox.Topic.Said(this, l.Topic, text, now, mine); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
         string forced;
         /// What is being done from now on was asked by this sentence. Everything the work says goes to the conversation of the sentence, whatever is said elsewhere meanwhile.
-        public void Begins(string request)
+        public void Begins(string request) { Line l = Sentence(request); Doing = l == null ? null : new Line { Mine = true, Text = l.Text, Time = l.Time, Topic = l.Topic ?? BoxBox.Topic.Day }; Dirty = true; }
+        /// The sentence that asked for it, or the last one of the person: whoever answers later answers there.
+        internal Line Sentence(string request)
         {
-            string p = BoxBox.Talk.Plain(Which.Cover(BoxBox.Deed.First(request) ?? "")).Trim(); Line l = Talk.FindLast(delegate(Line x) { return x.Mine && BoxBox.Talk.Plain(x.Text ?? "").Trim() == p; }) ?? Talk.FindLast(delegate(Line x) { return x.Mine; }); Doing = l == null ? null : new Line { Mine = true, Text = l.Text, Time = l.Time, Topic = l.Topic ?? BoxBox.Topic.Day }; Dirty = true;
+            if (request == null) return Talk.FindLast(delegate(Line x) { return x.Mine; }); string p = BoxBox.Talk.Plain(Which.Cover(BoxBox.Deed.First(request) ?? "")).Trim(); return Talk.FindLast(delegate(Line x) { return x.Mine && BoxBox.Talk.Plain(x.Text ?? "").Trim() == p; }) ?? Talk.FindLast(delegate(Line x) { return x.Mine; });
         }
         /// The answer to a sentence, in the conversation where that sentence is, even if the person has already gone on to another subject. asked null: like any other.
         public void Under(Line asked, string text, DateTime now, List<string> with) { forced = BoxBox.Topic.Of(this, asked); try { Heard(false, text, now, with); } finally { forced = null; } }
         /// What the person answered to a question of the work.
         public void Reply(string text, DateTime now) { forced = BoxBox.Topic.Of(this, Doing); try { Heard(true, text, now); } finally { if (forced != null) { Into = null; Unsure = Aloud = false; } forced = null; } }
         /// Something it says by itself, like a reminder: it is not part of the conversation that happens to be open.
-        public void Told(string text, DateTime now) { Heard(false, text, now); Line l = Talk[Talk.Count - 1]; Topic t = BoxBox.Topic.Get(this, l.Topic); if (t != null) t.Count--; l.Topic = BoxBox.Topic.Day; }
+        public void Told(string text, DateTime now) { forced = BoxBox.Topic.Day; try { Heard(false, text, now); } finally { forced = null; } }
         public Alarm Ring(string kind, string text, DateTime at) { Alarm a = new Alarm(); a.Kind = kind; a.Text = text ?? ""; a.At = Store.Stamp(at); Alarms.Add(a); Alarms.Sort(delegate(Alarm x, Alarm y) { return string.CompareOrdinal(x.At, y.At); }); Dirty = true; return a; }
         /// Takes out what has come due.
         public List<Alarm> Due(DateTime now) { List<Alarm> l = Alarms.FindAll(delegate(Alarm a) { return Store.Time(a.At) <= now; }); if (l.Count > 0) { Alarms.RemoveAll(delegate(Alarm a) { return l.Contains(a); }); foreach (Alarm a in l) if (a.Kind != "morning") Last = a.Text; Dirty = true; } return l; }

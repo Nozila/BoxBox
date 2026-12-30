@@ -12,6 +12,8 @@ namespace BoxBox
     /// in its own words. Nothing goes to the internet because of this.
     public static class Alive
     {
+        /// Where the subject of a notice is on the phone, by the first word of its key.
+        internal static string Page(string key) { switch ((key ?? "").Split(' ')[0]) { case "queda": case "prova": case "defeito": return "falls"; case "partida": return "games"; case "tarefa": case "perdida": return "tasks"; case "agenda": case "prazo": return "day"; case "bateria": case "memoria": case "fundo": case "reinicio": case "disco": return "pc"; default: return "talk"; } }
         public static string[] Levels { get { return new string[] { Lang.T("Nunca"), Lang.T("Às vezes"), Lang.T("Bastante") }; } }
         static string Clock_(DateTime t) { return t.ToString("t", Lang.Culture); }
 

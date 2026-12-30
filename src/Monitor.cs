@@ -44,7 +44,7 @@ namespace BoxBox
         public string Key { get; set; }          // its identity, the same for all of its programs
         public string Part { get; set; }         // "Campanha", "Online" or null
         public int Played { get; set; }          // seconds since it opened
-        public double Fps { get; set; } public double Low { get; set; } public double Worst { get; set; } public double Stutters { get; set; } // worst frame of the last second in ms, stutters since it opened
+        public double Fps { get; set; } public double Low { get; set; } public double Worst { get; set; } public double Stutters { get; set; } public double Mean { get; set; } public double Lowest { get; set; } /* average and 0.1% of the match so far, 0 or less = not yet */ // worst frame of the last second in ms, stutters since it opened
         public int[] Usual { get; set; } public int[] Peaks { get; set; } // last two minutes, tenths of a millisecond
         public int ClockLimit { get; set; } public string Thermo { get; set; } // MHz asked by the thermostat; off, ready, holding, ts, battery or refused
         public int LearnPairs { get; set; } public string LearnVerdict { get; set; } public double LearnGain { get; set; }

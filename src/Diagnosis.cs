@@ -139,7 +139,7 @@ namespace BoxBox
         }
     }
 
-    public sealed class Clue { public string Sure, Kind, Title, Text, Go, Label; /* Go: an official page the person may open */ } // Sure: Fato, Suspeita, Sem prova, Descartado, Em aberto
+    public sealed class Clue { internal string Exe; /* the game that did not open, for its own page */ public string Sure, Kind, Title, Text, Go, Label; /* Go: an official page the person may open */ } // Sure: Fato, Suspeita, Sem prova, Descartado, Em aberto
     /// Play between two changes.
     public sealed class Period { public DateTime From; public string Title, Text; public double Hours; public int Falls; }
 

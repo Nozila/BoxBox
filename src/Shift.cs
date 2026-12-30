@@ -42,7 +42,7 @@ namespace BoxBox
             if (files.Count == 0) { say = "Falta dizer quais arquivos."; return null; } if (files.Count > Most) { say = "São arquivos demais de uma vez. Até " + Most + "."; return null; } string goal = "";
             if (op == "renomear") { goal = (to ?? "").Trim().Trim('"'); if (files.Count > 1) { say = "Renomeie um de cada vez."; return null; } if (goal == "" || goal.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || goal.EndsWith(".")) { say = Lang.T("Esse nome não serve para um arquivo."); return null; } string end = Path.GetExtension(files[0]); if (!goal.EndsWith(end, StringComparison.OrdinalIgnoreCase)) goal += end; /* the kind of the file stays the same */ if (File.Exists(Path.Combine(Path.GetDirectoryName(files[0]), goal))) { say = Lang.T("Já existe um arquivo com esse nome."); return null; } }
             else if (op != "lixeira") { goal = Place(to); if (goal == null) { say = "Falta o destino: Downloads, Área de trabalho, Documentos, Imagens, Vídeos ou Músicas, com subpasta se quiser."; return null; } }
-            Wish w = new Wish { Plug = Id, Tool = op, Data = Ai.Js().Serialize(Ai.Map("arquivos", files.ToArray(), "destino", goal)), Time = Store.Stamp(now) }; say = Tell(op, files, goal); return w;
+            Wish w = new Wish { Plug = Id, Tool = op, Data = Ai.Js().Serialize(Ai.Map("arquivos", files.ToArray(), "destino", goal)), Time = Store.Stamp(now) }; say = w.Ask = Tell(op, files, goal); return w;
         }
         static string Tell(string op, List<string> files, string goal)
         {

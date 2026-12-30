@@ -67,7 +67,11 @@ namespace BoxBox
     /// One request made by voice, from being understood to being answered. Over: it was answered, stopped or joined to a longer one, and only the first of the three happens.
     sealed class Errand
     {
-        internal readonly string Text; internal readonly Tether Tether = new Tether(); internal volatile bool Kept; volatile bool over; internal Errand(string text) { Text = text; } internal bool Over { get { return over; } }
+        internal readonly string Text; internal readonly Tether Tether = new Tether(); internal volatile bool Kept; Line asked; /* the sentence of it, in the conversation */ volatile bool over; internal Errand(string text) { Text = text; } internal bool Over { get { return over; } }
+        /// Written once in the conversation.
+        internal void Keep(Diary d, string text, DateTime now) { if (Kept) return; Kept = true; d.Aloud = true; d.Heard(true, Talk.Upper(text), now); asked = d.Talk[d.Talk.Count - 1]; }
+        /// What is answered to it, where it was asked, even if another subject was talked of while it was being thought about.
+        internal void Says(Diary d, string text, DateTime now, List<string> with) { d.Under(asked, text, now, with); }
         /// True for the one that ended it.
         internal bool End() { lock (Tether) { if (over) return false; return over = true; } }
         internal bool Stop() { bool mine = End(); if (mine) Tether.Cut(); return mine; }

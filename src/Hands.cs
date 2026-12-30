@@ -191,8 +191,14 @@ namespace BoxBox
         /// The window draws itself, and one that is stuck never finishes: it gets two seconds and a half, and is left alone for a while after that.
         static Bitmap Shot(IntPtr h, int wide, int high)
         {
-            if (h == IntPtr.Zero || wide < 50 || high < 50) return null; int when; lock (dumb) if (dumb.TryGetValue(h, out when) && Environment.TickCount - when < 10000) return null; bool over = false;
-            Bitmap got = Try<Bitmap>(delegate { try { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; } catch (ExternalException) { return null; } finally { over = true; } }, 2500); lock (dumb) if (over) dumb.Remove(h); else dumb[h] = Environment.TickCount; return got;
+            if (h == IntPtr.Zero || wide < 50 || high < 50) return null;
+            return Drawn(h, delegate { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; }, 2500);
+        }
+        static readonly HashSet<IntPtr> stuck = new HashSet<IntPtr>(); // still at it: asking again would leave one more thread, with one more picture, waiting for the same window
+        internal static Bitmap Drawn(IntPtr h, Func<Bitmap> draw, int ms)
+        {
+            int when; lock (dumb) if (stuck.Contains(h) || dumb.TryGetValue(h, out when) && Environment.TickCount - when < 10000) return null; bool over = false, late = false;
+            Bitmap got = Try<Bitmap>(delegate { Bitmap b = null; try { b = draw(); } catch (ExternalException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } lock (dumb) { over = true; if (!late) return b; stuck.Remove(h); } if (b != null) b.Dispose(); return null; }, ms); lock (dumb) { if (over) dumb.Remove(h); else { late = true; stuck.Add(h); dumb[h] = Environment.TickCount; } } return got;
         }
         // ---- looking while the user teaches
         /// The window in front in few words. Shell: the taskbar or the Start menu; Mine: the bar of the agent; Name: how the Start menu calls the program.
