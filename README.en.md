@@ -1,4 +1,4 @@
-<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Box Box logo: a tire with yellow bands on its sides and two eyes"></p>
+<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Box Box logo: a tire with yellow bands on its sides and two boxes with pupils for eyes"></p>
 
 <h1 align="center">Box Box</h1>
 
@@ -113,4 +113,4 @@ Box Box is free and will stay free. If it helped you: <a href="https://buymeacof
 
 ## License
 
-[GPL-3.0](LICENSE). Third-party parts are in [TERCEIROS.md](TERCEIROS.md). It changes power and clock limits and comes without warranty. It has no connection with Gigabyte, Clevo, NVIDIA, Intel, AMD or any other brand mentioned.
+[GPL-3.0](LICENSE). Third-party parts are in [TERCEIROS.md](TERCEIROS.md). The code is free; the name and the logo are reserved, as [MARCA.md](MARCA.md) explains. It changes power and clock limits and comes without warranty. It has no connection with Gigabyte, Clevo, NVIDIA, Intel, AMD or any other brand mentioned.

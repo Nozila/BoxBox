@@ -1,4 +1,4 @@
-<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e dois olhos"></p>
+<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e duas caixas com pupila no lugar dos olhos"></p>
 
 <h1 align="center">Box Box</h1>
 
@@ -273,6 +273,6 @@ O Box Box é gratuito e vai continuar assim. Se ele ajudou você:
 
 ## Licença
 
-[GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md).
+[GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md). O código é livre; o nome e a logo são reservados, como explica [MARCA.md](MARCA.md).
 
 Ele muda limites de energia e de clock e é oferecido sem garantia. Não tem ligação com Gigabyte, Clevo, NVIDIA, Intel, AMD ou qualquer outra marca citada.
