@@ -46,6 +46,15 @@ namespace BoxBox
                 Check("ponto vazio pergunta na hora; onde há algo, só depois que não deu em nada (" + empty + " / " + first + " / " + again + ")", empty == "clicar \"Aviso de chuva\"" && first.StartsWith("ponto 800 750") && again == empty && had == 2); Check("em desenho o lugar vazio vale (" + drawn + ")", drawn.StartsWith("ponto 800 200") && times == had);
             } finally { Native.Ask = asked; Inquiry.Think = think; }
         }
+        /// What is finished without another look, and what is held back once.
+        static void Finish_()
+        {
+            Predicate<string> none = delegate { return false; }; Sight w = Rows__("opção:Entrega de manhã", "opção:Entrega à noite", "botão:Salvar"); w.Spots[0].Mark = "selecionada"; w.Spots[1].Mark = "desmarcada";
+            Check("a opção pedida já está escolhida: salva sem olhar de novo", Wits.Keeps("quero a entrega de manhã", "Entrega de manhã", w, none) == "Salvar"); Check("não salva a opção que não é a pedida, nem quando não dá para saber", Wits.Keeps("quero a entrega à noite", "Entrega de manhã", w, none) == null && Wits.Keeps("muda a entrega", "Entrega de manhã", w, none) == null && Wits.Keeps("quero a entrega de manhã sem salvar", "Entrega de manhã", w, none) == null && Wits.Keeps("quero a entrega de manhã", "Entrega de manhã", w, delegate { return true; }) == null);
+            Check("botão que apaga, para quem não pediu para apagar", Wits.Ruins("põe a Rita no turno do Caio", "Excluir turno") != null && Wits.Ruins("tira o Caio do turno", "Excluir turno") == null && Wits.Ruins("não quero mais esse turno", "Excluir turno") == null && Wits.Ruins("põe a Rita no turno do Caio", "Trocar turno") == null && Wits.Ruins("x", null) == null);
+            string start = "Janela: horta.exe - Mudas\n1 texto Cerca fechada\n2 botão Reabrir cerca", now = "Janela: horta.exe - Mudas\n1 texto Cerca reaberta\n2 botão Voltar", past = "clicar 2 \"Reabrir cerca\"", told = Wits.Told("fechei a cerca, abre ela de novo", past, start, now), plain = Wits.Told("abre a cerca", past, start, now); Check("abrir de novo é reabrir (" + told + ")", told == "Cerca reaberta" && plain == null);
+        }
+
 
 
 
