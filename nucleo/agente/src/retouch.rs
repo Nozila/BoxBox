@@ -150,19 +150,51 @@ pub fn called(c: u32) -> &'static str {
 
 // ---- understanding the request
 
-fn force(s: &str) -> f32 {
-    if rx!(r"\b(?:um pouco|um pouquinho|pouco|pouquinho|leve\w*|a bit|a little|slightly)\b").hit(s) {
-        0.45
-    } else if rx!(r"\b(?:bem|muito|bastante|enorme|gigante\w*|much|a lot|huge|far)\b").hit(s) {
-        2.0
-    } else {
-        1.0
+/// How much is a word on its own, wherever it is said, and never a part of the name of a piece.
+const LITTLE: &str = r"(?:so |just )?(?:um |a )?(?:pouco|pouquinho|tiquinho|tantinho|bit)(?! (?:de|of)\b)|a little|levemente|ligeiramente|de leve|slightly";
+const LOTS: &str = r"muito|muitissimo|bastante|bem|demais|much|very|really|a lot|far(?! from\b| away\b)";
+/// What comes after "a very", when it says how the thing is and not where it goes.
+const HOW: &str = r"^(?!(?:(?:mais|more) )?(?:para|pra|pro|ate|ao?s?|n[oa]s?|d[oa]s?|em|perto|junto|longe|acima|abaixo|embaixo|debaixo|atras|dentro|os?|uma?|uns|umas|the|an?|to|in|on|at|near|next|above|below|under|behind|inside|up|down|left|right|higher|lower|(?:alto|baixo)$|cima|direit\w+|esquerd\w+|mais|more)\b)\w";
+
+/// Takes these out of the plain text, and the same letters out of what the person wrote when both have as many.
+fn cut_out(s: &mut String, raw: &mut String, at: std::ops::Range<usize>, same: bool) {
+    if same {
+        let (from, many) = (s[..at.start].chars().count(), s[at.clone()].chars().count());
+        *raw = raw.chars().take(from).chain(raw.chars().skip(from + many)).collect();
     }
+    s.replace_range(at, "");
+}
+
+/// Takes how much out of the request, in both ways it is written, and says how strong it was. In a new thing "um chapéu bem alto" is
+/// how the hat is, and stays with it.
+fn degree(s: &mut String, raw: &mut String) -> f32 {
+    let same = s.chars().count() == raw.chars().count();
+    let put = made!(r"^(?:{PUT})\b").hit(s) && !sizes(s) && !rx!(r"\b(?:clar[oa]s?|escur[oa]s?|lighter|darker)$").hit(s);
+    let (mut little, mut lots, mut from) = (false, rx!(r"\b(?:enorme|gigante\w*|huge|far from)\b").hit(s), 0);
+    // The third group is only right after the verb: "deixa menos o ...".
+    let how = made!(r"(?<![\w-])(?:(mais ou menos|more or less|(?:mais|more)(?= (?:[oa]s?|the|d[oae]s?|from) |$))|({LITTLE}|((?:menos|less)(?= (?:[oa]s?|the) ))|(?:menos|less)(?= (?:para|pra|to|d[oae]s?|from) |$))|({LOTS}))(?![\w-])[\s,]*");
+    while let Some((at, few, much, third)) = how.after(s, from).map(|m| (span(&m), m.get(2).is_some(), m.get(4).is_some(), m.get(3).is_some())) {
+        if third && !rx!(r"^\w+ $").hit(&s[..at.start]) {
+            from = at.start + 1;
+            continue;
+        }
+        let quoted = s[..at.start].chars().filter(|c| matches!(c, '"' | '“' | '”')).count() % 2 == 1;
+        if quoted || put && at.end < s.len() && made!("{HOW}").hit(&s[at.end..]) {
+            from = at.end;
+            continue;
+        }
+        (little, lots, from) = (little || few, lots || much, at.start);
+        cut_out(s, raw, at, same);
+    }
+    for t in [Some(s), same.then_some(raw)].into_iter().flatten() {
+        t.truncate(t.trim_end_matches([' ', ',']).len());
+    }
+    if little { 0.45 } else if lots { 2.0 } else { 1.0 }
 }
 
 /// The thing, without what is said around it.
 pub(crate) fn thing(s: &str) -> String {
-    let s = rx!(r"^(?:(?:tod[oa]s?|os dois|as duas|both|all|um pouco|um pouquinho|pouco|a bit|a little|\d|dois|duas|tres|quatro|cinco|two|three|four|five|o|a|os|as|um|uma|uns|umas|the|an?|de|do|da|esse|essa|esses|essas|este|esta|this|that|tamanho d[oae]s?|cor d[oae]s?|size of|color of|mais)\s+)+").swap(s.trim_matches([' ', ',', '.', '!', '?', ':']), "");
+    let s = rx!(r"^(?:(?:tod[oa]s?|os dois|as duas|both|all|um pouco|um pouquinho|pouco|a bit|\d|dois|duas|tres|quatro|cinco|two|three|four|five|o|a|os|as|um|uma|uns|umas|the|an?|de|do|da|esse|essa|esses|essas|este|esta|this|that|tamanho d[oae]s?|cor d[oae]s?|size of|color of|mais)\s+)+").swap(s.trim_matches([' ', ',', '.', '!', '?', ':']), "");
     rx!(r"\s+(?:fica\w*|ser|seja\w*|to be|ficasse|dele|dela|deles|delas|um pouco|um pouquinho|bem|muito|bastante|mais|a bit|a little|much)+$").swap(&s, "").trim().to_owned()
 }
 
@@ -239,14 +271,25 @@ impl Reader<'_> {
 
 fn one(s: &str, raw: &str) -> Option<Want> {
     let w = Want { kind: Do::Dye, what: String::new(), named: String::new(), on: None, place: None, ink: None, from: None, much: 1.0, all: false, new: false, many: 1 };
-    let (mut r, force_) = (Reader { s, raw, w }, force(s));
+    let (mut s, mut raw) = (s.to_owned(), raw.to_owned());
+    let force_ = degree(&mut s, &mut raw);
+    // "menos escuro" is lighter.
+    let less = rx!(r"\b(?:menos|less) (?=(?:clar|escur|grande|pequen|light|dark|big|small)\w*$)").caps(&s).map(|m| span(&m));
+    let lesser = less.is_some();
+    if let Some(at) = less {
+        let same = s.chars().count() == raw.chars().count();
+        cut_out(&mut s, &mut raw, at, same);
+    }
+    let (s, raw) = (s.as_str(), raw.as_str());
+    let mut r = Reader { s, raw, w };
     let tone = |light: bool| if light { 0.3 } else { -0.3 } * if force_ > 1.0 { 1.6 } else if force_ < 1.0 { 0.6 } else { 1.0 };
     let light = |s: &str| rx!("^(?:clar|light)").hit(s);
     // One more thing, and not the one that is there.
     let more = |text: &str| made!(r"^\w+\s+(?:um|uma|an)\s|{ENGLISH}a\s").hit(text);
     if let Some(m) = made!(r"^(?:{OUT})\s+(.+)$").caps(s) {
         let t = group(&m, 1);
-        if rx!(r"^(?:o |todo o |the )?(?:fundo|background)$|^(?:tudo|everything|(?:uma? )?(?:foto|print))\b|^a cor\b").hit(t) {
+        if rx!(r"^(?:o |todo o |the )?(?:fundo|background)$|^(?:tudo|everything|(?:uma? )?(?:foto|print))\b|^a cor\b").hit(t) || force_ < 1.0 || rx!("^(?:um |a )?(?:pouco|pouquinho|bit|little) ").hit(t) {
+            // A bit of it is not all of it.
             return None;
         }
         r.what(t);
@@ -258,7 +301,7 @@ fn one(s: &str, raw: &str) -> Option<Want> {
     }
     let toned = made!(r"^(?:(?:{TURN}|{DYE})\s+)(.+?)\s+(?:(?:um pouco|um pouquinho|bem|muito|a bit|a little|much)\s+)*(?:mais\s+|more\s+)?(?:(?:um pouco|a bit)\s+)?(clar[oa]s?|escur[oa]s?|lighter|darker|clarear|escurecer)$");
     if let Some(m) = toned.caps(s).filter(|m| hue(group(m, 1).rsplit(' ').next().unwrap_or("")).is_none()) {
-        r.w.much = tone(light(group(&m, 2)));
+        r.w.much = tone(light(group(&m, 2)) != lesser);
         r.what(group(&m, 1));
         return r.done(Do::Tone);
     }
@@ -296,7 +339,7 @@ fn one(s: &str, raw: &str) -> Option<Want> {
     let sized = made!(r"^(?:{TURN}|aument\w*)\s+(.+?)\s+((?:(?:um pouco|um pouquinho|bem|muito|bastante|a bit|a little|much|a lot)\s+)*(?:mais\s+)?(maior(?:es)?|menor(?:es)?|grandes?|pequen[oa]s?|gigantes?|enormes?|bigger|larger|smaller|huge|tiny|big|small)|com o dobro do tamanho|o dobro do tamanho|(?:com |pel)?a metade do tamanho|twice (?:as big|the size)|half the size)$");
     if let Some(m) = sized.caps(s).filter(|_| !more(s)) {
         let how = group(&m, 2);
-        let big = !rx!(r"\b(?:menor|menores|pequen\w+|smaller|small|tiny)\b").hit(how);
+        let big = rx!(r"\b(?:menor|menores|pequen\w+|smaller|small|tiny)\b").hit(how) == lesser;
         r.w.much = times(how).0.unwrap_or_else(|| step(big, if rx!("gigant|enorm|huge|tiny").hit(how) { 2.0 } else { force_ }));
         r.what(group(&m, 1));
         return r.done(Do::Size);
@@ -305,9 +348,9 @@ fn one(s: &str, raw: &str) -> Option<Want> {
     let (verb, text) = (group(&m, 1), group(&m, 2));
     let (mut thing_, english) = (text, made!(r"{ENGLISH}a\s").hit(s));
     let counted = if english {
-        rx!(r"^(?!(?:um pouco|um pouquinho|a bit|a little|mais (?:para|pra|perto|longe))\b)(?:(mais )?(?:(uma?|an?|outr[oa]|another)|uns|umas|some|(\d|dois|duas|tres|quatro|cinco|two|three|four|five))|mais)\s+")
+        rx!(r"^(?!mais (?:para|pra|perto|longe)\b)(?:(mais )?(?:(uma?|an?|outr[oa]|another)|uns|umas|some|(\d|dois|duas|tres|quatro|cinco|two|three|four|five))|mais)\s+")
     } else {
-        rx!(r"^(?!(?:um pouco|um pouquinho|a bit|a little|mais (?:para|pra|perto|longe))\b)(?:(mais )?(?:(uma?|an|outr[oa]|another)|uns|umas|some|(\d|dois|duas|tres|quatro|cinco|two|three|four|five))|mais)\s+")
+        rx!(r"^(?!mais (?:para|pra|perto|longe)\b)(?:(mais )?(?:(uma?|an|outr[oa]|another)|uns|umas|some|(\d|dois|duas|tres|quatro|cinco|two|three|four|five))|mais)\s+")
     };
     let new = counted.caps(text);
     r.w.new = new.is_some() || rx!("^(?:adicion|acrescent|inclu|desenh|add|draw)").hit(verb);
@@ -391,7 +434,7 @@ pub fn read(request: &str) -> Option<Vec<Want>> {
     for (a, b) in parts {
         // "o sol maior e vermelho": two things about the same piece.
         let part = all[a..b].trim();
-        let pair = rx!(r"^(\S+)\s+(.+?)\s+((?:(?:bem|muito|bastante|mais|um pouco|a bit|a little|much)\s+)*\S+)\s+(?:e|and)\s+((?:(?:bem|muito|bastante|mais|um pouco|a bit|a little|much)\s+)*\S+(?: (?:claro|escuro|clara|escura))?)$").caps(part).filter(|m| sizes(group(m, 3)) != sizes(group(m, 4)));
+        let pair = made!(r"^(\S+)\s+(.+?)\s+((?:(?:{LITTLE}|{LOTS}|mais|menos|more|less)\s+)*\S+)\s+(?:e|and)\s+((?:(?:{LITTLE}|{LOTS}|mais|menos|more|less)\s+)*\S+(?: (?:claro|escuro|clara|escura))?)$").caps(part).filter(|m| sizes(group(m, 3)) != sizes(group(m, 4)));
         let two = pair.and_then(|m| {
             let half = |i: usize| format!("{} {} {}", group(&m, 1), group(&m, 2), group(&m, i));
             let (x, y) = (half(3), half(4));

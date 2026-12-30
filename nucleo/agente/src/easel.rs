@@ -258,7 +258,11 @@ impl Easel {
         for (o, &c) in order.iter().enumerate() {
             // A large change, or a drawing over another one, begins with one color under all of it: over it the bucket works again.
             if o == 0 && if key.is_none() { covered } else { all - area[back] > 24_000 } {
-                let whole: Vec<bool> = e.label.iter().map(|l| key.is_none() || usize::from(*l) != back).collect();
+                let mut whole: Vec<bool> = e.label.iter().map(|l| key.is_none() || usize::from(*l) != back).collect();
+                // Away from what must not be touched: nothing would clean it there.
+                if key.is_some() {
+                    whole = e.shrink(&whole, 2);
+                }
                 let l = e.around(&whole, &whole, 1);
                 e.lay(3, c, l);
                 let l = e.rows(&whole, &whole, BROAD);
@@ -295,6 +299,10 @@ impl Easel {
             }
             want = e.missing(c);
             if left(&want) < 12 {
+                // Few are left, and they may be seen.
+                if thin > 0 {
+                    e.last(c);
+                }
                 continue;
             }
             let l = e.edges(&e.shrink(&may, 1)).iter().filter(|w| w.len() >= 6).flat_map(|w| e.needed(w, &want)).map(|(w, round)| fewer(&smooth(&w, round))).collect();
@@ -310,8 +318,7 @@ impl Easel {
             want = e.rest(c);
             let l = e.follow(&e.bone(&want), 4).iter().map(|w| fewer(&smooth(w, false))).collect();
             e.lay(2, c, l);
-            let l = e.dabs(&e.rest(c));
-            e.lay(2, c, l);
+            e.last(c);
         }
         if thin > 0 {
             e.fine(raw, if flat { thin.max(14) } else { thin }, if key.is_none() { None } else { Some(back) }, flat);
@@ -487,8 +494,7 @@ impl Easel {
             }
             let l = self.follow(&self.bone(&self.rest(c)), 5).iter().map(|w| fewer(&smooth(w, false))).collect();
             self.lay(2, c, l);
-            let l = self.dabs(&self.rest(c));
-            self.lay(2, c, l);
+            self.last(c);
             let new = self.coats.split_off(from);
             let n = new.iter().map(|c| c.lines.len()).sum();
             if best.as_ref().is_none_or(|b| n < b.0) {
@@ -552,28 +558,53 @@ impl Easel {
         (0..want.len()).map(|i| may[i] && (near[i] || far[i] && usize::from(self.label[i]) >= self.bases)).collect()
     }
 
+    /// What is there is bare paper, or a color that none of the areas near it has.
+    fn strange(&self, i: usize) -> bool {
+        let (x, y, own) = ((i % self.wide) as i32, (i / self.wide) as i32, self.made[i]);
+        own < 0 || !(-2..3).any(|dy| (-2..3).any(|dx| self.index(x + dx, y + dy).is_some_and(|u| i32::from(self.label[u]) == own)))
+    }
+
     /// What is still missing of a color, without the single row of dots beside what already has it: nobody sees that one, and it would
-    /// take a hundred lines.
+    /// take a hundred lines. Only what has the color of the neighbor passes for its border: bare paper, or what was laid under
+    /// everything, is seen.
     fn rest(&self, c: usize) -> Vec<bool> {
         let (w, own) = (self.wide, c as i32);
         let is = |i: usize| self.made[i] == own;
         let beside = |i: usize| !i.is_multiple_of(w) && is(i - 1) || i % w < w - 1 && is(i + 1) || i >= w && is(i - w) || i + w < self.made.len() && is(i + w);
-        (0..self.label.len()).map(|i| usize::from(self.label[i]) == c && !is(i) && !beside(i)).collect()
+        (0..self.label.len()).map(|i| usize::from(self.label[i]) == c && !is(i) && (!beside(i) || self.strange(i))).collect()
+    }
+
+    /// The small leftovers, and again what one touch did not reach of them, while it is something that is seen.
+    fn last(&mut self, c: usize) {
+        for turn in 0..3 {
+            let mut want = self.rest(c);
+            if turn > 0 {
+                (0..want.len()).for_each(|i| want[i] = want[i] && self.strange(i));
+            }
+            let l = self.dabs(&want);
+            if l.is_empty() {
+                return;
+            }
+            self.lay(2, c, l);
+        }
     }
 
     /// The middle of a nostril, that the brush went around and did not reach: one touch.
     fn dabs(&self, want: &[bool]) -> Vec<Vec<i32>> {
+        // Over another drawing even one dot of the old color is seen.
+        let seen = |i: &usize| self.made[*i] < 0 || self.blind != -2 && self.strange(*i);
         let (mut been, mut o) = (vec![false; want.len()], Vec::new());
         for i in 0..want.len() {
             if !want[i] || been[i] {
                 continue;
             }
             let all = self.piece(i, &mut been, |u| want[u]);
-            if all.len() < 4 {
+            let few = all.len() < 6 && !all.iter().any(seen);
+            if few && all.len() < 4 {
                 continue;
             }
             let (l, r, t, b) = self.around_all(&all);
-            if (r - l).min(b - t) < 1 && all.len() < 6 || r - l > 8 || b - t > 8 {
+            if (r - l).min(b - t) < 1 && few || r - l > 8 || b - t > 8 {
                 continue;
             }
             let (cx, cy) = ((l + r + 1) / 2, (t + b + 1) / 2);
@@ -887,8 +918,45 @@ impl Easel {
         (0..p.len()).map(one).collect()
     }
 
+    /// The colors of something drawn here are known, and each one stays exactly what it is: a post is not painted with the color of a roof
+    /// because the two are alike, and does not change when the roof does. Only when there are more than fit does one that has little of
+    /// it go with the nearest.
+    fn own(&mut self, p: &[u32], most: usize) {
+        let mut many = std::collections::HashMap::<u32, usize>::new();
+        p.iter().for_each(|c| *many.entry(*c).or_default() += 1);
+        let mut all: Vec<(u32, usize)> = many.into_iter().collect();
+        all.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        let q: Vec<[f64; 3]> = all.iter().map(|c| eye(c.0)).collect();
+        let few = p.len() as f64 * 0.0002;
+        let mut mid = vec![0];
+        let mut gap: Vec<f64> = q.iter().map(|c| far(c, &q[0])).collect();
+        while mid.len() < most {
+            let (mut at, mut best) = (None, 0.0);
+            for (i, (_, n)) in all.iter().enumerate().take_while(|(_, c)| c.1 as f64 > few) {
+                let s = gap[i] * (*n as f64).sqrt();
+                if gap[i] > 0.0007 && s > best {
+                    (best, at) = (s, Some(i));
+                }
+            }
+            let Some(at) = at else { break };
+            mid.push(at);
+            for (g, c) in gap.iter_mut().zip(&q) {
+                *g = g.min(far(c, &q[at]));
+            }
+        }
+        let nearest = |c: &[f64; 3]| (1..mid.len()).fold(0, |b, j| if far(c, &q[mid[j]]) < far(c, &q[mid[b]]) { j } else { b }) as u8;
+        let to: std::collections::HashMap<u32, u8> = all.iter().zip(&q).map(|(c, e)| (c.0, nearest(e))).collect();
+        self.ink = mid.iter().map(|i| all[*i].0).collect();
+        self.label = p.iter().map(|c| to[c]).collect();
+    }
+
     /// The colors most different from each other that take up some room, and not the most common ones: a thin branch stays brown.
     fn colors(&mut self, p: &[u32], most: usize, flat: bool) {
+        // Few colors, and in areas of one color: grain is not a drawing.
+        if flat && p.windows(2).filter(|w| w[0] == w[1]).count() as f64 > p.len() as f64 * 0.8 {
+            self.own(p, most);
+            return;
+        }
         let bin = |c: u32| ((c >> 19 & 31) << 10 | (c >> 11 & 31) << 5 | c >> 3 & 31) as usize;
         let mut many = vec![0usize; 32_768];
         for c in p {
@@ -953,10 +1021,6 @@ impl Easel {
             t[3] += 1;
         }
         self.ink = tone.iter().map(|t| t[..3].iter().fold(0, |c, v| c << 8 | ((v + t[3].max(1) / 2) / t[3].max(1)) as u32)).collect();
-        if flat {
-            self.label = raw;
-            return;
-        }
         // The one that most of the neighbors have.
         self.label = (0..p.len())
             .map(|i| {

@@ -61,6 +61,11 @@ impl Rx {
         self.0.captures(s).ok().flatten()
     }
 
+    /// The first one from here on, that still sees what is before.
+    pub(crate) fn after<'t>(&self, s: &'t str, at: usize) -> Option<Captures<'t>> {
+        self.0.captures_from_pos(s, at).ok().flatten()
+    }
+
     pub(crate) fn all<'t>(&self, s: &'t str) -> Vec<Captures<'t>> {
         self.0.captures_iter(s).map_while(Result::ok).collect()
     }

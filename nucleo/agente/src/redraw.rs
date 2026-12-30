@@ -925,8 +925,9 @@ fn real(drawn: &Dots, seen: &Dots) -> HashMap<Ink, Ink> {
 }
 
 /// The drawing as it was and as it is going to be, and the difference in the colors that are really on the sheet. None: nothing changes.
-/// `brush`: it is painted by hand, line by line, and has to fit in what a hand has the patience for.
-pub fn between(f: &Leaf, n: &Leaf, under: &Dots, brush: bool) -> Option<Touch> {
+/// `brush`: it is painted by hand, line by line, and has to fit in what a hand has the patience for. `back`: it goes to how it was
+/// before. Only then may all of it be painted again: a change of one piece never touches a dot away from it.
+pub fn between(f: &Leaf, n: &Leaf, under: &Dots, brush: bool, back: bool) -> Option<Touch> {
     let (mut w, mut h) = (under.wide, under.high);
     let draw = |w: usize, h: usize| (f.draw(&f.shapes, w, h, WHITE), n.draw(&n.shapes, w, h, WHITE));
     let (mut a, mut b) = draw(w, h);
@@ -942,15 +943,22 @@ pub fn between(f: &Leaf, n: &Leaf, under: &Dots, brush: bool) -> Option<Touch> {
     }
     let mine = pure(&u, &a);
     let grow = ((2.3 * f64::from(f.part.w) * w as f64 / SIDE as f64).ceil() as usize).max(2);
-    let near = wider(differs(&a, &b, 1).0, w, grow * 3);
+    let near = differs(&a, &b, 1).0;
+    let mut gone: Vec<Ink> = Vec::new();
+    for (c, _) in a.rgb.iter().zip(&near).filter(|(_, n)| **n) {
+        if gone.len() < 40 && !gone.contains(c) {
+            gone.push(*c);
+        }
+    }
+    let near = wider(near, w, grow + 2);
     // A brush goes a little out of its place: what is left of the old piece around it goes too.
     for i in (0..near.len()).filter(|i| near[*i]) {
-        if a.rgb[i] == b.rgb[i] && off(u.rgb[i], b.rgb[i]) > 60 {
+        if a.rgb[i] == b.rgb[i] && off(u.rgb[i], b.rgb[i]) > 60 && gone.iter().any(|c| off(*c, u.rgb[i]) < 30) {
             a.rgb[i] = b.rgb[i] ^ 0x80_8080;
         }
     }
     let t = only(&a, &b, 1, grow)?;
-    let entire = if brush && mine { whole(f, n, (w, h), &t) } else { None };
+    let entire = if brush && back && mine { whole(f, n, (w, h), &t) } else { None };
     Some(entire.unwrap_or(t))
 }
 
@@ -1264,7 +1272,7 @@ fn back(under: &Dots, past: &Past, brush: bool) -> Said<Option<Change>> {
     let before = past.before.ok_or("Não tenho guardado como essa folha era antes, então não mexi em nada.")?;
     let known = album::find(past.pages, under).zip(album::find(past.pages, before));
     // Both are known piece by piece: from the drawing itself, and not from a photo with every mark of the brush.
-    let clean = known.filter(|_| brush).and_then(|(is, was)| between(&is, &was, under, brush));
+    let clean = known.filter(|_| brush).and_then(|(is, was)| between(&is, &was, under, brush, true));
     let touch = clean.or_else(|| shrunk(under, &nearest(before, under.wide, under.high), if brush { 24 } else { 1 }, brush));
     Ok(touch.map(|touch| Change { touch, leaf: None, mine: true, undone: true }))
 }
@@ -1289,7 +1297,7 @@ fn ahead(request: &str, wants: &[Want], under: &Dots, past: &Past, brush: bool, 
             Ok(n) => n,
             Err(why) => return Some(Err(why)),
         };
-        let Some(touch) = between(&f, &n, under, brush) else { return Some(Ok(None)) };
+        let Some(touch) = between(&f, &n, under, brush, false) else { return Some(Ok(None)) };
         // What the program measured needs nobody to look at it; what an AI drew does.
         let bad = if puts && !s.small() { artist::fair(request, under, &artist::laid(under, &touch), s).ok().flatten() } else { None };
         if bad.is_none() {

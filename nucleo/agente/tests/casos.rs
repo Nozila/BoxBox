@@ -401,7 +401,7 @@ fn remade(a: &[String], dots: bool) -> Option<String> {
     let page = f.draw(&f.shapes, 1000, 700, shapes::WHITE);
     Some(match redraw::remade(&f, s(2), &page, &Told(s(3), s(4), s(5)))? {
         Err(why) => why,
-        Ok(n) if dots => painted(redraw::between(&f, &n, &page, true).as_ref()),
+        Ok(n) if dots => painted(redraw::between(&f, &n, &page, true, false).as_ref()),
         Ok(n) => listed(&n.shapes, Vec::new()),
     })
 }
