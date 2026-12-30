@@ -277,12 +277,12 @@ namespace BoxBox
         /// The bar keeps its size when the page is made smaller, so the page starts lower: its first line stays where it is in a wide window, and so does the fade. The margin over the page, and where the fade starts and ends in its own measures.
         internal static double[] Beneath_(double z) { double top = 86 - 96 * z, end = (90 - top) / z; return new double[] { top, end - 100 / z, end }; }
         /// Beside the menu, with no game: the whole sentence where it fits, and the short one instead of a cut one.
-        string Nobody_ { get { return Get<StackPanel>("StateWords").MaxWidth < 124 ? Lang.T("Sem jogo") : Lang.T("Nenhum jogo aberto"); } }
+        string NoGame_ { get { return Get<StackPanel>("StateWords").MaxWidth < 124 ? Lang.T("Sem jogo") : Lang.T("Nenhum jogo aberto"); } }
         void Zoom_(double window)
         {
             if (window < 1) return; double z = Shrunk_(window); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
             if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0], 0, 0); under_.StartPoint = new Point(0, at[1]); under_.EndPoint = new Point(0, at[2]); }
-            double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); if (last != null && last.Game == null && !last.Tuning && config.Has("games")) Say("StatusTitle", Nobody_); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
+            double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); if (last != null && last.Game == null && !last.Tuning && config.Has("games")) Say("StatusTitle", NoGame_); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
         }
         void Again_() { if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }
         void WireCapsule()
