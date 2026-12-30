@@ -10,7 +10,7 @@ use boxbox_agente::mailman::{self, Sent, Who};
 use boxbox_agente::post::{self, Fault, Letter, Post, Query, FAR, OFF};
 use boxbox_sistema::hush::Hush;
 use boxbox_sistema::random;
-use rustls::crypto::ring::default_provider;
+use rustls::crypto::CryptoProvider;
 use rustls::pki_types::ServerName;
 use rustls::{ClientConfig, ClientConnection, StreamOwned};
 use rustls_platform_verifier::BuilderVerifierExt;
@@ -34,6 +34,13 @@ const READS: Duration = Duration::from_secs(40);
 const SENDS: Duration = Duration::from_secs(60);
 const BEAT: Duration = Duration::from_millis(250);
 
+/// Who does the sums of the closed line. rustls now prefers another one, that also exchanges keys that a quantum computer would not open,
+/// but it needs a compiler of C and an assembler in the three systems. This one is as closed as the e-mail servers themselves are today.
+#[allow(deprecated, reason = "only for not having the post-quantum exchange")]
+fn provider() -> Arc<CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 /// How the servers are reached. A test has its own, in this computer.
 #[derive(Clone)]
 pub struct Doors {
@@ -45,7 +52,7 @@ pub struct Doors {
 impl Doors {
     /// Closed, or none: there is no other way in.
     fn here() -> Doors {
-        let config = ClientConfig::builder_with_provider(Arc::new(default_provider())).with_safe_default_protocol_versions();
+        let config = ClientConfig::builder_with_provider(provider()).with_safe_default_protocol_versions();
         let config = config.and_then(BuilderVerifierExt::with_platform_verifier).map(|c| Arc::new(c.with_no_client_auth()));
         Doors { config: config.ok(), imap: 993, smtp: 587 }
     }
@@ -344,7 +351,7 @@ mod tests {
     fn server((cert, key): (CertificateDer<'static>, PrivateKeyDer<'static>), open: bool, first: &'static str, says: impl Fn(&str) -> String + Send + 'static) -> Server {
         let door = TcpListener::bind("127.0.0.1:0").expect("a port");
         let port = door.local_addr().expect("its address").port();
-        let config = ServerConfig::builder_with_provider(Arc::new(default_provider())).with_safe_default_protocol_versions().expect("versions").with_no_client_auth().with_single_cert(vec![cert], key).expect("a certificate");
+        let config = ServerConfig::builder_with_provider(provider()).with_safe_default_protocol_versions().expect("versions").with_no_client_auth().with_single_cert(vec![cert], key).expect("a certificate");
         let told = spawn(move || {
             let (mut tcp, _) = door.accept().expect("somebody");
             tcp.set_read_timeout(Some(Duration::from_secs(20))).expect("set");
@@ -371,7 +378,7 @@ mod tests {
         if let Some(c) = trusts {
             let mut roots = RootCertStore::empty();
             roots.add(c).expect("it is added");
-            let config = ClientConfig::builder_with_provider(Arc::new(default_provider())).with_safe_default_protocol_versions().expect("versions").with_root_certificates(roots).with_no_client_auth();
+            let config = ClientConfig::builder_with_provider(provider()).with_safe_default_protocol_versions().expect("versions").with_root_certificates(roots).with_no_client_auth();
             doors.config = Some(Arc::new(config));
         }
         std::fs::write(at.join(FILE), r#"{"Address":"lia@exemplo.com","Server":"localhost","Brief":true}"#).expect("written");
