@@ -16,7 +16,7 @@ namespace BoxBox
         internal sealed class Axis { public PointF At, Along, Across; public float Wide, High; /* the size of what it divides */ }
         // ---- measuring
         internal static RectangleF Box(Artist.Shape s) { float l = float.MaxValue, t = l, r = float.MinValue, b = r; foreach (PointF[] w in s.Lines) foreach (PointF q in w) { l = Math.Min(l, q.X); t = Math.Min(t, q.Y); r = Math.Max(r, q.X); b = Math.Max(b, q.Y); } return r < l ? RectangleF.Empty : RectangleF.FromLTRB(l, t, r, b); }
-        static double Turned(PointF[] w) { double a = 0; for (int i = 0; i < w.Length; i++) { PointF p = w[i], q = w[(i + 1) % w.Length]; a += (double)p.X * q.Y - (double)q.X * p.Y; } return a / 2; }
+        internal static double Turned(PointF[] w) { double a = 0; for (int i = 0; i < w.Length; i++) { PointF p = w[i], q = w[(i + 1) % w.Length]; a += (double)p.X * q.Y - (double)q.X * p.Y; } return a / 2; }
         static bool Solid(Artist.Shape s) { return !s.Fill.IsEmpty; }
         /// What it covers of the sheet; a line covers its length by its width.
         internal static double Area(Artist.Shape s) { double a = 0; if (Solid(s)) foreach (PointF[] w in s.Lines) a += Turned(w); a = Math.Abs(a); if (a < 1) foreach (PointF[] w in s.Lines) for (int i = 1; i < w.Length; i++) a += Far(w[i - 1], w[i]) * Math.Max(1, s.Width); return a; }
@@ -27,7 +27,7 @@ namespace BoxBox
         }
         static double Far(PointF a, PointF b) { double x = a.X - b.X, y = a.Y - b.Y; return Math.Sqrt(x * x + y * y); }
         /// Points along the outline, all at the same distance.
-        static List<PointF> Rim(Artist.Shape s, int most)
+        internal static List<PointF> Rim(Artist.Shape s, int most)
         {
             double all = 0; for (int k = 0; k < s.Lines.Count; k++) { PointF[] w = s.Lines[k]; for (int i = 1; i < w.Length; i++) all += Far(w[i - 1], w[i]); if (s.Closed[k] || Solid(s)) all += Far(w[w.Length - 1], w[0]); } double step = Math.Max(all / most, .01), left = 0; List<PointF> o = new List<PointF>(); for (int k = 0; k < s.Lines.Count; k++) { PointF[] w = s.Lines[k]; int n = s.Closed[k] || Solid(s) ? w.Length : w.Length - 1; for (int i = 0; i < n && o.Count < 2 * most; i++) { PointF p = w[i], q = w[(i + 1) % w.Length]; double d = Far(p, q); while (left < d && o.Count < 2 * most) { float t = (float)(left / d); o.Add(new PointF(p.X + (q.X - p.X) * t, p.Y + (q.Y - p.Y) * t)); left += step; } left -= d; } } if (o.Count == 0) o.Add(s.Lines[0][0]); return o;
         }
@@ -35,7 +35,7 @@ namespace BoxBox
         {
             if (!Solid(s)) return false; int turns = 0; foreach (PointF[] w in s.Lines) for (int i = 0; i < w.Length; i++) { PointF a = w[i], b = w[(i + 1) % w.Length]; if (a.Y <= p.Y == b.Y <= p.Y) continue; double side = ((double)b.X - a.X) * (p.Y - a.Y) - ((double)p.X - a.X) * (b.Y - a.Y); if (a.Y <= p.Y && side > 0) turns++; else if (a.Y > p.Y && side < 0) turns--; } return turns != 0;
         }
-        static double Within(Artist.Shape small, Artist.Shape big) { List<PointF> r = Rim(small, 60); int n = 0; foreach (PointF p in r) if (Inside(big, p)) n++; return n / (double)r.Count; }
+        internal static double Within(Artist.Shape small, Artist.Shape big) { List<PointF> r = Rim(small, 60); int n = 0; foreach (PointF p in r) if (Inside(big, p)) n++; return n / (double)r.Count; }
         /// How far one is from the other, and which way to go to touch it. 0 when they already do.
         internal static double Gap(Artist.Shape a, Artist.Shape b, out PointF way)
         {
@@ -44,16 +44,16 @@ namespace BoxBox
         static bool Alike(Color a, Color b, int most) { return a.IsEmpty == b.IsEmpty && Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) <= most; }
 
         // ---- moving
-        static Artist.Shape Copy(Artist.Shape s, Func<PointF, PointF> to) { Artist.Shape o = s.Twin_(); foreach (PointF[] w in s.Lines) o.Lines.Add(Array.ConvertAll<PointF, PointF>(w, delegate(PointF p) { return to(p); })); o.Closed.AddRange(s.Closed); return o; }
-        static void Bend(Artist.Shape s, Func<PointF, PointF> to) { foreach (PointF[] w in s.Lines) for (int i = 0; i < w.Length; i++) w[i] = to(w[i]); }
+        internal static Artist.Shape Copy(Artist.Shape s, Func<PointF, PointF> to) { Artist.Shape o = s.Twin_(); foreach (PointF[] w in s.Lines) o.Lines.Add(Array.ConvertAll<PointF, PointF>(w, delegate(PointF p) { return to(p); })); o.Closed.AddRange(s.Closed); return o; }
+        internal static void Bend(Artist.Shape s, Func<PointF, PointF> to) { foreach (PointF[] w in s.Lines) for (int i = 0; i < w.Length; i++) w[i] = to(w[i]); }
         static PointF Flip(PointF p, Axis a) { float d = 2 * ((p.X - a.At.X) * a.Across.X + (p.Y - a.At.Y) * a.Across.Y); return new PointF(p.X - d * a.Across.X, p.Y - d * a.Across.Y); }
         static Artist.Shape Find(List<Artist.Shape> l, string id) { if (string.IsNullOrEmpty(id)) return null; return l.Find(delegate(Artist.Shape s) { return s.Id == id; }); }
         /// What goes along when a part moves: what was said to be on it, and the details drawn inside of it.
-        static List<Artist.Shape> Kin(List<Artist.Shape> l, Artist.Shape s)
+        internal static List<Artist.Shape> Kin(List<Artist.Shape> l, Artist.Shape s)
         {
             List<Artist.Shape> o = new List<Artist.Shape> { s }; for (int i = 0; i < o.Count; i++) { Artist.Shape p = o[i]; int at = l.IndexOf(p); double big = Area(p); for (int j = 0; j < l.Count; j++) { Artist.Shape x = l[j]; if (o.Contains(x)) continue; if (x.On != null ? p.Id != null && x.On == p.Id : j > at && Solid(p) && Area(x) < big && Within(x, p) > .9) o.Add(x); } } return o;
         }
-        static void Shift(List<Artist.Shape> l, Artist.Shape s, float x, float y) { foreach (Artist.Shape k in Kin(l, s)) Bend(k, delegate(PointF p) { return new PointF(p.X + x, p.Y + y); }); }
+        internal static void Shift(List<Artist.Shape> l, Artist.Shape s, float x, float y) { foreach (Artist.Shape k in Kin(l, s)) Bend(k, delegate(PointF p) { return new PointF(p.X + x, p.Y + y); }); }
         static int Depth(List<Artist.Shape> l, Artist.Shape s) { int n = 0; for (Artist.Shape p = Find(l, s.On); p != null && p != s && n < 12; p = Find(l, p.On)) n++; return n; }
 
         // ---- the axis
@@ -78,15 +78,16 @@ namespace BoxBox
         /// Puts the drawing right and says, in notes, what it could not decide by itself. The numbers in the notes are the ones of the list the AI sees.
         internal static List<Artist.Shape> Set(List<Artist.Shape> from, SizeF sheet, List<string> notes, bool uneven = false)
         {
-            List<Artist.Shape> l = new List<Artist.Shape>(from); float full = Math.Max(sheet.Width, sheet.Height); if (l.Count == 0) return l; notes = notes ?? new List<string>(); List<Artist.Shape> deep = new List<Artist.Shape>(l); Dictionary<Artist.Shape, int> level = new Dictionary<Artist.Shape, int>(); foreach (Artist.Shape s in l) level[s] = Depth(l, s); Dictionary<Artist.Shape, int> was = new Dictionary<Artist.Shape, int>(); for (int i = 0; i < l.Count; i++) was[l[i]] = i; deep.Sort(delegate(Artist.Shape a, Artist.Shape b) { return level[a] != level[b] ? level[a].CompareTo(level[b]) : was[a].CompareTo(was[b]); });
+            List<Artist.Shape> l = new List<Artist.Shape>(from); Vista.Roofs(l); Vista.Repeat(l, 260); PointF? sun = Vista.Sun(l, sheet); if (sun != null) foreach (Artist.Shape s in l) s.Light = sun.Value; Vista.Air(l, sheet); float full = Math.Max(sheet.Width, sheet.Height); if (l.Count == 0) return l; notes = notes ?? new List<string>(); List<Artist.Shape> deep = new List<Artist.Shape>(l); Dictionary<Artist.Shape, int> level = new Dictionary<Artist.Shape, int>(); foreach (Artist.Shape s in l) level[s] = Depth(l, s); Dictionary<Artist.Shape, int> was = new Dictionary<Artist.Shape, int>(); for (int i = 0; i < l.Count; i++) was[l[i]] = i; deep.Sort(delegate(Artist.Shape a, Artist.Shape b) { return level[a] != level[b] ? level[a].CompareTo(level[b]) : was[a].CompareTo(was[b]); });
             foreach (Artist.Shape s in deep) // what was said to be on something touches it, and is not under it
             {
-                Artist.Shape p = Find(l, s.On); if (p == null || p == s || level[s] > 11) continue; PointF way; double gap = Gap(s, p, out way); if (gap > 0) { RectangleF b = Box(s); double far = Math.Max(.01, Far(way, PointF.Empty)), k = 1 + Math.Min(.06 * Math.Max(b.Width, b.Height), .02 * full) / far; Shift(l, s, (float)(way.X * k), (float)(way.Y * k)); }
+                Artist.Shape p = Find(l, s.On); if (p == null || p == s || level[s] > 11 || s.Text != null || s.Free) continue; PointF way; double gap = Gap(s, p, out way); if (gap > 0) { RectangleF b = Box(s); double far = Math.Max(.01, Far(way, PointF.Empty)), k = 1 + Math.Min(.06 * Math.Max(b.Width, b.Height), .02 * full) / far; Shift(l, s, (float)(way.X * k), (float)(way.Y * k)); }
                 int at = l.IndexOf(s), over = l.IndexOf(p); if (s.Back == null && at < over && Within(s, p) > .6) { l.RemoveAt(at); int after = l.IndexOf(p) + 1; while (after < l.Count && was[l[after]] < was[s]) after++; l.Insert(after, s); }
             }
             foreach (Artist.Shape s in deep) { Artist.Shape f = Find(l, s.Back); if (f == null || f == s) continue; int at = l.IndexOf(s), to = l.IndexOf(f); if (at > to) { l.RemoveAt(at); l.Insert(to, s); } }
+            foreach (Artist.Shape s in deep) if (s.Text != null) BoxBox.Grain.Seat(s, Find(l, s.On), sheet);
             foreach (Artist.Shape s in deep) Lit(l, s);
-            Dictionary<Artist.Shape, Artist.Shape> twin = new Dictionary<Artist.Shape, Artist.Shape>(); Twins(l, deep, twin); if (!uneven) Pairs(l, twin, notes); Loose(l, twin, sheet, notes); Hidden(l, sheet, notes); Fit(l, sheet); Cast(l, sheet); return l;
+            Dictionary<Artist.Shape, Artist.Shape> twin = new Dictionary<Artist.Shape, Artist.Shape>(); Twins(l, deep, twin); if (!uneven) Pairs(l, twin, notes); if (!uneven && l[0].Way == null) Flair.Face(l); Loose(l, twin, sheet, notes); Hidden(l, sheet, notes); Fit(l, sheet); Cast(l, sheet); Flair.Dress(l, sheet); return l;
         }
         /// One light for the whole drawing: a shade on the side of the light goes to the other side of what it is on.
         static void Lit(List<Artist.Shape> l, Artist.Shape s)
@@ -96,7 +97,7 @@ namespace BoxBox
         }
         static void Turn(Artist.Shape p, Artist.Shape s)
         {
-            PointF c = Middle(p), m = Middle(s), u = s.Light; double r = Math.Max(1, Math.Sqrt(Area(p) / Math.PI)), side = ((m.X - c.X) * u.X + (m.Y - c.Y) * u.Y) / r; if (s.Tone == "brilho" ? side > -.1 : side < .1) return; Func<PointF, PointF> turn = delegate(PointF q) { float d = 2 * ((q.X - c.X) * u.X + (q.Y - c.Y) * u.Y); return new PointF(c.X + (m.X - c.X) * -.15f + q.X - c.X - d * u.X + (float)(.3 * side * r * u.X) * .5f, c.Y + (m.Y - c.Y) * -.15f + q.Y - c.Y - d * u.Y + (float)(.3 * side * r * u.Y) * .5f); }; Artist.Shape t = Copy(s, turn); if (Within(t, p) >= Within(s, p) - .3) Bend(s, turn);
+            PointF c = Middle(p), m = Middle(s), u = s.Light; double r = Math.Max(1, Math.Sqrt(Area(p) / Math.PI)), side = ((m.X - c.X) * u.X + (m.Y - c.Y) * u.Y) / r; if (s.Tone == "brilho" ? side > -.1 : side < .1) return; if (s.Tone == "sombra" && m.Y < c.Y && Math.Abs(m.X - c.X) < .18 * r) return; /* across the top and in the middle: it is what is above that throws it, like the chin on the neck */  Func<PointF, PointF> turn = delegate(PointF q) { float d = 2 * ((q.X - c.X) * u.X + (q.Y - c.Y) * u.Y); return new PointF(c.X + (m.X - c.X) * -.15f + q.X - c.X - d * u.X + (float)(.3 * side * r * u.X) * .5f, c.Y + (m.Y - c.Y) * -.15f + q.Y - c.Y - d * u.Y + (float)(.3 * side * r * u.Y) * .5f); }; Artist.Shape t = Copy(s, turn); if (Within(t, p) >= Within(s, p) - .3) Bend(s, turn);
         }
         /// "par": it wrote one eye, and the other one is its reflection. What is on it is repeated too, and a shine stays on the side of the light.
         static void Twins(List<Artist.Shape> l, List<Artist.Shape> deep, Dictionary<Artist.Shape, Artist.Shape> twin)
@@ -106,7 +107,7 @@ namespace BoxBox
                 if (!l.Contains(s)) continue; Artist.Shape on = Find(l, s.On), other = null; if (on != null) twin.TryGetValue(on, out other); if (s.Twin == null && other == null) continue; Axis a = null; if (other != null) a = by[on]; else { float x; Artist.Shape host = Find(l, s.Twin); if (host == s) host = null; if (host == null && float.TryParse(s.Twin, NumberStyles.Float, CultureInfo.InvariantCulture, out x)) { a = Line(new PointF(x, 0), 0); a.Wide = a.High = x; } else { host = host ?? on; if (host == null) continue; double odd; a = Of(host, out odd); if (odd > .06) { a = Line(new PointF(Middle(host).X, Middle(host).Y), 0); RectangleF b = Box(host); a.Wide = Math.Max(1, b.Width); a.High = Math.Max(1, b.Height); a.At = new PointF(b.X + b.Width / 2, a.At.Y); } } }
                 Artist.Shape t; if (other != null && s.Tone != null) { PointF p = Middle(on), q = Middle(other); t = Copy(s, delegate(PointF v) { return new PointF(v.X + q.X - p.X, v.Y + q.Y - p.Y); }); } else { float off = Side(Middle(s), a); if (other == null && Math.Abs(off) < .04 * a.Wide) { Shift(l, s, -off * a.Across.X, -off * a.Across.Y); continue; } /* it is in the middle: it has no other */ t = Copy(s, delegate(PointF v) { return Flip(v, a); }); }
                 PointF m = Middle(t); RectangleF z = Box(t); double near = Math.Max(z.Width, z.Height) * .6, own = Area(t); Artist.Shape same = l.Find(delegate(Artist.Shape e) { return e != s && !twin.ContainsKey(e) && !twin.ContainsValue(e) && Alike(e.Fill, t.Fill, 60) && Alike(e.Ink, t.Ink, 60) && Area(e) > own * .4 && Area(e) < own * 2.5 && Far(Middle(e), m) < near && Far(Middle(e), m) < Far(Middle(e), Middle(s)); }); if (same != null) { t.Id = same.Id; l.Remove(same); } // it wrote both, and said it was one
-                twin[s] = t; by[s] = a; l.Insert(l.IndexOf(s) + 1, t);
+                if (t.Id == null && s.Id != null) t.Id = s.Id + " 2"; if (other != null && other.Id != null) t.On = other.Id; /* what is on the second eye belongs to the second eye */ twin[s] = t; by[s] = a; l.Insert(l.IndexOf(s) + 1, t);
             }
         }
         sealed class Two { public Artist.Shape A, B, Host; public Axis By; public double Odd; public PointF WasA, WasB; }
@@ -167,11 +168,15 @@ namespace BoxBox
             float k = Math.Min(1, Math.Min(sheet.Width * .96f / all.Width, sheet.Height * .96f / all.Height)), x = Math.Max(sheet.Width * .02f, Math.Min(sheet.Width * .98f - all.Width * k, all.X)), y = Math.Max(sheet.Height * .02f, Math.Min(sheet.Height * .98f - all.Height * k, all.Y)); foreach (Artist.Shape s in l) { Bend(s, delegate(PointF p) { return new PointF(x + (p.X - all.X) * k, y + (p.Y - all.Y) * k); }); s.Width *= k; }
         }
         /// The shadow on the floor, on the side away from the light, in a darker tone of what is there.
-        static void Cast(List<Artist.Shape> l, SizeF sheet)
+        /// Half of the width of what is on the floor, a little above it.
+        static float Foot(List<Artist.Shape> l, List<Artist.Shape> tall, float ground, RectangleF b) { float x0 = float.MaxValue, x1 = float.MinValue; foreach (Artist.Shape s in tall) foreach (PointF p in Rim(s, 160)) if (p.Y > ground - b.Height * .06f) { x0 = Math.Min(x0, p.X); x1 = Math.Max(x1, p.X); } return x1 < x0 ? 0 : (x1 - x0) / 2 * 1.05f; }
+        internal static void Cast(List<Artist.Shape> l, SizeF sheet) { Cast(l, sheet, null); }
+        /// only: the ones that moved, or null for all.
+        internal static void Cast(List<Artist.Shape> l, SizeF sheet, List<Artist.Shape> only)
         {
             foreach (Artist.Shape s in new List<Artist.Shape>(l))
             {
-                if (!s.Casts) continue; RectangleF b = Box(s); foreach (Artist.Shape k in Kin(l, s)) b = RectangleF.Union(b, Box(k)); float ground = b.Bottom, rx = b.Width * .52f, ry = Math.Max(4, Math.Min(rx * .16f, sheet.Height * .05f)), cx = b.X + b.Width / 2 - s.Light.X * b.Width * .16f; ground = Math.Min(ground, sheet.Height - ry - 1); rx = Math.Max(4, Math.Min(rx, Math.Min(cx, sheet.Width - cx) - 1)); int at = l.IndexOf(s); foreach (Artist.Shape k in Kin(l, s)) if (l.IndexOf(k) >= 0) at = Math.Min(at, l.IndexOf(k)); Color under = Color.White; for (int i = 0; i < at; i++) if (Inside(l[i], new PointF(cx, ground))) under = l[i].Fill; Artist.Shape o = new Artist.Shape { Fill = Mix(under, Color.FromArgb(28, 30, 58), .24f), Light = s.Light }; PointF[] e = new PointF[48]; for (int i = 0; i < 48; i++) e[i] = new PointF(cx + rx * (float)Math.Cos(Math.PI * i / 24), ground + ry * (float)Math.Sin(Math.PI * i / 24)); o.Lines.Add(e); o.Closed.Add(true); l.Insert(at, o);
+                if (!s.Casts || only != null && !only.Contains(s)) continue; RectangleF b = Box(s); foreach (Artist.Shape k in Kin(l, s)) b = RectangleF.Union(b, Box(k)); float ground = b.Bottom, rx = b.Width * .52f, ry = Math.Max(4, Math.Min(rx * .16f, sheet.Height * .05f)), cx = b.X + b.Width / 2 - s.Light.X * b.Width * .16f; ground = Math.Min(ground, sheet.Height - ry - 1); rx = Math.Max(4, Math.Min(rx, Math.Min(cx, sheet.Width - cx) - 1)); int at = l.IndexOf(s); foreach (Artist.Shape k in Kin(l, s)) if (l.IndexOf(k) >= 0) at = Math.Min(at, l.IndexOf(k)); Color under = Color.White; for (int i = 0; i < at; i++) if (Inside(l[i], new PointF(cx, ground))) under = l[i].Fill; Color dim = Mix(under, Color.FromArgb(28, 30, 58), .24f); Artist.Shape o = new Artist.Shape { Fill = dim, Light = s.Light, Way = s.Way }; if (s.Id != null) { o.Id = "sombra de " + s.Id; o.Of = s.Id; } List<Artist.Shape> tall = Kin(l, s); tall.RemoveAll(delegate(Artist.Shape k) { return k.Of != null; }); Artist.Shape lying = Math.Min(under.R, Math.Min(under.G, under.B)) > 236 || Math.Abs(s.Light.X) < .25f ? null : Vista.Lying(tall, b.Bottom, s.Light, sheet, dim); if (lying != null) { o.Lines.AddRange(lying.Lines); o.Closed.AddRange(lying.Closed); PointF[] foot = new PointF[24]; float half = Math.Max(5, Foot(l, tall, b.Bottom, b)); for (int i = 0; i < 24; i++) foot[i] = new PointF(b.X + b.Width / 2 + half * (float)Math.Cos(Math.PI * i / 12), b.Bottom - 1 + Math.Min(9, half * .2f) * (float)Math.Sin(Math.PI * i / 12)); if (Turned(foot) < 0) Array.Reverse(foot); if (half < b.Width * .4f) { o.Lines.Add(foot); o.Closed.Add(true); } /* where a ball touches the floor it is dark */ l.Insert(at, o); continue; } /* on a floor it lies down with its own shape; on white paper a soft patch is enough */ PointF[] e = new PointF[48]; for (int i = 0; i < 48; i++) e[i] = new PointF(cx + rx * (float)Math.Cos(Math.PI * i / 24), ground + ry * (float)Math.Sin(Math.PI * i / 24)); o.Lines.Add(e); o.Closed.Add(true); l.Insert(at, o);
             }
         }
 
@@ -215,7 +220,7 @@ namespace BoxBox
             using (GraphicsPath p = (GraphicsPath)path.Clone()) using (Matrix m = g.Transform)
             {
                 p.Transform(m); RectangleF b = p.GetBounds(); b.Intersect(new RectangleF(-3000, -3000, 9000, 9000)); int x0 = (int)Math.Floor(b.X) - 2, y0 = (int)Math.Floor(b.Y) - 2, w = (int)Math.Ceiling(b.Width) + 5, h = (int)Math.Ceiling(b.Height) + 5; if (b.Width < 14 || b.Height < 14 || w > 2400 || h > 2400) return; double k = Math.Min(1, 110.0 / Math.Max(w, h)); int sw = Math.Max(8, (int)Math.Ceiling(w * k)) + 2, sh = Math.Max(8, (int)Math.Ceiling(h * k)) + 2; bool[] full, small; using (Matrix to = new Matrix()) { to.Translate(-x0, -y0); p.Transform(to); full = Mask(p, w, h); } using (Matrix to = new Matrix((float)k, 0, 0, (float)k, 1, 1)) { p.Transform(to); small = Mask(p, sw, sh); }
-                float[] lit = Swell(small, sw, sh, s.Light, s.Round == 1 ? .55f : 1); Grow(lit, small, sw, sh); Color[] tone = Tones(s.Fill, s.Round); bool big = Math.Min(w, h) >= 34; int[] o = new int[w * h]; for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = y * w + x; if (!full[i]) continue; double fx = Math.Max(0, Math.Min(sw - 1.001, x * k + 1)), fy = Math.Max(0, Math.Min(sh - 1.001, y * k + 1)); int ix = (int)fx, iy = (int)fy; double ax = fx - ix, ay = fy - iy, v = (lit[iy * sw + ix] * (1 - ax) + lit[iy * sw + ix + 1] * ax) * (1 - ay) + (lit[(iy + 1) * sw + ix] * (1 - ax) + lit[(iy + 1) * sw + ix + 1] * ax) * ay; int t = 0; while (t < 5 && v < Steps[t]) t++; if (!big) t = t < 2 ? s.Round == 3 && t == 0 ? 0 : 1 : t < 4 ? 2 : 4; if (t == 0 && s.Round == 1) t = 1; if (t != 2) o[i] = Color.FromArgb(255, tone[t]).ToArgb(); }
+                float[] lit = Swell(small, sw, sh, s.Light, s.Round == 1 ? .55f : 1); Grow(lit, small, sw, sh); Color[] tone = Tones(s.Fill, s.Round); if (s.Way == "lapis") tone = Array.ConvertAll<Color, Color>(tone, Flair.Gray); bool big = Math.Min(w, h) >= 34; int[] o = new int[w * h]; for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = y * w + x; if (!full[i]) continue; double fx = Math.Max(0, Math.Min(sw - 1.001, x * k + 1)), fy = Math.Max(0, Math.Min(sh - 1.001, y * k + 1)); int ix = (int)fx, iy = (int)fy; double ax = fx - ix, ay = fy - iy, v = (lit[iy * sw + ix] * (1 - ax) + lit[iy * sw + ix + 1] * ax) * (1 - ay) + (lit[(iy + 1) * sw + ix] * (1 - ax) + lit[(iy + 1) * sw + ix + 1] * ax) * ay; int t = 0; while (t < 5 && v < Steps[t]) t++; if (!big) t = t < 2 ? s.Round == 3 && t == 0 ? 0 : 1 : t < 4 ? 2 : 4; if (t == 0 && s.Round == 1) t = 1; if (t != 2) o[i] = Color.FromArgb(255, tone[t]).ToArgb(); }
                 using (Bitmap over = new Bitmap(w, h, PixelFormat.Format32bppArgb)) { BitmapData d = over.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); try { for (int y = 0; y < h; y++) Marshal.Copy(o, y * w, new IntPtr(d.Scan0.ToInt64() + (long)y * d.Stride), w); } finally { over.UnlockBits(d); } GraphicsState keep = g.Save(); g.ResetTransform(); g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half; g.DrawImage(over, new Rectangle(x0, y0, w, h), 0, 0, w, h, GraphicsUnit.Pixel); g.Restore(keep); }
             }
         }
