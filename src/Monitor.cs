@@ -131,7 +131,7 @@ namespace BoxBox
         public static List<Session> Load(string file)
         {
             try { if (System.IO.File.Exists(file)) { List<Session> l = Store.Parsed<List<Session>>(file, null) ?? new List<Session>(); l.RemoveAll(delegate(Session s) { return s == null; }); foreach (Session s in l) if (s.Id == null) s.Id = Library.Slug(s.Title()); return l; } }
-            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { try { System.IO.File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } } return new List<Session>();
+            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception e) { Store.Bad(file, e); } return new List<Session>();
         }
         public void Add(Stats s, double seconds)
         {
