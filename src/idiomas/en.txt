@@ -7992,3 +7992,9 @@ Adicionar um amigo	Add a friend
 Abre a página da Steam que procura pelo nome ou pelo código.	Opens the Steam page that searches by name or code.
 Direto na Steam	Straight on Steam
 Em jogo	In a game
+Silenciados	Silenced
+Dá para ver direto no Windows	You can see it straight in Windows
+Resolução e taxa de atualização.	Resolution and refresh rate.
+Quanto cada disco tem livre.	How much each disk has free.
+Atualizações e drivers que esperam.	Updates and drivers waiting.
+Modo de energia e bateria.	Power mode and battery.
