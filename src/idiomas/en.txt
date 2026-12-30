@@ -9871,6 +9871,8 @@ Terminal	Terminal
 Tirar da lista: 	Remove from the list: 
 O que eu faço sozinho	What I do on my own
 Casa e programas	Home and programs
+ligação	connection
+ligações	connections
 Celular	Phone
 Este computador na tela do celular	This computer on the phone's screen
 Nada ligado	Nothing connected
