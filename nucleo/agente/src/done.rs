@@ -1,5 +1,6 @@
 //! "Done" needs a proof on the screen: the order in which `Wits.Done` and `Wits.Settle` of src/Wits.cs go over the checks. The
 //! AI is asked by whoever calls, and only when the program could not tell by itself.
+use crate::compass;
 use crate::checks::{again, asked, asks, clicked, closed, contrary, meant, owed, pending, pressed, shut, sure, swapped, then, took, unmarked, unmoved, unpicked, untaken, value, waiting, wider};
 use crate::hope;
 use crate::keen::{doing, proved};
@@ -88,7 +89,7 @@ impl Case<'_> {
             if asks(self.request) {
                 return None;
             }
-            contrary(self.request, self.screen).or_else(|| landed::again(self.request, self.screen)).or_else(|| self.left().map(|left| format!("falta clicar em {left}"))).map(not_yet)
+            contrary(self.request, self.screen).or_else(|| landed::again(self.request, self.screen)).or_else(|| self.left().map(|left| format!("falta clicar em {left}"))).or_else(|| compass::walked(self.request, self.past, self.start.unwrap_or(""), self.screen)).map(not_yet)
         };
         self.alone().or_else(against).unwrap_or_default()
     }
@@ -309,7 +310,14 @@ pub struct YesNo {
 /// it, the same answer when it already has it, or None when the screen does not say. `think` is asked about the screen it gets,
 /// and gives back None when the AI did not answer: then the answer stays as it was.
 pub fn settle(request: &str, says: &str, screen: &str, think: &dyn Fn(&str) -> Option<YesNo>) -> Option<String> {
-    let got = decided(request, says, screen, think);
+    settle_by(request, says, screen, &|s| decided(says, s, think))
+}
+
+/// The same, with who decides about the screen it gets.
+pub(crate) fn settle_by(request: &str, says: &str, screen: &str, decide: &dyn Fn(&str) -> Option<String>) -> Option<String> {
+    let ready = |s: &str| !closed(request) || rx!(r"^(?:sim|nao|yes|no|ainda nao|nenhum\w*)\b").hit(plain(says).trim()) && !foreign(request, says, s);
+    let decided = |s: &str| if ready(s) { Some(says.to_owned()) } else { decide(s) };
+    let got = decided(screen);
     if got.is_some() || !closed(request) {
         return got;
     }
@@ -318,14 +326,10 @@ pub fn settle(request: &str, says: &str, screen: &str, think: &dyn Fn(&str) -> O
     let has = |l: &&str| !l.starts_with("Janela: ") && plain(l).contains(&plain(own));
     let line = screen.split('\n').find(has).filter(|_| units(own) > 5)?;
     let title = screen.split('\n').next().unwrap_or("");
-    decided(request, says, &format!("{title}\n{}", line.trim()), think)
+    decided(&format!("{title}\n{}", line.trim()))
 }
 
-fn decided(request: &str, says: &str, screen: &str, think: &dyn Fn(&str) -> Option<YesNo>) -> Option<String> {
-    let ready = rx!(r"^(?:sim|nao|yes|no|ainda nao|nenhum\w*)\b");
-    if !closed(request) || ready.hit(plain(says).trim()) {
-        return Some(says.to_owned());
-    }
+fn decided(says: &str, screen: &str, think: &dyn Fn(&str) -> Option<YesNo>) -> Option<String> {
     let Some(r) = think(screen) else { return Some(says.to_owned()) };
     let answer = plain(&r.answer).trim().to_owned();
     let line = rx!(r"^(?:\d+ )?(?:texto|item|botão|menu|opção|link) ").swap(r.line.trim(), "").trim().to_owned();

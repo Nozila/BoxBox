@@ -1,6 +1,7 @@
 //! What the program sees by itself at the end of a task: that a line came to say what was asked, that it is being done again, and
 //! which line of a list came last or won. `Landed` of the C#. Each rule answers only when the screen leaves one reading. In any
 //! doubt it says nothing, and the AI goes on deciding.
+use crate::aim;
 use crate::checks::{asked, asks, single, then, toward};
 use crate::clock::Moment;
 use crate::counted::counted;
@@ -308,6 +309,8 @@ pub fn sure(request: &str, screen: &str, now: Moment) -> Option<String> {
         .or_else(|| gauge::until(request, screen))
         .or_else(|| gauge::saves(request, screen))
         .or_else(|| gauge::heads(request, screen))
+        .or_else(|| aim::lapse(request, screen))
+        .or_else(|| aim::best(request, "", screen))
         .or_else(|| gauge::unpriced(request, screen))
 }
 

@@ -1,5 +1,5 @@
 //! With real programs, on each of the systems.
-use boxbox_sistema::process::{open, run, End, Order, Told};
+use boxbox_sistema::process::{open, run, End, Kept, Line, Order, Told};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::sleep;
@@ -158,4 +158,38 @@ fn what_is_opened_goes_on() {
     sleep(Duration::from_millis(500));
     assert!(was > 0 && size(&file) > was);
     assert!(open(Path::new("filho-de-teste"), &[], "", Duration::ZERO).is_err());
+}
+
+/// It answers more than once, a line that is too long is not kept, and it ends when what it reads is closed.
+#[test]
+fn one_that_stays_is_spoken_to_line_by_line() {
+    let kept = Kept::start(&Order { most: 1000, ..child("repete") }).expect("it starts");
+    let hear = || kept.hear(Duration::from_secs(20));
+    for word in ["um", "ação"] {
+        assert!(kept.say(word.as_bytes()));
+        assert_eq!(hear(), Line::Said(format!("eco {word}").into_bytes()));
+    }
+    assert_eq!(kept.hear(Duration::from_millis(50)), Line::Quiet);
+    assert!(kept.say(b"longa"));
+    assert_eq!(hear(), Line::Said(b"eco longa".to_vec()));
+    assert!(kept.say(b"chega"));
+    assert_eq!((hear(), hear()), (Line::Said(b"eco chega".to_vec()), Line::Over));
+    let until = Instant::now() + Duration::from_secs(5);
+    while kept.last().as_deref() != Some("ouvi chega") && Instant::now() < until {
+        sleep(Duration::from_millis(10));
+    }
+    assert_eq!(kept.last().as_deref(), Some("ouvi chega"));
+    kept.close(Duration::from_secs(5));
+}
+
+#[test]
+fn one_that_stays_ends_with_who_holds_it() {
+    let file = fresh("fica");
+    let kept = Kept::start(&child("neto").arg(file.as_os_str()).arg("fica")).expect("it starts");
+    let until = Instant::now() + Duration::from_secs(20);
+    while size(&file) == 0 && Instant::now() < until {
+        sleep(Duration::from_millis(10));
+    }
+    drop(kept);
+    silent(&file);
 }

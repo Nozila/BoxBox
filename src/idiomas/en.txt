@@ -9588,3 +9588,5 @@ Quer que eu abra essa conversa?	Do you want me to open that conversation?
 Abri a conversa. 	I opened the conversation. 
 Desenhei 	I drew 
  O menor intervalo é de 5 minutos.	 The shortest interval is 5 minutes.
+Certo. Continuo de onde parei.	Okay. Picking up where I left off.
+o número coberto você pergunta para mim	ask me for the covered number

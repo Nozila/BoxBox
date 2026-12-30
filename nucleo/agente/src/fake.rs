@@ -1,6 +1,7 @@
 //! A screen that does not exist, with the rules of a real one: a place of an old look is refused, what is off does not answer,
 //! a password cannot be read, and a key that nobody let go stays down. It is told beforehand what each action changes.
 use crate::hands::{Click, Look, Lost, Pieces, Place, Screen, Shot};
+use crate::lesson::Press;
 use boxbox_guarda::guard::{Area, Sight, Spot};
 
 /// What happens when something is done.
@@ -26,6 +27,12 @@ pub struct Fake {
     pub breaks_in: Option<usize>,
     /// The picture of whatever is in front. Without one, this screen cannot be pictured.
     pub picture: Option<Vec<u8>>,
+    /// After so many looks, this window comes by itself.
+    pub later: Option<(usize, usize)>,
+    /// How many times more the person is found with the mouse in their hand.
+    pub busy: usize,
+    /// The mouse of the person: for how many looks at it, how it is, and the window that comes with that.
+    pub mouse: Vec<(usize, Press, Option<usize>)>,
 }
 
 impl Fake {
@@ -47,6 +54,11 @@ impl Fake {
         assert!(window < self.windows.len(), "no such window");
         self.now = window;
         self.turn += 1;
+    }
+
+    /// One of its windows, as it is.
+    pub fn look_at(&self, window: usize) -> Sight {
+        self.windows[window].clone()
     }
 
     /// The keys that are down.
@@ -73,6 +85,14 @@ impl Fake {
         spot.filter(|s| !s.off).ok_or_else(|| Lost::Broken("isso não responde".to_owned()))
     }
 
+    fn leads(&mut self, what: String) -> Result<(), Lost> {
+        if !self.rules.iter().any(|r| r.window == self.now && r.when == what) {
+            return Err(Lost::Unable);
+        }
+        self.did(what);
+        Ok(())
+    }
+
     fn did(&mut self, what: String) {
         if let Some(rule) = self.rules.iter().find(|r| r.window == self.now && r.when == what) {
             (self.now, self.turn) = (rule.to, self.turn + 1);
@@ -83,7 +103,34 @@ impl Fake {
 }
 
 impl Screen for Fake {
+    fn busy(&mut self) -> bool {
+        self.busy = self.busy.saturating_sub(1);
+        self.busy > 0
+    }
+
+    fn pointer(&mut self) -> Option<Press> {
+        let (left, press, to) = self.mouse.first_mut()?;
+        let press = *press;
+        if let Some(to) = to.take() {
+            self.show(to);
+        } else if *left > 1 {
+            *left -= 1;
+        } else if self.mouse.len() > 1 {
+            self.mouse.remove(0);
+        }
+        Some(press)
+    }
+
     fn look(&mut self) -> Result<Look, Lost> {
+        match &mut self.later {
+            Some((0, to)) => {
+                let to = *to;
+                self.later = None;
+                self.show(to);
+            }
+            Some((n, _)) => *n -= 1,
+            None => {}
+        }
         let mut sight = self.windows[self.now].clone();
         for s in sight.spots.iter_mut().chain(sight.sides.iter_mut().flat_map(|w| &mut w.spots)).filter(|s| s.secret) {
             s.value.clear();
@@ -151,6 +198,15 @@ impl Screen for Fake {
         };
         self.did(format!("ponto {how}{x} {y}"));
         Ok(())
+    }
+
+    /// Only what it was told that opens. The rest is as if this system could not do it.
+    fn open(&mut self, what: &str) -> Result<(), Lost> {
+        self.leads(format!("abrir {what}"))
+    }
+
+    fn front(&mut self, title: &str) -> Result<(), Lost> {
+        self.leads(format!("janela {title}"))
     }
 
     fn hold(&mut self, turn: u64, key: &str) -> Result<(), Lost> {

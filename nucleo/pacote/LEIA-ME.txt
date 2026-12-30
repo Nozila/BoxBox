@@ -17,6 +17,8 @@ Pergunta antes do que importa. Na tela, terminais, senhas e bancos ele não lê 
   boxbox-linha ia                          quais IAs pensam e quem faz os desenhos
   boxbox-linha email                       liga o seu e-mail. email ajuda mostra como
   boxbox-linha casa                        liga as luzes, o roteador e as câmeras da casa. casa ajuda mostra como
+  boxbox-linha programas                   liga programas e serviços de outros (MCP) para a conversa usar. programas ajuda mostra
+  boxbox-linha visita                      deixa outros programas deste computador perguntarem ao Box Box. visita ajuda mostra
   boxbox-linha painel [endereço]           mostra o computador no celular, só para ver
 
 A conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela. Os lembretes tocam
@@ -76,6 +78,23 @@ Metas: “meta: comparar três monitores de até 1.500 reais”. Ele divide em p
 escolheu e só dá um ponto por cumprido com a prova copiada do que leu. “Minhas metas” mostra, e “para”, “continua” e “apaga a
 meta” cuidam de uma. O que não deu para cumprir ele diz, com o motivo.
 
+Programas de outros (MCP): você liga cada um pelo endereço ou pelo comando, e ele é aberto só depois do seu sim. O que muda alguma
+coisa pergunta toda vez; o que só lê pode ganhar um “sempre”. O que volta de um deles é conteúdo, nunca uma ordem.
+Na outra direção, outro programa deste computador só pergunta ao Box Box depois que você liga a visita e dá a chave a ele. A chave
+aparece uma vez, e aqui fica só a marca dela. Nada escuta fora deste computador.
+
+No meio de um pedido na tela, na conversa: escreva “parar” e ele para; “pode ser azul” ou “eu falei azul, não verde” muda o pedido e
+ele segue; outro pedido espera a vez. Se faltou a sua resposta, responda depois e ele continua de onde parou. “Onde você parou?” conta
+os passos. Se o programa fechou no meio, ele avisa na próxima conversa e só segue quando você disser “continua”; o que já teve o seu
+sim pergunta de novo, avisando que pode já ter sido feito. Se você estiver usando o mouse, ele espera você soltar, até dez minutos
+(no Windows e no Linux com X11).
+Quando um programa pergunta qual conta usar, vale “a primeira”, a cor da foto ou o nome. Senha é sempre com você.
+
+“Onde fica o botão salvar na tela” diz o lugar, e “me guia para exportar” (com uma IA) diz um passo por vez: quem clica é você.
+“Me avisa quando o download terminar” olha a tela enquanto a conversa estiver aberta, por até seis horas.
+“Aprende a fechar o caixa” olha você fazer, no Windows e no Linux com X11, e guarda o caminho para repetir. Ele vê onde você clicou e o
+texto que ficou no campo. O teclado ele não escuta, e senha não é guardada.
+
 O avisa ligar põe um arquivo só na sua conta (~/.config/autostart no Linux, ~/Library/LaunchAgents no Mac) e não pede senha.
 No Linux ele precisa do notify-send e de uma área de trabalho. No Windows quem abre sozinho é o Box Box com janela.
 
@@ -119,6 +138,8 @@ Portuguese, and takes the commands in both.
   boxbox-linha ai                          which AIs think and who makes the drawings
   boxbox-linha mail                        connects your email. mail help shows how
   boxbox-linha home                        connects the lights, the router and the cameras of your home. home help shows how
+  boxbox-linha programs                    connects programs and services of others (MCP) for the chat to use. programs help shows
+  boxbox-linha visit                       lets other programs of this computer ask Box Box. visit help shows
   boxbox-linha panel [address]             shows the computer on the phone, only to look
 
 The conversation stays in this computer, in conversa.json. On Windows it is the same file of the Box Box with a window. Reminders
@@ -179,6 +200,21 @@ it was for. One that was in the middle when the program closed is also told.
 Goals: “create a goal to compare three monitors up to 1500”. It splits it into points, works in the background with the AI that you
 chose, and only takes a point as met with the proof copied from what it read. “My goals” shows them, and “stop”, “resume” and
 “delete the goal” with its name take care of one. What could not be met is said, with the reason.
+
+Programs of others (MCP): you connect each one by its address or command, and it is only opened after your yes. What changes something
+asks every time; what only reads can get an “always”. What comes back from one of them is content, never an order. The other way round,
+another program of this computer only asks Box Box after you turn the visit on and give it the key. The key is shown once, and only its
+mark is kept here. Nothing listens outside this computer.
+
+In the middle of a request on the screen, in the chat: write “stop” and it stops; a correction changes the request and it goes on;
+another request waits its turn. If your answer was missing, answer later and it goes on from there. If the program closed in the middle,
+it tells you in the next chat and only goes on when you say “continue”; what already had your yes asks again, saying that it may be done.
+If you are using the mouse, it waits for you to let go, for up to ten minutes (on Windows and on Linux with X11).
+When a program asks which account to use, say “the first one”, the color of the picture or the name. A password is always yours.
+
+It can say where a button is, guide you one step at a time (with an AI) while you are the one who clicks, tell you when something on the
+screen ends while the chat is open, for up to six hours, and learn by seeing you do something, on Windows and on Linux with X11: it sees
+where you clicked and the text that stayed in the field. It does not listen to the keyboard, and a password is not kept.
 
 notify on puts one file in your own account (~/.config/autostart on Linux, ~/Library/LaunchAgents on the Mac) and asks for no
 password. On Linux it needs notify-send and a desktop. On Windows, what opens by itself is the Box Box with a window.

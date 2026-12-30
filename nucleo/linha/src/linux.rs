@@ -1,8 +1,9 @@
 //! The windows of Linux, as the programs describe them to screen readers (AT-SPI). They are read through `busctl`, that comes
 //! with systemd, so no library is needed. Numbers of roles and states: at-spi2-core, atspi/atspi-constants.h.
-use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, MOST, YOURS};
+use crate::screen::{add, barred, closed, private, secret, tool, Hands, Trouble, MOST, YOURS};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
+use boxbox_agente::lesson::Press;
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::{names, Area, Sight, Spot};
 use boxbox_guarda::text::short;
@@ -312,12 +313,12 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
             continue;
         }
         if n.role == TERMINAL {
-            return Read { sight: closed(YOURS.to_owned()), ..Read::default() };
+            return Read { sight: barred(YOURS.to_owned(), (app, &window.name, "terminal"), request), ..Read::default() };
         }
         if n.role == PAGE && r.sight.address.is_empty() {
             r.sight.address = address(bus, &n.id);
             if let Some(why) = private(app, &window.name, &r.sight.address, request) {
-                return Read { sight: closed(why), ..Read::default() };
+                return Read { sight: barred(why, (app, &window.name, &r.sight.address), request), ..Read::default() };
             }
         }
         match under.get(&n.id) {
@@ -499,7 +500,7 @@ impl Hands for Linux {
         let (p, one) = (&all[i], &all[i].nodes[w]);
         self.target = Some(one.id.clone());
         if let Some(why) = private(&p.app, &one.name, "", request) {
-            return Ok(Sight { others, ..closed(why) });
+            return Ok(Sight { others, ..barred(why, (&p.app, &one.name, ""), request) });
         }
         let mut walk = Walk { bus, left: WALK.0, until: Instant::now() + WALK.1 };
         let mut main = contents(&mut walk, &p.app, one, &p.nodes, request);
@@ -547,6 +548,22 @@ impl Hands for Linux {
 
     fn hover(&mut self, at: usize) -> Result<(), Lost> {
         self.over(at)
+    }
+
+    fn busy(&mut self) -> bool {
+        // On Wayland nobody says where the mouse is.
+        if !self.keys {
+            return false;
+        }
+        let Ok(x) = self.x() else { return false };
+        let Ok((was, down)) = x.mouse() else { return false };
+        std::thread::sleep(Duration::from_millis(60));
+        down || x.mouse().is_ok_and(|(now, down)| down || now != was)
+    }
+
+    fn pointer(&mut self) -> Option<Press> {
+        let (at, left, right) = self.x().ok().filter(|_| std::env::var_os("WAYLAND_DISPLAY").is_none())?.pressed().ok()?;
+        Some(Press { at, left, right })
     }
 
     fn point(&mut self, at: (i32, i32), how: Click) -> Result<(), Lost> {
