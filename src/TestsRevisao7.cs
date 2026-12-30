@@ -20,5 +20,7 @@ namespace BoxBox
             string one = "Pesquisa de satisfação", two = "Pesquisar na horta"; string a = acts(one, new string[] { "campo:Nome", "botão:Enviar" }), b = acts(one, new string[] { "botão:Enviar" }), c = acts(two, new string[] { "campo:E-mail", "botão:Salvar" }); Check("formulário com botão de enviar ou salvar não leva Enter sozinho: " + a + " / " + b + " / " + c, a == wrote(one) && b == wrote(one) && c == wrote(two));
             Check("busca de verdade continua sendo confirmada, também com a barra do navegador na tela", acts(two, new string[] { "botão:Fechar" }) == wrote(two) + ";tecla enter" && acts(two, new string[] { "campo:Cidade" }) == wrote(two) + ";tecla enter" && acts(two, new string[] { "botão:Enviar" }) == wrote(two) + ";tecla enter");
         }
+        /// Turning parts of the method off is only to compare.
+        static void Off7_() { Check("partes do método só se desligam no programa aberto para teste", Method.Without(new string[] { "BoxBox.exe", "--test", "x.txt" }, "cego,espero") == "cego,espero" && Method.Without(new string[] { "BoxBox.exe", "--test", "x.txt" }, null) == "" && Method.Without(new string[] { "BoxBox.exe" }, "metodo") == "" && Method.Without(new string[] { "BoxBox.exe", "--agente", "--test" }, "metodo") == "" && Method.Without(null, "metodo") == ""); }
     }
 }
