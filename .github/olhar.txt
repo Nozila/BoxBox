@@ -402,6 +402,9 @@ now:cap=agent:light:x2 pt
 now:cap=agent:hub=faz:x2:w=900:h=620 pt
 now:vazio:cap=agent:x2:w=900:h=620 pt
 now:falha:cap=agent:x2:w=900:h=620 pt
+settings:agentes:cap=settings:x2 pt
+settings:agentes:cap=settings:light:x2 pt
+now:cap=mine:light:x2 pt
 settings:cap=settings:light:x2 pt
 settings:falha:cap=settings:x2:w=900:h=620 pt
 machine:cap=pc:light:x2:w=900:h=620 pt

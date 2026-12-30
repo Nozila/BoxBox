@@ -169,7 +169,7 @@ namespace BoxBox
                 Point[] body = Flat(-Rim, -Rim, wide + 2 * Rim, board.Deep + Rim + Lip), foot = Seen(body, -Thick, .4), top_ = Seen(body, 0, .4); Geometry[] s = Sides(foot, top_); d.DrawGeometry(shellSide, null, s[1]); d.DrawGeometry(shellFront, null, s[0]); d.DrawGeometry(shellTop, shellLine, Whole(top_));
                 /* the light that gets out from under each key, weaker as it goes away from it */ foreach (Cap c in caps) for (int i = 0; i < 3; i++) { d.PushOpacity(i == 0 ? .28 : i == 1 ? .5 : .75); d.DrawGeometry(zones[c.In].Bleed, null, Whole(Seen(Inset(c.Of.Foot, i * .038 - .045, i * .038 - .045, i * .038 - .045), .01, .13))); d.Pop(); }
             }
-            foreach (Cap c in caps) Draw(c); Tint();
+            foreach (Cap c in caps) { if (sample) c.Sunk = c.To = SampleDown.Contains(c.Of.Scan) ? 1 : 0; /* the scene says it after the board was made */ Draw(c); } Tint();
         }
         void Draw(Cap c)
         {
