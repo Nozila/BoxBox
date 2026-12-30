@@ -5,6 +5,9 @@ use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
+/// The key of what is closed on the disk: invented, so that no test asks the keyring of this computer for one.
+const KEY: &str = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=";
+
 fn folder(name: &str) -> PathBuf {
     let f = std::env::temp_dir().join(format!("boxbox-de-verdade-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&f);
@@ -15,7 +18,7 @@ fn folder(name: &str) -> PathBuf {
 
 fn program(folder: &Path, args: &[&str]) -> Command {
     let mut c = Command::new(env!("CARGO_BIN_EXE_boxbox-linha"));
-    c.args(args).env("BOXBOX_PASTA", folder).env_remove("BOXBOX_MOTOR_PORTA").stdin(Stdio::null());
+    c.args(args).env("BOXBOX_PASTA", folder).env("BOXBOX_CHAVE_COFRE", KEY).env_remove("BOXBOX_MOTOR_PORTA").stdin(Stdio::null());
     c
 }
 
@@ -100,7 +103,7 @@ fn what_opens_by_itself_lives_while_its_file_does() {
     let file = folder.join(if cfg!(target_os = "macos") { "Library/LaunchAgents/com.boxbox.avisa.plist" } else { ".config/autostart/boxbox-avisa.desktop" });
     std::fs::create_dir_all(file.parent().expect("a folder")).and_then(|()| std::fs::write(&file, "Box Box, avisos")).expect("written");
     let mut child = Command::new(env!("CARGO_BIN_EXE_boxbox-linha"));
-    child.args(["avisa", "--sozinho"]).arg(&folder).env("HOME", &folder).env_remove("XDG_CONFIG_HOME").stdin(Stdio::null()).stdout(Stdio::piped());
+    child.args(["avisa", "--sozinho"]).arg(&folder).env("HOME", &folder).env("BOXBOX_CHAVE_COFRE", KEY).env_remove("XDG_CONFIG_HOME").stdin(Stdio::null()).stdout(Stdio::piped());
     let mut child = Open(child.spawn().expect("it runs"));
     std::thread::sleep(Duration::from_secs(4));
     assert!(child.0.try_wait().expect("it is there").is_none(), "it goes on while the file is there");

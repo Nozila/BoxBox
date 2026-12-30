@@ -541,6 +541,18 @@ namespace BoxBox
         }
 
         /// How many were read, and every one that is different.
+        /// The two sides of the closed files: "fecha" writes a folder for nucleo/linha/tests/cofre.rs, "abre" reads what it left there.
+        public static string Chest_(string dir, string step)
+        {
+            string f = Path.Combine(dir, Diary.Name), home = Path.Combine(dir, "casa.json"), old = Path.Combine(dir, Past.Name); if (step == "fecha")
+            {
+                Store.Write(f, "{\"Notes\":[]}", true); Store.Write(f, "{\"Notes\":[{\"Text\":\"Regar a horta da Ana, às 7h\",\"Time\":\"2026-01-01 08:00:00\"}]}", true); Store.Write(home, "{\"Address\":\"http://127.0.0.1:1\",\"Nome\":\"Horta da Ana, às 7h\"}", true);
+                Past.Add(dir, new List<Line> { new Line { Text = "antiga 1, às 7h", Mine = true }, new Line { Text = "antiga 2" } }); File.AppendAllText(old, "{\"Mine\":true,\"Text\":\"de uma versão antiga\"}\n"); Past.Add(dir, new List<Line> { new Line { Text = "antiga 3" } }); return "ok    fechado";
+            }
+            List<string> bad = new List<string>(); foreach (string x in new string[] { f, f + Store.Copy, home, home + Store.Copy }) if (!Crypt.Closed(x) || !Store.Whole(x)) bad.Add(Path.GetFileName(x)); Diary d = Diary.Load(f); if (d.Notes.Count != 2 || !d.Notes.Exists(delegate(Jot n) { return n.Text == "Regar a horta da Ana, às 7h"; }) || !d.Notes.Exists(delegate(Jot n) { return Talk.Plain(n.Text).Contains("podar a couve"); })) bad.Add("notas");
+            if (!Store.Text(home).Contains("Feito aqui, às 8h") || !Crypt.Text(home + Store.Copy).Contains("Horta da Ana, às 7h")) bad.Add("casa"); List<Line> l = Past.Load(dir); if (l.Count < 11 || l[0].Text != "antiga 1, às 7h" || !l.Exists(delegate(Line x) { return x.Text == "pergunta 0"; }) || !l.Exists(delegate(Line x) { return x.Text == "resposta 0"; })) bad.Add("antigas: " + l.Count);
+            foreach (string s in File.ReadAllLines(old)) if (s != "" && !Crypt.IsRow(s) && !s.Contains("de uma versão antiga")) bad.Add("linha às claras"); return bad.Count == 0 ? "ok    o C# e o Rust abrem os arquivos cifrados um do outro, " + l.Count + " linhas antigas" : "FALHA cofre: " + string.Join(", ", bad.ToArray());
+        }
         public static string Common(string file)
         {
             Lang.Use("pt"); System.Threading.Thread.CurrentThread.CurrentCulture = new CultureInfo("pt-BR"); int read = 0, bad = 0; StringBuilder wrong = new StringBuilder();

@@ -84,6 +84,11 @@ Na outra direção, outro programa deste computador só pergunta ao Box Box depo
 aparece uma vez, e aqui fica só a marca dela. Nada escuta fora deste computador. Se ele só abre um comando, use visita stdio: o visita
 ligar mostra as duas formas.
 
+O que ele guarda de você (conversa, tarefas, casa, contas) fica cifrado no disco: no Windows pelo próprio Windows, igual ao programa com
+janela; no Linux e no Mac com uma chave que só o cofre do sistema tem (GNOME Keyring ou KWallet, pelo secret-tool do libsecret-tools; ou
+as Chaves do Mac). Sem um cofre aberto, fica em texto comum, só para a sua conta, e ele avisa toda vez. Num computador sem cofre, a chave
+(32 bytes em base64) pode vir na variável BOXBOX_CHAVE_COFRE; guarde bem, porque sem ela o que foi cifrado não abre.
+
 Resposta na conversa: ele espera até 40 segundos pelo caminho com ferramentas e depois faz a mesma pergunta de um jeito mais curto. Um
 arquivo ou um texto longo tem 2 minutos, e um computador lento tem o dobro. Uma IA deste computador que escreve sem sentido perde a vez na
 conversa para a próxima da fila, e ele diz por quê; na tela ela continua. “boxbox-linha ia medir” faz as 6 perguntas do teste na hora; sem
@@ -214,6 +219,12 @@ Programs of others (MCP): you connect each one by its address or command, and it
 asks every time; what only reads can get an “always”. What comes back from one of them is content, never an order. The other way round,
 another program of this computer only asks Box Box after you turn the visit on and give it the key. The key is shown once, and only its
 mark is kept here. Nothing listens outside this computer. If it only opens a command, use visit stdio: visit on shows the two forms.
+
+What it keeps of you (chat, tasks, home, accounts) is encrypted on the disk: on Windows by Windows itself, the same as the program with
+the window; on Linux and Mac with a key that only the keyring of the system has (GNOME Keyring or KWallet, through secret-tool from
+libsecret-tools; or the Mac Keychain). Without an open keyring it stays in plain text, only for your account, and it says so every time.
+On a computer with no keyring, the key (32 bytes in base64) can come in the variable BOXBOX_CHAVE_COFRE; keep it safe, because without it
+what was encrypted does not open.
 
 Answers in the chat: it waits up to 40 seconds for the way with tools, and then asks the same in a shorter way. A file or a long text
 has 2 minutes, and a slow computer has twice as much. An AI of this computer that writes nonsense gives its turn in the chat to the next

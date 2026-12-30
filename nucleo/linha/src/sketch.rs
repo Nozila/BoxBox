@@ -1,7 +1,7 @@
 //! "desenha": the request of the person as a picture in a file. No program is opened, clicked or painted in: it only reads and writes
 //! the picture, and what is kept in the folder of Box Box to change it later and to undo. The drawing and the changes are
 //! `boxbox_agente::artist` and `boxbox_agente::redraw`; here are the files, the fonts and who answers.
-use crate::home;
+use crate::{home, store};
 use crate::picture::{see_through, Picture};
 use boxbox_agente::album::{self, Leaf, Page, Was};
 use boxbox_agente::artist::{self, Amended, Studio};
@@ -264,11 +264,11 @@ impl Desk<'_> {
     }
 
     fn pages(&self) -> Vec<Page> {
-        read_to_string(self.folder.join(album::FILE)).map_or(Vec::new(), |t| album::load(&t))
+        store::text(&self.folder.join(album::FILE)).map_or(Vec::new(), |t| album::load(&t))
     }
 
     fn stack(&self) -> Vec<Was> {
-        read_to_string(self.folder.join(album::BEFORE)).map_or(Vec::new(), |t| album::stack(&t))
+        store::text(&self.folder.join(album::BEFORE)).map_or(Vec::new(), |t| album::stack(&t))
     }
 
     fn table(&self, theirs: bool) -> Table<'_> {

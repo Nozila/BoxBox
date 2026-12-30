@@ -1,5 +1,6 @@
 //! The files that more than one program of the house writes: `Store` of src/Library.cs. Each one waits for its turn, the new one is
 //! made beside and takes the place of the old one in one step, and who loses the race tries again a little later each time.
+use crate::chest;
 use boxbox_sistema::turn::{self, Turn};
 use std::ffi::OsString;
 use std::fs::{copy, create_dir_all, hard_link, metadata, read, remove_file, rename, OpenOptions};
@@ -41,7 +42,7 @@ fn name(file: &Path) -> String {
 
 /// Whoever does not get it in time goes without: a program that hangs does not stop the others from saving. Only for what is of
 /// the program: outside of Windows the turn is a file, and none is left beside a drawing in the folder of the person.
-fn held(file: &Path) -> Option<Turn> {
+pub(crate) fn held(file: &Path) -> Option<Turn> {
     file.extension().filter(|e| ["json", "txt", "dat"].iter().any(|x| e.eq_ignore_ascii_case(x)))?;
     turn::take(&name(file), &beside(file, ".guarda"), TURN).ok()
 }
@@ -56,15 +57,38 @@ pub fn whole(text: &[u8]) -> bool {
 /// It opened, and what is inside is not whole. In use by another program at that instant is something else: a history that was fine
 /// was announced as damaged because of it.
 pub fn spoilt(file: &Path) -> bool {
-    read(file).is_ok_and(|b| !whole(&b))
+    match bare(file) {
+        Ok(b) => !whole(&b),
+        Err(e) => chest::foreign(&e),
+    }
+}
+
+/// What is inside of a file, closed or not, without waiting for anybody.
+fn bare(file: &Path) -> Result<Vec<u8>> {
+    read(file).and_then(|b| if chest::covers(file) { chest::open(b) } else { Ok(b) })
+}
+
+/// What is there and does not open is kept beside, closed when it has something of the person: the first one of them, and one of another
+/// account also when there is a first.
+pub fn aside(file: &Path) -> bool {
+    let (Ok(b), mut to) = (read(file), beside(file, BROKEN)) else { return false };
+    let far = chest::is(&b);
+    if to.exists() && far && read(&to).is_ok_and(|had| had != b) {
+        to = beside(file, ".invalido-antes");
+    }
+    let b = if far || !chest::covers(file) { Ok(b) } else { chest::best(&b) };
+    let mut how = OpenOptions::new();
+    how.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
+    b.and_then(|b| how.open(&to)?.write_all(&b)).is_ok()
 }
 
 /// What was broken may still be worth something: the first one of them is kept before the good one takes its place.
 fn rescue(file: &Path) {
     let json = file.extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
-    let broken = beside(file, BROKEN);
-    if json && metadata(file).is_ok_and(|m| m.len() > 0) && spoilt(file) && !broken.exists() {
-        let _ = copy(file, &broken);
+    if json && metadata(file).is_ok_and(|m| m.len() > 0) && spoilt(file) && (chest::closed(file) || !beside(file, BROKEN).exists()) {
+        aside(file);
     }
 }
 
@@ -74,7 +98,7 @@ fn busy(e: &Error) -> bool {
 }
 
 /// Tries again while it is only somebody else having it open.
-fn patient<T>(times: u32, wait: u64, mut what: impl FnMut() -> Result<T>) -> Result<T> {
+pub(crate) fn patient<T>(times: u32, wait: u64, mut what: impl FnMut() -> Result<T>) -> Result<T> {
     let mut i = 0;
     loop {
         match what() {
@@ -88,14 +112,25 @@ fn patient<T>(times: u32, wait: u64, mut what: impl FnMut() -> Result<T>) -> Res
 }
 
 /// What the file has. None when there is none. In the middle of a swap by another program it is not there for an instant, and
-/// when the computer fell in that instant, what was ready beside it takes the place.
+/// when the computer fell in that instant, what was ready beside it takes the place. An error when it is closed and does not open here.
 pub fn load(file: &Path) -> Result<Option<Vec<u8>>> {
+    let got = kept(file)?;
+    if chest::covers(file) { got.map(chest::open).transpose() } else { Ok(got) }
+}
+
+/// The words of a file. An error of the kind NotFound when there is none.
+pub fn text(file: &Path) -> Result<String> {
+    String::from_utf8(load(file)?.ok_or(ErrorKind::NotFound)?).map_err(|_| ErrorKind::InvalidData.into())
+}
+
+fn kept(file: &Path) -> Result<Option<Vec<u8>>> {
+    let old = beside(file, chest::OLD);
     for i in 0..25 {
         match patient(20, 50, || read(file)) {
             Err(e) if e.kind() == ErrorKind::NotFound => {}
             r => return r.map(Some),
         }
-        if !beside(file, NEW).exists() && !beside(file, COPY).exists() {
+        if !beside(file, NEW).exists() && !beside(file, COPY).exists() && !old.exists() {
             return Ok(None);
         }
         if i < 24 {
@@ -104,7 +139,11 @@ pub fn load(file: &Path) -> Result<Option<Vec<u8>>> {
     }
     let _turn = held(file);
     let new = beside(file, NEW);
-    if !file.exists() && read(&new).is_ok_and(|b| whole(&b)) {
+    // It fell while the words of before were being closed.
+    if !file.exists() && old.exists() {
+        rename(&old, file)?;
+    }
+    if !file.exists() && bare(&new).is_ok_and(|b| whole(&b)) {
         rename(&new, file)?;
     }
     match patient(20, 50, || read(file)) {
@@ -119,9 +158,25 @@ pub fn put(file: &Path, what: &[u8], keep: bool) -> Result<()> {
         create_dir_all(folder)?;
     }
     let _turn = held(file);
+    placed(file, what, keep)
+}
+
+/// The same, for who already has the turn of the file.
+pub(crate) fn placed(file: &Path, what: &[u8], keep: bool) -> Result<()> {
+    let covers = chest::covers(file);
+    if covers {
+        // What goes to the copy is closed too. One that is closed and does not open now is not written over.
+        chest::settle(file);
+        if let Err(e) = bare(file) {
+            if chest::closed(file) && !chest::foreign(&e) {
+                return Err(e);
+            }
+        }
+    }
     rescue(file);
+    let body = if covers { chest::best(what)? } else { what.to_vec() };
     let mut i = 0;
-    while !once(file, what, keep, i == TRIES)? {
+    while !once(file, &body, keep, i == TRIES)? {
         sleep(Duration::from_millis(2 + 3 * i));
         i += 1;
     }
@@ -145,7 +200,7 @@ fn once(file: &Path, what: &[u8], keep: bool, last: bool) -> Result<bool> {
         let _ = remove_file(&new);
         return Err(e);
     }
-    if keep && read(file).is_ok_and(|b| whole(&b)) {
+    if keep && bare(file).is_ok_and(|b| whole(&b)) {
         // The old one gets a second name, and there is never a moment without the first.
         let old = beside(file, COPY);
         let _ = remove_file(&old);

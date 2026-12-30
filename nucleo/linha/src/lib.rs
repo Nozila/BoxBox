@@ -3,6 +3,7 @@
 
 pub mod bell;
 pub mod book;
+pub mod chest;
 pub mod console;
 pub mod crew;
 pub mod drawer;

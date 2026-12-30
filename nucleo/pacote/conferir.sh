@@ -3,6 +3,8 @@
 set -euo pipefail
 # The language of the system is not the same in every machine.
 export BOXBOX_PASTA; BOXBOX_PASTA=$(mktemp -d)
+# An invented key: this checks the program, and not the keyring of the computer.
+export BOXBOX_CHAVE_COFRE=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=
 grep -q '^A conversa está em português' <<< "$("$1" idioma pt)"
 help=$("$1" --help)
 grep -q 'boxbox-linha faz <pedido>' <<< "$help"
@@ -18,7 +20,7 @@ grep -Eq '^Processador: [0-9]+% em uso$' <<< "$now"
 test "$(grep -Ec '^(Memória|Disco da sua pasta): [0-9]+,[0-9] GB livres de [0-9]+,[0-9] GB$' <<< "$now")" = 2
 test "$("$1" conversa anota regar a horta)" = 'Anotado: regar a horta.'
 grep -q '^• Regar a horta$' <<< "$("$1" conversa minhas notas)"
-test -f "$BOXBOX_PASTA/conversa.json"
+head -c 15 "$BOXBOX_PASTA/conversa.json" | grep -q '^BOXBOX-COFRE-1$'
 grep -q '^• Arquivos: ' <<< "$("$1" conversa ajuda)"
 # A task is marked, asked to be done now, and done by the one that stays open. One that would use the screen only asks.
 grep -q '^Combinado: todo dia às 8:00' <<< "$("$1" conversa todo dia às 8h me lembra de alongar)"

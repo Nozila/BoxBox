@@ -50,6 +50,16 @@ jobs:
             cargo test --locked -p boxbox-linha --lib -- --ignored --nocapture the_monitors_of_the_real_screen || bad=1
             cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture || bad=1
             exit "${bad:-0}"'
+      - name: O cofre de verdade do Linux e o do Mac guardam a chave
+        if: ${{ !cancelled() && matrix.os != 'windows-latest' }}
+        timeout-minutes: 10
+        run: |
+          prove='cargo test --locked -p boxbox-linha --test cofre -- --ignored --nocapture the_system_keeps_the_key'
+          if [ "$RUNNER_OS" = macOS ]; then $prove; exit; fi
+          sudo apt-get install -y -q --no-install-recommends gnome-keyring libsecret-tools dbus
+          export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)"
+          unset DBUS_SESSION_BUS_ADDRESS
+          dbus-run-session -- bash -c "echo -n inventada | gnome-keyring-daemon --unlock --components=secrets > /dev/null; sleep 1; $prove"
       # The machines of GitHub already let bash and osascript read, use and picture the windows.
       - name: A tela de verdade do Mac
         if: ${{ !cancelled() && matrix.os == 'macos-latest' }}
@@ -131,6 +141,19 @@ jobs:
           $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
           if (-not $common.StartsWith('ok')) { exit 1 }
           if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
+      # The same account, one program after the other: what each one closed, the other opens.
+      - name: O C# e o Rust abrem os arquivos cifrados um do outro
+        if: always() && matrix.os == 'windows-latest' && (startsWith(github.ref, 'refs/heads/rust-') || startsWith(github.ref, 'refs/heads/frente-rust-'))
+        working-directory: .
+        shell: powershell
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'cofre'; $null = New-Item -ItemType Directory -Force $dir; $env:BOXBOX_PROVA_COFRE = $dir
+          $does = [Reflection.Assembly]::LoadFrom("$pwd\BoxBox.exe").GetType('BoxBox.Tests').GetMethod('Chest_')
+          $does.Invoke($null, @($dir, 'fecha'))
+          cargo test --manifest-path nucleo\Cargo.toml --locked -p boxbox-linha --test cofre -- --ignored --nocapture what_the_csharp_closed_opens_here_and_back
+          if ($LASTEXITCODE) { exit 1 }
+          $says = $does.Invoke($null, @($dir, 'abre')); $says
+          if (-not $says.StartsWith('ok')) { exit 1 }
       # A branch like these may change the C# too, and nobody else proves it before it is merged.
       - name: As provas do C# que não são do núcleo
         if: runner.os == 'Windows' && startsWith(github.ref_name, 'frente-')

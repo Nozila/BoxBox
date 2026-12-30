@@ -22,6 +22,7 @@ use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
 use boxbox_agente::tasks::Did;
 use boxbox_linha::book::Book;
+use boxbox_linha::chest;
 use boxbox_linha::console::{aside, shown, Console};
 use boxbox_linha::crew::Work;
 use boxbox_linha::engine::Engine;
@@ -567,9 +568,17 @@ fn tongue(to: Option<&str>) -> End {
     End { good: true, ..no(says) }
 }
 
+/// What is still in plain words from before is closed now. On Windows the program with the window does it.
+fn closes(book: &Book) {
+    if cfg!(not(windows)) {
+        lang::within(home::english(book.folder()), || chest::all(book.folder()));
+    }
+}
+
 /// The conversation: one sentence, or until the person leaves.
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
+    closes(&book);
     within(&book.clone(), || {
         // The program closed in the middle of something the last time: that is told, and it only goes on when the person says so.
         if let Some(c) = home::file().and_then(|f| home::cut(&f, home::now())) {
@@ -622,6 +631,7 @@ fn task(book: &Book, todo: &str, stop: &Stop) -> Did {
 fn watches(how: &[String]) -> End {
     let folder = how.get(1).map(Path::new).filter(|p| p.is_absolute());
     let Some(book) = folder.map(Book::at).or_else(Book::here) else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
+    closes(&book);
     let what = match how.first().map(String::as_str) {
         None => |b: &Book| watch(b, WORK),
         Some(starts::ALONE) => |b: &Book| watch_alone(b, WORK),

@@ -207,7 +207,7 @@ pub fn steam(shops: &Shops, folder: &Path, ask: &prices::Ask, get: Gets) -> Opti
         }
         prices::Ask::Wishes(of) => {
             let file = folder.join(WISHES);
-            let was = Wishes::read(&text(&file).unwrap_or_default());
+            let was = Wishes::read(&crate::store::text(&file).unwrap_or_default());
             let account = match prices::whose(of.as_deref(), &was.account, &people()) {
                 Ok(id) => id,
                 Err(why) => return Some(why),

@@ -1,5 +1,5 @@
 //! What is kept in the folder of the person, and what their system says of itself.
-use crate::store;
+use crate::{chest, store};
 use boxbox_agente::agent::{Mark, Stop};
 use boxbox_agente::clock::{self, Moment};
 use boxbox_agente::deed;
@@ -29,7 +29,7 @@ pub fn file() -> Option<PathBuf> {
 
 /// The ways that are there. None when the file is there and could not be read: then it stays as it is.
 pub fn ways(file: &Path) -> Option<Vec<Routine>> {
-    match read_to_string(file) {
+    match store::text(file) {
         Ok(text) => routine::load(&text),
         Err(e) if e.kind() == ErrorKind::NotFound => Some(Vec::new()),
         Err(_) => None,
@@ -38,7 +38,7 @@ pub fn ways(file: &Path) -> Option<Vec<Routine>> {
 
 /// How the sites that were used look for something. None when the file is there and could not be read.
 pub fn shops(ways: &Path) -> Option<Shops> {
-    match read_to_string(ways.with_file_name(direct::FILE)) {
+    match store::text(&ways.with_file_name(direct::FILE)) {
         Ok(text) => direct::load(&text),
         Err(e) if e.kind() == ErrorKind::NotFound => Some(Shops::new()),
         Err(_) => None,
@@ -131,12 +131,13 @@ pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
 
 /// What [`seal`] wrote.
 pub fn unseal(file: &Path) -> std::io::Result<String> {
-    String::from_utf8(vault::open(&read(file)?)?).map_err(|_| ErrorKind::InvalidData.into())
+    let b = read(file)?;
+    String::from_utf8(if cfg!(windows) { vault::open(&b)? } else { chest::open(b)? }).map_err(|_| ErrorKind::InvalidData.into())
 }
 
-/// Writes what no other account of this computer may read.
+/// Writes what no other account of this computer may read. As the C# has it on Windows; on the others, as the files of the chest.
 pub fn seal(file: &Path, text: &str) -> std::io::Result<()> {
-    write(file, &vault::close(text.as_bytes())?)
+    write(file, &if cfg!(windows) { vault::close(text.as_bytes())? } else { chest::best(text.as_bytes())? })
 }
 
 /// Without a copy of the one of before: see [`store::put`].

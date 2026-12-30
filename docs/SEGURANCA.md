@@ -31,7 +31,9 @@ Este documento diz o que o Box Box grava, como guarda, por onde um segredo poder
 
 **Por que alguns ficam em texto comum.** Temperaturas, quadros, consumo e quedas não falam da pessoa, e poder abri-los ajuda a entender um defeito. `boxbox.json` tem só ajustes e é lido antes de tudo, também pela parte com permissão. `ia.json` diz qual IA foi escolhida e não tem a chave. A lista de jogos mostra o que está instalado, o que qualquer programa já vê.
 
-**Quem lê.** O Box Box e, no Windows, a versão em Rust em `nucleo/`. Os roteiros em `tools/provas` leem com a mesma conta. A versão em Rust ainda não conhece o formato novo dos arquivos cifrados e não deve ser usada na mesma pasta antes de conhecer.
+**Quem lê.** O Box Box e, no Windows, a versão em Rust em `nucleo/`: cada um abre o que o outro cifrou. Os roteiros em `tools/provas` leem com a mesma conta.
+
+**No Linux e no Mac** só existe a versão em Rust, e o Windows não está lá para cifrar. Ela cifra os mesmos arquivos (ChaCha20-Poly1305) com uma chave criada na hora e guardada só no cofre do sistema: o Secret Service (GNOME Keyring, KWallet) ou as Chaves do Mac. Sem um cofre aberto, os arquivos ficam em texto comum, só para a sua conta, e ela avisa toda vez. Se o cofre fechar depois, o que está cifrado não é lido nem trocado até ele abrir. Se a chave se perder, o que ela cifrou não abre mais.
 
 ## O formato
 
@@ -130,7 +132,9 @@ This document says what Box Box writes, how it is kept, where a secret could get
 
 **Why some stay in plain text.** Temperatures, frames, power use and crashes say nothing about the person, and being able to open them helps to understand a defect. `boxbox.json` has only settings and is read before anything else, also by the part with permission. `ia.json` says which AI was chosen and does not hold the key. The list of games shows what is installed, which any program can already see.
 
-**Who reads them.** Box Box and, on Windows, the Rust version in `nucleo/`. The scripts in `tools/provas` read them with the same account. The Rust version does not know the new format of the encrypted files yet, and must not be used in the same folder until it does.
+**Who reads them.** Box Box and, on Windows, the Rust version in `nucleo/`: each one opens what the other encrypted. The scripts in `tools/provas` read them with the same account.
+
+**On Linux and Mac** there is only the Rust version, and Windows is not there to encrypt. It encrypts the same files (ChaCha20-Poly1305) with a key made on the spot and kept only in the keyring of the system: the Secret Service (GNOME Keyring, KWallet) or the Mac Keychain. Without an open keyring the files stay in plain text, only for your account, and it says so every time. If the keyring closes later, what is encrypted is neither read nor replaced until it opens. If the key is lost, what it encrypted does not open any more.
 
 ## The format
 
