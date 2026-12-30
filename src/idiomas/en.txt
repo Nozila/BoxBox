@@ -7591,7 +7591,8 @@ No lugar de 	In place of
 Quando trocar	When to switch
 O arquivo ia.json está estragado. Ele continua no lugar, e uma escolha nova só é gravada depois de guardar uma cópia dele.	The file ia.json is damaged. It stays in place, and a new choice is only saved after a copy of it is kept.
 Gemini, automático	Gemini, automatic
-limite por minuto	limit per minute
+limite de uso	usage limit
+ está no limite de uso. Tento ele de novo depois de 	 is at its usage limit. I ask it again after 
 limite do dia ou do crédito	daily or credit limit
 demorou demais	took too long
 chegou ao teto que você pôs	reached the limit you set
@@ -9590,3 +9591,7 @@ Desenhei 	I drew
  O menor intervalo é de 5 minutos.	 The shortest interval is 5 minutes.
 Certo. Continuo de onde parei.	Okay. Picking up where I left off.
 o número coberto você pergunta para mim	ask me for the covered number
+Este arquivo foi fechado por outra conta do Windows, ou em outro computador.	This file was closed by another Windows account, or on another computer.
+O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum.	Windows could not encrypt right now, so nothing was written in plain text.
+O Windows não abriu agora o que esta conta cifrou.	Windows did not open what this account encrypted right now.
+Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.

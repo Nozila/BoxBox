@@ -106,13 +106,7 @@ namespace BoxBox
 
         // ---- what leaves this computer
         /// Keys, tokens and passwords, by how they begin, by the name in front of them or by looking like nothing a person writes. It would rather hide too much.
-        internal static string Mask(string s)
-        {
-            if (string.IsNullOrEmpty(s)) return s; const string Dots = "••••"; s = Regex.Replace(s, @"-----BEGIN [A-Z ]*PRIVATE KEY.*?(?:-----END [A-Z ]*PRIVATE KEY[A-Z ]*-----|\z)", Dots, RegexOptions.Singleline); s = Regex.Replace(s, @"(\w://[^\s:/@]*:)[^\s@/]+@", "$1" + Dots + "@"); s = Regex.Replace(s, @"\b(Bearer|Basic)\s+(?=\S*\d|\S{20})[\w.~+/=-]{8,}", "$1 " + Dots, RegexOptions.IgnoreCase);
-            s = Regex.Replace(s, @"\b(?:sk|pk|rk)[-_][\w-]{12,}|\b(?:gh[pousr]_|github_pat_|glpat-|xox[a-z]-|xapp-|hf_|npm_|pypi-|shpat_|dop_v1_|AIza|AQ\.|ya29\.|AKIA|ASIA|SG\.)[\w.-]{10,}|\beyJ[\w-]{8,}\.[\w.-]{8,}|\b\d{8,10}:[\w-]{30,}", Dots); s = Regex.Replace(s, @"(--?(?:password|passwd|token|api-?key|secret|senha)[ =]+)\S+", "$1" + Dots, RegexOptions.IgnoreCase);
-            s = Regex.Replace(s, @"((?:senha|password|passwd|passphrase|pwd|secret|segredo|token|api[_ -]?key|access[_ -]?key|private[_ -]?key|chave|credential|cookie)[\w-]*\\*[""']?\s*(?:[:=]|é\b|is\b)\s*)(?:\\*""[^""\n]{3,}""|'[^'\n]{3,}'|[^\s""',;]{3,})", "$1" + Dots, RegexOptions.IgnoreCase);
-            s = Regex.Replace(s, @"[A-Za-z0-9+_=-]{32,}", delegate(Match m) { return Regex.IsMatch(m.Value, "[a-z]") && Regex.IsMatch(m.Value, "[A-Z]") && Regex.IsMatch(m.Value, @"\d") || Regex.IsMatch(m.Value, "^[0-9a-fA-F]{40,}$") ? Dots : m.Value; }); return Which.Cover(s);
-        }
+        internal static string Mask(string s) { return Secrets.Wide(s); }
         static string Short(string s, int most) { s = Regex.Replace(Mask(s ?? ""), @"\s+", " ").Trim(); return s.Length > most ? s.Substring(0, most - 1).TrimEnd() + "…" : s; }
         static Dictionary<string, object> Row(Seat s, Dictionary<string, string> names, DateTime now)
         {

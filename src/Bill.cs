@@ -9,7 +9,7 @@ using System.Web.Script.Serialization;
 namespace BoxBox
 {
     /// What one model did in one day. Tokens and cost are only what the service itself reported.
-    public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public int Last { get; set; } /* the code of the last refusal, to know why */ public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } public int Blind { get; set; } /* answers of who did not say how many tokens */ public long Peak { get; set; } /* the most tokens in one minute */ }
+    public sealed class Used { public string Day { get; set; } public string Maker { get; set; } public string Model { get; set; } public int Calls { get; set; } public int Fails { get; set; } public int Last { get; set; } /* the code of the last refusal, to know why */ public string Said { get; set; } /* and what the service said then */ public long In { get; set; } public long Out { get; set; } public long Ms { get; set; } public double Cost { get; set; } public int Blind { get; set; } /* answers of who did not say how many tokens */ public long Peak { get; set; } /* the most tokens in one minute */ }
 
     /// The running tab of the AI, and the most the user lets it do in a day. Written by the window, the voice and the
     /// program near the clock. What was asked is never kept here, only how much.
@@ -47,7 +47,7 @@ namespace BoxBox
             string at = Store.Stamp(Clock()); Put(maker, model, delegate(Bill b, Used u) { if (i + o > 0) b.Ticks.Add(new Tick { At = at, Maker = maker, Model = model, Tokens = i + o }); long minute = b.Minute(maker, model); u.Calls++; u.In += i; u.Out += o; u.Ms += ms; u.Cost += cost; if (i + o == 0) u.Blind++; u.Peak = Math.Max(u.Peak, minute); });
         }
         static long Whole(object usage, string name) { object v = Ai.Get(usage, name); try { return v == null ? 0 : Math.Max(0, Convert.ToInt64(v, CultureInfo.InvariantCulture)); } catch (FormatException) { return 0; } catch (InvalidCastException) { return 0; } catch (OverflowException) { return 0; } }
-        internal static void Fail(string maker, string model, int code) { Put(maker, model, delegate(Bill b, Used u) { u.Fails++; u.Last = code; }); }
+        internal static void Fail(string maker, string model, int code) { string said = Quota.Words; Quota.Words = null; Put(maker, model, delegate(Bill b, Used u) { u.Fails++; u.Last = code; if (said != null) u.Said = said; }); }
         /// An answer that came from the fixed rules, without asking any AI.
         internal static void Free() { Put(Rules, null, delegate(Bill b, Used u) { u.Calls++; }); }
 
