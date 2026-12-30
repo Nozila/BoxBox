@@ -9084,3 +9084,5 @@ Essa tarefa é feita na tela, e ali eu ainda não sei dizer a hora em que ela te
 quando terminar a tarefa “	when the task ends: “
 Terminou a tarefa “	The task ended: “
 A tarefa que vinha antes foi apagada	The task that came before was deleted
+Nada mais vai ser feito.	Nothing else will be done.
+Sem resposta	No answer

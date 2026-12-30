@@ -6,24 +6,23 @@ using System.Windows.Media.Animation;
 
 namespace BoxBox
 {
-    /// The bar of the agent, the part that is alive: a color for what is happening, the same ones the bands of the tyre have, a light that goes around while it works, one mark for each step and the voice moving with who speaks.
+    /// The bar of the agent, the part that is alive: a white light that goes around while it works, a color for what is happening only in the words and in the marks, the same ones the bands of the tyre have, one mark for each step and the voice moving with who speaks.
     sealed partial class Bar
     {
-        readonly Border rim = new Border(), aura = new Border(), shade = new Border(); readonly Grid whole = new Grid(); readonly StackPanel trail = new StackPanel(); readonly GradientStop[] lights = new GradientStop[5]; readonly RotateTransform around = new RotateTransform(-60, .5, .5); readonly Border[] bars = new Border[4]; StackPanel voice; TextBlock mic; uint tone; string beat = "";
+        readonly Border rim = new Border(), aura = new Border(), shade = new Border(); readonly Grid whole = new Grid(); readonly StackPanel trail = new StackPanel(); readonly RotateTransform around = new RotateTransform(-60, .5, .5); readonly Border[] bars = new Border[4]; StackPanel voice; TextBlock mic; uint tone; string beat = "";
         bool Lives { get { return folder != null && Glide.Free; } }
         /// The shadow is a picture of its own, drawn once: what moves on the card does not make it be worked out again.
         UIElement Living(UIElement inside)
         {
-            tone = skin.Accent; Color c = Face.Of(tone), none = Color.FromArgb(0, c.R, c.G, c.B); double[] at = { 0, .52, 1 }; byte[] a = { 0, 0, 255 }; LinearGradientBrush edge = new LinearGradientBrush(); edge.StartPoint = new Point(0, .5); edge.EndPoint = new Point(1, .5); edge.RelativeTransform = around; for (int i = 0; i < 3; i++) edge.GradientStops.Add(lights[i] = new GradientStop(Color.FromArgb(a[i], c.R, c.G, c.B), at[i]));
-            RadialGradientBrush glow = new RadialGradientBrush(); glow.MappingMode = BrushMappingMode.Absolute; glow.Center = glow.GradientOrigin = new Point(36, 32); glow.RadiusX = 300; glow.RadiusY = 130; glow.GradientStops.Add(lights[3] = new GradientStop(Color.FromArgb(56, c.R, c.G, c.B), 0)); glow.GradientStops.Add(lights[4] = new GradientStop(none, 1)); aura.Background = glow; aura.IsHitTestVisible = rim.IsHitTestVisible = false; rim.BorderBrush = edge; rim.BorderThickness = new Thickness(1.6); rim.Margin = new Thickness(-1); trail.Orientation = Orientation.Horizontal;
+            tone = skin.Accent; Color c = Colors.White, none = Color.FromArgb(0, c.R, c.G, c.B); double[] at = { 0, .52, 1 }; byte[] a = { 0, 0, 190 }; LinearGradientBrush edge = new LinearGradientBrush(); edge.StartPoint = new Point(0, .5); edge.EndPoint = new Point(1, .5); edge.RelativeTransform = around; for (int i = 0; i < 3; i++) edge.GradientStops.Add(new GradientStop(Color.FromArgb(a[i], c.R, c.G, c.B), at[i]));
+            RadialGradientBrush glow = new RadialGradientBrush(); glow.MappingMode = BrushMappingMode.Absolute; glow.Center = glow.GradientOrigin = new Point(36, 32); glow.RadiusX = 300; glow.RadiusY = 130; glow.GradientStops.Add(new GradientStop(Color.FromArgb(26, c.R, c.G, c.B), 0)); glow.GradientStops.Add(new GradientStop(none, 1)); aura.Background = glow; aura.IsHitTestVisible = rim.IsHitTestVisible = false; rim.BorderBrush = edge; rim.BorderThickness = new Thickness(1.6); rim.Margin = new Thickness(-1); trail.Orientation = Orientation.Horizontal;
             shade.Background = B(skin.Card, 1); shade.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 34, ShadowDepth = 10, Direction = 270, Opacity = .5 }; shade.CacheMode = new BitmapCache(); shade.IsHitTestVisible = false; whole.Margin = new Thickness(30, 18, 30, 42); whole.Children.Add(shade); whole.Children.Add(card); Grid all = new Grid(); all.Children.Add(aura); all.Children.Add(inside); all.Children.Add(rim); card.Child = all; return whole;
         }
         void Corners(double r) { card.CornerRadius = shade.CornerRadius = rim.CornerRadius = new CornerRadius(r); aura.CornerRadius = new CornerRadius(r - 1); }
-        /// Changes the color of the moment, going through the ones in between.
+        /// Changes the color of the moment: the word that says it and the marks of the steps.
         void Dye(uint to)
         {
-            if (to == tone && !lights[0].HasAnimatedProperties) return; tone = to; Color c = Face.Of(to); for (int i = 0; i < lights.Length; i++) { Color x = Color.FromArgb((byte)(i == 2 ? 255 : i == 3 ? 56 : 0), c.R, c.G, c.B); if (!Lives) { lights[i].Color = x; continue; } ColorAnimation a = new ColorAnimation(x, TimeSpan.FromMilliseconds(320)); Timeline.SetDesiredFrameRate(a, 30); lights[i].BeginAnimation(GradientStop.ColorProperty, a); }
-            foreach (Border b in trail.Children) b.Background = B(to, 1); if (tag != null) tag.Foreground = how == "run" || how == "ask" ? B(0xABACB6, 1) : B(to, 1);
+            tone = to; foreach (Border b in trail.Children) b.Background = B(to, 1); if (tag != null) tag.Foreground = how == "run" || how == "ask" ? B(0xABACB6, 1) : B(to, 1);
         }
         static void Loop(IAnimatable what, DependencyProperty p, double from, double to, int ms, bool back) { DoubleAnimation a = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms)); a.RepeatBehavior = RepeatBehavior.Forever; a.AutoReverse = back; if (back) a.EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }; Timeline.SetDesiredFrameRate(a, 30); what.BeginAnimation(p, a); }
         static void Once(IAnimatable what, DependencyProperty p, double from, double to, int ms) { DoubleAnimation a = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms)); a.EasingFunction = new CubicEase(); Timeline.SetDesiredFrameRate(a, 60); what.BeginAnimation(p, a); }

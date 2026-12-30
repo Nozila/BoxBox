@@ -35,7 +35,7 @@ namespace BoxBox
         }
         const double Wide_ = 620;
         static string Close_(int s, string said) { return s == Musing.Halted ? Lang.T("Parei. Nada mais vai ser feito.") : s != Musing.Done && s != Musing.Failed || said == "" ? Lang.T("A resposta não chegou. Tente de novo.") : Spot.Short(said, 420); }
-        void Closed_(int s) { body.Width = Math.Max(480, body.Width); reason.Text = Spot.Short(Which.Cover(heed.Asked), 90); reason.Visibility = reason.Text == "" ? Visibility.Collapsed : Visibility.Visible; if (s == Musing.Halted) { tag.Text = Lang.T("Parei"); face.Mood = Mood.Calm; } else if (s != Musing.Done) tag.Text = Lang.T("Não consegui"); small.Text = heed.Seconds.ToString("0.0", Talk.Br) + " s"; Doors_(false, true); }
+        void Closed_(int s) { body.Width = Math.Max(480, body.Width); reason.Text = Spot.Short(Which.Cover(heed.Asked), 90); reason.Visibility = reason.Text == "" ? Visibility.Collapsed : Visibility.Visible; if (s == Musing.Halted) { tag.Text = Lang.T("Parei"); line.Text = Lang.T("Nada mais vai ser feito."); Dye(0xABACB6); face.Mood = Mood.Calm; } else if (s != Musing.Done) tag.Text = Lang.T("Sem resposta"); small.Text = heed.Seconds.ToString("0.0", Talk.Br) + " s"; Doors_(false, true); }
         /// The button Parar with nothing being done on the screen: it is the thinking that stops.
         bool Hush_() { if (runner != null || !waiting) return false; if (heed != null && heed.Live) heed.Stop(); else if (mulling != null) mulling.Cut(); else return false; stop.IsEnabled = false; tag.Text = Lang.T("Parando…"); return true; }
         /// To the conversation where it is.
