@@ -73,11 +73,6 @@ namespace BoxBox
         }
 
         // ---- the empty states of the pages that have a drawing of their own
-        /// The cameras, beside the form: what the network already showed, and the kinds that work.
-        Border BareCams_(Lan w)
-        {
-            StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Não sabe o endereço?"), null)); int here = w == null ? 0 : w.All.FindAll(delegate(Thing t) { return t.Here; }).Count; bool seen = w != null && w.When != null; s.Children.Add(Line__(Glyph__("\uE968"), seen ? Count(here, Lang.T("aparelho na sua rede"), Lang.T("aparelhos na sua rede")) : Lang.T("Ainda não olhei a sua rede"), seen ? Lang.T("Nenhum respondeu como câmera. ") + Lang.T("Última olhada ") + Talk.Lower(Clock.When(Store.Time(w.When), Moment_)) : Lang.T("Um ou dois minutos, e nada sai do computador."), Act(Lang.T("Procurar"), delegate { if (example) return; Page("net"); LookAt_(false); }))); foreach (string[] x in new string[][] { new string[] { "ONVIF", Lang.T("Vídeo, giro e posições. Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras.") }, new string[] { "RTSP", Lang.T("Só o vídeo, quando a câmera dá um endereço que começa com rtsp.") }, new string[] { Lang.T("Foto pela rede"), Lang.T("Câmeras simples, que mostram uma foto em um endereço.") } }) { s.Children.Add(Rule()); s.Children.Add(Line__(null, x[0], x[1], null)); } return Slab_(s);
-        }
         /// The devices of the house before the first look: the two that Windows already tells, and the button that finds the others.
         Border BareNet_(string bad)
         {

@@ -10199,13 +10199,7 @@ Guarda foto e vídeo	Keeps photo and video
  e avisa só aqui.	 and alerts only here.
  e manda a foto ao celular.	 and sends the photo to the phone.
  e avisa no celular, sem foto.	 and alerts on the phone, without the photo.
-Não sabe o endereço?	Don't know the address?
-Câmeras na sua rede	Cameras on your network
 Funciona com	Works with
-Vídeo, giro e posições. Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras.	Video, turning and positions. Intelbras, Hikvision, Dahua, TP-Link Tapo and many others.
-Só o vídeo, quando a câmera dá um endereço que começa com rtsp.	Only the video, when the camera gives an address that starts with rtsp.
-Foto pela rede	Photo over the network
-Câmeras simples, que mostram uma foto em um endereço.	Simple cameras that show a photo at an address.
 Corredor lateral com nome comprido	Side corridor with a long name
 Sala	Living room
 Uma pessoa passando na calçada com um guarda-chuva aberto e uma sacola grande.	A person walking on the sidewalk with an open umbrella and a large bag.
@@ -10799,10 +10793,7 @@ Pasta das medições	Measurements folder
 Escolher outra	Choose another
 Pasta do Box Box	Box Box folder
  livres em 	 free on 
-aparelho na sua rede	device on your network
-aparelhos na sua rede	devices on your network
 Ainda não olhei a sua rede	I have not looked at your network yet
-Nenhum respondeu como câmera. 	None answered as a camera. 
 Um ou dois minutos, e nada sai do computador.	One or two minutes, and nothing leaves the computer.
 E os outros?	And the others?
 Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador.	Name, maker and open ports of each one. One or two minutes, and nothing leaves the computer.
@@ -11058,3 +11049,4 @@ Wikipédia	Wikipedia
  está no limite de uso até 	 is at its usage limit until 
 Pesquisar no navegador	Search in the browser
  não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
+Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
