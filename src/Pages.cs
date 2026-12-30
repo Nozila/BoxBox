@@ -88,7 +88,7 @@ namespace BoxBox
         }
         void AskNews(bool alone)
         {
-            asking = true; string at = Folder; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n; try { n = DriverNews.Ask(DriverNews.Chip()); } catch (Exception) { n = new DriverNews { Problem = Lang.T("A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.") }; } if (n.Problem == null) Unasked.Got(at, "nvidia", n.Kept, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; if (n.Problem == null || !alone || news == null) { news = n; newsAt = n.Problem == null ? Store.Stamp(DateTime.Now) : null; } DriverText(); })); });
+            asking = true; string at = Folder; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n; try { n = DriverNews.Ask(DriverNews.Chip()); } catch (Exception) { n = new DriverNews { Problem = Lang.T("A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.") }; } if (n.Problem == null) Unasked.Got(at, "nvidia", n.Kept, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; if (n.Problem == null || !alone || news == null) { news = n; newsAt = n.Problem == null ? Store.Stamp(DateTime.Now) : null; } DriverText(); if (page == "games") Stuck_(); })); });
         }
         void DriverText()
         {

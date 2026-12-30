@@ -16930,3 +16930,23 @@ Aberto de 	Opened from
 Tempo abaixo de 	Time below 
 Abrir medição de outro programa	Open a measurement from another program
 CSV do PresentMon, do OCAT e do FrameView, ou o arquivo do CapFrameX	CSV from PresentMon, OCAT and FrameView, or the CapFrameX file
+Há um driver preparado para 	There is a driver prepared for 
+As notas da 	The notes of 
+ citam este jogo. 	 mention this game. 
+O driver foi trocado depois da queda. Abra o jogo de novo antes de mexer em mais nada.	The driver was changed after the crash. Open the game again before touching anything else.
+ Se continuar, há um mais novo.	 If it goes on, there is a newer one.
+Se o jogo pediu um driver mais novo, é este o caminho.	If the game asked for a newer driver, this is the way.
+Troque antes de jogar, se quiser o que ela corrigiu.	Change it before playing, if you want what it fixed.
+O driver já é o mais novo, então a causa deve ser outra. Confira os arquivos do jogo pela loja e veja as quedas em Diagnóstico.	The driver is already the newest, so the cause must be another. Check the game files in the store and see the crashes in Diagnosis.
+O Windows mostra outra numeração, então compare pela data no site.	Windows shows another numbering, so compare by the date on the site.
+Perguntando para a 	Asking 
+ qual é o mais novo.	 which one is the newest.
+O site da Intel não responde a programas. Abra a página dela para ver o mais novo.	Intel's site does not answer programs. Open its page to see the newest one.
+Ainda não perguntei qual é o mais novo.	I have not asked yet which one is the newest.
+A AMD respondeu de um jeito que não entendi. Abra a página dela.	AMD answered in a way I did not understand. Open its page.
+Não consegui falar com a AMD. Confira a internet e tente de novo.	I could not reach AMD. Check the internet and try again.
+Abrir na 	Open at 
+O Box Box nunca instala driver sozinho.	Box Box never installs a driver by itself.
+Driver instalado	Installed driver
+O mais novo da 	The newest from 
+Perguntando	Asking
