@@ -52,6 +52,8 @@ namespace BoxBox
             }
         }
 
+        /// It was for one time only, and that time came and went well. It is not stopped: there is nothing left for it to do.
+        internal bool Over { get { return !On && Once != null && Began == null && Missed == null && Fails == 0 && Last != null; } }
         /// How it is, in one line: when the next turn is, or what became of it when there is no next one.
         internal string State(DateTime now)
         {
