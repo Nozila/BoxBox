@@ -37,6 +37,6 @@ namespace BoxBox
             if (from < 0 || s.Percent > least + 10) { from = least = s.Percent; used = 0; Keep(file); return -1; } if (here && gone > 0 && gone < .2) used += gone; if (s.Percent < least) { least = s.Percent; Keep(file); } /* the voltage goes up a little when the mouse rests: only the lowest one counts */
             double lost = from - least; return lost < 5 || used < 1 ? -1 : Math.Min(999, s.Percent * used / lost);
         }
-        void Keep(string file) { if (file != null) try { File.WriteAllText(file, from.ToString("0.#", CultureInfo.InvariantCulture) + "|" + used.ToString("0.##", CultureInfo.InvariantCulture) + "|" + least.ToString(CultureInfo.InvariantCulture)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        void Keep(string file) { if (file != null) Store.Write(file, from.ToString("0.#", CultureInfo.InvariantCulture) + "|" + used.ToString("0.##", CultureInfo.InvariantCulture) + "|" + least.ToString(CultureInfo.InvariantCulture)); }
     }
 }

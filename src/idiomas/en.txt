@@ -8276,3 +8276,4 @@ Segunda camada	Second layer
  h de uso	 h of use
 menos de 1 h de uso	less than 1 h of use
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
+Segui com a cópia de antes, ou com um novo onde não havia cópia, e guardei o danificado: 	I went on with the earlier copy, or with a new one where there was no copy, and kept the damaged one: 

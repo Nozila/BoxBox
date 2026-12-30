@@ -223,7 +223,7 @@ namespace BoxBox
         }
         bool Put(byte[] v) { byte[] now = Read(wire, at, 8); if (now == null) return false; if (Same(now, v)) return true; if (Ask(wire, 1, null, 0) == null) return false; try { Ask(wire, 6, v, 8, at); } finally { Ask(wire, 2, null, 0); } return Same(Read(wire, at, 8), v); }
         public bool Set(Rgb[] f) { Rgb c = f[f.Length / 2]; return Wear(new byte[] { 6, 4, 3, 0, 0, (byte)c.Byte(0), (byte)c.Byte(1), (byte)c.Byte(2) }); }
-        internal bool Wear(byte[] v) { if (newer && v[4] != 0) { v = (byte[])v.Clone(); v[4] = 255; } try { if (!File.Exists(note)) File.WriteAllText(note, Convert.ToBase64String(was) + (newer ? "|" + at : "")); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Put(v); }
+        internal bool Wear(byte[] v) { if (newer && v[4] != 0) { v = (byte[])v.Clone(); v[4] = 255; } try { if (!File.Exists(note)) Store.Put(note, System.Text.Encoding.ASCII.GetBytes(Convert.ToBase64String(was) + (newer ? "|" + at : "")), false); /* the original is on the disk before the keyboard changes */ } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Put(v); }
         /// The effect of the keyboard itself that looks like the chosen one, or null when its colours can simply be followed.
         internal static byte[] Twin(Config c)
         {

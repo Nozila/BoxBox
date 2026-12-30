@@ -78,7 +78,7 @@ namespace BoxBox
         {
             chosen = false; try { string s = File.ReadAllText(Path.Combine(folder, Choice)).Trim(); if (s != "" && Path.IsPathRooted(s)) { chosen = true; return s; } } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } return Path.Combine(folder, Home);
         }
-        public static bool Choose(string folder, string where) { try { File.WriteAllText(Path.Combine(folder, Choice), where, new UTF8Encoding(false)); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        public static bool Choose(string folder, string where) { return Store.Write(Path.Combine(folder, Choice), where); }
         /// One cheap look, without opening any file: is there something to watch, or was a folder chosen? A folder that is there and does not open counts, so that the page can say why.
         public static bool Any(string folder)
         {

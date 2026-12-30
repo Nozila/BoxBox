@@ -123,7 +123,7 @@ namespace BoxBox
     {
         public static string File_(string folder) { return Path.Combine(folder, "driver-antes.json"); }
         static string Key(string exe) { return exe == null ? "*" : Path.GetFileName(exe).ToLowerInvariant(); }
-        static Dictionary<string, Dictionary<string, string>> All(string folder) { string f = File_(folder); if (!File.Exists(f)) return new Dictionary<string, Dictionary<string, string>>(); return new JavaScriptSerializer().Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(f)) ?? new Dictionary<string, Dictionary<string, string>>(); }
+        static Dictionary<string, Dictionary<string, string>> All(string folder) { string f = File_(folder); if (!File.Exists(f)) return new Dictionary<string, Dictionary<string, string>>(); return new JavaScriptSerializer().Deserialize<Dictionary<string, Dictionary<string, string>>>(Store.Text(f)) ?? new Dictionary<string, Dictionary<string, string>>(); }
         /// Only the first value of each setting is kept: it is the one from before this program. false when it could not be written down, and then nothing may change.
         public static bool Keep(string folder, string exe, Dictionary<uint, uint> now, IEnumerable<uint> ids)
         {
