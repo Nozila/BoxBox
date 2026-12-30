@@ -162,7 +162,7 @@ namespace BoxBox
         {
             try
             {
-                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
+                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); lens.Look(300); /* only the first picture tells whether it comes in HDR */ plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
                 loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); Listen(s, process);
             }
             catch { Shut(); throw; }

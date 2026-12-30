@@ -62,7 +62,7 @@ namespace BoxBox
         {
             EaseNote e = note; if (e == null || t.Plan == null) return; long ms = Now == null ? clock.ElapsedMilliseconds : Now(); bool calm = ahead && !t.Halted && !t.Resting;
             if (!calm || weighed != t) { weighed = t; tallyAt = ms; dropped = t.Dropped; pressed = t.Pressed; }
-            else if (ms - tallyAt >= 30000) { long d = t.Dropped - dropped, p = (t.Pressed - pressed) * t.Every; bool late = d > (d + p) * .05; tallyAt = ms; dropped = t.Dropped; pressed = t.Pressed; if (late && !set.Firm) { if (t.Rolling) { if (t.Every < 4) t.Every *= 2; } else if (Relieve(t, e, true)) return; } }
+            else if (ms - tallyAt >= 30000) { long d = t.Dropped - dropped, p = (t.Pressed - pressed) * t.Every; bool late = d + p >= t.Plan.Fps * 10 && d > (d + p) * .05; tallyAt = ms; dropped = t.Dropped; pressed = t.Pressed; if (late && !set.Firm) { if (t.Rolling) { if (t.Every < 4) t.Every *= 2; } else if (Relieve(t, e, true)) return; } }
             if (t.Rolling) { trial.Break(); return; } if (e.Measured || !calm || !set.Replay || fps <= 0) { trial.Break(); t.Every = 1; return; }
             trial.Add(fps, ms); t.Every = trial.Light ? 2 : 1; if (!trial.Done) return; e.Lost = trial.Lost; e.Margin = trial.Margin; e.Measured = true; e.When = DateTime.Now; if (trial.Dear && !set.Firm && Relieve(t, e, false)) return; book.Put(e);
         }
