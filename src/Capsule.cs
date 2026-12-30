@@ -114,11 +114,13 @@ namespace BoxBox
             /* it covers the new word and its number from the first moment, and what comes after is only its tail, shorter each time: never half a word in it */ double left = from < x ? Math.Max(from, x - Tail_) : x, right = from + wide > x + w ? Math.Min(from + wide, x + w + Tail_) : x + w;
             Glide.Run(t, TranslateTransform.XProperty, left, x, 0, Glide.Panel, Glide.Swift, null); Glide.Run(drop, FrameworkElement.WidthProperty, right - left, w, 0, Glide.Panel, Glide.Swift, null); RectAnimation cut = new RectAnimation(new Rect(left, 0, right - left, nav.ActualHeight), hole.Rect, TimeSpan.FromMilliseconds(Glide.Panel)); cut.EasingFunction = Glide.Swift; cut.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(cut, 60); hole.BeginAnimation(RectangleGeometry.RectProperty, cut);
         }
+        /// The pages of one part, or the ones the person chose.
+        List<string[]> List__(string id) { List<string[]> all = All_(); return id == "mine" ? Pins_().ConvertAll<string[]>(delegate(string p) { return all.Find(delegate(string[] x) { return x[0] == p; }); }).FindAll(delegate(string[] x) { return x != null; }) : all.FindAll(delegate(string[] x) { return x[2] == id; }); }
         /// Opens on a part, or goes from the one that is open to another.
         internal void Open_(string id)
         {
             if (!pulling) Film_(); soon_ = null; string was = part_; if (was == null) { leafLan = null; leafCams = null; Peek_(); } part_ = id; finding = false; TextBox box = Get<TextBox>("Find"); if (box.Text != "") { bool held = loading; loading = true; box.Text = ""; loading = held; } Get<TextBlock>("FindHint").Visibility = Visibility.Visible; List<string> order = ways_.ConvertAll<string>(delegate(Button b) { return (string)b.Tag; }); int side = was == null || was == id ? 0 : Math.Sign(order.IndexOf(id) - order.IndexOf(was));
-            List<string[]> all = All_(), l = id == "mine" ? Pins_().ConvertAll<string[]>(delegate(string p) { return all.Find(delegate(string[] x) { return x[0] == p; }); }).FindAll(delegate(string[] x) { return x != null; }) : all.FindAll(delegate(string[] x) { return x[2] == id; }); Get<TextBlock>("FindHint").Text = Lang.T("Procurar entre as ") + all.Count + Lang.T(" páginas e os ajustes"); Counts_(); Colonnade.Sort(id, l); Lay_(l, false, was == null ? 2 : side); Slide(true); Renew_(true);
+            List<string[]> all = All_(), l = List__(id); Get<TextBlock>("FindHint").Text = Lang.T("Procurar entre as ") + all.Count + Lang.T(" páginas e os ajustes"); Counts_(); Colonnade.Sort(id, l); Lay_(l, false, was == null ? 2 : side); Slide(true); Renew_(true);
         }
         void Close_()
         {
@@ -223,12 +225,6 @@ namespace BoxBox
             Open_(id); string bad = ""; foreach (Leaf_ x in leaves) { List<KeyValuePair<string, FrameworkElement>> had = new List<KeyValuePair<string, FrameworkElement>>(); foreach (KeyValuePair<string, FrameworkElement> k in x.Kept) if (Inside_(x, k.Value)) had.Add(k); for (int i = 0; i < 2; i++) Tell_(x); foreach (KeyValuePair<string, FrameworkElement> k in had) if (!Inside_(x, k.Value)) bad += x.Id + "/" + k.Key + " "; } return bad;
         }
         static bool Inside_(Leaf_ x, FrameworkElement e) { DependencyObject o = e; while (o != null && o != x.Inside) o = LogicalTreeHelper.GetParent(o); return o != null; }
-        /// The first opening used to do all of its work at the click, and the menu took most of a second to move. Now the work is done before, when the window has nothing else to do, one tile at a time.
-        void Ready_()
-        {
-            if (example && !rehearsed_ || Glide.Still) return; Queue<string[]> todo = null; Action next = null; next = delegate { if (part_ != null) return; if (todo == null) { Peek_(); todo = new Queue<string[]>(All_()); } else { string[] p = todo.Dequeue(); Leaf_ x = new Leaf_(); x.Id = p[0]; x.Name = p[1]; x.Tab = p[2]; x.Lines = 3; x.Broad = 300; x.High = Colonnade.High(3) - Tops_; Dress_(x); x.Pulse.BeginAnimation(UIElement.OpacityProperty, null); x.Cell.Measure(new Size(330, 240)); } if (todo.Count > 0) Window.Dispatcher.BeginInvoke(next, System.Windows.Threading.DispatcherPriority.ApplicationIdle); };
-            Window.Dispatcher.BeginInvoke(next, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        }
         void To_(string id) { if (id == "?") { Asked_(Get<TextBox>("Find").Text); return; } if (id[0] == '#') { Part(id.Substring(1)); Page("settings"); SettingsTop(); } else Page(id); Close_(); }
         void Mark_(int n) { mark_ = n; for (int i = 0; i < leaves.Count; i++) if (i == n) leaves[i].Face.SetResourceReference(Control.BackgroundProperty, "Chosen"); else Quiet__(leaves[i].Face, leaves[i].Lines == 1); }
 

@@ -26,16 +26,16 @@ namespace BoxBox
             Only(); Glide.Allowed = delegate { return true; }; Glide.Still = Glide.Playing = false; Glide.Forget(); rehearsed_ = ready; Window.WindowStartupLocation = WindowStartupLocation.Manual; Window.Left = -9000; Window.Top = 100; Window.ShowActivated = false; Window.ShowInTaskbar = false; Page("now"); Window.Show(); List<string> said = new List<string>();
             Action<int> run = delegate(int ms) { DispatcherFrame f = new DispatcherFrame(); DispatcherTimer t = new DispatcherTimer(DispatcherPriority.Background); t.Interval = TimeSpan.FromMilliseconds(ms); t.Tick += delegate { t.Stop(); f.Continue = false; }; t.Start(); Dispatcher.PushFrame(f); };
             List<double> frames = new List<double>(); Stopwatch w = new Stopwatch(); double grown = -1, full = -1, last = 0; EventHandler look = delegate { double at = w.Elapsed.TotalMilliseconds; if (at - last < .5) return; frames.Add(at - last); last = at; if (grown < 0 && Capsule.ActualHeight > Shut__ + 2) grown = at; if (full < 0 && leaves.Exists(delegate(Leaf_ x) { return x.Cell.Visibility == Visibility.Visible; })) full = at; };
-            run(ready ? 8000 : 1500); double[] first = null, most = null; System.Windows.Media.CompositionTarget.Rendering += look; try
+            run(1500); if (ready) { Ready_(); for (int i = 0; i < 300 && !aheadDone_; i++) run(200); said.Add(aheadDone_ ? "preparo: " + aheadCount_ + " pedaços, " + aheadTime_.ToString("0") + " ms ao todo, o mais longo com " + aheadMost_.ToString("0.0") + " ms (" + aheadAt_ + ")" : "o preparo não terminou"); run(300); } double[] first = null, most = null; System.Windows.Media.CompositionTarget.Rendering += look; try
             {
                 foreach (string id in new string[] { "mine", "games", "pc", "day" }) for (int i = 0; i < 4; i++)
                 {
                     frames.Clear(); grown = full = -1; last = 0; w.Restart(); Toggle_(id); run(600); frames.Sort(); double[] got = new double[] { grown, full, frames.Count == 0 ? -1 : frames[frames.Count - 1] }; said.Add(id + " " + (i + 1) + ": painel aos " + got[0].ToString("0") + " ms, cartões aos " + got[1].ToString("0") + " ms, quadro mais longo " + got[2].ToString("0") + " ms");
-                    if (id == "mine") { if (i == 0) first = got; else if (most == null || got[2] > most[2]) most = got; } Close_(); run(500);
+                    if (id == "mine") { if (i == 0) first = got; else if (most == null || got[1] > most[1]) most = got; } Close_(); run(500);
                 }
             }
             finally { System.Windows.Media.CompositionTarget.Rendering -= look; }
-            File.WriteAllLines(file, said.ToArray()); Window.Close(); return 0;
+            bool bad = ready && (!aheadDone_ || first[1] > most[1] * 1.5 + 34); if (ready) said.Add(bad ? "a primeira abertura ainda é mais lenta que as outras" : "a primeira abertura é como as outras"); File.WriteAllLines(file, said.ToArray()); Window.Close(); return bad ? 1 : 0;
         }
     }
 }
