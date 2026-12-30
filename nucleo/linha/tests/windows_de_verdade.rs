@@ -13,6 +13,9 @@ use std::sync::Arc;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
+mod comum;
+use comum::{whole, Script};
+
 /// The program and its folder, that go away with it.
 struct Window(Child, PathBuf, Arc<AtomicBool>);
 
@@ -46,11 +49,16 @@ fn build(folder: &Path, name: &str) -> PathBuf {
 
 /// The same, this far from the left of the screen, and with no password when there is one more word.
 fn open_at(name: &str, title: &str, more: &[&str]) -> (Window, Reader, Look) {
+    open_with(name, title, more, "Fixar")
+}
+
+fn open_with(name: &str, title: &str, more: &[&str], has: &str) -> (Window, Reader, Look) {
     let folder = std::env::temp_dir().join(format!("boxbox-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&folder).expect("a folder");
     let program = build(&folder, name);
     // A test that stops for ever says where, by the last line it wrote, and lets the others run.
-    let name = format!("{name}.exe");
+    let child = Command::new(&program).arg(title).args(more).spawn().expect("the window opens");
+    let number = child.id().to_string();
     let over = Arc::new(AtomicBool::new(false));
     let known = Arc::clone(&over);
     std::thread::spawn(move || {
@@ -59,16 +67,16 @@ fn open_at(name: &str, title: &str, more: &[&str]) -> (Window, Reader, Look) {
             return;
         }
         println!("\nparou: passou de 100 segundos");
-        let _ = Command::new("taskkill.exe").args(["/f", "/im", &name]).output();
+        let _ = Command::new("taskkill.exe").args(["/f", "/pid", &number]).output();
         std::process::exit(9);
     });
-    let window = Window(Command::new(&program).arg(title).args(more).spawn().expect("the window opens"), folder, over);
+    let window = Window(child, folder, over);
     let mut screen = Reader::new("", &Stop::default()).acting();
     let (from, mut last) = (Instant::now(), String::new());
     while from.elapsed() < Duration::from_secs(60) {
         last = match screen.front(title) {
             Ok(()) => match screen.look() {
-                Ok(look) if look.sight.title == title && look.sight.spots.iter().any(|s| s.name == "Fixar") => return (window, screen, look),
+                Ok(look) if look.sight.title == title && look.sight.spots.iter().any(|s| s.name == has) => return (window, screen, look),
                 other => format!("{other:?}"),
             },
             Err(e) => format!("{e:?}"),
@@ -272,4 +280,60 @@ fn opens_by_the_name() {
     assert!(names.iter().any(|n| n == "Lua Torta"));
     assert_eq!((opened, look.expect("a look").sight.title.as_str()), (Ok(()), "Lua Torta"));
     assert!(matches!(screen.open("prompt de comando"), Err(Lost::Broken(_))) && matches!(screen.open("ms-settings:privacy"), Err(Lost::Broken(_))));
+}
+
+/// One of the menus that Windows itself draws, whose command opens a box: it is not waited for, and the work goes on in the box.
+#[test]
+#[ignore = "opens a window and uses it"]
+fn an_old_menu_that_opens_a_box_does_not_hold_anybody() {
+    let (_window, mut screen, seen) = open_at("caderno", "Caderno da Ana", &["60", "menu"]);
+    println!("{}", list(&seen.sight, 6000));
+    let named = |look: &Look, name: &str| {
+        let index = look.sight.spots.iter().position(|s| s.name == name && s.kind == "menu").unwrap_or_else(|| panic!("“{name}” is not in {}", list(&look.sight, 6000)));
+        Place { turn: look.turn, index }
+    };
+    assert_eq!(screen.click(named(&seen, "Opções"), Click::Once), Ok(()));
+    let now = until(&mut screen, "Girar");
+    let from = Instant::now();
+    assert_eq!(screen.click(named(&now, "Girar"), Click::Once), Ok(()));
+    println!("o clique voltou em {:?}", from.elapsed());
+    let now = until(&mut screen, "Girar mesmo?");
+    println!("a caixa foi lida em {:?}", from.elapsed());
+    assert!(from.elapsed() < Duration::from_secs(5), "{:?}", from.elapsed());
+    assert_eq!(screen.click(at(&now, "botão", "Gira"), Click::Once), Ok(()));
+    until(&mut screen, "Girou");
+}
+
+/// Out of a folder and into another program, by the way that Windows itself has for it.
+#[test]
+#[ignore = "opens windows and uses them"]
+fn drags_out_of_a_folder_into_another_program() {
+    let (_into, _, _) = open_at("gaveta", "Gaveta do Leo", &["520", "gaveta"]);
+    let (_folder, screen, _) = open_at("explorer", "Pasta da Ana", &["10", "pasta"]);
+    let mut screen = screen.about("leva a peça da pasta para a gaveta do Leo");
+    let now = screen.look().expect("a look");
+    let told = list(&now.sight, 6000);
+    let side = now.sight.sides.iter().position(|s| s.title == "Gaveta do Leo").unwrap_or_else(|| panic!("{told}"));
+    let before = now.sight.spots.len() + now.sight.sides[..side].iter().map(|s| s.spots.len()).sum::<usize>();
+    let case = now.sight.sides[side].spots.iter().position(|s| s.name == "Caixa").unwrap_or_else(|| panic!("{told}"));
+    assert_eq!(screen.drag(at(&now, "texto", "Peça"), Place { turn: now.turn, index: before + case }), Ok(()), "{told}");
+    until(&mut screen, "Peça levada");
+    // What was read of the window beside is good for some seconds, and the program may take a moment to say what it got.
+    let from = Instant::now();
+    while !screen.look().expect("a look").sight.sides.iter().any(|s| s.spots.iter().any(|x| x.name == "Recebeu bilhete")) {
+        assert!(from.elapsed() < Duration::from_secs(10), "{:?}", screen.look().map(|l| l.sight.sides));
+        sleep(Duration::from_millis(200));
+    }
+}
+
+/// From what the person asked to the proof on the screen, with the question before something is sent.
+#[test]
+#[ignore = "opens a window and uses it"]
+fn a_whole_request_with_an_ai_of_this_computer() {
+    let (_window, mut screen, _) = open_with("conversa", "Conversa com a Ana", &["60", "conversa"], "Enviar");
+    let script = Script { steps: &[("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")], says: "Mensagem enviada para a Ana", proof: "texto Enviada agora" };
+    let done = whole(None, "manda \"chego já\" para a Ana", script);
+    assert!(done.end.good && done.end.says.to_lowercase().contains("enviada"), "{:?}\n{}", done.end, done.trail);
+    assert!(done.asked.len() == 1 && done.asked[0].contains("Enviar"), "{:?}", done.asked);
+    until(&mut screen, "chego já");
 }

@@ -274,10 +274,20 @@ namespace BoxBox
         /// The same for any content, for who wants to know what went wrong. Until the swap, which is one step for Windows, the file of before is untouched: also with the disk full.
         internal static void Put(string file, byte[] b, bool keep)
         {
+            using (System.Threading.Mutex turn = Turn(file)) { bool mine = false; try { if (turn != null) try { mine = turn.WaitOne(5000); } catch (System.Threading.AbandonedMutexException) { mine = true; } for (int i = 0; ; i++) if (Put_(file, b, keep, i == 5)) return; } finally { if (mine) turn.ReleaseMutex(); } }
+        }
+        /// The window, the program near the clock and the agent are separate programs that write the same files: each one waits for its turn. null: one with more permission made it, and this one goes without.
+        static System.Threading.Mutex Turn(string file)
+        {
+            try { ulong h = 14695981039346656037; foreach (char c in Path.GetFullPath(file).ToUpperInvariant()) h = unchecked((h ^ c) * 1099511628211); return new System.Threading.Mutex(false, "BoxBox.Guarda." + h.ToString("x16")); } catch (UnauthorizedAccessException) { return null; } catch (IOException) { return null; } catch (System.Threading.WaitHandleCannotBeOpenedException) { return null; }
+        }
+        /// False when somebody without a turn took the one that was ready: it has to be written again, unless what is there is already this.
+        internal static bool Put_(string file, byte[] b, bool keep, bool last)
+        {
             string next = file + ".novo"; bool mine = false; try
             {
-                for (int i = 0; !mine; i++) try { using (FileStream f = new FileStream(next, FileMode.Create)) { mine = true; f.Write(b, 0, b.Length); f.Flush(true); } } catch (IOException) { if (mine || i == 20) throw; System.Threading.Thread.Sleep(15); } // another part is writing the same file
-                for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, keep && Whole(file) ? file + Copy : null); else File.Move(next, file); mine = false; return; } catch (IOException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */
+                for (int i = 0; !mine; i++) try { using (FileStream f = new FileStream(next, FileMode.Create)) { mine = true; f.Write(b, 0, b.Length); f.Flush(true); } } catch (IOException) { if (mine || i == 100) throw; System.Threading.Thread.Sleep(15); } // another part is writing the same file
+                for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, keep && Whole(file) ? file + Copy : null); else File.Move(next, file); mine = false; return true; } catch (IOException) { if (!File.Exists(next)) { mine = false; if (Same(file, b)) return true; if (last) throw; return false; } if (i == 20) throw; System.Threading.Thread.Sleep(15); } catch (UnauthorizedAccessException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */
             }
             finally { if (mine) try { File.Delete(next); } catch (IOException) { } catch (UnauthorizedAccessException) { } } // half a file does not stay taking room
         }

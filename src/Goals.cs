@@ -45,7 +45,8 @@ namespace BoxBox
         const int Lease = 25; // minutes a goal belongs to who took it; if the program dies, the next one goes on from there
         internal static Goal Due(Diary d, DateTime now) { foreach (Goal g in d.Goals) if (g.Going && Store.Time(g.Next) <= now) { g.Took = g.Next; g.Next = Store.Stamp(now.AddMinutes(Lease)); d.Dirty = true; return g; } return null; }
         /// Called once, when the program opens: nobody is working on any of them, so the ones that were going do not have to wait for their turn to run out.
-        internal static void Wake(Diary d, DateTime now) { foreach (Goal g in d.Goals) if (g.Going && Store.Time(g.Next) > now) { g.Next = Store.Stamp(now); d.Dirty = true; } }
+        /// stopped: what was at work when the person chose Sair, null when it closed in another way.
+        internal static void Wake(Diary d, DateTime now, List<string> stopped = null) { foreach (Goal g in d.Goals) if (g.Going && stopped != null && stopped.Contains("meta " + g.Id)) { g.Stop(); d.Dirty = true; } else if (g.Going && Store.Time(g.Next) > now) { g.Next = Store.Stamp(now); d.Dirty = true; } }
         public static double Left(Diary d, DateTime now) { double s = -1; foreach (Goal g in d.Goals) if (g.Going) { double x = Math.Max(.2, (Store.Time(g.Next) - now).TotalSeconds); if (s < 0 || x < s) s = x; } return s; }
 
         // ---- the work

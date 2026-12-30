@@ -57,7 +57,7 @@ namespace BoxBox
         /// One color, with all its lines. It looks at the longest one at the end: is the color really there?
         string Coat_(Step s, Sight w)
         {
-            Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); string bad = Dye(s.Coat, w); if (bad != null) return bad; double k = s.Room.Width / (double)s.Plan.Wide; Thick(Math.Max(1, (int)Math.Round(s.Coat.Width * k / s.Zoom)), w); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); At was; GetCursorPos(out was); int[] big = null; int n = 0; timeBeginPeriod(1); try
+            if (s.Coat.Pours != null) return Pour_(s, w); Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); string bad = Dye(s.Coat, w); if (bad != null) return bad; double k = s.Room.Width / (double)s.Plan.Wide; Thick(Math.Max(1, (int)Math.Round(s.Coat.Width * k / s.Zoom)), w); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); At was; GetCursorPos(out was); int[] big = null; int n = 0; timeBeginPeriod(1); try
             {
                 for (int at = 0, late = 0; at < s.Coat.Lines.Count; at++)
                 {
@@ -70,6 +70,30 @@ namespace BoxBox
             if (!s.Last) return null; Thread.Sleep(200); List<Coat> more = null; using (Bitmap b = Grab(s.Room)) if (b != null) more = s.Plan.Again(b); if (more != null) foreach (Coat c in more) { if (Halt()) return null; string no = Coat_(new Step("pintar", "", s.Text) { Coat = c, Plan = s.Plan, Room = s.Room, Zoom = s.Zoom }, w); if (no != null) break; } /* only where it came out wrong, and once */ Thread.Sleep(more == null || more.Count == 0 ? 0 : 200); using (Bitmap b = Grab(s.Room)) { if (b == null) return null; double same = s.Plan.Alike(b); return same < .85 ? Lang.T("O desenho saiu diferente do que eu planejei: só ") + (same * 100).ToString("0") + Lang.T("% das cores estão no lugar.") : null; }
         }
 
+        // ---- the bucket
+        Easel dry; /* the plan in which the bucket is not used any more: the program has none, or it was not sure */ static Spot Bucket(Sight s) { return s.Spots.Find(delegate(Spot p) { return Kit_.Button(p) && p.Thing != null && Regex.IsMatch(Kit_.Name(p), Kit_.Fill); }); }
+        /// Chooses a tool and only says yes when the program shows that it is the one chosen: a line made with the bucket in the hand would be a disaster.
+        bool Tool_(Spot t)
+        {
+            if (t == null || t.Thing == null) return false; return Try<string>(delegate
+            {
+                IUIAutomationElement e = (IUIAutomationElement)t.Thing; Func<bool> on = delegate { IUIAutomationSelectionItemPattern p = e.GetCurrentPattern(Select_) as IUIAutomationSelectionItemPattern; if (p != null) return p.CurrentIsSelected != 0; IUIAutomationTogglePattern g = e.GetCurrentPattern(Toggle_) as IUIAutomationTogglePattern; return g != null && g.CurrentToggleState == ToggleState.ToggleState_On; };
+                if (on()) return "sim"; IUIAutomationSelectionItemPattern s = e.GetCurrentPattern(Select_) as IUIAutomationSelectionItemPattern; IUIAutomationTogglePattern o = e.GetCurrentPattern(Toggle_) as IUIAutomationTogglePattern; if (s != null) s.Select(); else if (o != null) o.Toggle(); else return null; for (int i = 0; i < 12; i++) { Thread.Sleep(40); if (on()) return "sim"; } return null;
+            }, 2500) == "sim";
+        }
+        /// The bucket in every closed place of this color. It is proved in a photo of the screen before, checked in another one after, and undone if it went out; whatever is not sure is done with the brush.
+        string Pour_(Step s, Sight w)
+        {
+            Func<string> brush = delegate { foreach (Coat c in s.Coat.Else) { if (Halt()) return null; string no = Coat_(new Step("pintar", "", s.Text) { Coat = c, Plan = s.Plan, Room = s.Room, Zoom = s.Zoom }, w); if (no != null) return no; } return null; };
+            if (dry == s.Plan) return brush(); Spot bucket = Bucket(w), hand = Brush(w); if (bucket == null || hand == null || hand.Thing == null || s.Zoom < .5) { dry = s.Plan; return brush(); } Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); string bad = Dye(s.Coat, w); if (bad != null) return bad; if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente.");
+            const int rim = 14; double k = s.Room.Width / (double)s.Plan.Wide; Rectangle area = s.Room; area.Inflate(rim, rim); area.Intersect(new Rectangle(w.Left, w.Top, w.Width, w.Height)); int left = s.Room.X - area.X, top = s.Room.Y - area.Y; At was; GetCursorPos(out was); SetCursorPos(area.X, Math.Max(0, area.Y - 6)); Thread.Sleep(60); using (Bitmap before = Grab(area))
+            {
+                if (before == null || !s.Coat.Pours.TrueForAll(delegate(Pour p) { return s.Plan.Closed(p, before, k, left, top); })) { SetCursorPos(was.X, was.Y); return brush(); } int n = 0; string stop = null; if (!Tool_(hand)) { dry = s.Plan; SetCursorPos(was.X, was.Y); return brush(); } /* a program that does not show which tool is chosen: it stays with the brush */ if (!Tool_(bucket)) { dry = s.Plan; if (!Tool_(hand)) return Lang.T("Não consegui voltar para o pincel."); return brush(); }
+                foreach (Pour p in s.Coat.Pours) { if (Halt()) break; int x = s.Room.X + (int)(p.X * k), y = s.Room.Y + (int)(p.Y * k); if (!Shows(x, y, w) || Root(GetForegroundWindow()) != Root(w.Window)) { stop = Lang.T("Tem outra janela na frente."); break; } Glide(x, y); Thread.Sleep(12); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); if (!Send(new Input[] { down })) { stop = Refused; break; } Thread.Sleep(12); Free(new Input[] { up }); n++; Thread.Sleep(45); }
+                bool back = false; for (int i = 0; i < 3 && !back; i++) back = Tool_(hand); SetCursorPos(area.X, Math.Max(0, area.Y - 6)); if (!back) { dry = s.Plan; return Lang.T("Não consegui voltar para o pincel."); } if (stop != null || Halt()) return stop; int how = 1; for (int i = 0; i < 4 && how == 1; i++) { Thread.Sleep(90); using (Bitmap after = Grab(area)) how = after == null ? 0 : s.Plan.Poured(s.Coat, before, after, k, left, top); } if (how == 0) { SetCursorPos(was.X, was.Y); return null; }
+                dry = s.Plan; if (how == 2) { for (int i = 0; i < n; i++) { if (Root(GetForegroundWindow()) != Root(w.Window)) return Lang.T("Tem outra janela na frente."); Down(new int[] { 17, 90 }); Thread.Sleep(140); } } SetCursorPos(was.X, was.Y); return brush();
+            }
+        }
         /// Is the color of this layer in the middle of the line? Yes when the screen cannot be photographed.
         static bool Inked(int[] l, Step s, double k) { using (Bitmap b = Grab(new Rectangle(s.Room.X + (int)((l[0] + l[2]) / 2 * k) - 1, s.Room.Y + (int)((l[1] + l[3]) / 2 * k) - 1, 3, 3))) { if (b == null) return true; Color c = b.GetPixel(1, 1); return Math.Abs(c.R - s.Coat.Ink.R) + Math.Abs(c.G - s.Coat.Ink.G) + Math.Abs(c.B - s.Coat.Ink.B) <= 24; } }
 

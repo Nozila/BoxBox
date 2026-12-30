@@ -130,6 +130,8 @@ namespace BoxBox
         internal static KeyValuePair<Spot, Color> Closest(List<KeyValuePair<Spot, Color>> l, Color c) { KeyValuePair<Spot, Color> best = l[0]; double least = double.MaxValue; foreach (KeyValuePair<Spot, Color> p in l) { double d = Easel.Apart(c, p.Value); if (d < least) { least = d; best = p; } } return best; }
         /// Only a program with something to draw with: a page with colors to choose for a shirt is not one.
         internal static bool Studio(Sight s) { return Sketch.Tool(s, new HashSet<string>()) != null; }
+        /// The button that makes a new layer, when the program shows one: over the drawing of somebody else, what enters goes on a sheet of its own, and what was there stays whole under it.
+        internal static Spot Layer(Sight s) { return s.Spots.Find(delegate(Spot p) { return p.Kind == "botão" && !p.Off && !p.Away && Regex.IsMatch(Name(p), @"^(?:(?:add|new|create)(?: a)?(?: new)? layer|(?:adicionar|nova|criar|inserir)(?: uma)?(?: nova)? camada)$"); }); }
         static readonly Regex wide = new Regex(@"^(?:brush |pencil |stroke |line |pen |tool )?(?:size|width|thickness|diameter)$|^(?:tamanho|espessura|largura|diametro|grossura|tamano|grosor)(?: d[oae] (?:pincel|traco|linha|lapis|caneta|ferramenta|pincel))?$");
         internal static Spot Width(Sight s) { foreach (string kind in new string[] { "controle", "campo", "lista" }) { Spot p = s.Spots.Find(delegate(Spot x) { return x.Kind == kind && !x.Off && wide.IsMatch(Name(x)); }); if (p != null) return p; } return null; }
     }

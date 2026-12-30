@@ -101,9 +101,15 @@ namespace BoxBox
         /// Code and generic name.
         public static Dictionary<string, string> Now()
         {
-            Dictionary<string, string> l = new Dictionary<string, string>(); int n; if (CM_Get_Device_ID_List_SizeW(out n, "USB", Usb | Here) != 0 || n < 2 || n > 1 << 20) return l; char[] b = new char[n]; if (CM_Get_Device_ID_ListW("USB", b, n, Usb | Here) != 0) return l;
-            foreach (string id in new string(b).Split('\0')) { string c = Happenings.Code(id); if (c == null || l.ContainsKey(c)) continue; string name = null; try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\" + id)) if (k != null) name = k.GetValue("DeviceDesc") as string; } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (IOException) { } if (name != null) name = name.Substring(name.LastIndexOf(';') + 1); l[c] = name ?? "USB"; } return l;
+            Dictionary<string, string> l = new Dictionary<string, string>(); int n; if (CM_Get_Device_ID_List_SizeW(out n, "USB", Usb | Here) != 0 || n < 2 || n > 1 << 20) return l; char[] b = new char[n]; if (CM_Get_Device_ID_ListW("USB", b, n, Usb | Here) != 0) return l; return Of(new string(b), Called);
         }
+        static string raw; static Dictionary<string, string> last;
+        /// The names are in the registry, one place for each device. While the list is the same, they are too.
+        internal static Dictionary<string, string> Of(string list, Func<string, string> called)
+        {
+            lock (told) if (list == raw) return last; Dictionary<string, string> l = new Dictionary<string, string>(); foreach (string id in list.Split('\0')) { string c = Happenings.Code(id); if (c == null || l.ContainsKey(c)) continue; string name = called(id); if (name != null) name = name.Substring(name.LastIndexOf(';') + 1); l[c] = name ?? "USB"; } lock (told) { raw = list; last = l; } return l;
+        }
+        static string Called(string id) { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\" + id)) return k == null ? null : k.GetValue("DeviceDesc") as string; } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (IOException) { } return null; }
         static readonly HashSet<string> told = new HashSet<string>();
         /// Writes what came and what went. The first look after the trail begins writes everything.
         internal static void Tell(Dictionary<string, string> now, Action<string, string> set) { lock (told) { foreach (KeyValuePair<string, string> x in now) { told.Add(x.Key); set("usb:" + x.Key, x.Value); } foreach (string x in new List<string>(told)) if (!now.ContainsKey(x)) { told.Remove(x); set("usb:" + x, ""); } } }

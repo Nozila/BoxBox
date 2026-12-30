@@ -24,6 +24,8 @@ mod tree;
 mod windows;
 #[cfg(windows)]
 pub use windows::Desk;
+#[cfg(any(windows, test))]
+mod kept;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Place {
@@ -67,6 +69,8 @@ pub struct Thing {
     pub on: Option<bool>,
     pub chosen: Option<bool>,
     pub unfolded: Option<bool>,
+    /// A command of an old menu of Windows, that only answers after the box that it opens is closed.
+    pub old: bool,
 }
 
 /// A program that can be opened, as the Start menu or the desktop shows it.

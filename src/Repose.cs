@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -30,8 +31,22 @@ namespace BoxBox
         internal static bool Blinks(double idle, bool dark) { return !dark && idle < Gone; }
         /// How old the mode and the fans of the board may be, in milliseconds. busy: a game or the window. Only the Fn keys change these two, and that takes somebody here.
         internal static int Panel(bool busy, bool strip, double idle, bool dark) { return busy ? 0 : strip && !dark && idle < Gone ? 2000 : 5000; }
+        /// Seconds between two signs of life on the disk. They tell when the computer fell, so with anybody here, a game or the AI on the card it is each minute; with the screen off and nothing on, the disk may sleep.
+        internal static int Alive(bool dark, bool playing, bool card) { return dark && !playing && !card ? 300 : 60; }
+        /// The heavy half of the rounds (new version, network of the house, driver of the card, what came from the store): each ten minutes and when the computer wakes, and not at each percent of the battery nor in the first minute after opening, when Windows is still starting everything. The power cable is seen in every one of them.
+        internal static bool Whole(bool timer, bool woke) { return timer || woke; } internal const int First = 60000, Round = 600000;
         /// The complete reading, which keeps the graphics chip awake, is only for a page that shows numbers and that can be seen.
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
+    }
+
+    /// The program in front that was already found not to be a game. Finding that out reads the lists of every store, and the same browser stays in front for hours: it is asked again only when another program comes, when the lists of the person change, or after a minute.
+    internal sealed class Plain_
+    {
+        internal const int Again = 60; string key; DateTime at;
+        internal Found Ask(string path, IList<string> added, IList<string> refused, DateTime now, Func<Found> look)
+        {
+            string k = path + "|" + (added == null ? "" : string.Join("/", added)) + "|" + (refused == null ? "" : string.Join("/", refused)); if (k == key && now >= at && (now - at).TotalSeconds < Again) return null; Found f = look(); key = f == null ? k : null; at = now; return f;
+        }
     }
 
     /// Windows says when the screen goes off and when it comes back; nobody has to ask. If it never says, everything goes on as with the screen on.

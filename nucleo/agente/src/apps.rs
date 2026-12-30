@@ -225,8 +225,12 @@ pub fn escaped(s: &str) -> String {
 
 /// "a pasta de imagens": the folder that everybody has, by the name it has here.
 pub fn folder(name: &str) -> Option<&'static str> {
-    let n = rx!(r"^(?:pasta |a |o |os |as |de |do |meus |minhas |meu )+").swap(plain(name).trim(), "");
-    FOLDERS.into_iter().find(|f| *f == n)
+    let n = plain(name);
+    // "Meu computador" is the name of one: only when it is not is "meu" left out.
+    let bare = rx!(r"^(?:(?:pasta|a|o|os|as|de|da|do|das|dos) )+").swap(n.trim(), "");
+    let mine = rx!(r"^(?:(?:pasta|a|o|os|as|de|da|do|das|dos|meus|minhas|meu|minha) )+").swap(n.trim(), "");
+    let named = |n: &str| FOLDERS.into_iter().find(|f| *f == n);
+    named(&bare).or_else(|| named(&mine))
 }
 
 /// "as configurações de som", "a tela da luz noturna do Windows": the address of that screen.

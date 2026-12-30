@@ -74,6 +74,7 @@ namespace BoxBox
     {
         public string Time { get; set; } public string Kind { get; set; } // blue, black, driver, game, disk, hardware
         public string Title { get; set; } public string Text { get; set; } public string Code { get; set; } public string Game { get; set; } public string Name { get; set; }
+        public string Did { get; set; } // what this program itself did in the half minute before; "" nothing, null nobody looked yet
         public string Before { get; set; }       // the readings right before it, when a match was being written
         public int Offset { get; set; }          // undervolt in force at that moment
         public bool Steady { get; set; }         // it fell even with the clock held low
@@ -219,6 +220,7 @@ namespace BoxBox
                 During(f); Context(f, history); if (f.Before == null && logs != null && f.Kind != "disk") Older(f, logs); old.Add(f); if (!f.Out) fresh.Add(f); else better = true;
             }
             foreach (Failure f in old) if (f.Kind == "disk" && f.How == null) f.How = "lost"; else if (f.Kind == "blue" && f.Sub == null) f.Sub = "";
+            string at = Path.GetDirectoryName(file); foreach (Failure f in old) if (f.Did == null && f.Kind != "disk" && (DateTime.Now - f.When).TotalDays < 7) { f.Did = Deeds.Near(at, f.When, f.Kind == "blue" || f.Kind == "black"); better = true; }
             if (fresh.Count > 0 || better || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); JavaScriptSerializer j = new JavaScriptSerializer(); Store.Write(file, j.Serialize(old)); } return fresh;
         }
         static void Older(Failure f, List<string> logs)
