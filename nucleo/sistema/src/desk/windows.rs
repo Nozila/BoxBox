@@ -218,6 +218,11 @@ fn programs() -> HashMap<u32, String> {
     l
 }
 
+/// The programs that are running, each one once for each process, without ".exe".
+pub fn running() -> Vec<String> {
+    programs().into_values().collect()
+}
+
 /// How high a process is: 0x2000 for the ordinary ones, 0x3000 for administrator. `Level` of src/Fingers.cs.
 fn level(process: HANDLE) -> Option<u32> {
     let mut token = null_mut();

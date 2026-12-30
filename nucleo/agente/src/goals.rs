@@ -563,6 +563,15 @@ mod tests {
         fn order(&self, _: &str, _: &str, _: &str) -> Result<(&'static str, Json, String), String> {
             Err(String::new())
         }
+        fn own(&self, _: &crate::own::Own) -> Option<String> {
+            None
+        }
+        fn battery(&self) -> bool {
+            true
+        }
+        fn folder(&self, _: &str) -> String {
+            String::new()
+        }
         fn sheet(&self, _: &str, _: &str, _: &str, _: &str) -> Result<(Json, String), String> {
             Err(String::new())
         }

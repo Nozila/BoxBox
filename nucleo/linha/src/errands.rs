@@ -3,6 +3,10 @@ use crate::book::Book;
 use crate::console::aside;
 use crate::drawer::{self, Drawer};
 use crate::home;
+use crate::knobs::Real;
+use crate::playing::Games;
+use crate::shops::{self, Shops};
+use crate::terminal;
 use crate::web::Web;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::cells;
@@ -13,9 +17,14 @@ use boxbox_agente::json::Json;
 use boxbox_agente::gifts;
 use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
+use boxbox_agente::own::Own;
 use boxbox_agente::page;
 use boxbox_agente::shelf::{data, order, Files};
+use boxbox_agente::term;
 use boxbox_agente::tr;
+use boxbox_agente::{counsel, knobs, played};
+use boxbox_sistema::machine::{self, Battery};
+use std::path::{Path, PathBuf};
 
 /// How much of a page is given at once.
 const PAGE: usize = 3500;
@@ -30,6 +39,8 @@ pub struct Errands<'a> {
     pub get: &'a dyn Fn(&str) -> Result<String, String>,
     /// Who searches the internet.
     pub search: &'a dyn Fn(&str) -> Found,
+    /// What this computer and its games have an answer for.
+    pub own: &'a dyn Fn(&Own) -> Option<String>,
     /// None when this computer does not say where the person's folders are.
     pub drawer: Option<&'a Drawer>,
 }
@@ -41,6 +52,31 @@ pub fn get(url: &str, stop: &Stop) -> Result<String, String> {
 
 pub fn drawer(book: &Book) -> Option<Drawer> {
     Drawer::here(&book.beside(drawer::FILE))
+}
+
+/// Where the six folders of the person are.
+pub fn folders() -> Option<Vec<(&'static str, PathBuf)>> {
+    Drawer::here(Path::new("")).map(|d| d.places().to_vec())
+}
+
+/// The knobs, the music, the stores, the hours of play and the advice about the parts, of this computer.
+pub fn own(book: &Book, stop: &Stop, what: &Own) -> Option<String> {
+    let panel = Real { stop: stop.flag() };
+    match what {
+        Own::Knob(said) => knobs::turn(said, &panel, cfg!(windows)),
+        Own::Song(song) => Some(knobs::play(song, &panel)),
+        Own::Shops(ask) => Shops::here().answer(ask),
+        Own::Played(said) => {
+            let (l, open) = (shops::played(book.folder(), &Shops::here()), Games::here().name().filter(|n| !n.is_empty()));
+            Some(if l.is_empty() && open.is_none() { shops::uncounted() } else { played::answer(said, &l, open.as_deref()) })
+        }
+        Own::Counsel(brief) => {
+            let now = home::now();
+            let l = crate::eyes::kept(book.folder()).map_or_else(Vec::new, |j| played::matches(&j));
+            let started = machine::up().and_then(|s| i64::try_from(s).ok()).map(|s| now.plus(-s));
+            Some(counsel::tell(&crate::eyes::rig(stop), &l, now, started, *brief))
+        }
+    }
 }
 
 const NOWHERE: &str = "Não achei as suas pastas neste computador.";
@@ -61,9 +97,30 @@ impl Errands<'_> {
         }
     }
 
+    /// What was shown, run once. It is looked at again: between the question and the yes the person may have turned this off.
+    fn command(&self, what: &Json) -> String {
+        let (command, folder) = term::order(what);
+        if !self.book.read().is_ok_and(|d| term::on(&d)) {
+            return t(term::OFF);
+        }
+        if let Some(why) = term::refuse(&command, cfg!(windows)) {
+            return why;
+        }
+        let at = PathBuf::from(&folder);
+        // Never in another place than the one that was shown.
+        if !at.is_absolute() || !at.is_dir() {
+            return tr!("A pasta {} não está mais aí, então não rodei.", folder);
+        }
+        aside(&t("Rodando… Ctrl+C para."));
+        terminal::go(&command, &at, self.book.folder(), self.now, self.stop.flag())
+    }
+
     /// What waited for a yes, and got it.
     pub fn goes(&self, wish: &Json) -> String {
         let (tool, files, goal) = order(wish);
+        if tool == term::TOOL {
+            return self.command(&data(wish));
+        }
         if tool == cells::OP {
             return self.shift(&tool, &data(wish));
         }
@@ -127,6 +184,18 @@ impl House for Errands<'_> {
 
     fn computer(&self) -> String {
         (self.computer)()
+    }
+
+    fn battery(&self) -> bool {
+        machine::battery() != Battery::Absent
+    }
+
+    fn own(&self, what: &Own) -> Option<String> {
+        (self.own)(what)
+    }
+
+    fn folder(&self, said: &str) -> String {
+        terminal::folder(said).map_or_else(String::new, |f| f.to_string_lossy().into_owned())
     }
 
     fn files(&self, what: &Files) -> String {

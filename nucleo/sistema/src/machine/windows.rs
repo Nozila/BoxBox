@@ -243,7 +243,7 @@ impl Drop for Adapter {
     }
 }
 
-fn battery() -> Battery {
+pub(super) fn battery() -> Battery {
     // SAFETY: it is a plain structure of numbers, and all zeros is a valid one.
     let mut b: SYSTEM_POWER_STATUS = unsafe { zeroed() };
     // SAFETY: `b` is ours and lives through the call.

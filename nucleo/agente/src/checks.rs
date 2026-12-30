@@ -1102,7 +1102,7 @@ pub fn matched(name: &str, request: &str) -> usize {
 
 /// A verb without its ending, enough to tell "regar", "rega" and "regando" as the same, "apague" and "apagar", and
 /// "exclui" and "excluir".
-fn root(verb: &str) -> String {
+pub(crate) fn root(verb: &str) -> String {
     let r = rx!(r"(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$").swap(verb, "");
     let r = rx!(r"qu$").swap(&rx!(r"gu$").swap(&r, "g"), "c");
     rx!(r"ui$").swap(&r, "u")

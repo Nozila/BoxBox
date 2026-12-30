@@ -31,11 +31,25 @@ fn clean(text: &str) -> String {
 }
 
 /// What this program itself says to write, and that the forms do not have.
-const OWN: [(&str, &str); 4] = [
+const OWN: [(&str, &str); 18] = [
     ("always go ahead|go ahead always", "pode fazer sempre"),
     ("(?:yes,? )?go ahead", "pode fazer"),
     ("undo (?:the )?files", "desfaz os arquivos"),
     ("(?:yes,? )?(?:you can|go ahead and) organi[sz]e(?: it| them)?", "pode organizar"),
+    (r"(?:(?:set|put|turn) )?(?:the )?(?:volume|sound) (?:to |at |down to |up to )?(\d{1,3}) ?(?:%|percent)?", "volume em {1}"),
+    (r"(?:turn|bring) (?:the )?(?:volume|sound) up|(?:turn|bring) up (?:the )?(?:volume|sound)|(?:raise|increase) (?:the )?(?:volume|sound)", "aumenta o volume"),
+    (r"(?:turn|bring) (?:the )?(?:volume|sound) down|(?:turn|bring) down (?:the )?(?:volume|sound)|(?:lower|decrease|reduce) (?:the )?(?:volume|sound)", "abaixa o volume"),
+    (r"mute(?: (?:the )?(?:volume|sound|computer|pc))?|turn off (?:the )?sound", "tira o som"),
+    (r"unmute(?: (?:the )?(?:volume|sound|computer|pc))?|turn on (?:the )?sound", "liga o som"),
+    (r"(?:(?:set|put|turn) )?(?:the )?(?:screen )?brightness (?:to |at |down to |up to )?(\d{1,3}) ?(?:%|percent)?", "brilho em {1}"),
+    (r"(?:turn|bring) (?:the )?(?:screen )?brightness up|(?:turn|bring) up (?:the )?(?:screen )?brightness|(?:raise|increase) (?:the )?(?:screen )?brightness", "aumenta o brilho"),
+    (r"(?:turn|bring) (?:the )?(?:screen )?brightness down|(?:turn|bring) down (?:the )?(?:screen )?brightness|(?:lower|decrease|reduce|dim) (?:the )?(?:screen )?brightness", "abaixa o brilho"),
+    (r"(?:what's|what is|how loud is) (?:the |my )?(?:volume|sound)(?: level| at)?", "qual o volume"),
+    (r"(?:what's|what is) (?:the |my )?(?:screen )?brightness(?: level| at)?", "qual o brilho"),
+    (r"(?:turn|switch) (on|off) (?:the |my )?(wi-?fi|bluetooth)", "{1m} o {2}"),
+    (r"(?:turn|switch) (?:the |my )?(wi-?fi|bluetooth) (on|off)", "{2m} o {1}"),
+    (r"(?:what|which) games? (?:do i have|are)(?: installed)?(?: (?:on|in) (?:this|my) (?:pc|computer|laptop))?|(?:list|show)(?: me)? (?:all )?my games", "quais jogos tenho instalados"),
+    (r"(?:let me know|notify me|alert me|tell me) when (?:a |an |any |the )?(?:new )?(?:file|download) (?:arrives|shows up|finishes|is done)(?: in (?:the |my )?downloads)?", "me avisa quando chegar um arquivo nos downloads"),
 ];
 
 /// Each one is built when a sentence first gets to it.
@@ -290,10 +304,11 @@ mod tests {
             let _ = (turn(s), time(s), acts(s));
         }
         assert_eq!(turn("remind me to pay {2} at 5").as_deref(), Some("me lembra de pay {2} às 5:00"));
+        assert_eq!(["set the volume to 30%", "turn the volume down", "turn off Wi-Fi", "switch bluetooth on", "which games do I have installed?"].map(|s| turn(s).unwrap_or_default()), ["volume em 30", "abaixa o volume", "desliga o Wi-Fi", "liga o bluetooth", "quais jogos tenho instalados"]);
         assert_eq!(["Go ahead.", "undo the files", "you can organize"].map(|s| turn(s).unwrap_or_default()), ["pode fazer", "desfaz os arquivos", "pode organizar"]);
         // What the help shows is understood, just as it is there.
         let help = crate::lang::within(true, || crate::lang::t(crate::chat::texts()[0]));
-        let all: Vec<&str> = help.lines().skip(1).filter(|l| !l.contains("AI:") && !l.contains("computer:")).filter_map(|l| l.split_once(": ")).flat_map(|l| l.1.split(", ")).collect();
+        let all: Vec<&str> = help.lines().skip(1).filter(|l| !l.contains("AI:") && !l.contains("computer:") && !l.contains("erminal")).filter_map(|l| l.split_once(": ")).flat_map(|l| l.1.split(", ")).collect();
         let lost: Vec<&&str> = all.iter().filter(|s| turn(s).is_none()).collect();
         assert!(all.len() > 20 && lost.is_empty(), "{lost:?}");
         assert!(acts("open steam and show my friends list") && !acts("why is the sky blue?"));
