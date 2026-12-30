@@ -3,6 +3,7 @@
 O Box Box só acessa a internet quando você pede ou liga algo que precisa dela. Tudo abaixo nasce desligado ou depende de um pedido seu:
 
 - **Procurar atualização**, no driver da NVIDIA. O pedido vai para o site da NVIDIA e leva a família da placa e a versão do Windows. O Box Box não baixa nem instala o driver.
+- **Procurar drivers**, em Desempenho. O pedido vai para o Windows Update e, em computador ou placa-mãe da ASUS ou da Lenovo, também para o site do fabricante, com o modelo do computador. Nada é baixado nem instalado.
 - **Previsão do tempo**, na conversa. O nome da cidade que você escreveu vai para o Open-Meteo.
 - **Cotação**, na conversa. A sigla da moeda vai para a AwesomeAPI.
 - **Reconhecimento de voz**. O download vem do GitHub do Vosk e do site alphacephei.com. Depois disso funciona sem internet.
