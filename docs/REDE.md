@@ -33,7 +33,7 @@ Pelo mesmo caminho passa a [tela ao vivo](TELA-AO-VIVO.md), que vem desligada e 
 2. **Recados.** O que você escreve é fechado no celular com a apresentação `IK` do Noise, então só o seu computador abre e ele sabe de qual aparelho veio. Espera no carteiro por até 14 dias, até 30 recados. O mesmo recado também fica no celular até o computador confirmar, e conta uma vez só.
 3. **Ao voltar**, o computador põe a conversa no lugar e faz o que é simples, como anotar ou marcar. O que mexe nele não é feito sozinho: horas depois, desligar ou apagar algo pode não ser mais o que você quer. Ele conta e espera você pedir de novo.
 4. **Avisos.** O computador deixa no carteiro os lembretes dos próximos 7 dias, um pacote para cada celular, cifrado como manda a [RFC 8291](https://www.rfc-editor.org/rfc/rfc8291) e assinado como manda a [RFC 8292](https://www.rfc-editor.org/rfc/rfc8292). Na hora, o carteiro pergunta se o computador está acordado. Só avisa se ninguém responder.
-5. **Pensar sem o computador.** Só se você ligar: a sua chave do Gemini vai pela rede cifrada para o celular, que passa a perguntar direto ao Google.
+5. **Perguntar sem o computador.** O celular não fala com nenhuma IA e não recebe a chave: a pergunta espera, cifrada, e o computador responde quando volta.
 
 O carteiro aceita recado só de quem tem um segredo que muda quando você desconecta um aparelho. Ele vê a hora de cada lembrete e o endereço de aviso do celular, nunca o texto. Rodando em casa, guarda tudo na memória e perde se for fechado; na Cloudflare, guarda no espaço da sua conta.
 

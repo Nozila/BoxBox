@@ -64,7 +64,7 @@ Uma queda em qualquer ponto deixa pelo menos um dos dois inteiro, e a próxima a
 | IA da internet | Vai `[segredo-1]` no lugar do valor; na volta, o valor entra de novo aqui. Um modelo deste computador lê tudo |
 | Voz do Gemini | **O texto falado vai como é.** Se a resposta disser um código, ele vai |
 | Imagem da tela para a IA | **O que aparece na imagem não é coberto.** Campos de senha, bancos e telas de login não são lidos |
-| Painel do celular | Só com aparelho pareado. "Responder com IA pelo celular", se você ligar, copia a chave do Gemini para os aparelhos conectados |
+| Painel do celular | Só com aparelho pareado. O celular pede e este computador chama a IA: a chave nunca vai para o celular |
 | Outros programas (visita) | Chave própria, só em 127.0.0.1, e o texto passa pelo filtro mais severo |
 | Extensões (MCP) | Cada uma recebe só o que foi escrito na configuração dela |
 | Exportação | Sai em texto comum, para abrir em outro computador, com os segredos cobertos, também nas notas. As chaves não vão. **Guarde bem esse arquivo** |
@@ -79,6 +79,8 @@ Uma queda em qualquer ponto deixa pelo menos um dos dois inteiro, e a próxima a
 | Motor de IA e voz (`127.0.0.1`) | Chave criada a cada vez que abre |
 | Vídeo para a TV (rede de casa) | Só o endereço daquela TV, por um caminho sorteado, enquanto toca |
 | Celular direto (UDP) | Só o aparelho pareado, com cifra de ponta a ponta |
+
+**Se você já tinha ligado "Responder com IA pelo celular".** Até a versão 4.9.11, essa opção copiava a chave do Gemini para os aparelhos conectados. Na próxima vez que cada aparelho abrir o painel e falar com o computador, a cópia de lá é apagada. Um aparelho perdido, vendido ou que não abriu mais o painel pode ainda ter a chave: desconecte-o em Ajustes, Conexões, apague a chave antiga no Google AI Studio e crie outra. Apagar é o que o navegador permite: ele pode demorar a reaproveitar o espaço no disco do celular, então, na dúvida, troque a chave.
 
 Nenhum endereço que venha em um link é usado sem um toque seu: o convite do celular só preenche a tela, e quem entra é você.
 
@@ -163,7 +165,7 @@ A crash at any point leaves at least one of the two whole, and the next start co
 | AI on the internet | `[segredo-1]` goes in place of the value; on the way back, the value is put in again here. A model on this computer reads everything |
 | Gemini voice | **The spoken text goes as it is.** If the answer says a code, it goes |
 | Screen image for the AI | **What appears in the image is not covered.** Password fields, banks and login screens are not read |
-| Phone panel | Only a paired device. "Answer with AI on the phone", if you turn it on, copies the Gemini key to the connected devices |
+| Phone panel | Only a paired device. The phone asks and this computer calls the AI: the key never goes to the phone |
 | Other programs (visit) | A key of its own, only on 127.0.0.1, and the text goes through the strictest filter |
 | Extensions (MCP) | Each one gets only what was written in its own settings |
 | Export | Goes out in plain text, so that it opens on another computer, with secrets covered, in notes too. Keys do not go. **Keep that file safe** |
@@ -178,6 +180,8 @@ A crash at any point leaves at least one of the two whole, and the next start co
 | AI and voice engine (`127.0.0.1`) | A key made each time it opens |
 | Video for the TV (home network) | Only the address of that TV, through a random path, while it plays |
 | Phone, direct (UDP) | Only the paired device, encrypted end to end |
+
+**If you had turned on "Answer with AI from the phone".** Up to version 4.9.11, that option copied the Gemini key to the connected devices. The next time each device opens the panel and talks to the computer, the copy there is erased. A device that was lost, sold or never opened the panel again may still have the key: disconnect it in Settings, Connections, delete the old key in Google AI Studio and create another. Erasing is what the browser allows: it may take a while to reuse the space on the phone's storage, so, when in doubt, change the key.
 
 No address that comes in a link is used without a tap of yours: the phone invitation only fills the screen, and you are the one who enters.
 
