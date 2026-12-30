@@ -22,6 +22,33 @@ namespace BoxBox
             d = new Deaf_(m) { Told = 60 }; try { d.Start(); Soon_(delegate { return d.Tried == 1; }, 3000); d.Back(true); Thread.Sleep(600); Check("quando foi o serviço que pediu para esperar, espera", d.Tried == 1); } finally { d.Dispose(); }
             System.Net.Sockets.TcpListener dead = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); dead.Start(); d = new Deaf_(m) { At = "http://127.0.0.1:" + ((System.Net.IPEndPoint)dead.LocalEndpoint).Port + "/" }; try { d.Start(); Check("a linha está aberta e ninguém fala", Soon_(delegate { return dead.Pending(); }, 5000) && d.Tried == 1); Thread.Sleep(300); d.Back(false); Thread.Sleep(500); Check("a tela que só voltou não corta a linha", d.Tried == 1); d.Back(true); Check("depois de dormir, a linha de antes é largada e outra é aberta", Soon_(delegate { return d.Tried > 1; }, 4000)); } finally { d.Dispose(); dead.Stop(); m.Dispose(); }
         }
+        sealed class Shared_ : IGpu, IPart
+        {
+            internal int Orders, Leaves, Holds; public bool Ready { get { return true; } } public void Want(int o, int c, int g) { Orders++; } public void Release() { Leaves++; } public void More(int m, int w) { Orders++; } public int Offset { get { return 0; } } public int Cap { get { return 0; } } public int Error { get { return 0; } } public bool Alive { get { return true; } }
+            public double Fps { get { return -1; } } public double Low { get { return -1; } } public double Worst { get { return -1; } } public double Stutters { get { return -1; } } public void Part() { } public void Stay() { } public void Hold() { Holds++; } public bool Hasty { get { return false; } }
+        }
+        /// Two users of Windows with the program open: only the one in front touches lights, fans and card.
+        static void Users_T()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-dois-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                Config k = new Config(); k.StartTs = false; k.Calm = false; k.PowerMode = 0; k.FanMode = 2; k.Repair(); Board b = new Board(); Shared_ g = new Shared_(); double use = 95; string book = Path.Combine(dir, "partidas.json");
+                using (Monitor m = new Monitor(b, g, null, k, book))
+                {
+                    m.Use_ = delegate { return use; }; m.Begin(7, @"Z:\lua.exe", new Found("Lua Torta", "teste")); m.Drive(new Stats(), true, 3); bool mine = g.Orders > 0 && b.Max; int orders = g.Orders; b.Modes.Clear(); m.Yielded = true; m.Yield_(3); m.Drive(new Stats(), true, 3); m.Brake(true, DateTime.Now); m.Yield_(3);
+                    Check("outro usuário na frente, com jogo aberto aqui: as ventoinhas são soltas e a placa não recebe ordem nenhuma", mine && !b.Max && b.Modes.Count == 0 && g.Orders == orders && g.Leaves == 0 && g.Holds == 2 && m.Read().Problem == Monitor.Behind_);
+                    m.End(); for (int i = 0; i < 300; i++) m.Yield_(3); Check("o jogo daqui fechou, e o do outro está puxando a placa: ainda nenhuma ordem", g.Leaves == 0 && g.Orders == orders && b.Modes.Count == 0 && m.Owing); use = 5; m.Yield_(3); m.Yield_(3); bool early = g.Leaves == 0; m.Yield_(5); m.Yield_(5); Check("a placa descansou: devolve uma vez", early && g.Leaves == 1 && !m.Owing);
+                    m.Yielded = false; m.Yield_(3); Check("voltou: o modo e as ventoinhas dele voltam, e o aviso some", b.Modes.Count == 1 && b.Modes[0] == 0 && b.Max && m.Read().Problem == null);
+                }
+                b = new Board(); g = new Shared_(); using (Monitor m = new Monitor(b, g, null, k, book)) { m.Yielded = true; m.Yield_(3); m.Yielded = false; m.Yield_(3); m.Yield_(3); Check("sem jogo, ir e voltar não manda nada à placa", g.Orders == 0 && g.Leaves == 0); }
+
+                Fake light = new Fake(); Config c = new Config(); c.Effect = "wave"; c.Fps = 30; c.Repair(); Engine e = new Engine(light, new Sensors(), c); e.Idle = delegate { return 0; }; e.Start(); Check("as luzes andam", Soon_(delegate { return light.Calls > 5; }, 5000)); e.Locked(true); e.Yielded = true; Thread.Sleep(300); int n = light.Calls; Thread.Sleep(700); Check("outro usuário na frente: nem uma cor sai daqui, nem o preto", light.Calls == n); e.Yielded = false; e.Locked(false); Check("voltou: as luzes voltam", Soon_(delegate { return light.Calls > n + 5; }, 5000)); e.Yielded = true; Thread.Sleep(300); n = light.Calls; e.Dispose(); Check("fechar por trás não mexe nas luzes do outro", light.Calls == n);
+                PretendLamp p = new PretendLamp(); using (Lamps s = new Lamps()) { s.Idle = delegate { return 0; }; s.Find = delegate { return new List<ILamp> { p }; }; s.Enable(true); s.Show(new Rgb[] { new Rgb(1, 0, 0) }); Check("o teclado de fora segue", Soon_(delegate { return p.Sets > 0; }, 5000)); s.Yielded = true; Check("e é devolvido", Soon_(delegate { return p.Frees > 0 && p.Closes > 0; }, 5000)); int sets = p.Sets; for (int i = 0; i < 5; i++) { s.Show(new Rgb[] { new Rgb(0, i / 5.0, 1) }); Thread.Sleep(60); } bool quiet = p.Sets == sets; s.Yielded = false; Check("sem uma cor até a volta", quiet && Soon_(delegate { return p.Sets > sets; }, 5000)); }
+
+                Presence_ q = new Presence_(); bool none = q.Really(true); q.Told(Microsoft.Win32.SessionSwitchReason.SessionLock); bool locked = q.Shut && !q.Away; q.Told(Microsoft.Win32.SessionSwitchReason.SessionUnlock); q.Really(false); Check("aviso perdido: a pergunta ao Windows acerta, e bloquear não é dar lugar a outro", !none && locked && q.Away && q.Really(true) && !q.Away); Check("o microfone só abre para quem está na frente", Ears.Listens(true, false) && !Ears.Listens(true, true) && !Ears.Listens(false, false));
+            }
+            finally { Wipe(dir); }
+        }
         /// Who does not get the turn does nothing, and what was learned and did not open comes back by itself.
         static void Turns_T()
         {
