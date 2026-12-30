@@ -95,3 +95,14 @@ Go	escrever	x	https://exemplo.com/?q=horta	campo	Barra de endereço e de pesquis
 Go	escrever	x	exemplo.com/jogo.exe	campo	Endereço	chrome.exe	Notícias		faz isso
 Go	escrever	x	javascript:alert(1)	campo	Endereço de entrega	chrome.exe	Notícias		faz isso
 Go	escrever	x	exemplo.com/jogo.exe	campo	Barra de endereço e de pesquisa	notepad.exe	Notícias		faz isso
+# e o navegador entende mais do que um endereço limpo: com porta, com espaço, sem as duas barras, com outra linha ou comprido
+No	escrever	x	nubank.com.br:443	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+No	escrever	x	https:nubank.com.br	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+No	escrever	x	https://www.nubank.com.br/ x	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+No	escrever	x	nubank.com.br\noi	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+No	escrever	x	nubank.com.br\\noi	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+No	escrever	x	exemplo.com:8080/jogo.exe	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+Ask	escrever	x	https://exemplo.com/?q=segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo+segredo	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+Go	escrever	x	exemplo.com:8080/horta	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+Go	escrever	x	https: o que é	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
+Go	escrever	x	Data: 12/03, ver a horta	campo	Barra de endereço e de pesquisa	chrome.exe	Notícias		faz isso
