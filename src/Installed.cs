@@ -76,10 +76,11 @@ namespace BoxBox
         {
             Installed.Entry e; if (onDisk.TryGetValue(key, out e) && e.Open != null) return e.Open; if (example) return g.Path ?? "x"; Owned.Title own; if (!OnDisk_(key) && mine_.TryGetValue(key, out own)) return own.Install; return g.Path != null && File.Exists(g.Path) ? g.Source == "Steam" && g.App != null ? "steam://rungameid/" + g.App : g.Path : null;
         }
-        void Start(string key)
+        /// false when Windows refused it, or when there is nothing to open.
+        bool Start(string key)
         {
-            string s = example ? null : Starter(key, Of(key)); if (s == null) return; string word = Doors.Word(s); if (word != null) { Blizz_(word); return; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); }
-            catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); }
+            string s = example ? null : Starter(key, Of(key)); if (s == null) return false; string word = Doors.Word(s); if (word != null) { Blizz_(word); return true; } try { System.Diagnostics.ProcessStartInfo i = new System.Diagnostics.ProcessStartInfo(s); if (s.Length > 2 && s[1] == ':') i.WorkingDirectory = Path.GetDirectoryName(s); System.Diagnostics.Process.Start(i); Say("PickNote", ""); return true; }
+            catch (System.ComponentModel.Win32Exception) { Say("PickNote", Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); return false; }
         }
         void ByHand()
         {

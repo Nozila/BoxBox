@@ -8167,3 +8167,18 @@ Teto do processador desligado	Processor ceiling off
 Separando as peças de 	Working out the pieces of 
 Olhando cada parte de perto	Looking at each part up close
 Recortando a peça: 	Cutting out the piece: 
+Depois da primeira partida, aqui fica o FPS que ela fez, o calor e quem segurou o jogo.	After the first session, this shows the FPS it reached, the heat and what held the game back.
+Terminou {0}, depois de {1}.	It ended {0}, after {1}.
+É o seu normal neste jogo.	That is your usual in this game.
+O seu normal neste jogo é {0} FPS.	Your usual in this game is {0} FPS.
+{0} FPS na última partida de {1}	{0} FPS in the last session of {1}
+A procura pelos jogos parou no meio	The search for the games stopped halfway
+Procurando os seus jogos	Looking for your games
+Nenhum jogo encontrado neste computador	No game found on this computer
+Abra o jogo do seu jeito: ele entra aqui sozinho.	Open the game your way: it shows up here by itself.
+Nas lojas e nos discos deste computador.	In the stores and drives of this computer.
+Abra um jogo do seu jeito e ele entra aqui sozinho, mesmo sem loja.	Open a game your way and it shows up here by itself, even without a store.
+Abrindo…	Opening…
+{0} jogados	{0} played
+Ainda não medido	Not measured yet
+Instalado, ainda sem partidas	Installed, no sessions yet

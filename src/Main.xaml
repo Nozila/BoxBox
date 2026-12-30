@@ -171,6 +171,8 @@
           <Button x:Name="Unlock" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Liberar" VerticalAlignment="Center" Margin="24,0,0,0"/>
           <StackPanel><TextBlock x:Name="UnlockTitle" FontWeight="SemiBold"/><TextBlock x:Name="UnlockText" Style="{StaticResource Soft}" Margin="0,2,0,0"/></StackPanel></DockPanel></Border>
 
+        <!-- With no game open: the ones of this computer, one click from starting. -->
+        <Border x:Name="JumpBox" Style="{StaticResource Card}" Padding="22,16,14,16" Margin="0,18,0,0" Visibility="Collapsed"/>
         <Grid x:Name="PlayRow" Margin="0,22,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="1.72*"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <c:Glass x:Name="TraceBox" Radius="22" Padding="24,16,22,14"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <StackPanel x:Name="FpsBox" VerticalAlignment="Center" Margin="0,0,28,0"><StackPanel Orientation="Horizontal"><TextBlock x:Name="FpsBig" Style="{StaticResource Number}" FontSize="76" LineHeight="76" LineStackingStrategy="BlockLineHeight"/><TextBlock Text="FPS" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="6,0,0,11"/></StackPanel><TextBlock x:Name="FpsLow" FontSize="13" Foreground="{DynamicResource OnArt}" Margin="3,2,0,0"/></StackPanel>
