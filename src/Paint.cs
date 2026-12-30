@@ -17,7 +17,7 @@ namespace BoxBox
         [DllImport("winmm")] static extern int timeBeginPeriod(int ms); [DllImport("winmm")] static extern int timeEndPeriod(int ms);
         const int Known = 30011, Range_ = 10003; string dyed; int wide;
         /// How long each part of a coat took, written only when the proofs ask for it.
-        static readonly string clocked = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PINTURA");
+        static readonly string clocked = Clock_(); static string Clock_() { try { string f = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location), "teste-pintura.txt"); return System.IO.File.Exists(f) ? f : null; } catch (ArgumentException) { return null; } }
         static void Clocked(string s) { if (string.IsNullOrEmpty(clocked)) return; try { System.IO.File.AppendAllText(clocked, DateTime.Now.ToString("HH:mm:ss.fff") + "\t" + s + "\r\n"); } catch (System.IO.IOException) { } }
         static readonly Regex mixer = new Regex(@"^(?:edit(?:ar)? (?:as )?(?:colou?rs|cores)|more colou?rs|mais cores)\b");
         static Spot Window_(Sight s) { return s.Spots.Find(delegate(Spot p) { return p.Kind == "botão" && !p.Off && mixer.IsMatch(Talk.Plain(p.Name).Trim()); }); }

@@ -1,22 +1,86 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Text.RegularExpressions;
 
 namespace BoxBox
 {
-    /// The whole match, frame by frame, without keeping the frames: how many took each time, in steps of a twentieth of a millisecond. It is what the average and the 0.1% of the match are made of.
-    sealed class Stint
+    /// How long a painting takes, and how much of it is worth painting. A drawing asked for in a few lines is not a hundred coats.
+    /// The time is not a number of this or that computer: it starts as a guess and becomes what the first coats really took here.
+    internal sealed partial class Easel
     {
-        const int Steps = 20, Room = 1000 * Steps; /* a second: longer than that is a loading screen or the game out of sight, not a slow frame */ public const int Least = 2000; // the same as in a benchmark: with fewer, one frame in a thousand is one or two frames
-        readonly int[] many = new int[Room + 1]; readonly List<int> fresh = new List<int>(); string of; int at = -1; double time; int count;
-        public void Clear(int from) { Array.Clear(many, 0, many.Length); time = 0; count = 0; at = from; }
-        /// microseconds
-        internal void Add(int frame) { if (frame <= 0 || frame > 1000000) return; many[Math.Min(Room, (int)Math.Round(frame * Steps / 1000.0))]++; time += frame / 1000.0; count++; }
-        public double Mean { get { return count < 60 || time <= 0 ? -1 : count * 1000 / time; } }
-        /// The average of the slowest part of the frames, the way a benchmark counts it.
-        public double Slowest(double part) { if (count < Least) return -1; int want = Math.Max(1, (int)(count * part)), left = want; double t = 0; for (int i = Room; i >= 0 && left > 0; i--) if (many[i] > 0) { int n = Math.Min(left, many[i]); t += n * (double)i / Steps; left -= n; } return t <= 0 ? -1 : want * 1000 / t; }
-        public void Look(FrameRing ring, Stats s)
+        internal const int Few = 0, Usual = 1, Rich = 2, Real = 3;
+        static readonly Regex few = new Regex(@"\b(?:poucos? (?:tracos?|riscos?|detalhes?|linhas?)|(?:bem |mais )?simples(?:inh[oa])?|simplesinh[oa]|basic[oa]|rapid(?:o|a|inho|inha)|so (?:o |um )?(?:contorno|esboco|rabisco)|rabisc\w*|esboco|sem (?:muito )?detalhes?|minimalist\w*|few (?:lines|strokes|details)|simple|quick|basic|rough|sketchy)\b"),
+            real = new Regex(@"\b(?:realist\w*|hiper-?realist\w*|como (?:uma )?foto\w*|fotografic[oa]|realistic|photo-?realistic|lifelike)\b"), rich = new Regex(@"\b(?:(?:bem |muito |mais |super )?detalhad[oa]s?|(?:cheio|cheia|rico|rica|muitos?|com) (?:de |em )?detalhes?|caprichad[oa]|capricha|elaborad[oa]|detailed|intricate|elaborate)\b");
+        /// How much was asked for, in the words of the person.
+        internal static int Depth(string request) { string s = Talk.Plain(request ?? ""); return few.IsMatch(s) ? Few : real.IsMatch(s) ? Real : rich.IsMatch(s) ? Rich : Usual; }
+        /// The seconds of painting each one is worth.
+        internal static double Budget(int depth) { return depth == Few ? 45 : depth == Usual ? 100 : depth == Rich ? 200 : 330; }
+        static readonly int[][] steps = { new int[] { 38, 8 }, new int[] { 26, 10 }, new int[] { 18, 14 }, new int[] { 12, 24 }, new int[] { 8, 30 }, new int[] { 6, 0 } };
+        /// The richest plan that fits in the time.
+        internal static Easel Plan(Bitmap picture, Color key, bool covered, int depth)
         {
-            string now = s.Game == null ? null : s.Key + "|" + s.Part; if (now != of) { of = now; Clear(ring.Count); } s.Mean = s.Lowest = -1; if (now == null) return; if (at < 0) at = ring.Count; fresh.Clear(); ring.Take(ref at, fresh); foreach (int f in fresh) Add(f); s.Mean = Mean; s.Lowest = Slowest(.001);
+            double most = Budget(depth); Easel e = null; for (int i = depth == Few ? 3 : 0; i < steps.Length; i++) { e = new Easel(); e.Make(picture, steps[i][0], steps[i][1], key, covered); e.Join(); if (e.Count <= Most && e.Full <= Most * 3 / 2 && e.Left(0) <= most * 1.5) break; } e.Trim(0, most); return e;
+        }
+
+        // ---- the time
+        double dye = 1.1, work = 1; int dyes; double spent, thought; // seconds to change the color; how many times slower this computer is than the guess for the rest
+        static double Guess(Coat c)
+        {
+            if (c.Pours != null) return .7 + .1 * c.Pours.Count; double far = 0; foreach (int[] l in c.Lines) for (int i = 0; i + 3 < l.Length; i += 2) far += Math.Sqrt((double)(l[i + 2] - l[i]) * (l[i + 2] - l[i]) + (double)(l[i + 3] - l[i + 1]) * (l[i + 3] - l[i + 1])); return .2 + c.Lines.Count * .012 + far * .00016;
+        }
+        /// What a coat really took. changed: the seconds spent choosing its color, below zero when it was already in the brush.
+        internal void Took(Coat c, double changed, double rest)
+        {
+            if (changed >= 0) { dyes++; dye += (changed - dye) / Math.Min(dyes, 6); } spent += rest; thought += Guess(c); if (thought > .5) work = Math.Max(.2, Math.Min(12, spent / thought));
+        }
+        /// The seconds that are still to go, from this coat on.
+        internal double Left(int from) { double t = 0; for (int i = from; i < Coats.Count; i++) t += Guess(Coats[i]) * work + (i == 0 || Coats[i].Ink != Coats[i - 1].Ink ? dye : 0); return t; }
+        /// In the words of a person, never more exact than it is.
+        internal static string Say(double seconds) { return seconds < 8 ? Lang.T("poucos segundos") : seconds < 55 ? (int)(Math.Ceiling(seconds / 5) * 5) + " s" : seconds < 100 ? Lang.T("1 minuto") : (int)Math.Round(seconds / 60) + Lang.T(" minutos"); }
+
+        // ---- the same drawing with fewer changes
+        void Reach_(bool[] on, Coat c)
+        {
+            int[] m = new int[on.Length]; foreach (int[] l in c.Lines) Stamp(m, l, c.Width + 2, 1); for (int i = 0; i < on.Length; i++) if (m[i] == 1) on[i] = true; if (c.Pours != null) { foreach (Pour p in c.Pours) for (int i = 0; i < on.Length; i++) if (p.Reach[i]) on[i] = true; foreach (Coat e in c.Else) Reach_(on, e); }
+        }
+        /// From this coat on, the ones that follow with the same color.
+        int Run(int at) { int n = 1; while (at + n < Coats.Count && Coats[at + n].Ink == Coats[at].Ink) n++; return n; }
+        /// Coats of one color that nothing separates become one: nobody goes back to a color to paint what could have been painted with it before.
+        internal void Join()
+        {
+            List<List<Coat>> runs = new List<List<Coat>>(); for (int i = 0; i < Coats.Count; ) { int n = Run(i); runs.Add(Coats.GetRange(i, n)); i += n; } if (runs.Count < 150)
+            {
+                List<bool[]> at = runs.ConvertAll<bool[]>(delegate(List<Coat> r) { bool[] on = new bool[Wide * High]; foreach (Coat c in r) Reach_(on, c); return on; });
+                for (int b = 1; b < runs.Count; b++)
+                {
+                    if (runs[b].Exists(delegate(Coat c) { return c.Pours != null; })) continue; for (int a = b - 1; a >= 0; a--)
+                    {
+                        if (runs[a][0].Ink == runs[b][0].Ink) { runs[a].AddRange(runs[b]); for (int i = 0; i < at[a].Length; i++) at[a][i] |= at[b][i]; runs.RemoveAt(b); at.RemoveAt(b); b--; break; }
+                        bool cross = false; for (int i = 0; i < at[a].Length && !cross; i++) cross = at[a][i] && at[b][i]; if (cross) break;
+                    }
+                }
+            }
+            Coats.Clear(); foreach (List<Coat> r in runs) foreach (Coat c in r) { Coat last = Coats.Count == 0 ? null : Coats[Coats.Count - 1]; if (last != null && last.Ink == c.Ink && last.Width == c.Width && last.Pours == null && c.Pours == null) { Coat both = new Coat { Width = c.Width, Ink = c.Ink }; both.Lines.AddRange(last.Lines); both.Lines.AddRange(c.Lines); Coats[Coats.Count - 1] = both; } else Coats.Add(c); }
+        }
+        sealed class Bit { public List<Coat> All = new List<Coat>(); public double Loss; public bool Whole; }
+        /// Leaves out what is least missed, for the seconds it would take, until the rest fits. What is seen at once stays, whatever the time.
+        internal void Trim(int from, double seconds)
+        {
+            if (Left(from) <= seconds) return; double[] paper = Eye(255, 255, 255); int size = Wide * High; int[] now = new int[size]; for (int i = 0; i < size; i++) now[i] = -1; for (int i = 0; i < from; i++) Lay_(now, Coats[i]); List<Bit> bits = new List<Bit>(); for (int i = from; i < Coats.Count; )
+            {
+                int n = Run(i), last = -1; for (int j = 0; j < n; j++) if (Coats[i + j].Pours != null || Coats[i + j].Width > 3) last = j; int[] was = (int[])now.Clone(); for (int j = 0; j <= last; j++) Lay_(now, Coats[i + j]); int[] mid = (int[])now.Clone(); for (int j = last + 1; j < n; j++) Lay_(now, Coats[i + j]);
+                Bit whole = new Bit { Whole = true, Loss = Lost(was, now, paper) }; whole.All.AddRange(Coats.GetRange(i, n)); bits.Add(whole); if (last >= 0 && last + 1 < n) { Bit thin = new Bit { Loss = Lost(mid, now, paper) }; thin.All.AddRange(Coats.GetRange(i + last + 1, n - last - 1)); bits.Add(thin); } i += n;
+            }
+            bits.RemoveAll(delegate(Bit b) { return b.Loss > 2.5; }); bits.Sort(delegate(Bit a, Bit b) { return (a.Loss / Cost(a)).CompareTo(b.Loss / Cost(b)); }); foreach (Bit b in bits) { if (Left(from) <= seconds) break; if (Coats.FindAll(delegate(Coat c) { return b.All.Contains(c); }).Count >= Coats.Count - from) continue; /* the last one is where the whole sheet is checked */ Coats.RemoveAll(delegate(Coat c) { return b.All.Contains(c); }); }
+        }
+        double Cost(Bit b) { double t = b.Whole ? dye : 0; foreach (Coat c in b.All) t += Guess(c) * work; return t; }
+        void Lay_(int[] on, Coat c) { int own = c.Ink.ToArgb(); foreach (int[] l in c.Lines) Stamp(on, l, c.Width, own); if (c.Pours != null) foreach (Pour p in c.Pours) { int v = on[p.Y * Wide + p.X]; for (int i = 0; i < on.Length; i++) if (p.Reach[i] && on[i] == v) on[i] = own; } }
+        /// How much is missed: how different the colors are, and over how much of the sheet. An eye is small and very different; a shade is large and almost the same.
+        static double Lost(int[] was, int[] now, double[] paper)
+        {
+            double sum = 0; int n = 0; Dictionary<long, double> seen = new Dictionary<long, double>(); for (int i = 0; i < was.Length; i++) { if (was[i] == now[i]) continue; long pair = ((long)(uint)was[i] << 32) | (uint)now[i]; double d; if (!seen.TryGetValue(pair, out d)) { Color a = Color.FromArgb(was[i]), b = Color.FromArgb(now[i]); seen[pair] = d = Far(Eye(a.R, a.G, a.B), Eye(b.R, b.G, b.B)); } sum += d; n++; } return n == 0 ? 0 : sum / Math.Sqrt(n);
         }
     }
 }
