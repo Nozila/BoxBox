@@ -10,6 +10,9 @@ use std::process::{Child, Command};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
+mod comum;
+use comum::{whole, Script};
+
 const PROGRAM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/caderno.js");
 
 struct Window(Child);
@@ -23,13 +26,17 @@ impl Drop for Window {
 
 /// Opens it, brings it to the front by its title and looks.
 fn open(title: &str, kind: &str) -> (Window, Reader, Look) {
+    open_with(title, kind, "Fixar")
+}
+
+fn open_with(title: &str, kind: &str, has: &str) -> (Window, Reader, Look) {
     let window = Window(Command::new("/usr/bin/osascript").args(["-l", "JavaScript", PROGRAM, title, kind]).spawn().expect("the window opens"));
     let mut screen = Reader::new("", &Stop::default()).acting();
     let (from, mut last) = (Instant::now(), String::new());
     while from.elapsed() < Duration::from_secs(60) {
         last = match screen.front(title) {
             Ok(()) => match screen.look() {
-                Ok(look) if look.sight.title == title && look.sight.spots.iter().any(|s| s.name == "Fixar") => return (window, screen, look),
+                Ok(look) if look.sight.title == title && look.sight.spots.iter().any(|s| s.name == has) => return (window, screen, look),
                 other => format!("{other:?}"),
             },
             Err(e) => format!("{e:?}"),
@@ -42,6 +49,19 @@ fn open(title: &str, kind: &str) -> (Window, Reader, Look) {
 fn at(look: &Look, name: &str) -> Place {
     let index = look.sight.spots.iter().position(|s| s.name == name);
     Place { turn: look.turn, index: index.unwrap_or_else(|| panic!("“{name}” is not in {}", list(&look.sight, 4000))) }
+}
+
+/// Looks until this text shows.
+fn until(screen: &mut Reader, text: &str) -> Look {
+    let from = Instant::now();
+    loop {
+        let look = screen.look().expect("a look");
+        if look.sight.spots.iter().any(|s| s.name == text) {
+            return look;
+        }
+        assert!(from.elapsed() < Duration::from_secs(15), "“{text}” did not show in {}", list(&look.sight, 4000));
+        sleep(Duration::from_millis(200));
+    }
 }
 
 fn fixed(look: &Look) -> Option<&str> {
@@ -91,4 +111,37 @@ fn a_window_with_a_password_has_no_picture() {
     assert_eq!(screen.write(key, "outra"), Err(Lost::Broken(SECRET.to_owned())));
     let p = seen.sight.spots[key.index].place;
     assert!(matches!(screen.point(seen.turn, (p.x + 5, p.y + 5), Click::Once), Err(Lost::Broken(_))));
+}
+
+/// The menus of the bar are of the program, and are read and used without opening them on the screen.
+#[test]
+#[ignore = "opens a window and uses it"]
+fn uses_the_menus_at_the_top_of_the_screen() {
+    let (_window, mut screen, seen) = open("Caderno da Bia", "");
+    println!("{}", list(&seen.sight, 4000));
+    assert_eq!(screen.click(at(&seen, "Opções"), Click::Once), Ok(()));
+    let now = until(&mut screen, "Girar");
+    assert_eq!(screen.click(at(&now, "Girar"), Click::Once), Ok(()));
+    until(&mut screen, "Girou");
+}
+
+/// The mouse is borrowed, and only for this.
+#[test]
+#[ignore = "opens a window and uses it"]
+fn drags_with_the_mouse() {
+    let (_window, mut screen, seen) = open("Caderno do Rafa", "");
+    assert_eq!(screen.drag(at(&seen, "Peça"), at(&seen, "Caixa")), Ok(()));
+    until(&mut screen, "Guardou");
+}
+
+/// From what the person asked to the proof on the screen, with the question before something is sent.
+#[test]
+#[ignore = "opens a window and uses it"]
+fn a_whole_request_with_an_ai_of_this_computer() {
+    let (_window, mut screen, _) = open_with("Conversa com a Ana", "conversa", "Enviar");
+    let script = Script { steps: &[("escrever", "Mensagem", "chego já"), ("clicar", "Enviar", "")], says: "Mensagem enviada para a Ana", proof: "texto Enviada agora" };
+    let done = whole("manda \"chego já\" para a Ana", script);
+    assert!(done.end.good && done.end.says.to_lowercase().contains("enviada"), "{:?}\n{}", done.end, done.trail);
+    assert!(done.asked.len() == 1 && done.asked[0].contains("Enviar"), "{:?}", done.asked);
+    until(&mut screen, "chego já");
 }
