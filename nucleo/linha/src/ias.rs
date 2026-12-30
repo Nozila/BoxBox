@@ -67,7 +67,7 @@ fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, now: i64) -> St
     let mut l = vec!["A fila das IAs:".to_owned()];
     for (i, p) in c.seats.iter().enumerate() {
         let (name, service) = (p.name(), p.service());
-        l.push(format!("{}. {name}{}", i + 1, if name == service { String::new() } else { format!(", {service}") }));
+        l.push(format!("{}. {}{}", i + 1, crossed(&name), if name == service { String::new() } else { format!(", {}", crossed(&service)) }));
         if !able(p) {
             l.push("   Ainda não dá para usar: falta a chave, o modelo ou o endereço".to_owned());
         }
