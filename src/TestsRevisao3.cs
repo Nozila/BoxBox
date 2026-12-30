@@ -59,6 +59,11 @@ namespace BoxBox
             Exception shut = new System.Net.Sockets.SocketException(10061), fell = new System.Net.Sockets.SocketException(10054); Check("servidor que não atendeu: nada saiu", Outbox.Never(new System.Net.Mail.SmtpException("x", new System.Net.WebException("x", shut))) && Outbox.Never(new System.Net.Mail.SmtpException("x", new System.Net.WebException("x", null, System.Net.WebExceptionStatus.NameResolutionFailure, null))));
             Check("linha que caiu no meio da conversa: não dá para saber", !Outbox.Never(new System.Net.Mail.SmtpException("x", new System.IO.IOException("x", fell))) && !Outbox.Never(new System.Net.Mail.SmtpException("x")));
         }
+        /// Signs that are not seen, in the name or the subject that a stranger wrote, can turn the line around and show another address.
+        static void Turned_()
+        {
+            DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); string s = Outbox.Tell(Outbox.Order("ana@exemplo.com", "Ana \u202Emoc.olpmexe\u202C", "Re:\u2067 oi\u200F", "Oi", null, now), false); Check("nome e assunto não viram a linha do endereço ao contrário", s.Contains("ana@exemplo.com") && s.IndexOfAny(new char[] { '\u202E', '\u202C', '\u2067', '\u200F' }) < 0); Check("endereço com sinal que não se vê é recusado", !Outbox.Address("ana\u202E@exemplo.com") && !Outbox.Address("a\u200Bna@exemplo.com") && Outbox.Address("ana@exemplo.com"));
+        }
         // ---- fim
     }
 }

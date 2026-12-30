@@ -19,7 +19,9 @@ namespace BoxBox
             Answers = new Regex(@"^(?:respond(?:e|a|er)|reply\s+to)\s+(?:(?:o|a|ao|à|the|último|ultimo|last)\s+)*(?:e-?mail\s+)(?:(?:d[aeo]|from)\s+)?(?:(?:o|a)\s+)?(?<rest>.+)$", RegexOptions.IgnoreCase | RegexOptions.Singleline),
             Parts = new Regex(@"^(?<to>[^:,\n]{2,80}?)(?:\s*,?\s+(?:com\s+(?:o\s+)?assunto|assunto|with\s+(?:the\s+)?subject)\s+[“""']?(?<about>[^:”""\n]{2,120}?)[”""']?)?(?:\s*:\s*|\s*,?\s+(?:dizendo|falando|avisando|contando|saying)(?:\s+que)?\s*:?\s+)(?<text>.+)$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
         const string Address_ = @"^[^\s@<>,;:""]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+\z";
-        internal static bool Address(string s) { return s != null && s.Length < 200 && Regex.IsMatch(s, Address_); }
+        internal static bool Address(string s) { return s != null && s.Length < 200 && !Regex.IsMatch(s, Turned) && Regex.IsMatch(s, Address_); }
+
+        const string Turned = "[\\p{Cf}\\p{Cc}]"; // signs that are not seen, and that can make a line read from right to left, with another address in the place of the real one
 
         /// null when it does not ask to write one. say: null when the words are missing.
         internal static bool Split(string text, out bool reply, out string to, out string about, out string say)
@@ -54,7 +56,7 @@ namespace BoxBox
         }
         /// Where an answer goes: some letters ask for it somewhere else, and the user sees that address before saying yes.
         static string Back(Letter e) { return Address(e.Reply) ? e.Reply : e.Address; }
-        static string Line_(string s, int most) { s = Regex.Replace(s ?? "", @"[\r\n\t\0]+", " ").Trim(); return s.Length > most ? s.Substring(0, most) : s; }
+        static string Line_(string s, int most) { s = Regex.Replace(Regex.Replace(s ?? "", @"[\r\n\t\0]+", " "), Turned, "").Trim(); return s.Length > most ? s.Substring(0, most) : s; }
         internal static Wish Order(string to, string name, string subject, string text, string answers, DateTime now)
         {
             text = text.Length > 8000 ? text.Substring(0, 8000) : text; subject = Line_(subject, 150); if (subject == "") { string first = Line_(text, 400); int cut = first.IndexOfAny(new char[] { '.', '!', '?' }); if (cut > 5) first = first.Substring(0, cut); subject = first.Length > 60 ? Spot.Short(first, 60) : first; }
