@@ -93,6 +93,30 @@ namespace BoxBox
             string t = Talk.Plain(request ?? ""); if (!Regex.IsMatch(t, @"^\W*(?:e )?(?:quem|who)\b") || Regex.IsMatch(t, @"\b(?:nao|not|mais|menos|most|least)\b")) return null; List<string> ask = Talk.Words(t); string one = null; int rows = 0;
             foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (\p{L}[\p{L} ]{2,30}): (\p{Lu}[\p{L} ]{1,40})\s*$")) { rows++; List<string> l = Talk.Words(m.Groups[1].Value).FindAll(delegate(string w) { return !Small.IsMatch(w); }); if (l.Count == 0 || !l.TrueForAll(delegate(string w) { return ask.Contains(w); })) continue; if (one != null) return null; one = m.Groups[1].Value + ": " + m.Groups[2].Value.Trim(); } return rows < 2 ? null : one;
         }
+        /// What the program answers by itself from what is on the screen, before any AI: room, expiry, who does what, the next dose, how many instalments.
+        internal static string Sure(string request, string screen) { return Room(request, screen) ?? Stale(request, screen, DateTime.Today) ?? Role(request, screen) ?? Dose(request, screen) ?? Parts(request, screen); }
+        /// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. null when the screen says it by itself or there is more than one of each.
+        internal static string Dose(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""), s = Talk.Plain(screen ?? ""); if (!Regex.IsMatch(t, @"\b(?:que horas|quando|what time|when)\b") || !Regex.IsMatch(t, @"\b(?:de novo|outra vez|proxim[oa]s?|again|next)\b") || Regex.IsMatch(s, @"\b(?:proxim[oa]|next)\b[^\r\n]*\d{1,2}[:h]\d{2}")) return null;
+            MatchCollection every = Regex.Matches(s, @"\b(?:de \d{1,2} em|a cada|every) (\d{1,2}) ?(?:h|horas?|hours?)\b"), last = Regex.Matches(s, @"\b(?:ultim[oa]|last)\b[^\r\n\d]*(\d{1,2})[:h](\d{2})\b"); if (every.Count != 1 || last.Count != 1) return null; int n = int.Parse(every[0].Groups[1].Value), h = int.Parse(last[0].Groups[1].Value), m = int.Parse(last[0].Groups[2].Value); if (n < 1 || n > 24 || h > 23 || m > 59) return null; int to = h + n; return (to % 24).ToString("00") + ":" + m.ToString("00") + (to > 23 ? Lang.T(" do dia seguinte") : "") + ".";
+        }
+        /// "Dá pra pagar em 10 vezes?", with "Cartão: em até 12 vezes sem juros": yes, and the line that says it.
+        internal static string Parts(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""); Match m = Regex.Match(t, @"\b(?:em|in) (\d{1,2}) ?(?:x|vezes|parcelas|installments|payments)\b[^?]*\?"); if (!m.Success) return null; string one = null; int most = 0; foreach (Match r in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (.+?)(?:\s*\[[^\]]*\])*\s*$")) { Match k = Regex.Match(Talk.Plain(r.Groups[1].Value), @"\b(?:ate|up to) (\d{1,2}) ?(?:x|vezes|parcelas|installments|payments)\b"); if (!k.Success) continue; if (one != null) return null; one = r.Groups[1].Value.TrimEnd('.'); most = int.Parse(k.Groups[1].Value); } return one == null ? null : (int.Parse(m.Groups[1].Value) <= most ? Lang.T("Sim") : Lang.T("Não")) + ". " + one + ".";
+        }
+        /// "Avisa que eu não vou poder ir": "Não vou" was pressed, and now it says "Sua resposta: não vou". The words of the button are of the request, and they became the state. That line, or null.
+        internal static string Echo(string request, string pressed, ICollection<string> was, string screen)
+        {
+            string p = Talk.Plain(pressed ?? "").Trim(); if (was == null || Talk.Words(p).Count < 2 || Runner.Asks(request) || !Wits.Single(request) || !Regex.IsMatch(Talk.Plain(request ?? ""), @"\b" + Regex.Escape(p) + @"\b")) return null; foreach (string line in Rows(screen)) { int c = line.IndexOf(": ", StringComparison.Ordinal); if (c > 0 && !was.Contains(line) && Talk.Plain(line.Substring(c + 2)).Trim().TrimEnd('.') == p) return line; } return null;
+        }
+        /// "Acrescenta uma linha no fim dessa tabela": "Inserir linha abaixo" was pressed, and a new line says "Linha 6, vazia, no fim da tabela". Three things of the request in one line that was not there, right after the button that speaks of the first. A question, or a button that only opens something, is not a result.
+        internal static string Many(string request, string pressed, ICollection<string> was, string screen)
+        {
+            List<string> name = Talk.Words(pressed ?? ""); if (was == null || name.Count < 2 || !Regex.IsMatch(name[0], "^[a-z]{3,}[aei]r$") || Regex.IsMatch(name[0], "^(?:abrir|ver|mostrar|exibir|editar|buscar|procurar|filtrar|voltar|escolher|selecionar)$") || Runner.Asks(request) || Wits.Asked(request) || !Wits.Single(request) || Regex.IsMatch(Talk.Plain(screen ?? ""), @"(?m)^\s*\d+ botao (?:sim|confirm|cancel|continu|yes|" + name[0].Substring(0, Math.Min(4, name[0].Length)) + ")")) return null;
+            List<string> ask = Talk.Words(Wanted(request)).FindAll(delegate(string w) { return w.Length > 2 && !Small.IsMatch(w) && !Orders.IsMatch(w); }); if (!name.Exists(delegate(string w) { return w != name[0] && w.Length > 3 && ask.Contains(w); })) return null; foreach (string line in Rows(screen)) { if (was.Contains(line) || line.Contains("?") || Regex.IsMatch(Talk.Plain(line), @"\b(?:nao|sem|antes|erro|falh\w+|not|error|failed|before)\b")) continue; HashSet<string> same = new HashSet<string>(); foreach (string w in Talk.Words(line)) if (ask.Contains(w)) same.Add(w); if (same.Count > 2) return line; } return null;
+        }
         /// "Tira a falta da Helena", and the line still says "Helena, falta justificada": what had to go is there, beside the name. That line, or null.
         internal static string Still(string request, string screen)
         {

@@ -9499,3 +9499,4 @@ Não pedi a permissão. O arquivo 	I didn't ask for permission. The file
 Algo na sua conta do Windows ou na pasta do Box Box tentaria entrar junto com a permissão, então não instalei nada.	Something in your Windows account or in the Box Box folder would have come in with the permission, so I installed nothing.
 Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar com segurança. Por enquanto ela é só para ver.	With this NVIDIA driver I can read the curve, but I haven't confirmed how to change it safely yet. For now it's view only.
  é a indicada para este computador, mas falta espaço no disco para baixar.	 is the one for this computer, but there is not enough disk space to download it.
+ do dia seguinte	 the next day
