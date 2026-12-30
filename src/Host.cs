@@ -227,7 +227,7 @@ namespace BoxBox
         /// The driver of the card was changed with the program open. The library it loaded belongs to the old one, so it opens again by itself, with nothing of the person's on the screen.
         void Again_()
         {
-            if (!CardLib.Gone || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } string v; try { v = CardLib.Ask(); } catch (Exception) { return; } if (!CardLib.Ready(v, DateTime.UtcNow) || monitor.InGame || open || Reach.Busy || Speech.Busy) return;
+            if (!CardLib.Gone || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } string v; try { v = CardLib.Ask(); } catch (Exception) { return; } if (!CardLib.Ready(v, DateTime.UtcNow) || !CardLib.Free(monitor.InGame, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
         }
         volatile bool renewing; bool renewTold;

@@ -16,6 +16,12 @@ namespace BoxBox
             }
             finally { CardLib.Ask = ask; CardLib.Forget(); }
         }
+        /// It opens again by itself only when that takes nothing away from the person.
+        static void Calmly_()
+        {
+            Check("driver trocado: reabre só com tudo parado", CardLib.Free(false, false, false, false, 61) && !CardLib.Free(true, false, false, false, 61) && !CardLib.Free(false, true, false, false, 61) && !CardLib.Free(false, false, true, false, 61) && !CardLib.Free(false, false, false, true, 61) && !CardLib.Free(false, false, false, false, 5));
+            bool before = Chore.Busy; Chore.Take("meta revisao"); bool goal = Chore.Busy; Chore.Take("revisao"); bool task = Chore.Busy; Chore.Free("revisao"); Chore.Free("meta revisao"); Check("tarefa no meio segura a reabertura, e meta que continua depois não segura", !before && !goal && task && !Chore.Busy);
+        }
         // ---- fim
     }
 }

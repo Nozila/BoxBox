@@ -8343,4 +8343,4 @@ Segunda camada	Second layer
 menos de 1 h de uso	less than 1 h of use
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
 Entendi	Got it
-O driver da placa foi trocado com o Box Box aberto. Ele reabre sozinho, e a curva volta.	The graphics driver was changed while Box Box was open. It reopens by itself, and the curve comes back.
+O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.	The graphics driver was changed while Box Box was open. Close this window: it reopens by itself, and the curve comes back.

@@ -129,6 +129,8 @@ namespace BoxBox
         }
         // What is being done right now, in this program. The same one is never done twice at the same time, even when it takes longer than the time between one turn and the next.
         static readonly HashSet<string> doing = new HashSet<string>(); internal static bool Take(string id) { lock (doing) return doing.Add(id ?? ""); } internal static void Free(string id) { lock (doing) doing.Remove(id ?? ""); }
+        /// A task is being done now. A goal does not count: each turn of it is written down, and it goes on from there.
+        internal static bool Busy { get { lock (doing) foreach (string id in doing) if (!id.StartsWith("meta ")) return true; return false; } }
         /// What came of doing one. Say: to be told; null when there is nothing new.
         public sealed class Outcome { public string Say, Act; public bool Off, Bad; }
         const int Later = 10, Patience = 18;
