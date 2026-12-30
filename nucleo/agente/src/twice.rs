@@ -86,7 +86,7 @@ fn earlier(trail: &str, name: &str) -> bool {
 /// The number of a code or of a password, that stays with the person.
 pub fn covered(text: &str) -> String {
     let (mut all, mut from) = (String::new(), 0);
-    for m in rx!(r"(?i)((?:c[oó]digo (?:d[aeo] )?(?:fam[ií]lia|steam|acesso)|\bpin\b|\bsenha\b)[^\d\n]{0,12})\d{4,8}\b").all(text) {
+    for m in rx!(r"(?i)((?:c[oó]digo (?:d[aeo] )?(?:fam[ií]lia|steam|acesso)|\b(?:family|steam|access) code\b|\bpin\b|\bsenha\b|\bpass(?:word|code)\b)[^\d\n]{0,12})\d{4,8}\b").all(text) {
         if let (Some(says), Some(whole)) = (m.get(1), m.get(0)) {
             all.push_str(&text[from..says.end()]);
             all.push_str("••••");

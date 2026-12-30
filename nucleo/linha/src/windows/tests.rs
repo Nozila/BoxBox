@@ -228,6 +228,9 @@ impl Desk for Fake {
     fn insert(&self, _: u64, _: &str) -> bool {
         false
     }
+    fn buttons(&self) -> (bool, bool) {
+        (false, false)
+    }
     fn calm(&self) -> bool {
         let mut me = self.0.borrow_mut();
         if me.busy > 0 && me.busy < 1000 {

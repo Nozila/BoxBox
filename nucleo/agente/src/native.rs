@@ -1,16 +1,20 @@
 //! An AI trained to use a computer by looking at it: src/Native.cs. It is spoken to in the very form it was trained with, and
 //! what it answers becomes the same lines as any other. Who it may click for, what it has to ask and what counts as done stay
 //! with the agent. Nothing here talks to it: whoever calls does, with [`body`] and [`answer`].
-use crate::checks::{asks, closed, doors, toward};
+use crate::aim;
+use crate::checks::{asks, closed, doors, fits, toward};
+use crate::clock::Moment;
+use crate::compass::{self, acts};
 use crate::done::{foreign, twisted};
 use crate::focus::few;
 use crate::json::{quoted, Json};
 use crate::keen::twin;
-use crate::landed::{asked_for, only};
+use crate::landed::{asked_for, offtopic, only};
 use crate::mind::Fault;
-use crate::prompts::{NOTED, OVER, PICK};
+use crate::prompts::{NOTED, OVER, PICK, TOLD, YES_NO};
+use crate::proofs;
 use crate::rather::{alone, bins, kindred, page_words};
-use crate::runner::plainly;
+use crate::runner::{plainly, top};
 use crate::rx::{escape, group, rx, Rx};
 use crate::sight::{get, list, mark, numbered, windows};
 use crate::talk::{distance, prefix};
@@ -108,6 +112,8 @@ pub struct Native {
     doubt: Option<String>,
     /// The screens where it was already asked a closed question.
     tried: HashSet<String>,
+    /// The day of the request, and whether the month comes before it here: for what is told by dates.
+    pub day: Option<(Moment, bool)>,
     /// How many times it wanted to go to another window.
     strays: usize,
     /// What was asked, roughly, in the language it thinks in: it read "tira a cebola" as adding one.
@@ -255,10 +261,33 @@ pub fn fair(request: &str, verb: &str, english: &str) -> Option<String> {
     }
     let all = words(&e);
     let same = all.iter().filter(|w| said(w, r"\b")).count();
-    if all.len() < 2 || e.contains('<') || same * 2 > all.len() {
+    // Only a piece of what was said: "hates cold", for a whole order.
+    if all.len() < 2 || e.contains('<') || same * 2 > all.len() || all.len() * 3 < words(&q).len() || bent(request, &e) {
         return None;
     }
     Some(if e.ends_with('.') { e } else { e + "." })
+}
+
+/// Did the translation change what cannot change, or speak of the work instead of the request? A town called "Lagoa" came out as
+/// "Lagoon", and was searched for by that name. `Native.Bent`.
+fn bent(request: &str, english: &str) -> bool {
+    let (e, q) = (plain(english), plain(request));
+    let kept = |m: &crate::rx::Captures| Rx::new(&format!(r"(?<![\p{{L}}\p{{Nd}}]){}(?![\p{{L}}\p{{Nd}}])", escape(&plain(group(m, 0))))).hit(&e);
+    let names = rx!(r"(?<=[\p{L}\p{Nd},] )\p{Lu}[\p{L}\p{Nd}]+|\d+").all(request);
+    !names.iter().all(kept)
+        || rx!(r"\b(?:(?:current|next|previous|this) (?:step|task|request|selection|app)|the (?:task|request|assistant)|requested|user)\b").hit(&e)
+            && !rx!(r"\b(?:passo|etapa|tarefa|pedido|solicitac\w*|assistente|selec\w*|usuario|aplicativo|app)\b").hit(&q)
+}
+
+/// "Entrega logo meu trabalho" came out as delivering a logo: a "logo" that no article goes before is only hurry, and says nothing of
+/// what is to be done.
+pub fn plainer(request: &str) -> String {
+    let after = rx!(r"(?i)\b(?:o|a|os|as|um|uma|do|da|no|na|meu|minha|seu|sua|nosso|nossa|novo|nova|esse|essa|este|esta|de|com|sem|e)\s$");
+    let logo = rx!(r"(?i)(?:^|(?<=\s))logo\s+(?!(?:da|do|de|que|depois|ap[oó]s|antes|ali|aqui|em|no|na)\b)");
+    logo.change(request, |m| {
+        let at = m.get(0).map_or(0, |w| w.start());
+        if after.hit(&request[..at]) { group(m, 0).to_owned() } else { String::new() }
+    })
 }
 
 /// The words that say what each call is about. Its sentence is about the one thing it clicks, whatever it waits for afterwards;
@@ -400,11 +429,14 @@ pub fn leaves(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool) -> Option<S
 
 /// What came to the screen after a step: lines that no screen before this one had, without the ones that say it is not done yet. Empty
 /// when the screen is still asking for something, and when the step only led to a place where it had not been: there everything is
-/// new, and nothing was done yet. `places` are the first lines of the screens it went through. `Native.News`.
-pub fn news(was: &HashSet<String>, places: &HashSet<String>, start: &str, screen: &str) -> Vec<String> {
+/// new, and nothing was done yet. `places` are the first lines of the screens it went through. `by`: the request and the button that was
+/// pressed. One that does what was asked may lead to a page of its own, "Traçar rota" to "Rota para o mercado": a new title says nothing
+/// against it, as long as nothing there is still to be chosen or written. `Native.News`.
+pub fn news(was: &HashSet<String>, places: &HashSet<String>, start: &str, screen: &str, by: Option<(&str, &str)>) -> Vec<String> {
     let head = screen_head(screen);
     let waits = rx!(r"(?m)^\s*\d+ (?:botao|menu) (?:salvar|gravar|guardar|confirmar|aplicar|enviar|concluir|sim|save|confirm|apply|send|yes)\b");
-    if !places.contains(head) || head.contains('?') || waits.hit(&plain(screen)) {
+    let led = || by.is_some_and(|(request, pressed)| acts(request, pressed)) && !rx!(r"(?m)^\s*\d+ (?:campo|opção|caixa) ").hit(screen) && rx!(r"(?m)^\s*\d+ item ").all(screen).len() < 2;
+    if !places.contains(head) && !led() || head.contains('?') || waits.hit(&plain(screen)) {
         return Vec::new();
     }
     let mut old: HashSet<String> = was.iter().map(|x| plain(x).trim().to_owned()).collect();
@@ -441,6 +473,10 @@ pub fn hasty(request: &str, w: &Sight, to: &Spot, past: &dyn Fn(&str) -> bool) -
     let (ask, head) = (asked_for(request), words(&plain(&w.title)));
     let of = |l: &[String], x: &str| l.iter().any(|a| twin(a, x));
     let ways = ways(request, w, past);
+    // The photo that is to be thrown away is this one.
+    if crate::rather::bins(request, w, past).is_some() {
+        return true;
+    }
     let tried = |x: &Spot| !std::ptr::eq(x, to) && !x.off && !x.name.is_empty() && past(x.name.trim());
     // Nothing here was tried yet: a closed question costs less than going back and coming in again.
     if ways.len() > 1 && near(&ask, w) && !w.spots.iter().any(tried) {
@@ -476,8 +512,68 @@ fn door(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool, think: Think) -> 
     alone(request, w, past)
         .or_else(|| bins(request, w, past))
         .or_else(|| kindred(request, &ways(request, w, past)))
+        .or_else(|| compass::to(request, w, past))
         .or_else(|| leads(request, w, past, think))
         .or_else(|| leaves(request, w, past))
+}
+
+/// Asked to copy the line that answers, it often wrote a number: "19", with nine lines on the screen. The answer that came with it proves
+/// nothing, so it is asked once more, choosing among the lines themselves: the line and the answer. None when the first had a line of
+/// the screen or the second has none. `Native.Again`.
+pub(crate) fn again(request: &str, screen: &str, first: &str, think: Think) -> Option<(String, String)> {
+    let bare = |s: &str| rx!("[^a-z0-9]+").swap(&plain(&rx!(r"^\s*\d+ (?=\S)|\[[^\]]*\]").swap(s, "")), "");
+    let line = bare(first);
+    if line.starts_with("nenhum") || line.len() > 3 && rx!("[a-z]{3}").hit(&line) && screen.split('\n').any(|row| bare(row).contains(&line)) {
+        return None;
+    }
+    picked(request, screen, think)
+}
+
+/// A line without its kind and its marks.
+fn only_says(real: &str) -> String {
+    rx!(r"^\S+ |(?:\s*\[[^\]]*\])+$").swap(real, "")
+}
+
+/// `Native.Pick_`.
+fn picked(request: &str, screen: &str, think: Think) -> Option<(String, String)> {
+    let rows = choices(screen)?;
+    let names: Vec<&str> = rows.iter().map(|r| r.0.as_str()).collect();
+    let user = format!("Pedido: {}\n\nTela:\n{screen}", short(request, 600));
+    let r = think(TOLD, &user, &format!("quer:string:60,linha:string:{}/nenhuma,achou:boolean,resposta:string:200", names.join("/")))?;
+    let line = r.text("linha");
+    let real = &rows.iter().find(|x| x.0 == line).filter(|_| r.flag("achou") == Some(true))?.1;
+    let says = r.text("resposta");
+    // What it chose and what it said are of two lines: the line is what the screen says.
+    let says = if says.is_empty() || !speaks(request, &says, real) { only_says(real) } else { says };
+    Some((real.clone(), says))
+}
+
+/// Yes or no, with the line that decides it chosen among the ones that are there. None when the screen does not say. `Native.Rules`.
+pub fn rules(request: &str, screen: &str, think: Think) -> Option<String> {
+    let rows = choices(screen)?;
+    let names: Vec<&str> = rows.iter().map(|r| r.0.as_str()).collect();
+    let user = format!("Pergunta: {}\n\nTela:\n{screen}", short(request, 400));
+    let r = think(YES_NO, &user, &format!("linha:string:{}/nenhuma,resposta:string:sim/não/falta", names.join("/")))?;
+    let line = r.text("linha");
+    let real = &rows.iter().find(|x| x.0 == line)?.1;
+    let yes = match plain(&r.text("resposta")).trim() {
+        "sim" => "Sim. ",
+        "nao" => "Não. ",
+        _ => return None,
+    };
+    (!rx!("^(?:botão|menu|link|aba) ").hit(real)).then(|| format!("{yes}{}.", only_says(real).trim_end_matches('.')))
+}
+
+/// The last look at a page that has nothing to open: the line that answers, or None. `Native.Last`.
+pub fn last(request: &str, screen: &str, (now, month_first): (Moment, bool), think: Think) -> Option<String> {
+    if closed(request) {
+        return rules(request, screen, think);
+    }
+    let (line, says) = picked(request, screen, think)?;
+    if proofs::astray(request, &says, &line, screen) || offtopic(request, &format!("{says} {line}"), screen) || !fits(request, &says, screen) || foreign(request, &says, screen) {
+        return None;
+    }
+    Some(top(request, &says, screen, now, month_first).unwrap_or(says))
 }
 
 /// What the program says about a step it held back, for an AI that thinks in English: told only in Portuguese, it took it for a
@@ -703,6 +799,24 @@ impl Native {
         let row = rows.and_then(|l| l.into_iter().find(|r| r.0 == line));
         let full = rx!(r"\s+").swap(&r.text("resposta"), " ").trim().to_owned();
         let says = rx!(r"^.{6,}?[.!?](?=\s|$)").caps(&full).map_or_else(|| full.clone(), |m| group(&m, 0).to_owned());
+        if row.is_none() && r.flag("achou") == Some(true) {
+            // It wrote the answer without copying the line, and one line of the screen has all of it.
+            if let Some(whole) = aim::tells(request, &full, &screen) {
+                let right = self.day.and_then(|(now, first)| top(request, &whole, &screen, now, first));
+                return Some(format!("pronto {}", right.unwrap_or(whole)));
+            }
+            // It said yes without showing why, and asked for the line it says yes again.
+            let same = |a: &str, b: &str| prefix(&plain(a), 3) == prefix(&plain(b), 3);
+            if closed(request) && rx!(r"^(?:sim|nao)\b").hit(&plain(&full)) {
+                if let Some(sure) = rules(request, &screen, think).filter(|s| same(s, &full)) {
+                    return Some(format!("pronto {sure}"));
+                }
+            }
+            let numbers = rx!(r"\d+(?:[.,:]\d+)*").all(&says);
+            if numbers.len() == 1 && !foreign(request, &says, &screen) && aim::proven(request, group(&numbers[0], 0), &screen) {
+                return Some(format!("pronto {says}"));
+            }
+        }
         let shown = || row.map_or_else(|| stands(&line, &full, &screen), |(_, real)| speaks(request, &full, &real));
         (r.flag("achou") == Some(true) && !says.is_empty() && shown() && !twisted(&says) && !foreign(request, &says, &screen)).then(|| format!("pronto {says}"))
     }

@@ -1,0 +1,49 @@
+name: Provas na tela
+# O programa de verdade, aberto em um Windows emprestado, com o mouse e o teclado de lá. A IA é de mentira, com respostas escritas antes: isto prova o programa, e não a inteligência de um modelo.
+on:
+  push: { branches: [provas-no-github] }
+  workflow_dispatch:
+    inputs: { so: { description: 'Só estes itens, separados por espaço', required: false } }
+permissions: { contents: read }
+concurrency: { group: provas-na-tela, cancel-in-progress: true }
+jobs:
+  provas:
+    strategy: # em seis máquinas ao mesmo tempo: uma só levaria mais de quinze minutos
+      fail-fast: false
+      matrix: { parte: [{ n: 1, itens: '60 abre 75 98 4 3 99 112' }, { n: 2, itens: '90 92 93 64 102 59 83' }, { n: 3, itens: '5 42 10 12 121 114' }, { n: 4, itens: '103 65 68 97' }, { n: 5, itens: '57 101 58 16 17' }, { n: 6, itens: '119' }] }
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Provar na tela
+        shell: powershell
+        env: { PARTE: "${{ matrix.parte.itens }}", SO_ESTES: "${{ inputs.so }}", MENSAGEM: "${{ github.event.head_commit.message }}" }
+        run: .\tools\provas\provas.ps1
+      - uses: actions/upload-artifact@v7 # os textos sozinhos são pequenos: dá para saber o que houve sem baixar foto
+        if: always()
+        with: { name: "textos-${{ matrix.parte.n }}", path: "provas-saida/*.*\n!provas-saida/*.jpg\n!provas-saida/*.png", retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "fotos-${{ matrix.parte.n }}", path: "provas-saida/*.jpg\nprovas-saida/*.png", retention-days: 14, if-no-files-found: ignore }
+  testes: # só quando a mensagem do envio pede: são os mesmos do build.yml
+    if: contains(github.event.head_commit.message, '[testes]')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Testar
+        shell: powershell
+        run: |
+          $bad = 0; $run = @{}; $parts = 1, 2, 3, 4, 5, 6, 9, 11, 13
+          foreach ($n in $parts) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
+          foreach ($n in $parts) { $p = $run[$n]; $p.WaitForExit(); if (Test-Path "relatorio-$n.txt") { Get-Content "relatorio-$n.txt" -Encoding UTF8 | Where-Object { $_ -match '^FALHA' }; Get-Content "relatorio-$n.txt" -Encoding UTF8 -Tail 1 } else { "FALHA parte ${n} caiu sem escrever o relatorio" }; if ($p.ExitCode) { $bad++ } }
+          exit $bad
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: relatorios, path: 'relatorio-*.txt', retention-days: 3, if-no-files-found: ignore }

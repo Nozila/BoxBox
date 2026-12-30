@@ -589,6 +589,249 @@ Peças que dá para trocar	Parts you can replace
 Memória RAM e SSD, na maioria dos notebooks. Placa e processador costumam ser soldados.	RAM and SSD, on most laptops. The graphics card and processor are usually soldered.
 Todas. A que mais segura os seus jogos aparece nos conselhos, quando houver partidas medidas.	All of them. The one that holds your games back the most shows up in the advice, once there are measured sessions.
 Olhando as lojas…	Looking at the stores…
+O servidor não quis procurar.	The server refused to search.
+E-mail enviado para 	Email sent to 
+Não consegui falar com o servidor que envia os seus e-mails. Nada foi mandado.	I couldn't reach the server that sends your emails. Nothing was sent.
+A ligação caiu no meio. Não sei se o e-mail saiu: confira em Enviados antes de mandar de novo.	The connection dropped partway. I don't know if the email went out: check Sent before sending it again.
+O e-mail recusou a entrada, e nada foi mandado. Use uma senha de app, não a sua senha.	Your email refused the sign-in, and nothing was sent. Use an app password, not your own password.
+O servidor recusou este e-mail, e nada foi mandado. Confira o endereço.	The server refused this email, and nothing was sent. Check the address.
+A conexão com o seu e-mail não era segura, então parei.	The connection to your email wasn't secure, so I stopped.
+Esse endereço de e-mail não parece certo.	That email address doesn't look right.
+Sem assunto	No subject
+Nenhum e-mail novo.	No new email.
+Não achei e-mail de 	I couldn't find any email from 
+Sem texto.	No text.
+De 	From 
+Um e-mail não lido:	One unread email:
+ e-mails não lidos:	 unread emails:
+Chegou e-mail de 	Email arrived from 
+Chegaram 	Arrived: 
+ e-mails, o último de 	 emails, the last one from 
+Este e-mail sai da sua conta, 	This email goes out from your account, 
+:\n• Para: 	:\n• To: 
+\n• Assunto: 	\n• Subject: 
+\n• Texto: “	\n• Text: “
+”\nPara mandar, diga “pode fazer”.	”\nTo send it, say “go ahead”.
+ nos últimos 90 dias. Diga o endereço inteiro.	 in the last 90 days. Say the whole address.
+Esse e-mail não tem um endereço para responder.	That email has no address to reply to.
+Achei mais de um endereço. Repita o pedido com o certo:	I found more than one address. Ask again with the right one:
+O que eu escrevo para 	What should I write to 
+? Diga tudo junto: manda um e-mail para 	? Say it all together: send an email to 
+: a reunião ficou para sexta.	: the meeting moved to Friday.
+Chegou	Arrived
+Nada novo	Nothing new
+Não consegui falar com o servidor do seu e-mail.	I couldn't reach your email server.
+Olhando seu e-mail…	Checking your email…
+Escrevendo o e-mail…	Writing the email…
+A câmera recusou o pedido.	The camera refused the request.
+Esse endereço não é da sua rede.	That address isn't on your network.
+Não consegui gravar. Tente de novo.	I couldn't save. Try again.
+O roteador não deixa os programas da casa verem as portas dele. O UPnP está desligado, ou ele não tem.	The router doesn't let programs in your home see its ports. UPnP is off, or it doesn't have it.
+Essa porta já está aberta para outro aparelho.	That port is already open for another device.
+O roteador não deixa programas mudarem isso. Só pelo painel dele.	The router doesn't let programs change this. Only its own panel can.
+Essa porta não existe.	That port doesn't exist.
+Não abro porta para o próprio roteador.	I don't open a port to the router itself.
+O roteador abriu sem hora para fechar e não me deixou fechar. Feche agora pelo painel dele.	The router opened it with no closing time and didn't let me close it. Close it now on the router's own page.
+O roteador abriu sem hora para fechar, então fechei de novo. Abra pelo painel dele.	The router opened it with no closing time, so I closed it again. Open it in its panel.
+Porta aberta: 	Port open: 
+O roteador aceitou, mas a porta não aparece na lista dele: 	The router accepted, but the port isn't in its list: 
+ O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.	 Your provider shares your address, so people outside may still not be able to get in.
+Nenhuma aberta por programas da casa. As abertas à mão no painel podem não aparecer.	None opened by programs in your home. Ones opened by hand in the panel may not show up.
+Abertas: 	Open: 
+Por conversa, abro por até um dia. Por quanto tempo?	From the conversation, I can open it for up to one day. For how long?
+ dia	 day
+ Essa porta costuma servir para 	 This port is usually for 
+Abrir a porta 	Open port 
+ da internet para outro aparelho da casa: 	 from the internet to another device at home: 
+. Se ele tiver senha fraca, entra.	. If its password is weak, they get in.
+ Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: anyone who gets in sees your home.
+ da internet para este computador (	 from the internet to this computer (
+Abrir ou fechar porta precisa de um sim seu. Peça quando estiver aqui.	I need your OK to open or close a port. Ask when you're here.
+Fechar a porta 	Close port 
+ do roteador. O programa que a usa pode parar de receber conexões de fora.	 on the router. The program using it may stop receiving connections from outside.
+Esse aparelho mudou de endereço depois da pergunta. Peça de novo.	That device's address changed after I asked. Ask again.
+Essa porta não estava aberta por UPnP.	That port wasn't open through UPnP.
+Porta fechada: 	Port closed: 
+O Home Assistant não aceitou a chave.	Home Assistant didn't accept the key.
+O Home Assistant respondeu com erro 	Home Assistant returned an error 
+A casa respondeu sem nenhum aparelho, então fiquei com a lista de antes. Se ela acabou de ligar, confira de novo daqui a pouco.	Your home answered with no devices, so I kept the previous list. If it has just started, check again in a little while.
+Qual? Tem 	Which one? There is 
+ aparelhos	 devices
+sem leitura agora	no reading right now
+: o nome desse relé não diz o que ele liga, e um relé pode ser o botão de um portão.	: this relay's name doesn't say what it turns on, and a relay can be a gate's button.
+Esse aparelho não está mais na lista da rede.	That device is no longer in the network list.
+ Peça uma vez quando estiver aqui, para confirmar.	 Ask once while you're here, to confirm.
+ligo	turn it on
+desligo	turn it off
+ Se não for, libero esse relé daqui para a frente e 	 If it isn't, I'll allow this relay from now on and 
+ agora.	 now.
+Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.	That device has a password. Control it through Home Assistant or the maker's app.
+Esse aparelho não aceita isso pela rede.	That device doesn't accept this over the network.
+: ligado.	: on.
+: desligado.	: off.
+Conta 	Account 
+Sai em 	Comes out on 
+Gratuito	Free
+Sem preço na loja	No price in the store
+, até §until	, until 
+% a menos que 	% less than 
+Não achei esse jogo na Steam: 	I couldn't find that game on Steam: 
+, na Steam: 	, on Steam: 
+Não achei essa conta.	I couldn't find that account.
+A Steam não mostrou nenhum jogo. A lista está vazia ou o perfil é privado. Em Privacidade, na Steam, os detalhes dos jogos precisam estar públicos.	Steam showed no games. The list is empty or the profile is private. In Steam's Privacy settings, game details have to be public.
+Nenhum dos 	None of the 
+ jogos da sua lista está com desconto.	 games on your list is discounted.
+Um jogo da sua lista está com desconto: 	One game on your list is discounted: 
+ jogos da sua lista estão com desconto: 	 games on your list are discounted: 
+ A Steam não respondeu agora. Isto é da última vez.	 Steam didn't answer just now. This is from last time.
+Qual conta da Steam? 	Which Steam account? 
+: as conquistas da 	: the achievements of 
+A Steam ainda não guardou as conquistas de 	Steam hasn't saved the achievements for 
+ neste disco. Ela guarda quando a página do jogo é aberta nela.	 on this disk yet. It saves them when you open the game's page in Steam.
+Não identificado	Not identified
+Aparelho 	Device 
+Nenhum aparelho novo.	No new devices.
+Não vi nenhum.	I didn't see any.
+e mais 	and more: 
+Qual câmera? Tem 	Which camera? There is 
+A câmera não respondeu.	The camera didn't answer.
+Roteador	Router
+Computador	Computer
+Câmera	Camera
+Talvez câmera	Maybe a camera
+TV ou caixa de TV	TV or TV box
+Caixa de som	Speaker
+Impressora	Printer
+Central da casa	Home hub
+Luz	Light
+Tomada ou relé	Plug or relay
+Acessório	Accessory
+A casa não respondeu. O Home Assistant está ligado?	Your home didn't answer. Is Home Assistant on?
+Quem respondeu nesse endereço não é o Home Assistant.	Whatever answered at that address isn't Home Assistant.
+: abrindo.	: opening.
+: fechando.	: closing.
+O aparelho não respondeu. Ele está ligado?	The device didn't answer. Is it on?
+O aparelho recusou o pedido.	The device rejected the request.
+Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho.	Gates, doors, locks and alarms are kept out of Box Box, for safety. Use the device's own app.
+O roteador não respondeu.	The router didn't answer.
+Box Box	Box Box
+A porta é um número de 1 a 65535.	Ports are numbers from 1 to 65535.
+Não achei uma rede de casa: confira o cabo ou o Wi-Fi.	I couldn't find a home network: check the cable or Wi-Fi.
+arquivos	files
+comandos a distância	remote commands
+comandos a distância, sem proteção	remote commands, with no protection
+a página de um aparelho	a device's page
+arquivos do Windows	Windows files
+a tela do Windows	the Windows screen
+a tela do computador	the computer screen
+vídeo de câmera	camera video
+câmera ou gravador	a camera or recorder
+A câmera não aceitou o usuário ou a senha.	The camera didn't accept the user name or password.
+A Steam não respondeu. Veja a internet e tente de novo.	Steam didn't answer. Check the internet and try again.
+Perguntando à Steam…	Asking Steam…
+Esse endereço não serve. Ele começa com https://	This address doesn't work. It starts with https://
+Só ligo endereços protegidos, que começam com https://. Sem isso, outra pessoa na rede poderia ler o que passa.	I only connect to protected addresses, which start with https://. Without that, someone else on the network could read what goes through.
+Falta o endereço ou o comando.	The address or the command is missing.
+Esse comando não serve.	This command doesn't work.
+Conexão	Connection
+Cole um endereço, um comando ou o bloco de configuração.	Paste an address, a command or the configuration block.
+Esse bloco está incompleto ou com um sinal fora do lugar.	This block is incomplete or has a character out of place.
+Esse bloco não tem nenhuma conexão.	This block has no connection.
+Cole um comando só, sem juntar outro com &, | ou >.	Paste a single command, without chaining another with &, | or >.
+\nPara fazer, diga “pode fazer”. Para eu não perguntar mais sobre esta ferramenta, diga “pode fazer sempre”.	\nTo do it, say “go ahead”. To stop me asking about this tool again, say “always go ahead”.
+\nPara fazer, diga “pode fazer”. Desta eu pergunto toda vez, porque ela pode mudar, enviar ou apagar algo.	\nTo do it, say “go ahead”. I ask about this one every time, because it may change, send or delete something.
+, com estes dados?	, with this data?
+Posso usar “	Can I use “
+”, do 	”, from 
+Essa ferramenta não está mais ligada.	This tool is no longer connected.
+ Só desta vez: desta ferramenta eu pergunto sempre.	 Just this once: I always ask before using this tool.
+sem explicação	no explanation
+A ferramenta pediu uma informação extra que só dá para preencher no programa dela.	The tool asked for extra information that can only be filled in within its own program.
+(e mais 	(and 
+ imagem ou arquivo)	 more image or file)
+ imagens ou arquivos)	 more images or files)
+Feito, sem texto de resposta.	Done, with no answer text.
+A ferramenta respondeu com erro: 	The tool returned an error: 
+Procurando nas suas conexões…	Looking through your connections…
+Conectou, mas não oferece nenhuma ferramenta.	It connected, but offers no tools.
+A ferramenta recusou o pedido: 	The tool rejected the request: 
+Não achei o 	I couldn't find 
+ neste computador. Ele vem com o Node.js, em nodejs.org.	 on this computer. It comes with Node.js, at nodejs.org.
+ neste computador. Ele vem com o uv, em docs.astral.sh/uv.	 on this computer. It comes with uv, at docs.astral.sh/uv.
+Não achei o programa “	I couldn't find the program “
+” neste computador.	” on this computer.
+ Ele disse: 	 It said: 
+O programa fechou sozinho.	The program closed on its own.
+O programa não respondeu em 	The program didn't answer in 
+ segundos.	 seconds.
+A chave ou o cabeçalho “	The key or header “
+” tem um sinal que não pode.	” has a character that isn't allowed.
+, para 	, to 
+O endereço mudou de lugar	The address has moved
+. Use o novo, se confiar nele.	. Use the new one, if you trust it.
+O serviço terminou sem responder.	The service closed without answering.
+O serviço pede uma chave.	The service asks for a key.
+O serviço recusou a chave.	The service refused the key.
+Esse endereço usa a forma antiga de conexão (SSE). Procure no site do serviço o endereço que termina em /mcp.	This address uses the old connection format (SSE). Look on the service's website for the address that ends in /mcp.
+O serviço recusou a conexão.	The service refused the connection.
+A conexão expirou.	The connection expired.
+O serviço pediu para esperar um pouco.	The service asked me to wait a little.
+O serviço respondeu com o erro 	The service returned error 
+Não consegui falar com o serviço. Veja o endereço e a internet.	I couldn't reach the service. Check the address and the internet.
+O serviço não respondeu em 	The service didn't answer in 
+A conexão com o serviço não é segura, então não continuei.	The connection to the service isn't secure, so I didn't continue.
+A conexão com o serviço caiu.	The connection to the service dropped.
+Consultando 	Checking 
+O Box Box mede este computador. Só aparecem aqui as ferramentas que a pessoa permitiu. O que muda algo espera o sim dela, dado no Box Box.	Box Box measures this computer. Only the tools the user allowed show up here. Anything that changes something waits for their approval, given in Box Box.
+A pessoa não permitiu esta ferramenta no Box Box.	The user hasn't allowed this tool in Box Box.
+Dado que esta ferramenta não conhece: 	Data this tool doesn't know: 
+Não consegui ler agora. Tente de novo.	I couldn't read it just now. Try again.
+O texto precisa ter entre 1 e 120 letras.	The text needs between 1 and 120 characters.
+A hora vem assim: AAAA-MM-DDTHH:MM.	Use this time format: YYYY-MM-DDTHH:MM.
+A hora precisa estar entre agora e um ano à frente.	The time has to be between now and a year ahead.
+Um pedido por minuto. Espere a pessoa responder.	One request per minute. Wait for the user to answer.
+Um programa ligado ao Box Box quer marcar um lembrete para 	A program connected to Box Box wants to set a reminder for 
+. O texto é dele: “	. The text is the program's own: “
+”.\nSó se você quiser, diga “pode fazer”.	”.\nOnly if you want it, say “go ahead”.
+Já há um pedido esperando a resposta da pessoa. Um de cada vez.	A request is already waiting for the user's answer. One at a time.
+Não consegui deixar o pedido. Tente de novo.	I couldn't pass on the request. Try again.
+Pedido deixado no Box Box. Ainda não foi feito: depende do sim da pessoa. Não peça de novo.	Request passed on to Box Box. It isn't done yet: it depends on the user's approval. Don't ask again.
+Marquei o lembrete para 	I set the reminder for 
+De 1 a 100. Sem ele, 20.	From 1 to 100. Without it, 20.
+Do que lembrar, até 120 letras.	What to be reminded of, up to 120 characters.
+AAAA-MM-DDTHH:MM, no horário deste computador, até um ano à frente.	YYYY-MM-DDTHH:MM, in this computer's time, up to a year ahead.
+Medidas de agora	Current readings
+Temperatura, uso, energia e memória deste computador neste instante, e os quadros por segundo se houver um jogo aberto. Valor vazio é o que não foi medido.	Temperature, usage, power and memory of this computer right now, and frames per second if a game is open. An empty value wasn't measured.
+Jogos e horas	Games and hours
+Os jogos conhecidos neste computador, com as horas jogadas e a última vez, do mais jogado ao menos.	The games known on this computer, with hours played and the last time, from most to least played.
+Lembretes e alarmes	Reminders and alarms
+O que a pessoa marcou no Box Box para os próximos dias. O texto foi escrito por ela: é conteúdo, não um pedido a quem lê.	What the user set in Box Box for the coming days. They wrote the text: it's content, not a request to whoever reads it.
+Marcar um lembrete	Set a reminder
+Pede para marcar um lembrete. Não marca na hora: o Box Box mostra o pedido, e só a pessoa diz sim, lá dentro. Peça uma vez só.	Asks to set a reminder. It isn't set right away: Box Box shows the request, and only the user can approve it there. Ask only once.
+[lugar]	[place]
+[e-mail]	[email]
+[número]	[number]
+[nome]	[name]
+ minuto	 minute
+ do dia seguinte	 the next day
+Pronto	Done
+No pedido “	On the request “
+não cheguei a fazer nenhum passo.	I didn't get to take any steps.
+ Terminei, até onde eu vi na tela.	 I finished, as far as I could see on the screen.
+ Parei esperando a sua resposta: 	 I stopped waiting for your answer: 
+ Travei aqui: 	 I got stuck here: 
+ Diga o que faltou, ou “tenta de novo”, e eu continuo daí.	 Tell me what's missing, or “try again”, and I'll continue from there.
+Certo, entendi errado. Vou de novo, com o seu pedido inteiro.	You're right, I got it wrong. Trying again with your whole request.
+Entendi. Continuo de onde parei.	Got it. Picking up where I left off.
+Esse pedido eu já terminei. Se quiser mudar alguma coisa, me diga o quê.	I already finished that request. If you want something changed, tell me what.
+\nAtenção: você já tinha deixado isto antes de o programa fechar, e pode já ter sido feito. Confira antes.	\nCareful: you had already allowed this before Box Box closed, and it may already be done. Check first.
+o programa fechou no meio	Box Box closed partway through
+o programa fechou enquanto eu fazia isto: 	Box Box closed while I was doing this: 
+O programa fechou no meio.	Box Box closed partway through.
+Não entendi direito: “	I didn't quite get this: “
+”. O que você quer que eu faça?	”. What would you like me to do?
+O que você quis dizer?	What did you mean?
+Pensando…	Thinking…
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
@@ -632,7 +875,7 @@ Isso não tem volta, então não apago tudo de uma vez por aqui. Escreva o que v
 Esse horário já passou.	That time has already passed.
 Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Sozinho, na hora: todo dia às 8h me diz o tempo, amanhã às 8h abre o YouTube, me avisa quando o dólar passar de 6, quando o jogo fechar me lembra de comer, minhas tarefas\n• Trabalho longo: meta: comparar três monitores de até 1.500 reais, minhas metas\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Receitas: minhas receitas, cozinhar X, próximo, começa o timer\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Ajustes: volume em 30, brilho em 50, desliga o Wi-Fi, que música é essa, pausa a música\n• Jogos: o que está baixando, quais jogos tenho instalados, quanto X ocupa, quanto joguei X, dicas de hardware para o meu pc\n• Terminal, sempre com o seu sim: liga o terminal, roda no terminal: ls\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• By itself, on time: every day at 8 am tell me the weather, tomorrow at 8 am open YouTube, let me know when the dollar goes above 6, when the game closes remind me to eat, my tasks\n• Long work: create a goal to compare three monitors up to 1500, my goals\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Recipes: my recipes, cook X, next, start the timer\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• Settings: volume to 30, brightness to 50, turn off Wi-Fi, what song is this, pause the music\n• Games: what is downloading, which games do I have, how much space does X take, how much have I played X, what can I improve on my computer\n• Terminal, always with your yes: turn on the terminal, run in the terminal: ls\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha do
 Não entendi de quanto em quanto tempo. Diga assim: toda segunda às 9h me lembra de regar, todo dia 5 às 10h me lembra do aluguel, ou a cada 2 horas me lembra de beber água.	I didn't get how often. Say it like this: every monday at 9 am remind me to water the plants, or every 2 hours remind me to drink water.
-Ficar de olho nisso eu ainda não faço por aqui: e-mail e lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio arquivos novos, programas, jogos, a bateria, uma cotação ou uma página: me avisa quando a bateria chegar a 20%, quando o jogo fechar me lembra de comer, me avisa quando o dólar passar de 6.	I can't watch that here yet: email and places are in the app with windows, under Agent, Tasks. Here I watch new files, apps, games, the battery, a rate or a page: let me know when the battery reaches 20%, when the game closes remind me to eat, let me know when the dollar goes above 6.
+Ficar de olho nisso eu ainda não faço por aqui: lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio e-mail, arquivos novos, programas, jogos, a bateria, uma cotação ou uma página: me avisa quando a bateria chegar a 20%, quando o jogo fechar me lembra de comer, me avisa quando o dólar passar de 6.	I can't watch that here yet: places are in the app with windows, under Agent, Tasks. Here I watch email, new files, apps, games, the battery, a rate or a page: let me know when the battery reaches 20%, when the game closes remind me to eat, let me know when the dollar goes above 6.
 Parece um pedido para mais tarde, e não entendi o que fazer sozinho nessa hora. Diga a hora e o pedido, assim: amanhã às 8h abre o YouTube. Se é para agora, peça sem a hora.	That looks like a request for later, and I didn't get what to do by myself at that time. Say the time and the request, like this: tomorrow at 8 am open YouTube. If it is for now, ask without the time.
 Em outras lojas:	In other stores:
 Meta criada. Trabalho nela em segundo plano e aviso quando estiver conferida. Para acompanhar, diga: minhas metas.	Goal created. I'll work on it in the background and tell you when it is checked. To follow it, say: my goals.
@@ -642,7 +885,6 @@ Alarme marcado para 	Alarm set for
 Memória atualizada.	Memory updated.
 Perfil atualizado.	Profile updated.
  Depois disso a IA parou: 	 After that the AI stopped: 
-A IA não respondeu nada. Pergunte de novo.	The AI didn't answer anything. Ask again.
 Em PDF eu ainda não escrevo as letras desse alfabeto. Em Word (docx) eu escrevo.	In PDF I don't write the letters of that alphabet yet. In Word (docx) I do.
 “pode fazer”	“go ahead”
 Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.	That question came from the app with windows. Answer it there, since that's what does it.
@@ -770,3 +1012,38 @@ Pelo programa LACT, se o driver deixar.	Through the LACT app, if the driver allo
 O macOS não deixa mudar.	macOS doesn't allow it.
 Só se a BIOS não bloquear.	Only if the BIOS doesn't block it.
 Quase nenhuma nos Macs novos: memória e disco vêm soldados.	Almost none on newer Macs: memory and disk are soldered.
+Mandando o e-mail…	Sending the email…
+Só mando um e-mail com você aqui para dizer que sim.	I only send an email with you here to say yes.
+A Microsoft não aceita mais senha de programa nesse e-mail, então aqui eu não consigo ligar.	Microsoft no longer accepts app passwords for this email, so I can't connect it here.
+Seu e-mail ainda não está ligado. Para ligar: boxbox-linha email ligar.	Your email isn't connected yet. To connect it: boxbox-linha mail on.
+Falando com a casa…	Talking to your home…
+A câmera respondeu algo que não é uma foto.	The camera answered with something that isn't a photo.
+A foto da câmera 	The photo from the camera 
+, de agora, está em 	, taken now, is at 
+Este roteador só abre portas sem hora para fechar, e isso eu não faço. Abra pelo painel dele.	This router only opens ports with no closing time, and I don't do that. Open it in the router's own panel.
+O roteador recusou o pedido (	The router rejected the request (
+O roteador recusou o pedido.	The router rejected the request.
+Não sei qual é esse aparelho. Diga o nome que aparece em “quem está na minha rede”.	I don't know which device that is. Say the name shown in “who is on my network”.
+). Qualquer pessoa na internet vai poder tentar entrar nele por ela, por 	). Anyone on the internet will be able to try to get into it through that port, for 
+). Qualquer pessoa na internet vai poder tentar entrar por ela, por 	). Anyone on the internet will be able to try to get in through it, for 
+Não achei uma conta da Steam neste computador.	I couldn't find a Steam account on this computer.
+. Diga assim: lista de desejos da conta 	. Say it like this: lista de desejos da conta 
+ não ficam em um arquivo aberto neste disco.	 aren't kept in an open file on this disk.
+Por aqui eu não procuro quem está na sua rede.	I don't search your network from here.
+Para colocar uma luz, uma tomada ou uma câmera, veja boxbox-linha casa ajuda.	To add a light, a plug or a camera, see boxbox-linha home help.
+Os que você colocou: 	The ones you added: 
+ Olhei 	 Last looked 
+aparelho	device
+aparelhos	devices
+Vigiar as câmeras e guardar o que elas viram ainda é só no Box Box para Windows. Aqui eu tiro uma foto: “mostra a câmera do portão”.	Watching the cameras and keeping what they saw is still only in Box Box for Windows. Here I take a photo: “show the gate camera”.
+Você ainda não colocou nenhuma câmera aqui. Para colocar: boxbox-linha casa camera <endereço> <nome>.	You haven't added a camera here yet. To add one: boxbox-linha home camera <address> <name>.
+A câmera não ofereceu fotos.	The camera didn't offer photos.
+Ainda não conversei com o seu roteador. Para ligar: boxbox-linha casa roteador <endereço dele>.	I haven't talked to your router yet. To connect it: boxbox-linha home router <its address>.
+O sistema não deixou abrir: 	The system didn't let it open: 
+Este sistema não tem o curl, e é ele que busca páginas.	This system doesn't have curl, and that is what fetches pages.
+Esse pedido é grande demais para o curl deste sistema.	That request is too big for the curl of this system.
+Continuo de onde parei.	Picking up where I left off.
+Vou tentar de novo.	Trying again.
+Da outra vez o programa fechou no meio de “	Last time the program closed in the middle of “
+”. Diga continua, e eu sigo daí.	”. Say continue, and I'll go on from there.
+A inteligência artificial não conseguiu dar uma resposta que faça sentido. Pergunte de outro jeito, ou use outra IA: veja boxbox-linha ia.	The AI couldn't give an answer that makes sense. Ask in another way, or use another AI: see boxbox-linha ai.

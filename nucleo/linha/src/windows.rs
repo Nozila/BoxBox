@@ -3,10 +3,11 @@
 //! the mouse goes back to where it was. What talks to Windows is [`boxbox_sistema::desk`], behind [`Desk`], so that the rules are
 //! tested on every system.
 use crate::picture::{Picture, SIDE};
-use crate::screen::{cannot, closed, private, secret, Hands, HIDDEN, SECRET};
+use crate::screen::{barred, cannot, private, stuck, secret, Hands, HIDDEN, SECRET};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{along, go, may, on, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
+use boxbox_agente::lesson::Press;
 use boxbox_agente::strokes;
 use boxbox_guarda::guard::{browser, names, Area, Sight, Spot};
 use boxbox_guarda::text::{plain, short, words};
@@ -78,6 +79,8 @@ pub trait Desk {
     fn slide(&mut self, window: u64, down: bool, times: u32) -> bool;
     fn insert(&self, window: u64, text: &str) -> bool;
     fn calm(&self) -> bool;
+    /// The first button of the mouse, and the second.
+    fn buttons(&self) -> (bool, bool);
     fn click(&mut self, at: (i32, i32), times: u32, right: bool) -> bool;
     fn wheel(&mut self, at: (i32, i32), down: bool, times: u32) -> bool;
     fn press(&mut self, keys: &[u8]) -> bool;
@@ -141,6 +144,7 @@ same! {
     fn put(&self, at: usize, text: &str) -> Option<String>;
     fn insert(&self, window: u64, text: &str) -> bool;
     fn calm(&self) -> bool;
+    fn buttons(&self) -> (bool, bool);
     fn path(&self, process: u32) -> Option<String>;
     fn whole(&self, id: u64) -> bool;
     fn screens(&self) -> Place;
@@ -583,6 +587,7 @@ impl<D: Desk> Windows<D> {
                     Wait::Any if old.is_none() => true,
                     Wait::Any => !still && (browser(&w.app) || ahead && (w.id != front || plain(&w.app).contains("steam"))),
                     Wait::Named(n) if old.is_none() => ahead || programs::named(w, n),
+                    Wait::Named(n) if old.is_some_and(|t| *t == w.title) && programs::other(programs::named(w, n) || programs::runs(&w.app, n), spent) => false,
                     Wait::Named(n) => !still && (w.id != front || programs::named(w, n)),
                 }
             };
@@ -879,16 +884,25 @@ fn code(name: &str) -> Result<u8, Lost> {
 }
 
 impl<D: Desk> Hands for Windows<D> {
+    fn busy(&mut self) -> bool {
+        !self.desk.calm()
+    }
+
+    fn pointer(&mut self) -> Option<Press> {
+        let (left, right) = self.desk.buttons();
+        Some(Press { at: self.desk.mouse()?, left, right })
+    }
+
     fn look(&mut self, request: &str) -> Result<Sight, String> {
         self.things.clear();
         self.list.clear();
         self.stage.clear();
         self.arrive();
         if self.desk.locked() {
-            return Ok(closed(LOCKED.to_owned()));
+            return Ok(stuck(LOCKED));
         }
         if self.desk.game() {
-            return Ok(closed(GAME.to_owned()));
+            return Ok(stuck(GAME));
         }
         if let Some((was, left)) = self.hover.take() {
             // When the person moved it meanwhile, it is where they want it.
@@ -903,16 +917,16 @@ impl<D: Desk> Hands for Windows<D> {
         };
         self.old.get_or_insert_with(|| all.iter().map(|x| x.id).filter(|id| *id != w.id).collect());
         if self.gaming(&w) {
-            return Ok(closed(GAME.to_owned()));
-        }
-        if let Some(why) = private(&w.app, &w.title, "", request) {
-            return Ok(closed(why));
+            return Ok(stuck(GAME));
         }
         let mut s = Sight { app: w.app.clone(), title: w.title.clone(), window: w.id, place: area(w.place), ..Sight::default() };
         for x in all.iter().filter(|x| x.id != w.id) {
             if s.others.len() < 8 && private(&x.app, &x.title, "", request).is_none() && self.kind_of(x) != game::Kind::Game {
                 s.others.push(short(&x.title, 60));
             }
+        }
+        if let Some(why) = private(&w.app, &w.title, "", request) {
+            return Ok(Sight { others: s.others, ..barred(why, (&w.app, &w.title, ""), request) });
         }
         // What is open over it comes first.
         let mut roots = self.desk.loose(w.process, w.id);
@@ -945,7 +959,7 @@ impl<D: Desk> Hands for Windows<D> {
         if let Some(why) = private(&w.app, &w.title, &s.address, request) {
             self.things.clear();
             self.list.clear();
-            return Ok(closed(why));
+            return Ok(Sight { others: s.others, ..barred(why, (&w.app, &w.title, &s.address), request) });
         }
         self.around(&mut s, &w, &all, request);
         Ok(s)

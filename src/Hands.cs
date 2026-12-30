@@ -144,7 +144,7 @@ namespace BoxBox
             target = w.H; app = s.App = w.App; s.Title = w.Title; s.Window = w.H; Box b; if (GetWindowRect(w.H, out b)) { s.Left = b.L; s.Top = b.T; s.Width = b.R - b.L; s.Height = b.B - b.T; Uncover(s); } int g = game == null ? 0 : game(); if (g != 0 && w.Id == g) { s.Shut = Lang.T("Tem um jogo na frente. Em jogo eu só repito o que você me ensinar nele."); s.Stuck = true; s.Title = ""; return s; }
             foreach (Win x in all) if (x.H != w.H && s.Others.Count < 8 && Guard.Shut(x.App, x.Title, null, never) == null && x.Id != g) s.Others.Add(Spot.Short(x.Title, 60)); s.Shut = Guard.Shut(w.App, w.Title, null, never); if (s.Shut != null) { s.Meant = Yonder.Meant(Guard.Asked, w.App, w.Title); s.Title = ""; return s; } /* of its title only this is kept: whether the request is about it */
             List<IntPtr> roots = new List<IntPtr> { w.H }; EnumWindows(delegate(IntPtr h, IntPtr l) { int id; if (h == w.H || !IsWindowVisible(h) || roots.Count > 3) return true; GetWindowThreadProcessId(h, out id); Box q; if (id == w.Id && GetWindowRect(h, out q) && q.R - q.L > 30 && q.B - q.T > 20 && Title(h) == "") roots.Insert(1, h); return true; }, IntPtr.Zero); // open menus are windows of their own
-            List<Spot> found = Tree(roots, Areas && !Guard.Browser(app), 5000); if (found == null) { if (Guard.Browser(app)) return s; /* without the address nobody knows whether the page is private */ found = new List<Spot>(); /* its letters can still be read from the picture */ } Clean(found, s);
+            List<Spot> found = Tree(roots, Areas && !Guard.Browser(app), 5000); if (found == null) { if (Guard.Browser(app)) return s; /* without the address nobody knows whether the page is private */ found = new List<Spot>(); /* its letters can still be read from the picture */ } Clean(found, s); if (Areas) Sheet_(found, s);
             int n = 0; string last = null; foreach (Spot p in found)
             {
                 if (p.Kind == "texto" && s.Texts.Count < 1500 && !string.IsNullOrEmpty(p.Name)) s.Texts.Add(p.Name.Replace('\n', ' '));
@@ -234,6 +234,25 @@ namespace BoxBox
                 if (kind == "caixa" || kind == "botão") { IUIAutomationTogglePattern t = Way<IUIAutomationTogglePattern>(e, Toggle_); if (t != null) { p.Mark = t.CachedToggleState == ToggleState.ToggleState_On ? "marcada" : "desmarcada"; return p; } } IUIAutomationSelectionItemPattern s = Way<IUIAutomationSelectionItemPattern>(e, Select_); if (s != null && s.CachedIsSelected != 0) { p.Mark = "selecionado"; return p; } IUIAutomationExpandCollapsePattern x = Way<IUIAutomationExpandCollapsePattern>(e, Expand_); if (x != null && x.CachedExpandCollapseState == ExpandCollapseState.ExpandCollapseState_Expanded) p.Mark = "aberto"; return p;
             }
             catch (COMException) { return null; } catch (InvalidOperationException) { return null; } catch (ArgumentException) { return null; }
+        }
+        /// A program for drawing that says the size of its sheet ("1152 × 648px") but does not describe where it is, like the Paint of Windows 10: the sheet is looked for, by its edges, in the photo of the largest window inside it.
+        void Sheet_(List<Spot> l, Sight s)
+        {
+            if (s.Window == IntPtr.Zero || l.Exists(delegate(Spot p) { return p.Kind == "área"; })) return; Size sheet = Size.Empty; double zoom = 1; foreach (Spot p in l) { if (sheet.IsEmpty) sheet = Told_(p.Name); Match m = Regex.Match(p.Value ?? "", @"^(\d{1,4})\s?%$"); if (m.Success) zoom = int.Parse(m.Groups[1].Value) / 100.0; } if (sheet.IsEmpty || zoom <= 0) return; sheet = new Size((int)Math.Round(sheet.Width * zoom), (int)Math.Round(sheet.Height * zoom));
+            Rectangle all = new Rectangle(s.Left, s.Top, s.Width, s.Height), view = Rectangle.Empty; EnumChildWindows(s.Window, delegate(IntPtr h, IntPtr x) { Box b; if (IsWindowVisible(h) && GetWindowRect(h, out b)) { Rectangle r = Rectangle.FromLTRB(b.L, b.T, b.R, b.B); if (all.Contains(r) && r.Width > sheet.Width && r.Height > sheet.Height && (long)r.Width * r.Height > (long)view.Width * view.Height) view = r; } return true; }, IntPtr.Zero);
+            if (view.IsEmpty || sheet.Width < 100 || sheet.Height < 60) return; Rectangle at; using (Bitmap b = Grab(view)) at = b == null ? Rectangle.Empty : Laid(b, sheet); if (!at.IsEmpty) l.Add(new Spot { Kind = "área", Name = "espaço livre", X = view.X + at.X, Y = view.Y + at.Y, W = at.Width, H = at.Height });
+        }
+        [DllImport("user32")] static extern bool EnumChildWindows(IntPtr h, Each e, IntPtr l);
+        internal static Size Told_(string name) { Match m = Regex.Match(name ?? "", @"^\D{0,20}?(\d{2,5})\W{1,4}?[x×]\W{0,4}?(\d{2,5})\W{0,4}px\W*$"); return m.Success ? new Size(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value)) : Size.Empty; }
+        /// Where a sheet of this size lies in the photo: the two edges, at that distance from each other, where the color changes along most of it. Empty when it is not clear.
+        internal static Rectangle Laid(Bitmap b, Size sheet)
+        {
+            int x = Edge_(b, sheet.Width, true), y = Edge_(b, sheet.Height, false); return x < 0 || y < 0 ? Rectangle.Empty : new Rectangle(x, y, sheet.Width, sheet.Height);
+        }
+        static int Edge_(Bitmap b, int size, bool across)
+        {
+            const int N = 48; int wide = across ? b.Width : b.Height, tall = across ? b.Height : b.Width, best = -1, most = N * 4 / 10; Func<int, int, Color> at = delegate(int i, int k) { return across ? b.GetPixel(i, k) : b.GetPixel(k, i); };
+            for (int o = 1; o + size < wide; o++) { int n = 0; for (int i = 0; i < N; i++) { int k = (int)((i + .5) * tall / N); if (at(o - 1, k) != at(o, k) && at(o + size - 1, k) != at(o + size, k)) n++; } if (n > most) { most = n; best = o; } } return best;
         }
         /// Of all the groups of a window, only the one that is an empty place: large, and with almost nothing to press inside.
         internal static void Clean(List<Spot> l, Sight s)
