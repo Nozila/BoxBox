@@ -2676,7 +2676,6 @@ Partida	Session
 Partidas	Sessions
 Partidas, conversa e ajustes continuam. 	Sessions, conversation and settings stay. 
 Partidas, conversa, ajustes e versões anteriores ficam na pasta, para o caso de você voltar.	Sessions, conversation, settings and previous versions stay in the folder, in case you come back.
-Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key.
 Passa por todas as cores sem parar.	Goes through all colors without stopping.
 Passa só pelas cores que você escolher.	Goes only through the colors you choose.
 Passando do ponto vem tela azul ou travamento. Salve tudo antes e teste por algumas horas.	Going too far brings blue screens or freezes. Save everything first and test for a few hours.
@@ -6041,7 +6040,6 @@ Esta cópia está com defeito. Os salvos de agora continuam.	This copy is damage
 Não achei os salvos de 	I did not find the saves of 
  A lista diz onde ficariam, mas não há nada lá.	 The list says where they would be, but there is nothing there.
  Este jogo não está na lista de lugares.	 This game is not in the list of places.
- Na página do jogo, em Sobre, dá para baixar a lista de lugares.	 On the page of the game, under About, you can download the list of places.
 O último salvo de 	The last save of 
  é de 	 is from 
  e em mais 	 and in another 
@@ -6067,7 +6065,6 @@ A última cópia já está igual ao jogo.	The last copy is already the same as t
 Cópia guardada e conferida.	Copy kept and checked.
 Sei onde este jogo guarda o progresso, e não há nada lá ainda.	I know where this game keeps the progress, and there is nothing there yet.
 Este jogo não está na lista de lugares, então não sei onde ele guarda o progresso.	This game is not in the list of places, so I do not know where it keeps the progress.
-Para saber onde cada jogo guarda o progresso, baixo uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps the progress, I download a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
 Atualizar a lista de lugares	Update the list of places
 Baixar a lista de lugares	Download the list of places
 Lista de lugares em dia.	List of places up to date.
@@ -6417,7 +6414,6 @@ arquivos mudaram	files changed
 A nuvem da Steam já tem estes salvos, iguais aos daqui, pelo que ela anotou neste computador.	Steam's cloud already has these saves, equal to the ones here, by what it noted on this computer.
 A nuvem da Steam já tem 	Steam's cloud already has 
 . Dos outros ela não anotou nada aqui.	. It noted nothing here about the others.
-Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Baixe a lista e tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I can't check that it belongs to this game. Download the list and try again.
 uma parte do Registro do Windows	a part of the Windows Registry
 No Registro do Windows	In the Windows Registry
  e uma parte do Registro do Windows	 and a part of the Windows Registry
@@ -7963,3 +7959,10 @@ Outros arquivos	Other files
 Livres	Free
 Menos de 1% do disco 	Less than 1% of disk 
 % do disco 	% of disk 
+Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave. A versão nova e a lista de onde ficam os salvos vêm sozinhas, e dá para desligar acima.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key. New versions and the list of save locations come by themselves, and you can turn that off above.
+Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Com internet ela vem sozinha; tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I cannot check whether it belongs to this game. With internet it comes by itself; try again.
+ A lista de lugares ainda não veio: com internet, ela baixa sozinha.	 The list of places has not come yet: with internet, it downloads by itself.
+Para saber onde cada jogo guarda o progresso, uso uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps its progress, I use a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
+Baixar sozinho está desligado nos Ajustes. 	Automatic download is off in Settings. 
+Lista de onde ficam os salvos	List of save locations
+Baixa sozinha e se renova a cada duas semanas, da página do projeto Ludusavi no GitHub. É só texto, e nada seu é enviado.	Downloads by itself and renews every two weeks, from the Ludusavi project page on GitHub. It is only text, and nothing of yours is sent.
