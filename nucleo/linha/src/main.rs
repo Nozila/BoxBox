@@ -6,10 +6,11 @@ use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
-use boxbox_agente::makers::OWN;
+use boxbox_agente::makers::{GEMINI, OWN};
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
+use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
@@ -27,6 +28,7 @@ use boxbox_linha::tab::{self, Tab};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
+use std::io::IsTerminal;
 use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
@@ -38,7 +40,8 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
-                                         mesmo jeito (desenha pinta a casa de azul) ou desenha desfaz
+                                         mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
+                                         desenha desfaz. A imagem pode ser PNG ou JPEG
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
   boxbox-linha le <arquivo>              o que está escrito nele: texto, Word, Excel, PowerPoint ou PDF (até 30 páginas)
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
@@ -222,6 +225,8 @@ impl Company for Beside {
     }
 }
 
+const QUESTION: &str = "Para desenhar, o Gemini faz bem melhor do que a IA deste computador. Só o que você pediu para desenhar e o próprio desenho vão para o Google, pela sua chave. Uso o Gemini nos desenhos?";
+
 /// A drawing in a file. No program is touched.
 fn draws(said: &[String]) -> End {
     let (request, to) = sketch::apart(said);
@@ -234,9 +239,26 @@ fn draws(said: &[String]) -> End {
     let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
     let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
     let (ring, tab) = (Ring::here(), Tab::at(Some(file.with_file_name(tab::FILE))));
-    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, &stop)).filter(Queue::ready);
+    let line = |c: Choice| Queue::new(c, engine.as_ref(), &ring, &tab, &stop);
+    let with = Beside { console: RefCell::new(Console::new(&stop)), stop: stop.clone() };
+    let mut drawer = None;
+    if let Some(c) = choice.as_ref().filter(|_| sketch::thinks(&request)) {
+        let q = line(c.clone());
+        let works = |p: &Seat| q.works(p);
+        // Asked once, and only when there is somebody to answer.
+        if c.offers(&works) && std::io::stdin().is_terminal() {
+            let gemini = Seat::new(GEMINI, None);
+            let yes = with.allows(QUESTION);
+            if let Err(e) = ias::drawn_by(&file, yes.then_some(&gemini)) {
+                eprintln!("Não consegui guardar essa escolha, então vou perguntar de novo: {e}");
+            }
+            drawer = yes.then_some(gemini);
+        } else {
+            drawer = c.drawer(&works).cloned();
+        }
+    }
+    let line = choice.map(|c| if let Some(d) = drawer { c.only(d) } else { c }).map(line).filter(Queue::ready);
     let mind = line.as_ref().map(|q| q as &dyn Mind).or(engine.as_ref().map(|e| e as &dyn Mind));
-    let with = Beside { console: RefCell::new(Console::new(&stop)), stop };
     let folder = file.parent().unwrap_or(&here);
     match (Desk { folder, here: &here, mind, nobody: NO_MIND, with: &with }).draw(&request, to.as_deref()) {
         Ok(says) => End { good: true, ..no(&says) },

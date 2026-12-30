@@ -8,7 +8,7 @@ use boxbox_agente::bill::{tell, Bill};
 use boxbox_agente::json::Json;
 use boxbox_agente::makers::{self, ALL, OWN};
 use boxbox_agente::quota::{word, Limit};
-use boxbox_agente::relief::{allow, allowed, hour, line_up, Choice, Ledger, Place};
+use boxbox_agente::relief::{allow, allowed, draw_with, hour, line_up, Choice, Ledger, Place};
 use boxbox_sistema::hush::Hush;
 use std::io::{ErrorKind, IsTerminal};
 use std::path::Path;
@@ -21,6 +21,7 @@ pub const HELP: &str = "As IAs que pensam, em ordem: quando uma para, a próxima
   boxbox-linha ia imagem <lugar> sim       deixa mandar imagens da tela para ele, ou não
   boxbox-linha ia teto <lugar> <tokens>    para de usar ele no dia ao chegar nisso. 0 tira o teto
   boxbox-linha ia volta <lugar>            chama de volta quem está descansando
+  boxbox-linha ia desenho <lugar>          quem faz os desenhos. Com o mesmo no lugar, volta a ser quem pensa
   boxbox-linha ia endereco <https://...>   onde responde o serviço other
 
 Serviços: gemini, openrouter, openai, groq, opencode, opencode-go, other, e neste computador own, ollama e lmstudio.
@@ -87,6 +88,9 @@ fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, now: i64) -> St
             l.push(format!("   Imagens da tela: {}", if b.eyes { "podem ir para ela" } else { "não vão para ela, só o texto" }));
         }
     }
+    if let Some(d) = c.drawer(&|_| true) {
+        l.push(format!("Quem desenha: {}{}", d.name(), if able(d) { "" } else { ", quando der para usar: falta a chave, o modelo ou o endereço. Até lá, a primeira da fila" }));
+    }
     l.push(format!("Limite de consultas por dia à internet: {}", if bill.most == 0 { "nenhum".to_owned() } else { bill.most.to_string() }));
     l.join("\n")
 }
@@ -112,6 +116,13 @@ fn free(tab: &Tab, is: &dyn Fn(&str) -> bool) {
 pub fn run(args: &[&str]) -> Result<String, String> {
     let ways = home::file().ok_or("Não achei a sua pasta de dados.")?;
     act(args, &ways, &Ring::here(), &|| std::env::var_os("BOXBOX_MOTOR_PORTA").is_some())
+}
+
+/// The person said who draws. Told only when it could not be kept.
+pub fn drawn_by(ways: &Path, place: Option<&Place>) -> std::io::Result<()> {
+    let file = ways.with_file_name(FILE);
+    let new = text(&file).and_then(|t| draw_with(&t, place)).ok_or(ErrorKind::InvalidData)?;
+    home::write(&file, new.as_bytes())
 }
 
 fn act(args: &[&str], ways: &Path, keys: &dyn Keys, engine: &dyn Fn() -> bool) -> Result<String, String> {
@@ -170,6 +181,20 @@ fn act(args: &[&str], ways: &Path, keys: &dyn Keys, engine: &dyn Fn() -> bool) -
             free(&tab, &|k| k == p.key());
             Ok(format!("{} volta a ser usada.", p.name()))
         }
+        ["desenho", "mesmo" | "mesma"] => {
+            keep(draw_with(&was, None))?;
+            Ok("Guardado: quem pensa também desenha.".to_owned())
+        }
+        ["desenho", said] => {
+            let p = place(said).ok_or(format!("Não conheço {said}. Os serviços são: {}.", ALL.iter().map(|m| m.id).collect::<Vec<_>>().join(", ")))?;
+            let p = if p.model.is_none() { c.seats.iter().find(|s| s.maker == p.maker).cloned().unwrap_or(p) } else { p };
+            if p.model.is_none() && !matches!(p.maker.as_str(), makers::GEMINI | OWN) {
+                return Err(format!("Falta o modelo: {said}/modelo."));
+            }
+            keep(draw_with(&was, Some(&p)))?;
+            let goes = if c.here(&p.maker) { "Nada sai deste computador" } else { "Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele" };
+            Ok(format!("Guardado: {} faz os desenhos. {goes}.", p.name()))
+        }
         ["endereco" | "endereço", to] => {
             if !allowed(to) {
                 return Err("Esse endereço não serve: precisa de https, ou ser deste computador ou da rede da casa.".to_owned());
@@ -213,6 +238,11 @@ mod tests {
         let now = home::now().seconds();
         let told = [Limit { kind: "requests".into(), per: None, most: 50, left: -1, until: None, at: now }];
         Tab::at(Some(ways.with_file_name(tab::FILE))).edit(&mut |b| b.add("groq", Some("lua"), &Usage::default(), 5, &told, now));
+        assert!(go("desenho nada").is_err() && go("desenho openrouter").is_err());
+        assert_eq!(go("desenho groq").as_deref(), Ok("Guardado: lua faz os desenhos. Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele."));
+        assert!(go("").is_ok_and(|all| all.contains("\nQuem desenha: lua\n")));
+        assert!(go("desenho gemini").is_ok() && go("").is_ok_and(|all| all.contains("\nQuem desenha: Google Gemini, quando der")));
+        assert!(go("desenho mesmo").is_ok() && go("").is_ok_and(|all| !all.contains("Quem desenha")));
         let all = go("").expect("the line");
         for says in ["1. Direto no seu computador\n", "2. lua, Groq\n   Hoje: 1 consulta, tokens não informados, custo não informado", "por um tempo não informado: 50, restam: não informado, recomeça: não informado", "Teto que você pôs: 900", "podem ir para ela", "3. sol, OpenAI\n   Ainda não dá para usar", "Limites do serviço: não informado"] {
             assert!(all.contains(says), "{says}\n{all}");
