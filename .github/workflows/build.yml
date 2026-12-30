@@ -1,6 +1,6 @@
 name: Compilar
 on:
-  push: { branches: [main, idiomas, paginas, conversa-local], tags: ['v*'] }
+  push: { branches: [main, idiomas, paginas], tags: ['v*'] }
   pull_request:
 permissions: { contents: read }
 jobs:
