@@ -18,6 +18,8 @@
 - Agente de programação só abre se você escolheu o programa, nunca com o Box Box como administrador, e não recebe dele arquivos nem terminal. Nenhuma permissão é respondida sozinha.
 - A entrada para outros programas nasce desligada, escuta só em 127.0.0.1, exige chave e recusa páginas da internet. O que muda algo vira uma pergunta, e o sim é dado no Box Box.
 - Pedido feito com o computador desligado nunca mexe nele sozinho quando ele volta.
+- Conversas, passos, memórias, contas e chaves ficam cifrados pelo Windows, para a sua conta. Outro programa rodando nessa mesma conta consegue abri-los. O que é guardado, onde, como e o que não está protegido está em [docs/SEGURANCA.md](docs/SEGURANCA.md).
+- Uma extensão que mudou depois de aprovada não é usada até um novo sim.
 - Não cria exceção em antivírus. Se uma cópia pedir isso, ela não é daqui.
 
 ## Conferir um arquivo baixado
