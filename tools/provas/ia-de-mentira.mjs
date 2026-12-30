@@ -6,6 +6,7 @@
 //   GET  /pedidos  tudo o que já foi pedido
 import http from 'node:http'; import fs from 'node:fs';
 const porta = +process.argv[2], registro = process.argv[3]; let roteiro = {}, vez = 0; const pedidos = [];
+process.on('uncaughtException', e => fs.appendFileSync(registro, JSON.stringify({ hora: new Date().toISOString(), tipo: 'defeito', sistema: String(e.stack), mensagens: [] }) + '\n')); // a IA de mentira não cai no meio das provas
 const dorme = ms => new Promise(ok => setTimeout(ok, ms));
 const texto = c => typeof c === 'string' ? c : Array.isArray(c) ? c.map(p => p.text ?? (p.image_url ? '[imagem]' : '')).join('\n') : '';
 // "{botão:Salvar}" vira o número e o nome que estão na tela de agora. O que não está na tela fica só com o nome.
@@ -34,7 +35,7 @@ http.createServer(async (q, s) => {
   if (roteiro.erro) { guarda('erro ' + roteiro.erro); return manda({ error: { message: 'erro de mentira' } }, roteiro.erro); }
   const regra = (roteiro.regras ?? []).find(x => new RegExp(x.se, 'is').test(texto(msgs[0]?.content) + '\n' + ultima));
   if (o.stream) {
-    if (!regra) vez++; const linhas = (regra ? regra.linhas ?? regra.diz.split('\n') : roteiro.agente?.[vez - 1] ?? roteiro.fim ?? ['desisto o roteiro acabou']).map(l => numera(l, ultima));
+    if (!regra) vez++; const linhas = (regra ? regra.linhas ?? regra.diz.split('\n') : roteiro.agente?.[vez - 1] ?? roteiro.fim ?? ['desisto o roteiro acabou']).flat(3).map(l => numera(l, ultima));
     s.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8' });
     for (const l of linhas) { if (caiu) break; s.write('data: ' + JSON.stringify({ choices: [{ delta: { content: l + '\n' } }] }) + '\n\n'); await dorme(roteiro.passo ?? 60); }
     s.end('data: [DONE]\n\n'); return guarda(linhas);

@@ -10,13 +10,13 @@ try {
 
   Prova 60 'A IA agir, e não só dizer que está abrindo' {
     # A primeira resposta é a do defeito: diz que está abrindo e não manda abrir nada.
-    Roteiro @{ conversa = @(@{ diz = 'Está abrindo o Paint para você.' }); agente = @(@('pronto Está abrindo o Paint para você.'), , @('motivo O Paint é o programa de pintura', 'abrir Paint')); fim = @('pronto O Paint está aberto.') }
+    Roteiro @{ conversa = @(@{ diz = 'Está abrindo o Paint para você.' }); agente = @(@('pronto Está abrindo o Paint para você.'), @('motivo O Paint é o programa de pintura', 'abrir Paint')); fim = @('pronto O Paint está aberto.') }
     Conversa-Nova; Manda 'Deixa pronto o programa de pintura do Windows, que eu vou rabiscar uma ideia'; [void](Acaba 60); Foto '60-fim'
     $w = @(Janelas mspaint); Confere 'o Paint abriu de verdade, com a janela na tela' ($w.Count -gt 0) $(if ($w.Count) { $w[0].Current.Name })
   }
 
   Prova 75 'Cada passo com o motivo' {
-    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('clicar {botão:Contar}'), , @('escrever {campo:Recado} | oi Leo')); fim = @('pronto Deixei azul, contei uma vez e escrevi o recado.') }
+    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('clicar {botão:Contar}'), @('escrever {campo:Recado} | oi Leo')); fim = @('pronto Deixei azul, contei uma vez e escrevi o recado.') }
     Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, depois em Contar, e escreve oi Leo no Recado'; [void](Acaba 60); Foto '75-fim'; Frente
     Confere 'os botões foram mesmo apertados' ((Feito 'clicou Azul').Count -eq 1 -and (Feito 'clicou Contar').Count -eq 1) ((Feito 'clicou') -join '; ')
     $p = @(Passos)[-1]; Guarda '75-passos.json' ($p | ConvertTo-Json -Depth 6); Confere 'todo passo guardado tem motivo' (@($p.Steps).Count -ge 3 -and @($p.Steps | Where-Object { -not $_.Why }).Count -eq 0) (@($p.Steps | ForEach-Object { "$($_.Say) = $($_.Why)" }) -join ' | ')
@@ -99,7 +99,7 @@ try {
 
   Prova 12 'Arrastar, segurar e selecionar área' {
     Fecha; $c = Get-Content "$CASA\boxbox.json" -Raw -Encoding UTF8 | ConvertFrom-Json; if (-not $c.Agent) { $c | Add-Member Agent ([pscustomobject]@{ Key = 0x620; Halo = $true }) }; $c.Agent | Add-Member Eyes $true -Force; [IO.File]::WriteAllText("$CASA\boxbox.json", ($c | ConvertTo-Json -Depth 20), $utf); Abre 'talk'
-    Quadro; Roteiro @{ agente = @(@('ver'), , @('motivo Segurar o clique e passar por cima das peças', 'tracar 40 260 300 500 620 800 | selecionar as peças')); fim = @('pronto Selecionei as peças.') }
+    Quadro; Roteiro @{ agente = @(@('ver'), @('motivo Segurar o clique e passar por cima das peças', 'tracar 40 260 300 500 620 800 | selecionar as peças')); fim = @('pronto Selecionei as peças.') }
     Conversa-Nova; Manda 'Seleciona uma área em volta das peças no Quadro da Marina, arrastando o mouse'; [void](Acaba 60); Foto '12-area'; $s = @(Feito 'soltou'); Confere 'segurou, arrastou e soltou: a área foi marcada' ($s.Count -ge 1 -and $s[-1] -match 'peças [1-6]') ((Feito 'desceu|soltou') -join '; ')
   }
 
@@ -112,7 +112,7 @@ try {
   }
 
   Prova 121 'O jeito de trabalhar: confere antes de dizer pronto, abre direto a tela certa e troca de caminho' {
-    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('pronto Fiz tudo.'), , @('motivo Faltava o recado', 'escrever {campo:Recado} | oi Rafa', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul e salvei o recado.'); formas = @(@{ campo = 'provas'; valor = @{ provas = @() } }) }
+    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('pronto Fiz tudo.'), @('motivo Faltava o recado', 'escrever {campo:Recado} | oi Rafa', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul e salvei o recado.'); formas = @(@{ campo = 'provas'; valor = @{ provas = @() } }) }
     Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, escreve oi Rafa no Recado e clica em Salvar'; [void](Acaba 60); Foto '121-partes'; Confere 'a IA disse pronto no meio, e o programa não aceitou: o recado foi salvo' ((Feito 'salvou oi Rafa').Count -eq 1) ((Feito 'clicou|salvou') -join '; ')
     Roteiro @{ fim = @('pronto A tela de Bluetooth está aberta.') }; Conversa-Nova; Manda 'abre as configurações de Bluetooth'; [void](Acaba 40); Start-Sleep 2; Foto '121-direto'; $n = @(Janelas 'SystemSettings') + @(Janelas 'ApplicationFrameHost'); Confere 'as Configurações abriram' ($n.Count -gt 0) (@($n | ForEach-Object { $_.Current.Name }) -join ', ')
     Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -120,6 +120,14 @@ try {
 
   Prova 114 'Vazio e erro em todo cartão' {
     Sem-Quadro; Casa-Nova $DEMENTIRA; Abre 'now'; foreach ($p in 'now', 'alerts', 'games', 'loads', 'friends', 'free', 'bench', 'reels', 'hud', 'machine', 'controls', 'desk', 'advice', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams', 'settings', 'assist') { Vai $p; Frente; Start-Sleep 3; Foto "114-vazio-$p"; $t = @(Ve | Where-Object { $_.Tipo -eq 'Text' -and $_.Nome.Length -gt 12 }); Confere "${p}: a página vazia explica o que é ou o que fazer" ($t.Count -ge 3) "$($t.Count) textos" }
+    # Agora com os arquivos dela estragados: a página tem de dizer, e nunca escrever por cima.
+    Fecha; $maus = 'conversa', 'jogos', 'partidas', 'falhas', 'rotinas', 'passos', 'cameras', 'rede', 'testes', 'provas', 'conversas'; foreach ($n in $maus) { [IO.File]::WriteAllText("$CASA\$n.json", '{estragado', $utf) }; Abre 'now'
+    foreach ($p in 'now', 'games', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams') { Vai $p; Frente; Start-Sleep 3; Foto "114-erro-$p" }; $f = Le-Arquivo "$CASA\conversa.json"; Confere 'o arquivo que não abriu continua como estava' ($f -eq '{estragado') ($f.Substring(0, [Math]::Min(60, $f.Length)))
+  }
+
+  Prova 119 'Menos passos desnecessários' {
+    Casa-Nova $DEMENTIRA; Abre 'loads'; $foram = @{ loads = 'Baixar o SteamCMD|Procurar atualizações'; friends = '^Atualizar$|^Procurar de novo$'; free = '^Procurar de novo$'; memory = '^Verificar de novo$|^Medir de novo$|^Procurar mais novos$'; settings = '^Procurar versão nova$'; games = '^Procurar de novo$' }
+    foreach ($p in $foram.Keys) { Vai $p; Frente; Start-Sleep 4; Foto "119-$p"; $b = Acha $foram[$p] 'Button'; Confere "${p}: não há botão para o que ele faz sozinho" (-not $b) $(if ($b) { $b.Nome }) }
   }
 } finally { try { Fecha } catch { }; Sem-Quadro; Stop-Process -Id $ia.Id, $outra.Id -ErrorAction SilentlyContinue }
 exit (Fim)
