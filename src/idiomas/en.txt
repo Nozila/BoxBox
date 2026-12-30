@@ -9309,9 +9309,6 @@ Vendo os preços	Looking at the prices
 Anunciando	Listing
 Um pedido por vez, no ritmo que a Steam aceita.	One request at a time, at the pace Steam accepts.
 Nada para vender com esta regra	Nothing to sell with this rule
-O seu inventário não tem item vendável desses tipos e jogos. Mude os filtros acima.	Your inventory has no sellable item of these kinds and games. Change the filters above.
-1 item entra na regra.	1 item fits the rule.
- itens entram na regra.	 items fit the rule.
 Vejo o preço de cada um antes de qualquer anúncio.	I look at the price of each one before any listing.
 Ver a leva com os preços	See the load with the prices
 Nenhum item passou	No item passed
@@ -9405,3 +9402,15 @@ escolhidos	chosen
 jogo completo	complete game
 jogos completos	complete games
 Mercado da Steam	Steam Market
+O que a regra pega	What the rule takes
+O seu inventário não tem item vendável desses tipos e jogos. Mude os filtros ao lado.	Your inventory has no sellable item of these kinds and games. Change the filters beside this.
+O seu inventário não tem item que o mercado aceite. As cartas que caírem aparecem aqui.	Your inventory has no item that the market accepts. The cards that drop show up here.
+Item para vender	Item to sell
+Itens para vender	Items to sell
+Nenhum vai nesta leva. O motivo de cada um está abaixo.	None goes in this load. The reason for each one is below.
+Para você, se vender tudo.	For you, if everything sells.
+Para você, pelos preços que já vi.	For you, at the prices I have already seen.
+Para você, pelos preços que já vi. Sem preço ainda: 	For you, at the prices I have already seen. Without a price yet: 
+Ficam de fora pelo preço	Stay out because of the price
+Ainda cabem hoje	Still fit today
+Nenhum deles foi anunciado ainda. Veja um por um abaixo e aprove no fim da lista.	None of them is listed yet. See them one by one below and approve at the end of the list.

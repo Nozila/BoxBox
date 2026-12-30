@@ -77,6 +77,14 @@ namespace BoxBox
         {
             HashSet<string> had = new HashSet<string>(), out_ = new HashSet<string>(); foreach (Sale s in n.Sales) if (Open(s)) out_.Add(s.App + "|" + s.Asset); List<Loot> l = new List<Loot>(); foreach (Loot t in all) { if (t.Kind == "game" && t.Many > 1) continue; if (out_.Contains(t.App + "|" + t.Asset)) continue; if (r.One && had.Add(t.Key)) continue; if (r.Fits(t)) l.Add(t); } return l;
         }
+        /// How much a load is: what goes and what comes to the person, what asks for a yes and what stays out. Known: how many of them have a price.
+        internal sealed class Sum_ { public int Items, Known, Ask, Out; public long Get, Pay; }
+        internal static Sum_ Sum(List<Pick> l, ICollection<string> without) { Sum_ s = new Sum_(); foreach (Pick p in l) { s.Known++; if (p.Ask) s.Ask++; else if (p.Why != null) s.Out++; else if (without == null || !without.Contains(p.Loot.Asset)) { s.Items++; s.Get += p.Get; s.Pay += p.Pay; } } return s; }
+        /// The same before asking Steam for anything: all that the rule takes, with the prices already seen in these two days. fee: what is taken in each game, null when it is not known yet.
+        internal static Sum_ Guess(List<Loot> all, Notes n, Func<string, Toll> fee, int coin, DateTime now)
+        {
+            Dictionary<string, Quote> seen = new Dictionary<string, Quote>(); foreach (Quote q in n.Quotes) if (q.Key != null && (now - Store.Time(q.Time)).TotalHours <= 48) seen[q.Key] = q; List<Loot> l = Choose(all, n.Rule, n); List<Pick> have = new List<Pick>(); foreach (Loot t in l) { Quote q; Toll c = seen.TryGetValue(t.Key, out q) ? fee(t.App) : null; if (c != null) have.Add(Price(t, q, c, n.Rule, coin)); } Sum_ s = Sum(have, null); s.Items = l.Count - s.Ask - s.Out; return s;
+        }
         static string Path_(string name, params object[] with) { return Uri.EscapeDataString(name) + "&qp=" + Uri.EscapeDataString(Ai.Js().Serialize(with)); }
         static long Num(object o) { decimal d; return o != null && decimal.TryParse(Convert.ToString(o, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out d) && d >= 0 && d < 1e12m ? (long)d : 0; }
         internal static object Ask(string path) { object o = Fare.Tree(Fare.Read(path, true)); return o; }
@@ -100,7 +108,7 @@ namespace BoxBox
         }
 
         // ---- the wallet, and what is already up
-        public sealed class Purse_ { public object Wallet; public int Coin; public bool Phone; readonly Dictionary<string, Toll> cuts = new Dictionary<string, Toll>(); public Toll Of(string app) { Toll c; if (!cuts.TryGetValue(app, out c)) cuts[app] = c = Toll.Of(Wallet, Fare.Tree(Fare.Read("market/ajaxfeestructure/?appid=" + app))); if (c == null) throw new SteamNo("lost", Lang.T("A Steam não disse a taxa deste jogo. Sem ela, não vendo.")); return c; } }
+        public sealed class Purse_ { public object Wallet; public int Coin; public bool Phone; readonly Dictionary<string, Toll> cuts = new Dictionary<string, Toll>(); /* only what was already asked */ public Toll Had(string app) { Toll c; lock (cuts) return cuts.TryGetValue(app, out c) ? c : null; } public Toll Of(string app) { Toll c = Had(app); if (c == null) { c = Toll.Of(Wallet, Fare.Tree(Fare.Read("market/ajaxfeestructure/?appid=" + app))); lock (cuts) cuts[app] = c; } if (c == null) throw new SteamNo("lost", Lang.T("A Steam não disse a taxa deste jogo. Sem ela, não vendo.")); return c; } }
         internal static Purse_ Purse() { object d = Ai.Get(Ask("market/actions?q=" + Path_("QueryUserBillingInfo")), "data"), w = Ai.Get(d, "wallet_info"); Purse_ p = new Purse_ { Wallet = w, Coin = (int)Num(Ai.Get(w, "wallet_currency")), Phone = Num(Ai.Get(d, "confirmation_type")) == 2 }; if (w == null || !Toll.Known(p.Coin)) throw new SteamNo("lost", Lang.T("A Steam não disse a moeda da sua carteira. Sem ela, não vendo.")); return p; }
         static readonly string[] Where = { "active", "onhold", "pendingconfirmation" };
         /// Everything of the person that is up or waits for the phone. It throws when any part did not come: half a list would hide an offer.
