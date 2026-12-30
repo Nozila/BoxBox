@@ -38,7 +38,7 @@ namespace BoxBox
         byte[] like; DateTime liked;
         /// An effect that never stops cannot be copied colour by colour to a keyboard that keeps them: it gets its own effect of the same kind, once. Null: follow the colours.
         public void Like(byte[] twin) { lock (gate) { if (twin == null && like == null || twin != null && Sonix.Same(twin, like)) return; like = twin; liked = DateTime.UtcNow; } wake.Set(); }
-        public void Show(Rgb[] frame) { lock (gate) { if (Far(frame, next) > 0) moved = clock.Elapsed.TotalSeconds; next = (Rgb[])frame.Clone(); } }
+        public void Show(Rgb[] frame) { bool first = false; lock (gate) { if (Far(frame, next) > 0) { double t = clock.Elapsed.TotalSeconds; first = next == null || t - moved > .4; moved = t; } next = (Rgb[])frame.Clone(); } if (first) wake.Set(); } // it began to move again: whoever rested on a still colour is woken
         internal static uint Word(Rgb c) { return (uint)(c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2)); }
         internal static int Far(Rgb[] a, Rgb[] b) { if (a == null || b == null || a.Length != b.Length) return 255; int d = 0; for (int i = 0; i < a.Length; i++) d = Math.Max(d, Engine.Distance(Word(a[i]), Word(b[i]))); return d; }
         static bool Black(Rgb[] f) { foreach (Rgb c in f) if (Word(c) != 0) return false; return true; }
@@ -74,7 +74,7 @@ namespace BoxBox
                 if (Idle() > 60 && !Black(f)) { Let(false); wake.WaitOne(1000); continue; }
                 if (now >= look) { look = now + 3; int n = Plugged(); if (plugged >= 0 && n != plugged) { Again_(); search = 0; } plugged = n; }
                 if (held.Count == 0 && now >= search) { foreach (ILamp l in Find()) held.Add(new Held { Lamp = l, At = -99 }); search = clock.Elapsed.TotalSeconds + Again; }
-                bool settled = now - last > .4; double soon = settled ? .25 : .1;
+                double kept; lock (gate) kept = (DateTime.UtcNow - liked).TotalSeconds; bool settled = now - last > .4, done = now - last > Calm + 1 && kept > Calm + 1 && held.TrueForAll(delegate(Held h) { return h.Bad == 0; }); double soon = done ? 1 : settled ? .25 : .1; /* done: every one had the time to get the colour that stayed */
                 for (int i = held.Count - 1; i >= 0; i--)
                 {
                     Held h = held[i]; now = clock.Elapsed.TotalSeconds; Sonix own = h.Lamp as Sonix; byte[] twin = null; double since = 0; LampTaste taste = Of(h.Lamp); if (!taste.On) { Logi solo = h.Lamp as Logi; if (mine != null && solo != null && solo.Name == name) { if (!Worn_(h, mine, false)) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); } } else if (h.Sent != null || h.Worn != null || h.Twin != null) { h.Lamp.Free(); h.Sent = null; h.Worn = null; h.Twin = null; } continue; } h.Worn = null; if (own != null && !(Black(f) && now - last >= Calm)) lock (gate) { twin = like; since = (DateTime.UtcNow - liked).TotalSeconds; }
@@ -85,7 +85,7 @@ namespace BoxBox
                     if (h.Twin != null) { h.Twin = null; h.Whole = -99; } if (h.Lamp.Keeps && now - last < Calm) continue; if (!h.Lamp.Keeps && !settled) soon = Math.Min(soon, Math.Max(.01, h.At + h.Lamp.Gap - now)); Rgb[] fit = taste.Fit(f); int far = Far(fit, h.Sent); Blue blue = h.Lamp as Blue; bool whole = now - h.Whole > (blue != null && blue.Hushed ? 2 : 30) && !Dark(); /* it slept, or another program changed it; with the screen off everything stands still */ if (now - h.At < h.Lamp.Gap - .002 || !whole && (far == 0 || far < 8 && !settled)) continue;
                     h.Went(now); if (h.Lamp.Set(fit)) { h.Sent = fit; h.Whole = now; h.Bad = 0; if (!settled && !h.Lamp.Keeps) soon = Math.Min(soon, Math.Max(.01, h.At + h.Lamp.Gap - clock.Elapsed.TotalSeconds)); } else if (++h.Bad >= 3) { h.Lamp.Close(); held.RemoveAt(i); search = Math.Min(search, now + 5); }
                 }
-                if (held.Count != had || now >= tell) { had = held.Count; tell = now + 1; Tell(); } pace.Wait(held.Count == 0 ? 1 : soon);
+                if (held.Count != had || now >= tell) { had = held.Count; tell = now + (done ? 5 : 1); Tell(); } if (pace.Wait(held.Count == 0 ? 1 : soon)) tell = 0;
             }
             catch (Exception) { try { Drop(); } catch (Exception) { held.Clear(); } search = clock.Elapsed.TotalSeconds + 5; story = Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho."); wake.WaitOne(5000); } // a lamp that breaks takes only the lamps with it
             try { Drop(); } catch (Exception) { }

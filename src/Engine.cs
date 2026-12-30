@@ -559,12 +559,8 @@ namespace BoxBox
 
                 double alone = Idle(); // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
                 double step = 1.0 / Repose.Even(Repose.Light(c.Fps, Gentle, alone, c.Effect, s.Speed, s.Colors.Count, cost), c.Effect, s.Speed, s.Brightness / 100), wait = -1;
-                if (failures >= 10 || blind && !c.Match) wait = 2; // do not hammer a firmware that is saying no, nor work for nobody
-                else if (still > .5)
-                {
-                    bool waits = c.Effect == "static" || c.Effect == "typing" || c.Effect == "keys"; // these are woken by a key or a new setting
-                    wait = dim == 0 && !visible || waits && dim == 1 && visible ? 1 : .1;
-                }
+                if (failures >= 10) wait = 2; else if (blind && !c.Match) wait = 10; // do not hammer a firmware that is saying no, nor work for nobody: there is no light of ours to change
+                else if (still > .5) wait = Repose.Still(c.Effect, visible, dim, locked || !c.On);
                 if (wait > 0) { due = -1; wake.WaitOne((int)Math.Max(1, wait * 1000)); continue; }
                 real = clock.Elapsed.TotalSeconds; due = Metre.Next(now, real, step); if (pace.Wait(due - real)) due = -1;
             }

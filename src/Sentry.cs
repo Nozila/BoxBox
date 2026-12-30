@@ -78,6 +78,8 @@ namespace BoxBox
         /// tell: what to say, and whether the phone hears it too.
         public Sentry(Func<bool> game, Action<string, bool> tell) { this.game = game; this.tell = tell; }
         public void Start() { timer = new Timer(delegate { try { Look(); } catch (Exception) { } /* a camera with a problem must not close the program */ }, null, 6000, 5000); }
+        /// Milliseconds between two looks. With no camera on guard there is only the wait for somebody to switch one on.
+        internal static int Every(int cameras) { return cameras == 0 ? 20000 : 5000; } int every = 5000;
         internal void Look()
         {
             if (!Monitor_()) return; try
@@ -86,7 +88,7 @@ namespace BoxBox
                 {
                     seen = now; playing = play; Cams c = Cams.Now; HashSet<string> keep = new HashSet<string>(); foreach (Cam x in c.All) { if (!x.Guard.On) continue; Cam cam = x; string mark = Ai.Js().Serialize(x) + play; keep.Add(x.Id); Post old; if (posts.TryGetValue(x.Id, out old)) { if (old.Mark == mark) continue; old.Eye.Dispose(); } Post p = new Post(cam, this) { Mark = mark }; posts[x.Id] = p; p.Eye = new Peeper(play && cam.Shot != null ? new Cam { Id = cam.Id, Ip = cam.Ip, Shot = cam.Shot } : cam, false, play ? 2000 : 500, delegate(Shot_ s) { p.See(s, DateTime.Now); }); } foreach (string id in new List<string>(posts.Keys)) if (!keep.Contains(id)) { posts[id].Eye.Dispose(); posts.Remove(id); }
                 }
-                if ((DateTime.Now - swept).TotalHours >= 1) { swept = DateTime.Now; Incidents.Sweep(Cams.Now, DateTime.Now); }
+                if ((DateTime.Now - swept).TotalHours >= 1) { swept = DateTime.Now; Incidents.Sweep(Cams.Now, DateTime.Now); } int next = Every(posts.Count); if (timer != null && next != every) { every = next; timer.Change(next, next); }
             }
             finally { System.Threading.Monitor.Exit(turn); }
         }

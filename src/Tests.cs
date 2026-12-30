@@ -30,6 +30,7 @@ namespace BoxBox
             if (part == 0 || part == 2)
             {
                 Timed(Writes_);
+                Timed(Wakes_);
                 Timed(Install_);
                 Timed(Return_);
                 Timed(Uninstall_);
