@@ -1389,7 +1389,6 @@ Ensinar uma tarefa	Teach a task
 Entende imagens.	Understands images.
 Entende melhor que o E2B e ocupa mais. Entende imagens.	Understands better than E2B and takes more space. Understands images.
 Entender mensagens de voz	Understand voice messages
-Entendi	Got it
 Entendi o risco, continuar	I understand the risk, continue
 Enter aqui pode enviar a mensagem. Envio?	Enter here may send the message. Should I send it?
 Enter envia. O microfone ao lado liga a conversa por voz.	Enter sends. The microphone next to it starts a voice conversation.
@@ -1657,7 +1656,6 @@ Formato	Shape
 Foto.jpg	Photo.jpg
 Frequência dos raios	Lightning frequency
 Funciona em qualquer programa. Durante uma tarefa, o mesmo atalho para tudo.	Works in any program. During a task, the same shortcut stops everything.
-Funciona sem internet depois de baixado. Só ocupa memória enquanto o microfone estiver ligado.	Works without internet once downloaded. It only uses memory while the microphone is on.
 Funcionando.	Working.
 Fundo	Background
 Fundo escuro com relâmpagos aleatórios.	Dark background with random lightning.
@@ -3376,7 +3374,6 @@ arrastar, que eu ainda não sei repetir	dragging, which I cannot repeat yet
 arroz 5 quilos 25 reais	rice 5 kilos 25 dollars
 até	until
 até 	up to 
-baixar 	download 
 bateria	battery
 bonita e pesada	beautiful and demanding
 box-bot@suaequipe.zulipchat.com	box-bot@yourteam.zulipchat.com
@@ -7968,3 +7965,6 @@ Entre nos dois com a mesma conta. Eu percebo sozinho quando este computador esti
 Para começar, sem chave e sem instalar nada. Um toque liga, e só o que você pedir a ela vai para o endereço dela:	To start, with no key and nothing to install. One tap connects it, and only what you ask of it goes to its address:
 Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular. Eu percebo quando ele aparecer.	No paired phone. In Bluetooth, in Windows, add your phone. I notice when it shows up.
  Não consegui conferir o Tailscale. Tento de novo em um minuto.	 I could not check Tailscale. I try again in a minute.
+. Quando terminar, o microfone liga e ele passa a atender pelo nome.	. When it finishes, the microphone turns on and it starts answering to its name.
+São 45 MB. Ligar “Atender pelo nome” já baixa. Depois funciona sem internet e só ocupa memória com o microfone ligado.	It is 45 MB. Turning on “Answer to its name” downloads it. After that it works offline and only uses memory with the microphone on.
+baixar e ligar, 	download and turn on, 
