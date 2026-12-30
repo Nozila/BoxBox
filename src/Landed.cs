@@ -14,7 +14,7 @@ namespace BoxBox
         static readonly Regex Small = new Regex("^(?:de|da|do|das|dos|em|na|no|nas|nos|a|o|as|os|e|com|para|pra|por|ao|hoje|agora|the|of|in|at|to|and|is|now|today)$");
         /// The lines of a screen that tell something. Kept from every screen it went through, to know which one is new.
         internal static List<string> Rows(string screen) { List<string> l = new List<string>(); foreach (Match m in Row_.Matches(screen ?? "")) l.Add(m.Groups[1].Value.Trim()); foreach (Match m in Tab_.Matches(screen ?? "")) l.Add(m.Groups[1].Value.Trim()); return l; }
-        static string Number(string w) { int i = w == "uma" ? 1 : w == "duas" ? 2 : Array.IndexOf(Units, w); return i < 0 ? w : i.ToString(); }
+        static string Number(string w) { if (w == "normal" || w == "original" || w == "default" || w == "standard") return "padrao"; int i = w == "uma" ? 1 : w == "duas" ? 2 : Array.IndexOf(Units, w); return i < 0 ? w : i.ToString(); }
         static bool Digits(string w) { return Regex.IsMatch(w, @"^\d+$"); }
         /// What is wanted, without what is refused ("inteira não"), without how it was ("tá em polegada", "de terça pra quinta") and without what goes away ("troca a Ana por Bia").
         internal static string Wanted(string request)
@@ -25,7 +25,7 @@ namespace BoxBox
         /// "Bota em centímetro": "Régua em polegadas" became "Régua em centímetros". The new line, or null. Every word that changed has to be of the request, and every number of the request has to be there.
         internal static string Turned(string request, ICollection<string> was, string screen)
         {
-            if (was == null || was.Count == 0 || Runner.Asks(request) || Wits.Asked(request) || Wits.Then(request) != null) return null; string t = Wanted(request); if (Regex.IsMatch(t, @"\b(?:depois|tambem|cada|todos|todas|then|also|each|all|every)\b|\be (?:o|a|os|as|um|uma|pro|pra|no|na)\b") || Orders.Matches(t).Count > 1) return null;
+            if (was == null || Runner.Asks(request) || Wits.Asked(request) || Wits.Then(request) != null) return null; string t = Wanted(request); if (Regex.IsMatch(t, @"\b(?:depois|tambem|cada|todos|todas|then|also|each|all|every)\b|\be (?:o|a|os|as|um|uma|pro|pra|no|na)\b") || Orders.Matches(t).Count > 1) return null;
             List<string> ask = Talk.Words(t).ConvertAll<string>(Number), old = new List<string>(); foreach (string w in was) old.AddRange(Talk.Words(w)); foreach (Match m in Regex.Matches((request ?? "").Trim(), @"(?<=[\p{Ll},] )\p{Lu}\p{Ll}{2,}")) if (Talk.Plain(screen).IndexOf(Talk.Plain(m.Value), StringComparison.Ordinal) < 0) return null; /* somebody was named, and is not here */
             foreach (string line in Rows(screen))
             {
@@ -63,6 +63,27 @@ namespace BoxBox
         internal static bool Offtopic(string request, string line, string screen)
         {
             if (!Runner.Asks(request)) return false; Match m = Regex.Match(Talk.Plain(request ?? ""), @"\b(?:fala|falam|trata|tratam|explica|explicam|ensina|talks|tells|explains) (?:mal |bem )?(?:(?:de|do|da|dos|das|sobre|about|of|a|o|as|os|the|como) )*([a-z]{4,})"); if (!m.Success) return false; string head = Regex.Match(screen ?? "", @"^Janela: [^\r\n]*").Value; return !Talk.Words((line ?? "") + " " + head).Exists(delegate(string w) { return Wits.Twin_(w, m.Groups[1].Value); });
+        }
+        static readonly Regex Day_ = new Regex(@"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?![\d/])");
+        static DateTime? Dated_(string s) { Match m = Day_.Match(s ?? ""); DateTime d; return m.Success && DateTime.TryParseExact(m.Value, "d/M/yyyy", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) ? (DateTime?)d : null; }
+        /// "A farinha de milho tá vencida?", with "Farinha de milho, vence em 15/03/2027": the calendar answers, and not a guess. Today is what the screen says it is, or what the clock says. The only line whose whole name was asked about.
+        internal static string Stale(string request, string screen, DateTime today)
+        {
+            string t = Talk.Plain(request ?? ""); if (!t.Contains("?") || Regex.IsMatch(t, @"\b(?:qual|quais|quant[oa]s?|quando|que dia|which|when|how)\b")) return null; bool gone = Regex.IsMatch(t, @"\b(?:vencid[oa]s?|venceu|venceram|expirou|expirad[oa]s?|expired|fora da validade|passou da validade)\b"), good = Regex.IsMatch(t, @"\b(?:(?:na|dentro da) validade|ainda (?:vale|esta valend\w+|ta valend\w+)|still valid)\b"); if (gone == good) return null;
+            Match now = Regex.Match(Talk.Plain(screen ?? ""), @"\b(?:hoje|today)(?: e| is)?:? (\d{1,2}/\d{1,2}/\d{4})"); if (now.Success) today = Dated_(now.Groups[1].Value) ?? today; List<string> ask = Talk.Words(t); string one = null; DateTime end = today;
+            foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:item|texto) (.+?)(?:\s*\[[^\]]*\])*\s*$")) { string l = m.Groups[1].Value; DateTime? d = Dated_(l); if (d == null || Day_.Matches(l).Count != 1 || !Regex.IsMatch(Talk.Plain(l), @"\b(?:venc|valid|expir)")) continue; List<string> name = Talk.Words(Regex.Split(l, "[,:;(]")[0]).FindAll(delegate(string w) { return w.Length > 2 && !Small.IsMatch(w) && !Regex.IsMatch(w, "^(?:venc|valid|expir)"); }); if (name.Count == 0 || !name.TrueForAll(delegate(string w) { return ask.Exists(delegate(string a) { return a == w || Wits.Twin_(a, w); }); })) continue; if (one != null) return null; one = l; end = d.Value; }
+            return one == null ? null : (end.Date < today.Date == gone ? Lang.T("Sim") : Lang.T("Não")) + ". " + one.TrimEnd('.') + ".";
+        }
+        /// "Sopa em vez de macarrão", and the button only takes away, with another one beside it that changes one thing for another. That one, or null.
+        internal static string Swap(string request, string label, IEnumerable<string> others)
+        {
+            if (!Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:em vez d[eoa]s?|no lugar d[eoa]s?|instead of|rather than|(?:troc|substitu|replac)\w* .+ (?:por|pel[oa]|with|by))\b") || !Regex.IsMatch(Talk.Plain(label ?? "").Trim(), @"^(?:tirar|remover|apagar|excluir|deletar|remove|delete|erase)\b")) return null; foreach (string o in others) if (Regex.IsMatch(Talk.Plain(o ?? "").Trim(), @"^(?:trocar|mudar|substituir|alterar|change|replace|swap)\b")) return o; return null;
+        }
+        /// "Tira a falta da Helena", and the line still says "Helena, falta justificada": what had to go is there, beside the name. That line, or null.
+        internal static string Still(string request, string screen)
+        {
+            if (Runner.Asks(request)) return null; Match m = Regex.Match(Talk.Plain(request ?? ""), @"\b(?:tir(?:a|e|ar)|remov(?:a|e|er)|apag(?:a|ue|ar)|remove|delete|clear) (?:a|o|as|os|the|essa|esse) ([a-z]{4,}) (?:del[ae]|d[aoe]|from|of)\b"); if (!m.Success) return null; List<string> who = new List<string>(); foreach (Match n in Regex.Matches((request ?? "").Trim(), @"(?<=[\p{Ll},.] )\p{Lu}\p{Ll}{2,}")) who.Add(Talk.Plain(n.Value)); if (who.Count != 1) return null;
+            foreach (Match r in Item_.Matches(screen ?? "")) { List<string> l = Talk.Words(r.Groups[1].Value); if (l.Contains(who[0]) && l.Contains(m.Groups[1].Value) && l.IndexOf(who[0]) < l.IndexOf(m.Groups[1].Value)) return r.Groups[1].Value.Trim(); } return null;
         }
         /// "Fechei uma aba sem querer": "Reabrir aba fechada" was pressed, and there is a line that was not there, saying "reaberta". What was pressed has to be about what was asked, by two words.
         internal static string Redid(string request, string pressed, ICollection<string> was, string screen)
