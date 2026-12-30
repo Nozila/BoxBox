@@ -164,13 +164,13 @@ impl Talker<'_> {
                 Some(Reply::Goes(wish)) if shelf::order(&wish).0 == tasks::TOOL => Ruled::Says(tasks::agreed(d, &shelf::data(&wish), now)),
                 Some(Reply::Goes(wish)) => Ruled::Goes(wish),
                 Some(Reply::Says(says)) => Ruled::Says(says),
+                // Before the hours: the one in "chego às oito" is of the letter. It is what the person wrote, and not its translation.
+                None if letter => Ruled::Letter(post::writes(&what)?),
                 None => match self.shell(&what, d, now).or_else(|| goals::answer(text, d, now, self.minded)).or_else(|| self.task(text, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
                     Some(says) => Ruled::Says(says),
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
                         None if post::asked(text).is_some() => Ruled::Mail(post::asked(text)?),
-                        // What is written is what the person wrote, and not its translation.
-                        None if letter => Ruled::Letter(post::writes(&what)?),
                         None if gifts::asked(text) => Ruled::Gifts,
                         None => match own(own::first(text)) {
                             Some(o) => Ruled::Own(o),
