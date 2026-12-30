@@ -5209,7 +5209,6 @@ Segurar o clock daqui em diante	Hold the clock from here on
 O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card does not ask for more voltage.
 Testar a curva	Test the curve
 , original	, stock
-Ler de novo	Read again
 Lendo	Reading
 Quanto clock a placa faz em cada voltagem	How much clock the card reaches at each voltage
 A curva está como veio de fábrica	The curve is as it came from the factory
@@ -7147,7 +7146,6 @@ O Windows não abriu a janela de desinstalar. Tente de novo.	Windows did not ope
 O Windows não deixou colar agora. Tente de novo.	Windows did not allow pasting now. Try again.
 Não consegui guardar a imagem colada.	I could not save the pasted image.
 O arquivo da conversa não abriu.	The file of the conversation did not open.
-Conferir	Check
  O painel está desligado aqui, mas o Tailscale pode continuar com o endereço dele.	 The panel is off here, but Tailscale may still keep its address.
  Não consegui ler o que a tela aceita. Tento de novo ao abrir outro jogo.	 I couldn't read what the screen accepts. I try again when another game is opened.
  Não consegui ler o driver. Tento de novo quando você voltar a este jogo.	 I couldn't read the driver. I try again when you come back to this game.
