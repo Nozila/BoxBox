@@ -8,6 +8,8 @@ use std::time::{Duration, Instant};
 fn folder(name: &str) -> PathBuf {
     let f = std::env::temp_dir().join(format!("boxbox-de-verdade-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&f);
+    // The language of the system is not the same in every machine.
+    std::fs::create_dir_all(&f).and_then(|()| std::fs::write(f.join("idioma.txt"), "pt")).expect("a folder");
     f
 }
 
@@ -87,5 +89,29 @@ fn a_reminder_rings_at_its_time() {
     assert!(at.saturating_duration_since(after) <= Duration::from_secs(8 + grace), "{:?}", at.saturating_duration_since(after));
     assert_eq!(says(&folder, "meus lembretes"), "Nada marcado.");
     assert_eq!(says(&folder, "soneca de 1 hora"), "Adiei para daqui a 1 hora.");
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+/// What opens by itself ends when the person took it off: the file is gone, and nothing is left working in the background.
+#[cfg(unix)]
+#[test]
+fn what_opens_by_itself_lives_while_its_file_does() {
+    let folder = folder("sozinho");
+    let file = folder.join(if cfg!(target_os = "macos") { "Library/LaunchAgents/com.boxbox.avisa.plist" } else { ".config/autostart/boxbox-avisa.desktop" });
+    std::fs::create_dir_all(file.parent().expect("a folder")).and_then(|()| std::fs::write(&file, "Box Box, avisos")).expect("written");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_boxbox-linha"));
+    child.args(["avisa", "--sozinho"]).arg(&folder).env("HOME", &folder).env_remove("XDG_CONFIG_HOME").stdin(Stdio::null()).stdout(Stdio::piped());
+    let mut child = Open(child.spawn().expect("it runs"));
+    std::thread::sleep(Duration::from_secs(4));
+    assert!(child.0.try_wait().expect("it is there").is_none(), "it goes on while the file is there");
+    std::fs::remove_file(&file).expect("it is gone");
+    let until = Instant::now() + Duration::from_secs(20);
+    while child.0.try_wait().expect("it is there").is_none() {
+        assert!(Instant::now() < until, "it did not end");
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    let mut said = String::new();
+    child.0.stdout.take().expect("its words").read_to_string(&mut said).expect("text");
+    assert_eq!(said, "");
     let _ = std::fs::remove_dir_all(folder);
 }

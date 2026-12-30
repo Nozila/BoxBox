@@ -1232,7 +1232,7 @@ pub fn pending(request: &str, past: &str, screen: &str) -> Option<String> {
     if !form && !marked.hit(screen) {
         return None;
     }
-    let keeps = rx!(r"^(?:ok|salvar|save|aplicar(?: filtros?)?|apply(?: filters?)?|conclui(?:r|do)|done|(?:ver|mostrar|exibir|show|see)(?: \d+)? (?:resultados?|results?|produtos?|items?|itens))$");
+    let keeps = rx!(r"^(?:ok|salvar|save|aplicar(?: filtros?)?|apply(?: filters?)?|conclui(?:r|do)|done|(?:ver|mostrar|exibir|show|see)(?: \d+)? (?:resultados?|results?|produtos?|items?|itens)|(?:usar|aplicar|definir|confirmar|escolher|ativar|trocar para|mudar para|use|apply|set|choose|confirm) (?:est[ea]s?|ess[ea]s?|this|these)(?: [\p{L}]+){0,2}|iniciar|comecar|start)$");
     let buttons = rx!(r"(?m)^\s*\d+ botão ([^\[\]\r\n]{2,30}?)\s*$").all(screen);
     buttons.iter().map(|m| group(m, 1).trim()).find(|b| keeps.hit(&whole(b)) && b.to_lowercase() != last.to_lowercase()).map(str::to_owned)
 }

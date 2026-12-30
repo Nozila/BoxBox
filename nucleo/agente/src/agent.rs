@@ -3,7 +3,7 @@
 //! or a limit is reached. The screen, the AI, the person and the time come from outside, so all of it runs without any of them.
 //!
 //! What stays only in the C# for now: drawings and choosing an account by its picture.
-use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
+use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, owed, pending, reached, seeks, settings, single, stepped, switched, toward, undone, unpicked, whole, widens};
 use crate::clock::Moment;
 use crate::detour::{self, Detour};
 use crate::direct::{self, Shops};
@@ -14,12 +14,13 @@ use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost,
 use crate::hope;
 use crate::inquiry::Net;
 use crate::json::Json;
+use crate::landed;
 use crate::keen::{already, front, proved};
 use crate::method::{self, ahead, busy, delivers, lean, searches};
 use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{held, since, Native};
 use crate::near;
-use crate::news::{all, news};
+use crate::news::news;
 use crate::apps::named;
 use crate::parts;
 use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
@@ -266,6 +267,8 @@ struct Thinking {
     viewed: HashSet<String>,
     /// The screens that were already checked because a step changed nothing.
     judged: HashSet<String>,
+    /// The lines of every screen it went through.
+    lines: HashSet<String>,
     blanks: usize,
     /// It asked for the picture of the window, and whether this round has one.
     eyes: bool,
@@ -1304,6 +1307,16 @@ impl<'a> Agent<'a> {
                 return Ok(Some(good(format!("{}.", upper(shown.trim_end_matches('.'))))));
             }
         }
+        // It did what was asked and did not notice.
+        if open_window(&self.look.sight) {
+            let screen = list(&self.look.sight, 9000);
+            if t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 {
+                if let Some(came) = self.landed(t, &screen) {
+                    return Ok(Some(good(format!("{}.", upper(came.trim_end_matches('.'))))));
+                }
+            }
+            t.lines.extend(landed::rows(&screen));
+        }
         let (claim, calm) = (t.claimed.take(), t.choice.is_none() && !typed && !asking);
         let end = match claim {
             Some(claim) if calm && t.did_last > 0 => self.over(mind, t, &claim)?,
@@ -1499,6 +1512,18 @@ impl<'a> Agent<'a> {
         Ok(Some(good(if says.is_empty() { "Pronto.".to_owned() } else { format!("{}.", upper(says)) })))
     }
 
+    /// A line that was on no screen before came to say what was asked, and nothing is waiting to be clicked.
+    fn landed(&self, t: &Thinking, screen: &str) -> Option<String> {
+        let (request, past, last) = (&self.request, self.past(t.small), self.done.last()?);
+        if owed(request, &past, screen).or_else(|| pending(request, &past, screen)).or_else(|| unpicked(request, &past, screen)).is_some() {
+            return None;
+        }
+        landed::turned(request, &t.lines, screen).or_else(|| {
+            let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen));
+            if last.verb == "clicar" { ends() } else { None }
+        })
+    }
+
     /// It said that it was over together with the last steps. None when the screen does not show that.
     fn over(&mut self, mind: &dyn Mind, t: &Thinking, claim: &str) -> Result<Option<End>, Halt> {
         if self.done.is_empty() || !open_window(&self.look.sight) {
@@ -1669,7 +1694,7 @@ impl<'a> Agent<'a> {
     fn answer(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, user: (&str, Option<&[u8]>)) -> Result<Option<End>, Halt> {
         let clicked = self.clicked();
         let past = |n: &str| clicked.contains(&whole(n));
-        let sure = if t.small && !page.shut && t.stuck > 0 && !page.typed { untried(&t.places, &page.seen, &self.request, &past) } else { None };
+        let sure = if t.small && !page.shut && t.stuck > 0 && !page.typed { untried(&t.places, &page.seen, &self.request, &past).or_else(|| landed::entry(&self.request, &page.seen, &past)) } else { None };
         let sure = sure.filter(|s| self.peeked.insert(format!("volta {s}")));
         let (lines, fault) = match &sure {
             Some(name) => {
@@ -2048,15 +2073,19 @@ impl<'a> Agent<'a> {
         }
         let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();
         // Which one is the last, and yes or no, are not left to the way it was said.
+        // With the kind of each line: the sums, the dates and the comparisons read it that way.
+        let whole = list(&page.seen, 9000);
         if t.small && asking && !text.is_empty() {
-            let whole = all(&page.seen);
             let right = top(&request, &text, &whole, self.day, self.month_first);
             if let Some(right) = right.or_else(|| turn(&request, &text, &whole)).or_else(|| settle(&request, &text, &whole, &|s| yes_no(mind, &request, s))) {
                 text = right;
             }
         }
+        if t.small && landed::offtopic(&request, &format!("{text} {whole}"), &whole) && t.doubts.insert(format!("assunto {}", mark(&page.seen))) {
+            return Ok(self.wait(t, format!("quis responder “{}” -> isso é de outro assunto, e esta tela não fala do que a pessoa perguntou: volte e abra outra parte", short(&text, 90))));
+        }
         if asking {
-            match reckon(mind, &request, &text, &all(&page.seen)) {
+            match reckon(mind, &request, &text, &whole) {
                 Some(Reckoned::Is(sum)) => {
                     a.end = Some(sum);
                     return Ok(Next::Leave);
@@ -2076,6 +2105,10 @@ impl<'a> Agent<'a> {
             return Ok(Next::Leave);
         }
         if empty(&request, &text) {
+            if t.small && self.enter()? {
+                t.bad = Some(NOT_YET.to_owned());
+                return Ok(Next::Leave);
+            }
             t.blanks += 1;
             if t.blanks <= 3 {
                 return Ok(self.wait(t, "quis terminar dizendo que a resposta não aparece -> então ela está em outra tela: abra o item, a aba ou o menu que tem a ver com o pedido"));
@@ -2201,7 +2234,7 @@ impl<'a> Agent<'a> {
         let last = self.done.last().cloned().unwrap_or_default();
         let verb = s.verb.as_str();
         let away = verb == "tecla" && escapes(&s);
-        if t.did_last > 0 && !asking && (away || matches!(verb, "perguntar" | "passar" | "esperar")) {
+        if t.did_last > 0 && !asking && (away || matches!(verb, "pronto" | "perguntar" | "passar" | "esperar")) {
             if let Some(keep) = unsaved(&self.request, &last.target, seen, &past) {
                 self.person.because("A opção já estava escolhida, e faltava salvar.");
                 return click(&keep);
@@ -2318,7 +2351,10 @@ impl<'a> Agent<'a> {
             }
         }
         let presses = matches!(s.verb.as_str(), "clicar" | "duplo");
-        let bad = unreal(&mut s, &page.seen).or_else(|| self.turning(t, &s));
+        let keys: Vec<&str> = page.seen.spots.iter().filter(|x| !x.off && matches!(x.kind.as_str(), "botão" | "menu")).map(|x| x.name.as_str()).collect();
+        let right = landed::swap(&self.request, &s.target, &keys).filter(|_| s.verb == "clicar");
+        let right = right.map(|r| format!("isso não é o que foi pedido, e o botão certo está nesta mesma tela: use “{}”", short(r, 40)));
+        let bad = right.or_else(|| unreal(&mut s, &page.seen)).or_else(|| self.turning(t, &s));
         let bad = bad.or_else(|| if same { self.boxes.undo(&s, &page.seen) } else { None });
         let bad = bad.or_else(|| {
             let usable = page.seen.spots.iter().filter(|x| !x.off && !matches!(x.kind.as_str(), "texto" | "escrito"));
@@ -2447,6 +2483,10 @@ impl<'a> Agent<'a> {
                 return Ok(None);
             }
             return Err(fault.into());
+        }
+        if t.small && t.did == 0 && !a.asked && self.enter()? {
+            (t.did_last, t.mute, t.before) = (1, 0, Some(page.seen.clone()));
+            return Ok(None);
         }
         t.did_last = t.did;
         t.mute = if t.did == 0 && t.bad.is_none() && !a.asked { t.mute + 1 } else { 0 };
