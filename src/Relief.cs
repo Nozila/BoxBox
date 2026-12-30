@@ -87,8 +87,8 @@ namespace BoxBox
         [ThreadStatic] internal static bool Inside;
         /// "agent" while the agent works: what it checks along the way is part of the same job.
         internal static volatile string Working;
-        internal sealed class Said { public string Who, Why; public bool Stood; /* in the place of another one */ internal string Line { get { return Who + "." + (Why == null ? "" : " " + Why + "."); } } }
-        [ThreadStatic] static Said mine; internal static volatile Said Last;
+        internal sealed class Said { public string Who, Why; public Place Once; /* the warning in it is given only once */ public bool Stood; /* in the place of another one */ internal string Line { get { return Who + "." + (Why == null ? "" : " " + Why + "."); } } }
+        [ThreadStatic] static Said mine; internal static Said Mine { get { return mine; } set { mine = value; } } internal static volatile Said Last; /* Gave: who answered the last request of this thread */ [ThreadStatic] internal static Place Gave;
 
         // ---- why, and for how long
         internal static string Why(AiError e) { return e.Code == -7 ? "game" : e.Code == -6 || e.Code == -11 ? "cap" : e.Code == -3 ? "slow" : e.Code == -10 ? "full" : e.Code == 402 || e.Code == 429 && e.Daily ? "day" : e.Code == 429 ? "minute" : e.Code == 401 || e.Code == 403 ? "key" : e.Code == 404 ? "gone" : e.Code == -13 ? "plan" : e.Code == -14 ? "rules" : "down"; }
@@ -130,7 +130,7 @@ namespace BoxBox
         /// The first of the person always stays, even without a key, for the reason to be told. The others only when they are ready.
         static List<Place> Line(Thinker c, string kind, bool pictures)
         {
-            List<Place> l = c.Seats(); for (int i = l.Count - 1; i > 0; i--) if (!c.Able(l[i])) l.RemoveAt(i); if (Inside) l.RemoveAll(delegate(Place x) { return !c.Here(x.Maker); }); string want = c.Rules.Kind ? c.Rules.For(kind, pictures) : null; int at = want == null ? -1 : l.FindIndex(delegate(Place x) { return x.Key == want; }); if (at > 0) { Place x = l[at]; l.RemoveAt(at); l.Insert(0, x); } return l;
+            List<Place> l = c.Seats(); for (int i = l.Count - 1; i > 0; i--) if (!c.Able(l[i])) l.RemoveAt(i); if (Inside) l.RemoveAll(delegate(Place x) { return !c.Here(x.Maker); }); string want = c.Rules.Kind ? c.Rules.For(kind, pictures) : null; int at = want == null ? -1 : l.FindIndex(delegate(Place x) { return x.Key == want; }); if (at > 0) { Place x = l[at]; l.RemoveAt(at); l.Insert(0, x); } return kind == "agent" || pictures ? l : Fluent.Sort(c, l);
         }
 
         // ---- asking
@@ -141,7 +141,7 @@ namespace BoxBox
         /// stream: a picture that may not go is left out and the words go on. quit: the person said stop. spoke: part of the answer was already used, so nobody can start over.
         internal static T Go<T>(string kind, object input, int ms, bool stream, Func<bool> quit, Func<bool> spoke, Ask_<T> ask)
         {
-            Thinker c = Thinker.Now; Swap s = c.Rules; bool pics = Pictures(input), mid = Ai.Got(input), waited = false; string chief = c.Seats()[0].Key; bool home = c.Here(c.Use); List<Place> line = Line(c, Working ?? kind, pics); if (line.Count == 0) throw new AiError(-1); Stopwatch clock = Stopwatch.StartNew(); AiError first; string front;
+            Thinker c = Thinker.Now; Swap s = c.Rules; bool pics = Pictures(input), mid = Ai.Got(input), waited = false; Gave = null; string chief = c.Seats()[0].Key; bool home = c.Here(c.Use); List<Place> line = Line(c, Working ?? kind, pics); if (line.Count == 0) throw new AiError(-1); Stopwatch clock = Stopwatch.StartNew(); AiError first; string front;
             again: first = null; front = null; double soon = 0; List<Place> go = new List<Place>(), late = new List<Place>(); foreach (Place x in line) { Rest r = line.Count > 1 ? Of(x.Key) : null; if (r == null || !s.On(r.Why)) go.Add(x); else { late.Add(x); if (x == line[0]) front = Word(r.Why) + Lang.T(", descansa até ") + Hour(r.Until); } } go.AddRange(late); // whoever rests is only asked again when nobody else could answer
             for (int i = 0; i < go.Count; i++)
             {
@@ -153,7 +153,7 @@ namespace BoxBox
                 {
                     if (mid && (first != null || !Owns(x.Key, input, x == line[0]))) { told = true; give = Ai.Told(give); } int most = s.Slow && s.Wait > 0 && more && (stream || ms < 90000) ? s.Wait * 1000 : 0; /* a long job, like a drawing, has its own time; the agent answering line by line is not one, and there the person is waiting */ T got; Ai.Spoke = Ai.Slip = null;
                     try { got = ask(x, give, most, line.Count == 1); } catch (AiError z) { if (!mid || told || z.Code != 400 && z.Code != -2 && z.Code < 500 || Flight.Shut) throw; got = ask(x, Ai.Told(give), most, line.Count == 1); }
-                    if (quit != null && quit()) return got; if (Kept(x.Key) != null) Free(x.Key); Own(got, x.Key); Note(x, line[0], chief, front, first); return got;
+                    if (quit != null && quit()) return got; if (Kept(x.Key) != null) Free(x.Key); Own(got, x.Key); Gave = x; Note(c, x, line[0], chief, front, first); return got;
                 }
                 catch (AiError z) { e = z; }
                 if (e.Code == -9 || Flight.Shut || spoke != null && spoke()) throw e; e.Who = x.Maker; e.Which = x.Model == null ? null : x.Name; why = Why(e); Rest had = Kept(x.Key); int times = (had == null ? 0 : had.Times) + 1; DateTime? until = Until(e, times, line.Count > 1 ? s.Back : 0, Bill.Clock()); if (until != null) Put(new Rest { Key = x.Key, Until = Store.Stamp(until.Value), Why = why, Times = times }); if (e.Pause > 0 && (e.Code == 429 || e.Code >= 500) && (soon == 0 || e.Pause < soon)) soon = e.Pause;
@@ -163,10 +163,10 @@ namespace BoxBox
         }
 
         // ---- telling
-        static void Note(Place x, Place front, string chief, string why, AiError first)
+        static void Note(Thinker c, Place x, Place front, string chief, string why, AiError first)
         {
-            Said n = new Said(); string maker = BoxBox.Maker.Get(x.Maker).Name.Split(',')[0], model = Ai.Spoke != null && x.Maker == "gemini" ? Ai.Spoke : x.Name; n.Who = model == maker ? maker : model + ", " + maker; bool stood = x.Key != front.Key; n.Stood = stood; if (stood) n.Why = Lang.T("No lugar de ") + front.Name + ": " + (why ?? Word("down")); else if (x.Key != chief) n.Why = Lang.T("Você pôs ela para este tipo de pedido"); else if (Ai.Slip != null) n.Why = Ai.Slip;
-            if (stood) Ai.Stood = (first != null ? first.Say : Talk.Upper(front.Name) + ": " + why + ".") + Lang.T(" Quem trabalhou foi a reserva: ") + x.Name + "."; mine = Last = n;
+            Said n = new Said(); string maker = BoxBox.Maker.Get(x.Maker).Name.Split(',')[0], model = Ai.Spoke != null && x.Maker == "gemini" ? Ai.Spoke : x.Name; n.Who = model == maker ? maker : model + ", " + maker; bool stood = x.Key != front.Key; n.Stood = stood; if (stood) n.Why = Lang.T("No lugar de ") + front.Name + ": " + (why ?? Word("down")); else if (x.Key != chief) n.Why = Working != null ? Lang.T("Você pôs ela para este tipo de pedido") : Fluent.Instead(c, x, c.Seats()[0]) ?? Lang.T("Você pôs ela para este tipo de pedido"); else if (Ai.Slip != null) n.Why = Ai.Slip;
+            if (stood) Ai.Stood = (first != null ? first.Say : Talk.Upper(front.Name) + ": " + why + ".") + Lang.T(" Quem trabalhou foi a reserva: ") + x.Name + "."; bool once = false; string warn = Working != null ? null : Fluent.Warn(c, x, out once); if (warn != null) { n.Why = n.Why == null ? warn : n.Why + ". " + warn; if (once) n.Once = x; } mine = Last = n;
         }
         /// The engine of this computer was asked by the agent itself, outside the line.
         internal static void Straight(Place x) { if (Working != null) Last = new Said { Who = x.Name + ", " + BoxBox.Maker.Get(x.Maker).Name.Split(',')[0] }; }
@@ -175,7 +175,7 @@ namespace BoxBox
         /// Who gave this answer. null when no AI did.
         internal static string By(string text) { lock (signed) { string[] f = signed.Find(delegate(string[] x) { return x[0] == text; }); return f == null ? null : f[1]; } }
         /// An answer that comes later carries the name of who gave it.
-        internal static Func<string> Signed(Func<string> later) { if (later == null) return null; return delegate { mine = null; string s = later(); if (mine != null) Sign(s, mine.Line); return s; }; }
+        internal static Func<string> Signed(Func<string> later) { if (later == null) return null; return delegate { mine = null; string s = later(); if (mine != null) { Sign(s, mine.Line); if (mine.Once != null) Fluent.Told(mine.Once); } return s; }; }
         /// The agent began, and ended with these words. Whoever stood in is already in the words, with the reason.
         internal static void Begin() { Last = null; Ai.Stood = null; Working = "agent"; }
         internal static void End(string say) { Working = null; Said n = Last; if (n != null) Sign(say, Ai.Stood != null ? n.Who + "." : n.Line); }

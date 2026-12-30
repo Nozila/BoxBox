@@ -9521,3 +9521,18 @@ O pedido é um desenho.	The request is a drawing.
 Antes de dizer que terminei, confiro se cada parte do pedido aparece feita.	Before saying I am done, I check that every part of the request shows as done.
 Só clico em um ponto da imagem depois de achar nela o que procuro.	I only click a point of the picture after finding in it what I am looking for.
 Este passo só acontece se você deixar.	This step only happens if you allow it.
+conversa mal, 	it does not hold a conversation well, 
+a resposta dela não fazia sentido	its answer made no sense
+Você escolheu ela para conversar, mas ela conversa mal: 	You chose it to talk, but it does not hold a conversation well: 
+Ela conversa mal: 	It does not hold a conversation well: 
+acertou 	got 
+ perguntas no teste deste computador	 questions right in the test on this computer
+as últimas respostas dela não faziam sentido	its last answers made no sense
+ Na conversa, acertou 	 In conversation, got 
+ perguntas do teste.	 test questions right.
+Nenhum outro modelo do catálogo cabe neste computador agora.	No other model of the catalogue fits this computer now.
+Baixando 	Downloading 
+. Dá para acompanhar em Ajustes, Voz e IA.	. You can follow it in Settings, Voice and AI.
+ foi feito para conversar e cabe neste computador. Depois de baixar, eu testo. 	 was made for conversation and fits this computer. After the download, I test it. 
+ continua cuidando da tela.	 goes on taking care of the screen.
+Ver os modelos	See the models
