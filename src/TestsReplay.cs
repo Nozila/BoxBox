@@ -11,10 +11,13 @@ namespace BoxBox
     /// Which rules had something to say, and how it goes without one of them. Only the build of the replay calls it: tools/repeticao/instrumenta.py puts it around the rules.
     internal static class Tracer
     {
-        internal static string Off; internal static readonly HashSet<string> Fired = new HashSet<string>();
-        internal static string Go(string name, string v) { if (v == null) return null; if (name == Off) return null; lock (Fired) Fired.Add(name); return v; }
-        internal static bool Go(string name, bool v) { if (!v || name == Off) return false; lock (Fired) Fired.Add(name); return true; }
-        internal static bool? Go(string name, bool? v) { if (v == null || name == Off) return null; lock (Fired) Fired.Add(name); return v; }
+        internal static string Off; internal static string[] Group; /* names turned off together; "Class.*" is all of it */ internal static readonly HashSet<string> Fired = new HashSet<string>(); internal static readonly Dictionary<string, long[]> Spent = new Dictionary<string, long[]>();
+        static bool Out(string name) { return name == Off || Group != null && Array.Exists(Group, delegate(string g) { return g == name || g.EndsWith("*") && name.StartsWith(g.Substring(0, g.Length - 1), StringComparison.Ordinal); }); }
+        /// What each rule took, with the ones it calls inside it.
+        internal static void Cost(string name, long from) { long t = System.Diagnostics.Stopwatch.GetTimestamp() - from; lock (Spent) { long[] s; if (!Spent.TryGetValue(name, out s)) Spent[name] = s = new long[2]; s[0] += t; s[1]++; } }
+        internal static string Go(string name, string v) { if (v == null) return null; if (Out(name)) return null; lock (Fired) Fired.Add(name); return v; }
+        internal static bool Go(string name, bool v) { if (!v || Out(name)) return false; lock (Fired) Fired.Add(name); return true; }
+        internal static bool? Go(string name, bool? v) { if (v == null || Out(name)) return null; lock (Fired) Fired.Add(name); return v; }
     }
     static partial class Tests
     {
@@ -46,19 +49,30 @@ namespace BoxBox
         static void Replay_()
         {
             string file = Environment.GetEnvironmentVariable("BOXBOX_TESTE_GRAVADO"), lists = Environment.GetEnvironmentVariable("BOXBOX_TESTE_LISTAS"), from = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PASTA") ?? "src"; int times; if (!int.TryParse(Environment.GetEnvironmentVariable("BOXBOX_TESTE_VEZES"), out times)) times = 3; bool each = Environment.GetEnvironmentVariable("BOXBOX_TESTE_UMA_A_UMA") == "1", talk = Environment.GetEnvironmentVariable("BOXBOX_TESTE_PASSOS") == "1"; if (file == null || lists == null) { log.Add("      faltou a gravação ou as listas"); return; }
-            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); Func<List<string[]>> had = Apps.Source; Func<string, string> search = Runner.Search; Func<List<object>, string> looks = Native.Ask; Func<string, string, string, string> think = Inquiry.Think; Func<bool> holds = Ai.Holds; Taped_ tape = new Taped_(file); World.Quick = true; try
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Ai.Use(dir); Func<List<string[]>> had = Apps.Source; Func<string, string> search = Runner.Search; Func<List<object>, string> looks = Native.Ask; Func<string, string, string, string> think = Inquiry.Think; Func<bool> holds = Ai.Holds; Taped_ tape = new Taped_(file); World.Quick = true; int kept = Regex.CacheSize, room; if (int.TryParse(Environment.GetEnvironmentVariable("BOXBOX_TESTE_CACHE"), out room)) Regex.CacheSize = room; List<string[]> groups = new List<string[]>(); string sets = Environment.GetEnvironmentVariable("BOXBOX_TESTE_GRUPOS"); if (sets != null) foreach (string l in File.ReadAllLines(sets)) if (l != "" && l[0] != '#') groups.Add(new string[] { l.Split(':')[0], l.Substring(l.IndexOf(':') + 1).Trim() }); try
             {
                 Thinker.Edit(delegate(Thinker t) { t.Use = Motor.Id; t.Models[Motor.Id] = "mage-4b"; }); Ai.Holds = delegate { return true; }; Apps.Source = delegate { return new List<string[]> { new string[] { "Discord", "discord" }, new string[] { "Paint", "mspaint" }, new string[] { "Excel", "excel" }, new string[] { "Steam", "steam" }, new string[] { "Spotify", "spotify" }, new string[] { "Word", "winword" }, new string[] { "Firefox", "firefox" }, new string[] { "Calculadora", "calculatorapp" } }; }; Apps.Forget(); Runner.Search = delegate { return ""; }; Native.Ask = tape.Look; Inquiry.Think = tape.Think; if (!Native.Fits()) { Check("o modelo da gravação é dos que olham a tela", false); return; }
+                if (Environment.GetEnvironmentVariable("BOXBOX_TESTE_CUSTO") == "1") { Clocked_(tape, lists, from); return; }
                 foreach (string n in lists.Split(','))
                 {
                     string[] text = File.ReadAllLines(Path.Combine(from, "laboratorio-" + n + ".txt")); int count = World.Load(text).Count; for (int i = 0; i < count; i++) for (int turn = 0; turn < times; turn++)
                     {
-                        Tracer.Off = null; lock (Tracer.Fired) Tracer.Fired.Clear(); string got = Played_(tape, World.Load(text)[i], turn, talk), rules; lock (Tracer.Fired) { List<string> l = new List<string>(Tracer.Fired); l.Sort(string.CompareOrdinal); rules = string.Join(" ", l.ToArray()); } log.Add("R|" + n + "|" + i + "|" + turn + "|" + got + "|" + rules); if (!each || turn > 0 || got.StartsWith("SEM")) continue;
+                        Tracer.Off = null; Tracer.Group = null; lock (Tracer.Fired) Tracer.Fired.Clear(); string got = Played_(tape, World.Load(text)[i], turn, talk), rules; lock (Tracer.Fired) { List<string> l = new List<string>(Tracer.Fired); l.Sort(string.CompareOrdinal); rules = string.Join(" ", l.ToArray()); } log.Add("R|" + n + "|" + i + "|" + turn + "|" + got + "|" + rules); foreach (string[] g in groups) { Tracer.Group = g[1].Split(' '); log.Add("G|" + g[0] + "|" + n + "|" + i + "|" + turn + "|" + Played_(tape, World.Load(text)[i], turn, false)); } Tracer.Group = null; if (!each || turn > 0 || got.StartsWith("SEM")) continue;
                         foreach (string rule in rules.Split(' ')) { if (rule == "") continue; Tracer.Off = rule; string bare = Played_(tape, World.Load(text)[i], turn, false); if (bare.Split('|')[0] != got.Split('|')[0]) log.Add("A|" + n + "|" + i + "|" + rule + "|" + got.Split('|')[0] + "|" + bare); } Tracer.Off = null;
                     }
                 }
             }
-            finally { Tracer.Off = null; World.Quick = false; Runner.Search = search; Native.Ask = looks; Inquiry.Think = think; Ai.Holds = holds; Apps.Source = had; Apps.Forget(); Wipe(dir); }
+            finally { Regex.CacheSize = kept; Tracer.Group = null; Tracer.Off = null; World.Quick = false; Runner.Search = search; Native.Ask = looks; Inquiry.Think = think; Ai.Holds = holds; Apps.Source = had; Apps.Forget(); Wipe(dir); }
+        }
+        /// The processor time of everything around the model: once to warm up, then the same requests twice with the clock on. In a process of its own, with nothing else running in it.
+        static void Clocked_(Taped_ tape, string lists, string from)
+        {
+            double ms = 0; int looks = 0, acts = 0, all = 0; for (int pass = 0; pass < 3; pass++)
+            {
+                System.Diagnostics.Process me = System.Diagnostics.Process.GetCurrentProcess(); TimeSpan was = me.TotalProcessorTime; if (pass == 1) lock (Tracer.Spent) Tracer.Spent.Clear(); foreach (string n in lists.Split(',')) { string[] text = File.ReadAllLines(Path.Combine(from, "laboratorio-" + n + ".txt")); int count = World.Load(text).Count; for (int i = 0; i < count; i++) { World w = World.Load(text)[i]; Played_(tape, w, pass, false); if (pass == 0) continue; looks += tape.Looks; acts += w.Acts; all++; } }
+                me.Refresh(); if (pass > 0) ms += (me.TotalProcessorTime - was).TotalMilliseconds;
+            }
+            System.Globalization.CultureInfo c = System.Globalization.CultureInfo.InvariantCulture; log.Add("C|" + Regex.CacheSize + "|" + all + "|" + looks + "|" + acts + "|" + ms.ToString("0", c)); List<KeyValuePair<string, long[]>> l = new List<KeyValuePair<string, long[]>>(Tracer.Spent); l.Sort(delegate(KeyValuePair<string, long[]> a, KeyValuePair<string, long[]> b) { return b.Value[0].CompareTo(a.Value[0]); }); for (int i = 0; i < l.Count && i < 25; i++) log.Add("T|" + l[i].Key + "|" + (l[i].Value[0] * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0", c) + "|" + l[i].Value[1]);
         }
         /// Result, seconds the model would have taken, looks, questions, the screen where it ended, the request and what it said.
         static string Played_(Taped_ tape, World w, int turn, bool talk)
