@@ -18,7 +18,7 @@
 <body>
 <div id="app" hidden>
   <header>
-    <div id="top"><img src="icon-192.png" alt="" width="34" height="34"><button id="name" disabled><h1 id="title">Conversa</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><p id="link" role="status"></p><button id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+    <div id="top"><button id="face" aria-label="Box Box"><canvas width="1" height="1" aria-hidden="true"></canvas></button><button id="name" disabled><h1 id="title">Conversa</h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><p id="link" role="status"></p><button id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
     <div id="subs" role="tablist"></div>
     <p id="cut" role="status" hidden></p>
   </header>
@@ -71,10 +71,11 @@
 <div id="veil" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetname" hidden><i></i><h2 id="sheetname" tabindex="-1"></h2><div id="picks"></div></div>
 <div id="view" role="dialog" aria-modal="true" aria-label="Tela do computador" hidden><img alt="Tela do computador"><div><p id="viewwalls" hidden></p><button data-do="again">Atualizar</button><button data-do="close">Fechar</button></div></div>
-<div id="live" role="dialog" aria-modal="true" aria-label="Conversar por voz" hidden><p id="livesaid"></p><button id="orb" aria-describedby="livehow"><i></i><i></i></button><h2 id="livenow" role="status"></h2><p id="livehow" class="sub"></p><button id="liveend" class="act">Encerrar</button></div>
+<div id="live" role="dialog" aria-modal="true" aria-label="Conversar por voz" hidden><p id="livesaid"></p><button id="orb" aria-describedby="livehow"></button><h2 id="livenow" role="status"></h2><p id="livehow" class="sub"></p><button id="liveend" class="act">Encerrar</button></div>
 <p id="toast" role="status" hidden></p>
 <script src="rede.js"></script>
 <script src="idioma.js"></script>
+<script src="rosto.js"></script>
 <script src="fala.js"></script>
 <script src="sessoes.js"></script>
 <script src="tela.js"></script>
