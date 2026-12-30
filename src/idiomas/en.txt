@@ -10413,7 +10413,7 @@ Dizer o que importa	Say what matters
 Ajustar o aviso	Adjust the alert
 , durou 	, lasted 
 Agora, no mesmo lugar	Now, in the same place
-Por onde passou	Where it passed
+Quem viu, em ordem	Who saw it, in order
 Em partes	In parts
 Visto	Seen
 Foi por nada	It was nothing
@@ -10455,7 +10455,7 @@ Agora em todas	Now in all of them
  acontecimentos para ver	 events to review
 , em todas	, in all of them
 Voltar para agora	Back to now
-. Passou por 	. Passed by 
+. Viram, em ordem: 	. Seen, in order, by: 
 Nada se mexeu aqui	Nothing moved here
 Não estava vigiando	It was not watching
 A foto já foi apagada	The photo was already deleted
