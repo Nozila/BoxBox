@@ -3,10 +3,12 @@
 use boxbox_agente::clock::{self, Moment, Remind};
 use boxbox_agente::done::{self, Case, Proof, YesNo};
 use boxbox_agente::form::{self, Form};
+use boxbox_agente::json::Json;
+use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, hope, lists, money, native, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, parts, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -299,6 +301,27 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "quem olha sabe" => Some(native::held(s(0))),
         "faz se não estiver" => checks::then(s(0)),
         "falta fazer" => checks::owed(s(0), s(1), s(2)),
+        "mudou na tela" => Some(news::news(window(s(0)).as_ref(), &screen(1))),
+        "já estava assim" => keen::already(s(0), s(1)),
+        "a tela conta" => keen::told(s(0), s(1), s(2), s(3)),
+        "a opção ficou salva" => keen::saved(s(0), s(1), s(2), s(3)),
+        "a tela prova" => keen::proved(s(0), s(1), s(2), s(3)),
+        "já trata disso" => keen::front(s(0), &window(s(1)).unwrap_or_default(), s(2), &apps::named(s(0), &home(false).apps)),
+        "linha copiada" => yes(native::stands(s(0), s(1), s(2))),
+        "tecla à toa" => yes(native::rests(s(0), s(1), start(s(2)), s(3))),
+        "linhas para escolher" => native::choices(s(0)).map(|l| l.into_iter().map(|r| r.0).collect::<Vec<_>>().join("/")),
+        "a linha responde" => yes(native::speaks(s(0), s(1), s(2))),
+        "quem olha se perde" => {
+            let (mut n, w) = (native::Native::default(), pictured(screen(3), s(4)));
+            let reply = format!("<think>x</think>\nAction: {}\n<tool_call>{{\"name\": \"computer_use\", \"arguments\": {{{}}}}}</tool_call>", s(1), s(2));
+            let said = n.next(s(0), &w, None, s(5), &mut |_| Ok(reply.clone())).expect("an answer");
+            n.found(s(0), &w, said, s(5), &|_| false, &|_, _, _| Json::said(s(6)))
+        }
+        "já está aberto" => runner::here(s(0), &screen(1)),
+        "sim que nega" => yes(done::twisted(s(0))),
+        "está em andamento" => done::going(s(0), s(1), s(2), s(3)),
+        "oferece o pedido" => yes(done::offers(s(0), s(1))),
+        "cresceu ao salvar" => yes(done::came(s(0), s(1), s(2))),
         "o último passo mudou" => native::since(window(s(0)).as_ref(), window(s(1)).as_ref()),
         "quem olha mira" => Some(native::aims(s(0), &s(1).split(';').map(str::to_owned).collect::<Vec<_>>()).join("/")),
         "pedido em inglês" => native::fair(s(0), s(1), s(2)),
@@ -384,6 +407,52 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let n = |i: usize| s(i).parse::<i32>().expect("a number");
             let p = near::part(near::TILES[n(0) as usize], n(1), n(2));
             Some(format!("{} {} {} {}", p.x, p.y, p.w, p.h))
+        }
+        "do que fala" => Some(method::about(s(0)).join(" ")),
+        "campo de busca" => yes(method::searches(s(0))),
+        "ainda carregando" => {
+            let w = window(s(0)).map(|w| Sight { app: if s(2).is_empty() { w.app.clone() } else { s(2).to_owned() }, ..w });
+            yes(method::busy(&w.expect("a window"), s(1)))
+        }
+        "formulário para enviar" => {
+            let w = window(s(0)).map(|w| Sight { app: if s(2).is_empty() { w.app.clone() } else { s(2).to_owned() }, ..w }).expect("a window");
+            yes(method::delivers(w.spots.iter().find(|x| x.name == s(1)).expect("the field"), &w))
+        }
+        "sem ler" => method::ahead(&steps::Line::parse(s(0)).expect("a step"), &screen(1), &screen(2)),
+        "não valeu" => method::failed(&steps::Line::parse(s(0)).expect("a step"), &screen(1), &screen(2)),
+        "partes do pedido" => Some(parts::split(s(0)).join("|")),
+        "parte esquecida" => {
+            let l: Vec<String> = s(1).split('|').map(str::to_owned).collect();
+            let done: Vec<steps::Line> = l.iter().filter_map(|x| steps::Line::parse(x.split(" => ").next()?)).collect();
+            let done: Vec<steps::Line> = done.into_iter().map(|x| steps::Line { id: None, ..x }).collect();
+            parts::left(s(0), &done, &l, &screen(2)).filter(|p| !parts::was(s(0), p, s(3)))
+        }
+        "para onde a barra vai" => direct::goes(s(0)),
+        "aba própria" => {
+            let mut w = screen(1);
+            w.app = s(2).to_owned();
+            let line = steps::Line::parse(s(0)).expect("a step");
+            let at = w.spots.iter().find(|x| x.name == line.target);
+            direct::tab(&line, at, &w, steps::Line::parse(s(3)).as_ref(), s(4))
+        }
+        "tela do ajuste" => direct::panel(s(0), window(s(1)).as_ref(), &home(false).apps),
+        "endereço da busca" => direct::shape(s(0), s(1)),
+        "caminhos desta tela" => Some(detour::others(&screen(0), s(1), &past(s(2)), s(3))).filter(|l| !l.is_empty()),
+        "pergunta na internet" => yes(inquiry::asks(s(0))),
+        "quer pesquisa" => yes(inquiry::wanted(s(0))),
+        "quer uma coisa só" => yes(inquiry::single(s(0))),
+        "só o primeiro" => yes(inquiry::ranks(s(0))),
+        "site do endereço" => Some(inquiry::host(s(0))).filter(|h| !h.is_empty()),
+        "melhores linhas" => Some(inquiry::best(s(0), s(1), s(2).parse().expect("a number"))),
+        "trecho da página" => Some(inquiry::stretch(s(0), s(1), s(2).parse().expect("a number"))),
+        "buscas do pedido" => Some(inquiry::queries(s(0), &s(1).split('|').filter(|q| !q.is_empty()).map(str::to_owned).collect::<Vec<_>>()).join("|")),
+        "texto da página" => Some(page::read(s(0), s(1).parse().expect("a number"))),
+        "título da página" => Some(page::title(s(0))),
+        "resultados da busca" => {
+            let link = |p: &str| p.split_once('=').map(|(n, u)| Spot { kind: "link".to_owned(), name: n.to_owned(), url: u.to_owned(), ..Spot::default() });
+            let w = Sight { spots: s(0).split('|').filter_map(link).collect(), ..Sight::default() };
+            let l = inquiry::results(&w, &mut Default::default());
+            Some(l.into_iter().map(|f| format!("{}={}", f.title, f.url)).collect::<Vec<_>>().join("|")).filter(|l| !l.is_empty())
         }
         "só o plano" => preview::only(s(0)),
         "passo limpo" => preview::clean(s(0)),

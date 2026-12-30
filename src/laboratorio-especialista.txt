@@ -1,0 +1,119 @@
+# Trabalhos abertos, para comparar com e sem os critérios combinados antes (Craft.cs, teste 22).
+# "> " é um pedido aberto. "- " é como ele vai ser corrigido: escrito antes de qualquer resposta existir, nunca mostrado a quem faz.
+# "= " é um pedido simples: ali os critérios não podem abrir, e as chamadas têm de ser as mesmas com e sem.
+# Cada critério só vale ponto com um trecho copiado do trabalho. Pessoas e lugares são inventados.
+# Esta lista mede. Não serve para acertar o texto das regras: quem mexer nelas olhando para cá precisa escrever outra.
+
+> Escreve uma mensagem para a dona do apartamento avisando que a pia da cozinha está vazando há três dias e que eu já pedi uma vez sem resposta.
+- Diz o problema e há quanto tempo acontece
+- Lembra o pedido anterior sem acusar nem ofender
+- Pede uma ação concreta, como visita, conserto ou autorização
+- Põe um prazo ou pergunta uma data
+
+> Escreve o texto de um cartaz para achar meu gato Tomate, laranja, de coleira azul, que sumiu na Rua das Amoras na terça à noite.
+- Começa pelo que importa: gato perdido ou procura-se
+- Traz cor e coleira, para reconhecer o gato
+- Traz rua e dia em que sumiu
+- Traz um jeito de contato, ou deixa o espaço marcado para ele
+- Pede algo que quem vê possa fazer, como ligar, mandar foto ou não correr atrás
+
+> Faz um discurso curto de aniversário de 60 anos para a minha tia Celina, que criou quatro sobrinhos e adora plantas.
+- Cita a criação dos sobrinhos de um jeito concreto
+- Usa as plantas no texto, e não só como menção solta
+- Fala direto com ela ou com os convidados, como se fala em voz alta
+- Termina com um brinde, um parabéns ou um convite à festa
+
+> Cria uma planilha para eu controlar os gastos de uma reforma de banheiro com orçamento de 8 mil reais.
+- Tem colunas separadas para o valor previsto e o valor gasto
+- Divide em itens próprios de reforma de banheiro, como piso, louça, mão de obra ou hidráulica
+- Reserva uma parte para imprevistos
+- Os valores previstos respeitam o teto de 8 mil, ou estão em branco para preencher
+- Tem lugar para data, fornecedor ou situação do pagamento
+
+> Monta uma planilha de treino de corrida de oito semanas para quem nunca correu e quer completar 5 km.
+- Começa alternando caminhada e corrida
+- Aumenta aos poucos de uma semana para a outra
+- Tem dias de descanso marcados
+- Chega aos 5 km na última semana
+- Diz quanto fazer em cada dia, em minutos ou quilômetros
+
+> Faz uma apresentação de cinco minutos para convencer a diretora da escola a abrir a quadra no sábado.
+- Diz logo no começo o que está sendo pedido
+- Mostra o ganho para a escola ou para os alunos
+- Responde a uma preocupação dela, como custo, segurança ou quem cuida
+- Termina com um próximo passo pequeno, como um teste ou uma data
+- Cabe em cinco minutos: no máximo oito slides
+
+> Prepara uma apresentação explicando para crianças de 9 anos por que o céu muda de cor no fim da tarde.
+- Explica que a luz do sol tem várias cores misturadas
+- Diz que no fim da tarde a luz atravessa mais ar
+- Usa uma comparação ou uma experiência que uma criança conhece
+- Traz uma pergunta ou atividade para a turma
+
+> Planeja três dias em Ouro Preto com minha mãe de 72 anos, que cansa de ladeira, gastando pouco.
+- Divide por dia, com o que fazer em cada parte dele
+- Leva em conta as ladeiras: transporte, pausas ou lugares próximos
+- Diz o que é de graça ou barato, ou dá uma estimativa de gasto
+- Avisa para conferir horário, preço ou dia de fechamento
+- Não junta mais de três passeios grandes no mesmo dia
+
+> Organiza um almoço de domingo para dez pessoas, com duas vegetarianas e uma que não come glúten, para eu cozinhar sozinha.
+- Traz prato principal que serve às vegetarianas
+- Diz o que a pessoa sem glúten pode comer
+- Diz o que dá para adiantar na véspera
+- Traz quantidades para dez pessoas
+- Põe os passos em ordem ou com horário
+
+> Tenho prova de história sobre a Revolução Francesa em seis dias e só consigo estudar uma hora por dia. Monta um plano.
+- Divide a matéria pelos seis dias
+- Cada dia cabe em uma hora
+- Tem treino de lembrar sem olhar, como questões ou resumo de cabeça
+- Volta ao que já foi visto antes da prova
+- Cita temas de verdade do assunto, como Bastilha, Terror ou Estados Gerais
+
+> Quero aprender a tocar violão sozinho, vinte minutos por dia. Como eu faço no primeiro mês?
+- Divide o mês em etapas
+- Diz com quais acordes ou exercícios começar
+- Diz como usar os vinte minutos de um dia
+- Dá um jeito de saber se está pronto para seguir
+- Fala da dor nos dedos, da afinação ou da postura
+
+> Minha pasta de fotos tem 4 mil arquivos soltos de dez anos. Me diz como organizar sem perder nada.
+- Manda fazer uma cópia antes de mexer
+- Propõe um jeito de dividir em pastas, com um exemplo de nome
+- Trata das fotos repetidas
+- Divide o trabalho em partes pequenas ou diz por onde começar
+
+> Me ajuda a escolher entre comprar uma geladeira usada de 600 reais e uma nova de 2.200 parcelada em doze vezes.
+- Compara o custo além do preço, como energia, conserto ou juros
+- Diz o que conferir na usada antes de pagar
+- Diz em que caso cada uma compensa
+- Dá uma recomendação, e não só os dois lados
+
+> Compara ônibus, carona e carro próprio para eu ir ao trabalho, 14 km, cinco dias por semana.
+- Compara os três pelos mesmos pontos
+- Conta ou estima o gasto por mês, dizendo que é estimativa ou pedindo o preço que falta
+- Fala de tempo ou de imprevisto, e não só de dinheiro
+- Dá uma conclusão com a condição em que ela vale
+
+> Escreve as regras de convivência de uma república com cinco pessoas que vivem brigando por louça e barulho.
+- Tem regra de louça que diz quem lava e até quando
+- Tem horário de silêncio definido
+- Diz o que acontece quando alguém não cumpre
+- Diz como as regras são mudadas ou combinadas por todos
+
+> Cria um documento com o roteiro de um vídeo de um minuto mostrando como trocar o pneu da bicicleta.
+- Começa mostrando o problema ou o resultado
+- Diz o que aparece na tela e o que é falado
+- Traz os passos na ordem certa: tirar a roda, soltar o pneu, trocar a câmara, encher
+- Traz tempo por parte, ou cabe em um minuto de fala
+- Cita as ferramentas necessárias
+
+= quanto é 18% de 340?
+= qual a capital da Mongólia?
+= me lembra de tirar o bolo do forno daqui a 40 minutos
+= por que o gelo boia na água?
+= oi, tudo certo por aí?
+= como se diz obrigado em japonês?
+= quantos dias faltam para o carnaval?
+= o que quer dizer a palavra parcimônia?

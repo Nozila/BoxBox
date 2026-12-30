@@ -23,7 +23,7 @@ namespace BoxBox
     public sealed class Meter : FrameworkElement
     {
         static readonly DependencyProperty LevelProperty = DependencyProperty.Register("Level", typeof(double), typeof(Meter), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
-        double level = -1; string ink = "Text"; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; if (ink != color) InvalidateVisual(); ink = color; Glide.To(this, LevelProperty, Math.Max(0, Math.Min(1, v)), .015, 340); }
+        double level = -1; string ink = "Text"; bool told; public void Set(double v, string color) { if (Math.Abs(v - level) < .002 && ink == color) return; level = v; if (ink != color) InvalidateVisual(); ink = color; double to = Math.Max(0, Math.Min(1, v)); if (told && Glide.Watched) Glide.To(this, LevelProperty, to, .015, Glide.Long); else { Glide.Halt(this, LevelProperty); SetValue(LevelProperty, to); } told = true; }
         protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; if (h >= 12) { Blocks(d, w, h); return; } d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(0, 0, w, h), r, r); double at = (double)GetValue(LevelProperty); if (level <= 0) return; d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * at), h), r, r); }
         void Blocks(DrawingContext d, double w, double h)
         {
@@ -54,10 +54,10 @@ namespace BoxBox
         public Bars() { Glide.Reveal(this); }
         Report r; double at = -1; static readonly CultureInfo Br = Lang.Culture; public void Set(Report report) { r = report; InvalidateVisual(); }
         protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this).X; InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = -1; InvalidateVisual(); }
-        FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
+        FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 13, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth, h = ActualHeight - 20; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); if (r == null || r.Bars.Length == 0 || w < 60) return; int n = r.Bars.Length, most = 1, all = 0; foreach (int b in r.Bars) { most = Math.Max(most, b); all += b; } double step = w / n, wide = Math.Max(2, Math.Min(26, step - 2)); int over = at < 0 ? -1 : (int)(at / step);
+            double w = ActualWidth, h = ActualHeight - 22; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); if (r == null || r.Bars.Length == 0 || w < 60) return; int n = r.Bars.Length, most = 1, all = 0; foreach (int b in r.Bars) { most = Math.Max(most, b); all += b; } double step = w / n, wide = Math.Max(2, Math.Min(26, step - 2)); int over = at < 0 ? -1 : (int)(at / step);
             for (int i = 0; i < n; i++) { double high = r.Bars[i] == 0 ? 0 : Math.Max(2, r.Bars[i] / (double)most * (h - 22)), from = r.From + i * r.Step; if (high == 0) continue; d.PushOpacity(from + r.Step > r.Goal * .97 ? 1 : .45); d.DrawRoundedRectangle(TryFindResource("Accent") as Brush, null, new Rect(i * step + (step - wide) / 2, h - high, wide, high), 3, 3); d.Pop(); }
             d.DrawRectangle(TryFindResource("Line") as Brush, null, new Rect(0, h, w, 1)); double goal = (r.Goal - r.From) / r.Step * step; if (goal >= 0 && goal <= w) { d.DrawLine(new Pen(TryFindResource("SoftText") as Brush, 1), new Point(goal, 0), new Point(goal, h)); FormattedText g = Words(Lang.T("Meta: ") + r.Goal, "SoftText"); d.DrawText(g, new Point(goal + 6 + g.Width > w ? goal - 6 - g.Width : goal + 6, 0)); }
             int skip = Math.Max(1, (int)Math.Ceiling(46 / step)); for (int i = 0; i < n; i += skip) { FormattedText t = Words((r.From + i * r.Step).ToString("0"), "SoftText"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, (i + .5) * step - t.Width / 2)), h + 4)); }
@@ -71,12 +71,12 @@ namespace BoxBox
         public Columns() { Glide.Reveal(this); }
         double[] v = new double[0]; Func<int, string> day; Func<int, string> many; double at = -1; static readonly CultureInfo Br = Lang.Culture; public void Set(double[] values, Func<int, string> when, Func<int, string> amount) { v = values; day = when; many = amount; InvalidateVisual(); }
         protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this).X; InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = -1; InvalidateVisual(); }
-        FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
+        FormattedText Words(string s, string ink) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 13, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth, h = ActualHeight - 20; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); int n = v.Length; if (n == 0 || w < 60) return; double most = 1; foreach (double x in v) most = Math.Max(most, x); double step = w / n, wide = Math.Max(3, Math.Min(18, step - 4)); int over = at < 0 ? -1 : Math.Min(n - 1, (int)(at / step)); Brush ink = TryFindResource("Accent") as Brush;
-            for (int i = 0; i < n; i++) { if (v[i] <= 0) continue; double high = Math.Max(4, v[i] / most * (h - 30)), x = i * step + (step - wide) / 2, r = Math.Min(4, Math.Min(wide / 2, high)); StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) { c.BeginFigure(new Point(x, h), true, true); c.LineTo(new Point(x, h - high + r), false, false); c.ArcTo(new Point(x + r, h - high), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false); c.LineTo(new Point(x + wide - r, h - high), false, false); c.ArcTo(new Point(x + wide, h - high + r), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false); c.LineTo(new Point(x + wide, h), false, false); } d.PushOpacity(over >= 0 && over != i ? .4 : 1); d.DrawGeometry(ink, null, g); d.Pop(); }
-            d.DrawRectangle(TryFindResource("Line") as Brush, null, new Rect(0, h, w, 1)); FormattedText a = Words(day(0), "SoftText"), z = Words(Lang.T("Hoje"), "SoftText"), mid = Words(day(n / 2), "SoftText"); d.DrawText(a, new Point(0, h + 4)); d.DrawText(mid, new Point((n / 2 + .5) * step - mid.Width / 2, h + 4)); d.DrawText(z, new Point(w - z.Width, h + 4));
+            double w = ActualWidth, h = ActualHeight - 22; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); int n = v.Length; if (n == 0 || w < 60) return; double most = 1; foreach (double x in v) most = Math.Max(most, x); double step = w / n, wide = Math.Max(3, Math.Min(18, step - 4)); int over = at < 0 ? -1 : Math.Min(n - 1, (int)(at / step)); Brush ink = TryFindResource("Accent") as Brush, past = TryFindResource("SoftText") as Brush; /* only today has the colour */
+            for (int i = 0; i < n; i++) { if (v[i] <= 0) continue; double high = Math.Max(4, v[i] / most * (h - 30)), x = i * step + (step - wide) / 2, r = Math.Min(4, Math.Min(wide / 2, high)); StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) { c.BeginFigure(new Point(x, h), true, true); c.LineTo(new Point(x, h - high + r), false, false); c.ArcTo(new Point(x + r, h - high), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false); c.LineTo(new Point(x + wide - r, h - high), false, false); c.ArcTo(new Point(x + wide, h - high + r), new Size(r, r), 0, false, SweepDirection.Clockwise, false, false); c.LineTo(new Point(x + wide, h), false, false); } d.PushOpacity(over >= 0 && over != i ? .4 : i == n - 1 || over == i ? 1 : .75); d.DrawGeometry(i == n - 1 ? ink : past, null, g); d.Pop(); }
+            d.DrawRectangle(TryFindResource("Line") as Brush, null, new Rect(0, h, w, 1)); FormattedText a = Words(day(0), "SoftText"), z = Words(Lang.T("Hoje"), "Text"), mid = Words(day(n / 2), "SoftText"); d.DrawText(a, new Point(0, h + 4)); d.DrawText(mid, new Point((n / 2 + .5) * step - mid.Width / 2, h + 4)); d.DrawText(z, new Point(w - z.Width, h + 4));
             if (over >= 0) { FormattedText t = Words(day(over) + ": " + many((int)v[over]), "Text"); double x = Math.Max(0, Math.Min(w - t.Width - 20, (over + .5) * step - t.Width / 2 - 10)); d.DrawRoundedRectangle(TryFindResource("Card") as Brush, new Pen(TryFindResource("Line") as Brush, 1), new Rect(x, 0, t.Width + 20, t.Height + 8), 8, 8); d.DrawText(t, new Point(x + 10, 4)); }
         }
     }
@@ -84,14 +84,14 @@ namespace BoxBox
     /// When the playing happens: a line for each day of the week, a square for each hour, stronger where there was more of it.
     public sealed class Week : FrameworkElement
     {
-        internal const int Least = 3; const double Left_ = 44, Foot = 20; double[,] v = new double[7, 24]; double most; Point at = new Point(-1, -1); public Week() { Height = 7 * 18 + Foot; Glide.Reveal(this); }
+        internal const int Least = 3; const double Left_ = 48, Foot = 22; double[,] v = new double[7, 24]; double most; Point at = new Point(-1, -1); public Week() { Height = 7 * 18 + Foot; Glide.Reveal(this); }
         /// Minutes of each hour, Monday first. A session that goes past midnight belongs to both days.
         internal static double[,] Sum(List<Session> l) { double[,] r = new double[7, 24]; foreach (Session s in l) { DateTime t = Store.Time(s.When); if (t.Year < 2000 || s.Seconds <= 0) continue; DateTime end = t.AddSeconds(Math.Min(s.Seconds, 86400)); while (t < end) { DateTime next = t.Date.AddHours(t.Hour + 1); if (next > end) next = end; r[((int)t.DayOfWeek + 6) % 7, t.Hour] += (next - t).TotalMinutes; t = next; } } return r; }
         /// The three hours in a row that hold the most, and how much of everything they are. null when nothing stands out.
         internal static string Peak(double[,] m) { double all = 0, best = 0; int when = 0; double[] h = new double[24]; for (int d = 0; d < 7; d++) for (int i = 0; i < 24; i++) { h[i] += m[d, i]; all += m[d, i]; } for (int i = 0; i < 24; i++) { double x = h[i] + h[(i + 1) % 24] + h[(i + 2) % 24]; if (x > best + .001) { best = x; when = i; } } return all < 60 || best < all * .3 ? null : (best / all).ToString("0%", Lang.Culture) + Lang.T(" do tempo foi entre ") + when + " h" + Lang.T(" e ") + (when + 3) % 24 + " h."; }
         internal void Set(double[,] m) { v = m; most = 0; foreach (double x in m) most = Math.Max(most, x); InvalidateVisual(); }
         protected override void OnMouseMove(MouseEventArgs e) { at = e.GetPosition(this); InvalidateVisual(); } protected override void OnMouseLeave(MouseEventArgs e) { at = new Point(-1, -1); InvalidateVisual(); }
-        FormattedText Words(string s, string ink) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
+        FormattedText Words(string s, string ink) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 13, TryFindResource(ink) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
             double w = ActualWidth, h = ActualHeight - Foot; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); if (w < 200 || most <= 0) return; double wide = (w - Left_) / 24, high = h / 7; int col = at.X < Left_ || at.Y < 0 || at.Y >= h ? -1 : Math.Min(23, (int)((at.X - Left_) / wide)), row = col < 0 ? -1 : (int)(at.Y / high); Brush none = TryFindResource("Fill") as Brush, ink = TryFindResource("Accent") as Brush;
@@ -105,7 +105,7 @@ namespace BoxBox
     public sealed class TestChart : FrameworkElement
     {
         public string Kind { get; set; } // frames, curve, temp, clock, watts or use
-        static readonly CultureInfo Br = Lang.Culture; static double spot = -1; static event Action Moved; Test a, b; double inside = -1; const double Right = 58, Low = 20;
+        static readonly CultureInfo Br = Lang.Culture; static double spot = -1; static event Action Moved; Test a, b; double inside = -1; const double Right = 62, Low = 22;
         public TestChart() { Glide.Reveal(this); Kind = "frames"; Loaded += delegate { Moved += Again; }; Unloaded += delegate { Moved -= Again; }; } void Again() { if (Kind != "curve") InvalidateVisual(); }
         public void Set(Test one, Test other) { a = one; b = other; InvalidateVisual(); }
         public static void Point(double seconds) { spot = seconds; if (Moved != null) Moved(); }
@@ -113,7 +113,7 @@ namespace BoxBox
         protected override void OnMouseMove(MouseEventArgs e) { double x = e.GetPosition(this).X / Math.Max(1, ActualWidth - Right); if (Time) Point(x < 0 || x > 1 ? -1 : x * Span); else { inside = x < 0 || x > 1 ? -1 : x; InvalidateVisual(); } }
         protected override void OnMouseLeave(MouseEventArgs e) { inside = -1; if (Time) Point(-1); else InvalidateVisual(); }
         Brush Ink(string n) { return TryFindResource(n) as Brush ?? Brushes.Gray; }
-        FormattedText Words(string s, string ink, bool strong) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, strong ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal), 12, Ink(ink), VisualTreeHelper.GetDpi(this).PixelsPerDip); }
+        FormattedText Words(string s, string ink, bool strong) { return new FormattedText(s, Br, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, strong ? FontWeights.SemiBold : FontWeights.Normal, FontStretches.Normal), 13, Ink(ink), VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         static Pen Round(Brush b, double w) { Pen p = new Pen(b, w); p.LineJoin = PenLineJoin.Round; p.StartLineCap = p.EndLineCap = PenLineCap.Round; return p; }
 
         protected override void OnRender(DrawingContext d)

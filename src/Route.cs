@@ -71,7 +71,7 @@ namespace BoxBox
         sealed class Row { internal string Device, Route; internal int Times, Tokens; internal double Sum; internal DateTime At; internal double Sure { get { return Tokens == 0 ? -9 : Sum / Tokens; } } } readonly List<Row> rows = new List<Row>();
         internal static string Notes { get { return Path.Combine(Parcel.Home, "microfone.txt"); } }
         internal static Ways Load() { try { return File.Exists(Notes) ? Parse(File.ReadAllText(Notes), DateTime.Now) : new Ways(); } catch (IOException) { return new Ways(); } catch (UnauthorizedAccessException) { return new Ways(); } }
-        internal void Save() { try { File.WriteAllText(Notes, Text); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        internal void Save() { Store.Write(Notes, Text); }
         internal string Text { get { StringBuilder b = new StringBuilder(); foreach (Row r in rows) b.Append(string.Join("|", new string[] { r.Device, r.Route, r.Times.ToString(), r.Tokens.ToString(), r.Sum.ToString("0.###", CultureInfo.InvariantCulture), r.At.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) })).Append("\r\n"); return b.ToString(); } }
         /// What is older than a month does not count: drivers and microphones change.
         internal static Ways Parse(string text, DateTime now)

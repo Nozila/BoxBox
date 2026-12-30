@@ -4,7 +4,7 @@ use crate::screen::{add, closed, private, secret, tool, Hands, Trouble, MOST, YO
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
 use boxbox_agente::json::Json;
-use boxbox_guarda::guard::{Area, Sight, Spot};
+use boxbox_guarda::guard::{names, Area, Sight, Spot};
 use boxbox_guarda::text::short;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -306,7 +306,7 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
     let mut r = Read { sight: Sight { app: app.to_owned(), title: window.name.clone(), ..Sight::default() }, ..Read::default() };
     let number = window.id.path.rsplit('/').next().and_then(|n| n.parse().ok());
     r.sight.window = number.unwrap_or(1);
-    let (mut left, mut had, mut asked) = (vec![window.clone()], HashSet::new(), 0);
+    let (mut left, mut had, mut asked, mut links) = (vec![window.clone()], HashSet::new(), 0, 0);
     while let Some(n) = left.pop() {
         if !had.insert(n.id.clone()) || r.sight.spots.len() >= MOST {
             continue;
@@ -346,8 +346,15 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
             let said = n.id.call(bus, "Text.GetText", &["ii", "0", "200"]).ok();
             value = said.as_ref().and_then(first).and_then(Json::str).unwrap_or("").to_owned();
         }
+        // Where a link of a page goes. Each one takes a question of its own.
+        let mut url = String::new();
+        if kind == "link" && !r.sight.address.is_empty() && !n.name.is_empty() && links < 80 {
+            links += 1;
+            let said = n.id.call(bus, "Hyperlink.GetURI", &["i", "0"]).ok();
+            url = said.as_ref().and_then(first).and_then(Json::str).unwrap_or("").to_owned();
+        }
         let off = !n.is(ENABLED) && !n.is(SENSITIVE);
-        let spot = Spot { kind: kind.to_owned(), name: n.name.clone(), value, secret, off, mark: mark(&n, kind), ..Spot::default() };
+        let spot = Spot { kind: kind.to_owned(), name: n.name.clone(), value, secret, off, mark: mark(&n, kind), url, ..Spot::default() };
         if add(&mut r.sight, spot) {
             if n.is(FOCUSED) {
                 r.focus = Some(r.seen.len());
@@ -434,13 +441,15 @@ pub struct Linux {
     most: usize,
     /// The title of the window of the last look, and where it was.
     whole: (String, Area),
+    /// Where the mouse of the person was before it was put over something, and where it was left.
+    hover: Option<((i32, i32), (i32, i32))>,
 }
 
 impl Linux {
     pub fn new(stop: &Stop) -> Linux {
         let says = |name: &str| std::env::var(name).unwrap_or_default();
         let keys = !says("DISPLAY").is_empty() && says("WAYLAND_DISPLAY").is_empty() && says("XDG_SESSION_TYPE") != "wayland";
-        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false, most: crate::picture::SIDE, whole: Default::default() }
+        Linux { bus: None, stop: stop.clone(), seen: Vec::new(), focus: None, bars: Vec::new(), target: None, pinned: false, held: Vec::new(), keys, x: None, portal: None, asked: false, most: crate::picture::SIDE, whole: Default::default(), hover: None }
     }
 
     fn bus(&mut self) -> Result<Arc<Ask<'static>>, String> {
@@ -467,6 +476,7 @@ impl Linux {
 impl Hands for Linux {
     fn look(&mut self, request: &str) -> Result<Sight, String> {
         (self.seen, self.focus, self.bars, self.asked) = (Vec::new(), None, Vec::new(), false);
+        self.unhover();
         let bus = self.bus()?;
         let bus = &*bus;
         let all = programs(bus, request);
@@ -504,6 +514,19 @@ impl Hands for Linux {
                 main.seen.extend(r.seen);
             }
         }
+        // Of the other programs, only the windows that the request talks about: something may be read there, or taken there.
+        let far = all.iter().enumerate().filter(|(k, _)| *k != i).flat_map(|(_, p)| p.windows.iter().map(move |x| (p, &p.nodes[*x])));
+        for (p, side) in far.filter(|(p, w)| !w.name.is_empty() && private(&p.app, &w.name, "", request).is_none() && names(&p.app, &w.name, request)) {
+            if main.sight.sides.len() >= 4 {
+                break;
+            }
+            let r = contents(&mut walk, &p.app, side, &p.nodes, request);
+            if r.sight.shut.is_none() {
+                others.retain(|o| *o != short(&side.name, 60));
+                main.sight.sides.push(Sight { deep: 2, ..r.sight });
+                main.seen.extend(r.seen);
+            }
+        }
         main.sight.others = others;
         self.whole = (one.name.clone(), main.sight.place);
         (self.seen, self.focus, self.bars) = (main.seen, main.focus, main.bars);
@@ -520,6 +543,10 @@ impl Hands for Linux {
 
     fn drag(&mut self, from: usize, to: usize) -> Result<(), Lost> {
         self.carry(from, to)
+    }
+
+    fn hover(&mut self, at: usize) -> Result<(), Lost> {
+        self.over(at)
     }
 
     fn point(&mut self, at: (i32, i32), how: Click) -> Result<(), Lost> {

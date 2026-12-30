@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -33,9 +34,9 @@ namespace BoxBox
         {
             lock (known) return Ask(path);
         }
-        static string Ask(string path)
+        [HandleProcessCorruptedStateExceptions] static string Ask(string path)
         {
-            string exe = Path.GetFileName(path), name; if (known.TryGetValue(exe, out name) || broken) return name; const int text = 4096, app = 8 + 4 * text + 4 + text, profile = 4 + text + 16;
+            string exe = Path.GetFileName(path), name; if (known.TryGetValue(exe, out name) || broken || !CardLib.Same()) return name; const int text = 4096, app = 8 + 4 * text + 4 + text, profile = 4 + text + 16;
             IntPtr s = IntPtr.Zero, who = Marshal.AllocHGlobal(text), a = Marshal.AllocHGlobal(app), i = Marshal.AllocHGlobal(profile); One close = null;
             try
             {
@@ -46,8 +47,8 @@ namespace BoxBox
                 if (find(s, who, out p, a) == 0 && info(s, p, i) == 0) { name = Marshal.PtrToStringUni(new IntPtr(i.ToInt64() + 4)); if (string.IsNullOrEmpty(name) || name.Length > 60) name = null; }
                 known[exe] = name; return name;
             }
-            catch (DllNotFoundException) { broken = true; return null; } catch (EntryPointNotFoundException) { broken = true; return null; }
-            finally { if (s != IntPtr.Zero && close != null) close(s); Marshal.FreeHGlobal(who); Marshal.FreeHGlobal(a); Marshal.FreeHGlobal(i); }
+            catch (AccessViolationException) { CardLib.Fell(); return null; } catch (DllNotFoundException) { broken = true; return null; } catch (EntryPointNotFoundException) { broken = true; return null; }
+            finally { if (s != IntPtr.Zero && close != null && !CardLib.Gone) close(s); Marshal.FreeHGlobal(who); Marshal.FreeHGlobal(a); Marshal.FreeHGlobal(i); }
         }
     }
 
@@ -68,7 +69,7 @@ namespace BoxBox
         }
         internal static string Clean(string name) { return Regex.Replace(name.Replace("™", "").Replace("®", "").Replace("©", ""), @"\s+", " ").Trim().TrimEnd('.'); }
         static bool Helper(string exe) { string n = exe.ToLowerInvariant(); foreach (string h in Helpers) if (n.Contains(h)) return true; return false; }
-        public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0; }
+        public static bool Suspect(string path) { return !string.IsNullOrEmpty(path) && !Helper(Path.GetFileName(path)) && !Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0 && !Program(path); }
 
         static readonly Dictionary<string, Found> cache = new Dictionary<string, Found>(StringComparer.OrdinalIgnoreCase);
         /// null when it is not a game, as far as anyone knows.
@@ -76,21 +77,24 @@ namespace BoxBox
         {
             if (string.IsNullOrEmpty(path)) return null; path = Haul.Home(path); string exe = Path.GetFileName(path); if (Has(refused, exe)) return null; Found f; lock (cache) if (cache.TryGetValue(path, out f)) return f;
             string name; if (Known.TryGetValue(exe, out name)) f = new Found(name, "Vodka");
-            else if (Helper(exe) || Tool(path) || !Has(added, exe) && Beside(path)) return null;
+            else if (Helper(exe) || Tool(path) || !Has(added, exe) && (Program(path) || Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0)) return null;
             else
             {
-                f = FromSteam(path) ?? FromEpic(path) ?? FromFolder(path);
-                if (f == null && (Has(added, exe) || Windows(path))) f = Guess(path);
+                f = FromSteam(path) ?? FromEpic(path) ?? FromItch(path) ?? FromFolder(path);
+                if (f == null && (Has(added, exe) || Windows(path))) f = Guess(path); string own; if (f == null && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0 && Arbiter.Gog(path, out own) > 0 && own != null) f = new Found(Clean(own), "GOG"); // these come last: a game that already has a history keeps its name
             }
-            if (f != null) { f.Part = PartOf(path); lock (cache) cache[path] = f; } return f;
+            if (f != null) { f.Part = PartOf(path); if (File.Exists(path)) lock (cache) cache[path] = f; /* a disk that is away may come back with something else to say */ } return f;
         }
         static readonly Dictionary<string, bool> beside = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
-        /// A program that came from Steam and that Steam itself does not call a game, like one that sets up a controller: taken for a game, it kept the AI of this computer waiting for it to close.
-        static bool Beside(string path)
+        /// A program that came from a store and that the store itself does not call a game, like one that sets up a controller: taken for a game, it kept the AI of this computer waiting for it to close.
+        internal static bool Program(string path)
         {
-            if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0) return false; bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; Found f = FromSteam(path); other = f != null && Other_(Owned.Kind(SteamFolder(), f.App)); lock (cache) beside[path] = other; return other;
+            if (string.IsNullOrEmpty(path)) return false; path = Haul.Home(path); bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0) { Found f = FromSteam(path); other = f != null && Other_(Kind(f.App)); } else { EpicHall.One x = EpicHall.Of(path, EpicHall.All()); string own; other = x != null ? x.Kind < 0 : Regex.IsMatch(path, @"\\Epic Games\\(?:UE_[\d.]+|Launcher|DirectXRedist)\\", RegexOptions.IgnoreCase) || Arbiter.Gog(path, out own) < 0; ItchHall.One i = ItchHall.Of(path, ItchHall.All()); if (i != null) other = i.Tool; } lock (cache) beside[path] = other; return other;
         }
-        internal static bool Other_(string kind) { return kind == "tool" || kind == "application" || kind == "config" || kind == "video" || kind == "music"; }
+        static readonly Dictionary<string, string> kinds = new Dictionary<string, string>();
+        /// What Steam says that a number is. Its files are big, so each answer is kept.
+        internal static string Kind(string app) { if (app == null) return null; string k; lock (cache) if (kinds.TryGetValue(app, out k)) return k; k = Owned.Kind(SteamFolder(), app); lock (cache) kinds[app] = k; return k; }
+        internal static bool Other_(string kind) { return kind == "tool" || kind == "application" || kind == "config" || kind == "video" || kind == "music" || kind == "driver" || kind == "hardware" || kind == "series" || kind == "episode" || kind == "guide"; }
         /// Things Steam installs beside games.
         static bool Tool(string path) { string p = path.ToLowerInvariant(); return p.Contains(@"\common\wallpaper_engine\") || p.Contains(@"\common\steamworks shared\") || p.Contains(@"\common\steamvr\") || p.Contains(@"\common\proton"); }
         static bool Has(IList<string> l, string exe) { if (l != null) foreach (string e in l) if (string.Equals(e, exe, StringComparison.OrdinalIgnoreCase)) return true; return false; }
@@ -127,13 +131,12 @@ namespace BoxBox
         internal static string Field(string text, string name) { Match m = Regex.Match(text, "\"" + name + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
         static Found FromEpic(string path)
         {
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests"); if (!Directory.Exists(dir)) return null;
-            try { foreach (string m in Directory.GetFiles(dir, "*.item")) { Dictionary<string, object> j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(m)); object where, name; if (j != null && j.TryGetValue("InstallLocation", out where) && j.TryGetValue("DisplayName", out name) && where is string && name is string && ((string)where).Length > 3 && path.StartsWith(((string)where).Replace('/', '\\').TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return new Found(Clean((string)name), "Epic"); } }
-            catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null;
+            EpicHall.One x = EpicHall.Of(path, EpicHall.All()); return x == null || x.Kind < 0 ? null : new Found(x.Name, "Epic");
         }
+        static Found FromItch(string path) { ItchHall.One x = ItchHall.Of(path, ItchHall.All()); return x == null || x.Tool ? null : new Found(x.Name, ItchHall.Store); }
         static Found FromFolder(string path)
         {
-            string p = path.ToLowerInvariant(); foreach (string f in Folders) { int at = p.IndexOf(f); if (at < 0) continue; string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA"); string rest = path.Substring(at + f.Length); int cut = rest.IndexOf('\\'); return cut > 0 ? new Found(Clean(rest.Substring(0, cut)), "pasta") : Guess(path); } return null;
+            string p = path.ToLowerInvariant(); foreach (string f in Folders) { int at = p.IndexOf(f); if (at < 0) continue; if (f == @"\games\" || f == @"\jogos\") { int end = path.IndexOf('\\', at + f.Length); if (!Arbiter.Plays(path, end < 0 ? null : path.Substring(0, end))) return null; } /* anybody makes a folder with this name, and puts anything there */ else if (f == @"\xboxgames\") { int end = p.IndexOf(@"\content\", at); if (end > 0 && Directory.Exists(path.Substring(0, end)) && !File.Exists(path.Substring(0, end) + @"\Content\MicrosoftGame.config")) return null; } string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA"); string rest = path.Substring(at + f.Length); int cut = rest.IndexOf('\\'); return cut > 0 ? new Found(Clean(rest.Substring(0, cut)), "pasta") : Guess(path); } return null;
         }
         /// The list Windows keeps for its own game mode. The drive letter is left out: an external disk may come back with another one.
         static bool Windows(string path)
@@ -142,7 +145,7 @@ namespace BoxBox
             using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"System\GameConfigStore\Children")) if (k != null) foreach (string c in k.GetSubKeyNames()) using (Microsoft.Win32.RegistryKey g = k.OpenSubKey(c)) { string w = g == null ? null : g.GetValue("MatchedExeFullPath") as string; if (w != null && w.Length > 3 && w.Substring(2).Equals(tail, StringComparison.OrdinalIgnoreCase)) return true; }
             return false;
         }
-        internal static void Forget() { lock (cache) cache.Clear(); }
+        internal static void Forget() { lock (cache) { cache.Clear(); beside.Clear(); kinds.Clear(); } Arbiter.Forget(); }
 
         // ---- time already played, before this program existed
         /// Minutes by Steam's own count, by application number. Several accounts on the same machine add up.
@@ -246,15 +249,47 @@ namespace BoxBox
         public static string Stamp(DateTime t) { return t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture); }
         public static DateTime Time(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : DateTime.MinValue; }
         /// The whole file. Somebody writing or checking it at that very moment is waited for: a file in use is not a broken one.
-        public static string Text(string file) { for (int i = 0; ; i++) try { return File.ReadAllText(file); } catch (IOException) { if (i >= 20 || !File.Exists(file)) throw; System.Threading.Thread.Sleep(50); } }
-        /// Written beside and then swapped, so that a crash in the middle never leaves half a file.
-        public static bool Write(string file, string text) { return Write(file, text, false); }
+        public static string Text(string file) { string s = Raw(file); return Dear(file) && !Sound(s) ? Mend(file, s) : s; }
+        static string Raw(string file) { for (int i = 0; ; i++) try { return File.ReadAllText(file); } catch (IOException) { if (i >= 20 || !File.Exists(file)) throw; System.Threading.Thread.Sleep(50); } }
+        /// What only the person or the time can make again: of these the version before the last one always stays beside the file. The originals that are erased when they are given back are not here: an old copy of them would be a wrong original.
+        static readonly HashSet<string> dear = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "provas.json", "desejos.json", "jogadas.json", "casa.json", "rede.json", "cameras.json", "mesa.json", "ia.json", "avaliacoes.json", "aprendido.json", "uso.json", "consumo.json", "avisos.json", "arquivos.json", "ajustes-originais.json", "driver-antes.json", "mudados.json" };
+        internal static bool Dear(string file) { return dear.Contains(Path.GetFileName(file)); }
+        static bool Sound(string s) { foreach (char c in s) if (c != 0xFEFF && !char.IsWhiteSpace(c)) return c == '{' || c == '['; return false; }
+        /// The file came back from a crash with nothing inside: the one of a moment before takes its place, and the broken one is kept for the notice.
+        static string Mend(string file, string broken)
+        {
+            string from = file + Copy; if (!Whole(from)) return broken; try { string s = File.ReadAllText(from); try { File.Copy(file, file + ".invalido", true); if (!Whole(file)) Put(file, Encoding.UTF8.GetBytes(s), false); } catch (IOException) { } catch (UnauthorizedAccessException) { } return s; } catch (IOException) { return broken; } catch (UnauthorizedAccessException) { return broken; }
+        }
+        /// Written beside, made to reach the disk and then swapped, so that a crash in the middle never leaves half a file.
+        public static bool Write(string file, string text) { return Write(file, text, Dear(file)); }
         /// The version before the last one, for what cannot be made again. Only what is still whole gets there: after a crash Windows can give back a file of the right size with nothing but zeros inside.
         public const string Copy = ".copia"; public static bool Whole(string file) { try { using (StreamReader r = new StreamReader(file)) { int c; while ((c = r.Read()) >= 0) if (c != 0xFEFF && !char.IsWhiteSpace((char)c)) return c == '{' || c == '['; } } catch (IOException) { } catch (UnauthorizedAccessException) { } return false; }
         public static bool Write(string file, string text, bool keep)
         {
-            try { string next = file + ".novo"; using (FileStream f = new FileStream(next, FileMode.Create)) { byte[] b = Encoding.UTF8.GetBytes(text); f.Write(b, 0, b.Length); f.Flush(true); } for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, keep && Whole(file) ? file + Copy : null); else File.Move(next, file); return true; } catch (IOException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */ }
+            try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) Put(file, b, keep); return true; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+        }
+        /// What is already on the disk is not written again: the disk is not woken for nothing.
+        static bool Same(string file, byte[] b) { FileInfo f = new FileInfo(file); if (!f.Exists || f.Length != b.Length || b.Length > 4 << 20) return false; try { byte[] was = File.ReadAllBytes(file); if (was.Length != b.Length) return false; for (int i = 0; i < b.Length; i++) if (was[i] != b[i]) return false; return true; } catch (IOException) { return false; } }
+        /// The same for any content, for who wants to know what went wrong. Until the swap, which is one step for Windows, the file of before is untouched: also with the disk full.
+        internal static void Put(string file, byte[] b, bool keep)
+        {
+            using (System.Threading.Mutex turn = Turn(file)) { bool mine = false; try { if (turn != null) try { mine = turn.WaitOne(5000); } catch (System.Threading.AbandonedMutexException) { mine = true; } for (int i = 0; ; i++) if (Put_(file, b, keep, i == 5)) return; } finally { if (mine) turn.ReleaseMutex(); } }
+        }
+        /// The window, the program near the clock and the agent are separate programs that write the same files: each one waits for its turn. null: one with more permission made it, and this one goes without.
+        static System.Threading.Mutex Turn(string file)
+        {
+            try { ulong h = 14695981039346656037; foreach (char c in Path.GetFullPath(file).ToUpperInvariant()) h = unchecked((h ^ c) * 1099511628211); return new System.Threading.Mutex(false, "BoxBox.Guarda." + h.ToString("x16")); } catch (UnauthorizedAccessException) { return null; } catch (IOException) { return null; } catch (System.Threading.WaitHandleCannotBeOpenedException) { return null; }
+        }
+        /// False when somebody without a turn took the one that was ready: it has to be written again, unless what is there is already this.
+        internal static bool Put_(string file, byte[] b, bool keep, bool last)
+        {
+            string next = file + ".novo"; bool mine = false; try
+            {
+                for (int i = 0; !mine; i++) try { using (FileStream f = new FileStream(next, FileMode.Create)) { mine = true; f.Write(b, 0, b.Length); f.Flush(true); } } catch (IOException) { if (mine || i == 100) throw; System.Threading.Thread.Sleep(15); } // another part is writing the same file
+                for (int i = 0; ; i++) try { if (File.Exists(file)) File.Replace(next, file, keep && Whole(file) ? file + Copy : null); else File.Move(next, file); mine = false; return true; } catch (IOException) { if (!File.Exists(next)) { mine = false; if (Same(file, b)) return true; if (last) throw; return false; } if (i == 20) throw; System.Threading.Thread.Sleep(15); } catch (UnauthorizedAccessException) { if (i == 20 || !File.Exists(next)) throw; System.Threading.Thread.Sleep(15); } /* somebody is reading it at this very moment: what was going to be kept is not thrown away for that */
+            }
+            finally { if (mine) try { File.Delete(next); } catch (IOException) { } catch (UnauthorizedAccessException) { } } // half a file does not stay taking room
         }
     }
 }

@@ -12,25 +12,21 @@ namespace BoxBox
     /// The children come from the heaviest to the lightest, and each one weighs more than zero.
     public sealed class Mosaic : Panel
     {
-        public static readonly DependencyProperty WeightProperty = DependencyProperty.RegisterAttached("Weight", typeof(double), typeof(Mosaic), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsParentMeasure));
-        public static double GetWeight(DependencyObject o) { return (double)o.GetValue(WeightProperty); } public static void SetWeight(DependencyObject o, double v) { o.SetValue(WeightProperty, v); }
-        const double Seam = 6;
-        /// Each strip takes as many as it can while they get closer to a square.
-        internal static Rect[] Lay(double[] weights, double w, double h)
+        const double Seam = 6, Least = 160, Low = 92;
+        /// How many fit side by side.
+        internal static int Across(double w) { return Math.Max(1, (int)((w + Seam) / (Least + Seam))); }
+        /// Rows that fill the width, the first ones with fewer and so larger pieces. Every piece can be read, whatever the sizes are: an area as big as the game
+        /// gave one of 70 GB the whole map and left the one beside it a sliver with one letter. The true proportion is in the band of the disk.
+        internal static Rect[] Lay(int n, double w, double h) { return Lay(n, w, h, null); }
+        /// With the sizes, the bigger one of a row is wider, and none gets narrower than what can be read.
+        internal static Rect[] Lay(int n, double w, double h, IList<double> sizes)
         {
-            Rect[] r = new Rect[weights.Length]; double sum = 0, x = 0, y = 0; foreach (double v in weights) sum += v; if (sum <= 0 || w <= 0 || h <= 0) return r; double k = w * h / sum; for (int i = 0; i < weights.Length; )
-            {
-                double side = Math.Max(.001, Math.Min(w, h)), area = 0, worst = double.MaxValue; int to = i; while (to < weights.Length) { double next = area + weights[to] * k, thin = next / side, least = weights[to] * k, bad = least <= 0 ? double.MaxValue : Math.Max(weights[i] * k / (thin * thin), thin * thin / least); if (to > i && bad > worst) break; worst = bad; area = next; to++; }
-                if (area <= 0) break; double thick = area / side, at = 0; bool stand = w >= h; for (int j = i; j < to; j++) { double along = weights[j] * k / thick; r[j] = stand ? new Rect(x, y + at, thick, along) : new Rect(x + at, y, along, thick); at += along; }
-                if (stand) { x += thick; w = Math.Max(0, w - thick); } else { y += thick; h = Math.Max(0, h - thick); } i = to;
-            }
-            return r;
+            Rect[] r = new Rect[n]; if (n == 0 || w <= 0 || h <= 0) return r; int most = Across(w), rows = (n + most - 1) / most; double best = double.MaxValue; for (int k = rows; k <= n; k++) { double tall = (h + Seam) / k - Seam; if (k > (n + most - 1) / most && tall < Low) break; double wide = (w + Seam) * k / n - Seam, far = Math.Abs(Math.Log(wide / Math.Max(1, tall) / 1.7)); if (far < best) { best = far; rows = k; } }
+            int at = 0; double y = 0, high = (h + Seam) / rows; for (int k = 0; k < rows; k++) { int here = n / rows + (k >= rows - n % rows ? 1 : 0); double wide = (w + Seam) / here, low = Math.Min(wide, Least + Seam), rest = w + Seam - low * here, all = 0, x = 0; for (int i = 0; i < here && sizes != null; i++) all += Math.Max(0, sizes[at + i]); for (int i = 0; i < here; i++) { double own = all > 0 ? low + rest * Math.Max(0, sizes[at]) / all : wide; r[at++] = new Rect(x, y, Math.Max(0, own - Seam), Math.Max(0, high - Seam)); x += own; } y += high; } return r;
         }
-        /// The lightest ones still get room to be read and clicked: under this share they would be a sliver at the edge.
-        internal static double[] Seen_(double[] w) { double sum = 0; foreach (double v in w) sum += v; double[] r = new double[w.Length]; for (int i = 0; i < w.Length; i++) r[i] = Math.Max(w[i], sum * Math.Min(.04, .5 / Math.Max(1, w.Length))); return r; }
-        Rect[] Places(Size s) { double[] w = new double[InternalChildren.Count]; for (int i = 0; i < w.Length; i++) w[i] = GetWeight(InternalChildren[i]); w = Seen_(w); Rect[] r = Lay(w, s.Width + Seam, s.Height + Seam); for (int i = 0; i < r.Length; i++) r[i] = new Rect(r[i].X, r[i].Y, Math.Max(0, r[i].Width - Seam), Math.Max(0, r[i].Height - Seam)); return r; }
-        protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Places(room); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
-        protected override Size ArrangeOverride(Size s) { Rect[] r = Places(s); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
+        internal readonly List<double> Sizes = new List<double>(); IList<double> Told { get { return Sizes.Count == InternalChildren.Count ? Sizes : null; } }
+        protected override Size MeasureOverride(Size s) { Size room = new Size(double.IsInfinity(s.Width) ? 0 : s.Width, double.IsInfinity(s.Height) ? 0 : s.Height); Rect[] r = Lay(InternalChildren.Count, room.Width, room.Height, Told); for (int i = 0; i < r.Length; i++) InternalChildren[i].Measure(r[i].Size); return room; }
+        protected override Size ArrangeOverride(Size s) { Rect[] r = Lay(InternalChildren.Count, s.Width, s.Height, Told); for (int i = 0; i < r.Length; i++) InternalChildren[i].Arrange(r[i]); return s; }
     }
 
     /// The pieces that Downloads, Friends, Free and Gallery are put together with: glass of different sizes side by side, a number that is
@@ -57,11 +53,11 @@ namespace BoxBox
         /// The card that one of the older builders makes, taken out of the column, to stand beside another one. null when it made none.
         Border Loose_(Action<StackPanel> make) { StackPanel s = new StackPanel(); make(s); if (s.Children.Count == 0) return null; Border b = s.Children[0] as Border; s.Children.Clear(); if (b != null) { b.CornerRadius = new CornerRadius(20); b.Padding = new Thickness(22, 17, 22, 19); } return b; }
         /// A button that says what it does before the click.
-        Button Told_(Button b, string about) { TextBlock t = Label_(b.Content as string ?? "", 13.5); StackPanel s = new StackPanel(); s.Children.Add(t); if (about != null) { TextBlock m = Small(about); m.FontSize = 12.5; s.Children.Add(m); AutomationProperties.SetHelpText(b, about); } b.Style = (Style)Window.Resources["Leaf"]; b.Padding = new Thickness(14, 8, 14, 9); b.Content = s; return b; }
+        Button Told_(Button b, string about) { TextBlock t = Label_(b.Content as string ?? "", 13.5); StackPanel s = new StackPanel(); s.Children.Add(t); if (about != null) { TextBlock m = Small(about); s.Children.Add(m); AutomationProperties.SetHelpText(b, about); } b.Style = (Style)Window.Resources["Leaf"]; b.Padding = new Thickness(14, 8, 14, 9); b.Content = s; return b; }
         /// The state of a whole page or of a part of it: big words, why, and the way out of it.
         Border State_(string glyph, string title, string text, params Button[] ways)
         {
-            DockPanel d = new DockPanel(); TextBlock g = Symbol(glyph, glyph == "\uE783" ? "Hot" : "SoftText"); g.FontSize = 40; g.Width = 72; g.VerticalAlignment = VerticalAlignment.Center; g.Margin = new Thickness(6, 0, 10, 0); d.Children.Add(g); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Large_(title, 24); t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); if (text != null) { TextBlock m = Small(text); m.FontSize = 14; m.LineHeight = 21; m.MaxWidth = 720; m.HorizontalAlignment = HorizontalAlignment.Left; m.Margin = new Thickness(0, 5, 0, 0); s.Children.Add(m); }
+            DockPanel d = new DockPanel(); TextBlock g = Symbol(glyph, glyph == "\uE783" ? "Hot" : "SoftText"); g.FontSize = 40; g.Width = 72; g.VerticalAlignment = VerticalAlignment.Center; g.Margin = new Thickness(6, 0, 10, 0); Face face = Face_(60, Temper.Page(glyph, title), glyph == "\uE783" ? 5 : 4, g); face.VerticalAlignment = VerticalAlignment.Center; face.Margin = new Thickness(4, 0, 24, 0); g.Visibility = Visibility.Collapsed; d.Children.Add(face); d.Children.Add(g); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Large_(title, 24); t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); if (text != null) { TextBlock m = Small(text); m.FontSize = 14; m.LineHeight = 21; m.MaxWidth = 720; m.HorizontalAlignment = HorizontalAlignment.Left; m.Margin = new Thickness(0, 5, 0, 0); s.Children.Add(m); }
             WrapPanel row = new WrapPanel(); foreach (Button b in ways) if (b != null) { b.Margin = new Thickness(0, 14, 9, 0); row.Children.Add(b); } if (row.Children.Count > 0) s.Children.Add(row); d.Children.Add(s); Border x = Slab_(d); x.Padding = new Thickness(22, 30, 26, 32); AutomationProperties.SetLiveSetting(t, AutomationLiveSetting.Polite); return x;
         }
         Button Strong_(string text, Action click) { Button b = Act(text, click); b.Style = (Style)Window.Resources["Primary"]; b.FontSize = 14; b.Padding = new Thickness(18, 8, 18, 9); return b; }
@@ -82,7 +78,7 @@ namespace BoxBox
         static Control Spot__(DependencyObject at, string mark) { for (int i = 0; i < VisualTreeHelper.GetChildrenCount(at); i++) { DependencyObject o = VisualTreeHelper.GetChild(at, i); Control c = o as Control; if (c != null && c.Focusable && Mark__(c) == mark) return c; c = Spot__(o, mark); if (c != null) return c; } return null; }
         void Again_(FrameworkElement area, Action build)
         {
-            Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
+            Visual had = Keyboard.FocusedElement as Visual; string mark = had != null && area.IsAncestorOf(had) ? Mark__(had) : null; Glide.Keep(area as Panel); build(); if (string.IsNullOrEmpty(mark)) return; area.UpdateLayout(); Control c = Spot__(area, mark); if (c != null) c.Focus();
         }
     }
 }

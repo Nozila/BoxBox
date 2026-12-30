@@ -4,9 +4,16 @@ Faz um pedido no computador, pelos botões e campos que os próprios programas d
 Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não usa.
 
   boxbox-linha --help                      o que ele sabe fazer
+  boxbox-linha computador                  processador, placa de vídeo, memória, disco e bateria agora
   boxbox-linha tela                        lê a janela da frente, sem tocar em nada
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
+  boxbox-linha painel [endereço]           mostra o computador no celular, só para ver
+
+O painel só escuta dentro deste computador, e só mostra a quem entrou com um convite. Para chegar ao celular ele passa pelo
+Tailscale, nos seus aparelhos: abra o painel, veja a porta que ele diz, e em outro terminal use
+  tailscale serve --bg --https=8443 http://127.0.0.1:8747
+Depois abra o painel de novo com o endereço que o Tailscale deu, sem o https://. Para desfazer: tailscale serve --https=8443 off
 
 Linux: precisa do systemd (busctl) e do at-spi2-core. O xdg-utils abre endereços e pastas. No Wayland, apertar
 teclas, arrastar, ver a imagem de uma janela e ler o que foi copiado passam pelo xdg-desktop-portal: o sistema pergunta em uma
@@ -15,7 +22,7 @@ parte ainda não foi usada em um GNOME ou KDE de verdade.
 Instalar: sudo apt install ./boxbox-linha_*.deb    Tirar: sudo apt remove boxbox-linha
 Ou abra o .tar.gz e use o programa de dentro dele.
 Mac (processador da Apple): abra o .tar.gz. O programa não é assinado, e o sistema avisa disso. Ele pede a permissão de
-Acessibilidade. Arrastar e ver imagens ainda não existem no Mac.
+Acessibilidade e, para ver a imagem de uma janela, a de Gravação de Tela. Arrastar ainda não existe no Mac.
 
 O que não tem caminho pronto usa uma IA que rode neste mesmo computador. Nada da tela sai dele. Veja --help.
 Confira os arquivos com: sha256sum -c SHA256SUMS
@@ -29,9 +36,16 @@ Does a request on the computer, through the buttons and fields that the programs
 It asks before what matters. It does not read or use terminals, passwords and banks. It speaks Portuguese for now.
 
   boxbox-linha --help                      what it can do
+  boxbox-linha computador                  processor, graphics chip, memory, disk and battery now
   boxbox-linha tela                        reads the window in front and touches nothing
   boxbox-linha faz --so-plano <request>    only says what it would do
   boxbox-linha faz <request>               does it
+  boxbox-linha painel [address]            shows the computer on the phone, only to look
+
+The panel only listens inside this computer, and only shows to who came in with an invitation. To get to the phone it goes
+through Tailscale, on your own devices: open the panel, see the port that it says, and in another terminal use
+  tailscale serve --bg --https=8443 http://127.0.0.1:8747
+Then open the panel again with the address that Tailscale gave, without https://. To undo: tailscale serve --https=8443 off
 
 Linux: it needs systemd (busctl) and at-spi2-core. xdg-utils opens addresses and folders. On Wayland,
 pressing keys, dragging, seeing the picture of a window and reading what was copied go through xdg-desktop-portal: the system
@@ -40,7 +54,7 @@ cannot do. This part was not used on a real GNOME or KDE yet.
 Install: sudo apt install ./boxbox-linha_*.deb    Remove: sudo apt remove boxbox-linha
 Or open the .tar.gz and use the program inside it.
 Mac (Apple processor): open the .tar.gz. The program is not signed, and the system says so. It asks for the Accessibility
-permission. Dragging and pictures do not exist on the Mac yet.
+permission and, to see the picture of a window, for Screen Recording. Dragging does not exist on the Mac yet.
 
 What has no ready way uses an AI that runs in this same computer. Nothing of the screen leaves it. See --help.
 Check the files with: sha256sum -c SHA256SUMS

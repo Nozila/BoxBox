@@ -11,6 +11,7 @@ marca/prancha.*
 boxbox.json
 conversa.json
 rotinas.json
+buscas.json
 erro-do-agente.txt
 chave*.dat
 conversas-antigas.txt
@@ -55,6 +56,7 @@ nucleo/pacotes/
 mesa.json
 mouse-antes-*.txt
 teclado-antes*.txt
+mouse-bateria.txt
 medicoes/
 medicoes.txt
 medicao-*.jsonl

@@ -29,8 +29,20 @@ namespace BoxBox
         /// Null when the device did not answer. A refusal is an answer, with its number.
         internal static Back Ask(Uri u, string method, byte[] body, string type, string user, string pass, int most, int ms, params string[] heads)
         {
-            Back r = Once(u, method, body, type, null, most, ms, heads); if (r == null || r.Code != 401 || string.IsNullOrEmpty(user)) return r; string proof = Proof(r.Auth, user, pass, method, u.PathAndQuery); return proof == null ? r : Once(u, method, body, type, proof, most, ms, heads);
+            Back r = Once(u, method, body, type, null, most, ms, heads); if (r == null || r.Code != 401 || string.IsNullOrEmpty(user)) return r; string proof = Prove(u, r.Auth, user, pass, method, u.PathAndQuery); return proof == null ? r : Once(u, method, body, type, proof, most, ms, heads);
         }
+        /// The doors that already showed that they know the hidden way. From then on the open password never goes to them: what asks for it there may be another device that took the same address.
+        static readonly HashSet<string> shy = new HashSet<string>();
+        static int Door_(Uri u) { return u.Port > 0 ? u.Port : u.Scheme == "rtsp" ? 554 : 80; }
+        internal static string Prove(Uri u, string ask, string user, string pass, string method, string path)
+        {
+            string proof = Proof(ask, user, pass, method, path), door = u.DnsSafeHost + ":" + Door_(u); if (proof == null) return null; lock (shy) { if (proof.StartsWith("Digest ")) { shy.Add(door); return proof; } return shy.Contains(door) ? null : proof; }
+        }
+        /// The ports of one device that know the hidden way, to be kept with it.
+        internal static string Shies(string ip) { List<string> l = new List<string>(); lock (shy) foreach (string s in shy) if (s.StartsWith(ip + ":")) l.Add(s.Substring(ip.Length + 1)); l.Sort(string.CompareOrdinal); return l.Count == 0 ? null : string.Join(",", l.ToArray()); }
+        internal static void Shy_(string ip, string ports) { if (ports != null && Home(ip)) lock (shy) foreach (string p in ports.Split(',')) if (Regex.IsMatch(p, @"^\d{1,5}$")) shy.Add(ip + ":" + p); }
+        /// The person is typing a password for this address now: what was known of it starts again.
+        internal static void Fresh(string ip) { lock (shy) shy.RemoveWhere(delegate(string s) { return s.StartsWith(ip + ":"); }); }
         /// The same, but the password only goes hidden: a device that wants it open over the network does not get it.
         internal static Back Shy(Uri u, byte[] body, string type, string user, string pass, int most, int ms, params string[] heads) { Back r = Once(u, "POST", body, type, null, most, ms, heads); if (r == null || r.Code != 401) return r; string proof = Proof(r.Auth, user, pass, "POST", u.PathAndQuery); return proof == null || !proof.StartsWith("Digest ") ? r : Once(u, "POST", body, type, proof, most, ms, heads); }
         internal static HttpWebRequest Open(Uri u, string method, string proof, int ms)

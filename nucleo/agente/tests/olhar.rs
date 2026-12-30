@@ -49,7 +49,7 @@ impl Mind for Eyes {
         true
     }
     fn fill(&self, q: &Query) -> Result<String, Fault> {
-        assert!(q.shape.starts_with("verb:") || q.shape.starts_with("quer:"), "it was not trained to fill this form: {}", q.shape);
+        assert!(["verb:", "quer:", "linha:", "item:"].iter().any(|s| q.shape.starts_with(s)), "it was not trained to fill this form: {}", q.shape);
         match q.user {
             "rega as plantas" => Ok(r#"{"verb":"regar","english":"water the plants"}"#.to_owned()),
             _ => Err(Fault("não sei".to_owned())),
@@ -132,8 +132,8 @@ fn it_gets_a_picture_at_every_step() {
     let ((mut screen, mind), mut person) = (garden(true), Someone::default());
     let end = run("rega as plantas", &mut screen, &mind, &mut person);
     assert_eq!(screen.done, ["clicar Quintal", "clicar Regar as plantas"]);
-    // What it said in English does not reach the person.
-    assert!(end.good && end.says == "Pronto.", "{}", end.says);
+    // The screen says it in the verb of the request: that ends it, and nothing in English reaches the person.
+    assert!(end.good && end.says == "Plantas regadas.", "{}", end.says);
     let heard = mind.heard.into_inner();
     assert!(heard.len() > 1 && heard.iter().all(|h| h.1), "{heard:?}");
     assert!(heard[0].0.contains("Instruction: rega as plantas\n(Roughly, in English: water the plants. The words") && heard[0].0.contains("- item \"Quintal\" at (200,220)"));
@@ -230,6 +230,18 @@ fn a_question_ends_with_the_answer() {
     assert!(end.good && end.says.contains("18/03"), "{}", end.says);
 }
 
+/// It says that it is done and touched nothing: it hears that once, and then the person is told that it could not be checked.
+#[test]
+fn done_without_doing_anything_is_not_done() {
+    let mut screen = Fake::new(vec![window("Loja", &[("botão", "Outro"), ("texto", "Resumo")])]);
+    screen.picture = Some(vec![1, 2, 3]);
+    let (mind, mut person) = (Eyes::new(vec![ends("success", "")]), Someone::default());
+    let end = run("resolve isso na página pra mim", &mut screen, &mind, &mut person);
+    let heard = mind.heard.into_inner();
+    assert!(!end.good && end.says.starts_with("Não consegui confirmar na tela que ficou pronto: ") && screen.done.is_empty(), "{}", end.says);
+    assert!(heard.len() == 2 && heard[1].0.contains("você ainda não fez nada"), "{heard:?}");
+}
+
 /// What has no name is clicked where the picture shows it, with the same question before what matters.
 #[test]
 fn what_only_the_picture_shows_is_clicked_by_its_point() {
@@ -288,7 +300,8 @@ impl Mind for Writer {
 }
 
 fn draws(mind: &Writer, yes: bool) -> (Vec<String>, String, Someone) {
-    let mut screen = Fake::new(vec![window("Desenho", &[("botão", "Novo"), ("botão", "Excluir")])]);
+    let buttons = [("botão", "Novo"), ("botão", "Excluir")];
+    let mut screen = Fake::new(vec![window("Desenho", &buttons), window("Desenho novo", &buttons)]).on(0, "clicar Novo", 1);
     screen.picture = Some(vec![1, 2, 3]);
     let (day, mut person, mut pace) = (Moment::new(2026, 12, 29, 9, 30).expect("a day"), Someone { yes, ..Someone::default() }, Still::default());
     let mut agent = Agent::new("arruma o desenho", day, &mut screen, Some(mind), &mut person, &mut pace);
@@ -320,11 +333,27 @@ fn what_is_too_small_is_looked_for_from_near() {
 /// In none of the pieces: nothing is clicked, and it is told where else to look. The third time it is not even shown them.
 #[test]
 fn what_is_nowhere_is_not_clicked() {
-    let mind = Writer::new(&["ver", "ponto nao | a engrenagem", "ver", "ponto nao | o pincel", "ver", "ponto nao | a régua", "desisto cansei"], ["não"; 4]);
+    let mind = Writer::new(&["ver", "ponto nao | a engrenagem", "ver", "ponto nao | o pincel", "clicar \"Novo\"", "ver", "ponto nao | a régua", "desisto cansei"], ["não"; 4]);
     let (done, trail, _) = draws(&mind, true);
-    assert!(done.is_empty() && trail.contains("procurei “a engrenagem” na imagem, também de perto -> não achei"), "{trail}");
+    assert!(done == ["clicar Novo"] && trail.contains("procurei “a engrenagem” na imagem, também de perto -> não achei"), "{trail}");
     assert!(trail.contains("procurei “a régua” na imagem -> não achei"), "{trail}");
     assert_eq!(mind.shown.into_inner().len(), 8);
+}
+
+/// The picture of the same screen has nothing new the third time.
+#[test]
+fn the_same_picture_is_not_asked_for_without_end() {
+    let mind = Writer::new(&["ver", "ver", "ver", "desisto cansei"], ["não"; 4]);
+    let (done, trail, _) = draws(&mind, true);
+    assert!(done.is_empty() && trail.matches("quis ver a imagem de novo -> a tela é a mesma e você já viu a imagem dela: decida").count() == 1, "{trail}");
+    // What it already saw counts also when this round has no picture.
+    let mind = Writer::new(&["ver", "ler", "ver", "ler", "ver", "desisto cansei"], ["não"; 4]);
+    let (_, trail, _) = draws(&mind, true);
+    assert!(trail.contains("você já viu a imagem dela") && !trail.contains("não há imagem dela"), "{trail}");
+    // On another screen it counts from the beginning.
+    let mind = Writer::new(&["ver", "ver", "clicar \"Novo\"", "ver", "ver", "desisto cansei"], ["não"; 4]);
+    let (done, trail, _) = draws(&mind, true);
+    assert!(done == ["clicar Novo"] && !trail.contains("quis ver a imagem de novo"), "{trail}");
 }
 
 /// A stroke is held along the picture, with the same question over what matters.

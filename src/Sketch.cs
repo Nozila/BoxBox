@@ -97,7 +97,7 @@ namespace BoxBox
         internal static Func<string, string> Think = delegate(string what) { return Ai.Text(Ai.Smart, System_, "Desenhe: " + what, Form, 1200, 45000); };
         internal const string Blank = "nada apareceu na tela: a ferramenta escolhida não risca", Flood = "em vez de riscar, a ferramenta mudou a área toda";
         /// The tool that draws freely, by the name programs give it. had: the ones already tried.
-        internal static Spot Tool(Sight s, HashSet<string> had) { foreach (string kind in new string[] { @"^(?:pencil|lapis)\b", @"^(?:brush(?:es)?|pincel|pinceis|pen|caneta|marker|marcador)\b", @"^(?:freehand|mao livre|draw|desenhar)\b" }) { Spot p = s.Spots.Find(delegate(Spot x) { return (x.Kind == "botão" || x.Kind == "opção" || x.Kind == "item") && !x.Off && !had.Contains(x.Name) && Regex.IsMatch(Talk.Plain(x.Name).Trim(), kind); }); if (p != null) return p; } return null; }
+        internal static Spot Tool(Sight s, HashSet<string> had) { foreach (string kind in new string[] { Kit_.Pencil, Kit_.Brush, Kit_.Free }) { Spot p = s.Spots.Find(delegate(Spot x) { return Kit_.Button(x) && !had.Contains(x.Name) && Regex.IsMatch(Kit_.Name(x), kind); }); if (p != null) return p; } return null; }
         /// Did the line show up where the mouse went? hit: how much of the way has something new under it; spill: how much of the rest of the place changed too.
         internal static void Judge(Bitmap a, Bitmap b, List<List<Point>> ink, Point corner, out double hit, out double spill)
         {
@@ -105,5 +105,34 @@ namespace BoxBox
             int more = 0, rest = 0; for (int y = 4; y < a.Height; y += 8) for (int x = 4; x < a.Width; x += 8) if (!way[x / 8, y / 8]) { rest++; if (Apart(a.GetPixel(x, y), b.GetPixel(x, y))) more++; } spill = rest == 0 ? 0 : more / (double)rest;
         }
         static bool Apart(Color p, Color q) { return Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B) > 45; }
+    }
+
+    /// What a program for drawing shows of itself: the tools, the colors and the sizes, by the names and values its controls have, whatever the program is.
+    internal static class Kit_
+    {
+        internal const string Pencil = @"^(?:pencil|lapis|lapiz|crayon)$", Brush = @"^(?:brush(?:es)?|paint ?brush|pincel|pinceis|pinceles|freehand brush|basic brush|pen|caneta|pluma|marker|marcador)$", Free = @"^(?:freehand|free draw|mao livre|a mao livre|desenho livre|draw|desenhar|dibujar|scribble|rabisco)$", Fill = @"^(?:fill|bucket|bucket fill|paint bucket|flood fill|balde|balde de tinta|preenchimento|preencher(?: com cor)?|fill with color|relleno)$", Rubber = @"^(?:eraser|rubber|borracha|goma|borrador)$";
+        internal static bool Button(Spot p) { return (p.Kind == "botão" || p.Kind == "opção" || p.Kind == "item") && !p.Off && !string.IsNullOrEmpty(p.Name); }
+        /// "Paintbrush Tool (B)" and "Ferramenta Pincel" say the same as "pincel".
+        internal static string Name(Spot p) { string n = Talk.Plain(p.Name ?? ""); n = Regex.Replace(n, @"\([^)]*\)|\b(?:ctrl|shift|alt)\+\S+|\s[-–—:]\s.*$", " "); return Regex.Replace(Regex.Replace(n, @"\b(?:the|tool|tools|ferramentas?|herramienta|(?<=ferramenta )de)\b", " "), @"[\s.…]+", " ").Trim(); }
+        static readonly string[] names = "black preto negro 000000|white branco blanco FFFFFF|gray grey cinza gris 808080|red vermelho rojo FF0000|orange laranja naranja FF7F27|yellow amarelo amarillo FFF200|green verde 22B14C|blue azul 3F48CC|purple roxo violeta violet morado A349A4|pink rosa FFAEC9|brown marrom marron B97A57|turquoise turquesa cyan ciano 00A2E8|indigo 3F48CC|gold dourado ouro FFC90E|lime lima B5E61D|magenta FF00FF|navy 000080|teal 008080|maroon bordo 800000|olive oliva 808000|lavender lavanda C8BFE7|beige bege EFE4B0".Split('|');
+        /// The color that the name of a little square says, by its code or by its name. Empty when it is not a color.
+        internal static Color Ink(string name)
+        {
+            string n = Talk.Plain(name ?? "").Trim(); Match m = Regex.Match(n, @"^(?:[a-z ]+[:\s])?#([0-9a-f]{6})$"); if (m.Success) return ColorTranslator.FromHtml("#" + m.Groups[1].Value); m = Regex.Match(n, @"\brgb\D{0,4}(\d{1,3})\D{1,4}(\d{1,3})\D{1,4}(\d{1,3})\b"); if (m.Success) return Color.FromArgb(Math.Min(255, int.Parse(m.Groups[1].Value)), Math.Min(255, int.Parse(m.Groups[2].Value)), Math.Min(255, int.Parse(m.Groups[3].Value)));
+            n = Regex.Replace(n, @"^(?:color|cor|colour)\s*:?\s+", ""); float k = 0; if (Regex.IsMatch(n, @"^(?:dark|deep)\b|\bescur[oa]$|\boscuro$")) k = -.4f; else if (Regex.IsMatch(n, @"^(?:light|pale)\b|\bclar[oa]$")) k = .5f; n = Regex.Replace(n, @"^(?:dark|deep|light|pale)\s+|\s+(?:escur[oa]|oscuro|clar[oa])$", ""); foreach (string l in names) { string[] w = l.Split(' '); for (int i = 0; i < w.Length - 1; i++) if (w[i] == n) { Color c = ColorTranslator.FromHtml("#" + w[w.Length - 1]); return k == 0 ? c : Anatomy.Mix(c, k < 0 ? Color.Black : Color.White, Math.Abs(k)); } } return Color.Empty;
+        }
+        /// The field that takes the code of a color, by its name or by already having one.
+        internal static bool Code(string name, string value) { string n = Talk.Plain(name ?? ""), v = (value ?? "").Trim(); return Regex.IsMatch(v, "^#?[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?$") && (v[0] == '#' || Regex.IsMatch(n, @"\b(?:hex\w*|html|colou?r|cor|codigo)\b")) || v == "" && Regex.IsMatch(n, @"\b(?:hex(?:adecimal)?|html)\b"); }
+        internal static Spot Field(Sight s) { return s.Spots.Find(delegate(Spot p) { return p.Kind == "campo" && !p.Off && !p.Secret && Code(p.Name, p.Value); }); }
+        /// The little squares with a color of their own, when there are enough of them to be a palette.
+        internal static List<KeyValuePair<Spot, Color>> Palette(Sight s) { List<KeyValuePair<Spot, Color>> l = new List<KeyValuePair<Spot, Color>>(); foreach (Spot p in s.Spots) { if (!Button(p) || p.Away || p.W > 90 || p.H > 90) continue; Color c = Ink(p.Name); if (!c.IsEmpty) l.Add(new KeyValuePair<Spot, Color>(p, c)); } return l.Count < 6 ? new List<KeyValuePair<Spot, Color>>() : l; }
+        /// The closest one, as the eye sees it.
+        internal static KeyValuePair<Spot, Color> Closest(List<KeyValuePair<Spot, Color>> l, Color c) { KeyValuePair<Spot, Color> best = l[0]; double least = double.MaxValue; foreach (KeyValuePair<Spot, Color> p in l) { double d = Easel.Apart(c, p.Value); if (d < least) { least = d; best = p; } } return best; }
+        /// Only a program with something to draw with: a page with colors to choose for a shirt is not one.
+        internal static bool Studio(Sight s) { return Sketch.Tool(s, new HashSet<string>()) != null; }
+        /// The button that makes a new layer, when the program shows one: over the drawing of somebody else, what enters goes on a sheet of its own, and what was there stays whole under it.
+        internal static Spot Layer(Sight s) { return s.Spots.Find(delegate(Spot p) { return p.Kind == "botão" && !p.Off && !p.Away && Regex.IsMatch(Name(p), @"^(?:(?:add|new|create)(?: a)?(?: new)? layer|(?:adicionar|nova|criar|inserir)(?: uma)?(?: nova)? camada)$"); }); }
+        static readonly Regex wide = new Regex(@"^(?:brush |pencil |stroke |line |pen |tool )?(?:size|width|thickness|diameter)$|^(?:tamanho|espessura|largura|diametro|grossura|tamano|grosor)(?: d[oae] (?:pincel|traco|linha|lapis|caneta|ferramenta|pincel))?$");
+        internal static Spot Width(Sight s) { foreach (string kind in new string[] { "controle", "campo", "lista" }) { Spot p = s.Spots.Find(delegate(Spot x) { return x.Kind == kind && !x.Off && wide.IsMatch(Name(x)); }); if (p != null) return p; } return null; }
     }
 }

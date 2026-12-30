@@ -12,7 +12,7 @@ namespace BoxBox
     internal sealed class Onboard
     {
         readonly Func<int, byte[], byte[]> ask; internal int Format, Profiles, Buttons, Sectors, Size; Onboard(Func<int, byte[], byte[]> a) { ask = a; }
-        internal const int Keys = 32, Lights = 208, Zones = 2, Zone = 11, End = 0xFFFF; internal string Trouble;
+        internal const int Keys = 32, Others = 96, Lights = 208, Zones = 2, Zone = 11, End = 0xFFFF; internal string Trouble;
         /// null when this mouse has no memory of the kind that is known. ask: a function of the feature and its bytes.
         internal static Onboard Open(Func<int, byte[], byte[]> ask)
         {
@@ -51,7 +51,7 @@ namespace BoxBox
             switch (d.Kind)
             {
                 case "key": { int u = d.Mode == 0 ? Usage(Doer.Place(d.Key & 255)) : 0, w = d.Key >> 8; /* Ctrl, Shift, Alt and Windows, in the order of USB */ return u == 0 ? null : new byte[] { 0x80, 2, (byte)(((w & 2) != 0 ? 1 : 0) | ((w & 4) != 0 ? 2 : 0) | ((w & 1) != 0 ? 4 : 0) | ((w & 8) != 0 ? 8 : 0)), (byte)u }; }
-                case "click": return d.Mode == 0 ? Click(d.Key) : null; case "more": return new byte[] { 0x90, 3, 0, 0 }; case "less": return new byte[] { 0x90, 4, 0, 0 }; case "next": return new byte[] { 0x90, 5, 0, 0 }; case "aim": return new byte[] { 0x90, 7, 0, 0 }; default: return null;
+                case "click": return d.Mode == 0 ? Click(d.Key) : null; case "more": return new byte[] { 0x90, 3, 0, 0 }; case "less": return new byte[] { 0x90, 4, 0, 0 }; case "next": return new byte[] { 0x90, 5, 0, 0 }; case "aim": return new byte[] { 0x90, 7, 0, 0 }; case "shift": return new byte[] { 0x90, 0x0B, 0, 0 }; default: return null;
             }
         }
         static byte[] Click(int button) { int bit = 1 << button - 1; return new byte[] { 0x80, 1, (byte)(bit >> 8), (byte)bit }; }
@@ -76,19 +76,24 @@ namespace BoxBox
                 Duty d = s.For(i + 1); byte[] four = null; if (d != null) { if (d.Kind == "macro") { Tape t = macro(d.Text); byte[] reel = t == null ? null : Reel(t.Beats, d.Mode, profile.Length); int at = reel == null ? -1 : page(reel); if (at >= 0) four = new byte[] { 0, (byte)at, 0, 0 }; } else four = Bind(d); if (four == null) { left.Add(Lang.T("o botão ") + (i + 1)); continue; } }
                 else if (s.Buttons != null && i < s.Buttons.Count && s.Buttons[i] != i + 1) four = s.Buttons[i] == 0 ? new byte[] { 0xFF, 0xFF, 0xFF, 0xFF } : Click(s.Buttons[i]); if (four != null) Array.Copy(four, 0, p, Keys + i * 4, 4);
             }
+            // The second work of each button has a place of its own. One without it does the same as always, instead of nothing.
+            if (s.Layered) for (int i = 0; i < buttons; i++)
+            {
+                Duty d; byte[] four = new byte[4]; Array.Copy(p, Keys + i * 4, four, 0, 4); if (s.Second.TryGetValue((i + 1).ToString(), out d)) { byte[] own = null; if (d.Kind == "macro") { Tape t = macro(d.Text); byte[] reel = t == null ? null : Reel(t.Beats, d.Mode, profile.Length); int at = reel == null ? -1 : page(reel); if (at >= 0) own = new byte[] { 0, (byte)at, 0, 0 }; } else own = Bind(d); if (own == null) left.Add(Lang.T("a segunda camada do botão ") + (i + 1)); else four = own; } Array.Copy(four, 0, p, Others + i * 4, 4);
+            }
             if (s.Light.Mode != "") { bool known = true; for (int z = 0; z < Zones; z++) known &= Array.IndexOf(new byte[] { 0, 1, 2, 3, 4, 5, 0x0A, 0x0B, 0x0C }, p[Lights + z * Zone]) >= 0; if (!known) left.Add(Lang.T("a luz")); else for (int z = 0; z < Zones * 2; z++) Array.Copy(Glow(s.Light), 0, p, Lights + z * Zone, Zone); }
             Seal(p); return p;
         }
         static byte[] Glow(MouseLight l)
         {
-            byte[] b = new byte[Zone]; Rgb c; if (!Rgb.TryHex(l.Color, out c)) c = new Rgb(); int per = l.Period; if (l.Mode == "fixed") { c = new Rgb(c.R * l.Strength / 100, c.G * l.Strength / 100, c.B * l.Strength / 100); b[0] = 1; } else if (l.Mode == "breath") { b[0] = 0x0A; b[4] = (byte)(per >> 8); b[5] = (byte)per; b[7] = (byte)l.Strength; } else if (l.Mode == "cycle") { b[0] = 3; b[6] = (byte)(per >> 8); b[7] = (byte)per; b[8] = (byte)l.Strength; }
+            byte[] b = new byte[Zone]; Rgb c; if (!Rgb.TryHex(l.Color, out c)) c = new Rgb(); int per = l.Period; if (l.Mode == "fixed") { c = new Rgb(c.R * l.Strength / 100, c.G * l.Strength / 100, c.B * l.Strength / 100); b[0] = 1; } else if (l.Mode == "breath") { b[0] = 0x0A; b[4] = (byte)(per >> 8); b[5] = (byte)per; b[6] = (byte)l.Curve; b[7] = (byte)l.Strength; } else if (l.Mode == "cycle") { b[0] = 3; b[6] = (byte)(per >> 8); b[7] = (byte)per; b[8] = (byte)l.Strength; }
             if (l.Mode == "fixed" || l.Mode == "breath") { b[1] = (byte)c.Byte(0); b[2] = (byte)c.Byte(1); b[3] = (byte)c.Byte(2); } return b;
         }
 
         // ---- the copy of what was there
         static Dictionary<int, byte[]> Kept(string file) { Dictionary<int, byte[]> d = new Dictionary<int, byte[]>(); if (!File.Exists(file)) return d; foreach (string x in File.ReadAllLines(file)) { string[] p = x.Split('|'); int n; if (p.Length == 2 && int.TryParse(p[0], out n)) d[n] = Convert.FromBase64String(p[1]); } return d; }
         /// Keeps what a part had before anything was written there; the first copy is the one that stays. False when it could not be kept, and then nothing is written.
-        bool Keep(string file, int sector, byte[] was) { try { if (Kept(file).ContainsKey(sector)) return true; File.AppendAllText(file, sector + "|" + Convert.ToBase64String(was) + "\r\n", Encoding.ASCII); byte[] back; return Kept(file).TryGetValue(sector, out back) && back.Length == was.Length; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (FormatException) { return false; } }
+        bool Keep(string file, int sector, byte[] was) { try { if (Kept(file).ContainsKey(sector)) return true; Store.Put(file, Encoding.ASCII.GetBytes((File.Exists(file) ? File.ReadAllText(file) : "") + sector + "|" + Convert.ToBase64String(was) + "\r\n"), false); byte[] back; return Kept(file).TryGetValue(sector, out back) && back.Length == was.Length; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } catch (FormatException) { return false; } }
 
         /// Writes the choices into the profile in use. left: what the mouse cannot do by itself. Null when it went well, or why not.
         internal string Save(MouseSheet s, Func<string, Tape> macro, string file, List<string> left)

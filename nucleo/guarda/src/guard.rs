@@ -80,6 +80,8 @@ pub struct Spot {
     pub off: bool,
     /// "ligado", "marcada", "selecionado". None when it is nothing that can be on or off.
     pub mark: Option<String>,
+    /// Where a link goes, when the program tells. "" for anything else.
+    pub url: String,
     pub place: Area,
 }
 
@@ -378,7 +380,12 @@ fn chatting(w: Option<&Sight>, last_box: &str) -> bool {
 }
 
 fn in_files(w: Option<&Sight>) -> bool {
-    w.is_some_and(|w| hit(&FILES, &visible(&plain(&w.app))))
+    w.is_some_and(|w| files(&w.app))
+}
+
+/// The program that shows the folders and the files of this computer.
+pub fn files(app: &str) -> bool {
+    hit(&FILES, &visible(&plain(app)))
 }
 
 /// Goes, asks or is refused.
@@ -533,6 +540,11 @@ fn open_site(u: &str, q: &Question) -> Answer {
 fn write(q: &Question) -> Answer {
     if q.step.code {
         return go();
+    }
+    // The bar of the browser is one more way to an address.
+    if let Some(target) = crate::bar::typed(q.step, q.at, q.window) {
+        let step = Step { verb: "abrir".to_owned(), target, ..Step::default() };
+        return open(&Question { step: &step, at: None, ..*q });
     }
     let asks = |s: &Spot| s.kind == "escrito" && units(&s.name) < 40 && hit(&SECRETS, &plain(&s.name));
     let private = match q.at {

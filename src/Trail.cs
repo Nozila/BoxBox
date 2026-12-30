@@ -28,11 +28,13 @@ namespace BoxBox
                 closed = null; said.Clear(); Line(File_, Now(now) + "\tinicio\t", false); beat = DateTime.MinValue; Beat(now);
             }
         }
-        /// A sign of life once a minute.
-        public static void Beat(DateTime now) { lock (gate) { if (closed != null) { if (home != null && (now - closed.Value).TotalSeconds > 120) Begin(now); return; } /* it was going to turn off, and somebody cancelled */ if (home == null || (now - beat).TotalSeconds < 60 && now >= beat) return; beat = now; Line(Alive, Now(now), true); } }
+        /// A sign of life once a minute, or each so many seconds when nobody is here (Repose.Alive).
+        public static void Beat(DateTime now, int each = 60) { lock (gate) { if (closed != null) { if (home != null && (now - closed.Value).TotalSeconds > 120) Begin(now); return; } /* it was going to turn off, and somebody cancelled */ if (home == null || (now - beat).TotalSeconds < each && now >= beat) return; beat = now; Line(Alive, Now(now), true); } }
         public static void End(DateTime now) { lock (gate) { if (home == null || closed != null) return; closed = now; Line(File_, Now(now) + "\tfim\tnormal", false); } }
         /// kind: ia, jogo, leitura, energia. An empty value is "off".
         public static void Set(string kind, string value) { lock (gate) { string was; value = (value ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '); if (home == null || closed != null || (said.TryGetValue(kind, out was) ? was : "") == value) return; said[kind] = value; Line(File_, Now(DateTime.Now) + "\t" + kind + "\t" + value, false); } }
+        /// An order of this program to the computer, also while it closes. It is not something that stays on.
+        internal static void Did(string what) { lock (gate) if (home != null) Line(File_, Now(DateTime.Now) + "\tfez\t" + what, false); }
         public static List<string> Read(string folder)
         {
             List<string> l = new List<string>(); string p = Path.Combine(folder, File_); if (File.Exists(p)) try { using (FileStream f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (StreamReader r = new StreamReader(f, Encoding.UTF8)) for (string s; (s = r.ReadLine()) != null; ) if (s.Length > 20 && s[19] == '\t' && At(s) != DateTime.MinValue) l.Add(s); } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
@@ -52,7 +54,7 @@ namespace BoxBox
             List<Turn> l = new List<Turn>(); Turn now = null; Dictionary<string, Span> on = new Dictionary<string, Span>(); Action<DateTime> close = delegate(DateTime t) { foreach (Span s in on.Values) { s.To = t; now.On.Add(s); } on.Clear(); now.To = t; l.Add(now); now = null; };
             foreach (string s in lines)
             {
-                DateTime t = Trail.At(s); string[] p = s.Substring(20).Split('\t'); if (p.Length < 2) continue; if (p[0] == "inicio") { if (now != null) close(t); now = new Turn { From = t }; continue; } if (now == null) continue; if (t < now.From) continue; if (p[0] == "fim") { now.Cut = p[1] == "corte"; close(t); continue; }
+                DateTime t = Trail.At(s); string[] p = s.Substring(20).Split('\t'); if (p.Length < 2 || p[0] == "fez") continue; if (p[0] == "inicio") { if (now != null) close(t); now = new Turn { From = t }; continue; } if (now == null) continue; if (t < now.From) continue; if (p[0] == "fim") { now.Cut = p[1] == "corte"; close(t); continue; }
                 Span was; if (on.TryGetValue(p[0], out was)) { was.To = t; now.On.Add(was); on.Remove(p[0]); } if (p[1] != "") on[p[0]] = new Span { Kind = p[0], Value = p[1], From = t };
             }
             if (now != null) close(last > now.From ? last : now.From); return l;

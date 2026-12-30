@@ -70,4 +70,6 @@ Oi	título	oi
 Conversa	título	
 Receita de bolo de cenoura	título	quero uma receita de bolo de cenoura. Pode ser simples?
 Editor de fotos	título	abre o editor de fotos
-Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…	título	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	título	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…	título	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Compara o preço de dois teclados mecânicos sem fio e com luz…	título	Compara o preço de dois teclados mecânicos sem fio e com luz que cheguem ainda nesta semana

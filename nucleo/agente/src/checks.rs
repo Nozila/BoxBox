@@ -243,8 +243,21 @@ pub fn asks(request: &str) -> bool {
     if rx!(r"^\W*(?:(?:tem|ha|existe|teve|vai ter) (?:algum|alguma|alguem|algo|mais|um|uma)\b|(?:ja|ainda) (?:da|posso|consigo|esta|ta|foi|chegou|saiu)\b|(?:is|are) there\b|(?:did|has|have|does|do) (?!you\b)).*\?\s*$").hit(&t) {
         return true;
     }
-    rx!(r"\b(?:me (?:diz|diga|fala|fale|conta|conte|mostra|mostre|informa)|qual|quais|quem|quant[oa]s?|que (?:horas|dia|versao)|tell me|which|what|who|how (?:many|much))\b|\b(?:o que|onde|quando|where|when)\b.*\?|^(?!.*\b(?:pode|consegue|da pra|poderia|can|could)\b).*\?\s*$|\b(?:descobr|descubr)\w*\b|(?:^|[,;.] ?|\be |\bdela |\bdele )list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)\b|\b(?:ach|encontr|procur|busc|busqu)\w* .*\b(?:maior|menor|melhor|pior|mais|menos)\b").hit(&t)
+    // "meu primo de 5 anos pode ir?": who can is not the one it talks to
+    if rx!(r"^\W*(?!(?:por favor|box|ei|oi|voce|vc|tu|cê|ce|sera que (?:voce|vc)|can|could|will|would|you|please)\b)(?!(?:pode|podem|consegue|da|poderia|posso|cabe|precisa|tem|serve)\b)[^,;?]{3,60}\b(?:pode|podem|podia|consegue|conseguem|cabe|cabem|serve|servem|precisa|precisam|can|may|fits?|needs?)\b[^,;?]*\?\s*$").hit(&t) {
+        return true;
+    }
+    wonders(&t) || rx!(r"\b(?:me (?:diz|diga|fala|fale|conta|conte|mostra|mostre|informa)|qual|quais|quem|quant[oa]s?|que (?:horas|dia|versao)|tell me|which|what|who|how (?:many|much))\b|\b(?:o que|onde|quando|where|when)\b.*\?|^(?!\W*do you (?:mand[ae]|envi[ae]|escrev[ae]|respond[ae]|cri[ae]|faz|faca|salv[ae]|compr[ae]|marc[a]|marque|adicion[ae]|convid[ae]|apag[a]|apague|instal[ae]|baix[ae]|mud[ae]|troc[a]|troque|lig[a]|ligue|deslig[a]|desligue|abr[ae]|fech[ae]|clic[a]|clique|bot[ae]|coloc[a]|coloque|poe|ponha|tir[ae]|limp[ae]|mov[ae]|copi[ae]|renomei[ae]|cancel[ae]|send|write|reply|create|save|buy|add|invite|delete|change|turn|open|close|click|put|move|install|imprim[ae]|reserv[ae]|agend[ae]|grav[ae]|paus[ae]|toc[ae]|toque|coloc[ae]|pergunt[ae]|print|book|play|pause|record|call|post|export[ae]?)\b)(?!.*\b(?:pode|consegue|da pra|poderia|can|could)\b).*\?\s*$|\b(?:descobr|descubr)\w*\b|(?:^|[,;.] ?|\be |\bdela |\bdele )list(?:a|e|ar) (?:os|as|o|a|meus|minhas|todos|todas)\b|\b(?:ach|encontr|procur|busc|busqu)\w* .*\b(?:maior|menor|melhor|pior|mais|menos)\b").hit(&t)
         && !rx!(r"\b(?:mand|envi|escrev|respond|cri|salv|compr|marc|adicion|convid|apag|instal|baix|muda|mude|troc|desliga|desligue|send|write|reply|create|save|buy|add|invite|delete|change|turn)\w*\b").hit(&t)
+}
+
+/// A question mark at the end, and nobody was asked to do anything: not a polite order ("pode abrir?"), not an order with a tail
+/// ("abre, pode ser?"), and no second half to be done. `Runner.Wonders`.
+fn wonders(t: &str) -> bool {
+    rx!(r"\?\s*$").hit(t)
+        && !rx!(r"^\W*(?:(?:ei|oi|ola|hey|box|por favor|please|entao|e|agora|ai|ja)\b[\s,]*)*(?:(?:voce|vc|tu|(?:do )?you)\s+)?(?:(?:pode|poderia|podia|consegue|conseguiria|da pra|da para|daria|tem como|tem jeito|sera que|bora|vamos|que tal|quer|me|can|could|will|would|shall|let)\b|(?:mand[ae]|envi[ae]|escrev[ae]|respond[ae]|cri[ae]|faz|faca|salv[ae]|compr[ae]|marc[a]|marque|adicion[ae]|convid[ae]|apag[a]|apague|instal[ae]|baix[ae]|mud[ae]|troc[a]|troque|lig[a]|ligue|deslig[a]|desligue|abr[ae]|fech[ae]|clic[a]|clique|bot[ae]|coloc[a]|coloque|poe|ponha|tir[ae]|limp[ae]|mov[ae]|copi[ae]|renomei[ae]|cancel[ae]|send|write|reply|create|save|buy|add|invite|delete|change|turn|open|close|click|put|move|install|imprim[ae]|reserv[ae]|agend[ae]|grav[ae]|paus[ae]|toc[ae]|toque|coloc[ae]|pergunt[ae]|print|book|play|pause|record|call|post|export[ae]?)\b)").hit(t)
+        && !rx!(r"[,;]\s*(?:pode ser|por favor|faz favor|ta|ta bom|ok|okay|beleza|please|pfv|pf|valeu)\s*\?\s*$").hit(t)
+        && !rx!(r"(?:[,;]| e| and) (?:me |depois |ja )?(?:mand[ae]|envi[ae]|escrev[ae]|respond[ae]|cri[ae]|faz|faca|salv[ae]|compr[ae]|marc[a]|marque|adicion[ae]|convid[ae]|apag[a]|apague|instal[ae]|baix[ae]|mud[ae]|troc[a]|troque|lig[a]|ligue|deslig[a]|desligue|abr[ae]|fech[ae]|clic[a]|clique|bot[ae]|coloc[a]|coloque|poe|ponha|tir[ae]|limp[ae]|mov[ae]|copi[ae]|renomei[ae]|cancel[ae]|send|write|reply|create|save|buy|add|invite|delete|change|turn|open|close|click|put|move|install|imprim[ae]|reserv[ae]|agend[ae]|grav[ae]|paus[ae]|toc[ae]|toque|coloc[ae]|pergunt[ae]|print|book|play|pause|record|call|post|export[ae]?)\b").hit(t)
 }
 
 /// Can it be answered with yes or no?
@@ -912,8 +925,16 @@ pub fn waiting(request: &str, past: &str, screen: &str) -> Option<String> {
 /// Asked to turn something off, and the switch that speaks of it is still on, or the other way round. A name that already says
 /// no, like "Silenciar", works backwards. None when nothing on the screen says so.
 pub fn contrary(request: &str, screen: &str) -> Option<String> {
+    let (way, one) = side(request, screen, "opção");
+    (way < 0).then(|| format!("“{}” ainda está do lado contrário ao pedido", short(&one, 50)))
+}
+
+/// The one switch that speaks of what was asked, and its name: 1 when it is as the person wants, -1 when it is the other way, 0 when
+/// there is none, or more than one. `kinds` is what counts as a switch. `Wits.Side_`.
+pub(crate) fn side(request: &str, screen: &str, kinds: &str) -> (i32, String) {
+    let none = (0, String::new());
     if !single(request) {
-        return None;
+        return none;
     }
     let t = plain(request);
     let mut want = toward(request);
@@ -925,12 +946,12 @@ pub fn contrary(request: &str, screen: &str) -> Option<String> {
         want = 1;
     }
     if want == 0 {
-        return None;
+        return none;
     }
     let ask = words(&t);
     let (mut one, mut on, mut tie) = (None, false, false);
     let (mut best, mut first) = (0, usize::MAX);
-    for m in rx!(r"(?m)^\s*\d+ opção (.+?) \[(ligado|marcada|desligado|desmarcada)\]").all(screen) {
+    for m in Rx::new(&format!(r"(?m)^\s*\d+ {kinds} (.+?) \[(ligado|marcada|desligado|desmarcada)\]")).all(screen) {
         let (mut same, mut at) = (0, usize::MAX);
         for w in words(group(&m, 1)) {
             if units(&w) < 3 || is_in(&w, "da das do dos para com que na nas no nos ativar desativar ligar the and for turn") {
@@ -953,11 +974,11 @@ pub fn contrary(request: &str, screen: &str) -> Option<String> {
         one = Some(group(&m, 1).to_owned());
         on = !group(&m, 2).starts_with("des");
     }
-    let one = one.filter(|_| !tie)?;
+    let Some(one) = one.filter(|_| !tie) else { return none };
     if toward(&one) < 0 || rx!(r"^(?:sem|nao|no|without|hide|ocultar|bloquear)\b").hit(&plain(&one)) {
         on = !on;
     }
-    (on != (want > 0)).then(|| format!("“{}” ainda está do lado contrário ao pedido", short(&one, 50)))
+    (if on == (want > 0) { 1 } else { -1 }, one)
 }
 
 /// The request names a value, "14h" or "20%", and the button with exactly that name is on the screen, not pressed yet. Its
@@ -1122,6 +1143,11 @@ pub fn widens<S: AsRef<str>>(request: &str, target: &str, others: &[S]) -> Optio
     Some(format!("“{}” vale para mais do que foi pedido. Nesta tela, “{}” vale só para isso", short(target, 60), short(narrow, 60)))
 }
 
+/// "A Ana não pode domingo, põe o Rafa": a day is not something to be done, so nothing was forbidden. `Wits.Reason_`.
+fn reason(no: &str) -> bool {
+    rx!(r"\b(?:domingo|segunda|terca|quarta|quinta|sexta|sabado|hoje|amanha|semana|manha|tarde|noite|feriado|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|sunday|monday|tuesday|wednesday|thursday|friday|saturday|today|tomorrow|tonight)$").hit(no)
+}
+
 /// "Não precisa regar hoje" and a button "Regar agora"; "salva meu jogo" and "Sair sem salvar": the button does the opposite of
 /// what was asked. Why, or None.
 pub fn opposes(request: &str, label: &str) -> Option<String> {
@@ -1133,7 +1159,7 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let order = rx!(r"(?:ar|er|ir)$").hit(first) || rx!(r"^(?:delete|erase|remove|send|buy|pay|purchase|disable|close|publish|post|enable)$").hit(first);
     for m in rx!(r"\b(?:nao|nunca|jamais|sem|nem|without|don'?t|do not) (?:(?:e|pra|para|precisa(?:va)?|quero|queria|que|voce|ele|ela|me|te|se|lhe|mais|deve|devia|pode|deixa|deixe|va|vai|pense|em|need|want|to|you|even) )*([a-z]{4,})\b").all(&t) {
         let (verb, v) = (group(&m, 1), root(group(&m, 1)));
-        if units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
+        if reason(group(&m, 0)) || units(&v) < 3 || first.is_empty() || !same_deed(&mine, &v) || !order && first != verb {
             continue;
         }
         let (from, to) = m.get(0).map_or((0, 0), |all| (all.start(), all.end()));

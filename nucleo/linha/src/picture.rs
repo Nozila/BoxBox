@@ -1,10 +1,14 @@
-//! A picture of a window for an AI that sees: made smaller, written as PNG and as text for the question. Nothing of it goes to
-//! the disk.
+//! A picture of a window for an AI that sees: made smaller, written as PNG and as text for the question. Nothing here writes
+//! it to the disk.
 use boxbox_agente::near::part;
 use boxbox_guarda::guard::Area;
 
 mod pack;
 mod png;
+
+pub(crate) use png::loose;
+#[cfg(test)]
+pub(crate) use pack::zip as packed;
 
 /// The longest side of what is sent. The models make it smaller than this anyway.
 pub const SIDE: usize = 1280;
@@ -107,22 +111,27 @@ impl Picture {
 
     /// PNG, packed: an AI that looks at every step is sent several of them at once.
     pub fn png(&self) -> Vec<u8> {
-        let packed = pack::zip(&pack::lines(&self.rgb, self.wide * 3));
-        let mut head = Vec::new();
-        head.extend((self.wide as u32).to_be_bytes());
-        head.extend((self.high as u32).to_be_bytes());
-        head.extend([8, 2, 0, 0, 0]);
-        let mut all = SIGN.to_vec();
-        for (name, data) in [(b"IHDR", head), (b"IDAT", packed), (b"IEND", Vec::new())] {
-            all.extend((data.len() as u32).to_be_bytes());
-            let from = all.len();
-            all.extend_from_slice(name);
-            all.extend(data);
-            let sum = crc(&all[from..]);
-            all.extend(sum.to_be_bytes());
-        }
-        all
+        file(self.wide, self.high, [8, 2], pack::zip(&pack::lines(&self.rgb, self.wide * 3)))
     }
+}
+
+/// The parts of a PNG around its packed lines. `form`: how many bits each color has, and which colors there are.
+fn file(wide: usize, high: usize, form: [u8; 2], packed: Vec<u8>) -> Vec<u8> {
+    let mut head = Vec::new();
+    head.extend((wide as u32).to_be_bytes());
+    head.extend((high as u32).to_be_bytes());
+    head.extend(form);
+    head.extend([0, 0, 0]);
+    let mut all = SIGN.to_vec();
+    for (name, data) in [(b"IHDR", head), (b"IDAT", packed), (b"IEND", Vec::new())] {
+        all.extend((data.len() as u32).to_be_bytes());
+        let from = all.len();
+        all.extend_from_slice(name);
+        all.extend(data);
+        let sum = crc(&all[from..]);
+        all.extend(sum.to_be_bytes());
+    }
+    all
 }
 
 fn crc(data: &[u8]) -> u32 {

@@ -74,6 +74,7 @@ namespace BoxBox
     {
         public string Time { get; set; } public string Kind { get; set; } // blue, black, driver, game, disk, hardware
         public string Title { get; set; } public string Text { get; set; } public string Code { get; set; } public string Game { get; set; } public string Name { get; set; }
+        public string Did { get; set; } // what this program itself did in the half minute before; "" nothing, null nobody looked yet
         public string Before { get; set; }       // the readings right before it, when a match was being written
         public int Offset { get; set; }          // undervolt in force at that moment
         public bool Steady { get; set; }         // it fell even with the clock held low
@@ -128,6 +129,7 @@ namespace BoxBox
             Failure driver = null, disk = null, app = null; DateTime driverLast = DateTime.MinValue, diskLast = DateTime.MinValue, appLast = DateTime.MinValue;
             foreach (Raw r in all)
             {
+                if (Crash.Excused(r, all)) continue; // a driver being replaced: the diagnosis tells it apart
                 if (r.From == "Microsoft-Windows-WER-SystemErrorReporting") found.Add(Blue_(r.Time, Hex(r.At(0)), Detail(r.At(0))));
                 else if (r.From == "Microsoft-Windows-Kernel-Power")
                 {
@@ -191,6 +193,7 @@ namespace BoxBox
             Take(l, "System", "*[System[" + recent + " and ((Provider[@Name='disk'] and (EventID=51 or EventID=153 or EventID=157)) or (Provider[@Name='UASPStor'] and EventID=129) or (Provider[@Name='Ntfs'] and EventID=50) or (Provider[@Name='Microsoft-Windows-Ntfs'] and EventID=140))]]", 1500);
             Take(l, "Microsoft-Windows-Partition/Diagnostic", "*[System[" + recent + " and EventID=1006]]", 600);
             Take(l, "Application", "*[System[" + recent + " and ((Provider[@Name='Application Error'] and EventID=1000) or (Provider[@Name='Application Hang'] and EventID=1002))]]", 600);
+            Take(l, "System", Crash.Query(since) + "Provider[@Name='Microsoft-Windows-UserPnp'] and EventID=20003]]", 400);
             foreach (string f in Dump.Files(since)) { string exe, code; if (!Dump.Read(f, out exe, out code)) continue; Raw x = new Raw(); x.From = "dump"; x.Time = File.GetLastWriteTime(f); x.P = new string[] { exe, code }; l.Add(x); } return l;
         }
         internal static void Take(List<Raw> to, string log, string query, int max)
@@ -217,6 +220,7 @@ namespace BoxBox
                 During(f); Context(f, history); if (f.Before == null && logs != null && f.Kind != "disk") Older(f, logs); old.Add(f); if (!f.Out) fresh.Add(f); else better = true;
             }
             foreach (Failure f in old) if (f.Kind == "disk" && f.How == null) f.How = "lost"; else if (f.Kind == "blue" && f.Sub == null) f.Sub = "";
+            string at = Path.GetDirectoryName(file); foreach (Failure f in old) if (f.Did == null && f.Kind != "disk" && (DateTime.Now - f.When).TotalDays < 7) { f.Did = Deeds.Near(at, f.When, f.Kind == "blue" || f.Kind == "black"); better = true; }
             if (fresh.Count > 0 || better || !File.Exists(file)) { old.Sort(delegate(Failure a, Failure b) { return b.When.CompareTo(a.When); }); if (old.Count > 400) old.RemoveRange(400, old.Count - 400); JavaScriptSerializer j = new JavaScriptSerializer(); Store.Write(file, j.Serialize(old)); } return fresh;
         }
         static void Older(Failure f, List<string> logs)
@@ -244,7 +248,7 @@ namespace BoxBox
         public const double Block = 90, Settle = 25; public const int Least = 10, Most = 40; const double Sure = 3.6; // strict, because the question is asked again after every pair
         readonly string file; Dictionary<string, Notes> all = new Dictionary<string, Notes>(); string game; double clock, miss; bool on; double earlier; readonly List<double> fps = new List<double>(); bool earlierOn;
         public Learner(string path) { file = path; all = Load(path); }
-        public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, Notes>>(File.ReadAllText(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
+        public static Dictionary<string, Notes> Load(string path) { try { if (path != null && File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, Notes>>(Store.Text(path)) ?? new Dictionary<string, Notes>(); } catch (Exception) { } return new Dictionary<string, Notes>(); }
         public Notes Of(string key) { Notes n; if (key == null) return new Notes(); if (!all.TryGetValue(key, out n) || n == null) all[key] = n = new Notes(); if (n.Pairs == null) n.Pairs = new List<double>(); return n; }
         public void Begin(string key) { game = key; clock = earlier = miss = 0; on = Of(key).Pairs.Count % 2 == 0; fps.Clear(); }
         /// Whether the graphics chip may be held back right now. "fits" is false when there is nothing to compare: the
@@ -291,6 +295,7 @@ namespace BoxBox
                 List<Moment> played = m.FindAll(delegate(Moment x) { return x.Fps > 10; }); Compare(l, name, played); Trend(l, name, of);
                 Learner.Notes n; if (learned != null && learned.TryGetValue(key, out n) && n != null && n.Verdict != null) l.Add(Say(80, n.Verdict == "yes" ? "good" : "info", n.Verdict == "yes" ? Lang.T("Dar calor à CPU rende ") + n.Gain.ToString("+0.0%", Br) + Lang.T(" de FPS em ") + name : Lang.T("Segurar a placa não ajuda em ") + name, n.Verdict == "yes" ? Lang.T("Medido em ") + n.Pairs.Count + Lang.T(" comparações seguidas. O Box Box passou a usar sempre.") : Lang.T("Medido em ") + (n.Pairs == null ? 0 : n.Pairs.Count) + Lang.T(" comparações. O Box Box deixou a placa livre.")));
             }
+            foreach (Gain.Found f in Gain.Find(sessions, null)) if (f.State == "more" || f.State == "less") l.Add(Say(76, f.State == "more" ? "good" : "warn", Gain.Title(f), Gain.Text(f)));
             l.Sort(delegate(Insight a, Insight b) { return b.Weight.CompareTo(a.Weight); }); return l;
         }
         static List<string> Keys(List<Session> s) { List<string> k = new List<string>(); foreach (Session x in s) if (x.Id != null && !k.Contains(x.Id)) k.Add(x.Id); return k; }

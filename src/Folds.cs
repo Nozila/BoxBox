@@ -13,10 +13,11 @@ namespace BoxBox
     {
         /// Page, name, title and the words people use for it. The order here is the order on the screen.
         internal static readonly string[][] All = {
-            new string[] { "machine", "fine", Lang.T("Ajuste fino, só nos jogos"), "memoria watts limite aviso driver novo memory limit" },
+            new string[] { "machine", "fine", Lang.T("Ajuste fino, só nos jogos"), "memoria watts limite temperatura aviso driver novo memory limit temperature" },
             new string[] { "machine", "curve", Lang.T("Voltagem e clock, ponto a ponto"), "curva undervolt mv volts curve voltage" },
             new string[] { "machine", "fans", Lang.T("Ventoinhas da placa"), "curva ventoinha fans" },
             new string[] { "machine", "cpu", Lang.T("Processador nos jogos"), "turbo epp speed shift nucleos plano cores plan" },
+            new string[] { "machine", "cores", Lang.T("Núcleo por núcleo"), "cada nucleo rapidos pequenos clock ghz performance efficiency each core" },
             new string[] { "machine", "proof", Lang.T("Antes e depois do ajuste da placa"), "comparar ganho resultado compare gain" },
             new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" },
             new string[] { "controls", "presets", Lang.T("Opções dos perfis"), "tomada bateria viagem plug" },
@@ -34,9 +35,10 @@ namespace BoxBox
             new string[] { "tasks", "files", Lang.T("Organizar arquivos"), "downloads pasta area trabalho desfazer mover files folder desktop undo" },
             new string[] { "mind", "learned", Lang.T("O que ele aprendeu a fazer"), "rotina ensinada ensinar repetir passos tarefas routine teach repeat tasks" },
             new string[] { "mind", "call", Lang.T("Chamar o agente"), "atalho parar mouse shortcut stop" },
-            new string[] { "#general", "looks", Lang.T("Aparência"), "cores forma tom personalizar assistente colors shape customize" },
+            new string[] { "#general", "dyes", Lang.T("O que cada cor quer dizer"), "cores legenda significado faixa pneu verde roxo colors meaning legend band" },
             new string[] { "#general", "kept", Lang.T("O que fica guardado"), "pasta dados privacidade folder data privacy" },
             new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" },
+            new string[] { "#assist", "swap", Lang.T("Quando trocar"), "fila ordem limite demora reserva outra assume queue order switch fallback" },
             new string[] { "#assist", "manner", Lang.T("Jeito de falar"), "personalidade tom curto humor personality tone short" },
             new string[] { "#assist", "me", Lang.T("Você e o seu dia"), "nome apelido cidade orcamento resumo agenda ical economia name city budget calendar" },
             new string[] { "#assist", "keeps", Lang.T("O que ele guarda das conversas"), "aprender historico privacidade apagar learn history privacy" },
@@ -83,7 +85,7 @@ namespace BoxBox
 
     sealed partial class Ui
     {
-        sealed class Tucked { public string Id, Page; public StackPanel Row; public Button Head; public FrameworkElement Body; public TextBlock Say, Arrow; public Func<string> Now; public Border Rack; public bool Open; }
+        sealed class Tucked { public string Id, Page; public StackPanel Row; public Button Head; public FrameworkElement Body; public TextBlock Say, Arrow; public Func<string> Now; public Border Rack; public bool Open; public Action Opens; /* the person opened it: what it needs is read now */ }
         readonly List<Tucked> tucked = new List<Tucked>(); string opened_ = ""; Border boxed;
         /// The card that holds the folded ones. It hides when none of them applies to this computer.
         StackPanel Rack_(StackPanel to, string title, string about)
@@ -104,7 +106,7 @@ namespace BoxBox
         void Named_(Tucked x) { AutomationProperties.SetName(x.Head, Folds.All[(int)x.Row.Tag][2] + (x.Say.Text == "" ? "" : ": " + x.Say.Text) + ". " + (x.Open ? Lang.T("Aberto") : Lang.T("Fechado"))); }
         void Open_(Tucked x, bool open, bool move)
         {
-            if (x.Open == open) return; x.Open = open; x.Body.Visibility = If(open); RotateTransform r = new RotateTransform(open ? 180 : 0); x.Arrow.RenderTransform = r; if (move && Glide.On) { System.Windows.Media.Animation.DoubleAnimation a = new System.Windows.Media.Animation.DoubleAnimation(open ? 0 : 180, open ? 180 : 0, TimeSpan.FromMilliseconds(200)); a.FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop; r.BeginAnimation(RotateTransform.AngleProperty, a); if (open) Glide.Come(x.Body, 0, -8, 0, 240); } Named_(x); Window.Dispatcher.BeginInvoke(new Action(delegate { Frosted.Follow(false); }), DispatcherPriority.Loaded);
+            if (x.Open == open) return; x.Open = open; double turned = open ? 180 : 0; RotateTransform r = x.Arrow.RenderTransform as RotateTransform; if (r == null || r.IsFrozen) x.Arrow.RenderTransform = r = new RotateTransform(0); double from = r.Angle; Glide.Halt(r, RotateTransform.AngleProperty); r.Angle = turned; if (move && Glide.On) { Glide.Shift(x.Row, delegate { x.Body.Visibility = If(open); }); Glide.Run(r, RotateTransform.AngleProperty, from, turned, 0, Glide.Long, Glide.Swift, null); if (open) Glide.Come(x.Body, 0, -Glide.Near, 0, Glide.Calm); } else x.Body.Visibility = If(open); Named_(x); if (open && !example && x.Opens != null) x.Opens(); Window.Dispatcher.BeginInvoke(new Action(delegate { Frosted.Follow(false); }), DispatcherPriority.Loaded);
         }
         /// For the pictures: "*" opens all of them.
         void Unfold_(string id) { opened_ = id; foreach (Tucked x in tucked) if (id == "*" || x.Id == id) Open_(x, true, false); }

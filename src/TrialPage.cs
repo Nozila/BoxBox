@@ -14,7 +14,7 @@ namespace BoxBox
     sealed partial class Ui
     {
         List<Rerun> trials; Rerun trial; string trialsShut, trialPick; bool readingTrials; int trialBeat, trialTurn; readonly Projector trialAt = new Projector(); DispatcherTimer trialTimer; // trialPick: the recording the person chose, kept when the list is read again
-        string trialKey, trialHeadKey, trialScreenKey, trialNowKey, trialRowsKey; StackPanel trialHead, trialNow, trialRows; Border trialBar, trialGlass; Grid trialStage; Path trialHand; readonly List<Border> trialThings = new List<Border>(); readonly List<Button> trialSteps = new List<Button>(); Button trialBack, trialPlay, trialNext; TextBlock trialWhere; ComboBox trialBox;
+        string trialState_, trialKey, trialHeadKey, trialScreenKey, trialNowKey, trialRowsKey; StackPanel trialHead, trialNow, trialRows; Border trialBar, trialGlass; Grid trialStage; Path trialHand; readonly List<Border> trialThings = new List<Border>(); readonly List<Button> trialSteps = new List<Button>(); Button trialBack, trialPlay, trialNext; TextBlock trialWhere; ComboBox trialBox;
         static readonly double[] Speeds_ = { 1, 2, 4, 8 };
 
         void Trial_()
@@ -57,7 +57,7 @@ namespace BoxBox
         }
 
         // ---- the page
-        static string TrialName_(Rerun r) { return r.When.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture) + (r.List_ == "" ? "" : ", " + r.List_.Replace("laboratorio-", Lang.T("lista "))); }
+        static string TrialName_(Rerun r) { return r.When.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture) + (r.List_ == "" ? "" : ", " + r.List_.Replace("laboratorio-exemplo", Lang.T("lista de exemplo")).Replace("laboratorio-", Lang.T("lista "))); }
         static string Verdict_(string s) { return s == "certo" ? Lang.T("Certo") : s == "falso" ? Lang.T("Pronto falso") : s == "errado" || s == "quase" ? Lang.T("Errado") : s == "agora" ? Lang.T("Acontecendo agora") : s == "parado" ? Lang.T("Parou no meio") : Lang.T("Não contou"); }
         static string VerdictSign_(string s) { return s == "certo" ? "\uE73E" : s == "falso" ? "\uE7BA" : s == "errado" || s == "quase" ? "\uE711" : s == "agora" ? "\uE768" : s == "parado" ? "\uE71A" : "\uE738"; }
         static string VerdictInk_(string s) { return s == "certo" ? "Good" : s == "falso" ? "Bad" : s == "errado" || s == "quase" ? "Hot" : "SoftText"; }
@@ -68,27 +68,54 @@ namespace BoxBox
             if (trials != null) foreach (Rerun r in trials) key += r.File_ + r.Going(now) + ","; if (trial != null) key += "|" + trial.File_ + "|" + live + broken + trialAt.Tip + trial.Shut + trial.Bad + trial.Closed + "|" + trial.Rounds.Count + "|" + trial.Count("certo", "errado", "quase", "falso") + "|" + (trial.Rounds.Count == 0 ? 0 : trialAt.Round);
             if (key != trialKey && (trialBox == null || !trialBox.IsDropDownOpen)) { trialKey = key; Again_(right, delegate { TrialSide_(right, live, broken, now); }); Grid.SetColumnSpan(left, right.Children.Count == 0 ? 3 : 1); }
             string big = trials == null ? "read" : trialsShut != null && trials.Count == 0 ? "shut" : trial == null ? "none" : trial.Shut != null && trial.Rounds.Count == 0 ? "lost" : broken ? "broken" : trial.Rounds.Count == 0 ? live ? "soon" : "bare" : "play"; Say("TrialText", Lang.T("Veja o agente sendo medido em telas inventadas, passo a passo. É uma gravação: assistir não muda o resultado."));
-            if ((string)left.Tag != big + trialsShut) { left.Tag = big + trialsShut; left.Children.Clear(); trialHeadKey = trialScreenKey = trialNowKey = trialRowsKey = null; if (big == "play") TrialStage_(left); else left.Children.Add(TrialState_(big)); } if (big == "play") TrialShow_(now);
+            string held = big == "lost" ? Keeper_(trial.File_, TrialFill) : "", state = big + trialsShut + (big == "play" ? "" : key + held); if (trialState_ != state) { trialState_ = state; if (big == "play") { left.Children.Clear(); trialHeadKey = trialScreenKey = trialNowKey = trialRowsKey = null; TrialStage_(left); } else Again_(left, delegate { left.Children.Clear(); TrialState_(left, big, held, now); }); } if (big == "play") TrialShow_(now);
         }
-        Border TrialState_(string big)
+        /// Everything but the player: what happened, the way out of it, and what can still be watched.
+        void TrialState_(StackPanel to, string big, string held, DateTime now)
         {
-            Button folder = Act(Lang.T("Escolher pasta"), TrialFolder_), again = Retry_(delegate { trials = null; ReadTrials(); TrialFill(); }); switch (big)
+            bool chosen = false; string at = example ? @"X:\exemplo\medicoes" : Rerun.Where(Folder, out chosen); Action read = delegate { if (example) return; trials = null; ReadTrials(); TrialFill(); }; Rerun whole = trials == null ? null : trials.Find(delegate(Rerun x) { return x != trial && !x.Broken(now) && x.Rounds.Count > 0; });
+            Button next = whole == null ? null : Strong_(Lang.T("Abrir a mais recente inteira"), delegate { Watch_(whole); }), show = trial == null ? null : Act(Lang.T("Mostrar na pasta"), delegate { Point_(trial.File_); }); switch (big)
             {
-                case "read": return State_("\uE895", Lang.T("Lendo as medições"), Lang.T("Leva alguns segundos."));
-                case "shut": return State_("\uE783", Lang.T("Não consegui ler as medições"), trialsShut + Lang.T(" Nada foi apagado."), again, folder);
-                case "none": return State_("\uE768", Lang.T("Nenhuma medição gravada ainda"), Lang.T("As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha. Se já existe em outra pasta, mostre onde."), folder);
-                case "lost": return State_("\uE783", Lang.T("Esta medição não abriu"), trial.Shut + Lang.T(" Eu tento de novo sozinho."), again);
-                case "broken": return State_("\uE783", Lang.T("Este arquivo está danificado"), Lang.T("O começo dele não é o de uma medição em telas inventadas, então não mostro nada. Escolha outra ao lado."));
-                case "soon": return State_("\uE895", Lang.T("A medição está começando"), Lang.T("O primeiro pedido aparece aqui assim que for feito."));
-                default: return State_("\uE738", Lang.T("Esta medição não tem nenhum pedido"), Lang.T("Ela parou antes do primeiro. Escolha outra ao lado."));
+                case "read": Say("TrialText", Lang.T("Lendo as medições. Leva alguns segundos.")); Put_(to, Beside_(new double[] { 2.65, 1 }, Ghost_(480, .5, .3, .4, .7), Above_(new List<FrameworkElement> { Ghost_(233, .4, .9, .6), Ghost_(233, .4, .9, .6) }))); return;
+                case "shut": case "none":
+                    Button open = example || System.IO.Directory.Exists(at) ? Exit_("\uE838", Lang.T("Abrir a pasta no Windows"), at, delegate { Open(at); }) : null, other = Exit_("\uE8B7", Lang.T("Escolher outra pasta"), Lang.T("Se as medições foram gravadas em outro lugar."), TrialFolder_), home = !chosen ? null : Exit_("\uE7A7", Lang.T("Voltar à pasta do Box Box"), Lang.T("A que fica junto do programa."), delegate { if (!Saved_(Rerun.Forget(Folder))) return; trial = null; trialPick = trialsShut = null; read(); });
+                    Put_(to, Beside_(new double[] { 1.35, 1 }, big == "shut" ? State_("\uE783", Lang.T("Não consegui ler as medições"), trialsShut + Lang.T(" Nada foi apagado."), Strong_(Lang.T("Tentar de novo"), read)) : State_("\uE768", Lang.T("Nenhuma medição gravada ainda"), Lang.T("As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha.")), Exits_(Lang.T("Onde eu procuro"), 1, open, other, home))); Put_(to, TrialKey_()); return;
+                case "lost": Put_(to, State_("\uE783", Lang.T("Esta medição não abriu"), trial.Shut + held + Lang.T(" Eu tento de novo sozinho."), next, Retry_(read), show)); break;
+                case "broken": Put_(to, State_("\uE783", Lang.T("Este arquivo está danificado"), TrialFile_(trial.File_) + Lang.T(" O começo dele não é o de uma medição em telas inventadas, então não mostro nada."), next, show)); break;
+                case "soon": Put_(to, State_("\uE895", Lang.T("A medição está começando"), Lang.T("O primeiro pedido aparece aqui assim que for feito."))); break;
+                default: Put_(to, State_("\uE738", Lang.T("Esta medição não tem nenhum pedido"), Lang.T("Ela parou antes do primeiro."), next, show)); break;
             }
+            Border rest = TrialOthers_(now); if (rest != null) Put_(to, rest);
+        }
+        void Watch_(Rerun r) { Pick_(r); if (!example) r.More(); TrialFill(); }
+        string TrialFile_(string file) { string n = System.IO.Path.GetFileName(file); if (example) return n + ", 2 KB."; try { return n + ", " + Drawer.Size(new System.IO.FileInfo(file).Length) + "."; } catch (System.IO.IOException) { return n + "."; } }
+        /// The other recordings with how each one went, so that choosing does not take opening one by one.
+        Border TrialOthers_(DateTime now)
+        {
+            List<Rerun> l = trials == null ? new List<Rerun>() : trials.FindAll(delegate(Rerun x) { return x != trial; }); if (l.Count == 0) return null; StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("As outras medições"), Small(l.Count.ToString()))); StackPanel rows_ = new StackPanel(); rows_.Margin = new Thickness(-12, 8, -12, -8); s.Children.Add(rows_);
+            for (int i = 0; i < l.Count && i < 12; i++)
+            {
+                Rerun r = l[i]; bool bad = r.Broken(now) || r.Shut != null; int good = r.Count("certo"), wrong = r.Count("errado", "quase"), lie = r.Count("falso"), all = Math.Max(1, Math.Max(r.Total, r.Rounds.Count)); string how = bad ? Lang.T("Não abre") : r.Going(now) ? Lang.T("Acontecendo agora") : string.Format(Lang.T("{0} de {1} certos"), good, all); Grid g = new Grid(); foreach (double w in new double[] { 1.5, 1.3, 1 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) }); TextBlock n = Label_(TrialName_(r), 14.5); n.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(n);
+                if (!bad) { Shares bar = new Shares(); bar.Height = 12; bar.VerticalAlignment = VerticalAlignment.Center; bar.Margin = new Thickness(18, 0, 18, 0); bar.Set(new double[] { good / (double)all, wrong / (double)all, lie / (double)all, Math.Max(0, all - good - wrong - lie) / (double)all }, new string[] { "Good", "Hot", "Bad", "Track" }); Grid.SetColumn(bar, 1); g.Children.Add(bar); } TextBlock t = Brief_(how); t.VerticalAlignment = VerticalAlignment.Center; t.HorizontalAlignment = HorizontalAlignment.Right; Grid.SetColumn(t, 2); g.Children.Add(t);
+                Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Cursor = System.Windows.Input.Cursors.Hand; b.Padding = new Thickness(12, 9, 12, 10); b.Content = g; b.Tag = "other-" + r.File_; b.ToolTip = System.IO.Path.GetFileName(r.File_); AutomationProperties.SetName(b, TrialName_(r) + ", " + how); b.Click += delegate { Watch_(r); }; if (i > 0) { Border line = Rule(); line.Margin = new Thickness(12, 0, 12, 0); rows_.Children.Add(line); } rows_.Children.Add(b);
+            }
+            return Slab_(s);
+        }
+        /// How to read a measurement: the same words and signs that each request gets.
+        Border TrialKey_()
+        {
+            StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Como cada pedido termina"), null)); System.Windows.Controls.Primitives.UniformGrid g = new System.Windows.Controls.Primitives.UniformGrid(); g.Rows = 1; g.Margin = new Thickness(0, 12, -20, 0); foreach (string how in new string[] { "certo", "errado", "falso", "fora" })
+            {
+                StackPanel p = new StackPanel(); p.Margin = new Thickness(0, 0, 20, 0); DockPanel d = new DockPanel(); TextBlock i = Symbol(VerdictSign_(how), VerdictInk_(how)); i.FontSize = 15; i.Width = 25; i.VerticalAlignment = VerticalAlignment.Center; i.Margin = new Thickness(0); d.Children.Add(i); d.Children.Add(Label_(Verdict_(how), 16)); p.Children.Add(d); TextBlock t = Small(Because_(how)); t.LineHeight = 19; t.Margin = new Thickness(25, 3, 0, 0); p.Children.Add(t); g.Children.Add(p);
+            }
+            s.Children.Add(g); return Slab_(s);
         }
         /// At the right: which measurement, how it went, and its requests.
         void TrialSide_(StackPanel to, bool live, bool broken, DateTime now)
         {
             to.Children.Clear(); if (trials == null || trials.Count == 0) return; Part_(to, Lang.T("Medição"), null, delegate(StackPanel s)
             {
-                ComboBox box = trialBox = new ComboBox(); box.Margin = new Thickness(0, 8, 0, 0); AutomationProperties.SetName(box, Lang.T("Medição")); foreach (Rerun r in trials) box.Items.Add(TrialName_(r) + (r.Going(now) ? Lang.T(", agora") : "")); box.SelectedIndex = trials.IndexOf(trial); box.SelectionChanged += delegate { int i = box.SelectedIndex; if (i < 0 || i >= trials.Count || trials[i] == trial) return; Pick_(trials[i]); trial.More(); TrialFill(); }; s.Children.Add(box); if (trial == null) return;
+                ComboBox box = trialBox = new ComboBox(); box.Margin = new Thickness(0, 8, 0, 0); AutomationProperties.SetName(box, Lang.T("Medição")); foreach (Rerun r in trials) box.Items.Add(TrialName_(r) + (r.Going(now) ? Lang.T(", agora") : r.Broken(now) ? Lang.T(", danificada") : "")); box.SelectedIndex = trials.IndexOf(trial); box.SelectionChanged += delegate { int i = box.SelectedIndex; if (i < 0 || i >= trials.Count || trials[i] == trial) return; Pick_(trials[i]); trial.More(); TrialFill(); }; s.Children.Add(box); if (trial == null) return;
                 if (!broken && trial.Rounds.Count > 0)
                 {
                     Grid g = new Grid(); g.Margin = new Thickness(0, 14, 0, 0); object[][] all = { new object[] { trial.Count("certo"), Lang.T("Certos"), "Good" }, new object[] { trial.Count("errado", "quase"), Lang.T("Errados"), "Hot" }, new object[] { trial.Count("falso"), Lang.T("Prontos falsos"), "Bad" } };

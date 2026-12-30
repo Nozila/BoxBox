@@ -42,17 +42,18 @@ namespace BoxBox
             Make("gemma4-12b", "Gemma 4 12B", "Google", Lang.T("Para placas de 10 GB ou mais. Entende imagens."), "google/gemma-4-12B-it-qat-q4_0-gguf", "29d097773436b69ff9feafd636ab4cf873786537", "gemma-4-12b-it-qat-q4_0.gguf", 6975879296L, "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", "mmproj-gemma-4-12b-it-qat-q4_0.gguf", 175115616L, "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"),
             Make("gpt-oss-20b", "gpt-oss 20B", "OpenAI", Lang.T("O modelo aberto da OpenAI. Para placas de 16 GB."), "ggml-org/gpt-oss-20b-GGUF", "41e8a94d15d62070b36cf4553a0250717ecf46b8", "gpt-oss-20b-MXFP4.gguf", 12109566624L, "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901", null, 0, null)
         };
-        /// What each one is for, from requests nobody had seen, done by the agent on a real screen: how many it finished, of how many, and what was seen in the ones it did not. Only what was measured is here; the others say that they were not.
-        sealed class Trial { public int Done, Of; public string Good, Bad; }
-        static readonly Dictionary<string, Trial> Trials = new Dictionary<string, Trial> {
-            { "fara-4b", new Trial { Done = 13, Of = 20, Good = Lang.T("clicar, escrever e navegar"), Bad = Lang.T("tarefas longas, em que o tempo acaba") } },
+        /// What each one is for, from requests nobody had seen, done by the agent on example screens in December 2026: how many it finished, of how many, in how many it said it had finished without having (-1: that was not counted), and what was seen in the ones it did not. Only what was measured is here; the others say that they were not.
+        internal sealed class Trial { public int Done, Of, False = -1; public string Good, Bad; internal double Rate { get { return (double)Done / Of; } } }
+        internal static readonly Dictionary<string, Trial> Trials = new Dictionary<string, Trial> {
+            { "mage-4b", new Trial { Done = 52, Of = 80, False = 8, Good = Lang.T("usar programas olhando a tela"), Bad = Lang.T("pedidos com pressa: pensa antes de cada passo") } },
+            { "fara-4b", new Trial { Done = 52, Of = 80, False = 15, Good = Lang.T("clicar, escrever e navegar"), Bad = Lang.T("tarefas longas, em que o tempo acaba") } },
             { "qwen3.5-4b", new Trial { Done = 9, Of = 20, Good = Lang.T("conversar e fazer pedidos curtos"), Bad = Lang.T("saber se terminou: às vezes diz que fez sem ter feito") } } };
         [ScriptIgnore] public string Worth
         {
             get
             {
-                Trial t; if (!Trials.TryGetValue(Id ?? "", out t)) return Lang.T("Ainda não testado usando o computador.") + (Sees ? "" : Lang.T(" Não entende imagens, então não enxerga programas que só mostram desenho."));
-                return Lang.T("Usando o computador, terminou ") + t.Done + Lang.T(" de ") + t.Of + Lang.T(" pedidos no nosso teste. Bom em ") + t.Good + Lang.T(". Nem tão bom em ") + t.Bad + ".";
+                Trial t; if (!Trusted || !Trials.TryGetValue(Id ?? "", out t)) return Lang.T("Ainda não testado usando o computador.") + (Sees ? "" : Lang.T(" Não entende imagens, então não enxerga programas que só mostram desenho."));
+                return Lang.T("Usando o computador, terminou ") + t.Done + Lang.T(" de ") + t.Of + Lang.T(" pedidos no nosso teste, em telas de exemplo") + (t.False < 0 ? "" : t.False == 0 ? Lang.T(", e nunca disse que terminou sem ter terminado") : Lang.T(", e em ") + t.False + Lang.T(" disse que terminou sem ter terminado")) + Lang.T(". Boa em ") + t.Good + Lang.T(". Nem tão boa em ") + t.Bad + ".";
             }
         }
         /// A small model that guesses the next words for the big one, which only checks them: the same answers, sooner. Optional, and apart from the rest: without it nothing changes.
@@ -94,8 +95,20 @@ namespace BoxBox
         // ---- does it fit
         /// 0 fits in the graphics chip, 1 part of it goes to the memory of the computer and gets slower, 2 too big. An estimate: the files plus what the conversation takes.
         public static int Fit(long bytes, double video, double ram) { double need = bytes / 1073741824.0 + 1.1; return video > 0 && need <= video ? 0 : need <= Math.Max(0, video - 1) + Math.Max(0, ram - 6) ? 1 : 2; }
+        /// The one to begin with, and why in one sentence.
+        internal sealed class Pick { public Gguf G; public string Why; }
+        internal const double Reads = 6; // word pieces a second: slower than that, the answer comes out slower than a person reads it
+        /// calm: the AI works on the processor here. slow: the one in use, when it was measured in this computer. Nothing measured comes before the measure: among the ones that fit in the card, the one that finished most requests in the test; the size only decides between the ones nobody tested.
+        internal static Pick Advise(double video, double ram, long free, bool calm, Gguf slow)
+        {
+            if (calm) video = 0; bool late = slow != null && slow.Speed > 0 && slow.Speed < Reads; Gguf b = null; foreach (Gguf g in Shelf_) if (Fit(g.Bytes, video, ram) == 0 && g.Bytes + Spare <= free && (!late || g.Bytes < slow.Bytes) && (b == null || Better(g, b))) b = g;
+            if (b == null) { b = Shelf_[0]; if (Fit(b.Bytes, video, ram) == 2 || b.Bytes + Spare > free || late && b.Bytes >= slow.Bytes) return null; }
+            string why = late ? Lang.T("A que está em uso escreveu a ") + slow.Speed.ToString("0.#", Lang.Culture) + Lang.T(" tokens por segundo aqui, mais devagar do que se lê; esta é mais leve.") : calm ? Lang.T("A IA está no processador deste computador, e esta é a mais leve.") : Fit(b.Bytes, video, ram) > 0 ? video < 1.5 ? Lang.T("Sem uma placa de vídeo para a IA, esta é a mais leve para o processador.") : Lang.T("Nenhuma cabe inteira nos ") + video.ToString("0.#", Lang.Culture) + Lang.T(" GB da sua placa, e esta é a mais leve.") : Lang.T("Cabe nos ") + video.ToString("0.#", Lang.Culture) + Lang.T(" GB da sua placa e ") + (Trials.ContainsKey(b.Id) ? Lang.T("foi a que melhor usou o computador no nosso teste, entre as que cabem.") : Lang.T("é a mais completa que cabe; ainda não foi testada usando o computador.")); return new Pick { G = b, Why = why };
+        }
+        /// As many finished, but fewer false endings, is better.
+        static bool Better(Gguf a, Gguf b) { Trial x, y; bool p = Trials.TryGetValue(a.Id, out x), q = Trials.TryGetValue(b.Id, out y); if (p != q) return p; if (!p) return Rank(a) > Rank(b); if (Math.Abs(x.Rate - y.Rate) > .001) return x.Rate > y.Rate; return x.False >= 0 && (y.False < 0 || (double)x.False / x.Of < (double)y.False / y.Of); }
         /// The best one for this computer that also leaves room in the disk. null when none does.
-        public static Gguf Best(double video, double ram, long free) { Gguf b = null; foreach (Gguf g in Shelf_) { if (Fit(g.Bytes, video, ram) != 0 || g.Bytes + Spare > free) continue; if (b == null || Rank(g) > Rank(b)) b = g; } return b ?? (Fit(Shelf_[0].Bytes, video, ram) < 2 && Shelf_[0].Bytes + Spare <= free ? Shelf_[0] : null); }
+        public static Gguf Best(double video, double ram, long free) { Pick p = Advise(video, ram, free, false, null); return p == null ? null : p.G; }
         static double Rank(Gguf g) { return g.Bytes / 1e9 + (g.Sees ? 1.5 : 0); }
         public const long Spare = 2L << 30; // what must be left free in the disk
         public static long Free() { try { string at = Path.GetFullPath(Home); return new DriveInfo(Path.GetPathRoot(at)).AvailableFreeSpace; } catch (IOException) { return -1; } catch (ArgumentException) { return -1; } catch (UnauthorizedAccessException) { return -1; } }
@@ -107,7 +120,7 @@ namespace BoxBox
         {
             try
             {
-                if (!Clean(Id)) return Lang.T("O nome desse modelo não serve para uma pasta."); Directory.CreateDirectory(Folder); List<Slab> want = only ?? Files; long whole = 0; foreach (Slab p in want) whole += p.Bytes; long left = only == null ? (long)(Bytes * (1 - Part)) : whole, free = Free(); if (free >= 0 && free < left + Spare) return Lang.T("Falta espaço: preciso de ") + Drawer.Size(left + Spare) + Lang.T(" livres nesse disco e há ") + Drawer.Size(free) + "."; long before = 0; foreach (Slab p in want) { long from = before; string bad = Fetch(Url(p), At(p), p.Bytes, p.Print, delegate(long n) { if (done != null) done((double)(from + n) / whole); }, stop); if (bad != null) return bad; before += p.Bytes; } if (only == null) Keep(); return null;
+                if (!Trusted) return Lang.T("Este arquivo não vem da conta de quem fez o modelo. Não baixei."); if (!Clean(Id)) return Lang.T("O nome desse modelo não serve para uma pasta."); Directory.CreateDirectory(Folder); List<Slab> want = only ?? Files; long whole = 0; foreach (Slab p in want) whole += p.Bytes; long left = only == null ? (long)(Bytes * (1 - Part)) : whole, free = Free(); if (free >= 0 && free < left + Spare) return Lang.T("Falta espaço: preciso de ") + Drawer.Size(left + Spare) + Lang.T(" livres nesse disco e há ") + Drawer.Size(free) + "."; long before = 0; foreach (Slab p in want) { long from = before; string bad = Fetch(Url(p), At(p), p.Bytes, p.Print, delegate(long n) { if (done != null) done((double)(from + n) / whole); }, stop); if (bad != null) return bad; before += p.Bytes; } if (only == null) Keep(); return null;
             }
             catch (WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; return r != null && ((int)r.StatusCode == 401 || (int)r.StatusCode == 403) ? Lang.T("O dono desse modelo só libera para quem tem conta no site dele.") : r != null && r.StatusCode == HttpStatusCode.NotFound ? Lang.T("Esse arquivo não está mais no site.") : Lang.T("A internet caiu no meio. O que já veio está guardado: é só continuar."); }
             catch (IOException e) { return e.InnerException is SocketException ? Lang.T("A internet caiu no meio. O que já veio está guardado: é só continuar.") : Lang.T("Não consegui gravar: ") + e.Message; } catch (UnauthorizedAccessException) { return Lang.T("O Windows não deixou gravar nessa pasta."); }
@@ -135,7 +148,7 @@ namespace BoxBox
         /// Files that did not come from the maker, and were proved to be the same model: made again from the original with the same tool, and compared piece by piece. Page, version and fingerprint, so that nothing else gets in through here.
         internal static readonly string[] Proved = { "bartowski/Fara1.5-4B-GGUF b97f335231e01efbbad37bb89b5310340fc10735 aedd3e6ed7071eb0941a9d86de0f35c16f76eedb9e15dbefa2b4a4e5e7838e51 373320845fb5539dd55a66d3faafcd8f123e83a7318334d557a04d604f5ef84d" };
         /// Comes from the account of the maker, or is one of the proved files, exactly.
-        internal bool Trusted { get { string r = Repo; if (Array.Exists(Makers, delegate(string[] m) { return r.StartsWith(m[0] + "/", StringComparison.Ordinal); })) return true; string all = Repo + " " + Rev; foreach (Slab f in Files) all += " " + f.Print; return Array.IndexOf(Proved, all) >= 0; } }
+        internal bool Trusted { get { string r = Repo; if (r == null) return false; if (Array.Exists(Makers, delegate(string[] m) { return r.StartsWith(m[0] + "/", StringComparison.Ordinal); })) return true; string all = Repo + " " + Rev; foreach (Slab f in Files) all += " " + f.Print; return Array.IndexOf(Proved, all) >= 0; } }
         public static readonly string[][] Makers = { new string[] { "Qwen", "Alibaba" }, new string[] { "google", "Google" }, new string[] { "mistralai", "Mistral" }, new string[] { "ibm-granite", "IBM" }, new string[] { "microsoft", "Microsoft" }, new string[] { "nvidia", "NVIDIA" }, new string[] { "LiquidAI", "Liquid AI" }, new string[] { "HuggingFaceTB", "Hugging Face" }, new string[] { "ggml-org", Lang.T("ggml-org, do motor") } };
         internal static Func<string, string> Read = delegate(string url) { string why, t = Web.Get(url, out why); if (t == null) throw new InvalidOperationException(why); return t; };
         /// The most used of each maker whose name has the words. Only the name and the maker are known here; the size comes when one is opened.
@@ -324,7 +337,9 @@ namespace BoxBox
         {
             string l = log.ToLowerInvariant(); if (code == unchecked((int)0xC0000135)) return Lang.T("Falta o Visual C++ da Microsoft neste computador. Ele é gratuito, no site da Microsoft."); if (Tight(log)) return Lang.T("Não coube na memória agora. Feche programas pesados ou escolha um modelo menor."); if (l.Contains("unknown model architecture")) return Lang.T("O motor ainda não conhece esse modelo. Escolha outro."); return Lang.T("O motor fechou sozinho (código ") + (code < 0 ? "0x" + code.ToString("X8") : code.ToString()) + Lang.T("). Tente outro modelo.");
         }
+        /// For who talks to the engine without going through the line: its use is counted too.
+        internal static void Measure(string model, string json) { Pace(model, json); object all; try { all = Ai.Js().DeserializeObject(json); } catch (ArgumentException) { return; } catch (InvalidOperationException) { return; } object t = Ai.Get(all, "timings"); long ms = 0; try { ms = (long)(Convert.ToDouble(Ai.Get(t, "prompt_ms")) + Convert.ToDouble(Ai.Get(t, "predicted_ms"))); } catch (InvalidCastException) { } catch (FormatException) { } Bill.Add(Motor.Id, model, Ai.Get(all, "usage"), ms); Relief.Straight(new Place(Motor.Id, model)); }
         /// How fast it really was, taken from the answer of the engine itself. Kept when it changed enough to matter.
-        internal static void Measure(string model, string json) { object answer; try { answer = Ai.Js().DeserializeObject(json); } catch (ArgumentException) { return; } catch (InvalidOperationException) { return; } object v = Ai.Get(Ai.Get(answer, "timings"), "predicted_per_second"), n = Ai.Get(Ai.Get(answer, "timings"), "predicted_n"); if (v == null || n == null || Convert.ToDouble(n) < 12) return; double s = Convert.ToDouble(v); Gguf g = Gguf.Get(model); if (g == null || s <= 0 || s > 5000 || Math.Abs(g.Speed - s) < s * .15) return; g.Speed = Math.Round(s, 1); g.Keep(); }
+        internal static void Pace(string model, string json) { object answer; try { answer = Ai.Js().DeserializeObject(json); } catch (ArgumentException) { return; } catch (InvalidOperationException) { return; } object v = Ai.Get(Ai.Get(answer, "timings"), "predicted_per_second"), n = Ai.Get(Ai.Get(answer, "timings"), "predicted_n"); if (v == null || n == null || Convert.ToDouble(n) < 12) return; double s = Convert.ToDouble(v); Gguf g = Gguf.Get(model); if (g == null || s <= 0 || s > 5000 || Math.Abs(g.Speed - s) < s * .15) return; g.Speed = Math.Round(s, 1); g.Keep(); }
     }
 }

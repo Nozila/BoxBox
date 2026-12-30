@@ -18,7 +18,7 @@ namespace BoxBox
     {
         public const string Name = "registros.json"; const int Most = 6000;
         public sealed class Shelf_ { public string Read { get; set; } public List<Happening> All { get; set; } public Shelf_() { All = new List<Happening>(); } }
-        public static Shelf_ Load(string folder) { string f = Path.Combine(folder, Name); try { if (File.Exists(f)) { Shelf_ s = new JavaScriptSerializer { MaxJsonLength = 1 << 25 }.Deserialize<Shelf_>(Store.Text(f)); if (s != null && s.All != null) { s.All.RemoveAll(delegate(Happening h) { return h == null || h.Kind == null || h.When == DateTime.MinValue; }); return s; } } } catch (Exception) { } return new Shelf_(); }
+        public static Shelf_ Load(string folder) { string f = Path.Combine(folder, Name); foreach (string x in new string[] { f, f + Store.Copy }) try { if (File.Exists(x)) { Shelf_ s = new JavaScriptSerializer { MaxJsonLength = 1 << 25 }.Deserialize<Shelf_>(Store.Text(x)); if (s != null && s.All != null) { s.All.RemoveAll(delegate(Happening h) { return h == null || h.Kind == null || h.When == DateTime.MinValue; }); return s; } } } catch (Exception) { } /* months that Windows has already thrown away: when the file is broken, the one before it is still good */ return new Shelf_(); }
         static readonly string[] Classes = { "4d36e968|Vídeo", "4d36e972|Rede", "e0cbf06c|Bluetooth", "4d36e96c|Som", "4d36e97b|Armazenamento", "4d36e96a|Armazenamento", "4d36e967|Disco", "36fc9e60|USB", "88bae032|USB", "4d36e97d|Processador e placa-mãe", "62f9c741|Processador e placa-mãe", "50127dc3|Processador", "745a17a0|Teclado e mouse", "4d36e96b|Teclado e mouse", "4d36e96f|Teclado e mouse", "ca3e7ab9|Câmera", "4d36e96e|Monitor", "4d36e979|Impressora", "5c4c3332|Serviço do sistema" };
         internal static string Class(string guid) { foreach (string c in Classes) if ((guid ?? "").StartsWith(c.Substring(0, 8), StringComparison.OrdinalIgnoreCase)) return c.Substring(9); return "Outro"; }
         static string Part(string value, int i) { string[] p = (value ?? "").Split('|'); return i < p.Length ? p[i] : ""; }
@@ -79,10 +79,10 @@ namespace BoxBox
         static readonly object writing = new object();
         public static void Update(string folder, DateTime now)
         {
-            lock (writing)
+            Crash.Update(folder, now); lock (writing)
             {
                 Shelf_ s = Load(folder); DateTime since = now.AddDays(-60), read = Store.Time(s.Read); /* starts again at the last time it was turned on, because a fall is only seen from the next start */ if (read > since && read <= now) { since = read; for (int i = s.All.Count - 1; i >= 0; i--) if (s.All[i].Kind == "ligou" && s.All[i].Value == "") { since = s.All[i].When < read ? s.All[i].When.AddSeconds(-30) : read; break; } if (since < now.AddDays(-60)) since = now.AddDays(-60); }
-                List<Failures.Raw> raw = Ask(since); DateTime begin = now; foreach (Failures.Raw r in raw) if (r.Time < begin) begin = r.Time; s.All = Join(s.All, Parse(raw, s.All.FindAll(delegate(Happening h) { return h.When < since; }), begin), now); s.Read = Store.Stamp(now); Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer { MaxJsonLength = 1 << 25 }.Serialize(s));
+                List<Failures.Raw> raw = Ask(since); DateTime begin = now; foreach (Failures.Raw r in raw) if (r.Time < begin) begin = r.Time; s.All = Join(s.All, Parse(raw, s.All.FindAll(delegate(Happening h) { return h.When < since; }), begin), now); s.Read = Store.Stamp(now); Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer { MaxJsonLength = 1 << 25 }.Serialize(s), true);
             }
         }
         /// Without repeating what was already there. The file keeps four months.
@@ -101,9 +101,15 @@ namespace BoxBox
         /// Code and generic name.
         public static Dictionary<string, string> Now()
         {
-            Dictionary<string, string> l = new Dictionary<string, string>(); int n; if (CM_Get_Device_ID_List_SizeW(out n, "USB", Usb | Here) != 0 || n < 2 || n > 1 << 20) return l; char[] b = new char[n]; if (CM_Get_Device_ID_ListW("USB", b, n, Usb | Here) != 0) return l;
-            foreach (string id in new string(b).Split('\0')) { string c = Happenings.Code(id); if (c == null || l.ContainsKey(c)) continue; string name = null; try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\" + id)) if (k != null) name = k.GetValue("DeviceDesc") as string; } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (IOException) { } if (name != null) name = name.Substring(name.LastIndexOf(';') + 1); l[c] = name ?? "USB"; } return l;
+            Dictionary<string, string> l = new Dictionary<string, string>(); int n; if (CM_Get_Device_ID_List_SizeW(out n, "USB", Usb | Here) != 0 || n < 2 || n > 1 << 20) return l; char[] b = new char[n]; if (CM_Get_Device_ID_ListW("USB", b, n, Usb | Here) != 0) return l; return Of(new string(b), Called);
         }
+        static string raw; static Dictionary<string, string> last;
+        /// The names are in the registry, one place for each device. While the list is the same, they are too.
+        internal static Dictionary<string, string> Of(string list, Func<string, string> called)
+        {
+            lock (told) if (list == raw) return last; Dictionary<string, string> l = new Dictionary<string, string>(); foreach (string id in list.Split('\0')) { string c = Happenings.Code(id); if (c == null || l.ContainsKey(c)) continue; string name = called(id); if (name != null) name = name.Substring(name.LastIndexOf(';') + 1); l[c] = name ?? "USB"; } lock (told) { raw = list; last = l; } return l;
+        }
+        static string Called(string id) { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\" + id)) return k == null ? null : k.GetValue("DeviceDesc") as string; } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (IOException) { } return null; }
         static readonly HashSet<string> told = new HashSet<string>();
         /// Writes what came and what went. The first look after the trail begins writes everything.
         internal static void Tell(Dictionary<string, string> now, Action<string, string> set) { lock (told) { foreach (KeyValuePair<string, string> x in now) { told.Add(x.Key); set("usb:" + x.Key, x.Value); } foreach (string x in new List<string>(told)) if (!now.ContainsKey(x)) { told.Remove(x); set("usb:" + x, ""); } } }

@@ -25,7 +25,7 @@ namespace BoxBox
             List<Active> l = new List<Active>(); bool game = s.Game != null; l.Add(Make("power", s.Mode >= 0 && s.Mode < 4 ? Modes[s.Mode] : Lang.T("Energia"), game ? s.Name : c.Steady ? Lang.T("Modo estabilidade") : Lang.T("Sem jogo"), false));
             string cpu = s.Thermo == "holding" && s.ClockLimit > 0 ? Lang.T("até ") + (s.ClockLimit / 1000.0).ToString("0.00", Br) + " GHz" : s.Thermo == "ready" || s.Thermo == "holding" ? Lang.T("teto ") + c.Ceiling + "°" : s.Thermo == "ts" ? "ThrottleStop" : s.Thermo == "battery" ? Lang.T("na bateria") : Lang.T("sem teto"); l.Add(Make("cpu", s.CpuTemp > 0 ? s.CpuTemp.ToString("0") + "°" : "–", "CPU " + cpu, s.CpuTemp >= c.Ceiling - 2, s.CpuTemp));
             string gpu = s.Cap > 0 ? Lang.T("até ") + s.Cap + " MHz" : s.Offset > 0 ? "+" + s.Offset + " MHz" : Lang.T("original"); l.Add(Make("gpu", s.GpuTemp > 0 ? s.GpuTemp.ToString("0") + "°" : Lang.T("Repouso"), Lang.T("Placa ") + gpu, s.Near || s.GpuHot, s.GpuTemp));
-            l.Add(Make("fans", s.Fans == 1 ? Lang.T("Máximo") : Lang.T("Automático"), Lang.T("Ventoinhas"), false)); l.Add(Make("battery", s.Charge < 0 ? "–" : s.Charge == 0 ? "100%" : s.Charge + "%", Lang.T("Carga máxima"), false)); foreach (Active a in l) a.Split(); return l;
+            l.Add(Make("fans", s.Fans == 1 ? Lang.T("Máximo") : Lang.T("Automático"), Lang.T("Ventoinhas"), false)); l.Add(Make("battery", s.Charge < 0 ? "–" : s.Charge == 0 ? "100%" : s.Charge + "%", Lang.T("Limite da carga"), false)); foreach (Active a in l) a.Split(); return l;
         }
         void Split() { Top = Value; Below = Note; if (Id != "cpu" && Id != "gpu") return; int cut = Note.IndexOf(' '); Below = cut < 0 ? Note : Note.Substring(0, cut); Top = Degrees > 0 ? Note.Substring(cut + 1) : Value == "–" ? Lang.T("Sem leitura") : Value; if (Top.Length > 0) Top = char.ToUpper(Top[0]) + Top.Substring(1); }
         /// The same columns with what is being measured this second, for when the pointer is over the taskbar. A column without a reading keeps what it had.
@@ -52,32 +52,6 @@ namespace BoxBox
         public static double Blink(double t) { return t <= 0 || t >= 1 ? 1 : t < .35 ? 1 - .94 * t / .35 : t < .5 ? .06 : .06 + .94 * Ease((t - .5) / .5); }
         /// Worth moving: other words, or a temperature that jumped. One degree up or down only changes the number.
         public static bool Worth(List<Active> a, List<Active> b) { if (a == null || a.Count != b.Count) return true; for (int i = 0; i < a.Count; i++) if (a[i].Top != b[i].Top || a[i].Below != b[i].Below || a[i].Warm != b[i].Warm || Math.Abs(a[i].Degrees - b[i].Degrees) >= 4) return true; return false; }
-    }
-
-    /// The mark at the size of an icon, for the taskbar. Same polygons as the window, with bolder eyes.
-    public static class Mark
-    {
-        static Color Of(uint c) { return Color.FromArgb((int)(0xFF000000 | c)); }
-        public static void Paint(Graphics g, float x, float y, float size, Mood mood, Form form, Skin skin, double lid = 1, double look = 0)
-        {
-            if (size <= 40) form = form.Tiny;
-            int side = (int)Math.Ceiling(size) * (size > 64 ? 2 : 4); using (Bitmap b = new Bitmap(side, side, PixelFormat.Format32bppPArgb))
-            {
-                using (Graphics q = Graphics.FromImage(b))
-                {
-                    q.SmoothingMode = SmoothingMode.AntiAlias; q.TranslateTransform(side / 2f, side / 2f); q.ScaleTransform(side / 512f, side / 512f); RectangleF box = new RectangleF(-258, -258, 516, 516);
-                    bool wheel = form.Turn == "wheel", flat = wheel && mood == Mood.Hurt; uint band = skin.Band(mood); using (LinearGradientBrush main = new LinearGradientBrush(box, Of(wheel ? band : skin.A1), Of(wheel ? band : skin.A2), 90f)) using (SolidBrush second = new SolidBrush(Of(skin.B))) using (LinearGradientBrush head = new LinearGradientBrush(box, Of(skin.Head1), Of(skin.Head2), 90f))
-                    {
-                        foreach (List<Piece> l in new List<Piece>[] { form.Back, form.Core, form.Front }) foreach (Piece p in l) using (GraphicsPath path = new GraphicsPath(FillMode.Alternate)) { double[] at = flat && p.Role == 'h' ? Form.Tread(1) : p.P; PointF[] v = new PointF[at.Length / 2]; for (int i = 0; i < v.Length; i++) v[i] = flat && p.Role == 'a' ? new PointF((float)(at[2 * i] * .98), (float)(at[2 * i + 1] * (1 - Form.Squash) - Form.Lift)) : new PointF((float)at[2 * i], (float)at[2 * i + 1]); path.AddPolygon(v); q.FillPath(p.Role == 'a' ? (Brush)main : p.Role == 'b' ? (Brush)second : head, path); }
-                        if (form.Turn == "orbit") { double[] m = Form.OnOrbit(.6, 1.015); q.FillEllipse(main, (float)m[0] - 34, (float)m[1] - 34, 68, 68); }
-                    }
-                    bool small = size <= 40; float wide = (float)form.EyeWide * (small ? 1.24f : 1), high = Math.Max(12, (float)(form.EyeHigh * lid) * (small ? 1.12f : 1) * (mood == Mood.Focus ? .72f : 1)), top = (float)form.EyeTop - 4 - (flat ? (float)Form.Lift : 0), apart = (float)form.Apart * (small ? 1.06f : 1); RectangleF eyes = new RectangleF(-256, top - high / 2 - 1, 512, high + 2);
-                    if (flat || wheel && (mood == Mood.Happy || mood == Mood.Better || mood == Mood.Record)) using (Pen line = new Pen(Of(skin.Eye1), wide * (flat ? .4f : small ? .36f : .34f))) { line.StartCap = line.EndCap = LineCap.Round; for (int i = -1; i <= 1; i += 2) { float ex = i * apart, r = wide * .55f, up = flat ? 0 : 20, low = flat ? 26 : -58; GraphicsState was = q.Save(); q.TranslateTransform(ex, top); if (flat) q.RotateTransform(i * 20); q.DrawBezier(line, -r, up, -r / 3, up + low, r / 3, up + low, r, up); q.Restore(was); } }
-                    else using (LinearGradientBrush lit = new LinearGradientBrush(eyes, Of(form.DarkEyes ? skin.EyeOnBody(true) : mood == Mood.Hot ? skin.EyeHot : skin.Eye1), Of(form.DarkEyes ? skin.EyeOnBody(false) : mood == Mood.Hot ? skin.EyeHot : skin.Eye2), 90f)) for (int i = -1; i <= 1; i += 2) using (GraphicsPath eye = new GraphicsPath()) { float ex = i * apart - wide / 2 + (float)(look * 34 * form.Roam), ey = top - high / 2; if (high >= wide) { eye.AddArc(ex, ey, wide, wide, 180, 180); eye.AddArc(ex, ey + high - wide, wide, wide, 0, 180); } else { eye.AddArc(ex, ey, high, high, 90, 180); eye.AddArc(ex + wide - high, ey, high, high, 270, 180); } eye.CloseFigure(); q.FillPath(lit, eye); }
-                }
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(b, new RectangleF(x, y, size, size));
-            }
-        }
     }
 
     /// The readout that lives on the taskbar. It is a picture handed to Windows only when a character changes or something
@@ -172,6 +146,7 @@ namespace BoxBox
             Motion m = new Motion(); m.Was = was; m.Go = go; m.Lid = blink.IsRunning ? Motion.Blink(blink.ElapsedMilliseconds / (double)Lids) : 1; m.Look = look; m.Press = pressed.IsRunning ? Math.Sin(Math.PI * Math.Min(1, pressed.ElapsedMilliseconds / (double)Down)) : 0;
             if (still == null) still = Words(list, tone, place.Width, place.Height, light, over, m); using (Bitmap b = (Bitmap)still.Clone()) { Assistant(b, mood, form, tone, light, m); Put(Handle, b, place); } Draws++;
         }
+        internal static bool Bright { get { try { using (Microsoft.Win32.RegistryKey r = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) return r != null && r.GetValue("SystemUsesLightTheme") is int && (int)r.GetValue("SystemUsesLightTheme") == 1; } catch (System.Security.SecurityException) { return false; } catch (System.IO.IOException) { return false; } } }
         internal static void Put(IntPtr window, Bitmap b, Rectangle at)
         {
             IntPtr d = CreateCompatibleDC(IntPtr.Zero), h = b.GetHbitmap(Color.FromArgb(0)), was = SelectObject(d, h); Pair p = new Pair(at.X, at.Y), s = new Pair(at.Width, at.Height), z = new Pair(0, 0); int blend = 0x01FF0000; // use the transparency of the picture itself

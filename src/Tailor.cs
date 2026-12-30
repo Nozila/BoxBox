@@ -51,7 +51,7 @@ namespace BoxBox
         /// One line with the numbers everything below comes from; how much is missing when there are not enough.
         public static string Lead(Report r, Facts facts, int played = 0)
         {
-            if (r.Minutes < 1 && played >= 300) return F(Lang.T("Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste."), Ui.Long(played));
+            if (r.Minutes < 1 && played >= 300) return F(Lang.T("Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver."), Ui.Long(played));
             if (r.Minutes < Enough) return r.Minutes < 1 ? Lang.T("Ainda não medi este jogo neste computador. Jogue 5 minutos com ele na frente e eu digo o que mudar e por quê.") : F(Lang.T("Medi {0} de 5 minutos deste jogo. Ainda é pouco para recomendar."), N(Math.Floor(r.Minutes), "0"));
             string who = r.Main == "gpu" ? F(Lang.T("a placa segura o jogo em {0} do tempo"), P(r.Gpu)) : r.Main == "cpu" ? F(Lang.T("o processador segura o jogo em {0} do tempo"), P(r.Cpu + r.Core)) : r.Main == "lock" ? F(Lang.T("um limite prende o jogo em {0} FPS"), r.Cap) : Lang.T("nada segura o jogo a maior parte do tempo");
             return F(Lang.T("Em {0} min medidos aqui: {1} FPS em média, e {2}."), N(r.Minutes, "0"), N(r.Fps, "0"), who) + (r.VideoPeak > 0 && facts.VideoTotal > 0 ? " " + F(Lang.T("A memória de vídeo chegou a {0} de {1} GB."), N(r.VideoPeak, "0.0"), N(facts.VideoTotal, "0.0")) : "") + (facts.Hz > 0 ? " " + F(Lang.T("A tela vai a {0} Hz."), facts.Hz) : "");
@@ -105,6 +105,12 @@ namespace BoxBox
             {
                 string why = F(Lang.T("O processador segura o jogo em {0} do tempo, então baixar os gráficos quase não ajuda. Quadros criados pela placa não dependem dele. A imagem fica mais fluida, a resposta não."), P(r.Cpu + r.Core)); if (made != null) { if (Said(made) == "Off" || Said(made) == "Disabled") game("made", made, made.Called("Enabled"), guess, why); } else drive("made", Dial.Smooth, index(Dial.Smooth, 1), guess, why + (f == null ? Lang.T(" Se o jogo tiver geração de quadros própria, prefira ela.") : ""));
             }
+            // what gives the processor less to do in each frame: one option at a time, the one that is closest to its own top. One that was already tried here and changed nothing stays out
+            if (main == "cpu" && below && f != null)
+            {
+                Option heavy = null; double most = 0; foreach (Option o in f.Options) { if (o.Role != "cpu" && o.Role != "both" || !o.Open || o.At <= 0 || r.Effects.Exists(delegate(Effect e) { return e.Name == o.Name && !e.Real; })) continue; double high = o.At / (double)(o.Choices.Count - 1) + (o.Role == "cpu" ? 1 : 0); if (high > most) { most = high; heavy = o; } }
+                if (heavy != null) game("cpu", heavy, heavy.Choices[heavy.At - 1], guess, F(Lang.T("O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois."), P(r.Cpu + r.Core), N(r.Fps, "0"), goal));
+            }
             // for a story, an even rate looks better than a higher one that swings
             if (calm && main != "lock" && at(DriverProfile.Limit) == 0 && (f == null || f.Find("limit") == null || f.Find("limit").Value == 0) && r.Bars.Length > 0)
             {
@@ -123,7 +129,7 @@ namespace BoxBox
     {
         public static string File_(string folder) { return Path.Combine(folder, "driver-antes.json"); }
         static string Key(string exe) { return exe == null ? "*" : Path.GetFileName(exe).ToLowerInvariant(); }
-        static Dictionary<string, Dictionary<string, string>> All(string folder) { string f = File_(folder); if (!File.Exists(f)) return new Dictionary<string, Dictionary<string, string>>(); return new JavaScriptSerializer().Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(f)) ?? new Dictionary<string, Dictionary<string, string>>(); }
+        static Dictionary<string, Dictionary<string, string>> All(string folder) { string f = File_(folder); if (!File.Exists(f)) return new Dictionary<string, Dictionary<string, string>>(); return new JavaScriptSerializer().Deserialize<Dictionary<string, Dictionary<string, string>>>(Store.Text(f)) ?? new Dictionary<string, Dictionary<string, string>>(); }
         /// Only the first value of each setting is kept: it is the one from before this program. false when it could not be written down, and then nothing may change.
         public static bool Keep(string folder, string exe, Dictionary<uint, uint> now, IEnumerable<uint> ids)
         {
@@ -171,7 +177,7 @@ namespace BoxBox
             foreach (Suit f in l)
             {
                 Suit one = f; to.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 0, 12); Button b = new Button(); b.Content = Lang.T("Aplicar"); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(20, 0, 0, 0); b.IsEnabled = f.Pick == null || !playing; AutomationProperties.SetName(b, Lang.T("Aplicar") + ": " + f.Name + ", " + f.To); b.Click += delegate { Wear(key, one); }; DockPanel.SetDock(b, Dock.Right); d.Children.Add(b);
-                FrameworkElement tag = Tag(f.Sure); tag.VerticalAlignment = VerticalAlignment.Center; tag.Margin = new Thickness(20, 0, 0, 0); DockPanel.SetDock(tag, Dock.Right); d.Children.Add(tag); StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Text = f.Name + ": " + f.Now + "  →  " + f.To; n.FontWeight = FontWeights.SemiBold; n.TextWrapping = TextWrapping.Wrap; s.Children.Add(n); TextBlock t = Small(f.Why); t.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(t); TextBlock where = Small(f.Pick != null ? Lang.T("Muda no arquivo do jogo.") : Lang.T("Muda no driver da NVIDIA, só para este jogo.")); where.FontSize = 12; s.Children.Add(where); d.Children.Add(s); to.Children.Add(d);
+                FrameworkElement tag = Tag(f.Sure); tag.VerticalAlignment = VerticalAlignment.Center; tag.Margin = new Thickness(20, 0, 0, 0); DockPanel.SetDock(tag, Dock.Right); d.Children.Add(tag); StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Text = f.Name + ": " + f.Now + "  →  " + f.To; n.FontWeight = FontWeights.SemiBold; n.TextWrapping = TextWrapping.Wrap; s.Children.Add(n); TextBlock t = Small(f.Why); t.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(t); TextBlock where = Small(f.Pick != null ? Lang.T("Muda no arquivo do jogo.") : Lang.T("Muda no driver da NVIDIA, só para este jogo.")); s.Children.Add(where); d.Children.Add(s); to.Children.Add(d);
             }
             Say("FitNote", fitNote ?? (!enough || !fitRead ? "" : l.Count == 0 ? Lang.T("Pelo que medi, não há nada para mudar aqui.") : playing ? Lang.T("O jogo está aberto. Feche para mudar por aqui, porque ele grava o arquivo de novo ao sair.") : Lang.T("Nada muda sem o seu clique, e o valor de antes fica guardado."))); Get<TextBlock>("FitNote").Visibility = If(Get<TextBlock>("FitNote").Text != "");
         }

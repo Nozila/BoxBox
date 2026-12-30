@@ -258,9 +258,11 @@ namespace BoxBox
         public string Focus { get; set; } // auto, cpu or original
         public string Kind { get; set; }  // fast (reaction decides), calm (a story) or null = the program works it out
         public CpuSetup Cpu { get; set; } // choices for the processor only in this game, null = the ones for all games
+        public Dictionary<string, int> Card { get; set; } // the same for a card of AMD or of Intel
         public ScreenLook Look { get; set; } public int Watts { get; set; } // how the screen is in this game, null = as it is; share of the energy limit, 0 = the general one
+        public int Panel { get; set; } // the overlay only in this game: 0 as in the others, or the level plus one
         public int MaxClock { get; set; } // MHz the graphics chip may reach in this game, 0 = free
-        public void Repair(string exe) { if (Cpu != null) Cpu.Repair(); if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); Watts = GpuLimits.Watts(Watts); if (Look != null) { Look.Repair(); if (Look.Empty) Look = null; } if (Goal < 30 || Goal > 360) Goal = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
+        public void Repair(string exe) { if (Cpu != null) Cpu.Repair(); if (string.IsNullOrEmpty(Name)) Name = Path.GetFileNameWithoutExtension(exe); if (Focus != "cpu" && Focus != "original") Focus = "auto"; MaxClock = GpuLimits.Cap(MaxClock); Watts = GpuLimits.Watts(Watts); if (Look != null) { Look.Repair(); if (Look.Empty) Look = null; } if (Goal < 30 || Goal > 360) Goal = 0; if (Panel < 0 || Panel > Hud.Own + 1) Panel = 0; if (Kind != "fast" && Kind != "calm") Kind = null; }
     }
 
     public sealed class Config
@@ -271,6 +273,7 @@ namespace BoxBox
         public int Level { get; set; }          // overall backlight, 1..4
         public int IdleMinutes { get; set; }    // 0 = never
         public bool Match { get; set; }         // other things with lights follow the keyboard; off until the person asks, because they may have their own colours
+        public Dictionary<string, LampTaste> Lamps { get; set; } // which of them follow and how each one is corrected, by name
         public MouseSetup Mouse { get; set; }   // what was chosen for the mouse; nothing is in force until the person turns it on
         public bool GameMode { get; set; }      // performance mode while a game is open
         public bool StartTs { get; set; }       // open the prepared ThrottleStop together with the game
@@ -294,12 +297,15 @@ namespace BoxBox
         public bool Steady { get; set; }        // while the falls are not explained: no undervolt and a low clock
         public int Dictate { get; set; } public bool DictateNeat { get; set; } // the key that starts and ends the dictation, 0 for none; Neat: written at the end, with the signs put by the AI
         public bool GpuTune { get; set; }       // use the undervolt in games
-        public int GpuMemory { get; set; } public int GpuWatts { get; set; } public bool DriverWatch { get; set; } public int Updates { get; set; } /* a new version of this program: 0 puts it in by itself, 1 only tells, 2 never asks */ // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
+        public int GpuMemory { get; set; } public int GpuWatts { get; set; } public int GpuWarm { get; set; } /* °C the card of NVIDIA tries to stay under, 0 = as it came */ public bool DriverWatch { get; set; } public int Updates { get; set; } /* a new version of this program: 0 puts it in by itself, 1 only tells, 2 never asks */ // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
         public List<Preset> Presets { get; set; } public string OnBattery { get; set; } public Preset Before { get; set; } public List<Combo> Combos { get; set; } // Before: how things were before the plug was pulled
         public TapeSetup Tape { get; set; } // recording of the games
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
         public CpuSetup Cpu { get; set; }       // what Windows does with the processor while a game is open; empty = nothing is changed
         public CpuSetup CpuFor(string game) { GameProfile g = Game(game); return g != null && g.Cpu != null ? g.Cpu : Cpu; }
+        /// After a fall: what touches the chip goes away, in every game. What only changes the picture stays. True when there was something.
+        public bool CardDrop() { bool had = false; List<Dictionary<string, int>> all = new List<Dictionary<string, int>> { CardSet }; foreach (GameProfile g in Profiles.Values) if (g.Card != null) all.Add(g.Card); foreach (Dictionary<string, int> c in all) foreach (string k in new List<string>(c.Keys)) if (!CardLook.Has(k)) { c.Remove(k); had = true; } return had; }
+        public Dictionary<string, int> CardFor(string game) { GameProfile g = Game(game); return g != null && g.Card != null ? g.Card : CardSet; }
         public string GpuCurve { get; set; }    // the curve the person drew, "mV:MHz;...", "" = none
         public string GpuCurveOk { get; set; }  // the last one that passed the test; only that one is ever used in a game
         public List<string> GpuCurveBad { get; set; } // the ones that failed, in a test or in a game
@@ -319,7 +325,7 @@ namespace BoxBox
         /// What is really done, with the parts that were left out turned off. The user's own choices stay as they are.
         public Config Working()
         {
-            if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) g.Cpu = null; } if (!Has("games")) { c.Overlay = 0; c.Tape = new TapeSetup(); c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
+            if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) { g.Cpu = null; g.Card = null; } } if (!Has("games")) { c.Overlay = 0; c.Tape = new TapeSetup(); c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
         public Config() { Cpu = new CpuSetup(); CardSet = new Dictionary<string, int>(); GpuCurve = GpuCurveOk = GpuFans = ""; GpuCurveBad = new List<string>(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
@@ -341,9 +347,9 @@ namespace BoxBox
 
         public void Repair()
         {
-            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (CardSet == null) CardSet = new Dictionary<string, int>(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Tape == null) Tape = new TapeSetup(); Tape.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (CardSet == null) CardSet = new Dictionary<string, int>(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Lamps == null) Lamps = new Dictionary<string, LampTaste>(); LampTaste.Repair(Lamps); if (Tape == null) Tape = new TapeSetup(); Tape.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Pins != null) { List<string> kept = new List<string>(); foreach (string s in Pins) if (!string.IsNullOrEmpty(s) && s.Length <= 20 && !kept.Contains(s) && kept.Count < 24) kept.Add(s); Pins = kept; }
-            if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWatts = GpuLimits.Watts(GpuWatts);
+            if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWarm = GpuLimits.Warm(GpuWarm); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
             List<string> bad = new List<string>(); foreach (KeyValuePair<string, GameProfile> g in Profiles) if (g.Value == null) bad.Add(g.Key); else g.Value.Repair(g.Key); foreach (string b in bad) Profiles.Remove(b);
             if (Agent == null) Agent = new AgentSetup(); Agent.Repair(); if (Areas != null) { Areas.RemoveAll(delegate(string a) { return BoxBox.Area.Get(a) == null; }); Areas = new List<string>(new HashSet<string>(Areas)); if (Areas.Count == 0 || Areas.Count == BoxBox.Area.All.Length) Areas = null; }
@@ -358,8 +364,7 @@ namespace BoxBox
             }
             GpuBad = Math.Max(0, GpuBad); GpuOffset = GpuLimits.Offset(GpuBad > 0 ? Math.Min(GpuOffset, Math.Max(0, GpuBad - 30)) : GpuOffset);
             if (Overlay < 0 || Overlay > BoxBox.Hud.Own) Overlay = 0; if (Corner < 0 || Corner > 3) Corner = 0; if (Hud == null) { Hud = new Hud(); Hud.X = Corner % 2 * 100; Hud.Y = Corner / 2 * 100; } Hud.Repair(); if (TestSeconds != 30 && TestSeconds != 120) TestSeconds = 60;
-            if (Layout < 4) { Layout = 4; if (Shape == "arco") Shape = ""; if (Palette == "lima") Palette = ""; } // the old mark was written here even for who never chose it; whoever wants it back can still pick it
-            Palette = BoxBox.Palette.Get(Palette).Id; Shape = Form.Get(Shape).Id;
+            Layout = Math.Max(Layout, 4); Palette = BoxBox.Palette.All[0].Id; Shape = Form.All[0].Id; // both are read only so that an older file opens: the identity is one, and any other name goes back to it
             Effect = EffectInfo.Get(Effect).Id;
             Fps = Fps <= 8 ? 8 : (Fps <= 20 ? 15 : 30);
             IdleMinutes = Math.Max(0, IdleMinutes);
@@ -495,7 +500,7 @@ namespace BoxBox
         readonly AutoResetEvent wake = new AutoResetEvent(false); volatile bool stopping, locked, refresh; public volatile bool Gentle; Config config; double dim = 1;
         public volatile string Failure; public Action<Rgb[], string> Report; public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; internal Func<bool> Dark = delegate { return Eyes.Dark; };
         Rgb[] shown = { new Rgb(), new Rgb(), new Rgb() };
-        public Engine(ILights l, Sensors s, Config c) { lights = l; sensors = s; config = c.Clone(); zones = l.KeyboardType == 2 ? 3 : 1; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; }
+        public Engine(ILights l, Sensors s, Config c) { lights = l; sensors = s; config = c.Clone(); zones = l.KeyboardType == 2 ? 3 : 1; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; /* it sleeps almost all the time, and has to wake on time when the computer is busy */ }
         public void Start() { thread.Start(); }
         public void Wake() { wake.Set(); }
         public void Apply(Config c) { Config copy = c.Clone(); lock (gate) config = copy; wake.Set(); }
@@ -518,16 +523,16 @@ namespace BoxBox
         {
             Config done = null; double cost = 0, spent = Spent(); int turns = 0; // done: the settings of the last colour sent; cost: what each colour costs on this computer
             Renderer renderer = new Renderer(Environment.TickCount); string last = null; uint[] sent = new uint[3], previous = new uint[3]; int level = 0, failures = 0;
-            System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); double before = 0, resend = 0, still = 0;
-            while (!stopping)
+            System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); double before = 0, resend = 0, still = 0, due = -1; bool blind = lights.KeyboardType == 0 && lights.Error != null; /* no keyboard of ours here: the colours are only for the other things on the desk */
+            using (Metre pace = new Metre(wake)) while (!stopping)
             {
-                Config c; double now = clock.Elapsed.TotalSeconds, passed = now - before, dt = Math.Min(.25, passed); before = now;
+                Config c; double real = clock.Elapsed.TotalSeconds, now = due >= 0 && real - due < .25 ? Math.Max(before, due) : real, passed = now - before, dt = Math.Min(.25, passed); before = now;
                 lock (gate) c = config;
                 if (c.Effect != last) { renderer = new Renderer(Environment.TickCount); last = c.Effect; still = 0; }
-                if (!c.Has("keys")) { last = null; wake.WaitOne(); before = clock.Elapsed.TotalSeconds; continue; } // left out: the light is not touched
+                if (!c.Has("keys")) { last = null; due = -1; wake.WaitOne(); before = clock.Elapsed.TotalSeconds; continue; } // left out: the light is not touched
                 EffectSettings s = c.For(c.Effect);
                 bool visible = c.On && !locked && (c.IdleMinutes == 0 || Idle() < c.IdleMinutes * 60);
-                if (c == done && !refresh && failures == 0 && Repose.Holds(c.Effect, Dark(), visible && dim == 1)) { wake.WaitOne(5000); before = clock.Elapsed.TotalSeconds; continue; } // the screen coming back, or a new setting, wakes it at once
+                if (c == done && !refresh && failures == 0 && Repose.Holds(c.Effect, Dark(), visible && dim == 1)) { due = -1; wake.WaitOne(5000); before = clock.Elapsed.TotalSeconds; continue; } // the screen coming back, or a new setting, wakes it at once
                 done = c; if (++turns >= 150) { double all_ = Spent(); cost = (all_ - spent) / turns; spent = all_; turns = 0; } // the clock of Windows for this counts in steps of 16 ms, so it takes many colours to know
                 dim = Rgb.Clamp(dim + (visible ? dt : -dt) * 2.5);
                 Rgb[] frame = dim > 0 ? renderer.Frame(c.Effect, s, sensors.Read(c.Effect, dt, Renderer.Rate(s.Speed)), dt, zones) : new Rgb[zones];
@@ -536,15 +541,15 @@ namespace BoxBox
                 // Repeat now and then so the light comes back if another program changed it.
                 resend -= passed; bool force = refresh || resend <= 0; if (force) { refresh = false; resend = 30; }
                 // Sent only when it changes, so the Fn brightness keys keep working afterwards.
-                if (level != c.Level) { level = c.Level; try { lights.SetLevel(level); } catch (Exception e) { Failure = e.Message; } }
+                if (level != c.Level && !blind) { level = c.Level; try { lights.SetLevel(level); } catch (Exception e) { Failure = e.Message; } }
                 still += passed;
                 for (int z = 0; z < zones; z++)
                 {
                     uint word = Firmware.Pack(lights.KeyboardType, z, frame[z]); bool settled = word == previous[z]; previous[z] = word;
                     if (!settled) still = 0;
                     // Tiny steps wait until they add up to something the eye can see, or until the color stops moving.
-                    if (!force && (word == sent[z] || (!settled && Distance(word, sent[z]) < 3))) continue;
-                    sent[z] = word; bool ok = false; string why = Lang.T("O firmware recusou o comando de cor.");
+                    if (!force && (word == sent[z] || (!settled && !Repose.Steady(c.Effect) && Distance(word, sent[z]) < 3))) continue;
+                    sent[z] = word; if (blind) continue; bool ok = false; string why = Lang.T("O firmware recusou o comando de cor.");
                     try { ok = lights.Set(z, frame[z]); } catch (Exception e) { why = e.Message; }
                     failures = ok ? 0 : failures + 1; if (failures == 0) Failure = null; else if (failures == 10) Failure = why;
                 }
@@ -553,14 +558,11 @@ namespace BoxBox
                 if (Report != null) Report(all, Failure);
 
                 double alone = Idle(); // each color costs about 2 ms inside the maker's driver, so nobody at the computer means fewer of them
-                double wait = 1.0 / Repose.Light(c.Fps, Gentle, alone, c.Effect, s.Speed, s.Colors.Count, cost) - (clock.Elapsed.TotalSeconds - now);
-                if (failures >= 10) wait = 2; // do not hammer a firmware that is saying no
-                else if (still > .5)
-                {
-                    bool waits = c.Effect == "static" || c.Effect == "typing" || c.Effect == "keys"; // these are woken by a key or a new setting
-                    wait = dim == 0 && !visible || waits && dim == 1 && visible ? 1 : .1;
-                }
-                wake.WaitOne((int)Math.Max(1, wait * 1000));
+                double step = 1.0 / Repose.Even(Repose.Light(c.Fps, Gentle, alone, c.Effect, s.Speed, s.Colors.Count, cost), c.Effect, s.Speed, s.Brightness / 100), wait = -1;
+                if (failures >= 10) wait = 2; else if (blind && !c.Match) wait = 10; // do not hammer a firmware that is saying no, nor work for nobody: there is no light of ours to change
+                else if (still > .5) wait = Repose.Still(c.Effect, visible, dim, locked || !c.On);
+                if (wait > 0) { due = -1; wake.WaitOne((int)Math.Max(1, wait * 1000)); continue; }
+                real = clock.Elapsed.TotalSeconds; due = Metre.Next(now, real, step); if (pace.Wait(due - real)) due = -1;
             }
         }
 

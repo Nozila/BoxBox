@@ -16,7 +16,7 @@ namespace BoxBox
     /// A device of the house. Proof: what it did to be called what it is called; without one it has no kind.
     public sealed class Thing
     {
-        public string Id { get; set; } public string Mac { get; set; } public string Ip { get; set; } public string Name { get; set; } public string Nick { get; set; } public string Kind { get; set; } public string Proof { get; set; } public string Brand { get; set; } public string Model { get; set; } public string First { get; set; } public string Last { get; set; } public bool New { get; set; } public bool Here { get; set; } public List<int> Open { get; set; } public Dictionary<string, string> Doors { get; set; } // Doors: how to talk to it, by kind of talk
+        public string Id { get; set; } public string Mac { get; set; } public string Ip { get; set; } public string Name { get; set; } public string Nick { get; set; } public string Kind { get; set; } public string Proof { get; set; } public string Brand { get; set; } public string Model { get; set; } public string First { get; set; } public string Last { get; set; } public bool New { get; set; } public bool Sure { get; set; } /* the person said this relay is not a gate */ public bool Here { get; set; } public List<int> Open { get; set; } public Dictionary<string, string> Doors { get; set; } // Doors: how to talk to it, by kind of talk
         public Thing() { Open = new List<int>(); Doors = new Dictionary<string, string>(); }
         public string Title { get { return Nick ?? Name ?? Model ?? (Brand != null ? Lang.T("Aparelho ") + Brand : Lang.T("Não identificado")); } }
         public string Door(string kind) { string s; return Doors.TryGetValue(kind, out s) ? s : null; }
@@ -105,7 +105,7 @@ namespace BoxBox
         {
             get
             {
-                string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; Lan l = Ai.Js().Deserialize<Lan>(File.ReadAllText(f)); if (l == null || l.All == null) break; l.All.RemoveAll(delegate(Thing t) { return t == null || t.Id == null || !Yard.Home(t.Ip); }); foreach (Thing t in l.All) { if (t.Open == null) t.Open = new List<int>(); if (t.Doors == null) t.Doors = new Dictionary<string, string>(); } return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new Lan();
+                string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; Lan l = Ai.Js().Deserialize<Lan>(Store.Text(f)); if (l == null || l.All == null) break; l.All.RemoveAll(delegate(Thing t) { return t == null || t.Id == null || !Yard.Home(t.Ip); }); foreach (Thing t in l.All) { if (t.Open == null) t.Open = new List<int>(); if (t.Doors == null) t.Doors = new Dictionary<string, string>(); } return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new Lan();
             }
         }
         /// The window and the program near the clock write the same file, so each one waits for its turn.
@@ -224,7 +224,7 @@ namespace BoxBox
         internal static List<Thing> Merge(Lan w, List<Thing> l, string router, DateTime now)
         {
             bool first = w.When == null || w.Gate != router; if (w.Gate != router) w.All.Clear(); w.Gate = router; w.When = Store.Stamp(now); w.Cut = null; List<Thing> news = new List<Thing>(); foreach (Thing t in w.All) t.Here = false;
-            foreach (Thing t in l) { Thing old = w.Find(t.Id); t.Here = true; t.First = old == null ? Store.Stamp(now) : old.First; t.Last = Store.Stamp(now); if (old == null) { t.New = !first; if (t.New) news.Add(t); } else { t.New = old.New; t.Nick = old.Nick; if (t.Name == null) t.Name = old.Name; if (t.Kind == null && old.Kind != null) { t.Kind = old.Kind; t.Proof = old.Proof; t.Brand = t.Brand ?? old.Brand; t.Model = t.Model ?? old.Model; } foreach (KeyValuePair<string, string> d in old.Doors) if (!t.Doors.ContainsKey(d.Key) && d.Key != "rtsp") t.Doors[d.Key] = d.Value; w.All.Remove(old); } w.All.Add(t); }
+            foreach (Thing t in l) { Thing old = w.Find(t.Id); t.Here = true; t.First = old == null ? Store.Stamp(now) : old.First; t.Last = Store.Stamp(now); if (old == null) { t.New = !first; if (t.New) news.Add(t); } else { t.New = old.New; t.Nick = old.Nick; t.Sure = old.Sure; if (t.Name == null) t.Name = old.Name; if (t.Kind == null && old.Kind != null) { t.Kind = old.Kind; t.Proof = old.Proof; t.Brand = t.Brand ?? old.Brand; t.Model = t.Model ?? old.Model; } foreach (KeyValuePair<string, string> d in old.Doors) if (!t.Doors.ContainsKey(d.Key) && d.Key != "rtsp") t.Doors[d.Key] = d.Value; w.All.Remove(old); } w.All.Add(t); }
             w.All.RemoveAll(delegate(Thing t) { return !t.Here && t.Nick == null && Invented(t.Mac) && (now - Store.Time(t.Last)).TotalDays > 30; }); return news;
         }
         static int busy; internal static bool Busy { get { return busy != 0; } } internal static int Done; internal static volatile bool Stop;

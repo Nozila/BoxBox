@@ -13,11 +13,11 @@ namespace BoxBox
     /// What one button of the mouse does instead of its own work.
     public sealed class Duty
     {
-        public string Kind { get; set; } // "key", "click", "text", "open", "macro", "more", "less", "next" (resolutions) or "aim" (another resolution while it is held)
+        public string Kind { get; set; } // "key", "click", "text", "open", "macro", "more", "less", "next" (resolutions), "aim" (another resolution while it is held) or "shift" (the second work of the other buttons while it is held)
         public int Key { get; set; }     // key: as every shortcut of the program, Alt 1, Ctrl 2, Shift 4 and Windows 8 in the upper byte; click: 1 to 5
         public string Text { get; set; } // what is written, the path of the program or the name of the macro
         public int Mode { get; set; }    // key and click: 0 follows the button, 2 stays down until the next press; macro: 0 once, 1 while it is held, 2 until the next press
-        public static readonly string[] Kinds = { "key", "click", "text", "open", "macro", "more", "less", "next", "aim" };
+        public static readonly string[] Kinds = { "key", "click", "text", "open", "macro", "more", "less", "next", "aim", "shift" };
         [ScriptIgnore] public bool Fine
         {
             get
@@ -34,7 +34,7 @@ namespace BoxBox
             switch (Kind)
             {
                 case "key": return Hud.Say(Key) + stays; case "click": return click[Math.Max(0, Math.Min(5, Key))] + stays; case "text": return Lang.T("Escreve: ") + Short(Text); case "open": return Lang.T("Abre ") + Short(Named(Text)); case "macro": return Lang.T("Macro: ") + Short(Text);
-                case "more": return Lang.T("Sobe a sensibilidade"); case "less": return Lang.T("Desce a sensibilidade"); case "next": return Lang.T("Próxima sensibilidade"); case "aim": return Lang.T("Mira enquanto segura"); default: return "";
+                case "more": return Lang.T("Sobe a sensibilidade"); case "less": return Lang.T("Desce a sensibilidade"); case "next": return Lang.T("Próxima sensibilidade"); case "aim": return Lang.T("Mira enquanto segura"); case "shift": return Lang.T("Segunda camada enquanto segura"); default: return "";
             }
         }
         static string Named(string path) { try { return Path.GetFileNameWithoutExtension(path); } catch (ArgumentException) { return path; } }
@@ -44,10 +44,10 @@ namespace BoxBox
     /// The light that the mouse shows by itself, when it is not following the keyboard.
     public sealed class MouseLight
     {
-        public string Mode { get; set; } /* "" as the mouse has it, "fixed", "breath", "cycle" or "off" */ public string Color { get; set; } public int Period { get; set; } /* ms of one turn */ public int Strength { get; set; } /* 1 to 100 */ public int Rest { get; set; } // minutes without anybody until it goes dark, 0 = the mouse decides
+        public string Mode { get; set; } /* "" as the mouse has it, "fixed", "breath", "cycle" or "off" */ public string Color { get; set; } public int Period { get; set; } /* ms of one turn */ public int Strength { get; set; } /* 1 to 100 */ public int Curve { get; set; } /* how the breathing goes up and down, 0 = as the maker made it, then: round, on and off, straight, sudden drop, fin, slow start */ public int Rest { get; set; } // minutes without anybody until it goes dark, 0 = the mouse decides
         public MouseLight() { Mode = ""; Color = "#FFC800"; Period = 5000; Strength = 100; }
-        public void Repair() { Rgb c; if (Array.IndexOf(new string[] { "fixed", "breath", "cycle", "off" }, Mode) < 0) Mode = ""; Color = Rgb.TryHex(Color, out c) ? c.Hex() : "#FFC800"; Period = Math.Max(1000, Math.Min(20000, Period)); Strength = Math.Max(1, Math.Min(100, Strength)); Rest = Math.Max(0, Math.Min(60, Rest)); }
-        [ScriptIgnore] public string Key { get { return Mode + "|" + (Mode == "fixed" || Mode == "breath" ? Color : "") + "|" + (Mode == "breath" || Mode == "cycle" ? Period : 0) + "|" + Strength + "|" + Rest; } }
+        public void Repair() { Rgb c; if (Array.IndexOf(new string[] { "fixed", "breath", "cycle", "off" }, Mode) < 0) Mode = ""; Color = Rgb.TryHex(Color, out c) ? c.Hex() : "#FFC800"; Period = Math.Max(1000, Math.Min(20000, Period)); Strength = Math.Max(1, Math.Min(100, Strength)); Rest = Math.Max(0, Math.Min(60, Rest)); if (Curve < 0 || Curve > 6) Curve = 0; }
+        [ScriptIgnore] public string Key { get { return Mode + "|" + (Mode == "fixed" || Mode == "breath" ? Color : "") + "|" + (Mode == "breath" || Mode == "cycle" ? Period : 0) + "|" + Strength + "|" + Rest + (Mode == "breath" && Curve > 0 ? "|" + Curve : ""); } }
         public MouseLight Copy() { return (MouseLight)MemberwiseClone(); }
     }
 
@@ -55,15 +55,20 @@ namespace BoxBox
     public class MouseSheet
     {
         public string Name { get; set; } public string App { get; set; } /* file name of the program, in small letters */ public int Dpi { get; set; } /* 0 = as the mouse had it */ public int Rate { get; set; } /* 1 to 8 = ms between two reports; from 1000 up = times a second */
-        public List<int> Levels { get; set; } /* up to five resolutions to go through */ public int Aim { get; set; } public List<int> Buttons { get; set; } /* what each button does, by its number; null = as it came */ public Dictionary<string, Duty> Duties { get; set; } /* by the number of the button */ public MouseLight Light { get; set; }
-        public MouseSheet() { Name = App = ""; Levels = new List<int>(); Duties = new Dictionary<string, Duty>(); Light = new MouseLight(); }
+        public List<int> Levels { get; set; } /* up to five resolutions to go through */ public int Aim { get; set; } public List<int> Buttons { get; set; } /* what each button does, by its number; null = as it came */ public Dictionary<string, Duty> Duties { get; set; } /* by the number of the button */ public Dictionary<string, Duty> Second { get; set; } /* the same, for while the button of the second layer is held */ public Dictionary<string, int> Screens { get; set; } /* another resolution while the pointer is on one screen, by its model */ public MouseLight Light { get; set; }
+        public MouseSheet() { Name = App = ""; Levels = new List<int>(); Duties = new Dictionary<string, Duty>(); Second = new Dictionary<string, Duty>(); Screens = new Dictionary<string, int>(); Light = new MouseLight(); }
         internal static bool Rated(int v) { return v >= 0 && v <= 8 || v == 1000 || v == 2000 || v == 4000 || v == 8000; }
         public virtual void Repair()
         {
             Name = (Name ?? "").Trim(); if (Name.Length > 60) Name = Name.Substring(0, 60); App = (App ?? "").Trim().ToLowerInvariant(); if (Dpi < 0 || Dpi > 60000) Dpi = 0; if (Aim < 0 || Aim > 60000) Aim = 0; if (!Rated(Rate)) Rate = 0; if (Levels == null) Levels = new List<int>(); Levels.RemoveAll(delegate(int v) { return v < 50 || v > 60000; }); Levels = new List<int>(new HashSet<int>(Levels)); Levels.Sort(); if (Levels.Count > 5) Levels.RemoveRange(5, Levels.Count - 5);
-            if (Light == null) Light = new MouseLight(); Light.Repair(); if (Duties == null) Duties = new Dictionary<string, Duty>(); foreach (string k in new List<string>(Duties.Keys)) { int n; if (Duties[k] == null || !Duties[k].Fine || !int.TryParse(k, out n) || n < 1 || Duties.Count > 40) Duties.Remove(k); }
+            if (Light == null) Light = new MouseLight(); Light.Repair(); if (Duties == null) Duties = new Dictionary<string, Duty>(); if (Second == null) Second = new Dictionary<string, Duty>(); if (Screens == null) Screens = new Dictionary<string, int>(); foreach (Dictionary<string, Duty> l in new Dictionary<string, Duty>[] { Duties, Second }) foreach (string k in new List<string>(l.Keys)) { int n; if (l[k] == null || !l[k].Fine || !int.TryParse(k, out n) || n < 1 || l.Count > 40) l.Remove(k); } foreach (string k in new List<string>(Screens.Keys)) if (Screens[k] < 50 || Screens[k] > 60000 || k.Length > 120 || Screens.Count > 12) Screens.Remove(k);
             if (!MouseWire.Safe(Buttons)) Buttons = null; if (!MouseWire.Safe(Plain(16))) { Buttons = null; Duties.Remove("1"); Duties.Remove("2"); }
+            foreach (string k in new List<string>(Second.Keys)) if (Second[k].Kind == "shift" || Clicks(int.Parse(k)) || For(int.Parse(k)) != null && For(int.Parse(k)).Kind == "shift") Second.Remove(k);
         }
+        /// One of the two clicks, which stay the same in both layers, or nobody could press anything while the other button is held.
+        internal bool Clicks(int button) { if (button > 16 || For(button) != null) return false; int now = Plain(16)[button - 1]; return now == 1 || now == 2; }
+        internal bool Layered { get { if (Second.Count > 0) foreach (Duty d in Duties.Values) if (d.Kind == "shift") return true; return false; } }
+        internal Duty For(int button, bool second) { Duty d; return second && Second.TryGetValue(button.ToString(), out d) ? d : For(button); }
         /// What each of the numbered buttons sends by itself: 0 for the ones whose work is done by the program.
         internal List<int> Plain(int count) { List<int> l = new List<int>(); for (int i = 0; i < count; i++) l.Add(Duties.ContainsKey((i + 1).ToString()) ? 0 : Buttons != null && i < Buttons.Count ? Buttons[i] : i + 1); return l; }
         internal Duty For(int button) { Duty d; return Duties.TryGetValue(button.ToString(), out d) ? d : null; }
@@ -86,7 +91,7 @@ namespace BoxBox
             Macros.RemoveAll(delegate(Tape t) { if (t == null) return true; t.Key = "mesa"; return !t.Fine || t.Raw.Count > Beats_ * 4 || t.Ms > Longest; }); if (Macros.Count > Most) Macros.RemoveRange(Most, Macros.Count - Most);
         }
         static readonly object gate = new object();
-        public static DeskBook Read(string folder) { lock (gate) { DeskBook b = null; try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) b = Ai.Js().Deserialize<DeskBook>(File.ReadAllText(f)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } b = b ?? new DeskBook(); b.Repair(); return b; } }
+        public static DeskBook Read(string folder) { lock (gate) { DeskBook b = null; try { string f = folder == null ? null : Path.Combine(folder, Name); if (f != null && File.Exists(f)) b = Ai.Js().Deserialize<DeskBook>(Store.Text(f)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } b = b ?? new DeskBook(); b.Repair(); return b; } }
         public static bool Edit(string folder, Action<DeskBook> change) { lock (gate) { DeskBook b = Read(folder); change(b); b.Repair(); return folder != null && Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(b)); } }
         internal static long Stamp(string folder) { try { return folder == null ? 0 : File.GetLastWriteTimeUtc(Path.Combine(folder, Name)).Ticks; } catch (IOException) { return 0; } catch (UnauthorizedAccessException) { return 0; } }
         internal Tape Macro(string name) { return Macros.Find(delegate(Tape t) { return string.Equals(t.Name, name, StringComparison.CurrentCultureIgnoreCase); }); }
@@ -113,8 +118,8 @@ namespace BoxBox
     {
         [StructLayout(LayoutKind.Explicit, Size = 40)] struct Input { [FieldOffset(0)] public int Kind; [FieldOffset(8)] public ushort Key; [FieldOffset(10)] public ushort Scan; [FieldOffset(12)] public uint Flags; [FieldOffset(24)] public long Mark; }
         [DllImport("user32", SetLastError = true)] static extern uint SendInput(uint n, Input[] i, int size); [DllImport("user32")] static extern uint MapVirtualKey(uint code, uint kind);
-        readonly Queue<KeyValuePair<int, bool>> queue = new Queue<KeyValuePair<int, bool>>(); readonly AutoResetEvent bell = new AutoResetEvent(false); readonly Thread thread; volatile bool over, loose; readonly Dictionary<int, List<Beat>> held = new Dictionary<int, List<Beat>>(); readonly Dictionary<int, Player> running = new Dictionary<int, Player>(); readonly HashSet<int> aiming = new HashSet<int>();
-        public Func<int, Duty> For = delegate { return null; }; public Func<string, Tape> Macro = delegate { return null; }; public Func<Duty, string> Refuse = delegate { return null; }; /* why this may not be done now, or null */ public Action<string> Tell = delegate { }; public Action<int> Step = delegate { }; /* 1 up, -1 down, 0 the next one around */ public Action<bool> Aim = delegate { };
+        readonly Queue<KeyValuePair<int, bool>> queue = new Queue<KeyValuePair<int, bool>>(); readonly AutoResetEvent bell = new AutoResetEvent(false); readonly Thread thread; volatile bool over, loose; readonly Dictionary<int, List<Beat>> held = new Dictionary<int, List<Beat>>(); readonly Dictionary<int, Player> running = new Dictionary<int, Player>(); readonly HashSet<int> aiming = new HashSet<int>(), shifting = new HashSet<int>(); readonly Dictionary<int, Duty> begun = new Dictionary<int, Duty>(); /* what each pressed button started, which may not be what it does by the time it goes up */
+        public Func<int, Duty> For = delegate { return null; }; public Func<string, Tape> Macro = delegate { return null; }; public Func<Duty, string> Refuse = delegate { return null; }; /* why this may not be done now, or null */ public Action<string> Tell = delegate { }; public Action<int> Step = delegate { }; /* 1 up, -1 down, 0 the next one around */ public Action<bool> Aim = delegate { }, Layer = delegate { };
         internal Action<Beat> Send = Player.Real; internal Action<string> Write = Type_, Open = Start_;
         public Doer() { thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Priority = ThreadPriority.AboveNormal; thread.Start(); }
         /// A button went down or up. Comes from the thread that reads the mouse, so it only writes it down.
@@ -122,19 +127,19 @@ namespace BoxBox
         /// Lets go of everything: another program came to the front, or the mouse went away.
         public void Loose() { loose = true; bell.Set(); }
         void Run() { while (!over) { bell.WaitOne(); if (loose) { loose = false; Drop(); } while (!over) { KeyValuePair<int, bool> e; lock (queue) { if (queue.Count == 0) break; e = queue.Dequeue(); } Do(e.Key, e.Value); } } Drop(); }
-        void Drop() { foreach (List<Beat> l in held.Values) foreach (Beat b in l) Send(b); held.Clear(); foreach (Player p in running.Values) p.Stop(); running.Clear(); if (aiming.Count > 0) { aiming.Clear(); Aim(false); } }
+        void Drop() { foreach (List<Beat> l in held.Values) foreach (Beat b in l) Send(b); held.Clear(); foreach (Player p in running.Values) p.Stop(); running.Clear(); if (aiming.Count > 0) { aiming.Clear(); Aim(false); } begun.Clear(); if (shifting.Count > 0) { shifting.Clear(); Layer(false); } }
         void Do(int button, bool down)
         {
             if (!down) // whatever this button holds is let go, even when its work changed in the meantime
             {
-                if (aiming.Remove(button) && aiming.Count == 0) Aim(false); Duty was = For(button); if (was != null && was.Mode == 2) return; List<Beat> up; if (held.TryGetValue(button, out up)) { held.Remove(button); foreach (Beat b in up) Send(b); } Player p; if (was != null && was.Mode == 1 && running.TryGetValue(button, out p)) { running.Remove(button); p.Stop(); } return;
+                if (aiming.Remove(button) && aiming.Count == 0) Aim(false); if (shifting.Remove(button) && shifting.Count == 0) Layer(false); Duty was; if (begun.TryGetValue(button, out was)) begun.Remove(button); else was = For(button); if (was != null && was.Mode == 2) return; List<Beat> up; if (held.TryGetValue(button, out up)) { held.Remove(button); foreach (Beat b in up) Send(b); } Player p; if (was != null && was.Mode == 1 && running.TryGetValue(button, out p)) { running.Remove(button); p.Stop(); } return;
             }
-            Duty d = For(button); if (d == null) return; string no = d.Plays ? Refuse(d) : null; if (no != null) { Tell(no); return; }
+            Duty d = For(button); if (d == null) return; begun[button] = d; string no = d.Plays ? Refuse(d) : null; if (no != null) { Tell(no); return; }
             switch (d.Kind)
             {
                 case "key": case "click": { List<Beat> up; if (held.TryGetValue(button, out up)) { held.Remove(button); foreach (Beat b in up) Send(b); return; } List<Beat> all = d.Kind == "key" ? Chord(d.Key) : new List<Beat> { new Beat(0, Beat.Press, d.Key - 1, 0), new Beat(0, Beat.Loose, d.Key - 1, 0) }; int half = all.Count / 2; for (int i = 0; i < half; i++) Send(all[i]); held[button] = all.GetRange(half, all.Count - half); return; }
                 case "text": { string t = d.Text; ThreadPool.QueueUserWorkItem(delegate { Write(t); }); return; } case "open": { string t = d.Text; ThreadPool.QueueUserWorkItem(delegate { try { Open(t); } catch (Win32Exception) { Tell(Lang.T("O Windows não conseguiu abrir ") + Path.GetFileName(t) + "."); } catch (IOException) { Tell(Lang.T("O Windows não conseguiu abrir ") + Path.GetFileName(t) + "."); } }); return; }
-                case "more": Step(1); return; case "less": Step(-1); return; case "next": Step(0); return; case "aim": if (aiming.Add(button)) Aim(true); return;
+                case "more": Step(1); return; case "less": Step(-1); return; case "next": Step(0); return; case "aim": if (aiming.Add(button)) Aim(true); return; case "shift": if (shifting.Add(button)) Layer(true); return;
                 case "macro":
                 {
                     Player p; if (running.TryGetValue(button, out p)) { running.Remove(button); bool on = !p.Over; p.Stop(); if (on && d.Mode == 2) return; } Tape tape = Macro(d.Text); if (tape == null) { Tell(Lang.T("A macro ") + d.Text + Lang.T(" não existe mais.")); return; }

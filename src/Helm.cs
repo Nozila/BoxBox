@@ -17,7 +17,7 @@ namespace BoxBox
     {
         public string Id { get; set; } public string Agent { get; set; } public string Name { get; set; } public string Cwd { get; set; } public string Title { get; set; } public string Key { get; set; } public string State { get; set; } public string Note { get; set; } public string At { get; set; } public bool Over { get; set; }
         /// What the agent said of itself in the greeting. Met: it was greeted; Loads: it opens an earlier conversation again; Pictures and Files: it takes them inside a request.
-        public bool Met { get; set; } public bool Loads { get; set; } public bool Pictures { get; set; } public bool Files { get; set; }
+        public bool Met { get; set; } public bool Loads { get; set; } public bool Resumes { get; set; } /* goes on with one without telling it again */ public bool Lists { get; set; } /* says which ones it keeps */ public bool Pictures { get; set; } public bool Files { get; set; }
         public List<string[]> Said { get; set; } public List<string[]> Doing { get; set; } public List<string[]> Plan { get; set; } public Query Query { get; set; }
         public Seance() { Said = new List<string[]>(); Doing = new List<string[]>(); Plan = new List<string[]>(); State = "work"; }
         internal string Folder { get { string c = (Cwd ?? "").TrimEnd('\\', '/'); return c.Substring(c.LastIndexOfAny(new char[] { '\\', '/' }) + 1); } }
@@ -58,20 +58,28 @@ namespace BoxBox
         {
             lock (gate) now.Note = Lang.T("Abrindo a conversa anterior…"); Greet(delegate
             {
-                bool can; lock (gate) { can = now.Loads; if (can && !closed) { loading = true; session = key; now.Key = key; late.Change(slow, Timeout.Infinite); } } if (!can) { Stop_("bad", Lang.T("Este agente não sabe reabrir conversas anteriores. Comece uma nova.")); return; }
-                peer.Ask("session/load", Ai.Map("sessionId", key, "cwd", now.Cwd, "mcpServers", new object[0]), delegate(object s, object no)
+                bool can, whole; lock (gate) { whole = now.Loads; can = whole || now.Resumes; if (can && !closed) { loading = true; session = key; now.Key = key; late.Change(slow, Timeout.Infinite); } } if (!can) { Stop_("bad", Lang.T("Este agente não sabe reabrir conversas anteriores. Comece uma nova.")); return; }
+                peer.Ask(whole ? "session/load" : "session/resume", Ai.Map("sessionId", key, "cwd", now.Cwd, "mcpServers", new object[0]), delegate(object s, object no)
                 {
-                    if (no != null) { Failed(no); return; } lock (gate) { if (closed) return; loading = false; now.State = "done"; now.Note = now.Said.Count == 0 ? Lang.T("Reaberta, mas ele não mandou as mensagens antigas.") : null; now.Doing.Clear(); tools.Clear(); order.Clear(); fresh = true; Beat(); } changed();
+                    if (no != null) { Failed(no); return; } lock (gate) { if (closed) return; loading = false; now.State = "done"; now.Note = !whole ? Lang.T("Retomada. Ele não mostra aqui as mensagens antigas, mas diz que lembra delas.") : now.Said.Count == 0 ? Lang.T("Reaberta, mas ele não mandou as mensagens antigas.") : null; now.Doing.Clear(); tools.Clear(); order.Clear(); fresh = true; Beat(); } changed();
                 });
             });
         }
         static string Shown(string text, List<Enclosure> with) { foreach (Enclosure e in with) text += "\n" + e.Says; return text; }
+        /// How Box Box presents itself: it lends neither files nor a terminal.
+        internal static Dictionary<string, object> Hello { get { return Ai.Map("protocolVersion", 1, "clientCapabilities", Ai.Map("fs", Ai.Map("readTextFile", false, "writeTextFile", false), "terminal", false, "elicitation", Ai.Map("form", Ai.Map())), "clientInfo", Ai.Map("name", "box-box", "title", "Box Box", "version", "4")); } }
+        /// Writes down what the agent said of itself. Not null: why it cannot be talked to.
+        internal static string Learn(Seance s, object r)
+        {
+            object v = Ai.Get(r, "protocolVersion"); if (!(v is int) || (int)v != 1) return Lang.T("Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece."); object able = Ai.Get(r, "agentCapabilities"), takes = Ai.Get(able, "promptCapabilities"), more = Ai.Get(able, "sessionCapabilities");
+            s.Met = true; s.Loads = Ai.Yes(able, "loadSession"); s.Resumes = Ai.Get(more, "resume") is Dictionary<string, object>; s.Lists = Ai.Get(more, "list") is Dictionary<string, object>; s.Pictures = Ai.Yes(takes, "image"); s.Files = Ai.Yes(takes, "embeddedContext"); return null;
+        }
+        internal static string Login { get { return Lang.T("Ele pede que você entre na conta. Faça isso no próprio programa e comece de novo aqui: o Box Box não lê nem guarda essa conta."); } }
         void Greet(Action then)
         {
-            peer.Start(); peer.Ask("initialize", Ai.Map("protocolVersion", 1, "clientCapabilities", Ai.Map("fs", Ai.Map("readTextFile", false, "writeTextFile", false), "terminal", false, "elicitation", Ai.Map("form", Ai.Map())), "clientInfo", Ai.Map("name", "box-box", "title", "Box Box", "version", "4")), delegate(object r, object bad)
+            peer.Start(); peer.Ask("initialize", Hello, delegate(object r, object bad)
             {
-                if (bad != null) { Failed(bad); return; } object v = Ai.Get(r, "protocolVersion"); if (!(v is int) || (int)v != 1) { Stop_("bad", Lang.T("Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece.")); return; }
-                object able = Ai.Get(r, "agentCapabilities"), takes = Ai.Get(able, "promptCapabilities"); lock (gate) { if (closed) return; now.Met = true; now.Loads = Ai.Yes(able, "loadSession"); now.Pictures = Ai.Yes(takes, "image"); now.Files = Ai.Yes(takes, "embeddedContext"); } then();
+                if (bad != null) { Failed(bad); return; } string odd; lock (gate) { if (closed) return; odd = Learn(now, r); } if (odd != null) { Stop_("bad", odd); return; } then();
             }); changed();
         }
         void Prompt(string text, List<Enclosure> with)
@@ -97,7 +105,7 @@ namespace BoxBox
 
         // ---- the end of it
         string Last() { string s = last == null ? null : last(); return string.IsNullOrEmpty(s) ? "" : Lang.T(" Ele disse: ") + Peer.Row(Sessions.Mask(s), 220); }
-        void Failed(object bad) { object code = Ai.Get(bad, "code"); if (bad == Peer.Gone) return; /* the end of the program says it */ string why = Peer.Row(Sessions.Mask(Ai.Get(bad, "message") as string ?? ""), 300); if (code is int && (int)code == -32000) { Stop_("bad", Lang.T("Ele pede que você entre na conta. Faça isso no próprio programa e comece de novo aqui: o Box Box não lê nem guarda essa conta.")); return; } bool open, old; lock (gate) { old = loading; open = session != null && !old; } if (!open) { Stop_("bad", (old ? Lang.T("Ele não reabriu a conversa: ") : Lang.T("Ele não abriu a conversa: ")) + (why == "" ? Lang.T("sem explicação") : why)); return; } lock (gate) { now.State = "bad"; now.Note = Lang.T("Ele parou com um erro: ") + (why == "" ? Lang.T("sem explicação") : why); Beat(); } changed(); }
+        void Failed(object bad) { object code = Ai.Get(bad, "code"); if (bad == Peer.Gone) return; /* the end of the program says it */ string why = Peer.Row(Sessions.Mask(Ai.Get(bad, "message") as string ?? ""), 300); if (code is int && (int)code == -32000) { Stop_("bad", Login); return; } bool open, old; lock (gate) { old = loading; open = session != null && !old; } if (!open) { Stop_("bad", (old ? Lang.T("Ele não reabriu a conversa: ") : Lang.T("Ele não abriu a conversa: ")) + (why == "" ? Lang.T("sem explicação") : why)); return; } lock (gate) { now.State = "bad"; now.Note = Lang.T("Ele parou com um erro: ") + (why == "" ? Lang.T("sem explicação") : why); Beat(); } changed(); }
         void Ended(string why) { Stop_("bad", why == "big" ? Lang.T("Ele mandou uma mensagem grande demais, então fechei a conversa.") : why == "odd" ? Lang.T("O que ele escreve não segue o protocolo ACP. Confira o comando.") : why == "slow" ? Lang.T("Ele parou de ler o que mando, então fechei a conversa.") : Lang.T("O programa fechou sozinho.") + Last()); }
         void Stop_(string state, string note) { lock (gate) { if (closed) return; closed = true; busy = false; Clear(); now.State = state; if (note != null) now.Note = note; now.Over = true; Beat(); if (late != null) late.Dispose(); late = null; } peer.Dispose(); end(); changed(); }
         /// What was being asked is answered with "cancelled", which is what the protocol wants when the work stops. It is not a yes nor a no.

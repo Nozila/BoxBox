@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -16,14 +17,36 @@ namespace BoxBox
             double most = idle > 600 ? Math.Min(3, fps) : gentle || idle > Gone ? Math.Min(6, fps) : fps; if (fps != 15 || most <= 8 || cost <= 0 || effect != "wave" && effect != "palette") return most;
             double around = Renderer.Rate(speed) * .2 * (effect == "wave" ? 360 : Math.Max(360, colors * 120)); return Math.Min(most, Math.Max(8, Math.Max(Budget / cost, around / Turn)));
         }
+        /// The effects that go around at one speed: any step bigger or later than the others is seen.
+        internal static bool Steady(string effect) { return effect == "wave" || effect == "palette"; }
+        /// Colours per second for those, so that every one of them is a new colour: more than that would only repeat the last one now and then, which is what looks like a stumble. bright: 0 to 1.
+        internal static double Even(double most, string effect, double speed, double bright) { return !Steady(effect) || most <= 8 ? most : Math.Max(8, Math.Min(most, Renderer.Rate(speed) * .2 * 6 * 255 * .78 * bright / 3)); }
+        /// Seconds until the next look at a light in which nothing moves. closed: locked or switched off, and whatever changes that wakes it. The ones that wait for a key or a new setting are woken too; the look is only for the time without a touch and for a colour that another program changed.
+        internal static double Still(string effect, bool visible, double dim, bool closed) { return dim == 0 && !visible ? closed ? 30 : 1 : visible && dim == 1 && (effect == "static" || effect == "typing" || effect == "keys") ? 5 : .1; }
+        /// Milliseconds between two looks of the window at what the rest says. Behind a game or minimized, once a second: the numbers change once a second too.
+        internal static int Window(bool active, bool minimized, bool playing) { return minimized || playing && !active ? 1000 : active ? 66 : 250; }
         /// With the screen off, the light that only decorates stands still in the colour it had. The ones that answer to something (sound, keys, use, heat) go on.
         internal static bool Holds(string effect, bool dark, bool lit) { return dark && lit && (effect == "wave" || effect == "palette" || effect == "aurora" || effect == "breath" || effect == "heart" || effect == "fire" || effect == "storm" || effect == "screen"); }
         /// The assistant on the taskbar blinks for somebody.
         internal static bool Blinks(double idle, bool dark) { return !dark && idle < Gone; }
         /// How old the mode and the fans of the board may be, in milliseconds. busy: a game or the window. Only the Fn keys change these two, and that takes somebody here.
         internal static int Panel(bool busy, bool strip, double idle, bool dark) { return busy ? 0 : strip && !dark && idle < Gone ? 2000 : 5000; }
+        /// Seconds between two signs of life on the disk. They tell when the computer fell, so with anybody here, a game or the AI on the card it is each minute; with the screen off and nothing on, the disk may sleep.
+        internal static int Alive(bool dark, bool playing, bool card) { return dark && !playing && !card ? 300 : 60; }
+        /// The heavy half of the rounds (new version, network of the house, driver of the card, what came from the store): each ten minutes and when the computer wakes, and not at each percent of the battery nor in the first minute after opening, when Windows is still starting everything. The power cable is seen in every one of them.
+        internal static bool Whole(bool timer, bool woke) { return timer || woke; } internal const int First = 60000, Round = 600000;
         /// The complete reading, which keeps the graphics chip awake, is only for a page that shows numbers and that can be seen.
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
+    }
+
+    /// The program in front that was already found not to be a game. Finding that out reads the lists of every store, and the same browser stays in front for hours: it is asked again only when another program comes, when the lists of the person change, or after a minute.
+    internal sealed class Plain_
+    {
+        internal const int Again = 60; string key; DateTime at;
+        internal Found Ask(string path, IList<string> added, IList<string> refused, DateTime now, Func<Found> look)
+        {
+            string k = path + "|" + (added == null ? "" : string.Join("/", added)) + "|" + (refused == null ? "" : string.Join("/", refused)); if (k == key && now >= at && (now - at).TotalSeconds < Again) return null; Found f = look(); key = f == null ? k : null; at = now; return f;
+        }
     }
 
     /// Windows says when the screen goes off and when it comes back; nobody has to ask. If it never says, everything goes on as with the screen on.

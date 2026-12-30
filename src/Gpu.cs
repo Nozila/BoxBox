@@ -31,6 +31,7 @@ namespace BoxBox
         internal static void Learn(int mhz, bool live) { if (mhz < 600 || mhz > 6000 || told && !live) return; top = mhz; told |= live; } internal static bool Told { get { return told; } }
         public static int Memory(int v) { return Math.Max(0, Math.Min(MaxMemory, v)); }
         public static int Watts(int v) { return v <= 0 || v >= 100 ? 0 : Math.Max(40, v); }
+        public static int Warm(int v) { return v <= 0 ? 0 : Math.Max(50, Math.Min(95, v)); } // the card still puts it inside its own range
         public static int Offset(int v) { return Math.Max(0, Math.Min(MaxOffset, v)); }
         public static int Cap(int v) { return v <= 0 ? 0 : Math.Max(MinCap, Math.Min(MaxCap, v)); }
     }
@@ -39,7 +40,7 @@ namespace BoxBox
     /// integers from it and limits each one, so nothing written here can make it do anything else.
     sealed class GpuLink : IDisposable
     {
-        public const int HostBeat = 0, WantOffset = 1, WantCap = 2, Order = 3, Game = 4, Leave = 5, WantMemory = 6, WantWatts = 7, MoreError = 19, HelperBeat = 10, Offset = 11, Cap = 12, Done = 13, Error = 14, Fps = 15, Low = 16, Worst = 17, Stutters = 18, CurveCount = 20, CurveError = 21, CurveOn = 22, FanCount = 23, FanError = 24, FanNow = 25, FansAt = 40, CurveAt = 64;
+        public const int HostBeat = 0, WantOffset = 1, WantCap = 2, Order = 3, Game = 4, Leave = 5, WantMemory = 6, WantWatts = 7, MoreError = 19, HelperBeat = 10, Offset = 11, Cap = 12, Done = 13, Error = 14, Fps = 15, Low = 16, Worst = 17, Stutters = 18, CurveCount = 20, CurveError = 21, CurveOn = 22, FanCount = 23, FanError = 24, FanNow = 25, WantWarm = 26, WarmError = 27, WantLag = 28, Lag = 29, FansAt = 40, CurveAt = 64;
         readonly MemoryMappedFile map; readonly MemoryMappedViewAccessor view;
         public GpuLink(string name, bool create) { map = create ? MemoryMappedFile.CreateOrOpen(name, 4096) : MemoryMappedFile.OpenExisting(name); view = map.CreateViewAccessor(); }
         public int this[int i] { get { return i * 4 + 4 > view.Capacity ? 0 : view.ReadInt32(i * 4); } set { if (i * 4 + 4 <= view.Capacity) view.Write(i * 4, value); } } // the other side may be of a version with less room
@@ -52,11 +53,23 @@ namespace BoxBox
     }
 
     /// Ordinary side: asks, never touches the chip.
-    public sealed class GpuControl : IGpu, ICurve, IDisposable
+    public sealed class GpuControl : IGpu, ICurve, IWarm, IPart, IDisposable
     {
         public const string Channel = "BoxBox.Gpu";
-        readonly GpuLink link = new GpuLink(Setup.Old ? Before.Gpu : Channel, true); Stopwatch started; bool asked;
-        public GpuControl() { link[GpuLink.Leave] = 1; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; }
+        readonly GpuLink link; Stopwatch started; bool asked, parted; readonly bool gentle;
+        public GpuControl() : this(true) { }
+        /// own false: only to read, beside the one that decides.
+        internal GpuControl(bool own) : this(new GpuLink(Setup.Old ? Before.Gpu : Channel, true), own, Setup.Gentle) { }
+        /// The elevated side may still be there, looking after a game this program was closed in the middle of. What it holds is taken over as it is, and asking for the same again orders nothing.
+        internal GpuControl(GpuLink l, bool own, bool gentle_)
+        {
+            link = l; gentle = gentle_; if (!own) return; if (Alive && link[GpuLink.Leave] != 1) { curve = VoltPlan.Clean(link.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most)); fans = FanLine.Parse(link.Text(GpuLink.FanCount, GpuLink.FansAt, FanLine.Most)).Text; asked = true; if (gentle) link[GpuLink.Leave] = 2; else link.Beat(GpuLink.HostBeat); return; }
+            link[GpuLink.Leave] = 1; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = link[GpuLink.WantWarm] = link[GpuLink.WantLag] = 0;
+        }
+        /// Leaving with a game open: nothing is taken away now. The elevated side does it when the card rests or the game closes.
+        void IPart.Part() { if (asked && Alive) { parted = true; if (gentle) link[GpuLink.Leave] = 2; } else Release(); } void IPart.Stay() { if (asked && !gentle && link[GpuLink.Leave] == 0 && Alive) link.Beat(GpuLink.HostBeat); } bool IPart.Hasty { get { return parted && !gentle; } }
+        bool IWarm.WarmReady { get { return Setup.Warms; } } int IWarm.WarmError { get { return Alive ? link[GpuLink.WarmError] : 0; } } double IWarm.Lag { get { return Alive && link[GpuLink.Lag] > 0 ? link[GpuLink.Lag] / 10.0 : -1; } }
+        void IWarm.Extra(int degrees, bool lag) { degrees = GpuLimits.Warm(degrees); link[GpuLink.WantLag] = lag ? 1 : 0; if (link[GpuLink.WantWarm] == degrees) return; link[GpuLink.WantWarm] = degrees; link[GpuLink.Order]++; }
         public bool Ready { get { return Setup.Current; } }
         public bool Alive { get { int a = link.Age(GpuLink.HelperBeat); return a >= -50 && a < 3000; } }
         public void Want(int offset, int cap, int game)
@@ -73,7 +86,7 @@ namespace BoxBox
         public void Fans(string line) { FanLine f = FanLine.Parse(line); if (f.Text == fans) return; fans = f.Text; link.Put(GpuLink.FanCount, GpuLink.FansAt, f.Points, FanLine.Most); link[GpuLink.Order]++; }
         public int FanNow { get { return Alive ? link[GpuLink.FanNow] : 0; } } public int FanError { get { return Alive ? link[GpuLink.FanError] : 0; } }
         public int MoreError { get { return Alive ? link[GpuLink.MoreError] : 0; } }
-        public void Release() { curve = fans = ""; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = 0; if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
+        public void Release() { curve = fans = ""; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = link[GpuLink.WantWarm] = link[GpuLink.WantLag] = 0; if (!asked) return; asked = false; link[GpuLink.WantOffset] = link[GpuLink.WantCap] = 0; link[GpuLink.Order]++; link[GpuLink.Leave] = 1; }
         /// The helper has carried out the last order.
         public bool Settled { get { return Alive && link[GpuLink.Done] == link[GpuLink.Order]; } }
         public int Offset { get { return Alive ? link[GpuLink.Offset] : 0; } }
@@ -83,40 +96,24 @@ namespace BoxBox
         public double Low { get { return Alive && link[GpuLink.Low] > 0 ? link[GpuLink.Low] / 10.0 : -1; } }
         public double Worst { get { return Alive && link[GpuLink.Worst] > 0 ? link[GpuLink.Worst] / 10.0 : -1; } }
         public double Stutters { get { return Alive && link[GpuLink.Fps] > 0 ? link[GpuLink.Stutters] : -1; } }
-        public void Dispose() { Release(); link.Dispose(); }
+        public void Dispose() { if (!parted) Release(); link.Dispose(); }
     }
 
     /// Elevated side, started by the task. It lives only while a game or the stability test needs it and always
-    /// puts the chip back before leaving. If the ordinary side goes silent, it leaves on its own.
+    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: at once with no game, and with one when the card rests (Parting).
     static class GpuHelper
     {
         public static int Run()
         {
             GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { try { link = new GpuLink(Before.Gpu, false); } catch (FileNotFoundException) { return 1; } }
             FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { try { ring = new FrameRing(Before.Frames, false); } catch (FileNotFoundException) { } }
-            Nvidia chip = new Nvidia(); VoltCurve volts = new VoltCurve(); FanLine line = null; string shape = "", kept = ""; bool drawn = false; Frames frames = null; int done = link[GpuLink.Order] - 1, game = 0; Stopwatch second = Stopwatch.StartNew(), breath = Stopwatch.StartNew();
-            try
+            RealChip chip = new RealChip(); GpuHand hand = new GpuHand(chip, Deeds.Ordered, Path.Combine(Setup.New, "placa-em-uso.txt")); Frames frames = null; int game = 0; Stopwatch second = Stopwatch.StartNew(), clock = Stopwatch.StartNew(); Action listen = delegate
             {
-                while (link[GpuLink.Leave] == 0 && link.Age(GpuLink.HostBeat) < 12000)
-                {
-                    int order = link[GpuLink.Order];
-                    if (order != done)
-                    {
-                        int offset = GpuLimits.Offset(link[GpuLink.WantOffset]), cap = GpuLimits.Cap(link[GpuLink.WantCap]);
-                        string plan = VoltPlan.Clean(link.Text(GpuLink.CurveCount, GpuLink.CurveAt, VoltPlan.Most)); if (plan != "") offset = 0; if (drawn && plan != kept) { volts.Restore(); drawn = false; } // one hand at a time on the curve: the drawn one replaces the shifted one
-                        int error = chip.Tune(offset, cap); link[GpuLink.Error] = error;
-                        if (error != 0) { chip.Tune(0, 0); offset = cap = 0; } link[GpuLink.MoreError] = chip.More(GpuLimits.Memory(link[GpuLink.WantMemory]), GpuLimits.Watts(link[GpuLink.WantWatts]));
-                        if (plan == "") link[GpuLink.CurveError] = 0; else { int bad = error != 0 ? error : drawn && volts.Holds(VoltPlan.Parse(plan)) ? 0 : volts.Write(VoltPlan.Parse(plan)); link[GpuLink.CurveError] = bad; drawn = bad == 0; kept = plan; } link[GpuLink.CurveOn] = drawn ? 1 : 0; // last, because an order to the memory wipes the curve
-                        string wind = FanLine.Parse(link.Text(GpuLink.FanCount, GpuLink.FansAt, FanLine.Most)).Text; if (wind != shape) { shape = wind; line = wind == "" ? null : FanLine.Parse(wind); link[GpuLink.FanError] = 0; if (line == null) { chip.Calm(); link[GpuLink.FanNow] = 0; } }
-                        link[GpuLink.Offset] = offset; link[GpuLink.Cap] = cap; link[GpuLink.Done] = done = order;
-                    }
-                    if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = 0; }
-                    if (line != null && breath.ElapsedMilliseconds >= 1000) { breath.Restart(); int now = chip.Blow(line); if (now < 0) { chip.Calm(); line = null; link[GpuLink.FanError] = -now; link[GpuLink.FanNow] = 0; } else link[GpuLink.FanNow] = now; }
-                    if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; }
-                    link.Beat(GpuLink.HelperBeat); Thread.Sleep(200);
-                }
-            }
-            finally { chip.Calm(); if (drawn) volts.Restore(); chip.Tune(0, 0); chip.More(0, 0); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.CurveOn] = link[GpuLink.FanNow] = link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
+                if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = 0; } if (frames != null) frames.Listen(link[GpuLink.WantLag] == 1);
+                if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; link[GpuLink.Lag] = (int)(Math.Max(0, frames.Waits.Now()) * 10); }
+            };
+            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
+            finally { hand.Free(); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.CurveOn] = link[GpuLink.FanNow] = link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }
     }
@@ -132,12 +129,12 @@ namespace BoxBox
         public static string Helper { get { return Old ? Before.Helper : Path.Combine(New, "BoxBox.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
-        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2); static bool known, every, both, fine, drawn; /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2), Warmer = new Version(4, 7), Quiet = new Version(4, 8, 0, 1); static bool known, every, both, fine, drawn, warmer, quiet; /* the installed helper orders only what is different, and does not take everything away in the middle of a game */ public static bool Gentle { get { return Current && quiet && !Old; } } public static bool Warms { get { return Current && warmer && !Old; } } /* the installed helper knows the temperature limit and the wait of a command */ /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
         /// The installed helper also listens to the graphics kernel.
         public static bool Fresh { get { return Current && both && !Old; } }
         public static bool EveryFrame { get { return Current && every; } }
         internal static bool Enough(string version, Version least) { Version v; return System.Version.TryParse(version ?? "", out v) && v >= least; }
-        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); fine = Enough(v, Fine); drawn = Enough(v, Drawn); } return known; } }
+        public static bool Current { get { if (looked == null || looked.ElapsedMilliseconds > 5000) { looked = Stopwatch.StartNew(); string v = File.Exists(Helper) ? FileVersion(Helper) : null; known = Enough(v, Least); every = Enough(v, Frames); both = Enough(v, Both); fine = Enough(v, Fine); drawn = Enough(v, Drawn); warmer = Enough(v, Warmer); quiet = Enough(v, Quiet); } return known; } }
 
         /// Runs elevated, after the single Windows prompt. ts may be null.
         public static int Prepare(string ts)
@@ -242,10 +239,14 @@ namespace BoxBox
             thread = new Thread(delegate() { ProcessTrace(new ulong[] { trace }, 1, IntPtr.Zero, IntPtr.Zero); }); thread.IsBackground = true; thread.Start(); return true;
         }
         public bool Wait(int ms) { return thread == null || thread.Join(ms); }
-        void Event(IntPtr r)
+        internal void Event(IntPtr r)
         {
-            seen++; Take(Marshal.ReadInt32(r, 24), (ushort)Marshal.ReadInt16(r, 40), Marshal.ReadInt32(r, 12), Marshal.ReadInt64(r, 16));
+            seen++; if (Marshal.ReadInt32(r, 24) == Waits.Source) { if (Marshal.ReadInt32(r, 12) != game || game == 0) return; int size = (ushort)Marshal.ReadInt16(r, 86); IntPtr data = Marshal.ReadIntPtr(r, 96); if (data != IntPtr.Zero && size >= 4) Waits.Take(size, (uint)Marshal.ReadInt32(data), size >= 12 ? (ulong)Marshal.ReadInt64(data, 4) : 0, Marshal.ReadInt64(r, 16)); return; }
+            Take(Marshal.ReadInt32(r, 24), (ushort)Marshal.ReadInt16(r, 40), Marshal.ReadInt32(r, 12), Marshal.ReadInt64(r, 16));
         }
+        /// The game only writes the waits down while somebody listens, and it is asked only when the person put that number on the screen.
+        public void Listen(bool yes) { if (yes == listening || session == 0) return; listening = yes; Guid g = Waits.Provider; EnableTraceEx2(session, ref g, yes ? 1u : 0u, 5, 0, 0, 0, IntPtr.Zero); if (!yes) Waits.Clear(); }
+        bool listening; public readonly Waits Waits = new Waits();
         bool inside; // the game itself is telling
         internal void Take(int source, int id, int process, long at)
         {
@@ -257,7 +258,7 @@ namespace BoxBox
         {
             lock (gate) { double ms = (at - last) / 10000.0; last = at; if (ms <= 0 || ms > 5000) return; if (Each != null) Each(ms); worst = Math.Max(worst, ms); if (usual > 0 && ms > 25 && ms > 2.5 * usual) stutters++; else usual = usual == 0 ? ms : usual * .95 + ms * .05; if (ms > 1000) return; if (count == times.Length) sum -= times[next]; else count++; times[next] = ms; sum += ms; next = (next + 1) % times.Length; while (sum > 60000 && count > 1) { sum -= times[(next - count + times.Length) % times.Length]; count--; } }
         }
-        public void Follow(int id) { lock (gate) { inside = false; game = id; count = next = stutters = 0; last = 0; sum = usual = worst = 0; } }
+        public void Follow(int id) { Waits.Clear(); lock (gate) { inside = false; game = id; count = next = stutters = 0; last = 0; sum = usual = worst = 0; } }
         /// The longest frame since the last question, in milliseconds.
         public double Worst() { lock (gate) { double w = worst; worst = 0; return w; } }
         /// Frames per second over the last second, and what the slowest 1% of the last minute amounts to.
@@ -287,6 +288,8 @@ namespace BoxBox
         public double Lost;
         /// Lets the chip go free for a while and remembers where it was.
         public void Pause() { if (cap > 0) kept = cap; cap = 0; needs = calm = watch = 0; }
+        /// The limit that was already there when the program opened in the middle of a game: it goes on from it instead of taking it away at once.
+        public void Take(int now) { Reset(); cap = GpuLimits.Cap(now); }
         public void Reset() { cap = kept = 0; needs = calm = wait = watch = top = 0; }
         static int Round(double v) { return GpuLimits.Cap((int)Math.Round(v / 15) * 15); }
         /// focus: "auto" acts only on clear slack, "cpu" also gives away the last few percent, "original" never acts.

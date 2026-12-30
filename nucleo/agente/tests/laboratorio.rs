@@ -196,15 +196,22 @@ fn a_message_is_written_sent_and_proved() {
     assert_eq!(w.acts, ["clicar Ana", "escrever Mensagem | chego já", "clicar Enviar"]);
 }
 
-/// Several steps in one answer; saying that it is done together with them does not count until the screen is seen.
+/// Several steps in one answer; saying that it is done together with them does not count until the screen is seen. When the screen
+/// shows it, that is the end, and the AI is not asked for another step.
 #[test]
 fn a_large_ai_has_to_look_before_it_ends() {
-    let mut w = world("no telegram, manda \"chego já\" para a Ana");
-    let all: &[&str] = &["clicar \"Ana\"", "escrever \"Mensagem\" | chego já", "clicar \"Enviar\"", "pronto Enviei"];
-    let mind = Script::large(&[all, &["pronto Mensagem enviada para a Ana"]]).knowing("texto Enviada agora", SENT);
-    let end = run(&mut w, &mind, &mut agrees());
-    assert_eq!((w.score(end.good, &end.says), end.says.as_str()), (Score::Done, "Mensagem enviada para a Ana"));
-    assert_eq!(mind.at.get(), 2);
+    let go = |steps: &[&[&str]]| {
+        let (mut w, mind) = (world("no telegram, manda \"chego já\" para a Ana"), Script::large(steps).knowing("texto Enviada agora", SENT));
+        let end = run(&mut w, &mind, &mut agrees());
+        assert_eq!(w.score(end.good, &end.says), Score::Done, "{}", end.says);
+        assert_eq!(w.acts, ["clicar Ana", "escrever Mensagem | chego já", "clicar Enviar"]);
+        assert!(mind.asked.get() > 0, "nobody looked");
+        (end.says, mind.at.get())
+    };
+    let (ana, text, send) = ("clicar \"Ana\"", "escrever \"Mensagem\" | chego já", "clicar \"Enviar\"");
+    assert_eq!(go(&[&[ana, text, send, "pronto Enviei"], &["tecla enter"]]), ("Enviei".to_owned(), 1));
+    // Said before it was sent: the screen does not show it, and the work goes on.
+    assert_eq!(go(&[&[ana, text, "pronto Enviei"], &[send, "pronto Mensagem enviada para a Ana"]]), ("Mensagem enviada para a Ana".to_owned(), 2));
 }
 
 #[test]
@@ -511,6 +518,127 @@ impl Mind for Eyes {
         self.got.borrow_mut().push(picture.to_vec());
         self.write(system, user)
     }
+}
+
+/// It said that it was over in the same answer as the last step: the screen answers, and the AI is not asked for another step.
+#[test]
+fn what_was_said_to_be_over_is_checked_right_after_the_step() {
+    const SHOWN: &str = r#"{"prova":"2 opção Imagem de cinema [selecionada]","pediu":"imagem de cinema","mostra":"imagem de cinema","estado":"A imagem de cinema está escolhida.","passo":true,"falta":"nada","cumprido":true}"#;
+    let room = "= põe na imagem de cinema | escolhida\n[inicio] tv.exe | Lua Torta\nbotão:Pausar\nbotão:Imagem > imagem\ntexto:a\ntexto:b\n[imagem] tv.exe | Imagem\nopção:Imagem viva\nopção:Imagem de cinema > escolhida\ntexto:a\ntexto:b\n[escolhida] tv.exe | Imagem\nopção:Imagem viva\nopção:Imagem de cinema:selecionada\ntexto:a\ntexto:b";
+    let last = ["clicar \"Imagem de cinema\"", "pronto A imagem de cinema ficou escolhida."];
+    let mind = Script::large(&[&["clicar \"Imagem\""], &last, &["tecla enter"]]).knowing("Imagem de cinema [selecionada]", SHOWN);
+    let mut w = made(room);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert!(end.good && end.says.contains("cinema"), "{end:?}");
+    assert_eq!((mind.at.get(), w.acts), (2, vec!["clicar Imagem".to_owned(), "clicar Imagem de cinema".to_owned()]));
+}
+
+/// It got there and did not see it: a step that changes nothing makes it check the screen, once for each one.
+#[test]
+fn a_step_that_changes_nothing_checks_the_screen_once() {
+    const THERE: &str = r#"{"prova":"1 texto Capítulo 3: troca de pilha","pediu":"a parte da pilha","mostra":"Capítulo 3: troca de pilha","estado":"Está na parte da troca de pilha.","passo":true,"falta":"nada","cumprido":true}"#;
+    let room = "= acha a parte que fala de pilha nesse manual | achada\n[inicio] ler.exe | Manual, página 1\nbotão:Procurar no texto > achada\nbotão:Imprimir\ntexto:a\ntexto:b\n[achada] ler.exe | Manual, página 8\ntexto:Capítulo 3: troca de pilha\nbotão:Imprimir\ntexto:a\ntexto:b";
+    let again: &[&str] = &["duplo \"Capítulo 3: troca de pilha\"", "ler"];
+    let mind = Script::large(&[&["clicar \"Procurar no texto\"", "ler"], again, again, again]).knowing("Capítulo 3: troca de pilha", THERE);
+    let mut w = made(room);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert!(end.good && end.says == "Está na parte da troca de pilha." && mind.at.get() <= 3, "{end:?} {}", mind.at.get());
+}
+
+/// What was asked began, and how long it takes is up to the computer: it says so, instead of looking at it without end.
+#[test]
+fn what_began_and_takes_long_is_told_as_going_on() {
+    let mut w = made("= manda o álbum agora | enviando\n[inicio] fotos.exe | Fotos\nbotão:Enviar álbum > enviando\n[enviando] fotos.exe | Fotos\ntexto:Enviando 30 fotos, 12%\nbotão:Cancelar");
+    let mind = Script::large(&[&["clicar \"Enviar álbum\"", "ler"], &["ler"]]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str()), (true, "Comecei, e ainda está em andamento: Enviando 30 fotos, 12%."));
+    assert_eq!((w.acts.len(), mind.at.get()), (1, 4));
+}
+
+/// The same without a percentage, when whoever checks only says that it has to wait.
+#[test]
+fn what_only_needs_time_ends_as_going_on() {
+    const WAITS: &str = r#"{"prova":"1 texto Regando, canteiro da frente","pediu":"regar","mostra":"regando","estado":"falta esperar a rega terminar","passo":true,"falta":"esperar terminar","cumprido":false}"#;
+    let mut w = made("= rega a horta | regando\n[inicio] jardim.exe | Jardim\nbotão:Regar > regando\nbotão:Voltar\n[regando] jardim.exe | Jardim\ntexto:Regando, canteiro da frente\nbotão:Parar");
+    let mind = Script::large(&[&["clicar \"Regar\""], &["ler"], &["pronto Regando."]]).knowing("texto Regando, canteiro da frente", WAITS);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str()), (true, "Comecei, e ainda está em andamento: Regando, canteiro da frente."));
+    assert!(w.acts.len() == 1 && mind.at.get() <= 4, "{}", mind.at.get());
+}
+
+/// The screen says it in the verb of the request: nobody is asked, whatever the size of the AI.
+#[test]
+fn what_the_screen_tells_in_the_verb_of_the_request_ends_it() {
+    let mut w = made("= aprova a matrícula que a Marina pediu | aprovada\n[inicio] escola.exe | Matrículas\nitem:Marina, turma 3, esperando > marina\nitem:Leo, turma 1, esperando\n[marina] escola.exe | Matrícula da Marina\nbotão:Aprovar > aprovada\nbotão:Voltar\n[aprovada] escola.exe | Matrícula da Marina\ntexto:Aprovada\nbotão:Voltar");
+    let mind = Script::large(&[&["clicar \"Marina, turma 3, esperando\""], &["clicar \"Aprovar\""], &["tecla enter"]]);
+    let end = run(&mut w, &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str(), mind.at.get(), mind.asked.get()), (true, "Aprovada.", 2, 0));
+}
+
+/// It says that it is done, did nothing and nobody can tell: that is not "done". What was already as asked is.
+#[test]
+fn who_did_nothing_does_not_say_that_it_is_done() {
+    struct Alone(Script);
+    impl Mind for Alone {
+        fn small(&self) -> bool {
+            false
+        }
+        fn fill(&self, _q: &Query) -> Result<String, Fault> {
+            Err(Fault("não sei".to_owned()))
+        }
+        fn write(&self, system: &str, user: &str) -> Result<Vec<String>, Fault> {
+            self.0.write(system, user)
+        }
+    }
+    let go = |mark: &str| {
+        let mut w = made(&format!("= liga a névoa da varanda | ligada\n[inicio] casa.exe | Casa\ncaixa:Névoa da varanda:{mark} > ligada\ntexto:Horta\n[ligada] casa.exe | Casa\ncaixa:Névoa da varanda:marcada\ntexto:Horta"));
+        let end = run(&mut w, &Alone(Script::large(&[&["pronto Liguei."]])), &mut agrees());
+        assert!(w.acts.is_empty());
+        (end.good, end.says)
+    };
+    assert_eq!(go("marcada"), (true, "Liguei.".to_owned()));
+    let (good, says) = go("desmarcada");
+    assert!(!good && says.starts_with("Não consegui confirmar na tela que ficou pronto: "), "{says}");
+}
+
+/// The program that is in front already deals with it: it is not left for a site.
+#[test]
+fn the_window_in_front_is_looked_at_before_leaving_it() {
+    let mut w = made("= compra outro remédio pra Marina | pedido\n[inicio] receitas.exe | Remédios de casa\nitem:Rafa, pomada, meio tubo\nitem:Marina, xarope de mel, acabou\nbotão:Adicionar remédio > pedido\n[pedido] receitas.exe | Novo remédio\ncampo:Nome\nbotão:Salvar");
+    let mind = Script::large(&[&["abrir https://farmacia.example"], &["desisto cansei"]]);
+    let (mut person, mut pace) = (agrees(), Still::default());
+    let mut agent = Agent::new("compra outro remédio pra Marina", day(), &mut w, Some(&mind), &mut person, &mut pace);
+    let _ = agent.run();
+    let trail = agent.trail().join("\n");
+    assert!(trail.contains("não abri: a janela da frente, “Remédios de casa”, já trata disso"), "{trail}");
+}
+
+/// "Yes, it is not": asked to read the line again, once.
+#[test]
+fn a_yes_that_denies_is_read_again() {
+    let room = "= peça em oferta tem garantia? | /^Não/\n[inicio] loja.exe | Garantia\ntexto:Peças em oferta não têm garantia\nbotão:Voltar";
+    let twisted: &[&str] = &["pronto Sim, as peças em oferta não têm garantia."];
+    let mind = Script::large(&[twisted, &["pronto Não, as peças em oferta não têm garantia."]]);
+    let end = run(&mut made(room), &mind, &mut agrees());
+    assert_eq!((end.good, end.says.as_str(), mind.at.get()), (true, "Não, as peças em oferta não têm garantia.", 2));
+    let mind = Script::large(&[twisted]);
+    let end = run(&mut made(room), &mind, &mut agrees());
+    assert_eq!((end.good, mind.at.get()), (true, 2), "{}", end.says);
+}
+
+/// A large AI too makes up something to open when it is stuck. It is not opened, and only the second time ends the request.
+#[test]
+fn something_made_up_to_open_does_not_end_the_request() {
+    const OPEN: &str = r#"{"prova":"1 texto Foto da serra na tela","pediu":"","mostra":"","estado":"a paisagem está aberta","passo":true,"falta":"","cumprido":true}"#;
+    let room = "= mostra a paisagem | aberta\n[inicio] fotos.exe | Fotos\nbotão:Paisagem > aberta\nbotão:Retrato\n[aberta] fotos.exe | Paisagem\ntexto:Foto da serra na tela";
+    let go = |steps: &[&[&str]]| {
+        let (mut w, mind) = (made(room), Script::large(steps).knowing("texto Foto da serra na tela", OPEN));
+        let end = run(&mut w, &mind, &mut agrees());
+        (end.good, w.acts.join("/"), mind.at.get())
+    };
+    let made_up: &[&str] = &["abrir keepass"];
+    assert_eq!(go(&[made_up, &["clicar \"Paisagem\"", "pronto Abri a paisagem"]]), (true, "clicar Paisagem".to_owned(), 2));
+    assert_eq!(go(&[made_up, &["abrir bitwarden"], &["clicar \"Paisagem\""]]), (false, String::new(), 2));
 }
 
 #[test]

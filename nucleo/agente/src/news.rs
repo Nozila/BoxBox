@@ -1,6 +1,7 @@
 //! What is different between two looks, in words: `Gaze.News` of src/Gaze.cs, and what came with the mouse over a thing.
 use crate::checks::whole;
-use boxbox_guarda::guard::Sight;
+use crate::rx::rx;
+use boxbox_guarda::guard::{Sight, Spot};
 use boxbox_guarda::text::{short, units};
 use std::collections::HashSet;
 
@@ -57,6 +58,32 @@ fn some(l: &[&String]) -> String {
     format!("“{}”{more}", all.join("”, “"))
 }
 
+/// What was chosen, checked or turned on between the two looks. What was turned off is only told when nothing was turned on:
+/// choosing one option lets go of the other. `Gaze.Turned_`.
+fn turned(a: &Sight, b: &Sight) -> String {
+    let is_on = |s: &Spot| rx!(r"^(?:marcad|selecionad|ligad|abert)").hit(s.mark.as_deref().unwrap_or(""));
+    let (mut on, mut off) = (Vec::new(), Vec::new());
+    for s in b.spots.iter().filter(|s| !s.name.is_empty()) {
+        // Two with the same name cannot be told apart.
+        let only = |w: &'_ Sight| -> Option<Spot> {
+            let mut l = w.spots.iter().filter(|x| x.kind == s.kind && x.name == s.name);
+            l.next().filter(|_| l.next().is_none()).cloned()
+        };
+        let Some(was) = only(a).filter(|was| is_on(was) != is_on(s) && only(b).is_some()) else { continue };
+        let (name, mark) = (short(&s.name, 40), s.mark.as_deref().unwrap_or(""));
+        if is_on(s) {
+            on.push(format!("“{name}” agora está {mark}"));
+        } else if mark.is_empty() {
+            off.push(format!("“{name}” não está mais {}", was.mark.unwrap_or_default()));
+        } else {
+            off.push(format!("“{name}” agora está {mark}"));
+        }
+    }
+    let mut l = if on.is_empty() { off } else { on };
+    l.truncate(4);
+    l.join("; ")
+}
+
 /// What appeared, what went away and which window is in front now. "" when one of them cannot be looked at.
 pub fn news(before: Option<&Sight>, now: &Sight) -> String {
     let Some(a) = before.filter(|a| a.shut.is_none() && now.shut.is_none()) else { return String::new() };
@@ -72,6 +99,8 @@ pub fn news(before: Option<&Sight>, now: &Sight) -> String {
             l.insert(0, format!("“{}” foi feito: agora o botão oferece o contrário, “{}”", short(g, 40), short(c, 40)));
         }
     }
+    // Told that nothing changed, any AI chooses the same option again and again.
+    l.extend(Some(turned(a, now)).filter(|t| !t.is_empty()));
     if !came.is_empty() {
         l.push(format!("apareceu: {}", some(&came)));
     }
@@ -138,5 +167,18 @@ mod tests {
         let shut = Sight { shut: Some("banco".to_owned()), ..b.clone() };
         assert_eq!(news(Some(&a), &shut), "");
         assert_eq!(came(&a, &b), "Reativar Bia");
+    }
+
+    #[test]
+    fn choosing_is_a_change() {
+        let two = |x: &str, y: &str| {
+            let of = |name: &str, mark: &str| Spot { kind: "opção".to_owned(), name: name.to_owned(), mark: Some(mark.to_owned()).filter(|m| !m.is_empty()), ..Spot::default() };
+            Sight { title: "Cor".to_owned(), spots: vec![of("Verde", x), of("Roxo", y)], ..Sight::default() }
+        };
+        let says = |a: Sight, b: Sight| news(Some(&a), &b);
+        assert_eq!(says(two("selecionada", ""), two("", "selecionada")), "“Roxo” agora está selecionada");
+        assert_eq!(says(two("ligado", ""), two("desligado", "")), "“Verde” agora está desligado");
+        assert_eq!(says(two("selecionada", ""), two("", "")), "“Verde” não está mais selecionada");
+        assert_eq!(says(two("selecionada", ""), two("selecionada", "")), NOTHING);
     }
 }

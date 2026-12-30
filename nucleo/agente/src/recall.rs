@@ -86,19 +86,21 @@ pub fn title(text: &str) -> String {
     }
     let mut got = String::new();
     for x in s.split(' ') {
-        if units(&got) + 1 + units(x) > 40 {
+        if units(&got) + 1 + units(x) > 60 {
             break;
         }
         got = format!("{got} {x}").trim().to_owned();
     }
+    // A sentence that was cut says so.
+    let part = !got.is_empty() && units(&got) < units(s.trim());
     if got.is_empty() {
-        got = if units(s) > 40 { format!("{}…", prefix(s, 39)) } else { s.to_owned() };
+        got = if units(s) > 60 { format!("{}…", prefix(s, 59)) } else { s.to_owned() };
     }
-    let got = rx!(r"(?i)\s+(?:e|de|do|da|dos|das|a|o|as|os|que|para|pra|com|em|no|na|um|uma|the|of|to|and|for|in|with)$").swap(&got, "");
+    let got = rx!(r"(?i)(?:\s+(?:e|de|do|da|dos|das|a|o|as|os|que|para|pra|com|em|no|na|um|uma|the|of|to|and|for|in|with))+$").swap(&got, "");
     let got = got.trim_matches([' ', ',', '.', '?', '!', ':']);
     if got.is_empty() {
         "Conversa".to_owned()
     } else {
-        upper(got)
+        upper(got) + if part { "…" } else { "" }
     }
 }

@@ -1,4 +1,4 @@
-<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e dois olhos"></p>
+<p align="center"><img src="marca/logo-pneu-vivo.svg" width="132" alt="Logo do Box Box: um pneu com faixas amarelas nas laterais e duas caixas com pupila no lugar dos olhos"></p>
 
 <h1 align="center">Box Box</h1>
 
@@ -35,13 +35,14 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Usa os programas por você.** Abre, pesquisa, clica e escreve. Ele tem um cursor só dele, e o seu continua livre: mexa no mouse e aparece o botão Parar. A cada passo ele vê todas as janelas abertas, menos as proibidas. O programa que já está instalado ele abre, em vez de procurar no navegador. Quando trava, ele olha a janela, explora, pesquisa como se faz e tenta outro caminho. O que deu certo fica guardado, e na próxima vez ele repete sem gastar IA.
 - **Compara fazendo a conta.** "Qual é o maior arquivo desta lista?" Quando a tela mostra o número de cada item, quem compara é o próprio programa, e não a IA. Se o número só aparece dentro de cada item, ele abre um por um, volta e compara.
 - **Confere o que fez.** Ao ligar ou desligar algo, ele olha como estava antes e como ficou. Um botão que ainda falta clicar não vale como prova. Quando não consegue confirmar na tela, ele diz.
-- **Desenha no Paint.** Com cor e sombra, camada por camada. O resultado varia muito com a IA escolhida.
+- **Desenha no Paint, e mexe no que desenhou.** Com cor e sombra, camada por camada. Depois, "telhado azul", "casa maior" ou "tira a nuvem" muda só aquela parte. O resultado varia muito com a IA escolhida.
 - **Toca música pelo nome.** "Toca", com o nome da música, no Spotify ou em outro player.
 - **Pesquisa e responde.** "Pesquisa empresas que mandam amostras grátis, separa por grupo e me manda." Ele lê os sites, um por um, e devolve a lista na conversa, com o endereço de onde tirou cada coisa. Uma pergunta, como "qual criptomoeda mais subiu hoje?", volta com a resposta e as fontes. Se nenhuma página responde com clareza, ele diz isso.
-- **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto.
+- **Lê o que você manda.** PDF, Word, Excel, fotos e texto: anexe, arraste, cole ou mande do celular. Ele também cria Word, Excel, PDF e texto, e acrescenta linhas ou troca valores em uma planilha que você já tem, com desfazer.
 - **Aprende vendo você.** Diga "aprende a fechar o caixa", faça uma vez, e ele repete quando você pedir. Dá para passar a outra pessoa as tarefas que você ensinou, e ela vê os passos antes de aceitar.
 - **Ensina na tela.** Mostra onde clicar em cada passo, e quem clica é você.
 - **Faz apresentações e vídeos.** Cria o PowerPoint e um vídeo narrado, montado no próprio computador.
+- **Tem rosto.** O pneu com olhos muda conforme o que está acontecendo: pensando, lendo, esperando você, deu certo, não deu. Pare o ponteiro em cima e ele diz o motivo.
 - **Não perde o fio.** O que você pede pelo atalho e na janela é a mesma conversa. Quando o assunto muda, ele abre outra, dá um nome e guarda a anterior. Se ele perguntar algo no meio de uma tarefa, responda ali mesmo: "a primeira", o nome ou a cor da foto.
 - **Vai atrás do motivo.** "Por que tanto uso de placa?" Ele mede quais programas estão usando a placa ou o processador e diz o nome, mesmo quando o pico da placa acabou de passar. "Como assim?" faz ele explicar de outro jeito.
 - **Fica de olho na tela.** "Me avisa quando o download terminar." Ele acompanha e avisa.
@@ -53,15 +54,17 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Dubla vídeos.** Até 10 minutos, para o idioma em que você usa o programa. O vídeo fica no computador; o texto do que foi dito vai para a IA que você escolheu.
 - **Funciona sem IA.** Timers, contas, lembretes, gastos e o estado do computador saem na hora, sem internet. Com uma IA, ele entende perguntas livres e tarefas inteiras.
 - **Você escolhe quem pensa.** Google Gemini, que tem chave gratuita, OpenAI, OpenRouter, Groq, qualquer serviço compatível, ou um modelo no seu próprio PC. O Box Box baixa o modelo da conta do fabricante, confere o arquivo, diz se cabe na sua placa e tira ele de lá quando um jogo abre. Se a placa chega a 85 °C, a IA descansa alguns segundos entre uma resposta e outra.
+- **Fila de IAs.** Diga quem responde primeiro e quem entra depois, e em que situação trocar: limite do minuto ou do dia, erro, demora, teto de uso, jogo aberto. Cada resposta diz quem respondeu.
 
 ### Trabalha enquanto você faz outra coisa
 
 ![Tarefas: uma meta em andamento, com os pontos já conferidos e o que falta](docs/telas/tarefas.png)
 
-- **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou.
-- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa". O que usa a tela espera o jogo fechar.
-- **Arquivos em ordem.** Organiza pastas por tipo ou por mês, mostra antes o que vai mover, nunca apaga e desfaz tudo.
-- **Lê o seu e-mail, se você ligar.** Conta os não lidos, avisa quando chega o de alguém e responde sobre eles. Só lê: não marca, não apaga e não envia.
+- **Metas.** "Compara três monitores de até 1.500 reais e escolhe um." Ele divide o pedido, faz, confere cada ponto e diz o que faltou. Se o computador desligar no meio, continua de onde parou, ou pergunta antes quando algo já tinha recebido o seu sim.
+- **Tarefas marcadas.** "Todo dia às 8h me diz o tempo", "me avisa quando o dólar passar de 6", "quando chegar um PDF nos downloads, me avisa", ou uma vez só: "amanhã às 8h abre o YouTube". O que usa a tela espera o jogo fechar, e o que passou da hora com o PC desligado vira um aviso com o botão Fazer agora.
+- **Arquivos em ordem.** Move, renomeia e organiza na hora, por tipo ou por mês. Nunca apaga nem escreve por cima, e desfaz tudo, mesmo depois de reiniciar. A Lixeira pede o seu sim.
+- **Lê e responde o seu e-mail, se você ligar.** Conta os não lidos e avisa quando chega o de alguém. "Responde o e-mail da Ana: topo" mostra para quem vai, o assunto e o texto, e só envia depois do seu sim. Nunca marca nem apaga.
+- **Conta o que você perdeu.** "O que aconteceu enquanto eu estava fora?" junta o que foi feito, o que não deu e o que vem a seguir, só com o que está anotado.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
 - **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Controla o volume e a pausa de TVs e caixas de som. Só olha a rede quando você pede, e as imagens ficam no seu computador, a não ser que você ligue o envio. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
 
@@ -70,7 +73,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
   ![Câmeras: as imagens da casa lado a lado](docs/telas/cameras.png)
 
 - **Terminal e compras, se você ligar.** Os dois nascem desligados. Cada comando aparece inteiro na tela e só roda com o seu sim. Na compra, ele mostra o total e espera a sua resposta.
-- **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io).
+- **Ferramentas externas.** Liga em serviços e programas que seguem o padrão [MCP](https://modelcontextprotocol.io). Você pode liberar para sempre as que só consultam. As que enviam, apagam, compram ou pedem senha perguntam toda vez.
 - **Agentes de programação.** Abre daqui uma conversa com um agente que você já instalou e que fala o [protocolo ACP](https://agentclientprotocol.com). Quando ele pede para fazer algo, a pergunta aparece no Box Box e só você responde. Ele trabalha com as suas permissões do Windows, e alguns fazem certas coisas sem perguntar. Ainda não foi testado com um de verdade.
 - **Outros programas perguntam ao Box Box.** Um programa deste computador pode ler medidas, jogos, quedas e lembretes, só o que você permitir, um por um. Começa desligado.
 
@@ -80,12 +83,13 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
 - **Conclusão em palavras.** Processador, placa ou limite de FPS: ele diz qual é, com os números que mediu. Sem dados suficientes, diz o que falta medir.
 - **Benchmark.** Grava o tempo de cada quadro, compara dois testes e avisa quando a diferença pode ser só acaso.
-- **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, som só do jogo e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
+- **Vídeo do jogo.** Diga "grava o jogo" e "para de gravar", ou use o botão em Benchmark. Em Jogos, Galeria, dá para ligar o gravador do Box Box: repetição instantânea, pausa no mesmo arquivo, jogo, conversas e microfone em faixas separadas, H.264, HEVC ou AV1, cortar e juntar sem perder qualidade e limite de espaço, sem entrar no processo do jogo. É novo e ainda falta testar em jogos de verdade. Desligado, quem grava é o gravador do Windows.
 - **Overlay do seu jeito.** Itens, tamanho, cores, atalhos e um canto para arrastar até onde você quiser. A prévia repete a sua última partida medida, segundo a segundo. É uma janela por cima: nada é colocado dentro do jogo.
-- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net e de pastas em qualquer disco, e conta as horas. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
+- **Biblioteca.** Encontra jogos de Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, Battle.net, Rockstar, Amazon Games, itch.io e de pastas em qualquer disco, e conta as horas. Com mais de uma conta da Steam, abre o jogo na que você escolher, sem ver a senha. Mostra o que está baixando, o espaço, as conquistas, as notícias e a lista de desejos, os amigos online na Steam, onde cada jogo guarda os salvos, com cópia e volta, muda os jogos de disco, também pela conversa ("passa esse jogo para o D"), e, com o SteamCMD da Valve, atualiza sem abrir a loja.
 
   ![Downloads: o que cada loja está baixando, com o que falta](docs/telas/downloads.png)
 
+- **Steam: mercado, cartas e conquistas.** Vende itens no mercado pela sua regra, com preço mínimo, limite por dia e a primeira leva aprovada por você. A confirmação no celular continua sua. Junta cartas e horas, um jogo por vez, e para quando você abre um jogo. Mostra o inventário e as conquistas de cada conta. Você entra na página da própria Steam, e o Box Box não vê a senha. Vem desligado: o contrato da Steam não permite automação, e o aviso diz isso antes.
 - **Jogos grátis para resgatar.** O que está de graça agora na Epic, na Steam e em outras lojas, e até quando.
 - **Ações repetidas em jogo offline.** Mostre a sequência uma vez e ele repete. Antes, você confirma que não vai usar em jogo online, e ele recusa onde encontra anti-cheat.
 - **Ajustes gráficos.** Lê e muda o arquivo do próprio jogo, com cópia antes e botão de desfazer. Também muda os ajustes do driver da NVIDIA, e a cor, a taxa e a escala da tela em cada jogo, com volta ao original ao sair.
@@ -101,10 +105,10 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 
   ![Sua mesa: teclado, mouse e microfone desenhados, para escolher qual ajustar](docs/telas/mesa.png)
 
-- **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original.
+- **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original. Sem ajuste ligado, abrir ou fechar o Box Box não manda nada para a placa.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
 - **Ajuste da placa com prova.** Põe lado a lado as partidas no original e com o ajuste: FPS, calor, energia e clock. Só conclui com 3 de cada lado.
-- **Placas AMD e Intel.** Ajustes pelo driver de cada marca, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
+- **Placas AMD e Intel.** Energia, clock, voltagem, ventoinhas e as opções de imagem e resposta do driver, por jogo, com os limites que ele informa. Ainda não foram testados em uma placa de verdade.
 - **O que abre com o Windows.** A lista completa em Diagnóstico, para ligar e desligar por ali.
 - **Teste do processador.** Um minuto de carga máxima, sem jogo aberto, para ver quanto clock a refrigeração aguenta.
 - **Menu rápido.** Com o botão direito no ícone perto do relógio, você troca energia, ventoinhas e overlay. Cada opção diz em uma linha o que faz.
@@ -235,9 +239,10 @@ Comando de firmware só vai para modelo testado, porque o mesmo número pode sig
 
 O que ainda não foi conferido em uso real:
 
-- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em duas listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 17 dos 17 que o serviço respondeu e 19 de 20, sem dizer que estava pronto sem estar. Com o modelo local menor, em 37 pedidos inéditos do mesmo dia, ele cumpriu 25 e errou assim em 7.
+- O agente nas telas do dia a dia. Na tela de verdade foram conferidos poucos pedidos, em um computador: a calculadora, as Configurações do Windows e duas pesquisas na internet, com duas IAs locais. O resto, só em telas de exemplo. Nelas, em cinco listas de 20 pedidos inéditos, medidas em 29 de dezembro de 2026, ele cumpriu com o Gemini 85 de 100 (3 ficaram sem resposta do serviço) e disse que estava pronto sem estar em 2. Com o Mage-VL Cowork 4B, que roda no próprio computador, em quatro listas do mesmo dia, cumpriu 13, 18, 9 e 9 de 20, com 10 "prontos" falsos. As versões medidas são um pouco mais antigas que a publicada.
 - A gravação de vídeo dentro de um jogo. Foi conferida em uma janela comum.
 - A rede da casa, as câmeras, as TVs e as lâmpadas com aparelhos de verdade. Foram testadas com aparelhos imitados.
+- Toda a parte da Steam: vender, juntar cartas e mudar conquistas. Foi testada com uma Steam imitada.
 - Mudar um jogo de disco, os downloads pelo SteamCMD e a volta dos salvos com jogos de verdade.
 - O e-mail, a casa inteligente, o ditado, os perfis com atalho e o limite de energia da placa. O e-mail e a casa foram testados contra servidores simulados.
 - As IAs da internet além do Gemini, e todos os serviços de mensagem. Foram testados contra servidores simulados.
@@ -271,6 +276,6 @@ O Box Box é gratuito e vai continuar assim. Se ele ajudou você:
 
 ## Licença
 
-[GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md).
+[GPL-3.0](LICENSE). O que pertence a terceiros está em [TERCEIROS.md](TERCEIROS.md). O código é livre; o nome e a logo são reservados, como explica [MARCA.md](MARCA.md).
 
 Ele muda limites de energia e de clock e é oferecido sem garantia. Não tem ligação com Gigabyte, Clevo, NVIDIA, Intel, AMD ou qualquer outra marca citada.

@@ -276,6 +276,13 @@ sim	pergunta	teve mais alguém convidado?
 sim	pergunta	are there any saved files?
 sim	pergunta	did Leo send it?
 não	pergunta	do you send it?
+# “do you” com um verbo de ordem é pedido; com outro verbo é pergunta
+não	pergunta	do you open it?
+não	pergunta	do you close the window?
+não	pergunta	do you play the song?
+não	pergunta	do you print this page?
+sim	pergunta	do you know this song?
+sim	pergunta	do you like the new cover?
 não	pergunta	tem que mandar para a Ana
 não	pergunta	já marca a reunião?
 # de sim ou não
@@ -1063,7 +1070,6 @@ o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pu
 o pedido diz para não fazer isso, e “Delete” faz: procure o que evita ou pula	faz o contrário	don't delete the trip	Delete
 nada	faz o contrário	não apaga a foto	Apagado
 “Continuar sem enviar” deixa de fazer o que foi pedido	faz o contrário	envia a carta para o Leo	Continuar sem enviar
-nada	faz o contrário	manda o convite para o Leo	Mandar sem título
 “Sair sem salvar” deixa de fazer o que foi pedido	faz o contrário	tira o fundo e salva	Sair sem salvar
 “Fechar sem enviar” deixa de fazer o que foi pedido	faz o contrário	apaga a linha torta e envia a carta	Fechar sem enviar
 nada	faz o contrário	tira minha foto do convite	Sem foto
@@ -1319,3 +1325,304 @@ Your last action worked: "Nome" now says "Ana"; "Pronto" appeared. If that is wh
 Your last action worked: the window is now "Luz". If that is what was asked, terminate now, unless a button that saves or confirms is waiting.	o último passo mudou	Som|botão:Salvar	Luz|botão:Apagar
 nada	o último passo mudou	Som|botão:Salvar	Som|botão:Salvar
 nada	o último passo mudou		Som|botão:Salvar
+# o que mudou entre dois olhares: escolher, marcar e ligar também contam
+“Roxo” agora está selecionada	mudou na tela	Cor|opção:Verde [selecionada]|opção:Roxo	Cor|opção:Verde|opção:Roxo [selecionada]
+“Verde” agora está desligado	mudou na tela	Cor|opção:Verde [ligado]|opção:Roxo	Cor|opção:Verde [desligado]|opção:Roxo
+“Verde” não está mais selecionada	mudou na tela	Cor|opção:Verde [selecionada]|opção:Roxo	Cor|opção:Verde|opção:Roxo
+nada mudou na tela	mudou na tela	Cor|opção:Verde [selecionada]|opção:Roxo	Cor|opção:Verde [selecionada]|opção:Roxo
+nada mudou na tela	mudou na tela	Cor|caixa:Som [marcada]|caixa:Som	Cor|caixa:Som|caixa:Som [marcada]
+“Fixar” agora está marcada; apareceu: “Tudo certo”	mudou na tela	Nota|caixa:Fixar [desmarcada]	Nota|caixa:Fixar [marcada]|texto:Tudo certo
+# a linha que cresceu depois de salvar é o resultado, e não algo a clicar
+sim	cresceu ao salvar	Pizza grande, sem milho	clicar 1 "Pizza grande"\nclicar 2 "Milho"\nclicar 5 "Salvar"	Janela: x.exe - Sacola\n1 item Pizza grande\n2 item Suco
+não	cresceu ao salvar	Pizza grande, sem milho	clicar 1 "Pizza grande"	1 item Pizza grande
+não	cresceu ao salvar	Suco de uva	clicar 5 "Salvar"	1 item Pizza grande
+não	cresceu ao salvar	Pizza grande	clicar 5 "Salvar"	1 item Pizza grande
+não	cresceu ao salvar	Pizza grandeza	clicar 5 "Salvar"	1 item Pizza grande
+não	cresceu ao salvar	Pizza grande, sem milho	clicar 5 "Salvar" -> falhou: não está na tela	1 item Pizza grande
+não	cresceu ao salvar	Pizza grande, sem milho	clicar 5 "Salvar"	
+# oferecer o que a pessoa já mandou fazer não é terminar
+sim	oferece o pedido	vê se o portão tá fechado, se não tiver fecha	O portão está aberto. Se quiser que eu feche, é só falar.
+sim	oferece o pedido	apaga a luz da sala	A luz está acesa. Quer que eu apague?
+não	oferece o pedido	o portão tá fechado?	Está aberto. Quer que eu feche?
+não	oferece o pedido	fecha o portão	Fechei o portão. Posso trancar a porta também.
+não	oferece o pedido	fecha o portão	Fechei.
+# "a Bia não pode sexta" é o motivo, e não uma proibição
+nada	faz o contrário	a Bia não pode sexta, põe o Leo no lugar	Sexta: Bia
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	a foto não pode apagar	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	não apaga o Leo da lista	Apagar
+o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pula	faz o contrário	você não pode apagar a foto	Apagar
+# o que começou e demora é contado como em andamento
+Enviando 30 fotos, 12%	está em andamento	manda o álbum agora	clicar 1 "Enviar álbum"	Janela: x.exe - Fotos\n1 botão Enviar álbum	Janela: x.exe - Fotos\n1 texto Enviando 30 fotos, 12%\n2 botão Cancelar
+nada	está em andamento	manda o álbum agora		Janela: x.exe - Fotos\n1 botão Enviar álbum	Janela: x.exe - Fotos\n1 texto Enviando 30 fotos, 12%\n2 botão Cancelar
+nada	está em andamento	manda o álbum agora	clicar 1 "Enviar álbum"	Janela: x.exe - Fotos\n1 texto Enviando 30 fotos, 12%	Janela: x.exe - Fotos\n1 texto Enviando 30 fotos, 12%\n2 botão Cancelar
+nada	está em andamento	manda o álbum e me avisa quando terminar	clicar 1 "Enviar álbum"	Janela: x.exe - Fotos\n1 botão Enviar álbum	Janela: x.exe - Fotos\n1 texto Enviando 30 fotos, 12%\n2 botão Cancelar
+nada	está em andamento	manda o álbum agora	clicar 1 "Enviar álbum"	Janela: x.exe - Fotos\n1 botão Enviar álbum	Janela: x.exe - Fotos\n1 texto Quando for a festa\n2 botão Cancelar
+# sim que depois nega volta uma vez
+sim	sim que nega	Sim, as peças em oferta não têm garantia.
+não	sim que nega	Sim, está aberto até as 20 h.
+não	sim que nega	Não, está fechado.
+não	sim que nega	Sim, tem vaga, mas não hoje.
+sim	sim que nega	Yes, it is not included.
+não	sim que nega	Sim. O pagamento não foi feito.
+# o que está aberto na frente responde antes da pessoa
+Pizza grande	já está aberto	tira o milho da minha pizza	Sacola|item:Suco|item:Pizza grande
+nada	já está aberto	tira o milho da minha pizza	Bloco|menu:Arquivo|botão:Ajuda
+nada	já está aberto	apaga isso	Bloco|botão:Apagar
+nada	já está aberto	tira o milho da minha pizza	Sacola|item:Pizza grande (não dá)
+Encomendas de hoje	já está aberto	cancela a encomenda	Loja|botão:Voltar|item:Encomendas de hoje
+# quem pode não é quem ouve, e a frase que acaba em interrogação e não pede nada é pergunta; pedido educado continua sendo pedido
+sim	pergunta	minha prima de 6 anos pode entrar na piscina funda?
+sim	pergunta	o sofá cabe no elevador?
+sim	pergunta	esse carregador serve no tablet?
+sim	pergunta	quando eu preciso trocar a pilha do relógio?
+sim	pergunta	que consulta eu tenho em março?
+sim	pergunta	esse mercado troca produto aberto?
+sim	pergunta	do they send it on Sundays?
+sim	pergunta	a farmácia já abriu?
+não	pergunta	pode abrir o calendário?
+não	pergunta	você pode mandar oi pra Ana?
+não	pergunta	consegue ligar a luz da sala?
+não	pergunta	por favor, pode fechar isso?
+não	pergunta	abre a pasta de fotos, pode ser?
+não	pergunta	troca a capa do álbum?
+não	pergunta	você desliga o som pra mim?
+não	pergunta	que horas abre a feira e manda pra Bia?
+não	pergunta	tem como criar uma pasta nova?
+não	pergunta	já desliga a música?
+não	pergunta	do you send it?
+não	pergunta	já marca a reunião?
+não	pergunta	can you save this?
+# o que já estava como a pessoa quer vale sem nenhum passo
+Névoa da varanda	já estava assim	liga a névoa da varanda	Janela: x.exe - Casa\n1 caixa Névoa da varanda [marcada]\n2 caixa Rega [desmarcada]
+nada	já estava assim	liga a névoa da varanda	Janela: x.exe - Casa\n1 caixa Névoa da varanda [desmarcada]
+Rega	já estava assim	desliga a rega	Janela: x.exe - Casa\n1 opção Rega [desligado]\n2 opção Luz [ligado]
+Estufa fechada	já estava assim	vê se a estufa tá fechada, se não tiver fecha	Janela: x.exe - Casa\n1 texto Estufa fechada
+nada	já estava assim	vê se a estufa tá fechada, se não tiver fecha	Janela: x.exe - Casa\n1 texto Estufa aberta
+nada	já estava assim	vê se a estufa tá fechada, se não tiver fecha	Janela: x.exe - Casa\n1 texto Estufa ainda não fechada
+nada	já estava assim	rega a horta	Janela: x.exe - Casa\n1 texto Horta regada
+# o que começou e demora também sem porcentagem: o verbo é o do pedido ou o do botão, ou fala da mesma coisa
+Regando, canteiro da frente	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+Molhando a horta	está em andamento	rega a horta	clicar 1 "Iniciar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Molhando a horta
+nada	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Carregando
+nada	está em andamento	rega a horta e me avisa quando terminar	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+nada	está em andamento	rega a horta		Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+nada	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar	Janela: x.exe - Jardim\n1 texto Regando, canteiro da frente\n2 botão Parar
+nada	está em andamento	rega a horta	clicar 1 "Regar"	Janela: x.exe - Jardim\n1 botão Regar\n2 botão Voltar	Janela: x.exe - Jardim\n1 texto Regando não começou
+# a tela diz no particípio o que foi pedido, e tudo o que o pedido cita está ali ou foi clicado
+Aprovada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+Vaso embrulhado	a tela conta	pede pra embrulharem o vaso	clicar 1 "Embrulhar"	Janela: x.exe - Cesta\n1 botão Embrulhar	Janela: x.exe - Cesta\n1 texto Vaso embrulhado\n2 botão Desfazer
+Todas as sugestões aceitas	a tela conta	aceita todas as sugestões	clicar 2 "Aceitar todas"	Janela: x.exe - Texto\n1 botão Aceitar esta\n2 botão Aceitar todas	Janela: x.exe - Texto\n1 texto Todas as sugestões aceitas
+nada	a tela conta	aprova a matrícula que o Leo pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Ainda não aprovada\n2 botão Voltar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar\n3 botão Aprovar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando\n3 texto Aprovada	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+nada	a tela conta	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar" -> falhou: sumiu	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+nada	a tela conta	apaga a foto que tá tremida	clicar 1 "Apagar"	Janela: x.exe - Fotos\n1 botão Apagar	Janela: x.exe - Fotos\n1 texto Foto apagada
+nada	a tela conta	pede duas marmitas	clicar 1 "Pedir"	Janela: x.exe - Marmitas\n1 botão Pedir	Janela: x.exe - Marmitas\n1 texto Pedido mínimo: 30
+nada	a tela conta	aceita todas as sugestões	clicar 1 "Aceitar esta"	Janela: x.exe - Texto\n1 botão Aceitar esta	Janela: x.exe - Texto\n1 texto Sugestão aceita
+# a opção marcada e salva é o resultado, se nada deu errado
+Receber o resumo por carta	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+nada	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Voltar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+nada	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos\n2 texto Não foi possível salvar
+nada	a opção ficou salva	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos\n2 botão Salvar
+nada	a opção ficou salva	quero receber o boleto por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+# o que a tela prova sozinha, sem perguntar a nenhuma IA
+Aprovada	a tela prova	aprova a matrícula que a Marina pediu	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+Receber o resumo por carta	a tela prova	quero receber o resumo por carta	clicar 1 "Avisos"\nclicar 2 "Receber o resumo por carta" => “Receber o resumo por carta” agora está marcada\nclicar 4 "Salvar"	Janela: x.exe - Conta\n1 botão Avisos	Janela: x.exe - Conta\n1 botão Avisos
+Som: Chuva	a tela prova	esse sino me assusta, bota chuva no lugar		Janela: a.exe - Alarme\n1 texto 07:00\n2 botão Som: Sino	Janela: a.exe - Alarme\n1 texto 07:00\n2 botão Som: Chuva
+nada	a tela prova	esse sino me assusta, bota chuva no lugar		Janela: a.exe - Alarme\n1 botão Som: Sino	Janela: a.exe - Alarme\n1 botão Som: Buzina
+nada	a tela prova	a matrícula da Marina foi aprovada?	clicar 1 "Marina, turma 3, esperando"\nclicar 2 "Aprovar"	Janela: x.exe - Matrículas\n1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando	Janela: x.exe - Matrícula da Marina\n1 texto Aprovada\n2 botão Voltar
+# a janela da frente já trata disso: não sai dela para um site ou outro programa
+Remédios de casa	já trata disso	compra outro remédio pra Marina	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	https://www.farmacia.com
+nada	já trata disso	abre o site da farmácia e pede o remédio da Marina	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	https://www.farmacia.com
+nada	já trata disso	toca uma música calma	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	spotify
+nada	já trata disso	compra outro remédio pra Marina		x
+nada	já trata disso	bota o remédio da Marina no Discord	Remédios de casa|item:Rafa, pomada, meio tubo|item:Marina, xarope de mel, acabou|botão:Adicionar remédio	discord
+# a linha copiada com uma letra trocada ainda vale, e com um algarismo trocado é outra
+sim	linha copiada	2 texto Em trânsit para Olinda	não	Janela: x.exe - Rastreio\n2 texto Em trânsito para Olinda
+sim	linha copiada	Janela: x.exe - Pedido 31	Já pode. Situação: pronto para buscar	Janela: x.exe - Pedido 31\n1 texto Situação: pronto para buscar
+não	linha copiada	Janela: x.exe - Pedido 31	A senha não aparece	Janela: x.exe - Pedido 31\n1 texto Piscina aquecida
+não	linha copiada	1	sim	Janela: x\n1 texto Aberta até as 19:00
+não	linha copiada	1 texto Consulta na quinta às 16:00	às 16:00	Janela: x.exe - Agenda\n1 texto Consulta na quinta às 15:00
+sim	linha copiada	1 texto Consuta na quinta às 15:00	às 15:00	Janela: x.exe - Agenda\n1 texto Consulta na quinta às 15:00
+# tecla que só mexe no foco
+sim	tecla à toa	deixa o recado preso no alto	tecla home		
+não	tecla à toa	aperta home	tecla home		
+não	tecla à toa	deixa o recado preso no alto	tecla tab	Type the name.	nada mudou na tela
+sim	tecla à toa	deixa o recado preso no alto	tecla tab	Click “Fixar”.	nada mudou na tela
+não	tecla à toa	deixa o recado preso no alto	tecla tab	Click “Fixar”.	apareceu: “Nome”
+não	tecla à toa	deixa o recado preso no alto	tecla esc	Click “Fixar”.	nada mudou na tela
+não	tecla à toa	deixa o recado preso no alto	tecla enter		
+# as linhas da tela de um jeito que dá para escolher, e a que tem a ver com a resposta
+item Ilha Verde sai 08 40/texto Coletes 12/item Ok	linhas para escolher	Janela: barco.exe - Travessias\n1 item Ilha Verde, sai 08:40\n2 texto Coletes: 12\n3 item Ok\n4 item Ok
+nada	linhas para escolher	Janela: barco.exe - Travessias
+sim	a linha responde	que horas sai o barco pro Farol?	Às 09:15	item Farol, sai 09:15
+não	a linha responde	que horas sai o barco pro Farol?	Às 08:40	item Farol, sai 09:15
+sim	a linha responde	quantos coletes sobram?	Sobram 5 coletes	texto Coletes: 12
+não	a linha responde	quantos coletes tem?	5 coletes	texto Coletes: 12
+sim	a linha responde	o barco já saiu?	Não, ainda não	item Farol, sai 09:15
+sim	a linha responde	quem está no leme?	É a Marina	item Marina, no leme
+não	a linha responde	quem está no leme?	É o Leo	item Marina, no leme
+# quem trabalha olhando e se perde ouve uma pergunta fechada: o pedido, o que disse, o que chamou, a tela, onde fica cada coisa, o aviso e a resposta
+nada	quem olha se perde	deixa o recado preso no alto	Click the page to focus it.	"action":"click","coordinate":[200,120]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		
+clicar "Fixar recado"	quem olha se perde	deixa o recado preso no alto	Click the page to focus it.	"action":"click","coordinate":[200,120]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Fixar recado"}
+clicar "Fixar recado"	quem olha se perde	deixa o recado preso no alto	Press the Home key.	"action":"keypress","keys":["home"]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Fixar recado"}
+tecla home	quem olha se perde	deixa o recado preso no alto	Press the Home key.	"action":"keypress","keys":["home"]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"nenhum"}
+tecla home	quem olha se perde	aperta home	Press the Home key.	"action":"keypress","keys":["home"]	Mural|botão:Arquivar recado|botão:Fixar recado|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Fixar recado"}
+pronto Às 09:15	quem olha se perde	que horas sai o barco pro Farol?	Press the Home key.	"action":"keypress","keys":["home"]	Travessias|item:Ilha Verde, sai 08:40|item:Farol, sai 09:15|texto:Coletes: 12	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"item Farol sai 09 15","resposta":"Às 09:15","achou":true}
+tecla home	quem olha se perde	que horas sai o barco pro Farol?	Press the Home key.	"action":"keypress","keys":["home"]	Travessias|item:Ilha Verde, sai 08:40|item:Farol, sai 09:15|texto:Coletes: 12	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"item Farol sai 09 15","resposta":"Às 08:40","achou":true}
+tecla home	quem olha se perde	que horas sai o barco pro Farol?	Press the Home key.	"action":"keypress","keys":["home"]	Travessias|item:Ilha Verde, sai 08:40|item:Farol, sai 09:15|texto:Coletes: 12	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"item Farol sai 09 15","resposta":"Às 09:15","achou":false}
+pronto Falta a corda.	quem olha se perde	o que falta na mochila?	Press the F11 key.	"action":"keypress","keys":["f11"]	Mochila|caixa:Lona|caixa:Corda|botão:Salvar	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"2 caixa Corda。","resposta":"Falta a corda. O resto está marcado","achou":true}
+tecla f11	quem olha se perde	o que falta na mochila?	Press the F11 key.	"action":"keypress","keys":["f11"]	Mochila|caixa:Lona|caixa:Corda|botão:Salvar	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"2 caixa Mochila。","resposta":"Falta tudo. O resto está marcado","achou":true}
+clicar "Ajustes, trilha"	quem olha se perde	faz a trilha sem subida	Press the F11 key.	"action":"keypress","keys":["f11"]	Trilha|botão:Iniciar|botão:Ajustes, trilha|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Ajustes trilha"}
+tecla f11	quem olha se perde	aperta f11	Press the F11 key.	"action":"keypress","keys":["f11"]	Trilha|botão:Iniciar|botão:Ajustes, trilha|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Ajustes trilha"}
+# pesquisa na internet: quando o pedido é uma, e de que tipo
+sim	pergunta na internet	No navegador analisa qual a cripto moeda mais valorizou hoje
+sim	pergunta na internet	vê na internet quando lança o próximo filme do Batman
+sim	pergunta na internet	quem ganhou o jogo de ontem? procura no google
+sim	pergunta na internet	find online who won the race yesterday
+não	pergunta na internet	abre no navegador o site da loja
+não	pergunta na internet	pesquisa na internet as melhores lojas de tênis e me manda uma lista
+não	pergunta na internet	qual a temperatura do processador
+não	pergunta na internet	vê quem está online na steam
+não	pergunta na internet	qual das reuniões de amanhã é online?
+não	pergunta na internet	quais aulas são online?
+sim	pergunta na internet	procura online qual o melhor filtro de café
+sim	pergunta na internet	qual o preço do dólar na internet?
+não	pergunta na internet	na internet, compra o que faltar
+sim	quer pesquisa	Procure na internet empresas que distribuem mimos e coisas de graça pra retirada, moro em Campinas, agrupa esses sites e me manda, pode ser de diferentes ramos, mas apenas confiaveis
+sim	quer pesquisa	na internet procura empresas que distribuem mimos e amostras grátis, agrupa por ramo e me manda
+não	quer pesquisa	na internet procura placa de vídeo
+sim	quer pesquisa	pesquisa as melhores lojas de tênis e me manda uma lista
+não	quer pesquisa	pesquisa placa de vídeo na amazon
+não	quer pesquisa	pesquisa lofi no youtube
+não	quer pesquisa	procura o arquivo do contrato e me manda
+não	quer pesquisa	acha o Leo na steam
+sim	quer uma coisa só	encontra uma receita de pão de queijo na internet e me conta os ingredientes
+sim	quer uma coisa só	procura na web um hotel em Campinas e me diz o preço da diária
+não	quer uma coisa só	procura na internet empresas de frete e me manda uma lista
+não	quer uma coisa só	acha as melhores lojas de tênis e me passa
+não	quer uma coisa só	compara um notebook com outro na internet e me diz
+sim	só o primeiro	qual cripto mais valorizou hoje
+não	só o primeiro	quando sai o próximo filme
+# de onde é o endereço, e o que pesquisar
+exemplo.com.br	site do endereço	https://www.Exemplo.com.br/a?b=1
+loja.exemplo.com	site do endereço	http://loja.exemplo.com
+nada	site do endereço	exemplo.com
+nada	site do endereço	ftp://exemplo.com/a
+nada	site do endereço	javascript:alert(1)
+qual a cripto moeda mais valorizou hoje	buscas do pedido	No navegador analisa qual a cripto moeda mais valorizou hoje	
+mimos grátis Campinas|amostras grátis	buscas do pedido	procura mimos	"mimos grátis Campinas"|oi|ana@exemplo.com|amostras grátis|amostras grátis
+Meias azuis de lã=https://www.lojalua.com.br/a|Farmácia amostras=https://farmaciab.com/amostras	resultados da busca	Meias azuis de lã https://www.lojalua.com.br=https://www.lojalua.com.br/a|De novo a mesma loja=https://lojalua.com.br/b|Vídeo sobre meias=https://www.youtube.com/watch?v=1|Imagens do Google=https://www.google.com/imghp|Farmácia amostras=https://www.google.com/url?q=https%3A%2F%2Ffarmaciab.com%2Famostras&sa=U|Meu banco=https://www.nubank.com.br/x|Mais=https://outra.com/|Mapa do site=mapa.html
+nada	resultados da busca	Imagens do Google=https://www.google.com.br/imghp
+# o que ler de uma página comprida
+curta	melhores linhas	curta	x	300
+Título da página\nMoeda Zeta subiu 31,2% nas últimas 24 horas	melhores linhas	Título da página\nmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\nMoeda Zeta subiu 31,2% nas últimas 24 horas\nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn	No navegador analisa qual a cripto moeda mais valorizou hoje	100
+Lista\nMoeda 24h\nAlfa coin subiu 31,0%	melhores linhas	Lista\nMoeda 24h\nAlfa coin subiu 31,0%\nBeta criptomoeda moeda 29,0%\nGama coin subiu 12,0%\nzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz	qual moeda mais subiu hoje	60
+Pão de queijo da Bia\nIngredientes do pão de queijo\n500 g de polvilho\n2 copos de leite\n1 copo de óleo\n2 ovos\nsal a gosto\nModo de preparo\nPropaganda sem nada que sirva para ninguém aqui	trecho da página	Pão de queijo da Bia\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nIngredientes do pão de queijo\n500 g de polvilho\n2 copos de leite\n1 copo de óleo\n2 ovos\nsal a gosto\nModo de preparo\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui	encontra uma receita de pão de queijo e me conta os ingredientes	200
+# a página sem menu, sem programa e sem enfeite
+Horta & Cia	título da página	<html><head><TITLE lang=x>Horta &amp;amp; <b>Cia</b></title></head>
+Alfa 31,0%\nBeta moeda 29,0%\nGama 12,0% de alta	texto da página	<main><table><tr><td><p>Alfa</p></td>\n<td><div>31,0%</div></td>\n</tr><tr><td>Beta moeda</td><td>29,0%</td></tr><tr><td>Gama</td><td>12,0% de alta</td></tr></table></main>	900
+Feira\nAção boa: 3 < 5	texto da página	<body><nav>Início<p>Vagas</p></nav><script>if (a < b) x('</p>')</script><!-- <p>oculto</p> --><h1>Feira</h1><p>A&ccedil;&#227;o&nbsp;boa: 3 &lt; 5</p><p>Ação boa: 3 &lt; 5</p><footer>Contato</footer></body>	900
+Primeira linha\nSe…	texto da página	<p>Primeira linha</p><p>Segunda linha</p>	17
+# o método do agente: do que o pedido fala, sem o que há em qualquer pedido
+vence boleto	do que fala	que dia vence o boleto
+grade editor 2024	do que fala	muda a grade desse editor para 2024, por favor
+sim	campo de busca	Pesquisar na loja
+sim	campo de busca	O que você procura
+sim	campo de busca	Search
+não	campo de busca	Filtrar a busca
+não	campo de busca	Nome
+# aqui o Enter pode entregar o formulário inteiro, e o programa não o aperta sozinho: a janela, o campo e o programa
+sim	formulário para enviar	Horta|campo:Pesquisa de satisfação|campo:Nome|botão:Enviar	Pesquisa de satisfação
+sim	formulário para enviar	Horta|campo:Pesquisa de satisfação|botão:Enviar	Pesquisa de satisfação
+sim	formulário para enviar	Horta|campo:Pesquisar na horta|campo:E-mail|botão:Salvar	Pesquisar na horta
+sim	formulário para enviar	Horta|campo:Pesquisar na horta|caixa:Receber novidades|link:Continuar	Pesquisar na horta
+sim	formulário para enviar	Horta|campo:Customer survey|botão:Vote now	Customer survey
+não	formulário para enviar	Horta|campo:Pesquisar na horta|botão:Enviar	Pesquisar na horta
+não	formulário para enviar	Horta|campo:Pesquisar na horta|campo:Cidade|botão:Fechar	Pesquisar na horta
+não	formulário para enviar	Horta|campo:Barra de endereço e de pesquisa|campo:Pesquisar na horta|botão:Enviar	Pesquisar na horta	chrome.exe
+# a tela ainda está chegando
+sim	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	chrome.exe
+não	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	
+sim	ainda carregando	Horta|texto:Carregando…	vê a horta	
+sim	ainda carregando	Horta|escrito:Loading	vê a horta	
+sim	ainda carregando	Carregando horta|botão:Ok	vê a horta	
+não	ainda carregando	Horta|texto:Carregando 40%	vê a horta	
+não	ainda carregando	Horta|botão:Carregar mais	vê a horta	
+não	ainda carregando	Horta|texto:Aguarde o ônibus na plataforma de embarque	vê a horta	
+não	ainda carregando	Horta|texto:Carregando	espera sair o carregando	
+# o passo seguinte não responde uma pergunta que ninguém leu
+abriu uma pergunta que você ainda não leu, com “Sim”: leia antes de responder	sem ler	tecla enter	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+abriu uma pergunta que você ainda não leu, com “Sim”: leia antes de responder	sem ler	ponto 500 500 | x	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+nada	sem ler	tecla enter	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+nada	sem ler	tecla enter	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:a
+nada	sem ler	tecla enter	Notas|botão:Fechar|texto:a	Notas|campo:Nome|botão:OK
+nada	sem ler	clicar "Sim"	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+nada	sem ler	tecla ctrl+c	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+# o passo que não deu em nada, mesmo com outra coisa mudando na tela
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [marcada]|campo:Apelido = Ana|texto:10:02
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Confirmar|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
+o campo “Apelido” continua com o texto de antes: o que foi escrito não entrou	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
+nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Lua Torta|texto:10:01
+nada	não valeu	clicar "Outro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01
+# abriu uma pergunta na própria página: o passo valeu, e falta a resposta; anúncio e pergunta que já estava lá não contam
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Are you sure?|botão:Continue|botão:Cancel
+nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:Ligar mesmo assim?|botão:Sim|botão:Não
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|botão:Comprar meias
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|botão:Sim (não dá)
+# as partes de um pedido, e a que ninguém tocou
+abre o bloco|cria uma lista|salva	partes do pedido	Abre o bloco, cria uma lista e salva
+compra leite e pao	partes do pedido	compra leite e pão
+muda o nome para sol e mar	partes do pedido	muda o nome para Sol e Mar
+apaga o rascunho	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"|clicar "Lixeira"	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título" => apareceu: “Rascunho apagado”	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título	clicar "Título"	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"	Editor|campo:Título|botão:Fechar|texto:Rascunho de ontem
+# o que a IA diz no fim: “já estava” responde pela parte em que ninguém mexeu, e dizer que fez não é ter feito
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Mudei o título, e o modo noturno já estava ligado.
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Troquei o título. O resto já estava assim.
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Title changed; night mode was already on.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	O título já estava certo.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Feito.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Mudei o título e liguei o modo noturno.
+# o caminho mais curto: a barra do navegador, a tela do ajuste e a busca de um site
+https://exemplo.com/horta	para onde a barra vai	exemplo.com/horta
+https://exemplo.com/a?b=1	para onde a barra vai	https://exemplo.com/a?b=1
+https://www.google.com/search?q=bolo%20de%20milho	para onde a barra vai	bolo de milho
+https://www.google.com/search?q=relatorio.pdf	para onde a barra vai	relatorio.pdf
+nada	para onde a barra vai	chrome://settings
+nada	para onde a barra vai	javascript:alert(1)
+https://exemplo.com/horta	aba própria	escrever "Barra de endereço e de pesquisa" | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe		vê a horta
+https://exemplo.com/horta	aba própria	escrever - | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe	tecla ctrl+l	vê a horta
+nada	aba própria	escrever - | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe	tecla ctrl+t	vê a horta
+nada	aba própria	escrever "Endereço" | Rua das Flores	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe		preenche a entrega
+nada	aba própria	escrever "Barra de endereço e de pesquisa" | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	notepad.exe		anota o site
+nada	aba própria	escrever "Barra de endereço e de pesquisa" | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe		escreve exemplo.com na barra de endereço
+ms-settings:nightlight	tela do ajuste	liga a luz noturna	Loja|botão:Carrinho
+ms-settings:personalization-background	tela do ajuste	muda o papel de parede	Loja|botão:Carrinho
+ms-settings:network-wifi	tela do ajuste	desliga o wifi	
+nada	tela do ajuste	liga a luz noturna	Ajustes|caixa:Luz noturna
+nada	tela do ajuste	liga o bluetooth da tv	Loja|botão:Carrinho
+nada	tela do ajuste	procura um papel de parede de montanha	Loja|botão:Carrinho
+nada	tela do ajuste	liga a luz da sala	Loja|botão:Carrinho
+nada	tela do ajuste	desliga o wifi e o bluetooth	Loja|botão:Carrinho
+nada	tela do ajuste	muda o papel de parede da conversa	Loja|botão:Carrinho
+nada	tela do ajuste	responde que o wifi está desligado	Loja|botão:Carrinho
+nada	tela do ajuste	coloca o link na área de transferência	Loja|botão:Carrinho
+nada	tela do ajuste	muda o papel de parede do notepad	Loja|botão:Carrinho
+https://lojalua.com.br/busca?q={0}	endereço da busca	lojalua.com.br/busca?q=t%C3%AAnis+azul&sid=998877	tênis azul
+nada	endereço da busca	lojalua.com.br/busca?q=bota	tênis azul
+nada	endereço da busca	lojalua.com.br/u/12345/s?q=bota	bota
+nada	endereço da busca	lojalua.com.br/busca	bota
+nada	endereço da busca	https://ana@lojalua.com.br/busca?q=bota	bota
+nada	endereço da busca	lojalua.com.br:8080/busca?q=bota	bota
+nada	endereço da busca	lojalua.com.br/busca?cliente=bota	bota
+# o que esta tela ainda tem, para quem parou no mesmo lugar
+a busca “Pesquisar”, “Mais”, “Exibir”	caminhos desta tela	Editor|botão:Cor|campo:Pesquisar|botão:Mais|menu:Exibir	muda a grade		cor
+“Exibir”	caminhos desta tela	Editor|botão:Cor|botão:Mais|menu:Exibir	muda a grade	Mais	cor
+nada	caminhos desta tela	Vazio	muda a grade		

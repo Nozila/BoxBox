@@ -13,7 +13,7 @@ namespace BoxBox
     {
         /// One field of the packed files of Battle.net and Ubisoft: a number or a piece.
         internal sealed class Wire { public int Tag; public ulong Number; public byte[] Data; public string Text { get { return Data == null ? "" : Encoding.UTF8.GetString(Data); } } }
-        static ulong Var(byte[] b, ref int at) { ulong v = 0; for (int s = 0; s < 70; s += 7) { if (at >= b.Length) throw new InvalidDataException(); byte x = b[at++]; if (s < 64) v |= (ulong)(x & 127) << s; if (x < 128) return v; } throw new InvalidDataException(); }
+        internal static ulong Var(byte[] b, ref int at) { ulong v = 0; for (int s = 0; s < 70; s += 7) { if (at >= b.Length) throw new InvalidDataException(); byte x = b[at++]; if (s < 64) v |= (ulong)(x & 127) << s; if (x < 128) return v; } throw new InvalidDataException(); }
         /// want: the only fields that are taken out. The others are jumped over without being looked at.
         internal static List<Wire> Parts(byte[] b, params int[] want)
         {
@@ -25,8 +25,8 @@ namespace BoxBox
         }
         static Wire One(List<Wire> l, int tag) { return l.FindLast(delegate(Wire w) { return w.Tag == tag; }); }
         static byte[] Piece(List<Wire> l, int tag) { Wire w = One(l, tag); return w == null ? null : w.Data; }
-        static string Words(List<Wire> l, int tag) { Wire w = One(l, tag); return w == null ? "" : w.Text; }
-        static long Count(List<Wire> l, int tag) { Wire w = One(l, tag); return w == null || w.Number > long.MaxValue ? 0 : (long)w.Number; }
+        internal static string Words(List<Wire> l, int tag) { Wire w = One(l, tag); return w == null ? "" : w.Text; }
+        internal static long Count(List<Wire> l, int tag) { Wire w = One(l, tag); return w == null || w.Number > long.MaxValue ? 0 : (long)w.Number; }
         static bool Yes(List<Wire> l, int tag) { return Count(l, tag) != 0; }
 
         // ---- what moved since the last look

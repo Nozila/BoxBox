@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -28,12 +29,16 @@ namespace BoxBox
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Service + code); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return Parse(t.ReadToEnd()); }
             catch (WebException) { n.Problem = Lang.T("Não consegui falar com a NVIDIA. Confira a internet e tente de novo."); } catch (IOException) { n.Problem = Lang.T("A resposta da NVIDIA veio cortada. Tente de novo."); } return n;
         }
+        static bool Own(string page) { Uri u; return page != null && Uri.TryCreate(page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com"; }
+        /// The answer as it is kept between one window and the next, and back. null when what is kept is of no use.
+        internal string Kept { get { return Ai.Js().Serialize(this); } }
+        internal static DriverNews Back(string kept) { if (kept == null) return null; try { DriverNews n = Ai.Js().Deserialize<DriverNews>(kept); double v; if (n == null || n.Problem != null || n.All == null || n.All.Contains(null) || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) return null; if (!Own(n.Page)) n.Page = null; foreach (DriverRelease r in n.All) if (!Own(r.Page)) r.Page = null; return n; } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
         internal static DriverNews Parse(string json)
         {
             DriverNews n = new DriverNews(); try
             {
                 Dictionary<string, object> all = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); object ids; System.Collections.ArrayList l = all != null && all.TryGetValue("IDS", out ids) ? ids as System.Collections.ArrayList : null; Dictionary<string, object> d = l == null || l.Count == 0 ? null : ((Dictionary<string, object>)l[0])["downloadInfo"] as Dictionary<string, object>;
-                if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } Uri u; if (n.Page != null && !(Uri.TryCreate(n.Page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com")) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
+                if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } if (!Own(n.Page)) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
             }
             catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (KeyNotFoundException) { }
             if (n.Version != null) n.Every(json); if (n.Version == null) n.Problem = Lang.T("A NVIDIA respondeu de um jeito que não entendi."); return n;
@@ -62,24 +67,24 @@ namespace BoxBox
         static T Call<T>(uint id) where T : class { IntPtr p = Query(id); if (p == IntPtr.Zero) throw new EntryPointNotFoundException(); return (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
         static IntPtr Clean(int size, int version) { IntPtr p = Marshal.AllocHGlobal(size); for (int i = 0; i < size; i += 4) Marshal.WriteInt32(p, i, 0); if (version > 0) Marshal.WriteInt32(p, 0, size | version << 16); return p; }
         static void Write(IntPtr p, int at, string s) { byte[] b = Encoding.Unicode.GetBytes(s.Length > 2000 ? s.Substring(0, 2000) : s); Marshal.Copy(b, 0, IntPtr.Add(p, at), b.Length); }
-        static bool? present; public static bool Present { get { if (present == null) try { present = Query(0x0150E828) != IntPtr.Zero && Call<Plain>(0x0150E828)() == 0; } catch (DllNotFoundException) { present = false; } catch (EntryPointNotFoundException) { present = false; } return present.Value; } }
+        static bool? present; public static bool Present { [HandleProcessCorruptedStateExceptions] get { if (present == null && !CardLib.Same()) return false; if (present == null) try { present = Query(0x0150E828) != IntPtr.Zero && Call<Plain>(0x0150E828)() == 0; } catch (AccessViolationException) { CardLib.Fell(); return false; } catch (DllNotFoundException) { present = false; } catch (EntryPointNotFoundException) { present = false; } return present.Value; } }
         /// Opens the driver's book at the page of this program, or at the page for every program when there is no name. The page is only created when something will be written.
-        static int Open(string exe, bool make, Func<IntPtr, IntPtr, int> work)
+        [HandleProcessCorruptedStateExceptions] static int Open(string exe, bool make, Func<IntPtr, IntPtr, int> work)
         {
-            IntPtr s = IntPtr.Zero, name = IntPtr.Zero, app = IntPtr.Zero, about = IntPtr.Zero; try
+            if (!CardLib.Same()) return CardLib.Old; IntPtr s = IntPtr.Zero, name = IntPtr.Zero, app = IntPtr.Zero, about = IntPtr.Zero; try
             {
                 int r = Call<Plain>(0x0150E828)(); if (r != 0) return r; if ((r = Call<Out>(0x0694D52E)(out s)) != 0) return r; if ((r = Call<One>(0x375DBD6B)(s)) != 0) return r; IntPtr p; if (exe == null) { r = Call<Common>(0xDA8466A0)(s, out p); return r != 0 ? r : work(s, p); }
                 exe = Path.GetFileName(exe).ToLowerInvariant(); name = Clean(Name, 0); Write(name, 0, exe); app = Clean(App, 4); r = Call<Find>(0xEEE566B2)(s, name, out p, app);
                 if (r == -166 && make) { about = Clean(About, 1); Write(about, 4, "BoxBox " + exe); if ((r = Call<Create>(0xCC176068)(s, about, out p)) != 0) return r; Marshal.FreeHGlobal(app); app = Clean(App, 4); Write(app, 8, exe); Write(app, 8 + Name, exe); r = Call<Two>(0x4347A9DE)(s, p, app); }
                 return r != 0 ? r : work(s, p);
             }
-            catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
-            finally { if (s != IntPtr.Zero) Call<One>(0xDAD9CFF8)(s); foreach (IntPtr m in new IntPtr[] { name, app, about }) if (m != IntPtr.Zero) Marshal.FreeHGlobal(m); }
+            catch (AccessViolationException) { CardLib.Fell(); return CardLib.Old; } catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
+            finally { if (s != IntPtr.Zero && !CardLib.Gone) Call<One>(0xDAD9CFF8)(s); foreach (IntPtr m in new IntPtr[] { name, app, about }) if (m != IntPtr.Zero) Marshal.FreeHGlobal(m); }
         }
         /// The values this driver lists for a setting; null when it does not know the setting.
-        public static HashSet<uint> Allowed(uint id)
+        [HandleProcessCorruptedStateExceptions] public static HashSet<uint> Allowed(uint id)
         {
-            const int one = 4100, most = 120; IntPtr b = IntPtr.Zero; try { if (Call<Plain>(0x0150E828)() != 0) return null; int size = 12 + one * (most + 1); b = Clean(size, 1); uint n = most; if (Call<List_>(0x2EC39F90)(id, ref n, b) != 0) return null; HashSet<uint> l = new HashSet<uint>(); for (int i = 0; i < Math.Min(n, most); i++) l.Add((uint)Marshal.ReadInt32(b, 12 + one * (i + 1))); return l; } catch (DllNotFoundException) { return null; } catch (EntryPointNotFoundException) { return null; } finally { if (b != IntPtr.Zero) Marshal.FreeHGlobal(b); }
+            if (!CardLib.Same()) return null; const int one = 4100, most = 120; IntPtr b = IntPtr.Zero; try { if (Call<Plain>(0x0150E828)() != 0) return null; int size = 12 + one * (most + 1); b = Clean(size, 1); uint n = most; if (Call<List_>(0x2EC39F90)(id, ref n, b) != 0) return null; HashSet<uint> l = new HashSet<uint>(); for (int i = 0; i < Math.Min(n, most); i++) l.Add((uint)Marshal.ReadInt32(b, 12 + one * (i + 1))); return l; } catch (AccessViolationException) { CardLib.Fell(); return null; } catch (DllNotFoundException) { return null; } catch (EntryPointNotFoundException) { return null; } finally { if (b != IntPtr.Zero) Marshal.FreeHGlobal(b); }
         }
         /// What was chosen for this game, or for every game when there is no name; a setting left as NVIDIA ships it is not in the answer. Null when the driver cannot be read.
         public static Dictionary<uint, uint> Read(string exe)

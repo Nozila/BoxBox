@@ -26,7 +26,7 @@ namespace BoxBox
     }
 
     /// Something that a camera saw.
-    public sealed class Incident { public string Id { get; set; } public string Cam { get; set; } public string Name { get; set; } public string At { get; set; } public string Until { get; set; } public double Share { get; set; } public string Say { get; set; } public string Rule { get; set; } public string Match { get; set; } /* yes, no, or why nobody could tell */ public bool Told { get; set; } }
+    public sealed class Incident { public string Id { get; set; } public string Cam { get; set; } public string Name { get; set; } public string At { get; set; } public string Until { get; set; } public double Share { get; set; } public string Say { get; set; } public string Rule { get; set; } public string Match { get; set; } /* yes, no, or why nobody could tell */ public bool Told { get; set; } public string Film { get; set; } /* when its video begins, some seconds before; null without one */ public string Lack { get; set; } /* why it has no video, when it should */ public bool More { get; set; } /* goes on from the one before */ }
     public static class Incidents
     {
         public const string File_ = "ocorrencias.json", Photos = "ocorrencias"; static readonly object gate = new object(); internal static string Home { get { return Lan.Folder == null ? null : Path.Combine(Lan.Folder, Photos); } } static string At { get { return Lan.Folder == null ? null : Path.Combine(Lan.Folder, File_); } }
@@ -35,17 +35,27 @@ namespace BoxBox
         /// The newest first.
         public static List<Incident> All { get { string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; List<Incident> l = Ai.Js().Deserialize<List<Incident>>(File.ReadAllText(f)) ?? new List<Incident>(); l.RemoveAll(delegate(Incident x) { return x == null || x.Id == null || !Regex.IsMatch(x.Id, "^[0-9a-f-]{10,40}$"); }); return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Incident>(); } }
         internal static string Photo(string id) { return Home == null || !Regex.IsMatch(id ?? "", "^[0-9a-f-]{10,40}$") ? null : Path.Combine(Home, id + ".jpg"); }
+        /// Where its video is, there or not.
+        internal static string Video(string id) { string f = Photo(id); return f == null ? null : Path.ChangeExtension(f, ".mp4"); }
+        /// The one that was happening at that moment, or the closest. The list can be of one camera or of all.
+        internal static Incident Near(List<Incident> l, DateTime when)
+        {
+            Incident best = null; double far = double.MaxValue; foreach (Incident x in l) { DateTime a = Store.Time(x.Film ?? x.At), b = Store.Time(x.Until); if (b < a) b = a; double d = when < a ? (a - when).TotalSeconds : when > b ? (when - b).TotalSeconds : 0; if (d < far) { far = d; best = x; } } return best;
+        }
         internal static bool Edit(Action<List<Incident>> change) { if (At == null) return false; using (Mutex m = new Mutex(false, "BoxBox.Ocorrencias")) { bool mine = false; try { try { mine = m.WaitOne(3000); } catch (AbandonedMutexException) { mine = true; } if (!mine || Unread.Why(At) != null) return false; /* what did not open is never written over */ lock (gate) { List<Incident> l = All; change(l); return Store.Write(At, Ai.Js().Serialize(l)); } } finally { if (mine) m.ReleaseMutex(); } } }
         internal static bool Add(Incident x, byte[] photo) { try { Directory.CreateDirectory(Home); if (photo != null) File.WriteAllBytes(Photo(x.Id), photo); } catch (IOException) { } catch (UnauthorizedAccessException) { } return Edit(delegate(List<Incident> l) { l.Insert(0, x); }); }
         internal static bool Drop(string id) { bool done = Edit(delegate(List<Incident> l) { l.RemoveAll(delegate(Incident x) { return id == null || x.Id == id; }); }); if (done) Sweep(new Cams(), DateTime.Now, true); /* a list that did not open would make every photo look forgotten */ return done; }
         /// Takes away what is older than the person chose, and then the oldest ones until it fits. Only files of this folder, and only the ones named by the program.
         internal static void Sweep(Cams c, DateTime now) { Sweep(c, now, false); }
+        /// One that is open in another program, or still being recorded, stays for the next time and does not hold the others.
+        static bool Gone(FileInfo x) { try { if (File.Exists(x.FullName)) File.Delete(x.FullName); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         static void Sweep(Cams c, DateTime now, bool strays)
         {
             string home = Home; if (home == null || !Directory.Exists(home)) return; try
             {
-                List<FileInfo> f = new List<FileInfo>(); foreach (string p in Directory.GetFiles(home, "*.jpg")) if (Regex.IsMatch(Path.GetFileNameWithoutExtension(p), "^[0-9a-f-]{10,40}$")) f.Add(new FileInfo(p)); f.Sort(delegate(FileInfo a, FileInfo b) { return string.CompareOrdinal(b.Name, a.Name); }); if (strays) { HashSet<string> known = new HashSet<string>(All.ConvertAll<string>(delegate(Incident x) { return x.Id; })); foreach (FileInfo x in f) if (!known.Contains(Path.GetFileNameWithoutExtension(x.Name))) x.Delete(); return; }
-                long room = (long)(c.Room * (1L << 30)), sum = 0; HashSet<string> gone = new HashSet<string>(); foreach (FileInfo x in f) { sum += x.Length; string id = Path.GetFileNameWithoutExtension(x.Name); if (sum > room) { gone.Add(id); x.Delete(); } } DateTime old = now.AddDays(-c.Days); List<string> late = new List<string>(); Edit(delegate(List<Incident> l) { l.RemoveAll(delegate(Incident x) { bool go = gone.Contains(x.Id) || Store.Time(x.At) < old; if (go) late.Add(x.Id); return go; }); if (l.Count > 3000) { for (int i = 3000; i < l.Count; i++) late.Add(l[i].Id); l.RemoveRange(3000, l.Count - 3000); } }); foreach (string id in late) if (File.Exists(Photo(id))) File.Delete(Photo(id));
+                List<FileInfo> f = new List<FileInfo>(); foreach (string p in Directory.GetFiles(home)) if ((p.EndsWith(".jpg") || p.EndsWith(".mp4")) && Regex.IsMatch(Path.GetFileNameWithoutExtension(p), "^[0-9a-f-]{10,40}$")) f.Add(new FileInfo(p)); f.Sort(delegate(FileInfo a, FileInfo b) { return string.CompareOrdinal(a.Name, b.Name); }); if (strays) { HashSet<string> known = new HashSet<string>(All.ConvertAll<string>(delegate(Incident x) { return x.Id; })); foreach (FileInfo x in f) if (!known.Contains(Path.GetFileNameWithoutExtension(x.Name))) Gone(x); return; }
+                long room = (long)(c.Room * (1L << 30)), sum = 0; foreach (FileInfo x in f) sum += x.Length; HashSet<string> gone = new HashSet<string>(); foreach (string kind in new string[] { ".mp4", ".jpg" }) foreach (FileInfo x in f) { if (sum <= room) break; if (x.Extension != kind) continue; long size = x.Length; if (!Gone(x)) continue; sum -= size; if (kind == ".jpg") gone.Add(Path.GetFileNameWithoutExtension(x.Name)); } /* the oldest videos leave first: a photo is small and still tells what happened */
+                DateTime old = now.AddDays(-c.Days); HashSet<string> late = new HashSet<string>(); Edit(delegate(List<Incident> l) { l.RemoveAll(delegate(Incident x) { bool go = gone.Contains(x.Id) || Store.Time(x.At) < old; if (go) late.Add(x.Id); return go; }); if (l.Count > 3000) { for (int i = 3000; i < l.Count; i++) late.Add(l[i].Id); l.RemoveRange(3000, l.Count - 3000); } }); foreach (FileInfo x in f) if (late.Contains(Path.GetFileNameWithoutExtension(x.Name)) || x.LastWriteTime < old && Lost == null) Gone(x);
             }
             catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
@@ -55,7 +65,7 @@ namespace BoxBox
     sealed class Sentry : IDisposable
     {
         /// Whether a picture may be shown to the AI that is chosen: one of this computer always; one of the internet, only after the person turned that on.
-        internal static bool Near { get { Thinker t = Thinker.Now; Func<string, bool> here = delegate(string id) { if (id == null || Maker.Get(id).Local) return true; Uri u; return id == "other" && Uri.TryCreate(t.Address ?? "", UriKind.Absolute, out u) && u.IsLoopback; }; return here(t.Use) && here(t.Second); } }
+        internal static bool Near { get { Thinker t = Thinker.Now; return t.Seats().TrueForAll(delegate(Place x) { return t.Here(x.Maker); }); } }
         /// The question to the AI. Replaced by the tests.
         internal static Func<string, byte[], string> Judge = delegate(string rule, byte[] photo) { return Ai.Guard(rule, photo); };
         /// yes, no or null, and what it saw in words.
@@ -65,28 +75,41 @@ namespace BoxBox
         /// One camera on duty.
         internal sealed class Post
         {
-            internal Cam Cam; internal Peeper Eye; internal string Mark; readonly Stir stir; readonly Sentry all; Shot_ best; double most; DateTime began = DateTime.MinValue, moved = DateTime.MinValue; Incident now; public Post(Cam c, Sentry s) { Cam = c; all = s; stir = new Stir(c.Guard.Sense); }
+            internal Cam Cam; internal Peeper Eye; internal string Mark; readonly Stir stir; readonly Sentry all; Shot_ best; double most; DateTime began = DateTime.MinValue, moved = DateTime.MinValue, last = DateTime.MinValue; internal const int Silence = 60; /* seconds without a picture that end what was happening */ Incident now; internal readonly Reel Reel; internal Peeper Whole; internal const int Longest = 600; /* seconds of one file */ public Post(Cam c, Sentry s) { Cam = c; all = s; stir = new Stir(c.Guard.Sense); if (c.Guard.Film > 0 && c.Stream != null) Reel = new Reel(); }
+            /// Starts the file of what is happening. The seconds from before were already in the memory.
+            void Film(Incident x, DateTime at) { if (Reel == null) return; double before = Reel.Begin(Incidents.Video(x.Id)); if (before >= 0) x.Film = Store.Stamp(at.AddSeconds(-before)); else x.Lack = Reel.Trouble; }
+            internal void Cut() { if (Reel != null) Reel.End(); }
+            void Over(DateTime end) { if (now == null) return; string id = now.Id, till = Store.Stamp(end); now = null; Cut(); /* here, and not later: another one could begin in the meantime */ ThreadPool.QueueUserWorkItem(delegate { try { Incidents.Edit(delegate(List<Incident> l) { Incident x = l.Find(delegate(Incident y) { return y.Id == id; }); if (x != null) x.Until = till; }); Incidents.Sweep(Cams.Now, DateTime.Now); } catch (Exception) { } }); }
+            /// Movement that does not end: another file, so that none of them is huge.
+            void Next(Shot_ s, DateTime at) { Incident x = new Incident { Id = at.ToString("yyyyMMdd-HHmmss-") + Cam.Id, Cam = Cam.Id, Name = Cam.Name, At = Store.Stamp(at), Until = Store.Stamp(at), More = true, Match = now.Match == "no" ? "no" : null }; string id = now.Id, till = x.At; now = x; Film(x, at); byte[] photo = s.Photo(1280); ThreadPool.QueueUserWorkItem(delegate { try { Incidents.Edit(delegate(List<Incident> l) { Incident y = l.Find(delegate(Incident z) { return z.Id == id; }); if (y != null) y.Until = till; }); Incidents.Add(x, photo); Incidents.Sweep(Cams.Now, DateTime.Now); } catch (Exception) { } }); }
             /// A picture arrived. The one with most movement of the first two seconds is the one that is kept.
             internal void See(Shot_ s, DateTime at)
             {
-                bool on = stir.Look(Stir.Small(s)); if (!Due(Cam.Guard, at.Hour)) { began = DateTime.MinValue; best = null; now = null; return; } if (on) { moved = at; if (began == DateTime.MinValue) { began = at; most = -1; } if (now == null && stir.Share > most) { most = stir.Share; best = s; } }
-                if (began != DateTime.MinValue && now == null && best != null && (at - began).TotalSeconds >= 2) { now = new Incident { Id = at.ToString("yyyyMMdd-HHmmss-") + Cam.Id, Cam = Cam.Id, Name = Cam.Name, At = Store.Stamp(began), Until = Store.Stamp(at), Share = Math.Round(most, 3), Rule = string.IsNullOrEmpty(Cam.Guard.Rule) ? null : Cam.Guard.Rule }; all.Found(Cam, now, best.Photo(1280)); best = null; }
-                if (began != DateTime.MinValue && (at - moved).TotalSeconds > 20) { if (now != null) { string id = now.Id, end = Store.Stamp(moved); ThreadPool.QueueUserWorkItem(delegate { Incidents.Edit(delegate(List<Incident> l) { Incident x = l.Find(delegate(Incident y) { return y.Id == id; }); if (x != null) x.Until = end; }); }); } began = DateTime.MinValue; now = null; best = null; }
+                if (last != DateTime.MinValue && began != DateTime.MinValue && (at - last).TotalSeconds > Silence) { Over(moved); began = DateTime.MinValue; best = null; } last = at; /* the camera was out: what it sees now is another event, and not hours of the same one */ bool on = stir.Look(Stir.Small(s)); if (!Due(Cam.Guard, at.Hour)) { began = DateTime.MinValue; best = null; Over(at); return; } if (on) { moved = at; if (began == DateTime.MinValue) { began = at; most = -1; } if (now == null && stir.Share > most) { most = stir.Share; best = s; } }
+                if (began != DateTime.MinValue && now == null && best != null && (at - began).TotalSeconds >= 2) { now = new Incident { Id = at.ToString("yyyyMMdd-HHmmss-") + Cam.Id, Cam = Cam.Id, Name = Cam.Name, At = Store.Stamp(began), Until = Store.Stamp(at), Share = Math.Round(most, 3), Rule = string.IsNullOrEmpty(Cam.Guard.Rule) ? null : Cam.Guard.Rule }; Film(now, at); all.Found(Cam, now, best.Photo(1280)); best = null; }
+                if (now != null && Reel != null && Reel.Long > Longest) Next(s, at); if (began != DateTime.MinValue && (at - moved).TotalSeconds > 20) { Over(moved); began = DateTime.MinValue; best = null; }
             }
         }
+        /// The camera is not looked at any more. Closing the file is not done here: who asked may be the window.
+        static void Leave(Post p) { p.Eye.Dispose(); if (p.Whole != null) p.Whole.Dispose(); ThreadPool.QueueUserWorkItem(delegate { try { p.Cut(); } catch (Exception) { } }); }
         readonly Func<bool> game; readonly Action<string, bool> tell; readonly Dictionary<string, Post> posts = new Dictionary<string, Post>(); readonly object turn = new object(), thinking = new object(); long seen = -1; bool playing, gone; Timer timer; DateTime swept; int waiting;
         /// tell: what to say, and whether the phone hears it too.
         public Sentry(Func<bool> game, Action<string, bool> tell) { this.game = game; this.tell = tell; }
+        /// The words and the file of the photo, to the phones the person connected. Only for the cameras where that was turned on.
+        internal Action<string, string> Send;
         public void Start() { timer = new Timer(delegate { try { Look(); } catch (Exception) { } /* a camera with a problem must not close the program */ }, null, 6000, 5000); }
+        /// Milliseconds between two looks. With no camera on guard there is only the wait for somebody to switch one on.
+        internal static int Every(int cameras) { return cameras == 0 ? 20000 : 5000; } int every = 5000;
         internal void Look()
         {
             if (!Monitor_()) return; try
             {
                 if (gone) return; long now = Cams.Stamp; bool play = game(); if (now != seen || play != playing)
                 {
-                    seen = now; playing = play; Cams c = Cams.Now; HashSet<string> keep = new HashSet<string>(); foreach (Cam x in c.All) { if (!x.Guard.On) continue; Cam cam = x; string mark = Ai.Js().Serialize(x) + play; keep.Add(x.Id); Post old; if (posts.TryGetValue(x.Id, out old)) { if (old.Mark == mark) continue; old.Eye.Dispose(); } Post p = new Post(cam, this) { Mark = mark }; posts[x.Id] = p; p.Eye = new Peeper(play && cam.Shot != null ? new Cam { Id = cam.Id, Ip = cam.Ip, Shot = cam.Shot } : cam, false, play ? 2000 : 500, delegate(Shot_ s) { p.See(s, DateTime.Now); }); } foreach (string id in new List<string>(posts.Keys)) if (!keep.Contains(id)) { posts[id].Eye.Dispose(); posts.Remove(id); }
+                    seen = now; playing = play; Cams c = Cams.Now; HashSet<string> keep = new HashSet<string>(); foreach (Cam x in c.All) { if (!x.Guard.On) continue; Cam cam = x; string mark = Ai.Js().Serialize(x) + play; keep.Add(x.Id); Post old; if (posts.TryGetValue(x.Id, out old)) { if (old.Mark == mark) continue; Leave(old); } Post p = new Post(cam, this) { Mark = mark }; posts[x.Id] = p; Reel r = p.Reel; Action<byte[], long, bool> keep_ = null; if (r != null) keep_ = r.Take; bool whole = r != null && cam.Guard.Film == 2 && cam.Big != null && cam.Big != cam.Stream; if (whole) p.Whole = new Peeper(cam, true, 1000, null, true, keep_);
+                        p.Eye = new Peeper(play && cam.Shot != null && (r == null || whole) ? new Cam { Id = cam.Id, Ip = cam.Ip, Shot = cam.Shot } : cam, false, play ? 1500 : 500, delegate(Shot_ s) { p.See(s, DateTime.Now); }, play, whole ? null : keep_); } foreach (string id in new List<string>(posts.Keys)) if (!keep.Contains(id)) { Leave(posts[id]); posts.Remove(id); }
                 }
-                if ((DateTime.Now - swept).TotalHours >= 1) { swept = DateTime.Now; Incidents.Sweep(Cams.Now, DateTime.Now); }
+                if ((DateTime.Now - swept).TotalHours >= 1) { swept = DateTime.Now; Incidents.Sweep(Cams.Now, DateTime.Now); } int next = Every(posts.Count); if (timer != null && next != every) { every = next; timer.Change(next, next); }
             }
             finally { System.Threading.Monitor.Exit(turn); }
         }
@@ -103,10 +126,10 @@ namespace BoxBox
         }
         void End(Cam c, Incident x, byte[] photo)
         {
-            x.Told = x.Match != "no"; Incidents.Add(x, photo); if (!x.Told || gone) return; tell(Words(x), c.Guard.Phone);
+            x.Told = x.Match != "no"; Incidents.Add(x, photo); if (!x.Told || gone) return; string file = Incidents.Photo(x.Id); bool shown = c.Guard.Phone && c.Guard.Picture && Send != null && photo != null && File.Exists(file); tell(Words(x), c.Guard.Phone && !shown); if (shown) Send(Words(x), file);
         }
         /// What is told: what was seen, or that it moved and why nobody could say more.
         internal static string Words(Incident x) { return x.Name + ": " + (x.Rule == null ? Lang.T("houve movimento.") : x.Match == "yes" ? x.Say ?? Lang.T("apareceu o que você pediu para vigiar.") : Lang.T("houve movimento. Não conferi se é o que você pediu: ") + (x.Match ?? "").TrimEnd('.') + "."); }
-        public void Dispose() { gone = true; if (timer != null) timer.Dispose(); lock (turn) { foreach (Post p in posts.Values) p.Eye.Dispose(); posts.Clear(); } }
+        public void Dispose() { gone = true; if (timer != null) timer.Dispose(); lock (turn) { List<Post> l = new List<Post>(posts.Values); posts.Clear(); using (CountdownEvent left = new CountdownEvent(1)) { foreach (Post x in l) { Post p = x; p.Eye.Dispose(); if (p.Whole != null) p.Whole.Dispose(); left.AddCount(); new Thread(delegate() { try { if (p.Reel != null) p.Reel.End(); } catch (Exception) { } try { left.Signal(); } catch (ObjectDisposedException) { } }) { IsBackground = true }.Start(); } left.Signal(); left.Wait(3000); /* the files close well when the program closes */ } } }
     }
 }

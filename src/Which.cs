@@ -86,7 +86,7 @@ namespace BoxBox
     /// was asking. It is what makes "a primeira", said later and anywhere, continue the task.
     public sealed class Deed
     {
-        public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; } public string Trail { get; set; } public string Stuck { get; set; } public List<string> Did { get; set; } public bool Good { get; set; } /* Trail: every step and what it caused, for whoever goes on; Did: the same in the words of a person; Stuck: what stopped it */
+        public string Request { get; set; } public string Question { get; set; } public string Said { get; set; } public string Time { get; set; } public string Trail { get; set; } public string Stuck { get; set; } public List<string> Did { get; set; } public bool Good { get; set; } public bool Quit { get; set; } public string Steps { get; set; } public bool Cut { get; set; } /* Cut: the program closed in the middle of it; Quit: it stopped because the person wanted; Steps: the walk it left in the conversation; Trail: every step and what it caused, for whoever goes on; Did: the same in the words of a person; Stuck: what stopped it */
         public const char Mark = '\u0002'; public bool Fresh(DateTime now) { double m = (now - Store.Time(Time)).TotalMinutes; return !string.IsNullOrEmpty(Request) && m > -1 && m < 15; }
         /// The one of the conversation in use, for as long as somebody comes back to it; without one there, the last of all, for a few minutes.
         internal static Deed Current(Diary d, DateTime now) { string id = d.Into != null && d.Into != Topic.New && Topic.Get(d, d.Into) != null ? d.Into : Topic.Now(d); Topic t = Topic.Get(d, id); if (t != null && t.Deed != null && !string.IsNullOrEmpty(t.Deed.Request) && (now - Store.Time(t.Deed.Time)).TotalHours < 48) return t.Deed; return d.Deed != null && d.Deed.Fresh(now) ? d.Deed : null; }
@@ -98,7 +98,9 @@ namespace BoxBox
             string p = Talk.Plain(text ?? "").Trim().TrimEnd('.', '!', ' '); return p != "" && !p.EndsWith("?") && Talk.Words(p).Count >= 2 && Talk.Words(p).Count <= 30 && Reflex.Plan(text) == null && Songs.Parse(text) == null && Regex.IsMatch(p, @"^(?:(?:ah|ai|ei|nao|mas|e|olha|cara|mano|box box|na verdade|alias|entao|melhor|actually|no|wait)[,. ]+)*(?:pode ser |troca |troque |muda |mude |em vez d|ao inves d|no lugar d|prefiro |quero (?:que seja |uma? |outr[oa] |com |sem )|que seja |tem que ser |so que |sem |com (?:mais|menos) |mais (?:clar|escur|barat|perto|curt|long|simpl|rapid)|menos |esquece .{3,40} (?:e|faz|quero) |instead |make it |change (?:it )?to |rather |i.d rather |without )");
         }
         /// The person told it to stop. It does not come back by itself, nor with a loose "pronto".
-        [System.Web.Script.Serialization.ScriptIgnore] public bool Halted { get { return Said == Lang.T("Parei. Nada mais vai ser feito."); } }
+        [System.Web.Script.Serialization.ScriptIgnore] public bool Halted { get { return Quit || Said == Lang.T("Parei. Nada mais vai ser feito."); } }
+        /// What is still open in it, in the words of the screen. null when it ended well or when the person did not want it any more: that is no problem to show.
+        [System.Web.Script.Serialization.ScriptIgnore] internal string Half { get { return Good || Halted ? null : string.IsNullOrEmpty(Question) ? Lang.T("Parou no meio") : Lang.T("Espera a sua resposta"); } }
         internal static bool Resumes(string text) { return Reflex.Acts(text) || Reflex.Plan(text) != null || Corrects(text) || Regex.IsMatch(Talk.Plain(text ?? ""), @"\b(?:continu\w*|retom\w*|recomec\w*|de novo|novamente|outra vez|volta a|segue|prossig\w*|refaz\w*|tent[ae]\w*|desenh\w*|continue|resume|again|go on|retry)\b"); }
         /// The request and the answer in one line, and back.
         public static string Join(string request, string answer) { return request + Mark + answer; }

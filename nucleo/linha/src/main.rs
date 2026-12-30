@@ -1,9 +1,11 @@
 //! Box Box in the command line. `faz` does a request and asks in the terminal before what matters, `plano` only says what would
-//! be done, and `tela` says what is on the screen. The last two never click, write or open anything.
+//! be done, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
+//! first one clicks, writes or opens anything.
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::inquiry::Net;
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
@@ -11,7 +13,13 @@ use boxbox_agente::sight::list;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
+use boxbox_linha::panel::door::Door;
+use boxbox_linha::panel::{self, Board};
+use boxbox_linha::pdf;
+use boxbox_linha::playing::Games;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::web::Web;
+use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -21,6 +29,9 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha le <arquivo.pdf>          o que está escrito nele, até 30 páginas
+  boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
+  boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
@@ -30,7 +41,10 @@ O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1
   BOXBOX_MOTOR_PORTA     a porta dela
   BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma
   BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um. O mage-4b trabalha olhando a janela a cada passo
-  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela";
+  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela
+  BOXBOX_MOTOR_COM_JOGO  sim, para ela trabalhar também com um jogo aberto. Sem isso, ela espera o jogo fechar
+  BOXBOX_RESERVA_PORTA   outra IA deste computador, que continua a tarefa quando um jogo abre. Escolha uma que não use a
+                         placa de vídeo. _CHAVE, _MODELO e _VE valem como nas de cima";
 
 const NO_MIND: &str = "Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA.";
 
@@ -83,25 +97,44 @@ fn no(why: &str) -> End {
     End { says: why.to_owned(), ..End::default() }
 }
 
+/// The AI of this computer whose port, key and model are in the variables that begin like this.
+fn named(name: &str, stop: &Stop) -> Option<Engine> {
+    let says = |part: &str| std::env::var(format!("{name}_{part}")).unwrap_or_default();
+    let engine = Engine::new(says("PORTA").trim().parse().ok()?, says("CHAVE").trim(), &says("MODELO"))?;
+    Some(engine.seeing(yes(&says("VE"))).until(stop))
+}
+
+fn yes(said: &str) -> bool {
+    said.trim().eq_ignore_ascii_case("sim")
+}
+
+/// It leaves the computer to a game that is open, unless the person said otherwise.
 fn engine(stop: &Stop) -> Option<Engine> {
-    let says = |name: &str| std::env::var(name).unwrap_or_default();
-    let port = says("BOXBOX_MOTOR_PORTA").trim().parse().ok()?;
-    Some(Engine::new(port, says("BOXBOX_MOTOR_CHAVE").trim(), &says("BOXBOX_MOTOR_MODELO"))?.seeing(says("BOXBOX_MOTOR_VE").trim().eq_ignore_ascii_case("sim")).until(stop))
+    let engine = named("BOXBOX_MOTOR", stop)?;
+    let stays = yes(&std::env::var("BOXBOX_MOTOR_COM_JOGO").unwrap_or_default());
+    Some(if stays { engine } else { engine.leaving(Games::here()) })
+}
+
+/// The one that goes on when a game opens. What it runs on is up to the person, so it does not leave.
+fn reserve(stop: &Stop) -> Option<Engine> {
+    named("BOXBOX_RESERVA", stop)
 }
 
 /// Does the request, or only says how it would be done.
 fn does(request: &str, only_plan: bool) -> End {
     let stop = Stop::default();
-    let (engine, mut reader, mut clock) = (engine(&stop), Reader::new(request, &stop), Clock::default());
+    let (engine, reserve, mut reader, mut clock) = (engine(&stop), reserve(&stop), Reader::new(request, &stop), Clock::default());
     let mind = engine.as_ref().map(|e| e as &dyn Mind);
     let (apps, browser) = reader.installed();
     // The voice wrote what it heard: from here on the request has the name that the program really has.
     let request = &apps::heard(request, &apps, browser.as_deref());
     reader = reader.about(request);
-    if mind.is_some_and(Mind::native) {
+    if mind.is_some_and(Mind::native) || reserve.as_ref().is_some_and(Mind::native) {
         reader = reader.wide(WIDE as usize);
     }
-    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: false, point: home::point() };
+    let file = home::file();
+    let shops = file.as_deref().and_then(home::shops);
+    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point(), shops: shops.clone().unwrap_or_default() };
     let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
     if mind.is_none() {
         eprintln!("{NO_MIND}");
@@ -114,15 +147,17 @@ fn does(request: &str, only_plan: bool) -> End {
         (acting, console) = (reader.acting(), Console::new(&stop));
         (&mut acting, &mut console)
     };
+    let web = Web::here();
     let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
     agent.stop = stop;
+    agent.reserve = reserve.iter().map(|e| e as &dyn Mind).collect();
     agent.month_first = home::month_first();
     agent.plans = Some(&plans);
-    agent.apps = apps;
+    agent.net = web.as_ref().map(|w| w as &dyn Net);
+    (agent.apps, agent.shops, agent.windows) = (apps, shops, cfg!(windows));
     if only_plan {
         return agent.plan();
     }
-    let file = home::file();
     agent.ways = file.as_deref().and_then(home::ways);
     let end = agent.run();
     if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
@@ -130,7 +165,27 @@ fn does(request: &str, only_plan: bool) -> End {
             eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");
         }
     }
+    if let (true, Some(file), Some(shops)) = (agent.shopped, &file, &agent.shops) {
+        // It is only a shorter way: without it everything works the same.
+        let _ = home::keep_shops(file, shops);
+    }
     end
+}
+
+/// What a file says. It is only read here, and nothing of it leaves the computer.
+fn reads(file: &str) -> End {
+    let size = match std::fs::metadata(file) {
+        Ok(m) if m.is_file() => m.len(),
+        Ok(_) => return no("Isso não é um arquivo."),
+        Err(e) => return no(&format!("Não consegui abrir esse arquivo: {e}")),
+    };
+    if size > pdf::BIGGEST {
+        return no("O arquivo é grande demais: passa de 40 MB.");
+    }
+    match std::fs::read(file).map_err(|e| format!("Não consegui ler esse arquivo: {e}")).and_then(|b| pdf::read(&b)) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
 }
 
 fn screen(seconds: u64) -> End {
@@ -148,11 +203,112 @@ fn screen(seconds: u64) -> End {
     }
 }
 
+/// Gigabytes as the main program counts them, with a comma.
+fn room(r: Room) -> String {
+    let giga = |n: u64| format!("{:.1}", n as f64 / 1_073_741_824.0).replace('.', ",");
+    format!("{} GB livres de {} GB", giga(r.free), giga(r.total))
+}
+
+const UNTOLD: &str = "não informado";
+
+/// Only what was told, or that nothing was.
+fn told(l: Vec<Option<String>>) -> String {
+    let l: Vec<String> = l.into_iter().flatten().collect();
+    if l.is_empty() { UNTOLD.to_owned() } else { l.join(", ") }
+}
+
+/// One line for each part of the computer.
+fn parts(r: &Reading) -> Vec<String> {
+    let used = |b: Option<f64>| b.map(|b| format!("{:.0}% em uso", b * 100.0));
+    let warm = |t: Option<f64>| t.map(|t| format!("{t:.0} °C"));
+    let mhz = |m: Option<f64>| m.map(|m| format!("{m:.0} MHz"));
+    let mut l = vec![format!("Processador: {}", told(vec![used(r.busy)])), format!("Relógio do processador: {}", told(vec![mhz(r.mhz)])), format!("Temperatura do processador: {}", told(vec![warm(r.celsius)]))];
+    for c in &r.cards {
+        let fan = c.rpm.map(|n| format!("ventoinha a {n} rpm")).or(c.fan.map(|n| format!("ventoinha a {n}%")));
+        let own = c.memory.map(|m| format!("memória com {}", room(m)));
+        let what = if c.asleep { "desligada pelo sistema para economizar".to_owned() } else { told(vec![used(c.busy), warm(c.celsius), mhz(c.mhz), c.watts.map(|w| format!("{w:.0} W")), fan, own]) };
+        l.push(format!("Placa de vídeo {}: {what}", c.name));
+    }
+    if r.cards.is_empty() {
+        l.push(format!("Placa de vídeo: {UNTOLD}"));
+    }
+    let fans = r.fans.iter().map(|f| Some(if f.rpm == 0 { format!("{} parada", f.name) } else { format!("{} a {} rpm", f.name, f.rpm) }));
+    l.push(format!("Ventoinhas: {}", told(fans.collect())));
+    l.push(format!("Bateria: {}", match r.battery {
+        Battery::Unknown => UNTOLD.to_owned(),
+        Battery::Absent => "este computador não tem".to_owned(),
+        Battery::Here { percent, state } => {
+            let state = match state {
+                State::Draining => Some("gastando"),
+                State::Charging => Some("carregando"),
+                State::Plugged => Some("na tomada"),
+                State::Unknown => None,
+            };
+            told(vec![percent.map(|p| format!("{p}%")), state.map(str::to_owned)])
+        }
+    }));
+    l
+}
+
+/// Read once, when it is asked. What the system does not tell is said, and the rest is still shown.
+fn computer() -> End {
+    let mut meter = Meter::open();
+    std::thread::sleep(Duration::from_millis(700));
+    let mut lines = parts(&meter.read());
+    let home = std::env::home_dir().or_else(|| std::env::current_dir().ok()).and_then(|h| disk(&h).ok());
+    lines.push(format!("Memória: {}", told(vec![memory().ok().map(room)])));
+    lines.push(format!("Disco da sua pasta: {}", told(vec![home.map(room)])));
+    End { good: true, says: lines.join("\n"), open: None }
+}
+
+/// Until the person tells it to stop. Everything that is answered here is in 127.0.0.1.
+fn board(at: Option<&str>) -> End {
+    let name = at.and_then(panel::address);
+    if at.is_some() && name.is_none() {
+        return no("Esse não é um endereço. Ele é parecido com meu-pc.minha-rede.ts.net:8443, e quem dá é o Tailscale.");
+    }
+    let (far, file) = (name.is_some(), home::file().map(|f| f.with_file_name("painel.json")));
+    let board = match Board::open(panel::PORT, name, Door::open(file)) {
+        Ok(b) => b,
+        Err(e) => return no(&format!("O painel não abriu: {e}")),
+    };
+    println!("O painel está aberto na porta {}. Por enquanto ele só mostra: nada muda no computador pelo celular.", board.port());
+    if !far {
+        println!("Este convite abre neste computador. Para o celular, veja o LEIA-ME.txt.");
+    }
+    if !board.remembers() {
+        println!("Não consegui ler ou guardar a lista de aparelhos: quem entrar agora precisa de outro convite na próxima vez.");
+    }
+    let invite = || match board.invite() {
+        Ok((code, link)) => println!("\nConvite: {code}\n{link}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha."),
+        Err(e) => println!("Não consegui criar o convite: {e}"),
+    };
+    invite();
+    for line in std::io::stdin().lines().map_while(Result::ok) {
+        match line.trim().to_lowercase().as_str() {
+            "parar" | "sair" => return End { good: true, ..no("Painel fechado.") },
+            "esquecer" => match board.forget() {
+                Ok(n) => println!("Aparelhos desligados: {n}. O convite de antes também não vale mais."),
+                Err(e) => println!("Eles estão desligados agora, mas não consegui gravar isso e eles voltam na próxima vez: {e}"),
+            },
+            "" => invite(),
+            _ => println!("Não entendi. Enter cria outro convite, esquecer desliga todos os aparelhos, parar fecha."),
+        }
+    }
+    // Nobody at the keyboard: it stays open until it is ended.
+    loop {
+        std::thread::park();
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let end = match args.split_first() {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
+        Some((what, rest)) if what == "le" && !rest.is_empty() => reads(&rest.join(" ")),
+        Some((what, [])) if what == "computador" => computer(),
+        Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
@@ -171,5 +327,31 @@ fn main() -> ExitCode {
     } else {
         eprintln!("{}", shown(&end.says));
         ExitCode::FAILURE
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use boxbox_sistema::machine::{Card, Fan};
+
+    #[test]
+    fn what_nobody_told_is_never_a_zero() {
+        let none = Reading { busy: None, mhz: None, celsius: None, fans: Vec::new(), cards: Vec::new(), battery: Battery::Unknown };
+        let l = parts(&none);
+        assert!(l.len() == 6 && l.iter().all(|x| x.ends_with(": não informado")), "{l:?}");
+        let card = Card { name: "Inventada".to_owned(), busy: Some(0.0), rpm: Some(0), celsius: Some(41.6), ..Card::default() };
+        let asleep = Card { name: "Outra".to_owned(), asleep: true, ..Card::default() };
+        let fans = vec![Fan { name: "CPU".to_owned(), rpm: 0 }, Fan { name: "Caixa".to_owned(), rpm: 900 }];
+        let l = parts(&Reading { busy: Some(0.256), fans, cards: vec![card, asleep], battery: Battery::Here { percent: Some(80), state: State::Plugged }, ..none });
+        assert_eq!(l, [
+            "Processador: 26% em uso",
+            "Relógio do processador: não informado",
+            "Temperatura do processador: não informado",
+            "Placa de vídeo Inventada: 0% em uso, 42 °C, ventoinha a 0 rpm",
+            "Placa de vídeo Outra: desligada pelo sistema para economizar",
+            "Ventoinhas: CPU parada, Caixa a 900 rpm",
+            "Bateria: 80%, na tomada",
+        ]);
     }
 }

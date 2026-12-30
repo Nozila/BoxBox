@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -12,7 +13,15 @@ namespace BoxBox
     static class Cards
     {
         /// The reader for this chip, or null when its maker has none here.
-        public static ICard For(string name) { string n = (name ?? "").ToUpperInvariant(); if (n.Contains("AMD") || n.Contains("RADEON")) return new Radeon(); if (n.Contains("INTEL") || n.Contains("ARC(")) return new Arc_(); return null; }
+        public static ICard For(string name) { string n = (name ?? "").ToUpperInvariant(); if (n.Contains("AMD") || n.Contains("RADEON")) return new CardGuard(new Radeon(), Amd); if (n.Contains("INTEL") || n.Contains("ARC(")) return new CardGuard(new Arc_(), Intel); return null; }
+        /// Whether each of these drivers is still the one of when its library was first asked.
+        internal static readonly DriverWatch Amd = new DriverWatch(delegate { return Installed_("amd"); }), Intel = new DriverWatch(delegate { return Installed_("intel"); });
+        internal static DriverWatch Watch(string maker) { return maker == "amd" ? Amd : maker == "intel" ? Intel : null; }
+        /// The driver of every chip of this maker, from the registry: the one inside the processor and the card usually share it. null: none.
+        static string Installed_(string maker)
+        {
+            List<string> l = new List<string>(); for (int i = 0; i < 10; i++) try { using (Microsoft.Win32.RegistryKey b = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64)) using (Microsoft.Win32.RegistryKey k = b.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\" + i.ToString("0000"))) { string v = k == null || Maker(k.GetValue("DriverDesc") as string) != maker ? null : k.GetValue("DriverVersion") as string; if (!string.IsNullOrEmpty(v) && !l.Contains(v)) l.Add(v); } } catch (System.Security.SecurityException) { } catch (UnauthorizedAccessException) { } catch (System.IO.IOException) { } return l.Count == 0 ? null : string.Join("|", l.ToArray());
+        }
         /// "nvidia", "amd", "intel" or "".
         public static string Maker(string name) { string n = (name ?? "").ToUpperInvariant(); return n.Contains("NVIDIA") || n.Contains("GEFORCE") || n.Contains("QUADRO") ? "nvidia" : n.Contains("AMD") || n.Contains("RADEON") ? "amd" : n.Contains("INTEL") || n.Contains("ARC(") ? "intel" : ""; }
         internal static bool Fits(double v, double from, double to) { return v >= from && v <= to; }
@@ -20,6 +29,14 @@ namespace BoxBox
         [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibraryEx(string name, IntPtr none, uint flags); [DllImport("kernel32", CharSet = CharSet.Ansi, ExactSpelling = true)] static extern IntPtr GetProcAddress(IntPtr m, string name); [DllImport("kernel32")] static extern bool FreeLibrary(IntPtr m);
         internal static IntPtr Load(string name) { return LoadLibraryEx(name, IntPtr.Zero, 0x800); } internal static void Free(IntPtr m) { if (m != IntPtr.Zero) FreeLibrary(m); }
         internal static T Call<T>(IntPtr m, string name) where T : class { IntPtr p = GetProcAddress(m, name); return p == IntPtr.Zero ? null : (T)(object)Marshal.GetDelegateForFunctionPointer(p, typeof(T)); }
+    }
+
+    /// Between the program and the library of a driver that may be changed at any moment. Once it was, nothing of the old one is called again, not even to say goodbye.
+    sealed class CardGuard : ICard
+    {
+        readonly ICard card; readonly DriverWatch watch; public CardGuard(ICard c, DriverWatch w) { card = c; watch = w; }
+        [HandleProcessCorruptedStateExceptions] public bool Read(Stats s) { if (!watch.Same()) return false; try { return card.Read(s); } catch (AccessViolationException) { watch.Fell(); return false; } }
+        [HandleProcessCorruptedStateExceptions] public void Dispose() { if (watch.Same()) try { card.Dispose(); } catch (AccessViolationException) { watch.Fell(); } }
     }
 
     /// AMD, through ADL. The table of sensors is the same for the cards from 2019 on; older ones answer nothing and stay with what Windows tells.
@@ -43,7 +60,7 @@ namespace BoxBox
         /// From the table to the readings. A number out of any reason is left out.
         internal static bool Take(int[] v, Stats s)
         {
-            double clock = Of(v, 1), edge = Of(v, 8), hot = Of(v, 27), watts = Math.Max(Of(v, 23), Of(v, 73)), use = Of(v, 19), fan = Of(v, 14), why = Of(v, 35); if (Cards.Fits(clock, 1, 4500)) s.GpuMhz = clock; if (Cards.Fits(edge, 5, 125)) s.GpuTemp = edge; else if (Cards.Fits(hot, 5, 130)) s.GpuTemp = hot; if (Cards.Fits(watts, 1, 900)) s.GpuWatts = watts; if (Cards.Fits(use, 0, 100)) s.GpuUse = use; if (Cards.Fits(fan, 1, 20000)) s.FanGpu = (int)fan;
+            double clock = Of(v, 1), edge = Of(v, 8), hot = Of(v, 27), watts = Math.Max(Of(v, 23), Of(v, 73)), use = Of(v, 19), fan = Of(v, 14), why = Of(v, 35); if (Cards.Fits(clock, 1, 4500)) s.GpuMhz = clock; if (Cards.Fits(Of(v, 2), 1, 6000)) s.VideoMhz = Of(v, 2); if (Cards.Fits(edge, 5, 125)) s.GpuTemp = edge; else if (Cards.Fits(hot, 5, 130)) s.GpuTemp = hot; if (Cards.Fits(watts, 1, 900)) s.GpuWatts = watts; if (Cards.Fits(use, 0, 100)) s.GpuUse = use; if (Cards.Fits(fan, 1, 20000)) s.FanGpu = (int)fan;
             if (why >= 0) { s.GpuPower = ((int)why & 1) != 0; s.GpuHot = ((int)why & 2) != 0; } return clock > 0 || watts > 0;
         }
         public bool Read(Stats s) { if (!looked) Open(); if (at < 0) return false; int[] v = Ask(at); return v != null && Take(v, s); }
