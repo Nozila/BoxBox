@@ -39,7 +39,7 @@ namespace BoxBox
                 Func<byte[], byte[]> close = Crypt.Lock_, open = Crypt.Open_; try { Crypt.Lock_ = delegate { throw new System.Security.Cryptography.CryptographicException(); }; Check("se o Windows não cifra, não grava em texto comum, e o de antes fica", !Store.Write(f, "{\"Talk\":[]}") && File.ReadAllText(f) == old && !Crypt.Settle(f)); } finally { Crypt.Lock_ = close; }
                 Check("e depois grava", Store.Write(f, "{\"Talk\":[]}", true) && Crypt.Text(f + Store.Copy) == old); try { Crypt.Open_ = delegate { throw new System.Security.Cryptography.CryptographicException(); }; byte[] was = File.ReadAllBytes(f); bool io = false; try { Store.Text(f); } catch (IOException) { io = true; } Check("se o Windows não abre nada agora, espera, e não trata como estragado", io && !File.Exists(f + ".invalido") && Crypt.Alike(File.ReadAllBytes(f), was)); } finally { Crypt.Open_ = open; }
 
-                // another account of Windows closed it
+                Check("e quando o Windows volta a abrir, volta a ler e a gravar", Store.Text(f) == "{\"Talk\":[]}" && Store.Write(f, "{\"Talk\":[],\"City\":\"Itu\"}")); // another account of Windows closed it
                 clean(); byte[] strange = Crypt.Shut(plain); for (int i = 60; i < strange.Length; i++) strange[i] ^= 0x5a; File.WriteAllBytes(f, strange); Diary d = Diary.Load(f); Check("fechado por outra conta: começa de novo e guarda o que não abriu, igual", d.Talk.Count == 0 && Store.Write(f, "{\"Talk\":[]}") && File.Exists(f + ".invalido") && Crypt.Alike(File.ReadAllBytes(f + ".invalido"), strange));
 
                 // an older version came back for a while, and then this one again
