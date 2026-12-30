@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("4.8.0.0")]
+[assembly: AssemblyVersion("4.8.0.1")]
 
 namespace BoxBox
 {
@@ -179,7 +179,7 @@ namespace BoxBox
             save.Interval = 800; save.Tick += delegate { save.Stop(); Save(); };
             // Startup touches a lot of memory that is never used again; hand it back once.
             settle.Interval = 4000; settle.Tick += delegate { settle.Stop(); Rest(); }; settle.Start(); string home = Path.GetDirectoryName(file); Ai.Use(home); mail = new Mail(delegate { Around a = Near(Path.Combine(home, Diary.Name)); Action<Action<Diary>> keep = a.Edit; a.Edit = delegate(Action<Diary> c) { keep(c); ui.Post(delegate { if (!quitting) Ring(); }, null); }; a.Falls = Failures.Load(monitor.FailureFile); a.Games = Arbiter.Games(Path.Combine(home, "jogos.json"), config.Games); return a; }, delegate { return shut || Sensors.IdleSeconds() > 300 && !monitor.InGame; }, delegate { return shut; }); mail.Desk = new Desk { Config = config, State = delegate { Dictionary<string, object> r = null; ui.Send(delegate { r = Panel_(config, latest ?? new Stats(), lights.KeyboardType != 0); }, null); return r; }, Press = delegate(string page, string name) { bool ok = false; ui.Send(delegate { if (quitting) return; foreach (QuickMenu.Item i in Offer(page)) if (i.Name == name && (i.Tile || i.Check || i.Glyph == null) && i.Enabled && i.Do != null) { i.Do(); ok = true; break; } }, null); return ok; }, Watched = delegate(bool on) { ui.Post(delegate { if (!quitting) monitor.Watching = on || link.Watching; }, null); } }; Ring();
-            On(link.Changed, delegate { monitor.Watching = Repose.Reads(link.Watching, false, Eyes.Dark); int c = link.Command; if (c == 1 || c == 3 || c == 40 || c == 41) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if ((c == 1 || c == 40) && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(c >= 40 ? link.Read().GpuCurve : null); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); else if (c >= Clip.Toggle && c <= Clip.Go) Film_(c); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, Quit);
+            On(link.Changed, delegate { monitor.Watching = Repose.Reads(link.Watching, false, Eyes.Dark); int c = link.Command; if (c == 1 || c == 3 || c == 40 || c == 41) { int bad = config.Steady ? 0 : Failures.Stock(Failures.Load(monitor.FailureFile), 7, DateTime.Now); if (config.Steady) note = Lang.T("O modo estabilidade está ligado. Desligue antes de procurar um undervolt."); else if ((c == 1 || c == 40) && bad > 0) note = Lang.T("A placa caiu ") + (bad == 1 ? Lang.T("1 vez") : bad + Lang.T(" vezes")) + Lang.T(" nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt."); else { note = null; tuner.Bad = config.GpuBad; tuner.Start(c >= 40 ? link.Read().GpuCurve : null); } } else if (c == 2) tuner.Cancel(); else if (c == 4) monitor.CompareAgain(); else if (c == 5) { bench.Toggle(); monitor.Resume(); } else if (c == 6) Ring(); else if (c == 7) Open(); else if (c >= Clip.Toggle && c <= Clip.Go) Film_(c); int had = config.GpuOffset; config = link.Read(); if (had != config.GpuOffset) note = null; Use(); }); On(show, Open); On(leave, delegate { if (!monitor.Held) Quit(); }); /* asked from outside: an update, an installer. Never in the middle of a game; the person has the menu for that */
             Microsoft.Win32.SystemEvents.SessionSwitch += delegate(object o, Microsoft.Win32.SessionSwitchEventArgs e)
             {
                 if (e.Reason == Microsoft.Win32.SessionSwitchReason.SessionLock) { shut = true; engine.Locked(true); }
@@ -228,20 +228,20 @@ namespace BoxBox
         /// The driver of the card was changed with the program open. The library it loaded belongs to the old one, so it opens again by itself, with nothing of the person's on the screen.
         void Again_()
         {
-            if (!CardLib.Any || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } if (!CardLib.Settled(DateTime.UtcNow) || !CardLib.Free(monitor.InGame, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
+            if (!CardLib.Any || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } if (!CardLib.Settled(DateTime.UtcNow) || !CardLib.Free(monitor.Held, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
         }
         volatile bool renewing; bool renewTold;
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
         void Renew_()
         {
-            string home = Path.GetDirectoryName(file); if (!renewTold) { renewTold = true; string told = Renew.Told(home); if (told != null) Tell(told); } if (config.Updates == 2 || renewing || monitor.InGame) return; bool alone = config.Updates == 0, open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } bool calm = Renew.Calm(monitor.InGame, open, Reach.Busy || Speech.Busy, Sensors.IdleSeconds()); renewing = true; ThreadPool.QueueUserWorkItem(delegate
+            string home = Path.GetDirectoryName(file); if (!renewTold) { renewTold = true; string told = Renew.Told(home); if (told != null) Tell(told); } if (config.Updates == 2 || renewing || monitor.Held) return; bool alone = config.Updates == 0, open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } bool calm = Renew.Calm(monitor.Held, open, Reach.Busy || Speech.Busy, Sensors.IdleSeconds()); renewing = true; ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
                     Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || Renew.Same(r.Version, r.Refused)) return;
                     if (!alone) { if (had != r.Version) { string v = r.Version; ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o Box Box ") + v + Lang.T(". Para atualizar, abra Ajustes, Sobre.")); }, null); } return; }
-                    if (Renew.Fetch(home, null) == null && calm && !monitor.InGame && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
+                    if (Renew.Fetch(home, null) == null && calm && !monitor.Held && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } finally { renewing = false; }
             });
@@ -405,7 +405,7 @@ namespace BoxBox
         }
         void Quit()
         {
-            if (quitting) return; quitting = true; link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { } gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 
@@ -470,7 +470,7 @@ namespace BoxBox
             if (mode == "--slides" && args.Length == 3) return RunSlides(args[1], args[2]);
             if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
-            if (mode == "--gpu") return GpuHelper.Run();
+            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0); }
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");
@@ -483,7 +483,7 @@ namespace BoxBox
             if (mode == "--startup") { try { return Starts.Permitted(args); } catch (Exception) { return 4; } } // with permission: one program that opens for everybody
             if (mode == "--clean") { try { return Setup.Clean(); } catch (Exception) { return 4; } }
             if (mode == "--renew" && args.Length == 2) return Renew.Run(args[1] == "window"); if (mode == "--uninstall") return RunRemove(args);
-            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); Install.Quit(at); /* a slow part of it may still be leaving, and that is no reason to stay closed */ using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, args.Length > 1 && args[1] == "quiet" ? "--tray" : "") { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
+            if (mode == "--install" || mode == "" && Install.Loose(Install.Self, null)) return RunInstall(args.Length > 1 ? args[1] : null); if (mode == "--reopen") { Thread.Sleep(1200); /* the choice is written to the disk a moment after it is made */ string at = Path.GetDirectoryName(Install.Self); if (Handover.Game(at)) return 0; Install.Quit(at); /* a slow part of it may still be leaving, and that is no reason to stay closed */ using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, args.Length > 1 && args[1] == "quiet" ? "--tray" : "") { UseShellExecute = false, WorkingDirectory = at })) { } return 0; }
             return RunHost(mode);
         }
         // Kept apart so that the host never loads the assemblies only the others need.
@@ -492,7 +492,7 @@ namespace BoxBox
         /// A text into a presentation: a folder gets the slides as pictures too.
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunDictate() { return Dictate.Run(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)); }
         /// Closes the program, puts the copy in place and opens it again, whatever happened to the copy.
-        [MethodImpl(MethodImplOptions.NoInlining)] static int RunRestore(string from) { string folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), bad = Install.Quit(folder) ? Copies.Load(folder, from) : Lang.T("O Box Box não fechou. Tente de novo."); using (Host.Launch("")) { } if (bad != null) MessageBox.Show(bad, "Box Box"); return bad == null ? 0 : 4; }
+        [MethodImpl(MethodImplOptions.NoInlining)] static int RunRestore(string from) { string folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), bad = Install.Quit(folder) ? Copies.Load(folder, from) : Handover.Game(folder) ? Handover.Busy : Lang.T("O Box Box não fechou. Tente de novo."); using (Host.Launch("")) { } if (bad != null) MessageBox.Show(bad, "Box Box"); return bad == null ? 0 : 4; }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunSlides(string from, string to) { Deck d = Deck.Parse(File.ReadAllText(from)); Directory.CreateDirectory(to); using (FileStream f = File.Create(Path.Combine(to, "slides.pptx"))) d.Save(f); for (int i = 0; i < d.Slides.Count; i++) using (System.Drawing.Bitmap b = d.Picture(i, 960)) b.Save(Path.Combine(to, "slide" + (i + 1) + ".png")); string v = Path.Combine(to, "video.mp4"); if (File.Exists(v)) File.Delete(v); Film.Make(d, v, Film.Voices, null, null); return 0; }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunInstall(string tongue) { string at = Install.Found(), l = tongue == "pt" || tongue == "en" ? tongue : at == null ? "" : Lang.Chosen(at); Welcome.Tongue = tongue == "pt" || tongue == "en" ? tongue : null; Lang.Use(l == "" ? Lang.Windows : l); return Welcome.Run(at, false); }
         [MethodImpl(MethodImplOptions.NoInlining)] static int RunRemove(string[] args) { return Install.Remove(args); }
@@ -509,7 +509,7 @@ namespace BoxBox
         static int Probe(string report)
         {
             Firmware f = new Firmware(); Config c = new Config(); c.GameMode = false; c.Repair(); List<string> lines = new List<string>();
-            using (Monitor m = new Monitor(f, new GpuControl(), null, c, Path.Combine(Path.GetTempPath(), "boxbox-nao-existe.json"))) for (int i = 0; i < 5; i++)
+            using (Monitor m = new Monitor(f, new GpuControl(false), null, c, Path.Combine(Path.GetTempPath(), "boxbox-nao-existe.json"))) for (int i = 0; i < 5; i++)
             {
                 Stopwatch w = Stopwatch.StartNew(); Stats s = m.Read(); long ms = w.ElapsedMilliseconds;
                 lines.Add(ms + " ms; firmware " + f.CpuTemperature + " C; " + s.Json()); Thread.Sleep(1000);
