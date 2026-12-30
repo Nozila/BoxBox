@@ -1240,7 +1240,7 @@ mod tests {
 
     #[test]
     fn drags_and_stays_over_with_the_mouse_and_gives_it_back() {
-        let open = ALL.replace(r#""value":"Falta o leite","on":true,"focus":false,"at":[],"size":[]"#, r#""value":"Falta o leite","on":true,"focus":false,"at":[300,200],"size":[40,20]"#);
+        let open = ALL.replace(r#""value":"Falta o leite","bare":true,"on":true,"focus":false,"at":[],"size":[]"#, r#""value":"Falta o leite","bare":true,"on":true,"focus":false,"at":[300,200],"size":[40,20]"#);
         let (mut m, did) = mac(move |what, words| {
             Ok(match what {
                 "quem" => WHO.to_owned(),
@@ -1253,7 +1253,7 @@ mod tests {
         did.borrow_mut().clear();
         assert_eq!(m.drag(0, 4), Ok(()));
         let all = std::mem::take(&mut *did.borrow_mut());
-        assert_eq!(all[..3], ["lugar|70|0|Lista da Bia|0/0|AXButton|Salvar", "lugar|70|0|Lista da Bia|3|AXStaticText|", "frente|70|0|Lista da Bia"]);
+        assert_eq!(all[..3], ["lugar|70|0|Lista da Bia|0/0|AXButton|Salvar", "lugar|70|0|Lista da Bia|3|AXStaticText|text", "frente|70|0|Lista da Bia"]);
         assert!(all.len() == 4 && all[3].starts_with("arrastar|70|70|50,32;") && all[3].ends_with(";320,210|14"), "{all:?}");
         assert_eq!((m.drag(0, 2), m.drag(0, 9)), (Err(cannot(SECRET)), Err(Lost::Changed)));
         did.borrow_mut().clear();
