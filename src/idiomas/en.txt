@@ -9510,3 +9510,7 @@ mais de uma mudança	more than one change
  No mesmo período mudou: 	 Also changed around the same time: 
 Não achei: esta tela não mostra isso.	I didn't find it: this screen doesn't show that.
 A janela da frente é protegida, então fui direto ao que o pedido precisa.	The window in front is protected, so I went straight to what the request needs.
+ não conseguiu dar uma resposta que faça sentido. Pergunte de outro jeito, ou use outra IA em Ajustes, Voz e IA.	 couldn't give an answer that makes sense. Ask it another way, or use another AI in Settings, Voice and AI.
+Não entendi direito: “	I didn't quite get this: “
+”. O que você quer que eu faça?	”. What would you like me to do?
+O que você quis dizer?	What did you mean?
