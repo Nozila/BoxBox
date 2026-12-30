@@ -72,7 +72,7 @@ namespace BoxBox
         /// Opens under the line of the checkup: every program that opens with Windows, on or off, changed right there.
         void Starts_()
         {
-if (organCard == null) return; OrganLit_(); Exam_(checks == null, false);
+if (organCard == null) return; Xray_();
         }
         void StartsIn_(StackPanel at)
         {

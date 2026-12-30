@@ -1,16 +1,16 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-memory:x=pc pt
-memory:x=pc:pro pt
-memory:x=pc:starts pt
-memory:x=pc:light pt
-memory:vazio
-memory:vazio:w=900:h=620
+games
+games:light pt
+games:lone:all pt
+games:vazio
+games:lendo
+games:lendo:new pt
+games:falha pt
+games:w=900:h=620
+games:w=1920:h=1040 pt
+games:x2 pt
+games:pro pt
+memory:vazio pt
 memory:vazio:light pt
-memory:open=lessons:s700
-memory pt
-settings:general
-settings:general:w=900:h=620
-settings:links:s300 pt
-settings:agent pt
-controls:open=presets:s600
+memory:x=pc:starts pt
