@@ -225,7 +225,7 @@ namespace BoxBox
                         if (up && (DateTime.UtcNow - new DateTime(V.ReadInt64(8), DateTimeKind.Utc)).TotalSeconds > Motor.Rest) return 0; if (up && ++turn % 3 == 0 && (!Host || !stay() && Motor.Playing())) return 0;
                     }
                 }
-                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); if (up && Channel == "BoxBox.Motor") Trail.Set("ia", ""); }
+                finally { if (V.ReadInt32(16) != Failed) V.Write(16, 0); V.Write(0, 0); try { if (!p.HasExited) p.Kill(); for (int i = 0; i < 12 && !p.WaitForExit(5000); i++) { } /* while it is there, the model may still be on the card */ } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } p.Dispose(); if (up && Channel == "BoxBox.Motor") Trail.Set("ia", ""); }
             } } finally { if (flag != null) flag.Dispose(); } /* only now, with the model out of the card, the clock may go back */
         }
         /// Without the program near the clock nobody would close this one, so it goes too.

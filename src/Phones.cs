@@ -34,12 +34,17 @@ namespace BoxBox
     sealed class PhoneError : Exception { public readonly int Code; public readonly double Wait; public readonly bool Final; /* it was already on its way when the line fell: it may have arrived */ public bool Doubt; public PhoneError(int code, string say, double wait, bool final) : base(say) { Code = code; Wait = wait; Final = final; } } // Final: trying again will not help
     sealed class Slip { public string Text; public string[][] Choices; public bool Quiet; public DateTime At = DateTime.Now; public List<string> Files; int at, gone; /* how many of its parts already arrived */ internal bool Fresh { get { return gone == 0 && only == null; } } internal void Again() { at = 0; }
         /// The parts that may have arrived and may not. They are never sent again by themselves: the person decides (Left, Of).
-        internal readonly List<int> Lost = new List<int>(); internal bool Notice, Dated; internal readonly DateTime Born = DateTime.Now; List<int> only; int rest, tried = -1; bool loose; DateTime since; readonly string stem = Guid.NewGuid().ToString("N").Substring(0, 20);
+        internal readonly List<int> Lost = new List<int>(); internal bool Notice, Dated, Kept; internal DateTime Born = DateTime.Now; List<int> only; int rest, tried = -1; bool loose; DateTime since; string stem = Guid.NewGuid().ToString("N").Substring(0, 20);
         /// The number of the part being sent, the same however many times it is tried.
         internal string Key { get { return stem + "-" + at; } } 
         /// What is left of it to send, for the person who asks for it again: the parts in doubt and the ones that were never tried.
         internal Unsure Left(string who, DateTime now) { return new Unsure { Who = who, Id = stem, Text = Text, Files = Files, At = Store.Stamp(At), Time = Store.Stamp(now), Parts = new List<int>(Lost), From = gone }; }
         internal static Slip Of(Unsure u) { return new Slip { Text = u.Text ?? "", Files = u.Files, At = Store.Time(u.At), only = u.Parts ?? new List<int>(), rest = u.From }; }
+        internal string Id { get { return stem; } }
+        /// How it stands now, for the disk. trying: it is on its way at this moment, and the part that is going may arrive.
+        internal Waiting_ Line(string who, bool trying) { return new Waiting_ { Who = who, Id = stem, Text = Text, Files = Files, Choices = Choices, Quiet = Quiet, Notice = Notice, Dated = Dated, At = Store.Stamp(At), Time = Store.Stamp(Born), Parts = new List<int>(Lost), From = gone, Trying = trying || loose }; }
+        /// The same message, after the program closed and opened: what arrived does not go again, and the part that may have arrived is in doubt.
+        internal static Slip Of(Waiting_ w) { Slip s = new Slip { Text = w.Text ?? "", Files = w.Files, Choices = w.Choices, Quiet = w.Quiet, Notice = w.Notice, Dated = w.Dated, At = Store.Time(w.At), Born = Store.Time(w.Time), stem = w.Id, gone = w.From, Kept = true }; if (w.Parts != null) s.Lost.AddRange(w.Parts); if (w.Trying) { s.Lost.Add(s.gone); s.gone++; } return s; }
         /// One part: when the message is tried again, what already arrived does not go twice. safe: for how many seconds the service itself knows the same number and does not show it again, 0 when it never does.
         internal void Part(Action go, double safe = 0)
         {
@@ -78,11 +83,23 @@ namespace BoxBox
                 int bad = 0; while (!Over) { DateTime from = DateTime.UtcNow; double wait; bool told = false; try { Run(); bad = 0; wait = 1; } catch (PhoneError e) { if (Over) return; if ((DateTime.UtcNow - from).TotalMinutes > 2) bad = 0; bad++; if (e.Final || bad == 3) M.Note(P, e.Message); if (e.Final) return; told = e.Wait > 0; wait = e.Wait > 0 ? e.Wait : bad == 1 ? 1 : Math.Min(300, 2 << Math.Min(8, bad)); } catch (ObjectDisposedException) { return; } if (Rest_(Math.Min(3600, wait), told, up, ref bad)) return; }
             }); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
         }
-        /// Leaves the message in the box; what does not go now is tried again for a while.
+        /// Leaves the message in the box; what does not go now is tried again for a while, also after the program closes and opens.
         public void Say(Slip s)
         {
-            lock (box) { box.Enqueue(s); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = false; return; } x = box.Peek(); } double wait = 0; bool told = false; try { double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && bad > 0 && x.Fresh && !x.Dated) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.Dated = true; } x.Again(); Post(x); bad = 0; if (x.Lost.Count > 0) Unsure_(x, true); } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9 || e.Code <= 0 && (DateTime.Now - x.Born).TotalHours < Doubts.Hours) wait = (told = e.Wait > 0) ? e.Wait : Gap(bad); /* without internet it waits for it; what the service refuses again and again does not hold the others */ else Unsure_(x, false); } catch (IOException) { Unsure_(x, false); } catch (UnauthorizedAccessException) { Unsure_(x, false); } /* the file that went with it did not open */ if (wait > 0) { Rest_(Math.Min(900, wait), told, post, ref bad); continue; } bad = 0; lock (box) box.Dequeue(); } });
+            lock (box) { box.Enqueue(s); if (stuck && !s.Kept) Hold_(s, false); if (going) return; going = true; } ThreadPool.QueueUserWorkItem(delegate { int bad = 0, shy = 0; while (true) { Slip x; lock (box) { if (box.Count == 0 || Over) { going = stuck = false; foreach (Slip y in box) Lineup.Free(y.Id); return; } x = box.Peek(); } double late = (DateTime.Now - x.At).TotalMinutes; if (late > 5 && (bad > 0 || x.Kept) && x.Fresh && !x.Dated) { x.Text = Lang.T("(das ") + Clock.Hour(x.At) + ") " + x.Text; x.Dated = true; }
+                if (x.Kept && !Hold_(x, true) && shy++ < 3) { Rest_(Gap(1), false, post, ref bad); continue; } /* the disk has to know that it left before it leaves, or a fall right after would send it twice */
+                double wait = 0; bool told = false; try { x.Again(); lock (box) flying = x; Post(x); bad = 0; if (x.Lost.Count > 0) Unsure_(x, true); } catch (PhoneError e) { bad++; if (e.Final) M.Note(P, e.Message); else if (bad < 9 || e.Code <= 0 && (DateTime.Now - x.Born).TotalHours < Doubts.Hours) wait = (told = e.Wait > 0) ? e.Wait : Gap(bad); /* without internet it waits for it; what the service refuses again and again does not hold the others */ else Unsure_(x, false); } catch (IOException) { Unsure_(x, false); } catch (UnauthorizedAccessException) { Unsure_(x, false); } /* the file that went with it did not open */
+                if (wait > 0) { lock (box) { flying = null; stuck = true; foreach (Slip y in box) if (y == x || !y.Kept) Hold_(y, false); } Rest_(Math.Min(900, wait), told, post, ref bad); continue; } bad = shy = 0; lock (box) { box.Dequeue(); flying = null; if (box.Count == 0) stuck = false; } if (x.Kept) Lineup.Drop(x.Id); } });
         }
+        bool stuck; Slip flying; /* the one that is leaving now; both under the lock of the box */
+        bool Hold_(Slip s, bool trying) { s.Kept = true; return Lineup.Keep(new List<Waiting_> { s.Line(Who(P), trying) }, DateTime.Now); }
+        /// What was waiting when the program closed goes back to the line. What was already on its way is not sent again: it becomes a doubt, and is told.
+        internal void Resume()
+        {
+            foreach (Waiting_ w in Lineup.Take(Who(P), DateTime.Now)) { if (!w.Trying) { Say(Slip.Of(w)); continue; } Slip s = Slip.Of(w); Unsure_(s, true); Lineup.Drop(w.Id); }
+        }
+        /// Closing with something in the box: it is written before the program goes.
+        void Close_() { lock (box) foreach (Slip y in box) if (!y.Kept || y == flying) Hold_(y, y == flying); }
         /// Now, on this thread, to know whether it arrived.
         internal void Now(Slip s) { s.Again(); Post(s); if (s.Lost.Count > 0) throw new PhoneError(0, Lang.T("Não sei se chegou: a conexão caiu no meio. Veja lá antes de mandar de novo."), 0, true); }
         /// The account a message goes to: another one, connected later in the same place, never gets it.
@@ -135,7 +152,7 @@ namespace BoxBox
         protected static byte[] Bring(string url, string auth) { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; try { HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.AllowAutoRedirect = auth == null; q.Timeout = q.ReadWriteTimeout = 30000; if (auth != null) q.Headers["Authorization"] = auth; using (WebResponse r = q.GetResponse()) using (Stream s = r.GetResponseStream()) using (MemoryStream b = new MemoryStream()) { byte[] c = new byte[65536]; int n; while ((n = s.Read(c, 0, c.Length)) > 0) { b.Write(c, 0, n); if (b.Length > 20 << 20) throw new PhoneError(0, Lang.T("Esse arquivo é grande demais para vir por aqui."), 0, false); } return b.ToArray(); } } catch (WebException) { throw new PhoneError(0, Lang.T("Não consegui baixar o arquivo."), 0, false); } catch (IOException) { throw new PhoneError(0, Lang.T("Não consegui baixar o arquivo."), 0, false); } }
         /// Who the key belongs to. Fills in the name; throws when it is not good.
         public abstract void Check();
-        public virtual void Dispose() { Off.Set(); HttpWebRequest q = live; if (q != null) q.Abort(); }
+        public virtual void Dispose() { Close_(); Off.Set(); HttpWebRequest q = live; if (q != null) q.Abort(); }
     }
 
     sealed class Telegram_ : Courier
@@ -233,14 +250,16 @@ namespace BoxBox
         /// Opens and closes what the settings ask for. Costs one look at a date when nothing changed.
         public void Look()
         {
-            Crew.Notice = notice; Crew.Look(); Porter.Look(near); bool same = Phones.Box.Stamp == seen; Phones all; if (Phones.Box.Read(out all) && all != null) { List<string> who = new List<string>(); foreach (Phone p in all.All) if (p.Paired) who.Add(Courier.Who(p)); Doubts.Sweep(who, DateTime.Now, !same); } if (same) return; lock (on) /* reading inside it: an older reading must not undo a newer one */
+            Crew.Notice = notice; Crew.Look(); Porter.Look(near); bool same = Phones.Box.Stamp == seen; Phones all; if (Phones.Box.Read(out all) && all != null) { List<string> who = new List<string>(); foreach (Phone p in all.All) if (p.Paired) who.Add(Courier.Who(p)); Doubts.Sweep(who, DateTime.Now, !same); Lineup.Sweep(who, DateTime.Now, !same); } if (same) { Resume_(); return; } lock (on) /* reading inside it: an older reading must not undo a newer one */
             {
                 DateTime t = Phones.Box.Stamp; Phones x; if (t == seen || !Phones.Box.Read(out x)) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; if (first) { Phone w = x.Get("whatsapp"); string key = w == null ? null : w.Token; ThreadPool.QueueUserWorkItem(delegate { Bridge.Sweep(key); }); }
                 foreach (string id in new List<string>(on.Keys)) { Phone p = x.Get(id); if (p == null || p.Mark != on[id].Mark || !p.On) { on[id].Dispose(); on.Remove(id); } } foreach (Phone p in x.All) if (p.On && !on.ContainsKey(p.Id) && (p.Paired || p.Waits(DateTime.Now))) { Courier c = Courier.For(p, this); on[p.Id] = c; c.Start(); }
                 foreach (Phone p in x.All) if (p.Ring != null) { string id = p.Id; Courier c; Phones.Set(id, delegate(Phone y) { y.Ring = null; }); if (on.TryGetValue(id, out c)) c.Say(new Slip { Text = Test }); }
                 if (panel != null && !x.Door.On) { panel.Dispose(); panel = null; } if (panel == null && x.Door.On && Desk != null) { Board b = new Board(this, Desk, near); if (!b.Open(x.Door.Port)) b.Dispose(); else { panel = b; if (b.Port != x.Door.Port) Phones.Box.Edit(delegate(Phones y) { y.Door.Port = b.Port; }); } } if (panel != null) panel.Look(x.Door);
             }
+            Resume_();
         }
+        void Resume_() { List<Courier> l; lock (on) l = new List<Courier>(on.Values); foreach (Courier c in l) if (c.Phone.Paired) c.Resume(); }
         /// The computer woke up (slept) or the screen came back.
         internal void Back(bool slept) { lock (on) { if (slept) { if (risen != null && risen.ElapsedMilliseconds < 15000) slept = false; else risen = System.Diagnostics.Stopwatch.StartNew(); } /* Windows says it twice when somebody is at the computer: the line just opened is not dropped, nor what is going through it */ foreach (Courier c in on.Values) { Courier x = c; ThreadPool.QueueUserWorkItem(delegate { x.Back(slept); }); } if (panel != null && panel.Cable != null) panel.Cable.Back(slept); } }
         System.Diagnostics.Stopwatch risen;
