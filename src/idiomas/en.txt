@@ -8308,3 +8308,7 @@ Em uso na Steam	In use in Steam
 Jogar com esta	Play with this one
 Abre a Steam nesta conta e depois o jogo. Ela passa a abrir nesta conta.	Opens Steam in this account and then the game. Steam will open in this account from now on.
 Fecha a Steam e abre nesta conta, e depois o jogo. Ela passa a abrir nesta conta, e o que estava baixando continua depois.	Closes Steam and opens it in this account, and then the game. Steam will open in this account from now on, and what was downloading continues later.
+Qual conta da Steam? 	Which Steam account? 
+Trocar a conta da Steam eu só faço com você aqui.	I only switch the Steam account with you here.
+Abrindo pela Steam…	Opening through Steam…
+ na conta 	 in the account 
