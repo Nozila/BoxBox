@@ -290,7 +290,7 @@ namespace BoxBox
             return !Regex.IsMatch(t, @"\b(?:abr\w+|entr\w+|vai|va|open|go)\b.*\b(?:e|and|depois|then|pra|para|to)\b|\b(?:clic\w+|escrev\w+|digit\w+|desenh\w+|pesquis\w+|procur\w+|lig[au]\w*|deslig\w+|ativ\w+|desativ\w+|mud\w+|troc\w+|cri[ae]\w*|salv\w+|coloc\w+|poe|adicion\w+|apag\w+|marc\w+|aument\w+|diminu\w+|toc\w+|search|type|write|draw|turn|change|create|save|add|play)\b");
         }
         /// One thing only: no "and then", nothing to choose afterwards.
-        internal static bool Single(string request) { string t = Talk.Plain(request ?? ""); return !Regex.IsMatch(t, @"\b(?:depois|entao|then|after|tambem|also)\b|;") && !Regex.IsMatch(Regex.Replace(t, @"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b", ""), @"\b(?:e|and)\b"); }
+        internal static bool Single(string request) { string t = Landed.Halves(Talk.Plain(request ?? "")); return !Regex.IsMatch(t, @"\b(?:depois|entao|then|after|tambem|also)\b|;") && !Regex.IsMatch(Regex.Replace(t, @"^(?:abre|abra|abrir|open)\b.{2,30}?\b(?:e|and)\b", ""), @"\b(?:e|and)\b"); }
         /// The row that answers "the biggest" or "the smallest", by arithmetic. null when a row has no number, when two are the same, or when it is not clear which number was asked for.
         internal static string Most(string request, List<string[]> rows)
         {
