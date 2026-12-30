@@ -134,8 +134,8 @@ namespace BoxBox
         {
             Window.Dispatcher.BeginInvoke(new Action(delegate
             {
-                if (left.ActualWidth < 60 || right.ActualWidth < 60) return; Border[] last = new Border[2]; double[] high = new double[2]; Panel[] both = { left, right }; for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e is Border && e.Visibility == Visibility.Visible) last[i] = (Border)e; foreach (Border b in last) if (b != null) b.MinHeight = 0;
-                left.UpdateLayout(); for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e.Visibility == Visibility.Visible) high[i] += e.DesiredSize.Height; int less = high[0] < high[1] ? 0 : 1; double gap = high[1 - less] - high[less]; if (last[less] == null || last[1 - less] == null || gap < .5 || gap > most || Math.Abs(left.TranslatePoint(new Point(), right).X) < 60) return; last[less].MinHeight = last[less].ActualHeight + gap;
+                if (left.ActualWidth < 60 || right.ActualWidth < 60) return; Border[] last = new Border[2]; double[] high = new double[2]; Panel[] both = { left, right }; for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e.Visibility == Visibility.Visible) last[i] = e as Border; foreach (Border b in last) if (b != null) b.MinHeight = 0;
+                left.UpdateLayout(); for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e.Visibility == Visibility.Visible) high[i] += e.DesiredSize.Height; int less = high[0] < high[1] ? 0 : 1; double gap = high[1 - less] - high[less]; if (last[less] == null || gap < .5 || gap > most || Math.Abs(left.TranslatePoint(new Point(), right).X) < 60) return; last[less].MinHeight = last[less].ActualHeight + gap;
             }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
         /// Shares the cards between two columns by the height each one has now. Done again only when a card comes or goes, or when the window changes.
