@@ -53,9 +53,11 @@ Press **Ctrl + Shift + Space**, or say "Box Box", and ask.
 
 - **Says what's holding the game back**, with the numbers it measured. If there isn't enough data, it says what's missing.
 - **Records a video of the game** with the recorder that comes with Windows, or with its own: instant replay, pause in the same file, separate tracks for the game, conversations and the microphone, H.264, HEVC or AV1, trimming and joining without losing quality, and a disk limit, all without going inside the game. Its own recorder is new and still needs testing in real games. Say "record the game" and "stop recording the game".
+
 ![Gallery: a video being trimmed, with its start and end chosen](docs/telas/en/galeria.png)
 
 - **Steam: market, cards and achievements.** Sells items on the market by your rule, with a lowest price, a daily limit and the first batch approved by you; you still confirm on your phone. It collects cards and hours one game at a time and stops when you open a game. You sign in on Steam's own page, and Box Box doesn't see the password. It's off by default: the Steam agreement doesn't allow automation, and the warning says so first. Tested only with a simulated Steam.
+
 ![Steam Market: the selling rule, how many items it picks up and what they would bring in](docs/telas/en/mercado.png)
 
 - **Benchmark, overlay, library, free games to claim** and graphics settings with a copy made before each change. The overlay preview replays your last measured match, second by second.
