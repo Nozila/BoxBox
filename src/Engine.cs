@@ -505,6 +505,8 @@ namespace BoxBox
         public void Wake() { wake.Set(); }
         public void Apply(Config c) { Config copy = c.Clone(); lock (gate) config = copy; wake.Set(); }
         public void Locked(bool v) { locked = v; wake.Set(); }
+        /// Another user of Windows has the screen: the light is of the program of that one, and not a colour leaves here, not even black.
+        public bool Yielded { set { if (yielded == value) return; if (!value) refresh = true; yielded = value; wake.Set(); } } volatile bool yielded;
         public void Refresh() { refresh = true; wake.Set(); }
         public Rgb[] Shown { get { lock (gate) return (Rgb[])shown.Clone(); } }
 
@@ -529,7 +531,7 @@ namespace BoxBox
                 Config c; double real = clock.Elapsed.TotalSeconds, now = due >= 0 && real - due < .25 ? Math.Max(before, due) : real, passed = now - before, dt = Math.Min(.25, passed); before = now;
                 lock (gate) c = config;
                 if (c.Effect != last) { renderer = new Renderer(Environment.TickCount); last = c.Effect; still = 0; }
-                if (!c.Has("keys")) { last = null; due = -1; wake.WaitOne(); before = clock.Elapsed.TotalSeconds; continue; } // left out: the light is not touched
+                if (!c.Has("keys") || yielded) { last = null; due = -1; wake.WaitOne(); before = clock.Elapsed.TotalSeconds; continue; } // left out: the light is not touched
                 EffectSettings s = c.For(c.Effect);
                 bool visible = c.On && !locked && (c.IdleMinutes == 0 || Idle() < c.IdleMinutes * 60);
                 if (c == done && !refresh && failures == 0 && Repose.Holds(c.Effect, Dark(), visible && dim == 1)) { due = -1; wake.WaitOne(5000); before = clock.Elapsed.TotalSeconds; continue; } // the screen coming back, or a new setting, wakes it at once
@@ -570,7 +572,7 @@ namespace BoxBox
         {
             stopping = true; wake.Set(); if (!thread.Join(2000)) return;
             // Leave a steady color behind instead of a frozen animation frame.
-            Config c; lock (gate) c = config; if (!c.Has("keys")) return; EffectSettings s = c.For(c.Effect); Rgb rest;
+            Config c; lock (gate) c = config; if (!c.Has("keys") || yielded) return; EffectSettings s = c.For(c.Effect); Rgb rest;
             if (s.Colors.Count == 0 || !Rgb.TryHex(s.Colors[s.Colors.Count > 1 && c.Effect != "breath" ? 1 : 0], out rest)) rest = new Rgb(0, .8, 1);
             if (!c.On) rest = new Rgb();
             for (int z = 0; z < zones; z++) lights.Set(z, rest.Scale(s.Brightness / 100));

@@ -67,7 +67,7 @@ namespace BoxBox
             link[GpuLink.Leave] = 1; link[GpuLink.CurveCount] = link[GpuLink.FanCount] = link[GpuLink.WantOffset] = link[GpuLink.WantCap] = link[GpuLink.WantMemory] = link[GpuLink.WantWatts] = link[GpuLink.WantWarm] = link[GpuLink.WantLag] = 0;
         }
         /// Leaving with a game open: nothing is taken away now. The elevated side does it when the card rests or the game closes.
-        void IPart.Part() { if (asked && Alive) { parted = true; if (gentle) link[GpuLink.Leave] = 2; } else Release(); } void IPart.Stay() { if (asked && !gentle && link[GpuLink.Leave] == 0 && Alive) link.Beat(GpuLink.HostBeat); } bool IPart.Hasty { get { return parted && !gentle; } }
+        void IPart.Part() { if (asked && Alive) { parted = true; if (gentle) link[GpuLink.Leave] = 2; } else Release(); } void IPart.Stay() { if (asked && !gentle && link[GpuLink.Leave] == 0 && Alive) link.Beat(GpuLink.HostBeat); } void IPart.Hold() { if (asked && Alive) link.Beat(GpuLink.HostBeat); } bool IPart.Hasty { get { return parted && !gentle; } }
         bool IWarm.WarmReady { get { return Setup.Warms; } } int IWarm.WarmError { get { return Alive ? link[GpuLink.WarmError] : 0; } } double IWarm.Lag { get { return Alive && link[GpuLink.Lag] > 0 ? link[GpuLink.Lag] / 10.0 : -1; } }
         void IWarm.Extra(int degrees, bool lag) { degrees = GpuLimits.Warm(degrees); link[GpuLink.WantLag] = lag ? 1 : 0; if (link[GpuLink.WantWarm] == degrees) return; link[GpuLink.WantWarm] = degrees; link[GpuLink.Order]++; }
         public bool Ready { get { return Setup.Current; } }

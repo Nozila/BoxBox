@@ -30,6 +30,8 @@ namespace BoxBox
         public Func<double> Idle = delegate { return Sensors.IdleSeconds(); }; internal Func<bool> Dark = delegate { return Eyes.Dark; }; internal Func<int> Plugged = delegate { return Hid.Count(); }; internal Func<bool> Windows_ = delegate { return Hid.WindowsLights(); }; public Func<List<ILamp>> Find; public double Again = 30, Calm = 2; // Calm: how long a colour has to stay before it goes to a lamp that keeps it
         public string Story { get { return story; } } // what was found, for the person; null while the option is off
         public Lamps() { Find = delegate { return Look(); }; thread = new Thread(Run, 256 * 1024); thread.IsBackground = true; thread.Start(); }
+        /// Another user of Windows has the screen: everything is given back, and nothing is looked for until this one returns.
+        public bool Yielded { set { if (yielded == value) return; yielded = value; wake.Set(); } } volatile bool yielded;
         public void Enable(bool v) { if (on == v) return; on = v; wake.Set(); }
         Dictionary<string, LampTaste> tastes = new Dictionary<string, LampTaste>(); volatile LampSeen[] seen = new LampSeen[0]; internal LampSeen[] Seen { get { return seen; } }
         /// Who follows and how each one is corrected, by name.
@@ -69,6 +71,7 @@ namespace BoxBox
         {
             double search = 0, look = 0, tell = 0, broke = 0; int plugged = -1, had = -1; bool alone = false; using (Metre pace = new Metre(wake)) while (!stopping) try
             {
+                if (yielded) { Drop(); story = null; alone = false; search = tell = 0; plugged = -1; wake.WaitOne(); continue; }
                 MouseLight mine; string name; lock (gate) { mine = own; name = whose; } if (alone != (!on && mine != null)) { alone = !alone; Drop(); search = 0; } if (alone) { story = null; wake.WaitOne(Solo(mine, name, ref search)); continue; }
                 if (!on) { Drop(); story = null; search = tell = 0; plugged = -1; wake.WaitOne(); continue; }
                 Rgb[] f; double last; lock (gate) { f = next; last = moved; } double now = clock.Elapsed.TotalSeconds; if (f == null) { wake.WaitOne(200); continue; }

@@ -43,6 +43,13 @@ namespace BoxBox
     internal sealed class Presence_
     {
         bool locked, off; internal bool Shut { get { return locked || off; } }
+        /// Somebody else has the screen, or nobody: locked is not enough, because then the computer is still of this person.
+        internal bool Away { get { return off; } }
+        /// What Windows answers now, for when the program opened behind another user or a notice was lost. True when the person has just come back.
+        internal bool Really(bool here) { bool was = Shut; off = !here; return was && !Shut; }
+        [DllImport("wtsapi32", EntryPoint = "WTSQuerySessionInformationW")] static extern bool Ask_(IntPtr server, int session, int what, out IntPtr answer, out int size); [DllImport("wtsapi32", EntryPoint = "WTSFreeMemory")] static extern void Free_(IntPtr p);
+        /// Is this session the one that has a screen? Any doubt is a yes: the program goes on as always.
+        internal static Func<bool> Here = delegate { try { IntPtr p; int n; if (!Ask_(IntPtr.Zero, -1, 8, out p, out n) || p == IntPtr.Zero) return true; try { return n < 4 || Marshal.ReadInt32(p) != 4; } finally { Free_(p); } } catch (DllNotFoundException) { return true; } catch (EntryPointNotFoundException) { return true; } }; // 8: state of the connection; 4: disconnected
         /// True when the person has just come back.
         internal bool Told(Microsoft.Win32.SessionSwitchReason r)
         {

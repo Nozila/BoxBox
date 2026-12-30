@@ -103,7 +103,7 @@ namespace BoxBox
     }
 
     /// The side that asks can leave with a game open without taking everything away at once.
-    interface IPart { void Part(); /* one sign of life, while the game that was already open is not in front yet */ void Stay(); /* the elevated side is of before and leaves the moment nobody answers it */ bool Hasty { get; } }
+    interface IPart { void Part(); /* one sign of life, while the game that was already open is not in front yet */ void Stay(); /* the elevated side is of before and leaves the moment nobody answers it */ void Hold(); /* only a sign of life: what is in force stays, and nothing is ordered */ bool Hasty { get; } }
 
     /// What stays in force when the program closes with a game open: who the game is, and what has to go back when it ends. The next time the program opens it goes on from here; if it does not open, a small part of it waits for the game and gives everything back.
     public sealed class Handover
