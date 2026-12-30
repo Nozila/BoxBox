@@ -9395,3 +9395,4 @@ Aqui fica a descrição que a loja dá para este jogo.	This is where the descrip
 Estúdio de exemplo	Example studio
 Versão 1.4	Version 1.4
 Menos espera ao carregar e consertos.	Shorter loading and fixes.
+As mais novas	The newest ones
