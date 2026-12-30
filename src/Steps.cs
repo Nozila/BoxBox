@@ -56,17 +56,17 @@ namespace BoxBox
         {
             lock (gate)
             {
-                if (!s.Open) return; s.State = bad == null ? "ok" : "fail"; if (bad != null) s.Got = Hide(bad, 240); s.Act = Hide(act, 200); s.Ms = (int)(Clock() - s.From); int i = Steps.IndexOf(s); Stride was = i > 0 ? Steps[i - 1] : null;
+                if (!s.Open) return; s.State = bad == null ? "ok" : "fail"; if (bad != null) s.Got = Hide(Inner.Say(bad), 240); s.Act = Hide(act, 200); s.Ms = (int)(Clock() - s.From); int i = Steps.IndexOf(s); Stride was = i > 0 ? Steps[i - 1] : null;
                 if (was != null && !was.Open && was.Asked == null && s.Asked == null && was.Say == s.Say && was.Act == s.Act && (was.State == s.State || was.State == "none" && s.State == "ok")) { was.Times++; was.Ms += s.Ms; was.Got = s.Got; was.Why = s.Why; was.Rule = s.Rule; was.Saw = s.Saw; was.State = s.State; Steps.RemoveAt(i); } version++; Saving();
             }
         }
         internal void Halt(Stride s) { lock (gate) { if (!s.Open) return; s.State = "stop"; s.Ms = (int)(Clock() - s.From); version++; } }
         /// Something that was chosen and not carried out.
-        internal void Skip(string state, string say, string why, bool rule, string got) { lock (gate) { Stride was = Steps.Count == 0 ? null : Steps[Steps.Count - 1], s = new Stride { State = state, Say = Hide(say, 100), Why = Hide(why, 200), Rule = rule, Got = Hide(got, 240) }; if (was != null && was.State == state && was.Say == s.Say && was.Got == s.Got) { was.Times++; version++; } else Put(s); } }
+        internal void Skip(string state, string say, string why, bool rule, string got) { lock (gate) { Stride was = Steps.Count == 0 ? null : Steps[Steps.Count - 1], s = new Stride { State = state, Say = Hide(say, 100), Why = Hide(why, 200), Rule = rule, Got = Hide(Inner.Say(got), 240) }; if (was != null && was.State == state && was.Say == s.Say && was.Got == s.Got) { was.Times++; version++; } else Put(s); } }
         /// What the last step really changed on the screen, which is only known after looking again.
         internal void Caused(string got)
         {
-            if (string.IsNullOrEmpty(got)) return; if (got.StartsWith("deu certo: ")) got = got.Substring(11); if (got.StartsWith("copiou o texto")) got = Lang.T("copiou o texto"); /* what was copied is of the person */ lock (gate) { Stride s = Steps.Count == 0 ? null : Steps[Steps.Count - 1]; if (s == null || s.State != "ok" || s.Asked != null && s.Act == null) return; string t = Hide(got, 240); if (s.Got == t) return; s.Got = t; if (got.StartsWith("nada mudou") || got.StartsWith("nada foi copiado")) s.State = "none"; version++; }
+            if (string.IsNullOrEmpty(got)) return; if (got.StartsWith("deu certo: ")) got = got.Substring(11); if (got.StartsWith("copiou o texto")) got = Lang.T("copiou o texto"); /* what was copied is of the person */ lock (gate) { Stride s = Steps.Count == 0 ? null : Steps[Steps.Count - 1]; if (s == null || s.State != "ok" || s.Asked != null && s.Act == null) return; string t = Hide(Inner.Cause(got), 240); if (s.Got == t) return; s.Got = t; if (got.StartsWith("nada mudou") || got.StartsWith("nada foi copiado")) s.State = "none"; version++; }
         }
         /// A yes or no in the middle of a step, or before one.
         internal void Waits(string q) { lock (gate) { Stride s = Last; if (s == null) s = Begin(Lang.T("Pedindo o seu ok"), Lang.T("Este passo só acontece se você deixar."), true, null); s.State = "wait"; s.Asked = Wait = Hide(q, 240); version++; } }
@@ -77,7 +77,7 @@ namespace BoxBox
         /// end: "ok", "fail", "stop" or "ask". read: a line that is on the screen and shows the result.
         internal void Finish(string end, string said, string read)
         {
-            lock (gate) { foreach (Stride s in Steps) if (s.Open) { s.State = "stop"; s.Ms = (int)(Clock() - s.From); } End = end; Said = Hide(said, 300); Now = Wait = null; Ahead = null; Ms = (int)Clock(); Stride l = Steps.Count == 0 ? null : Steps[Steps.Count - 1]; Proof = end != "ok" ? null : l != null && l.State == "ok" && l.Got != null && l.Asked == null ? l.Got : Hide(read, 160); version++; }
+            lock (gate) { foreach (Stride s in Steps) if (s.Open) { s.State = "stop"; s.Ms = (int)(Clock() - s.From); } End = end; Said = Hide(said, 300); Now = Wait = null; Ahead = null; Ms = (int)Clock(); Stride l = Steps.Count == 0 ? null : Steps[Steps.Count - 1]; Proof = end != "ok" ? null : l != null && l.State == "ok" && l.Got != null && (l.Asked == null || l.Act != null) ? l.Got : Hide(read, 160); version++; }
         }
 
         /// The last word, when the bar knows better why it stopped.

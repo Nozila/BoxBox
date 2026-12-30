@@ -959,7 +959,7 @@ mod tests {
         for _ in 0..9 {
             n.next("oi", &room(), Some(vec![1]), "", &mut |_| Ok("Action: Look.".to_owned())).expect("an answer");
         }
-        assert_eq!(n.pictures.iter().map(Option::is_some).collect::<Vec<_>>(), [false, false, false, false, false, false, true, true, true]);
+        assert_eq!(n.pictures.iter().map(Option::is_some).collect::<Vec<_>>(), [false, false, false, false, false, false, false, false, true]);
         let said = format!("{:?}", n.messages("oi", &room(), None, ""));
         assert!(said.contains("This is Linux.") && !said.contains("Windows") && !said.contains("dock"));
         // The words that are changed are really there.

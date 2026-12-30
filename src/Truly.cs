@@ -238,6 +238,11 @@ namespace BoxBox
         {
             string t = Talk.Plain(request ?? ""); if (!Wits.Closed(request) || !Regex.IsMatch(t, @"\bem dia\b|\b(?:tudo|todos|todas|all|everything)\b") || Regex.IsMatch(t, @"\b(?:nao|falta\w*|not)\b")) return null; List<string> bad = new List<string>(); int all = 0; foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?item (.+?)(?:\s*\[[^\]]*\])*\s*$")) { string row = m.Groups[1].Value; int c = row.LastIndexOf(", ", StringComparison.Ordinal); if (c < 1) return null; string how = Talk.Plain(row.Substring(c + 2)).Trim(); all++; if (Regex.IsMatch(how, @"^(?:atrasad\w+|pendentes?|vencid\w+|em aberto|em atraso|faltando|falta|nao \w+|late|overdue|pending|missing)\b")) bad.Add(row); else if (!Regex.IsMatch(how, @"^(?:entregues?|pag[oa]s?|feit[oa]s?|pront[oa]s?|concluid\w+|em dia|ok|done|paid|delivered)\b")) return null; } return all < 2 ? null : bad.Count == 0 ? Lang.T("Sim") + "." : Lang.T("Não") + ". " + string.Join("; ", bad.ToArray()) + ".";
         }
+        /// No answer could be proved, and one line of the screen has more of the question than any other: the person sees that line, said to be only the nearest thing, instead of nothing. null in a tie.
+        internal static string Closest(string request, string screen)
+        {
+            if (!Runner.Asks(request) || Wits.Asked(request)) return null; List<string> ask = Core(Said(request)); string one = null; int most = 0; bool tie = false; foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (.+?)(?:\s*\[[^\]]*\])*\s*$")) { string row = m.Groups[1].Value; int same = Core(Said(row)).FindAll(delegate(string w) { return w.Length > 3 && ask.Exists(delegate(string a) { return Like(a, w); }); }).Count; if (same == 0 || same < most) continue; tie = same == most; most = same; one = row; } return one == null || tie || !Typed(request, one) || Stray(request, one, screen) != null ? null : Lang.T("Não tenho certeza. O mais perto disso na tela é: ") + one.TrimEnd('.') + ".";
+        }
         /// The last thing before saying that it is not here: the only line whose name has more words of the question than any other one. null in a tie, and when what it says is of another kind.
         internal static string Sole(string request, string screen)
         {

@@ -6,7 +6,7 @@ permissions: { contents: read }
 concurrency: { group: repeticao, cancel-in-progress: true }
 jobs:
   repetir:
-    strategy: { fail-fast: false, matrix: { metade: [{ n: feita, listas: '37 39,42 44,46 48' }, { n: conferida, listas: '29 30,31 32,33 36,38 41,43 45,47' }] } }
+    strategy: { fail-fast: false, matrix: { metade: [{ n: feita, listas: '30 31 33,36 37 38,39 41 42,43 44,46 48' }, { n: conferida, listas: '29 32,45 47' }] } }
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
