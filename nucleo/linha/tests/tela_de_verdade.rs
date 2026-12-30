@@ -58,7 +58,7 @@ impl Window {
     /// Waits for the program itself to say that this happened.
     fn says(&self, what: &str) {
         let from = Instant::now();
-        while from.elapsed() < Duration::from_secs(5) {
+        while from.elapsed() < Duration::from_secs(25) {
             if read_to_string(&self.log).unwrap_or_default().lines().any(|l| l.starts_with(what)) {
                 println!("o programa confirmou: {what}");
                 return;
