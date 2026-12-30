@@ -10038,3 +10038,5 @@ do tempo com o processador no limite	of the time with the processor at its limit
 Melhor esperar	Better to wait
  e 1 que você já pegou	 and 1 you already have
  e {0} que você já pegou	 and {0} you already have
+O que mais ajuda vem primeiro. Nada é mudado sem você.	What helps most comes first. Nothing is changed without you.
+Tempo de jogo medido	Play time measured
