@@ -115,7 +115,7 @@ namespace BoxBox
             {
                 if (declared != null) return declared; List<object> l = new List<object>(); foreach (string row in Table)
                 {
-                    string[] c = row.Split('|'); Dictionary<string, object> p = Ai.Map(); List<string> must = new List<string>(); if (c[2] != "") foreach (string f in c[2].Split(';')) { string[] x = f.Split(new char[] { ':' }, 3); string n = x[0].TrimEnd('*'); if (n != x[0]) must.Add(n); p[n] = Ai.Map("type", x[1], "description", x[2]); }
+                    string[] c = row.Split('|'); Dictionary<string, object> p = Ai.Map(); List<string> must = new List<string>(); if (c[2] != "") foreach (string f in Regex.Split(c[2], @";(?=\w+\*?:(?:string|integer|number|boolean):)")) /* a description may have its own semicolon */ { string[] x = f.Split(new char[] { ':' }, 3); string n = x[0].TrimEnd('*'); if (n != x[0]) must.Add(n); p[n] = Ai.Map("type", x[1], "description", x[2]); }
                     l.Add(Ai.Map("type", "function", "name", c[0], "description", c[1], "parameters", Ai.Map("type", "object", "properties", p, "required", must.ToArray())));
                 }
                 return declared = l.ToArray();
