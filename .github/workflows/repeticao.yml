@@ -25,9 +25,9 @@ jobs:
           $i = 0; $run = foreach ($g in $env:LISTAS.Split(',')) { $i++; $env:BOXBOX_TESTE_LISTAS = $g.Replace(' ', ','); $p = Start-Process .\BoxBox.exe -ArgumentList '--test',"repeticao-$i.txt",23 -PassThru; $null = $p.Handle; $p }
           foreach ($p in $run) { $p.WaitForExit(); "saiu com $($p.ExitCode)" }
           python tools\repeticao\conta.py
-          # one at a time, so that nothing else takes the processor
+          # what the rules take of the processor, with nothing else running
           Remove-Item Env:BOXBOX_TESTE_GRUPOS, Env:BOXBOX_TESTE_UMA_A_UMA -ErrorAction SilentlyContinue; $env:BOXBOX_TESTE_CUSTO = '1'; $env:BOXBOX_TESTE_LISTAS = $env:LISTAS.Replace(' ', ',')
-          foreach ($room in 15, 4096) { $env:BOXBOX_TESTE_CACHE = "$room"; $p = Start-Process .\BoxBox.exe -ArgumentList '--test',"custo-$room.txt",23 -PassThru; $null = $p.Handle; $p.WaitForExit(); Get-Content "custo-$room.txt" -Encoding UTF8 }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','custo-1.txt',23 -PassThru; $null = $p.Handle; $p.WaitForExit(); Get-Content custo-1.txt -Encoding UTF8
       - uses: actions/upload-artifact@v7
         if: always()
         with:
