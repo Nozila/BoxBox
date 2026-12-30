@@ -480,7 +480,6 @@
 , no teto de temperatura	, at the temperature cap
 , núcleo mais cheio a 	, busiest core at 
 , o dia todo	, all day
-, o recomendado para o seu computador	, recommended for your computer
 , os mais novos primeiro:	, newest first:
 , ou toque no microfone e fale direto.	, or tap the microphone and just talk.
 , para 	, to 
@@ -4797,8 +4796,6 @@ saber se terminou: às vezes diz que fez sem ter feito	knowing if it finished: i
 Ainda não testado usando o computador.	Not tested using the computer yet.
  Não entende imagens, então não enxerga programas que só mostram desenho.	 It does not understand images, so it cannot see programs that only show a drawing.
 Usando o computador, terminou 	Using the computer, it finished 
- pedidos no nosso teste. Bom em 	 requests in our test. Good at 
-. Nem tão bom em 	. Not as good at 
  sites e nenhum tinha isso escrito com clareza. A busca ficou aberta no navegador.	 sites and none had it clearly written. The search stayed open in the browser.
 Pelo calor	By heat
 Máximo só quando esquenta	Max only when it gets hot
@@ -6277,8 +6274,8 @@ Não dá para comparar os números	The numbers cannot be compared
 Colar a lista	Paste the list
 Comparar com a página do fabricante	Compare with the maker's page
 Abra a página, selecione tudo (Ctrl+A), copie (Ctrl+C) e clique em Colar a lista. O texto é lido só aqui: nada é baixado nem instalado.	Open the page, select all (Ctrl+A), copy (Ctrl+C) and click Paste the list. The text is read only here: nothing is downloaded or installed.
-Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
-Nada mais novo na página.	Nothing newer on the page.
+Não consegui comparar nenhuma peça desta lista com as daqui. Veja o motivo em cada linha.	I could not compare any part on this list with the ones here. See why on each line.
+Nada mais novo na página.	Nothing newer on the page.
 Nada mais novo na página para as peças que consegui comparar.	Nothing newer on the page for the parts I could compare.
 1 item mais novo na página. Se nada está dando problema, não há pressa.	1 newer item on the page. If nothing is giving trouble, there is no hurry.
  itens mais novos na página. Se nada está dando problema, não há pressa.	 newer items on the page. If nothing is giving trouble, there is no hurry.
@@ -7649,7 +7646,6 @@ Quando ela parar, o pedido para junto e diz o motivo. Ponha outra abaixo para as
 Chamar de volta agora: 	Call back now: 
 Subir na fila: 	Move up in the queue: 
 Descer na fila: 	Move down in the queue: 
-Teto e permissões: 	Ceiling and permissions: 
 Tirar da fila: 	Remove from the queue: 
 Seu teto: 	Your ceiling: 
  por dia, 	 per day, 
@@ -8426,3 +8422,61 @@ O amarelo do Box Box.	The yellow of Box Box.
 No overlay, as cores do processador e da placa podem ser outras.	In the overlay, the processor and graphics card colors can be different.
 Nas telas, sobre o jogo e na faixa do pneu.	On the pages, over the game and on the band of the tire.
 Sem animações	Without animations
+ chegou ao limite de hoje da sua conta.	 has reached today's limit of your account.
+ Volta depois de 	 It comes back after 
+ não tem mais o modelo 	 no longer has the model 
+. Escolha outro em Ajustes, Voz e IA.	. Choose another in Settings, Voice and AI.
+ Para não parar, ponha outra IA na fila, em Ajustes, Voz e IA.	 To keep going, put another AI in the line, in Settings, Voice and AI.
+ está sem crédito na sua conta. Ponha crédito no site dele.	 is out of credit in your account. Add credit on its site.
+ não libera este modelo para a sua conta. Veja o plano no site dele, ou escolha outro em Ajustes, Voz e IA.	 does not allow this model for your account. Check the plan on its site, or choose another in Settings, Voice and AI.
+ não aceitou este pedido, pelas regras dele. Escreva de outro jeito, ou use outra IA.	 did not take this request, because of its rules. Write it another way, or use another AI.
+ Se ela é da assinatura, escolha o OpenCode Go.	 If it belongs to the subscription, choose OpenCode Go.
+ Se ela não é da assinatura, escolha o OpenCode Zen.	 If it does not belong to the subscription, choose OpenCode Zen.
+a chave foi recusada	the key was refused
+o modelo saiu do serviço	the model left the service
+a sua conta não tem acesso a este modelo	your account has no access to this model
+o serviço não aceitou este pedido	the service did not take this request
+O serviço recusou a chave. Escolha ele em Quem pensa e guarde outra.	The service refused the key. Choose it in Who thinks and save another.
+Este modelo saiu do serviço. Troque por outro no botão ao lado.	This model left the service. Replace it with the button beside it.
+A sua conta não tem acesso a este modelo. Troque por outro no botão ao lado, ou veja o plano no site dele.	Your account has no access to this model. Replace it with the button beside it, or check the plan on its site.
+Trocar o modelo: 	Replace the model: 
+Escolha o modelo que entra no lugar de 	Choose the model that takes the place of 
+. O teto e as permissões ficam.	. The ceiling and the permissions stay.
+Também sem internet, com a chave recusada ou com o modelo fora do catálogo.	Also without internet, with the key refused or with the model gone from the catalog.
+usar programas olhando a tela	using programs by looking at the screen
+pedidos com pressa: pensa antes de cada passo	requests in a hurry: it thinks before each step
+ pedidos no nosso teste, em telas de exemplo	 requests in our test, on example screens
+, e nunca disse que terminou sem ter terminado	, and never said it had finished without having
+, e em 	, and in 
+ disse que terminou sem ter terminado	 it said it had finished without having
+. Boa em 	. Good at 
+. Nem tão boa em 	. Not so good at 
+A que está em uso escreveu a 	The one in use wrote at 
+ tokens por segundo aqui, mais devagar do que se lê; esta é mais leve.	 tokens per second here, slower than people read; this one is lighter.
+A IA está no processador deste computador, e esta é a mais leve.	The AI is on the processor of this computer, and this is the lightest one.
+Sem uma placa de vídeo para a IA, esta é a mais leve para o processador.	Without a graphics card for the AI, this is the lightest one for the processor.
+Nenhuma cabe inteira nos 	None fits whole in the 
+ GB da sua placa, e esta é a mais leve.	 GB of your card, and this is the lightest one.
+Cabe nos 	It fits in the 
+ GB da sua placa e 	 GB of your card and 
+foi a que melhor usou o computador no nosso teste, entre as que cabem.	it used the computer best in our test, among the ones that fit.
+é a mais completa que cabe; ainda não foi testada usando o computador.	is the most complete one that fits; it has not been tested using the computer yet.
+Este arquivo não vem da conta de quem fez o modelo. Não baixei.	This file does not come from the account of who made the model. I did not download it.
+, a recomendada para o seu computador	, the one recommended for your computer
+Baixar e usar	Download and use
+Boa para começar: tem chave gratuita, e é a única com busca na web e voz natural. Nem tão boa para usar o dia todo de graça: a chave gratuita tem limite por dia.	Good to begin with: it has a free key, and is the only one with web search and a natural voice. Not so good for free use all day: the free key has a daily limit.
+Boa para o que é particular e para quando falta internet. Nem tão boa em placa com pouca memória, onde fica lenta, nem durante um jogo.	Good for what is private and for when there is no internet. Not so good on a card with little memory, where it gets slow, nor during a game.
+Boa para trocar de modelo sem criar outra conta: é o serviço que informa o preço de cada resposta. Nem tão boa para quem não quer pagar por uso.	Good for changing models without making another account: it is the service that tells the price of each answer. Not so good for who does not want to pay per use.
+Boa para quem já tem crédito na API da OpenAI. A assinatura do ChatGPT não vale aqui.	Good for who already has credit in the OpenAI API. The ChatGPT subscription does not count here.
+Boa para respostas rápidas. Nem tão boa para conversas longas na conta gratuita, que tem limite por minuto.	Good for fast answers. Not so good for long conversations on the free account, which has a limit per minute.
+Boa para comparar modelos feitos para agentes com uma chave só. Nem tão boa para quem não quer pagar por uso.	Good for comparing models made for agents with a single key. Not so good for who does not want to pay per use.
+Boa para quem já assina. É feita para agentes de programação: confira nas regras deles se o seu uso cabe.	Good for who already subscribes. It is made for coding agents: check in their rules whether your use fits.
+Boa para quem já tem modelos nele. Nem tão boa durante um jogo: o Box Box não consegue tirar ele da placa.	Good for who already has models in it. Not so good during a game: Box Box cannot take it off the card.
+Boa para um serviço seu ou da sua empresa. O Box Box não conhece os limites nem o preço dele.	Good for a service of yours or of your company. Box Box does not know its limits or its price.
+Usando o computador, a ordem automática terminou 85 de 100 pedidos no nosso teste, em telas de exemplo, e em 2 disse que terminou sem ter terminado.	Using the computer, the automatic order finished 85 of 100 requests in our test, on example screens, and in 2 it said it had finished without having.
+Para que serve, teto e permissões: 	What it is for, ceiling and permissions: 
+ não fala este protocolo sozinho. O programa que se escolhe aqui é o 	 does not speak this protocol by itself. The program to choose here is 
+, do projeto do protocolo.	, from the project of the protocol.
+Está aqui, mas para conversar com ele por esta tela falta o 	It is here, but to talk to it from this screen you still need 
+, do projeto do protocolo. O Box Box não instala: quando você instalar, ele aparece aqui.	, from the project of the protocol. Box Box does not install it: once you do, it shows up here.
+Abrir o site	Open the site
