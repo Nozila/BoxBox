@@ -380,3 +380,13 @@ settings:agent:h=2600:x2 pt
 settings:assist:h=2600:x2 pt
 settings:links:h=2600:x2 pt
 settings:areas:h=2600:x2 pt
+# vazio de verdade: antes do primeiro jogo, da primeira conversa e da primeira leitura
+now:vazio:x2 pt
+bench:vazio:x2 pt
+talk:vazio:x2 pt
+day:vazio:x2 pt
+net:vazio:x2 pt
+machine:vazio:x2 pt
+bench:versus:h=1900:x2 pt
+hud:o4:h=1100:x2 pt
+desk:mic:none:x2 pt

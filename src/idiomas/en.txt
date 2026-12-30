@@ -697,7 +697,7 @@ A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energ
 A placa fica em até 	The card stays at up to 
 A placa ficou 	The card spent 
 A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar.	The card stopped responding and Windows restarted the driver. That's why the screen flickers or goes dark, and the game usually closes.
-A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar. Battlefield 6 fechou junto.	The card stopped responding and Windows restarted the driver. That's why the screen flickers or goes dark, and the game usually closes. Battlefield 6 closed with it.
+A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar. Frente Rubra fechou junto.	The card stopped responding and Windows restarted the driver. That's why the screen flickers or goes dark, and the game usually closes. Frente Rubra closed with it.
 A placa passou do clock pedido. O driver não está obedecendo ao limite.	The card went past the requested clock. The driver isn't obeying the limit.
 A placa segurou em 	The card held back in 
 A placa segurou esta partida	The card held this session back
@@ -1214,7 +1214,7 @@ Da 1ª à última cor, de 50 a 95 °C.	From the 1st to the last color, from 50 t
 Da direita para a esquerda	From right to left
 Da sua conta, crie uma sala com a criptografia desligada, convide a conta do Box Box e mande este código.	From your account, create a room with encryption off, invite the Box Box account and send this code.
 Dar calor à CPU rende 	Giving the CPU more heat room gains 
-Days Gone fechou sozinho	Days Gone closed by itself
+Estrada de Sal fechou sozinho	Estrada de Sal closed by itself
 De 	From 
 De manhã	In the morning
 De onde vem o som da legenda.	Where the sound for the captions comes from.
@@ -1291,7 +1291,7 @@ Documentos	Documents
 Documentos e imagens|*.	Documents and images|*.
 Dois pulsos seguidos, como um coração. A 1ª cor é o fundo, a 2ª é o pulso.	Two pulses in a row, like a heart. The 1st color is the background, the 2nd is the pulse.
 Driver da NVIDIA 	NVIDIA driver 
-Driver da NVIDIA 621.47	NVIDIA driver 621.47
+Driver da NVIDIA 598.12	NVIDIA driver 598.12
 Driver em vários núcleos	Multi-core driver
 Duas colunas	Two columns
 Durante a tarefa	During the task
@@ -1645,7 +1645,7 @@ Funciona em qualquer programa. Durante uma tarefa, o mesmo atalho para tudo.	Wor
 Funcionando.	Working.
 Fundo	Background
 Fundo escuro com relâmpagos aleatórios.	Dark background with random lightning.
-GTA VI está esquentando mais que antes	GTA VI is running hotter than before
+Vale Neon está esquentando mais que antes	Vale Neon is running hotter than before
 Ganho	Gain
 Gastos	Expenses
 Gastos do mês	Expenses this month
@@ -2303,7 +2303,7 @@ O Windows ou o antivírus não deixou gravar em 	Windows or the antivirus didn't
 O Windows parou para não estragar dados.	Windows stopped to avoid damaging data.
 O Windows pede permissão uma vez. O resto do Box Box continua funcionando sem isso.	Windows asks for permission once. The rest of Box Box keeps working without it.
 O Windows perdeu contato com o disco, por falha ou porque o cabo saiu.	Windows lost contact with the drive, due to a failure or a loose cable.
-O Windows perdeu contato com o disco, por falha ou porque o cabo saiu. GTA VI fechou junto.	Windows lost contact with the drive, because of a fault or a loose cable. GTA VI closed with it.
+O Windows perdeu contato com o disco, por falha ou porque o cabo saiu. Vale Neon fechou junto.	Windows lost contact with the drive, because of a fault or a loose cable. Vale Neon closed with it.
 O Windows registrou um erro do driver durante o teste. A placa fica no original.	Windows recorded a driver error during the test. The card stays at stock.
 O Windows reiniciou a placa de vídeo com o jogo aberto.	Windows restarted the graphics card with the game open.
 O Windows segura atualizações enquanto você joga.	Windows holds back updates while you play.
@@ -2939,7 +2939,7 @@ Sem contagem neste jogo	No frame count in this game
 Sem cor	No color
 Sem câmera? Mande o convite para você mesmo e abra no celular. Ele vale por 15 minutos.	No camera? Send the invitation to yourself and open it on your phone. It lasts 15 minutes.
 Sem dado	No data
-Sem data de término informada	No end date given
+Sem prazo informado	No end date given
 Sem diferença que dê para separar do acaso.	No difference that can be told apart from chance.
 Sem ela, tudo que tem regra fixa continua funcionando. Com ela, eu entendo perguntas livres.	Without it, everything with a fixed rule keeps working. With it, I understand open questions.
 Sem internet	No internet
@@ -3420,7 +3420,7 @@ jovem e doce	young and sweet
 já comprei o leite	I already bought the milk
 já feito	already done
 leite 1 litro 6 reais	milk 1 liter 6 dollars
-lembra que eu jogo BF6 a 60 FPS	remember that I play BF6 at 60 FPS
+lembra que eu prefiro 60 FPS	remember that I prefer 60 FPS
 lembra que eu jogo a 60 FPS	remember that I play at 60 FPS
 lembra que eu jogo em 4K a 240 Hz	remember that I play in 4K at 240 Hz
 leve	light
@@ -3516,7 +3516,7 @@ próximos 7 dias	next 7 days
 põe café e leite na lista	add coffee and milk to the list
 põe café, leite e pão na lista	add coffee, milk and bread to the list
 quanto joguei Cyberpunk?	how long have I played Cyberpunk?
-quanto joguei GTA?	how long have I played GTA?
+quanto joguei Vale Neon?	how long have I played Vale Neon?
 quanto é 15% de 340	what is 15% of 340
 quase sem nuvens	almost no clouds
 queda grave	serious crash
@@ -4179,7 +4179,7 @@ O que lembrar	What to remember
 O que ele deve lembrar de você	What it should remember about you
 Procurar nas memórias	Search memories
 Abre a Steam e acha os jogos mais vendidos	Open Steam and find the best sellers
-Os três primeiros são Stardew Valley, Hades II e Balatro.	The top three are Stardew Valley, Hades II and Balatro.
+Os três primeiros são Horta Miúda, Torre de Cinza II e Balatro.	The top three are Horta Miúda, Torre de Cinza II and Balatro.
 Qual hotel em Gramado aceita crianças?	Which hotel in Gramado takes children?
 Achei quatro. O mais barato tem café da manhã e fica a 600 m do centro.	I found four. The cheapest one has breakfast and is 600 m from downtown.
 Traduz meu currículo para o inglês	Translate my résumé into English
@@ -10101,3 +10101,15 @@ Não sei se houve quedas	I don't know if there were crashes
  nas contas: 	 in your accounts: 
 O calor da placa é lido à parte e aparece ao lado.	The heat of the card is read separately and shown beside it.
 Combinado: §task	All set: 
+Outros botões, fora do desenho	Other buttons, not in the drawing
+Botões deste mouse	Buttons on this mouse
+Começadas aqui	Started here
+Se uma estiver aberta em outro programa, feche lá antes de reabrir.	If one is open in another program, close it there before reopening it.
+As conversas anteriores que saíram desta tela.	Earlier conversations that left this screen.
+Guardadas no agente	Kept in the agent
+Conversas que você teve com ele em outro programa.	Conversations you had with it in another program.
+Jogado	Played
+Comparar e repetir	Compare and repeat
+O código de outra cor, como 	The code of another color, such as 
+Código	Code
+Processador e placa	CPU and GPU
