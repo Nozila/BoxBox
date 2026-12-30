@@ -17,8 +17,9 @@ namespace BoxBox
         public int Sound { get; set; } public bool Mic { get; set; } // 0 none, 1 only the game, 2 everything that comes out of the computer, 3 the game and the conversations; the microphone is only on when asked for
         public bool Apart { get; set; } public int LoudGame { get; set; } public int LoudTalk { get; set; } public int LoudRest { get; set; } public int LoudMic { get; set; } // Apart: besides the line with everything together, one for each sound; the others: percent of each one in the line with everything together
         public int Codec { get; set; } public bool Hdr { get; set; } public bool Hevc { get; set; } /* only read, from the settings of before there were three */ public string Folder { get; set; } public int MostGb { get; set; } public int Corner { get; set; } // Codec: 0 H.264, 1 HEVC, 2 AV1; Hdr: keep it when the screen has it; Folder: null = Videos; MostGb: how much the recordings may take, 0 = no limit of ours; Corner: where the red light is
+        public bool Firm { get; set; }     // never lighter than what was chosen, even when it costs the game
         public bool Anyway { get; set; }   // record even with the graphics chip failing in the last days
-        public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120, 240, 0 }, Rooms = { 10, 25, 50, 100, 250, 0 };
+        public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120, 240, 0 }, Rooms = { 10, 25, 50, 100, 250, 500, 1000, 0 };
         public TapeSetup() { Seconds = 60; Fps = 60; Quality = 1; Sound = 1; MostGb = 50; Corner = 1; Apart = true; LoudGame = LoudTalk = LoudRest = LoudMic = 100; }
         static int Percent(int v) { return Math.Max(0, Math.Min(200, v)); }
         /// How many lines of sound the file has.
@@ -50,6 +51,8 @@ namespace BoxBox
         TapePlan Like(int codec, bool hdr, int ease) { TapePlan p = (TapePlan)MemberwiseClone(); p.Be(codec, hdr, ease); return p; }
         /// What to try, in order: as asked, then with a way of compressing that more chips have, then lighter. The last is H.264, which every chip that compresses has.
         public List<TapePlan> Ways() { List<TapePlan> l = new List<TapePlan>(); for (int e = Ease; e < Lightest; e++) for (int c = Codec; c >= 0; c--) foreach (bool h in Hdr && c > 0 ? new bool[] { true, false } : new bool[] { false }) { TapePlan p = Like(c, h, e); if (!l.Exists(delegate(TapePlan o) { return o.Codec == p.Codec && o.Hdr == p.Hdr && o.Fps == p.Fps && o.High == p.High; })) l.Add(p); } return l; }
+        /// The next step that really changes something; -1 when there is none.
+        public int Lighter() { for (int e = Ease + 1; e <= Lightest; e++) { TapePlan p = Like(Codec, Hdr, e); if (p.High < High || p.Fps < Fps) return e; } return -1; }
         /// This is the one that worked.
         public void Take(TapePlan p) { Wide = p.Wide; High = p.High; Fps = p.Fps; Bitrate = p.Bitrate; Codec = p.Codec; Hdr = p.Hdr; Ease = p.Ease; }
         public string Say() { return Wide + " × " + High + ", " + Fps + " FPS, " + Codecs[Codec] + (Hdr ? " HDR" : "") + ", " + Megabits.ToString("0", Lang.Culture) + " Mbps"; }
@@ -147,6 +150,7 @@ namespace BoxBox
     {
         readonly IStudio studio; readonly object gate = new object(); ILens lens; ICoder coder; readonly List<ICoder> voices = new List<ICoder>(); readonly List<int> kinds = new List<int>(); Backlog loop; Mixer mixer; readonly List<IEar> ears = new List<IEar>(); IFilm film; long filmFrom = -1, filmTo; string filmFile; TapePlan plan; Thread eye, ear; volatile bool over; readonly Stopwatch watch = Stopwatch.StartNew();
         public Func<bool> Front = delegate { return true; }; public Func<long, string> Room = delegate { return null; }; /* why there is no more room, given the size of the file */ public Action<string> Ended = delegate { }; /* it had to stop by itself */ public Func<ILens, string> Allow = delegate { return null; }; // why this chip should be left alone
+        public Func<ILens, int> Ease = delegate { return 0; }; public volatile int Every = 1; // how much lighter it has to be here, and one of how many pictures is recorded now
         public TapePlan Plan { get { return plan; } } public string Coder { get { return coder == null ? null : coder.Name; } } public bool Hardware { get { return coder != null && coder.Hardware; } } public string SoundProblem { get { foreach (IEar e in ears) if (e.Problem != null) return e.Problem; return null; } }
         public bool Rolling { get { return film != null; } } public int Rolled { get { lock (gate) return filmFrom < 0 ? 0 : (int)((filmTo - filmFrom) / 10000000); } } public bool Resting { get { return resting; } } public long Dropped, Pressed; public double Each { get { return Pressed == 0 ? 0 : spent / (double)Pressed / Stopwatch.Frequency * 1000; } } public int Held { get { Backlog l = loop; return l == null ? 0 : l.Held; } } long spent;
         public Deck_(IStudio s) { studio = s; }
@@ -158,7 +162,7 @@ namespace BoxBox
         {
             try
             {
-                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
+                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
                 loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); Listen(s, process);
             }
             catch { Shut(); throw; }
@@ -187,8 +191,8 @@ namespace BoxBox
         internal long Step(long raw)
         {
             if (halted || !Front()) { Action<ILens> held = Interlocked.Exchange(ref once, null); if (held != null && seen) { lens.Look(0); held(lens); } if (!resting) { restFrom = raw; resting = true; } return 1000000; } if (begin < 0) { begin = raw; } if (resting) { if (restFrom < begin) begin = raw; else Interlocked.Add(ref paused, raw - restFrom); resting = false; }
-            long at = Time(raw), n = at * plan.Fps / 10000000; if (n <= last) return (last + 1) * 10000000 / plan.Fps - at + 1; int got = lens.Look(seen ? 0 : 100); if (got < 0 && !seen) { return 100000; } seen = true; Action<ILens> now = Interlocked.Exchange(ref once, null); if (now != null) now(lens); if (last >= 0) Dropped += n - last - 1; last = n;
-            long from = Stopwatch.GetTimestamp(); coder.Press(null, n * 10000000 / plan.Fps, 10000000 / plan.Fps, Give); spent += Stopwatch.GetTimestamp() - from; Pressed++; if (film != null && Pressed % (plan.Fps * 2) == 0) { string full = Room(film.Bytes); if (full != null) { Cut(); Ended(full); } } return 1;
+            long at = Time(raw), n = at * plan.Fps / 10000000; int step = Math.Max(1, Every); n -= n % step; if (n <= last) return (last - last % step + step) * 10000000 / plan.Fps - at + 1; int got = lens.Look(seen ? 0 : 100); if (got < 0 && !seen) { return 100000; } seen = true; Action<ILens> now = Interlocked.Exchange(ref once, null); if (now != null) now(lens); if (last >= 0) Dropped += Math.Max(0, (n - last) / step - 1) * step; last = n;
+            long from = Stopwatch.GetTimestamp(); coder.Press(null, n * 10000000 / plan.Fps, step * 10000000 / plan.Fps, Give); spent += Stopwatch.GetTimestamp() - from; Pressed++; if (film != null && Pressed % (plan.Fps * 2) == 0) { string full = Room(film.Bytes); if (full != null) { Cut(); Ended(full); } } return 1;
         }
         internal void Hear(long raw)
         {
@@ -266,5 +270,5 @@ namespace BoxBox
     }
 
     /// What the window shows about the recorder.
-    public sealed class TapeState { public bool On { get; set; } public bool Rolling { get; set; } public bool Resting { get; set; } public bool Halted { get; set; } public int Seconds { get; set; } public int Held { get; set; } public string Coder { get; set; } public bool Hardware { get; set; } public string Shape { get; set; } public double Each { get; set; } public double Cpu { get; set; } public double Dropped { get; set; } public string Cost { get; set; } public string Problem { get; set; } }
+    public sealed class TapeState { public bool On { get; set; } public bool Rolling { get; set; } public bool Resting { get; set; } public bool Halted { get; set; } public int Seconds { get; set; } public int Held { get; set; } public string Coder { get; set; } public bool Hardware { get; set; } public string Shape { get; set; } public double Each { get; set; } public double Cpu { get; set; } public double Dropped { get; set; } public string Cost { get; set; } public string Eased { get; set; } /* why it is lighter than what was chosen */ public string Problem { get; set; } }
 }

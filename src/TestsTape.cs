@@ -91,6 +91,24 @@ namespace BoxBox
             }
             finally { Splice.Quiet = quiet; try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
+        /// What recording takes from the game: invented games, with noise and heavy scenes, whose cost is known.
+        static void Ease_()
+        {
+            Func<double, int, Trial> play = delegate(double takes, int seed) { Random r = new Random(seed); Trial t = new Trial(); double scene = 0; for (long ms = 0; ms < 700000 && !t.Done; ms += 1000) { scene = scene * .9 + (r.NextDouble() - .5) * .04; double boom = r.Next(40) == 0 ? -.35 : 0; t.Add(100 * Math.Exp(scene + boom + (r.NextDouble() - .5) * .03) * (1 - takes * (t.Light ? .5 : 1)), ms); } return t; };
+            int wrong = 0, missed = 0, off = 0; for (int i = 0; i < 40; i++) { if (play(0, i).Dear) wrong++; Trial t = play(.12, 100 + i); if (!t.Dear) missed++; if (Math.Abs(t.Lost - 12) > t.Margin) off++; } Check("custo medido com o jogo variando: " + wrong + " enganos sem custo, " + missed + " de 12% não vistos, " + off + " fora da margem", wrong <= 1 && missed <= 2 && off <= 4); Trial b = new Trial(); for (int i = 0; i < 3; i++) b.Add(100, i * 1000); b.Break(); Check("medida interrompida não conta", b.Pairs == 0 && !b.Light); Check("o que é dito tem margem", Trial.Say(.5, 1).Contains("Menos de 2%") && Trial.Say(7, 1.5).Contains("Entre 5% e 9%"));
+            TapePlan p = TapePlan.Of(new TapeSetup { Fps = 120 }, 2560, 1440, true, 1, 144); string l = p.Fps + "/" + p.High; for (int e = p.Lighter(); e > 0; e = p.Lighter()) { p = TapePlan.Of(new TapeSetup { Fps = 120 }, 2560, 1440, true, 1, 144, false, e); l += " " + p.Fps + "/" + p.High; } Check("cada passo tira alguma coisa: " + l, l == "120/1440 60/1440 60/1080 30/720" && TapePlan.Of(new TapeSetup(), 1920, 1080, true, 1, 60, false, 0).Lighter() == 3);
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try
+            {
+                string memo = Path.Combine(dir, "custo.txt"); DateTime day = new DateTime(2026, 5, 20); EaseBook k = new EaseBook(memo); EaseNote n = k.Find("Lua Torta|a", day); n.Ease = 2; n.Measured = true; n.Lost = 1.25; n.Was = 7; k.Put(n); n = new EaseBook(memo).Find("Lua Torta|a", day.AddDays(3)); Check("o que foi medido fica guardado", n.Ease == 2 && n.Measured && n.Lost == 1.25 && n.Was == 7); Check("depois de um mês mede de novo", new EaseBook(memo).Find("Lua Torta|a", day.AddDays(40)).Ease == 0); File.WriteAllText(memo, "lixo\t\t\r\nx\t9\t1\t0\t0\t0\t1"); Check("arquivo estragado não atrapalha", new EaseBook(memo).Find("x", day).Ease == 0); File.Delete(memo);
+                FakeStudio s = new FakeStudio(); s.Eye.W = 2560; s.Eye.H = 1440; List<string> told = new List<string>(); TapeSetup on = new TapeSetup { Own = true, Replay = true, Seconds = 15, Fps = 120, Folder = Path.Combine(dir, "galeria") }; foreach (bool firm in new bool[] { false, true }) using (Booth o = new Booth(s, dir, delegate(string x) { lock (told) told.Add(x); }))
+                {
+                    long ms = 0; told.Clear(); on.Firm = firm; if (!firm) o.Memo = memo; o.Now = delegate { return ms; }; o.Disk = delegate { return new long[] { 500L << 30, 1000L << 30 }; }; o.Front = delegate { return true; }; o.Window = delegate { return IntPtr.Zero; }; o.Ram = delegate { return 32L << 30; }; o.Apply(on, 7, "Lua Torta"); for (int i = 0; i < 60 && !o.Look(100, "Lua Torta").On; i++) Thread.Sleep(50); Thread.Sleep(300);
+                    TapeState t = null; bool half = false; for (int i = 0; i < 1500; i++) { ms += 1000; half |= o.Every == 2; double takes = t == null || t.Shape == null || t.Shape.Contains("120 FPS") ? .12 : 0; TapeState u = o.Look(100 * (1 - takes / o.Every) + i % 3 * .2, "Lua Torta"); if (!u.On) Thread.Sleep(20); else t = u; if (u.Eased != null || i % 50 == 0) o.Rest(); if (u.Cost != null && u.Cost.Contains("Entre") || u.Cost != null && u.Cost.Contains("Menos")) break; }
+                    if (!firm) Check("gravação cara fica mais leve sozinha, e só até parar de custar: " + t.Shape + ". " + t.Eased + " " + t.Cost, half && t.Shape.Contains("60 FPS") && t.Shape.Contains("× 1440") && t.Eased != null && t.Eased.Contains("12%") && t.Cost.Contains("Menos de") && told.Count == 1 && o.Every == 1 && File.ReadAllText(memo).Contains("Lua Torta")); else Check("quem prefere a qualidade fica com ela, sabendo o custo: " + t.Cost, t.Shape.Contains("120 FPS") && t.Eased == null && t.Cost.Contains("Entre") && told.Count == 0);
+                }
+            }
+            finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
         /// What goes in the file for each computer, and the colors, painted by the drawing of Windows made in the processor.
         static void Shade_()
         {
@@ -100,24 +118,24 @@ namespace BoxBox
             int[] a = Shade.Inside(1920, 1080, 1920, 1080), b = Shade.Inside(1440, 1080, 1920, 1080), d = Shade.Inside(3440, 1440, 1920, 1080); Check("tela de outra proporção cabe sem esticar: " + b[0] + " " + b[2] + ", " + d[1] + " " + d[3], a[0] == 0 && a[2] == 1920 && a[3] == 1080 && b[0] == 240 && b[2] == 1440 && b[3] == 1080 && d[1] % 2 == 0 && d[2] == 1920 && d[3] == 804);
             try
             {
-                using (Chip_ chip = new Chip_(IntPtr.Zero)) using (Shade x = new Shade(chip))
+                using (BoxBox.Chip_ chip = new Chip_(IntPtr.Zero)) using (Shade x = new Shade(chip))
                 {
                     float[] nits = { 80, 200, 1000, 20 }; IntPtr from = Lit_(chip, nits), to = chip.New(4, 4, false); x.Paint(from, to, 87, Shade.Calm, 0, 80 / 200f, 1000 / 200f, new int[] { 0, 0, 4, 4 }, null); byte[] o = Seen_(chip, to, 4); int dim = o[3 * 16], gray = o[0], paper = o[16], fire = o[32]; Check("HDR em cores comuns, sem ficar lavado: 20 nits " + dim + ", 80 nits " + gray + ", branco " + paper + ", 1000 nits " + fire, Math.Abs(dim - 89) <= 2 && Math.Abs(gray - 170) <= 2 && paper > 232 && paper < 250 && fire >= 254);
-                    IntPtr dye = Lit_(chip, new float[] { 80, 80, 80, 80 }, true), side = chip.New(4, 4, false); for (int t = 1; t < 5; t++) { x.Paint(dye, side, 87, Shade.Plain, t, 1, 1, new int[] { 0, 0, 4, 4 }, null); o = Seen_(chip, side, 4); int spot = -1; for (int i = 0; i < 16; i++) if (o[i * 4 + 2] > 200) spot = i; Check("tela girada fica em pé, jeito " + t + ": " + spot, spot == new int[] { 0, 0, 3, 15, 12 }[t]); } Chip_.Drop(ref dye); Chip_.Drop(ref side);
+                    IntPtr dye = Lit_(chip, new float[] { 80, 80, 80, 80 }, true), side = chip.New(4, 4, false); for (int t = 1; t < 5; t++) { x.Paint(dye, side, 87, Shade.Plain, t, 1, 1, new int[] { 0, 0, 4, 4 }, null); o = Seen_(chip, side, 4); int spot = -1; for (int i = 0; i < 16; i++) if (o[i * 4 + 2] > 200) spot = i; Check("tela girada fica em pé, jeito " + t + ": " + spot, spot == new int[] { 0, 0, 3, 15, 12 }[t]); } BoxBox.Chip_.Drop(ref dye); BoxBox.Chip_.Drop(ref side);
                     IntPtr ten = IntPtr.Zero; try { ten = chip.New(4, 4, false, 104); } catch (TapeTrouble) { } if (ten == IntPtr.Zero) Check("este Windows não desenha em dez bits pelo processador, então o HDR guardado não foi conferido aqui", true);
-                    else { x.Paint(from, ten, 56, Shade.Luma, 0, 1, 1, new int[] { 0, 0, 4, 4 }, new float[] { 4096 / 65535f, 0, 0, 0 }); x.Paint(from, ten, 35, Shade.Chroma, 0, 1, 1, new int[] { 0, 0, 2, 2 }, new float[] { .5f, .5f, 0, 0 }); o = Seen_(chip, ten, 2, 104); int low = BitConverter.ToUInt16(o, 0) >> 6, high = BitConverter.ToUInt16(o, 16) >> 6; Check("HDR guardado: 80 nits " + low + ", 1000 nits " + high, Math.Abs(low - 490) <= 2 && Math.Abs(high - 723) <= 2); Chip_.Drop(ref ten); } Chip_.Drop(ref from); Chip_.Drop(ref to);
+                    else { x.Paint(from, ten, 56, Shade.Luma, 0, 1, 1, new int[] { 0, 0, 4, 4 }, new float[] { 4096 / 65535f, 0, 0, 0 }); x.Paint(from, ten, 35, Shade.Chroma, 0, 1, 1, new int[] { 0, 0, 2, 2 }, new float[] { .5f, .5f, 0, 0 }); o = Seen_(chip, ten, 2, 104); int low = BitConverter.ToUInt16(o, 0) >> 6, high = BitConverter.ToUInt16(o, 16) >> 6; Check("HDR guardado: 80 nits " + low + ", 1000 nits " + high, Math.Abs(low - 490) <= 2 && Math.Abs(high - 723) <= 2); BoxBox.Chip_.Drop(ref ten); } BoxBox.Chip_.Drop(ref from); BoxBox.Chip_.Drop(ref to);
                 }
             }
             catch (TapeTrouble e) { Check("este Windows não desenha pelo processador, então as cores não foram conferidas: " + e.Message, e.Message.Contains("D3D11")); }
         }
         /// A copy of a screen four by four, with a brightness for each line, or black with one red place at the first corner.
-        static IntPtr Lit_(Chip_ c, float[] nits, bool corner = false)
+        static IntPtr Lit_(BoxBox.Chip_ c, float[] nits, bool corner = false)
         {
-            IntPtr t = c.New(4, 4, false, 10), pen = c.New(4, 4, true, 10); Chip_.Mapped m = c.Open(pen, true); for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) for (int k = 0; k < 4; k++) { float v = k == 3 ? 1 : corner ? k == 0 && x == 0 && y == 0 ? 1 : 0 : nits[y] / 80; Marshal.WriteInt16(m.Data, y * m.Row + x * 8 + k * 2, Half_(v)); } c.Close(pen); c.Paste(t, pen); Chip_.Drop(ref pen); return t;
+            IntPtr t = c.New(4, 4, false, 10), pen = c.New(4, 4, true, 10); BoxBox.Chip_.Mapped m = c.Open(pen, true); for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) for (int k = 0; k < 4; k++) { float v = k == 3 ? 1 : corner ? k == 0 && x == 0 && y == 0 ? 1 : 0 : nits[y] / 80; Marshal.WriteInt16(m.Data, y * m.Row + x * 8 + k * 2, Half_(v)); } c.Close(pen); c.Paste(t, pen); BoxBox.Chip_.Drop(ref pen); return t;
         }
         /// A number in sixteen bits: sign, five of size and ten of the rest.
         static short Half_(float v) { if (v <= 0) return 0; int e = (int)Math.Floor(Math.Log(v, 2)); return (short)(e + 15 << 10 | (int)Math.Round((v / Math.Pow(2, e) - 1) * 1024)); }
-        static byte[] Seen_(Chip_ c, IntPtr t, int each, int format = 87) { IntPtr s = c.New(4, 4, true, format); c.Paste(s, t); Chip_.Mapped m = c.Open(s, false); byte[] b = new byte[4 * 4 * each]; for (int y = 0; y < 4; y++) Marshal.Copy(new IntPtr(m.Data.ToInt64() + y * m.Row), b, y * 4 * each, 4 * each); c.Close(s); Chip_.Drop(ref s); return b; }
+        static byte[] Seen_(BoxBox.Chip_ c, IntPtr t, int each, int format = 87) { IntPtr s = c.New(4, 4, true, format); c.Paste(s, t); BoxBox.Chip_.Mapped m = c.Open(s, false); byte[] b = new byte[4 * 4 * each]; for (int y = 0; y < 4; y++) Marshal.Copy(new IntPtr(m.Data.ToInt64() + y * m.Row), b, y * 4 * each, 4 * each); c.Close(s); BoxBox.Chip_.Drop(ref s); return b; }
         static short[] Flat_(short v) { short[] s = new short[960]; for (int i = 0; i < s.Length; i++) s[i] = v; return s; }
         /// A picture made here, compressed by the processor and written by Windows itself. No screen is copied and no graphics chip works.
         sealed class Painted : ILens, IPicture
