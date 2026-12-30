@@ -2,18 +2,11 @@
 # antes: e4be8ea
 hud
 hud:o2 pt
+hud:o2:avisos pt
 hud:o3 pt
-hud:o3:cores
-hud:o2:avisos
-hud:o2:atalhos
-hud:o2:atalhos:x2 pt
-hud:o2:cores:x2 pt
-hud:o4 pt
-hud:o4:w=900:h=620 pt
 games:bfsel
 games pt
 games:bfsel:mudo pt
-games:bfsel:x2 pt
 machine pt
 machine:falha pt
 machine:aponta pt
@@ -21,4 +14,13 @@ day pt
 day:new pt
 day:falha pt
 now pt
+now:gta pt
+now:new pt
+now:falha pt
+talk pt
+talk:new pt
+talk:steps pt
+talk:falha pt
 now:larguras
+now:new:larguras
+now:falha:larguras

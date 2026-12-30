@@ -9608,3 +9608,4 @@ Ligar o overlay	Turn on the overlay
 Desligado. Ligado, ele fica assim.	Off. Turned on, it looks like this.
 Ou arraste o painel na imagem ao lado.	Or drag the panel in the picture beside it.
 Partes dos ajustes	Parts of the settings
+ é a indicada para este computador, mas falta espaço no disco para baixar.	 is the one for this computer, but there is not enough disk space to download it.
