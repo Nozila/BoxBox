@@ -12,8 +12,8 @@ namespace BoxBox
         public Skin With(uint cpu, uint gpu) { Skin s = (Skin)MemberwiseClone(); if (cpu != 0) { if (s.Good == s.Cpu) s.Good = cpu; s.Cpu = cpu; } if (gpu != 0) s.Gpu = gpu; return s; }
         /// The order of the fields above.
         internal Skin(string all) { string[] p = all.Split(' '); uint[] v = new uint[18]; for (int i = 0; i < p.Length; i++) v[i] = Convert.ToUInt32(p[i], 16); A1 = v[0]; A2 = v[1]; B = v[2]; Head1 = v[3]; Head2 = v[4]; Eye1 = v[5]; Eye2 = v[6]; EyeHot = v[7]; Accent = v[8]; Cpu = v[9]; Gpu = v[10]; Hot = v[11]; Bad = v[12]; Body = v[13]; Card = v[14]; Glow1 = v[15]; Glow2 = v[16]; Good = p.Length > 17 ? v[17] : Cpu; }
-        /// The band of the tyre tells the state by its color, the way a compound does: the palette's own while it waits or works, white listening, green better, purple a record, grey out of the way or broken.
-        public uint Band(Mood m) { return m == Mood.Listening ? 0xFFFFFF : m == Mood.Better ? 0x16C784 : m == Mood.Record ? 0xB65CFF : m == Mood.Focus || m == Mood.Hurt ? 0x8B8F96 : A1; }
+        /// The band of the tyre tells the state by its color, the way a compound does: the palette's own while it waits or works, white listening, green better, purple a record, grey out of the way, broken or in the wrong.
+        public uint Band(Mood m) { return m == Mood.Listening ? 0xFFFFFF : m == Mood.Better || m == Mood.Proud || m == Mood.Relieved || m == Mood.Party ? 0x16C784 : m == Mood.Record ? 0xB65CFF : m == Mood.Focus || m == Mood.Hurt || m == Mood.Sheepish ? 0x8B8F96 : A1; }
     }
     /// The colors of the house, for a dark and a light Windows. There is only one palette and one form: the identity is not a setting, and whatever name an older file has opens in this one.
     public sealed class Palette

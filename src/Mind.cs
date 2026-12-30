@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace BoxBox
 {
-    public enum Mood { Calm, Asleep, Focus, Hot, Startled, Hurt, Happy, Thinking, Listening, Better, Record } // Better and Record only after a measurement says so, or a task that ended well
-
     /// One thing the assistant can say, with the face that goes with it.
     public sealed class Thought { public Mood Mood; public string Title, Text; public Thought(Mood m, string title, string text) { Mood = m; Title = title; Text = text; } }
 
