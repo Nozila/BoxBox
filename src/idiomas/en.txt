@@ -10463,3 +10463,54 @@ Quarto	Bedroom
 Velocidade, em Mb/s	Speed, in Mb/s
 A outra, agora	The other, now
 Nada espera por você.	Nothing waits for you.
+Canais em volta	Channels around
+A conexão está normal	The connection is normal
+ Também: 	 Also: 
+; e mais 	; and more: 
+Agora ela responde em {0}.	Now it answers in {0}.
+nenhuma vez	no times
+1 falha curta nos últimos 5 minutos	1 short failure in the last 5 minutes
+{0} falhas curtas nos últimos 5 minutos	{0} short failures in the last 5 minutes
+O firewall do Windows está desligado	The Windows firewall is off
+Nada filtra quem chega a este computador.	Nothing filters who reaches this computer.
+A internet caiu 1 vez em 24 horas	The internet dropped once in 24 hours
+A internet caiu {0} vezes em 24 horas	The internet dropped {0} times in 24 hours
+Ainda não sei se isso é comum aqui.	I don't know yet if this is common here.
+No dia anterior, caiu {0}.	The day before, drops: {0}.
+Nos {0} dias anteriores, caiu {1}.	In the {0} days before, drops: {1}.
+Somam {0} segundos sem resposta da internet.	They add up to {0} seconds with no answer from the internet.
+A internet está mais lenta que nos dias anteriores	The internet is slower than in the days before
+Nas últimas 24 horas respondeu em {0}; antes, em {1}.	In the last 24 hours it answered in {0}; before, in {1}.
+O caminho até o roteador piorou	The way to the router got worse
+Mais perguntas ficaram sem resposta que antes	More questions got no answer than before
+Foram {0} nas últimas 24 horas, contra {1} nos dias anteriores.	They were {0} in the last 24 hours, against {1} in the days before.
+O sinal do Wi-Fi chega fraco	The Wi-Fi signal arrives weak
+A {0} dBm, a conexão pode falhar.	At {0} dBm, the connection may fail.
+A internet demora mais com a linha ocupada	The internet takes longer with the line busy
+Com {0} passando, a resposta sobe {1}.	With {0} passing, the response goes up {1}.
+O cabo segura a velocidade em 100 Mb/s	The cable holds the speed at 100 Mb/s
+Um cabo antigo ou com fio partido faz isso.	An old cable or one with a broken wire does this.
+o caminho até o roteador falha	the way to the router fails
+o provedor responde mal	the provider answers badly
+o servidor de nomes responde mal	the name server answers badly
+há 1 risco de segurança aberto	there is 1 open security risk
+há {0} riscos de segurança abertos	there are {0} open security risks
+o firewall do Windows está desligado	the Windows firewall is off
+a internet caiu 1 vez em 24 horas	the internet dropped once in 24 hours
+a internet caiu {0} vezes em 24 horas	the internet dropped {0} times in 24 hours
+a resposta piorou desde ontem	the response got worse since yesterday
+o caminho até o roteador piorou desde ontem	the way to the router got worse since yesterday
+mais perguntas sem resposta que antes	more questions with no answer than before
+o sinal do Wi-Fi chega fraco	the Wi-Fi signal arrives weak
+a resposta demora com a linha ocupada	the response takes longer with the line busy
+o cabo limita a 100 Mb/s	the cable limits to 100 Mb/s
+Pôr senha no Wi-Fi	Put a password on the Wi-Fi
+Quem estiver perto entra na sua rede. A senha é posta no painel do roteador.	Anyone nearby gets into your network. The password is set in the router panel.
+Mostrar as quedas ao provedor	Show the drops to the provider
+Com dia e hora, prontas para colar no atendimento.	With day and time, ready to paste in the support chat.
+ dias antes	 days before
+O valor do meio dos {0} dias medidos antes das últimas 24 horas.	The middle value of the {0} days measured before the last 24 hours.
+Até 2 min	Up to 2 min
+Últimas 24 h	Last 24 h
+Queda mais longa	Longest drop
+Os números são a ordem em que as câmeras viram, e não o caminho exato.	The numbers are the order in which the cameras saw, not the exact path.

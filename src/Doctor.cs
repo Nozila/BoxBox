@@ -14,6 +14,20 @@ namespace BoxBox
     /// The channel in use against the best one of the same band.
     sealed class Lane_ { public int Own, Best, OwnRivals, BestRivals, OwnLoud, BestLoud; /* the loudest of the others, in dBm */ public bool Move; }
 
+    /// The last 24 hours beside the days before them. Known only when there are enough days to compare with.
+    sealed class Change_
+    {
+        public bool Known; public double Net = -1, NetWas = -1, Gate = -1, GateWas = -1, Dns = -1, DnsWas = -1, Lost = -1, LostWas = -1; public int Falls, FallsWas, Days, Longest, LongestWas; /* seconds of the longest fall */ public bool Router; /* in every fall of the day the router was silent too */
+        public double Each { get { return FallsWas / (double)Math.Max(1, Days); } }
+        public bool Slower { get { return Known && Doctor_.Slow(Net, NetWas, 1.25, 3); } } public bool GateSlower { get { return Known && Doctor_.Slow(Gate, GateWas, 1.5, 2); } } public bool MoreLost { get { return Known && Lost > LostWas + .01; } }
+        /// Without days to compare with, any fall is worth telling.
+        public bool MoreFalls { get { return Falls > 0 && (!Known || Falls > Each + .5); } }
+    }
+    /// Everything the page shows that may be wrong, in one place.
+    sealed class Signs_ { public List<Leg_> Way = new List<Leg_>(); public bool Down, Naked; /* the firewall is off */ public Change_ Since = new Change_(); public int Silences, Doors, Rssi; public double Busy = -1, Cable; }
+    /// One thing that is wrong. Level: 1 to watch, 2 serious.
+    sealed class Mark_ { public string Id; public int Level; }
+
     /// The conclusions of the network, made only of what was measured. Nothing here knows any brand, plan or price: the measure of each network is itself.
     static class Doctor_
     {
@@ -36,6 +50,22 @@ namespace BoxBox
         }
         /// The first stretch that fails, because what comes after it depends on it; if none does, the first that is above what is common.
         internal static Leg_ Worst(List<Leg_> l) { return l.Find(delegate(Leg_ s) { return s.Grade == 2; }) ?? l.Find(delegate(Leg_ s) { return s.Grade == 1; }); }
+
+        // ---- one rule for the whole page: no card takes a colour of warning without a mark here, and the big sentence only says normal when there is none
+        /// What is wrong, the first being what the big sentence says: what fails now, what is exposed, and then what got worse than usual.
+        internal static List<Mark_> Marks(Signs_ x)
+        {
+            List<Mark_> l = new List<Mark_>(); Action<string, int> put = delegate(string id, int level) { if (level > 0) l.Add(new Mark_ { Id = id, Level = level }); }; put("down", x.Down ? 2 : 0); foreach (Leg_ g in x.Way) put(g.Id, g.Grade); put("door", x.Doors > 0 ? 2 : 0); put("naked", x.Naked ? 2 : 0); put("falls", x.Since.MoreFalls ? 1 : 0); put("silence", x.Silences > 0 && !x.Down ? 1 : 0); put("slower", x.Since.Slower ? 1 : 0); put("gateslower", x.Since.GateSlower ? 1 : 0); put("lost", x.Since.MoreLost ? 1 : 0); put("weak", x.Rssi == 0 || x.Rssi >= -70 ? 0 : x.Rssi < -75 ? 2 : 1); put("busy", x.Busy >= 30 ? 1 : 0); put("cable", x.Cable > 1 && x.Cable < 101 ? 1 : 0); List<Mark_> r = l.FindAll(delegate(Mark_ m) { return m.Level == 2; }); r.AddRange(l.FindAll(delegate(Mark_ m) { return m.Level == 1; })); return r;
+        }
+        /// The colour of what belongs to a mark. Without the mark, no colour.
+        internal static string Ink(List<Mark_> l, string id, string calm = "Text") { Mark_ m = l.Find(delegate(Mark_ x) { return x.Id == id; }); return m == null ? calm : m.Level == 2 ? "Bad" : "Hot"; }
+        /// The times when nobody answered for two seconds or more in a row. A single question that gets lost happens in every network. seconds: how many they add up to.
+        internal static int Silences(List<Pulse_> l, out int seconds) { int n = 0, run = 0; seconds = 0; for (int i = 0; i <= l.Count; i++) { if (i < l.Count && l[i].Out == -1) { run++; continue; } if (run >= 2) { n++; seconds += run; } run = 0; } return n; }
+        internal static Change_ Since(List<Pulse_> weeks, DateTime now)
+        {
+            DateTime cut = now.AddHours(-24); List<Pulse_> day = weeks.FindAll(delegate(Pulse_ p) { return p.At > cut; }), was = weeks.FindAll(delegate(Pulse_ p) { return p.At <= cut; }); HashSet<int> days = new HashSet<int>(); foreach (Pulse_ p in was) days.Add((int)(cut - p.At).TotalDays); Change_ c = new Change_ { Known = day.Count >= 10 && was.Count >= Enough, Days = days.Count }; List<Break_> a = Nerve.Breaks(day), b = Nerve.Breaks(was); c.Falls = a.Count; c.FallsWas = b.Count; c.Router = a.Count > 0 && a.TrueForAll(delegate(Break_ x) { return x.Router; }); foreach (Break_ x in a) c.Longest = Math.Max(c.Longest, (int)(x.To - x.From).TotalSeconds); foreach (Break_ x in b) c.LongestWas = Math.Max(c.LongestWas, (int)(x.To - x.From).TotalSeconds);
+            c.Net = Of(day, 1); c.NetWas = Of(was, 1); c.Gate = Of(day, 0); c.GateWas = Of(was, 0); c.Dns = Of(day, 2); c.DnsWas = Of(was, 2); c.Lost = Nerve.Lost(day, false); c.LostWas = Nerve.Lost(was, false); return c;
+        }
 
         /// How the answers get when the line is busy, out of what already passed by: nothing is downloaded to know it. null while the line was not busy enough.
         internal static Burden Full(List<Pulse_> l)

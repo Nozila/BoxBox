@@ -2,7 +2,14 @@
 # antes: a282e5d
 net:h=1700:x2
 net:aba=2:foco=canal:h=1700:x2 pt
+net:foco=normal:h=1500:x2 pt
 net:foco=dia:h=1700 pt
+net:foco=semana:h=1700 pt
+net:foco=wifi:h=1000 pt
+net:light:h=1500 pt
+net:vazio:h=1500 pt
+net:aba=1:h=1500 pt
+net:w=1920:h=1040 pt
 net:lendo:h=1500 pt
 net:falha:h=1500 pt
 net:muitos:h=2100 pt
