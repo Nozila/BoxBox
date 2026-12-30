@@ -36,6 +36,13 @@ namespace BoxBox
                     say("abre o navegador", null); bool thinks = seen.State == Musing.Thinking && seen.Live; say("não, deixa pra lá", "abre o navegador"); Check("desistir no meio: a linha viva some", thinks && seen.State == Musing.None && !seen.Live);
                     say("abre a pasta", null); thinks = seen.State == Musing.Thinking; Doubt.Ended("e apaga tudo", true); say("e apaga tudo", "abre a pasta"); Check("juntou, e agora espera um sim: não diz que está pensando", thinks && seen.State == Musing.None); Doubt.Ended("", false);
                     Reach r = Reach.One; int game = r.Game, none = r.Order; try { r.Game = 0; host.Stats = new Stats(); r.Send(Reach.Heard); /* the bar is on its way, so none is started here */ say("compara dois teclados", null); r.Game = 4; e.Shown(DateTime.Now.AddSeconds(16)); Check("abriu um jogo no meio: a barra sai, e o aviso passa a ir por cima do jogo", Soon_(delegate { return (Diary.Load(System.IO.Path.Combine(dir, Diary.Name)).Show ?? "").StartsWith(Lang.T("Pensando")); })); } finally { r.Game = game; none = r.Order; }
+                    Func<string> told = delegate { return Diary.Load(System.IO.Path.Combine(dir, Diary.Name)).Show ?? ""; }; try
+                    {
+                        r.Game = 0; r.Send(Reach.Heard); say("compara dois monitores", null); e.Shown(DateTime.Now); string calm = told(); seen.Refuse(); e.Shown(DateTime.Now); Check("a barra está ocupada: o que ele entendeu vai no balão", !calm.Contains("monitores") && Soon_(delegate { return told().Contains("dois monitores"); }));
+                        none = r.Order; r.Send(Reach.Heard); say("compara dois mouses", null); seen.See(); e.Shown(DateTime.Now.AddSeconds(9)); System.Threading.Thread.Sleep(300); Check("a barra mostra: o balão não repete", !told().Contains("mouses"));
+                        none = r.Order; r.Send(Reach.Heard); say("compara dois fones", null); seen.End(Musing.Done, "O segundo é mais leve."); e.Shown(DateTime.Now.AddSeconds(9)); Check("a barra nunca abriu, e a resposta já veio: ela aparece no balão", Soon_(delegate { return told() == "O segundo é mais leve."; }));
+                    }
+                    finally { r.Game = game; none = r.Order; }
                 }
             }
             finally { Musing.Channel = was; Pulse.Channel = pulse; Doubt.Learn(new Diary()); try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { } catch (UnauthorizedAccessException) { } }
