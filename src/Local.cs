@@ -190,6 +190,8 @@ namespace BoxBox
         internal bool Spared { get { return V.ReadInt32(20) == 1 && Alive; } }
         /// How many conversations it keeps at once: 1, or 2 when a test asked for it and it fitted. 0: it is not working.
         internal int Places { get { return Model == null ? 0 : Math.Max(1, V.ReadInt32(24)); } }
+        /// Which engine this is: another number means that it closed and opened, and remembers nothing. 0: none is open.
+        internal int Born { get { return Model == null ? 0 : V.ReadInt32(0); } }
         public string Model { get { return Alive && V.ReadInt32(16) == Working ? Text(96, 128) : null; } }
         bool Alive { get { int id = V.ReadInt32(0); if (id == 0) return false; try { using (Process p = Process.GetProcessById(id)) return !p.HasExited && p.ProcessName == Process.GetCurrentProcess().ProcessName; } catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (System.ComponentModel.Win32Exception) { return false; } } }
         EventWaitHandle Leave { get { return new EventWaitHandle(false, EventResetMode.AutoReset, Channel + ".Leave"); } }
