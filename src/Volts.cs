@@ -53,14 +53,19 @@ namespace BoxBox
         /// null and a reason in code when this driver or this chip does not answer the way it is expected to.
         [HandleProcessCorruptedStateExceptions] public List<VoltPoint> Read(out int code)
         {
-            try { byte[] a, b, c; code = Take(out a, out b, out c); if (code != 0) return null; List<VoltPoint> l = Parse(a, b, c); if (l == null) code = -996; return l; } catch (AccessViolationException) { CardLib.Fell(); code = CardLib.Old; } catch (DllNotFoundException) { code = -999; } catch (EntryPointNotFoundException) { code = -998; } return null;
+            try { byte[] a, b, c; code = Take(out a, out b, out c); if (code != 0) return null; List<VoltPoint> l = Parse(a, b, c); if (l == null) code = -996; else if (Moved(a)) code = ReadOnly; return l; } catch (AccessViolationException) { CardLib.Fell(); code = CardLib.Old; } catch (DllNotFoundException) { code = -999; } catch (EntryPointNotFoundException) { code = -998; } return null;
         }
+        /// Newer drivers (610.88 was the first one seen here) say what each point belongs to in the first two numbers of the line, and not in the last two. The clocks and the voltages stayed where they were.
+        /// Where that driver keeps what is added to each point could not be confirmed, because nothing was added to any. So this curve is shown and never written.
+        internal const int ReadOnly = -994;
+        internal static bool Moved(byte[] info) { bool old = false, now = false; for (int i = 0; i < Slots; i++) { if ((info[4 + i / 8] & 1 << i % 8) == 0) continue; int at = Head + i * InfoStep; old |= BitConverter.ToInt32(info, at + 20) == 1; now |= BitConverter.ToInt32(info, at) == 0 && BitConverter.ToInt32(info, at + 4) == 1; } return now && !old; }
+        static bool Core(byte[] info, int i, bool moved) { int at = Head + i * InfoStep; return (info[4 + i / 8] & 1 << i % 8) != 0 && (moved ? BitConverter.ToInt32(info, at) == 0 && BitConverter.ToInt32(info, at + 4) == 1 : BitConverter.ToInt32(info, at + 16) != 1 && BitConverter.ToInt32(info, at + 20) == 1); }
         /// Only points of the graphics clock: the same table also has the ones of the memory. A curve that does not climb with the voltage was read wrong, and none is better than a wrong one.
         internal static List<VoltPoint> Parse(byte[] info, byte[] status, byte[] control)
         {
-            List<VoltPoint> l = new List<VoltPoint>(); for (int i = 0; i < Slots; i++)
+            bool moved = Moved(info); List<VoltPoint> l = new List<VoltPoint>(); for (int i = 0; i < Slots; i++)
             {
-                if ((info[4 + i / 8] & 1 << i % 8) == 0 || BitConverter.ToInt32(info, Head + i * InfoStep + 16) == 1 || BitConverter.ToInt32(info, Head + i * InfoStep + 20) != 1) continue; VoltPoint p = new VoltPoint(); p.Index = i; int khz = BitConverter.ToInt32(status, Head + i * StatusStep + 4), uv = BitConverter.ToInt32(status, Head + i * StatusStep + 8), shift = BitConverter.ToInt32(control, Head + i * ControlStep + ShiftAt);
+                if (!Core(info, i, moved)) continue; if (moved) for (int k = 0; k < ControlStep; k += 4) if (BitConverter.ToInt32(control, Head + i * ControlStep + k) != 0) return null; /* something is added here, and it is not known what */ VoltPoint p = new VoltPoint(); p.Index = i; int khz = BitConverter.ToInt32(status, Head + i * StatusStep + 4), uv = BitConverter.ToInt32(status, Head + i * StatusStep + 8), shift = BitConverter.ToInt32(control, Head + i * ControlStep + ShiftAt);
                 if (khz == 0 && uv == 0) continue; if (khz < 50000 || khz > 6000000 || uv < 300000 || uv > 1500000 || Math.Abs((long)shift) > 3000000) return null; p.Mv = (int)Math.Round(uv / 1000.0); p.Shift = (int)Math.Round(shift / 1000.0); p.Mhz = (int)Math.Round((khz - (long)shift) / 1000.0); l.Add(p);
             }
             for (int i = 1; i < l.Count; i++) if (l[i].Mv <= l[i - 1].Mv || l[i].Now < l[i - 1].Now - 30) return null; return l.Count < 10 || l.Count > VoltPlan.Most ? null : l;
@@ -78,7 +83,7 @@ namespace BoxBox
         {
             try
             {
-                byte[] a, b, c; int r = Take(out a, out b, out c); if (r != 0) return r; List<VoltPoint> l = Parse(a, b, c); if (l == null) return -996; int known = 0; foreach (int mv in want.Keys) if (l.Exists(delegate(VoltPoint p) { return p.Mv == mv; })) known++; if (known < want.Count) return -995; // drawn on another chip, or on a curve that changed with the driver
+                byte[] a, b, c; int r = Take(out a, out b, out c); if (r != 0) return r; if (Moved(a)) return ReadOnly; List<VoltPoint> l = Parse(a, b, c); if (l == null) return -996; int known = 0; foreach (int mv in want.Keys) if (l.Exists(delegate(VoltPoint p) { return p.Mv == mv; })) known++; if (known < want.Count) return -995; // drawn on another chip, or on a curve that changed with the driver
                 if (original == null) original = c; byte[] put = Lay(c, l, want); r = Call<Pass>(0x0733E009)(chip, put); if (r != 0) { Restore(); return r; } int code; List<VoltPoint> back = Read(out code); if (back == null) { Restore(); return code; }
                 if (!Fits(back, want)) { Restore(); return -997; } return 0;
             }
@@ -89,7 +94,7 @@ namespace BoxBox
             if (original == null) return 0; try { byte[] a, b, c; int r = Take(out a, out b, out c); if (r != 0) return r; List<VoltPoint> l = Parse(a, b, c); byte[] put = (byte[])original.Clone(); Array.Clear(put, 4, 32); if (l != null) foreach (VoltPoint p in l) put[4 + p.Index / 8] |= (byte)(1 << p.Index % 8); else for (int i = 0; i < Slots; i++) if (BitConverter.ToInt32(a, Head + i * InfoStep + 20) == 1) put[4 + i / 8] |= (byte)(a[4 + i / 8] & 1 << i % 8); r = Call<Pass>(0x0733E009)(chip, put); if (r == 0) original = null; return r; } catch (AccessViolationException) { CardLib.Fell(); return CardLib.Old; } catch (DllNotFoundException) { return -999; } catch (EntryPointNotFoundException) { return -998; }
         }
         /// Why there is no curve, for the person.
-        public static string Why(int code) { return CardLib.Gone && code == CardLib.Old ? Lang.T("O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.") : code == -999 ? Lang.T("O driver da NVIDIA não está neste computador.") : code == -998 || code == -9 || code == -104 ? Lang.T("Este driver não oferece a curva ponto a ponto.") : code == -996 ? Lang.T("A curva veio num formato que não reconheço, então prefiro não mexer.") : code == -995 ? Lang.T("A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.") : code == -997 ? Lang.T("O driver não guardou a curva pedida. Voltei ao original.") : code == -137 ? Lang.T("O driver pediu a parte com permissão.") : Lang.T("O driver da NVIDIA recusou a curva (código ") + code + ")."; }
+        public static string Why(int code) { return CardLib.Gone && code == CardLib.Old ? Lang.T("O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.") : code == -999 ? Lang.T("O driver da NVIDIA não está neste computador.") : code == -998 || code == -9 || code == -104 ? Lang.T("Este driver não oferece a curva ponto a ponto.") : code == -996 ? Lang.T("A curva veio num formato que não reconheço, então prefiro não mexer.") : code == ReadOnly ? Lang.T("Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar com segurança. Por enquanto ela é só para ver.") : code == -995 ? Lang.T("A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.") : code == -997 ? Lang.T("O driver não guardou a curva pedida. Voltei ao original.") : code == -137 ? Lang.T("O driver pediu a parte com permissão.") : Lang.T("O driver da NVIDIA recusou a curva (código ") + code + ")."; }
     }
 
     /// The side that asks for a curve. Apart from IGpu, because only NVIDIA's chips have it.

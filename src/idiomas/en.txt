@@ -742,7 +742,6 @@ Abra um jogo primeiro. O benchmark grava o jogo que está rodando.	Open a game f
 Abre buymeacoffee.com/vess no navegador	Opens buymeacoffee.com/vess in the browser
 Abre programas e clica por você quando pedir de longe. As perguntas dele chegam no celular. Quem estiver com o seu celular desbloqueado também poderá pedir.	Opens programs and clicks for you when you ask from afar. Its questions arrive on your phone. Anyone with your unlocked phone can ask too.
 Abre programas e sites	Opens programs and websites
-Abri o ThrottleStop para cuidar disso.	I opened ThrottleStop to take care of it.
 Abrindo 	Opening 
 Abrindo a ligação…	Opening the connection…
 Abrindo o microfone…	Opening the microphone…
@@ -7893,7 +7892,6 @@ De onde veio	Where it came from
 Jogos menores	Smaller games
 Outros arquivos	Other files
 Livres	Free
-Menos de 1% do disco 	Less than 1% of disk 
 % do disco 	% of disk 
 Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede, liga ou abre algo que precisa dela: tempo, cotação, agenda, amigos, preços e fichas de jogos e a inteligência artificial com a sua chave. A versão nova, a lista de onde ficam os salvos e as novidades de drivers, jogos e modelos vêm sozinhas, e dá para desligar acima.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask for, turn on or open something that needs it: weather, exchange rates, calendar, friends, game prices and pages, and the AI with your key. New versions, the list of save locations and news about drivers, games and models come automatically, and you can turn that off above.
 Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Com internet ela vem sozinha; tente de novo.	Part of this copy is from the Windows Registry, and without the list of locations I can't check whether it belongs to this game. With internet it downloads automatically; try again.
@@ -8745,7 +8743,6 @@ Ver a lista	See the list
 Coloque um jogo na lista de desejos da GOG e ele aparece aqui com o preço.	Put a game on your GOG wish list and it shows up here with its price.
 Perguntando à GOG.	Asking GOG.
 A da Epic fica de fora: ela só abre com a sua conta conectada, e o Box Box não pede a sua senha.	Epic's is left out: it only opens with your account signed in, and Box Box doesn't ask for your password.
-Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	I followed {0} of this game, but without FPS: in the matches measured it didn't report its frames to Windows, which is common in online games with anti-cheat. I did measure temperature, clock and usage. Without FPS I don't recommend settings. To measure, play 5 minutes of the campaign or of the game's own performance test, if it has one.
 O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is the processor's work: one level lower leaves more processor for the game, without taking away any of its power. Record a test before and another after.
 Feitas	Done
 Mover	Move
@@ -9499,8 +9496,6 @@ Distância e quantidade de personagens pesam nele. Resolução, quase nada.	View
 Esta partida não guardou os quadros.	This session has no frame record.
 Este jogo não deixa contar os quadros	This game doesn't let me count frames
 Jogando há {0}	Playing for {0}
-Limite da placa	Limited by the card
-Limite do processador	Limited by the CPU
 Livres de {0} GB	Free of {0} GB
 Medindo	Measuring
 O jogo rende menos assim	Games run slower like this
@@ -9511,7 +9506,7 @@ Preciso de pelo menos um minuto de jogo medido.	I need at least one measured min
 Processador e placa se revezaram.	The processor and the card took turns.
 Resolução, sombras e efeitos pesam nela.	Resolution, shadows and effects weigh on it.
 Sem engasgos	No stutters
-Ventoinha a {0}	Fan at {0}
+Ventoinha a {0} rpm	Fan at {0} rpm
 Ventoinha parada	Fan stopped
 paradas agora	stopped now
 falta 1 partida para comparar o processador	1 more session to compare the processor
@@ -9561,16 +9556,10 @@ O que eu guardo para você?	What should I keep for you?
 Leio o arquivo outra vez agora.	I read the file again now.
 Que horas são em Tóquio?	What time is it in Tokyo?
 Acompanhadas aqui	Followed here
-Processador, pico de {0}°	Processor, peak {0}°
-Placa, pico de {0}°	Graphics card, peak {0}°
-GHz no processador	GHz on the processor
- min com leitura	 min of readings
 O processador ficou no teto de calor em {0} do tempo	The processor sat at its heat ceiling {0} of the time
 Nesses momentos a placa tinha folga. Sem o FPS não dá para dizer quanto isso custou.	The card had room to spare then. Without the FPS there is no telling how much it cost.
-A placa ficou cheia em {0} do tempo	The card was full {0} of the time
-Ela trabalhou a 95% ou mais. Sem o FPS não dá para dizer quanto isso custou.	It ran at 95% or more. Without the FPS there is no telling how much it cost.
 Este jogo não informou o FPS ao Windows	This game did not report its FPS to Windows
-É comum em jogo online com anti-cheat. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	That's common in online games with anti-cheat. To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one.
+Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver. É comum em jogo online com anti-cheat.	To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one. It's common in online games with anti-cheat.
 Ainda não acompanhei nenhuma partida dele aqui. As horas acima vêm da loja.	I haven't followed a match of it here yet. The hours above come from the store.
 Ainda não acompanhei nenhuma partida dele aqui.	I haven't followed a match of it here yet.
 1 aparelho na sua rede	1 device on your network
@@ -9685,3 +9674,49 @@ Como me chamar	How to call me
 Deve ser um celular ou notebook: os novos escondem a marca.	Probably a phone or laptop: new ones hide their brand.
 Se é de alguém da casa, dê um nome. Se ninguém conhece, troque a senha do Wi-Fi.	If it belongs to someone at home, name it. If no one knows it, change the Wi-Fi password.
  de §jogos	 from 
+Desenho de casa no Paint	House drawing in Paint
+Desenha uma casa no Paint	Draw a house in Paint
+Fiz as paredes e o telhado. A janela saiu fora do lugar.	I drew the walls and the roof. The window came out in the wrong place.
+Fotos da viagem por mês	Trip photos by month
+Separa as fotos da viagem por mês	Sort the trip photos by month
+Três fotos não têm data. Deixo na pasta de dezembro?	Three photos have no date. Shall I leave them in the December folder?
+Esta conta do Windows não é de administrador, então não consigo abrir o ThrottleStop por aqui.	This Windows account isn't an administrator, so I can't open ThrottleStop from here.
+Não abro o ThrottleStop sozinho: o arquivo encontrado não tem a assinatura da TechPowerUp, que o publica, e estava em uma pasta que qualquer programa pode mudar. Baixe da página oficial, abra e toque em Liberar, ou continue abrindo você.	I won't open ThrottleStop by myself: the file I found isn't signed by TechPowerUp, its publisher, and it was in a folder any program can change. Download it from the official page, open it and press Allow, or keep opening it yourself.
+Pedi ao Windows para abrir o ThrottleStop, que cuida disso.	I asked Windows to open ThrottleStop, which takes care of it.
+Não pedi a permissão. A variável 	I didn't ask for permission. The variable 
+, na sua conta do Windows, pode fazer outro programa entrar junto com o Box Box. Se você não a usa, apague em Editar as variáveis de ambiente para sua conta e tente de novo.	, in your Windows account, can let another program in together with Box Box. If you don't use it, delete it in Edit environment variables for your account and try again.
+Não pedi a permissão. O arquivo 	I didn't ask for permission. The file 
+, na pasta do Box Box, não é meu e pode fazer outro programa entrar junto. Tire esse arquivo de lá e tente de novo.	, in the Box Box folder, isn't mine and can let another program in. Move that file out and try again.
+Algo na sua conta do Windows ou na pasta do Box Box tentaria entrar junto com a permissão, então não instalei nada.	Something in your Windows account or in the Box Box folder would have come in with the permission, so I installed nothing.
+{0} do tempo	{0} of the time
+Processador segurou	Processor held it
+Placa segurou	Card held it
+Processador, em média	Processor, on average
+Placa, em média	Card, on average
+É comum em jogo online com anti-cheat. O calor eu medi.	That's common in online games with anti-cheat. I did measure the heat.
+A placa passou de 95% de uso em {0} do tempo	The card went over 95% use {0} of the time
+Nesses momentos ela estava no máximo. Sem o FPS não dá para dizer quanto isso custou.	It was at its limit then. Without the FPS there is no telling how much it cost.
+ com leitura	 of readings
+Organiza meus Downloads	Sort my Downloads
+Me lembra de beber água às 15h	Remind me to drink water at 3 PM
+Começa a frase com “{0}”	Starts the sentence with “{0}”
+Para não esquecer	So you don't forget
+Para a casa	For the house
+Para o bolso	For your wallet
+Quanto gastei este mês?	How much did I spend this month?
+Conte do seu jeito	Say it your way
+Acompanhei {0} deste jogo sem o FPS, e sem ele não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	I followed {0} of this game without the FPS, and without it I don't recommend settings. To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one.
+Em média, pico de {0}°	On average, peak {0}°
+Em média	On average
+De medição	Measured
+Em {0} de jogo aqui	In {0} played here
+No pico	At its peak
+Minhas receitas	My recipes
+Paguei 120 de internet	Paid 120 for internet
+Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar com segurança. Por enquanto ela é só para ver.	With this NVIDIA driver I can read the curve, but I haven't confirmed how to change it safely yet. For now it's view only.
+Ver o que trocar	See what to change
+O que aparece no jogo	What shows in the game
+Ligar o overlay	Turn on the overlay
+Desligado. Ligado, ele fica assim.	Off. Turned on, it looks like this.
+Ou arraste o painel na imagem ao lado.	Or drag the panel in the picture beside it.
+Partes dos ajustes	Parts of the settings

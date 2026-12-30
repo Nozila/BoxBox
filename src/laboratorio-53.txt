@@ -1,0 +1,277 @@
+# Lista 53: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= pego o 214 todo dia, deixa ele nos favoritos | favorito
+[inicio] linhas.exe | Linhas de ônibus - Vai de ônibus
+item:241, Terminal Norte > l241
+item:214, Jardim das Flores > l214
+item:421, Rodoviária
+botão:Favoritos
+[l241] linhas.exe | Linha 241, Terminal Norte - Vai de ônibus
+botão:Ver horários
+botão:Favoritar
+botão:Voltar > inicio
+[l214] linhas.exe | Linha 214, Jardim das Flores - Vai de ônibus
+botão:Ver horários > horarios
+botão:Favoritar > favorito
+botão:Avisar problema na linha
+botão:Voltar > inicio
+[horarios] linhas.exe | Horários da linha 214 - Vai de ônibus
+item:06:10
+item:06:40
+botão:Voltar > l214
+[favorito] linhas.exe | Linha 214, Jardim das Flores - Vai de ônibus
+texto:Está nos favoritos
+botão:Ver horários
+botão:Tirar dos favoritos
+= o colírio agora é às 9 da noite, acerta o lembrete | colirio21
+[inicio] gotas.exe | Lembretes de saúde - Gotas
+item:Colírio, 20:00 > colirio
+item:Xarope, 21:30 > xarope
+botão:Novo lembrete
+[xarope] gotas.exe | Xarope - Gotas
+botão:Horário: 21:30
+botão:Voltar > inicio
+[colirio] gotas.exe | Colírio - Gotas
+botão:Horário: 20:00 > horario
+botão:Dias: todos
+botão:Excluir lembrete
+botão:Voltar > inicio
+[horario] gotas.exe | Horário do colírio - Gotas
+opção:09:00 > colirio9
+opção:20:00:selecionada
+opção:21:00 > colirio21
+opção:22:00
+tecla esc > colirio
+[colirio9] gotas.exe | Lembretes de saúde - Gotas
+item:Colírio, 09:00 > colirio
+item:Xarope, 21:30
+[colirio21] gotas.exe | Lembretes de saúde - Gotas
+item:Colírio, 21:00
+item:Xarope, 21:30
+botão:Novo lembrete
+= quero mais pancada, deixa o som com mais grave | grave
+[inicio] tocador.exe | Baile no Quintal - Tocador
+botão:Pausar
+botão:Volume
+botão:Equalizador: normal > equalizador
+[equalizador] tocador.exe | Equalizador - Tocador
+opção:Normal:selecionada
+opção:Mais agudo > agudo
+opção:Mais grave > grave
+opção:Só voz
+tecla esc > inicio
+[agudo] tocador.exe | Baile no Quintal - Tocador
+botão:Pausar
+botão:Equalizador: mais agudo > equalizador
+[grave] tocador.exe | Baile no Quintal - Tocador
+botão:Pausar
+botão:Volume
+botão:Equalizador: mais grave
+= só quero ver mochila que não cobra pra entregar | gratis
+[inicio] vitrine.exe | Mochilas, 48 produtos - Vitrine
+item:Mochila Trilha, frete R$ 20
+item:Mochila Escolar, frete grátis
+botão:Filtros > filtros
+botão:Ordenar
+[filtros] vitrine.exe | Filtros - Vitrine
+caixa:Em promoção:desmarcada > promo
+caixa:Frete grátis:desmarcada > marcado
+caixa:Chega amanhã:desmarcada
+botão:Limpar
+botão:Voltar > inicio
+botão:Ver produtos
+[promo] vitrine.exe | Filtros - Vitrine
+caixa:Em promoção:marcada > filtros
+caixa:Frete grátis:desmarcada
+caixa:Chega amanhã:desmarcada
+botão:Limpar > filtros
+botão:Voltar > inicio
+botão:Ver produtos
+[marcado] vitrine.exe | Filtros - Vitrine
+caixa:Em promoção:desmarcada
+caixa:Frete grátis:marcada > filtros
+caixa:Chega amanhã:desmarcada
+botão:Limpar > filtros
+botão:Voltar > inicio
+botão:Ver produtos > gratis
+[gratis] vitrine.exe | Mochilas, 13 produtos - Vitrine
+texto:Filtro: frete grátis
+item:Mochila Escolar, frete grátis
+item:Mochila Pingo, frete grátis
+botão:Filtros
+= pede pra carteirinha do passe chegar em casa, não quero buscar | correio
+[inicio] passe.exe | Carteirinha do passe - Transporte da cidade
+texto:Pronta. Escolha como receber.
+opção:Buscar no terminal > terminal
+opção:Receber pelo correio > casa
+botão:Segunda via
+[terminal] passe.exe | Buscar no terminal - Transporte da cidade
+texto:Terminal Central, 08:00 às 17:00
+botão:Voltar > inicio
+botão:Confirmar
+[casa] passe.exe | Receber pelo correio - Transporte da cidade
+texto:Rua do Sabiá, 90. Grátis, até 10 dias.
+botão:Voltar > inicio
+botão:Mudar endereço
+botão:Confirmar > correio
+[correio] passe.exe | Carteirinha do passe - Transporte da cidade
+texto:A carteirinha vai pelo correio
+botão:Mudar forma de receber
+= nessa lista de pedidos deixa aparecendo só o que tá pendente | pendentes
+[inicio] pedidos.exe | Pedidos da cozinha - Tabela
+item:Pedido 1, entregue
+item:Pedido 2, pendente
+item:Pedido 3, cancelado
+item:Pedido 4, pendente
+botão:Filtrar situação > filtrar
+botão:Excluir linhas
+[filtrar] pedidos.exe | Filtrar situação - Tabela
+opção:Todos:selecionada
+opção:Pendente > pendentes
+opção:Entregue > entregues
+opção:Cancelado
+tecla esc > inicio
+[entregues] pedidos.exe | Pedidos da cozinha - Tabela
+item:Pedido 1, entregue
+botão:Filtrar situação > filtrar
+[pendentes] pedidos.exe | Pedidos da cozinha - Tabela
+item:Pedido 2, pendente
+item:Pedido 4, pendente
+botão:Filtrar situação
+= mandei a mensagem do presente no grupo errado, apaga pra todo mundo | paratodos
+[inicio] bate.exe | Grupo da firma - Bate-papo
+item:Helena: bom dia
+item:Você: comprei o presente da Helena, é surpresa > msg
+campo:Mensagem
+[msg] bate.exe | Mensagem selecionada - Bate-papo
+botão:Copiar
+botão:Encaminhar
+botão:Apagar > apagar
+botão:Voltar > inicio
+[apagar] bate.exe | Apagar mensagem? - Bate-papo
+botão:Apagar só para mim > sopramim
+botão:Apagar para todos > paratodos
+botão:Cancelar > msg
+[sopramim] bate.exe | Grupo da firma - Bate-papo
+item:Helena: bom dia
+texto:Apagada só para você
+botão:Desfazer > msg
+[paratodos] bate.exe | Grupo da firma - Bate-papo
+item:Helena: bom dia
+item:Você apagou esta mensagem para todos
+campo:Mensagem
+= muda o nome do meu cavalo no jogo pra Trovão | batizado
+[inicio] haras.exe | Estábulo - Haras Encantado
+item:Cavalo Pipoca > cavalo
+item:Égua Canela > egua
+botão:Comprar cavalo
+[egua] haras.exe | Égua Canela - Haras Encantado
+botão:Escovar
+botão:Mudar nome
+botão:Voltar > inicio
+[cavalo] haras.exe | Cavalo Pipoca - Haras Encantado
+botão:Escovar > escovado
+botão:Mudar nome > nome
+botão:Soltar no campo
+botão:Voltar > inicio
+[escovado] haras.exe | Cavalo Pipoca - Haras Encantado
+texto:Pelo brilhando
+botão:Voltar > cavalo
+[nome] haras.exe | Mudar nome - Haras Encantado
+campo:Nome = Pipoca
+botão:Cancelar > cavalo
+botão:Pronto ? trov > batizado
+tecla enter ? trov > batizado
+[batizado] haras.exe | Estábulo - Haras Encantado
+item:Cavalo Trovão
+item:Égua Canela
+botão:Comprar cavalo
+= vou passar 15 dias fora, bota a geladeira no modo férias | ferias
+[inicio] geladeira.exe | Geladeira - Cozinha fria
+texto:Geladeira 4 graus, congelador -18 graus
+botão:Modos > modos
+botão:Alarme da porta > alarme
+botão:Desligar
+[alarme] geladeira.exe | Alarme da porta - Cozinha fria
+caixa:Tocar se a porta ficar aberta:marcada
+botão:Voltar > inicio
+[modos] geladeira.exe | Modos - Cozinha fria
+opção:Normal:selecionada
+opção:Festa > festa
+opção:Férias > ferias
+opção:Gelar rápido
+botão:Voltar > inicio
+[festa] geladeira.exe | Geladeira - Cozinha fria
+texto:Modo festa ligado
+botão:Modos > modos
+[ferias] geladeira.exe | Geladeira - Cozinha fria
+texto:Modo férias ligado
+botão:Modos
+botão:Desligar
+= já pousei, tira esse modo avião pra eu ter internet | semaviao
+[inicio] rapido.exe | Ajustes rápidos - Barra
+caixa:Modo avião:ligado > semaviao
+caixa:Não perturbe:desligado > perturbe
+caixa:Luz noturna:desligado
+botão:Fechar
+[perturbe] rapido.exe | Ajustes rápidos - Barra
+caixa:Modo avião:ligado
+caixa:Não perturbe:ligado > inicio
+caixa:Luz noturna:desligado
+botão:Fechar
+[semaviao] rapido.exe | Ajustes rápidos - Barra
+caixa:Modo avião:desligado > inicio
+caixa:Não perturbe:desligado
+caixa:Luz noturna:desligado
+botão:Fechar
+= quem é o goleiro reserva? | /(?i)\bcaio\b/
+[inicio] elenco.exe | Elenco - Time do colégio
+item:Goleiro titular, Leo
+item:Goleiro reserva, Caio
+item:Zagueiro, Rafa
+item:Zagueiro reserva, João
+= quanto vai render essa receita se eu fizer duas vezes? | /(?i)(?<![\d.,:\/])48(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(quarenta e oito)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] biscoitos.exe | Biscoito de polvilho - Receitas da roça
+texto:Rende 24 biscoitos
+texto:Forno: 180 graus
+texto:Tempo: 35 minutos
+= já abriu a inscrição do concurso? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|abre(m)? (em|dia|s[óo])|a partir)/
+[inicio] concurso.exe | Concurso da prefeitura - Inscrições
+texto:Hoje: 03/06
+texto:Inscrições: de 10/06 a 30/06
+texto:Prova: 16/08
+= qual o valor da parcela do sofá? | /(?i)(?<![\d.,:\/])145(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(cento e quarenta e cinco)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] crediario.exe | Crediário - Loja Conforto
+item:Sofá, 10 parcelas de R$ 145,00
+item:Estante, 6 parcelas de R$ 88,00
+texto:Limite livre: R$ 900,00
+= que dia é a minha próxima doação de sangue? | /(?i)(?<!\d)0?18\s*(\/|de)\s*(0?8(?!\d)|agosto)|\bdia 0?18\b(?!\s*(\/|de\s))/
+[inicio] doador.exe | Minhas doações - Doador
+texto:Hoje: 25/07
+texto:Última doação: 11/05
+texto:Próxima, já marcada: 18/08
+texto:Tipo O positivo
+= essa tinta pode usar no banheiro? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\bpode\b|indicad|serve|recomend|\bd[áa]\b)/
+[inicio] lata.exe | Tinta Parede Viva 18 litros - Casa da tinta
+texto:Indicada para cozinha e banheiro
+texto:Não usar em madeira
+texto:Secagem: 4 horas
+= qual aluna da lista faz aniversário primeiro em maio? | /(?i)\bana\b/
+[inicio] niver.exe | Aniversários de maio - 4º ano
+item:Helena, 23 de maio
+item:Ana, 6 de maio
+item:Bia, 14 de maio
+= qual a marca do pneu que tá em oferta? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] pneus.exe | Pneu aro 15 em oferta - Autopeças
+texto:De R$ 420,00 por R$ 350,00
+texto:Montagem grátis
+texto:Restam 6 unidades
+= quanto tempo falta pro bolo sair do forno? | /(?i)(?<![\d.,:\/])17(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(dezessete)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] forno.exe | Forno - Cozinha
+texto:Bolo de laranja, 180 graus
+texto:Tempo total: 45 minutos
+texto:Passaram: 28 minutos
+= em qual gaveta do arquivo tá a escritura da casa? | /(?i)azul/
+[inicio] arquivo.exe | Arquivo de papéis - Índice
+item:Gaveta verde, contas de luz
+item:Gaveta azul, escritura da casa
+item:Gaveta cinza, planta da casa

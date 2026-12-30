@@ -60,6 +60,13 @@ namespace BoxBox
             Check("processador no limite: um nível abaixo no que é trabalho dele, como estimativa", s != null && s.Name == "Distância" && s.Now == "N3" && s.To == "N2" && s.Sure == Lang.T("Estimativa")); r.Effects.Add(new Effect { Name = "Distância", From = "N3", To = "N2", Gain = .002, Real = false }); s = Tailor.Make(r, facts, "fast", 0, null, null, null, "").Find(delegate(Suit x) { return x.Id == "cpu"; }); Check("o que já foi testado aqui sem ganho não volta", s != null && s.Name == "Multidão");
             r = Study(Readings(300, 7, delegate(Moment m, int i, Random q) { m.Fps = 50 + q.NextDouble() * 5; m.Low = 46; m.GpuLimit = 1; m.GpuUse = 99; }), f, 0); Check("com a placa no limite, não mexe no que é do processador", !Tailor.Make(r, facts, "fast", 0, null, null, null, "").Exists(delegate(Suit x) { return x.Id == "cpu"; })); Check("jogo que não informa os quadros: diz o que medir", Tailor.Lead(new Report(), facts, 900).Contains("campanha"));
         }
+        static void DayRoad_()
+        {
+            DateTime now = new DateTime(2026, 12, 25, 18, 0, 0); List<Event> e = new List<Event> { new Event { Title = "Dentista", At = "2026-12-26 15:00:00", Minutes = 60 }, new Event { Title = "Já foi", At = "2026-12-25 10:00:00", Minutes = 30 }, new Event { Title = "Reunião", At = "2026-12-25 17:40:00", Minutes = 60 }, new Event { Title = "Feriado", At = "2026-12-26 00:00:00", Minutes = 1440 } };
+            List<Alarm> a = new List<Alarm> { new Alarm { Kind = "reminder", Text = "Dentista", At = "2026-12-26 14:00:00" }, new Alarm { Kind = "timer", Text = "arroz", At = "2026-12-25 18:02:00" }, new Alarm { Kind = "reminder", Text = "Você ficou de mandar o contrato", At = "2026-12-28 09:00:00" } }; List<Pact> p = new List<Pact> { new Pact { What = "mandar o contrato", Mine = true, Due = "2026-12-28 00:00:00" }, new Pact { What = "devolver a furadeira", Mine = true, Due = "2026-12-23 00:00:00" }, new Pact { What = "trazer o livro" } };
+            List<Ui.Post> l = Ui.Road_(now, e, a, p); Func<string, Ui.Post> of = delegate(string n) { return l.Find(delegate(Ui.Post x) { return x.Title == n; }); }; string order = string.Join("|", l.ConvertAll<string>(delegate(Ui.Post x) { return x.Title; }).ToArray());
+            Check("dia: atrasado, depois na ordem da hora, e o sem data por último (" + order + ")", order == "devolver a furadeira|Reunião|arroz|Dentista|Feriado|mandar o contrato|trazer o livro"); Check("dia: o lembrete de uma consulta ou de um combinado é uma nota, e não outra linha", of("Dentista").Note.Contains("14:00") && of("mandar o contrato").Note.Contains("9:00")); Check("dia: só o que passou da data está atrasado", of("devolver a furadeira").Late && l.FindAll(delegate(Ui.Post x) { return x.Late; }).Count == 1 && of("trazer o livro").At == DateTime.MaxValue);
+        }
         /// The two parts of the page of a game say the same about what is known of it.
         static void Unframed_()
         {
@@ -68,6 +75,13 @@ namespace BoxBox
             r = Study(Readings(300, 3, delegate(Moment m, int i, Random q) { m.Fps = m.Low = 0; m.CpuTemp = m.GpuTemp = 0; }), null, 0); Check("sem FPS e sem sensor: nada é mostrado como medido", r.Seen == null && Analyst.Stand(r, 36000) == "mute");
             r = Study(new List<Moment>(), null, 0); Check("jogo nunca aberto: uma barra só, a que jogar enche", Analyst.Stand(r, 0) == "none" && r.Seen == null && Analyst.Left(r, 0).Count == 1 && Tailor.Lead(r, f, 0).StartsWith("Ainda não medi"));
             r = Study(Readings(36, 3, delegate(Moment m, int i, Random q) { }), null, 0); List<Need> l = Analyst.Left(r, 200); Check("jogo com 3 de 5 minutos: a barra anda e nenhuma pede benchmark (" + r.Minutes.ToString("0.0") + ")", Analyst.Stand(r, 200) == "few" && l.Count > 1 && Math.Floor(l[0].Have) == 3 - (r.Minutes < 3 ? 1 : 0) && l[0].Want == 5 && l.TrueForAll(delegate(Need n) { return n.Play; }) && Tailor.Lead(r, f, 200).Contains("de 5 minutos"));
+        }
+        /// The answer of the page is one, and the time in each rate is told by what there is of it.
+        static void Lead_T()
+        {
+            Report r = new Report { From = 46, Step = 1, Bars = new int[] { 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 120, 80, 0 } }; List<Bars.Span_> l = Bars.Spans(r); Check("tempo em cada FPS: o que quase não aconteceu vira uma linha só", l != null && l.Count == 3 && l[0].From == 46 && l[0].To == 58 && l[0].Count == 17 && l[1].From == 59 && l[1].To == 59 && l[2].From == 60 && l[2].To == 60);
+            Check("tempo em cada FPS: espalhado continua desenho, e vazio não quebra", Bars.Spans(new Report { From = 40, Step = 1, Bars = new int[] { 5, 9, 14, 20, 22, 20, 15, 9, 4 } }) == null && Bars.Spans(new Report()) == null && Bars.Spans(new Report { Step = 1, Bars = new int[3] }) == null);
+            Facts f = new Facts(); f.Hz = 144; r = Study(Readings(400, 5, delegate(Moment m, int i, Random q) { m.Fps = i % 9 == 0 ? 52 : 60; m.Low = 50; m.GpuUse = 60; }), null, 0); r.Findings.Insert(0, new Finding { Id = "video", Kind = "warn" }); Finding top = Ui.Lead_(r); Check("página do jogo: a resposta é o que segura, e não o aviso mais pesado", r.Main == "lock" && top != null && top.Id == "lock" && Ui.Lead_(new Report()) == null);
         }
         static void Stuck_()
         {

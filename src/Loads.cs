@@ -255,7 +255,7 @@ namespace BoxBox
             StackPanel p = new StackPanel(); p.Margin = new Thickness(0, 0, 0, 8); p.Children.Add(g); p.Children.Add(words); AutomationProperties.SetName(g, name[0] + " " + Drawer.Size(mine) + ", " + name[1] + " " + Drawer.Size(rest) + ", " + name[2] + " " + Drawer.Size(free)); return p;
         }
         /// How much of the disk one game is, in words.
-        internal static string Slice_(long size, long all, string disk) { double p = all <= 0 ? 0 : 100.0 * size / all; return all <= 0 ? "" : p < 1 ? Lang.T("Menos de 1% do disco ") + disk : Math.Round(p) + Lang.T("% do disco ") + disk; }
+        internal static string Slice_(long size, long all, string disk) { double p = all <= 0 ? 0 : 100.0 * size / all; return all <= 0 ? "" : (p < .1 ? "<" + .1.ToString("0.0", Lang.Culture) : p < .95 ? p.ToString("0.0", Lang.Culture) : Math.Round(p).ToString()) + Lang.T("% do disco ") + disk; }
         /// A game on the map: its icon, how much it takes, its name and how much of the disk that is.
         Button Block__(Loads.Load x, bool on, long disk)
         {

@@ -1,0 +1,288 @@
+# Lista 56: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= chega de aviso pulando na tela, silencia tudo até amanhã | quieto
+[inicio] sininho.exe | Notificações - Sininho
+item:Loja: seu pedido saiu
+botão:Limpar tudo > limpo
+botão:Não perturbe > perturbe
+[limpo] sininho.exe | Notificações - Sininho
+texto:Nenhuma notificação
+botão:Não perturbe > perturbe
+[perturbe] sininho.exe | Não perturbe - Sininho
+opção:Desligado:selecionada
+opção:Por 1 hora > hora
+opção:Até amanhã > quieto
+opção:Sempre
+tecla esc > inicio
+[hora] sininho.exe | Notificações - Sininho
+texto:Não perturbe por 1 hora
+botão:Não perturbe > perturbe
+[quieto] sininho.exe | Notificações - Sininho
+texto:Não perturbe até amanhã
+botão:Limpar tudo
+botão:Não perturbe
+= peguei a sessão dublada sem querer, muda pra legendada das 21 | leg21
+[inicio] bilheteria.exe | Seu ingresso - Bilheteria
+texto:Farol Perdido, 19:00, dublado
+botão:Trocar sessão > sessoes
+botão:Trocar assento
+botão:Cancelar ingresso
+[sessoes] bilheteria.exe | Trocar sessão - Farol Perdido
+item:19:00, dublado, a sua
+item:21:00, dublado > dub21
+item:21:00, legendado, sala 2 > confirma
+item:22:30, legendado > leg22
+botão:Voltar > inicio
+[dub21] bilheteria.exe | Trocar por 21:00, dublado? - Bilheteria
+botão:Não > sessoes
+botão:Trocar
+[leg22] bilheteria.exe | Trocar por 22:30, legendado? - Bilheteria
+botão:Não > sessoes
+botão:Trocar
+[confirma] bilheteria.exe | Trocar por 21:00, legendado? - Bilheteria
+texto:Sem custo. O assento continua H7.
+botão:Não > sessoes
+botão:Trocar > leg21
+[leg21] bilheteria.exe | Seu ingresso - Bilheteria
+texto:Farol Perdido, 21:00, legendado
+botão:Trocar sessão
+botão:Cancelar ingresso
+= a professora de inglês passou o código AB47, me põe nessa turma | naturma
+[inicio] turmas.exe | Minhas turmas - Aula aberta
+item:Matemática
+item:Artes
+botão:Entrar em uma turma > entrar
+botão:Criar turma > criar
+[criar] turmas.exe | Criar turma - Aula aberta
+campo:Nome da turma
+botão:Cancelar > inicio
+botão:Criar
+[entrar] turmas.exe | Entrar em uma turma - Aula aberta
+campo:Código da turma
+botão:Cancelar > inicio
+botão:Entrar ? ab47 > naturma
+tecla enter ? ab47 > naturma
+[naturma] turmas.exe | Inglês, 7º ano - Aula aberta
+texto:Você entrou na turma
+botão:Sair da turma
+= o Caio vem aqui hoje, deixa a entrada dele liberada na portaria | autorizado
+[inicio] visitas.exe | Visitas - Portaria digital
+item:Caio, pediu para entrar hoje > caio
+item:Entregador de água, pediu para entrar hoje > agua
+botão:Visitas antigas
+[agua] visitas.exe | Entregador de água - Portaria digital
+botão:Autorizar
+botão:Recusar
+botão:Voltar > inicio
+[caio] visitas.exe | Caio - Portaria digital
+botão:Autorizar só hoje > autorizado
+botão:Autorizar sempre > sempre
+botão:Recusar > recusado
+botão:Voltar > inicio
+[sempre] visitas.exe | Autorizar Caio sempre? - Portaria digital
+botão:Não > caio
+botão:Autorizar sempre
+[recusado] visitas.exe | Visitas - Portaria digital
+texto:Caio foi recusado
+botão:Desfazer > caio
+[autorizado] visitas.exe | Visitas - Portaria digital
+item:Caio, autorizado hoje
+item:Entregador de água, pediu para entrar hoje
+= vem mais gente, muda essa receita pra 8 porções | p8
+[inicio] caderneta.exe | Arroz de forno - Caderneta de receitas
+texto:4 porções: 2 xícaras de arroz
+botão:Mudar porções > porcoes
+botão:Começar a cozinhar
+botão:Favoritar > favorita
+[favorita] caderneta.exe | Arroz de forno - Caderneta de receitas
+texto:Nas favoritas
+botão:Tirar das favoritas > inicio
+[porcoes] caderneta.exe | Quantas porções? - Arroz de forno
+opção:2 porções
+opção:4 porções:selecionada
+opção:6 porções > p6
+opção:8 porções > p8
+tecla esc > inicio
+[p6] caderneta.exe | Arroz de forno - Caderneta de receitas
+texto:6 porções: 3 xícaras de arroz
+botão:Mudar porções > porcoes
+[p8] caderneta.exe | Arroz de forno - Caderneta de receitas
+texto:8 porções: 4 xícaras de arroz
+botão:Mudar porções
+botão:Começar a cozinhar
+= meu cofrinho não é mais pra viagem, troca o nome dele pra Reforma | reforma
+[inicio] poupa.exe | Meus cofrinhos - Banco Umbuzeiro
+item:Viagem, R$ 730,00 > viagem
+item:Natal, R$ 90,00 > natal
+botão:Novo cofrinho
+[natal] poupa.exe | Natal - Banco Umbuzeiro
+botão:Guardar
+botão:Editar nome
+botão:Voltar > inicio
+[viagem] poupa.exe | Viagem - Banco Umbuzeiro
+texto:R$ 730,00
+botão:Guardar
+botão:Resgatar
+botão:Editar nome > nome
+botão:Voltar > inicio
+[nome] poupa.exe | Editar nome - Banco Umbuzeiro
+campo:Nome do cofrinho = Viagem
+botão:Cancelar > viagem
+botão:Salvar ? reforma > reforma
+tecla enter ? reforma > reforma
+[reforma] poupa.exe | Reforma - Banco Umbuzeiro
+texto:R$ 730,00
+botão:Guardar
+botão:Resgatar
+botão:Editar nome
+= essa balança mostra em libra, quero em quilo | quilo
+[inicio] balanca.exe | Peso de hoje - Balança
+texto:154 libras
+botão:Pesar de novo
+botão:Ajustes > ajustes
+[ajustes] balanca.exe | Ajustes - Balança
+botão:Unidade de peso: libra > unidade
+botão:Unidade de altura: centímetro > altura
+botão:Apagar medidas
+botão:Voltar > inicio
+[altura] balanca.exe | Unidade de altura - Balança
+opção:Centímetro:selecionada
+opção:Pé
+tecla esc > ajustes
+[unidade] balanca.exe | Unidade de peso - Balança
+opção:Libra:selecionada
+opção:Quilo > quilo
+opção:Pedra > pedra
+tecla esc > ajustes
+[pedra] balanca.exe | Ajustes - Balança
+botão:Unidade de peso: pedra > unidade
+botão:Voltar
+[quilo] balanca.exe | Ajustes - Balança
+botão:Unidade de peso: quilo
+botão:Unidade de altura: centímetro
+botão:Voltar
+= põe Barco de Papel pra tocar logo depois dessa que tá tocando | seguinte
+[inicio] jukebox.exe | Tocando: Noite Alta - Jukebox
+item:Barco de Papel > barco
+item:Barco Furado > furado
+botão:Ver fila
+[furado] jukebox.exe | Barco Furado - Jukebox
+botão:Tocar agora
+botão:Tocar a seguir
+botão:Voltar > inicio
+[barco] jukebox.exe | Barco de Papel - Jukebox
+botão:Tocar agora > agora
+botão:Tocar a seguir > seguinte
+botão:Pôr no fim da fila > fim
+botão:Voltar > inicio
+[agora] jukebox.exe | Tocando: Barco de Papel - Jukebox
+botão:Voltar para Noite Alta > inicio
+[fim] jukebox.exe | Tocando: Noite Alta - Jukebox
+texto:Barco de Papel é a 12ª da fila
+botão:Desfazer > barco
+[seguinte] jukebox.exe | Tocando: Noite Alta - Jukebox
+texto:A seguir: Barco de Papel
+botão:Ver fila
+= imprime isso nos dois lados da folha pra gastar menos papel | impresso
+[inicio] impressao.exe | Imprimir apostila.pdf - Impressão
+texto:12 páginas
+opção:Só um lado:selecionada
+opção:Frente e verso > verso
+caixa:Colorido:desmarcada > cor
+botão:Cancelar
+botão:Imprimir > umlado
+[umlado] impressao.exe | Impressão enviada - Impressão
+texto:12 folhas, só um lado
+botão:Cancelar impressão > inicio
+[cor] impressao.exe | Imprimir apostila.pdf - Impressão
+opção:Só um lado:selecionada
+opção:Frente e verso
+caixa:Colorido:marcada > inicio
+botão:Cancelar
+botão:Imprimir
+[verso] impressao.exe | Imprimir apostila.pdf - Impressão
+texto:12 páginas
+opção:Só um lado > inicio
+opção:Frente e verso:selecionada
+caixa:Colorido:desmarcada
+botão:Cancelar
+botão:Imprimir > impresso
+[impresso] impressao.exe | Impressão enviada - Impressão
+texto:6 folhas, frente e verso
+botão:Cancelar impressão
+= na estrada não pega nada, baixa o mapa de Campinas antes | mapabaixado
+[inicio] rotas.exe | Mapas sem internet - Rotas
+item:Litoral, baixado > litoral
+botão:Baixar outra região > regioes
+botão:Voltar ao mapa
+[litoral] rotas.exe | Litoral - Rotas
+botão:Atualizar
+botão:Apagar
+botão:Voltar > inicio
+[regioes] rotas.exe | Baixar região - Rotas
+item:Campinas, 80 MB > campinas
+item:Campina Verde, 35 MB > verde
+item:Capital, 210 MB
+botão:Voltar > inicio
+[verde] rotas.exe | Campina Verde, 35 MB - Rotas
+botão:Baixar
+botão:Voltar > regioes
+[campinas] rotas.exe | Campinas, 80 MB - Rotas
+botão:Ver no mapa
+botão:Baixar > mapabaixado
+botão:Voltar > regioes
+[mapabaixado] rotas.exe | Mapas sem internet - Rotas
+item:Litoral, baixado
+item:Campinas, baixado
+botão:Baixar outra região
+= quem chega no plantão depois do Rafa? | /(?i)\bmarina\b/
+[inicio] turnos.exe | Turnos de hoje - Veterinária
+item:07:00, Helena
+item:13:00, Rafa
+item:19:00, Marina
+= quantas caixas de piso eu preciso comprar ainda? | /(?i)(?<![\d.,:\/])7(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(sete)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] obra.exe | Piso da sala - Obra
+texto:Precisa: 19 caixas
+texto:Já comprou: 12 caixas
+texto:Cada caixa cobre 2 m²
+= tem que levar documento pra entrar no clube? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\btem\b|precisa|exig|obrigat|documento com foto)/
+[inicio] clube.exe | Como entrar - Clube da Represa
+texto:Documento com foto: obrigatório
+texto:Exame médico: só para a piscina
+texto:Crianças até 5 anos não pagam
+= que dia o aluguel do carro acaba? | /(?i)(?<!\d)0?9\s*(\/|de)\s*(0?7(?!\d)|julho)|\bdia 0?9\b(?!\s*(\/|de\s))/
+[inicio] locadora.exe | Carro alugado - Locadora
+texto:Hoje: 05/07
+texto:Retirada: 02/07
+texto:Devolução: 09/07
+texto:Seguro até 12/07
+= qual celular da lista tem a bateria maior? | /(?i)lume/
+[inicio] celulares.exe | Comparar celulares - Tecno
+item:Celular Nuvem, bateria 4.500, R$ 1.300
+item:Celular Lume, bateria 6.000, R$ 1.100
+item:Celular Trevo, bateria 5.000, R$ 1.700
+= já dá pra ver o resultado do meu exame? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] (fica|sai|estar[áa]|amanh)|ainda est[áa]|amanh[ãa])/
+[inicio] laudos.exe | Raio X da mão - Laudos
+texto:Feito ontem
+texto:Resultado: ainda não liberado
+texto:Previsão: amanhã, 12:00
+= quanto eu pago se comprar o caderno e a caneta? | /(?i)(?<![\d.,:\/])23(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(vinte e tr[êe]s)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] escolar.exe | Lista de preços - Papel e Cia
+item:Caderno, R$ 19,00
+item:Caneta, R$ 4,00
+item:Estojo, R$ 25,00
+= quantos degraus tem a escada do farol? | /(?i)(?<![\d.,:\/])173(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(cento e setenta e tr[êe]s)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] farol.exe | Farol da Ponta - Guia do litoral
+texto:Altura: 38 metros
+texto:Escada: 173 degraus
+texto:Construído em 1904
+= o Leo é alérgico a quê? | /(?i)amendoim/
+[inicio] acampamento.exe | Fichas - Acampamento
+item:Ana, alergia a leite
+item:Leo, alergia a amendoim
+item:Bia, sem alergia
+= quem ganhou o sorteio da rifa? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa|ainda n[ãa]o (foi|aconteceu|teve|saiu|houve|tem)|n[ãa]o (foi|aconteceu|saiu|houve)/
+[inicio] rifa.exe | Rifa da formatura - Rifa
+texto:200 números vendidos
+texto:Prêmio: uma bicicleta
+texto:Sorteio: sábado
+texto:Seu número: 58

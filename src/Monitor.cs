@@ -321,16 +321,11 @@ namespace BoxBox
             return v.TryGetValue("PROCHOT_Activate", out x) && x == "0" ? 100 : 100 - offset;
         }
 
-        /// Copies ThrottleStop to a folder only administrators can change and registers a task that opens it without
+        /// Keeps the ThrottleStop of the person in a folder only administrators can change, from where a task opens it without
         /// the permission prompt. Leaving it in Documents would let any program swap the file and gain full access.
         public static int Install(string exe)
         {
-            if (!Valid(exe)) return 2; string folder = Path.GetDirectoryName(Kept); Directory.CreateDirectory(folder);
-            if (!string.Equals(Path.GetFullPath(exe), Kept, StringComparison.OrdinalIgnoreCase))
-            {
-                File.Copy(exe, Kept, true); string ini = Path.Combine(Path.GetDirectoryName(exe), "ThrottleStop.ini"); if (File.Exists(ini)) File.Copy(ini, Path.Combine(folder, "ThrottleStop.ini"), true);
-            }
-            return Setup.Register(TaskName, Kept, null);
+            if (!Valid(exe)) return 2; if (!string.Equals(Path.GetFullPath(exe), Kept, StringComparison.OrdinalIgnoreCase)) Custody.Take(exe, Path.GetDirectoryName(Kept)); return 0; // refused: the rest of the part with permission does not wait for it, and the page says why
         }
         public static bool Valid(string exe) { return exe != null && File.Exists(exe) && Path.GetFileName(exe).Equals("ThrottleStop.exe", StringComparison.OrdinalIgnoreCase); }
         /// Only the prepared copy is opened by itself, because it is the only one that never interrupts with a prompt.
@@ -522,7 +517,7 @@ namespace BoxBox
             else
             {
                 int was = thermostat.Limit; thermostat.Tick(s.CpuTemp, s.CpuMhz, config.Ceiling, passed); if (thermostat.Obeyed && was > 0 && thermostat.Limit > 0) { if (tamer.Add(s.CpuTemp, s.CpuMhz, config.Ceiling, thermostat.Limit == was ? 0 : 1, passed)) thermostat.Use(tamer.Use); } else tamer.Break(); thermo = !thermostat.Obeyed ? "refused" : thermostat.Limit > 0 ? "holding" : "ready";
-                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = Lang.T("O Windows não obedeceu ao limite de temperatura. ") + (opens ? Lang.T("Abri o ThrottleStop para cuidar disso.") : Lang.T("Abra o ThrottleStop por enquanto.")); }
+                if (!thermostat.Obeyed && !refusal) { refusal = true; bool opens = ThrottleStop.Start(); problem = Lang.T("O Windows não obedeceu ao limite de temperatura. ") + (opens ? Lang.T("Pedi ao Windows para abrir o ThrottleStop, que cuida disso.") : Lang.T("Abra o ThrottleStop por enquanto.")); }
             }
             s.ClockLimit = thermostat.Limit; s.Thermo = thermo;
         }

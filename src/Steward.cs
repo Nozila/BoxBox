@@ -122,9 +122,10 @@ namespace BoxBox
         /// Nothing it reads or writes is a detour to another place.
         bool Plain() { foreach (string p in new string[] { home, To, Was, Room, Next, Path.Combine(home, Name), Path.Combine(home, Name + ".nova"), Path.Combine(home, "parte.trava") }) if (Link(p)) return false; return true; }
         /// Only administrators and Windows can write there, and no folder above it is a detour.
-        internal static bool Firm(string folder)
+        internal static bool Firm(string folder) { return Firm(folder, Path.Combine(folder, Exe)); }
+        internal static bool Firm(string folder, params string[] files)
         {
-            try { for (DirectoryInfo d = new DirectoryInfo(folder); d.Parent != null; d = d.Parent) if (Link(d.FullName)) return false; if (!Closed(new DirectoryInfo(folder).GetAccessControl())) return false; string exe = Path.Combine(folder, Exe); return !File.Exists(exe) || Closed(new FileInfo(exe).GetAccessControl()); } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+            try { for (DirectoryInfo d = new DirectoryInfo(folder); d.Parent != null; d = d.Parent) if (Link(d.FullName)) return false; if (!Closed(new DirectoryInfo(folder).GetAccessControl())) return false; foreach (string f in files) if (Link(f) || File.Exists(f) && !Closed(new FileInfo(f).GetAccessControl())) return false; return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         static bool Trusted(IdentityReference who) { return Array.IndexOf(new string[] { "S-1-5-18", "S-1-5-32-544", "S-1-3-0", "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464" }, who.Value) >= 0; } // Windows, administrators, whoever creates (who has to be one of the others) and the installer of Windows
         internal static bool Closed(FileSystemSecurity s)

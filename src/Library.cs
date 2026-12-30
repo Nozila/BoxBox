@@ -298,9 +298,10 @@ namespace BoxBox
         /// What is already on the disk is not written again: the disk is not woken for nothing.
         static bool Same(string file, byte[] b) { FileInfo f = new FileInfo(file); if (!f.Exists || f.Length != b.Length || b.Length > 4 << 20) return false; try { byte[] was = File.ReadAllBytes(file); if (was.Length != b.Length) return false; for (int i = 0; i < b.Length; i++) if (was[i] != b[i]) return false; return true; } catch (IOException) { return false; } }
         /// The same for any content, for who wants to know what went wrong. Until the swap, which is one step for Windows, the file of before is untouched: also with the disk full.
+        internal const int Tries = 11; // each one a little later than the one before, so that two that collide do not go on colliding
         internal static void Put(string file, byte[] b, bool keep)
         {
-            using (System.Threading.Mutex turn = Turn(file)) { bool mine = false; try { if (turn != null) try { mine = turn.WaitOne(5000); } catch (System.Threading.AbandonedMutexException) { mine = true; } for (int i = 0; ; i++) if (Put_(file, b, keep, i == 5)) return; } finally { if (mine) turn.ReleaseMutex(); } }
+            using (System.Threading.Mutex turn = Turn(file)) { bool mine = false; try { if (turn != null) try { mine = turn.WaitOne(5000); } catch (System.Threading.AbandonedMutexException) { mine = true; } for (int i = 0; ; i++) { if (Put_(file, b, keep, i == Tries)) return; System.Threading.Thread.Sleep(2 + 3 * i); } } finally { if (mine) turn.ReleaseMutex(); } }
         }
         /// The window, the program near the clock and the agent are separate programs that write the same files: each one waits for its turn. null: one with more permission made it, and this one goes without.
         static System.Threading.Mutex Turn(string file)
