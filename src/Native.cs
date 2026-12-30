@@ -213,9 +213,14 @@ Rules:
         /// It lost its way: a click on nothing, a key that leaves the program, or the same step again after it did not work. Each try of this kind costs it ten seconds, and a closed question costs two.
         /// To a question it has often written the answer in its thoughts and then goes on to click: it is asked for the answer. To a request, which thing on the screen leads there. Whatever comes from here goes through the same locks as any other step. The lines to follow.
         /// It opened the right page and pressed "Voltar" at once, with something there that has the words of the request and was not tried.
+        /// Does the page itself, and not the name of the program, have a word of the request? "Posto Centro", for "no Centro".
+        static bool Near_(List<string> ask, Sight w)
+        {
+            string t = w.Title ?? ""; int cut = t.LastIndexOf(" - ", StringComparison.Ordinal); string page = cut < 0 ? "" : t.Substring(0, cut); foreach (Spot x in w.Spots) if (x.Kind == "texto") page += " " + x.Name; return Talk.Words(page).Exists(delegate(string p) { return ask.Exists(delegate(string a) { return Wits.Twin_(a, p); }); });
+        }
         internal static bool Hasty(string request, Sight w, Spot to, Predicate<string> past)
         {
-            if (to == null || w.Shut != null || !Regex.IsMatch(Talk.Plain(to.Name).Trim(), "^(?:voltar|back|inicio|home)$")) return false; List<string> ask = Landed.Asked(request), head = Talk.Words(w.Title ?? ""), ways = Ways(request, w, past); if (ways.Count > 1 && !w.Spots.Exists(delegate(Spot x) { return x != to && !x.Off && !string.IsNullOrEmpty(x.Name) && past(x.Name.Trim()); })) return true; /* nothing here was tried yet: a closed question costs less than going back and coming in again */ return ways.Exists(delegate(string n) { return n != to.Name && Talk.Words(n).Exists(delegate(string x) { return ask.Exists(delegate(string a) { return Wits.Twin_(a, x); }) && !head.Exists(delegate(string h) { return Wits.Twin_(h, x); }); }); });
+            if (to == null || w.Shut != null || !Regex.IsMatch(Talk.Plain(to.Name).Trim(), "^(?:voltar|back|inicio|home)$")) return false; List<string> ask = Landed.Asked(request), head = Talk.Words(w.Title ?? ""), ways = Ways(request, w, past); if (ways.Count > 1 && Near_(ask, w) && !w.Spots.Exists(delegate(Spot x) { return x != to && !x.Off && !string.IsNullOrEmpty(x.Name) && past(x.Name.Trim()); })) return true; /* nothing here was tried yet: a closed question costs less than going back and coming in again */ return ways.Exists(delegate(string n) { return n != to.Name && Talk.Words(n).Exists(delegate(string x) { return ask.Exists(delegate(string a) { return Wits.Twin_(a, x); }) && !head.Exists(delegate(string h) { return Wits.Twin_(h, x); }); }); });
         }
         internal string Found(string request, Sight w, string lines, string note, Predicate<string> past)
         {
