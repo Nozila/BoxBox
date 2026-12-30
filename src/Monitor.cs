@@ -205,6 +205,9 @@ namespace BoxBox
             catch (AccessViolationException) { CardLib.Fell(); broken = true; return 995; } catch (DllNotFoundException) { return 998; } catch (EntryPointNotFoundException) { return 997; }
         }
         [DllImport("nvml", EntryPoint = "nvmlDeviceGetPowerManagementLimit")] static extern int PowerNow(IntPtr d, out uint mw); readonly double[] watts = { -1, -1 }; double limit = -1; bool moved, held; uint full; // full: the limit found before the first change
+        double used; Stopwatch usedAge;
+        /// Did the driver restart? 15: the chip is gone. 999 alone is not enough: driver 610.88 gives it for the use in one of each four questions, while everything else is answered, and the whole card went blank on the screen because of that.
+        internal static bool Restarted(int use, int heat) { return use == 15 || use == 999 && heat != 0; }
         [HandleProcessCorruptedStateExceptions] public void Read(Stats s)
         {
             if (broken) return;
@@ -212,9 +215,9 @@ namespace BoxBox
             {
                 if (!Open()) return;
                 Use u; uint v; ulong r; int first = Utilization(device, out u);
-                if (first == 15 || first == 999) { Close(); return; } // the driver restarted; open it again next time
-                if (first == 0) s.GpuUse = u.Gpu;
-                if (Temperature(device, 0, out v) == 0) s.GpuTemp = v;
+                uint heat; int warm = Temperature(device, 0, out heat); if (Restarted(first, warm)) { Close(); return; } // open it again next time
+                if (first == 0) { s.GpuUse = used = u.Gpu; usedAge = Stopwatch.StartNew(); } else if (usedAge != null && usedAge.ElapsedMilliseconds < 15000) s.GpuUse = used;
+                if (warm == 0) s.GpuTemp = heat;
                 Left(s); Space m; if (MemoryOf(device, out m) == 0) { s.VideoUsed = m.Used / 1073741824.0; s.VideoTotal = m.Total / 1073741824.0; } if (limit < 0) { uint most; limit = PowerNow(device, out most) == 0 ? most / 1000.0 : 0; } if (Power(device, out v) == 0) { double w = Cards.Sane(watts, v / 1000.0, limit); if (w >= 0) s.GpuWatts = w; }
                 if (Clock(device, 0, out v) == 0) s.GpuMhz = v; Aside(s);
                 if (Reasons(device, out r) == 0) { s.GpuHot = (r & 0x60) != 0; s.GpuPower = (r & 0x84) != 0; s.GpuSpare = (r & 1) != 0; }
