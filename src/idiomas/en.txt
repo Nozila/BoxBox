@@ -8034,3 +8034,11 @@ De trabalho	Work
 Este computador na rede	This computer on the network
 Endereço dele	Its address
 Tipo de rede no Windows	Network type in Windows
+Antes da primeira gravação	Before the first recording
+Escolher os atalhos	Choose the shortcuts
+Para gravar sem sair do jogo.	To record without leaving the game.
+Escolher a pasta	Choose the folder
+Em qual disco os vídeos ficam.	Which disk the videos stay on.
+Vídeos do gravador do Windows	Videos from the Windows recorder
+Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
+A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
