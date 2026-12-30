@@ -8,7 +8,14 @@ namespace BoxBox
     static partial class Tests
     {
         static Gift Tool_(string name, string about, bool reads, params string[] asks) { Dictionary<string, object> p = Ai.Map(); foreach (string x in asks) p[x] = Ai.Map("type", "string"); return new Gift { Name = name, About = about, Reads = reads, Shape = Ai.Js().Serialize(Ai.Map("type", "object", "properties", p)) }; }
-        static void Vivo5_() { Calm_(); Tidy_(); Moments_(); Tired_(); Waiting_(); Twice_(); Cells_(); }
+        static void Vivo5_() { Calm_(); Tidy_(); Moments_(); Tired_(); Waiting_(); Twice_(); Cells_(); Next_(); }
+        /// One task after the other, without a way to make a circle and without counting what failed as done.
+        static void Next_()
+        {
+            DateTime now = new DateTime(2026, 12, 29, 7, 0, 0); Diary d = new Diary(); Around a = Near_(d, now); d.Chores.Add(new Chore { Id = "t1", Text = "Me diz o tempo em Campinas", Days = 127, At = 480, Next = Store.Stamp(now.AddHours(1)) }); Reply r = Moments.Answer("sempre que a tarefa do tempo terminar, me lembra de levar o guarda-chuva", d, a); Check("marca uma tarefa depois da outra: " + (r == null ? "nada" : r.Text), r != null && d.Chores.Count == 2 && d.Chores[1].Eye.StartsWith("task|t1|") && d.Chores[1].Waits && !d.Chores[1].One && r.Text.Contains("terminar a tarefa “Me diz o tempo em Campinas”"));
+            Watchman w = new Watchman { Others = d.Chores }; Chore c = d.Chores[1], t = d.Chores[0]; string s = w.Look(c, now) ?? "nada"; t.Began = Store.Stamp(now); s += "/" + (w.Look(c, now) ?? "nada"); t.Began = null; t.Last = Store.Stamp(now.AddHours(1)); string yes = w.Look(c, now); s += "/" + (w.Look(c, now) ?? "nada"); Check("só vale quando a primeira terminou, e uma vez para cada: " + s + " / " + yes, s == "nada/nada/nada" && yes == "Terminou a tarefa “Me diz o tempo em Campinas”"); t.Last = Store.Stamp(now.AddHours(25)); t.Fails = 1; Check("a que falhou não chama a seguinte", w.Look(c, now) == null); t.Fails = 0; t.Last = Store.Stamp(now.AddHours(49)); Check("reaberto o programa, o que terminou no meio ainda conta", new Watchman { Others = d.Chores }.Look(c, now) != null);
+            r = Moments.Answer("quando a tarefa do aluguel acabar, me lembra de guardar o recibo", d, a); Check("tarefa que não existe é dita: " + r.Text, r.Text.StartsWith("Não tenho essa tarefa") && d.Chores.Count == 2); d.Chores.RemoveAt(0); Chore.Due(d, now); Check("sem a primeira, a segunda para e diz por quê", d.Chores.Count == 1 && !d.Chores[0].On && d.Chores[0].Result == "A tarefa que vinha antes foi apagada");
+        }
         /// Writing in a spreadsheet that already exists: what is there stays, sums are not written over, and it goes back whole.
         static void Cells_()
         {

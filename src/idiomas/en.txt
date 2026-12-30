@@ -9076,3 +9076,9 @@ Essa aba está protegida, então não escrevo nela.	That tab is protected, so I 
 A última linha tem uma conta, que parece ser o total. Não escrevo embaixo dela: diga em que célula colocar.	The last row has a formula, which looks like the total. I do not write below it: say which cell to use.
 Não cabe mais nada nessa aba.	Nothing else fits in that tab.
 Escrevi na planilha 	I wrote in the spreadsheet 
+Não tenho essa tarefa. Veja as que existem em Agente, Tarefas.	I do not have that task. See the existing ones in Agent, Tasks.
+Essa tarefa só fica de olho em algo, e não termina. Escolha outra.	That task only keeps an eye on something and never ends. Choose another.
+Essa tarefa é feita na tela, e ali eu ainda não sei dizer a hora em que ela terminou. Escolha outra.	That task is done on the screen, and there I cannot tell yet when it ended. Choose another.
+quando terminar a tarefa “	when the task ends: “
+Terminou a tarefa “	The task ended: “
+A tarefa que vinha antes foi apagada	The task that came before was deleted

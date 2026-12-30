@@ -20,7 +20,7 @@ namespace BoxBox
             Opened = @"(?:(?:eu )?(?:abrir (?:um |o )?jogo|comecar a jogar|for jogar)|(?:o|um) jogo abrir)", Low = @"(?:a )?bateria (?:chegar|cair|baixar|descer|estiver|ficar|bater)(?: (?:a|em|para|pra|com|abaixo de|menor que|nos))* (?<n>\d{1,2})(?: ?%| por cento)?", Full = @"(?:(?:a )?bateria (?:encher|carregar|estiver cheia|terminar de carregar|acabar de carregar)|(?:o )?" + Pc + " (?:terminar|acabar) de carregar)", Out = @"(?:(?:eu )?tirar (?:o " + Pc + " )?da tomada|(?:faltar|acabar|cair) (?:a )?(?:luz|energia))", In = @"(?:(?:eu )?(?:ligar|colocar|por|botar) (?:o " + Pc + @" )?na tomada|(?:a )?(?:luz|energia) voltar|voltar a (?:luz|energia))",
             Any = "(?:(?<at>" + Arrive + ")|(?<out>" + Out + ")|(?<in>" + In + ")|(?<shut>" + Closed + ")|(?<open>" + Opened + ")|(?<low>" + Low + ")|(?<full>" + Full + ")|(?<back>" + Back + "))";
         static readonly Regex First = new Regex("^" + When + " " + Any + @"(?:\s*,\s*|\s+)(?:e |entao )?(?<then>.{4,})$"), Last = new Regex(@"^(?<then>.{4,}?)\s*,?\s+" + When + " " + Any + "$");
-        internal static bool Is(string eye) { return eye != null && Regex.IsMatch(eye, @"^(?:place|back|game|power)\|"); }
+        internal static bool Is(string eye) { return eye != null && Regex.IsMatch(eye, @"^(?:place|back|game|power|task)\|"); }
         internal static bool Always(string text) { return Regex.IsMatch(Talk.Plain(text ?? ""), @"\b(?:sempre que|toda vez que)\b"); }
         /// eye and what to do then, "" to only tell. null when it is about something else.
         internal static string Eye(string text, out string then)
@@ -29,10 +29,17 @@ namespace BoxBox
             then = t.Substring(m.Groups["then"].Index, m.Groups["then"].Length).Trim(' ', ','); then = Regex.Replace(then, @"^(?:[eE]|[eE]nt[aã]o) ", ""); if (Regex.IsMatch(Talk.Plain(then), @"^(?:d[aeo]s?|n[ao]s?|pr[ao]|para|com|em|ate|pelo|pela)\b")) return null; /* "quando eu voltar do mercado": it was only the beginning of another thing */ if (Regex.IsMatch(Talk.Plain(then), "^(?:e )?(?:me )?(?:avisa|avise|fala|fale|diz|diga|chama|chame)(?: me)?$")) then = "";
             if (m.Groups["at"].Success) return "place|" + m.Groups["place"].Value; if (m.Groups["out"].Success) return "power|off"; if (m.Groups["in"].Success) return "power|on"; if (m.Groups["shut"].Success) return "game|close"; if (m.Groups["open"].Success) return "game|open"; if (m.Groups["full"].Success) return "power|full"; if (m.Groups["low"].Success) { int n = int.Parse(m.Groups["n"].Value); return n < 1 ? null : "power|" + n; } return "back|";
         }
+        static readonly Regex Next_ = new Regex(@"^(?:quando|sempre que|toda vez que|assim que|logo que|depois que) (?:a |minha |a minha )?(?:tarefa|rotina) (?:d[aeo]s? |que |de que )?(?<name>.+?) (?:terminar|acabar|rodar|for feita|ficar pronta|estiver pronta)(?:\s*,\s*|\s+)(?:e |entao )?(?<then>.{4,})$");
+        /// "quando a tarefa do tempo terminar, me lembra de levar o guarda-chuva": one task after the other. It always points to one that already exists, so there is no way to make a circle. no: why it cannot be.
+        internal static string Next(string text, Diary d, out string then, out string no)
+        {
+            then = ""; no = null; string t = Regex.Replace(text ?? "", @"\s+", " ").Trim().TrimEnd('.', '!'), p = Talk.Plain(t); if (t.EndsWith("?") || t.Length > 300 || p.Length != t.Length) return null; Match m = Next_.Match(p); if (!m.Success) return null; then = t.Substring(m.Groups["then"].Index, m.Groups["then"].Length).Trim(' ', ','); Chore c = Chore.Same(d, t.Substring(m.Groups["name"].Index, m.Groups["name"].Length));
+            if (c == null) no = Lang.T("Não tenho essa tarefa. Veja as que existem em Agente, Tarefas."); else if (c.Eye != null && !c.Waits) no = Lang.T("Essa tarefa só fica de olho em algo, e não termina. Escolha outra."); else if (Reflex.Plan(c.Text) != null || c.Result == Lang.T("Feita na tela")) no = Lang.T("Essa tarefa é feita na tela, e ali eu ainda não sei dizer a hora em que ela terminou. Escolha outra."); return c == null ? "task||" : "task|" + c.Id + "|" + c.Text.Replace('|', ' ');
+        }
         /// The same, as the person reads it.
         internal static string Say(string eye)
         {
-            string[] p = eye.Split('|'); switch (p[0]) { case "place": return Lang.T("quando você chegar: ") + Spell(p[1]); case "back": return Lang.T("quando você voltar ao computador"); case "game": return p[1] == "open" ? Lang.T("quando um jogo abrir") : Lang.T("quando o jogo fechar"); default: return p[1] == "off" ? Lang.T("quando sair da tomada") : p[1] == "on" ? Lang.T("quando voltar para a tomada") : p[1] == "full" ? Lang.T("quando a bateria encher") : Lang.T("quando a bateria chegar a ") + p[1] + "%"; }
+            string[] p = eye.Split('|'); switch (p[0]) { case "place": return Lang.T("quando você chegar: ") + Spell(p[1]); case "back": return Lang.T("quando você voltar ao computador"); case "task": return Lang.T("quando terminar a tarefa “") + p[2] + "”"; case "game": return p[1] == "open" ? Lang.T("quando um jogo abrir") : Lang.T("quando o jogo fechar"); default: return p[1] == "off" ? Lang.T("quando sair da tomada") : p[1] == "on" ? Lang.T("quando voltar para a tomada") : p[1] == "full" ? Lang.T("quando a bateria encher") : Lang.T("quando a bateria chegar a ") + p[1] + "%"; }
         }
 
         // ---- places
@@ -62,7 +69,7 @@ namespace BoxBox
         /// The task itself, marked. null when the sentence is not about one of these, or only tells something, like "quando eu chegar em casa eu ligo".
         static Reply Marks(string text, Diary d, Around a)
         {
-            string pt = Lang.En ? English.Turn(text) ?? text : text, then, eye = Eye(pt, out then), no; if (eye == null || then != "" && !Chore.Asks(then, " " + Talk.Plain(then) + " ")) return null; if (then != "" && Chore.Reminder(then) == null && !Chore.Can(then, d, a, out no)) return new Reply(no ?? Lang.T("Ainda não sei fazer “") + then + Lang.T("” sem uma inteligência artificial. Escolha uma em Ajustes, Voz e IA, e eu agendo."));
+            string pt = Lang.En ? English.Turn(text) ?? text : text, then, eye = Eye(pt, out then), no; if (eye == null) { eye = Next(pt, d, out then, out no); if (no != null) return new Reply(no); } if (eye == null || then != "" && !Chore.Asks(then, " " + Talk.Plain(then) + " ")) return null; if (then != "" && Chore.Reminder(then) == null && !Chore.Can(then, d, a, out no)) return new Reply(no ?? Lang.T("Ainda não sei fazer “") + then + Lang.T("” sem uma inteligência artificial. Escolha uma em Ajustes, Voz e IA, e eu agendo."));
             if (eye.StartsWith("power|") && Power().Key < 0) return new Reply(Lang.T("Este computador não tem bateria, então isso nunca aconteceria."));
             Chore c = new Chore { Text = Talk.Upper(text.Trim().TrimEnd('.')), Eye = eye, Then = then, One = !Always(pt) }; string bad = Chore.Add(d, c); if (bad != null) return new Reply(bad); Reply r = new Reply(Agreed(c, d)); r.Page = "tasks"; return r;
         }
@@ -85,7 +92,7 @@ namespace BoxBox
     /// The part of the guard that knows how the computer was, for what has to change to count.
     sealed partial class Watchman
     {
-        internal Func<bool> Game = delegate { return false; }; internal Func<double> Idle = Sensors.IdleSeconds; internal Func<string> Here = delegate { return Moments.Here(); }; internal volatile List<Site> Sites = new List<Site>(); internal Func<DateTime> Entered = Moments.Entered; internal Func<KeyValuePair<int, bool>> Power = delegate { return Moments.Power(); };
+        internal Func<bool> Game = delegate { return false; }; internal Func<double> Idle = Sensors.IdleSeconds; internal Func<string> Here = delegate { return Moments.Here(); }; internal volatile List<Site> Sites = new List<Site>(); internal volatile List<Chore> Others = new List<Chore>(); internal Func<DateTime> Entered = Moments.Entered; internal Func<KeyValuePair<int, bool>> Power = delegate { return Moments.Power(); };
         const int Left = 300, Near = 20; // seconds: away for this long, and back
         /// Forgets the ones that are no longer waiting: turned on again days later, one of them must not believe that something has just changed.
         internal void Keep(List<Chore> l) { foreach (string k in new List<string>(was.Keys)) if (!l.Exists(delegate(Chore c) { return k == c.Id + c.Eye; })) was.Remove(k); }
@@ -96,6 +103,10 @@ namespace BoxBox
             if (p[0] == "place")
             {
                 string here = Here() ?? ""; Site s = Sites.Find(delegate(Site x) { return x.Name == p[1]; }); bool there = here != "" && s != null && s.Marks.Contains(here); if (known) c.Seen = (string)old; string past = c.Seen; if (here == "") { if (past != null) was[key] = past; return null; } /* a network that drops for a moment is not leaving */ was[key] = c.Seen = there ? "there" : "away"; if (!there || past != "away") return null; return Lang.T("Você chegou: ") + Moments.Spell(p[1]);
+            }
+            if (p[0] == "task")
+            {
+                Chore x = Others.Find(delegate(Chore y) { return y.Id == p[1]; }); if (x == null) return null; if (known) c.Seen = (string)old; else if (c.Seen == null) c.Seen = x.Last ?? ""; bool ended = x.Began == null && (x.Last ?? "") != c.Seen; if (ended) c.Seen = x.Last ?? ""; was[key] = c.Seen; return !ended || x.Fails > 0 || x.Wait > 0 || x.Missed != null || x.Result == Lang.T("Feita na tela") ? null : Lang.T("Terminou a tarefa “") + x.Text + "”";
             }
             if (p[0] == "back")
             {
