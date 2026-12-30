@@ -40,8 +40,10 @@ namespace BoxBox
 
         public Ui(Link l, bool light, Book sample)
         {
-            link = l; version = link.Version; config = link.Read(); if (sample != null) { example = true; Glide.Still = true; book = sample; } dark = sample == null ? Dark : !light; Scene.Wear = Palette.Get(config.Palette); Scene.Load(null, dark);
-            using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(Lang.Xaml(x));
+            link = l; version = link.Version; config = link.Read(); if (sample != null) { example = true; Glide.Still = true; book = sample; } dark = sample == null ? Dark : !light; Scene.Wear = Palette.Get(config.Palette);
+            // What lies behind is almost a million points, and none of it needs the window: it is made while the window is read, and whoever is slower sets the time. A sample is made in order, because other samples may be listening.
+            System.Threading.Tasks.Task behind_ = null; if (sample == null) behind_ = System.Threading.Tasks.Task.Factory.StartNew(delegate { Scene.Load(null, dark); }); else Scene.Load(null, dark);
+            using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(Lang.Xaml(x)); if (behind_ != null) behind_.Wait();
             { Grid veil = Get<Grid>("Veil"), pages = Get<Grid>("Pages"); Brush mask = veil.OpacityMask; veil.OpacityMask = null; pages.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(delegate { Brush want = Glass.Still(pages) ? null : mask; if (veil.OpacityMask != want) veil.OpacityMask = want; })); } if (sample != null) diary = SampleDiary(); Theme(); DrawKeys(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); WireRenew(); WireShelf(); if (sample != null) Shelve(SampleOwned(), 0); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); diary.Goals = SampleGoals(); ledger = SampleLedger(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
             preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); }; if (!example) Glide.Away = delegate { return Window.WindowState == WindowState.Minimized || Glide.Covered(new WindowInteropHelper(Window).Handle); };
             // Full rate only while someone is using the window, slow behind other programs, slower behind a game, and only the orders of the rest when minimized.
