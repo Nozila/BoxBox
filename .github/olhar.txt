@@ -1,0 +1,23 @@
+# uma cena por linha; depois dela, as línguas (sem nada: pt e en)
+now
+now:gta
+now:new pt
+now:new:lista pt
+now:new:falha pt
+now:new:lendo en
+now:gta:x2 pt
+now:x2 pt
+now:light en
+now:gta:light pt
+now:w=900:h=620
+now:gta:w=900:h=620
+now:w=1920:h=1040 pt
+now:gta:pro en
+machine
+machine:x2 pt
+machine:light pt
+machine:falha pt
+machine:lendo en
+machine:w=900:h=620
+machine:w=1920:h=1040 pt
+machine:pro pt
