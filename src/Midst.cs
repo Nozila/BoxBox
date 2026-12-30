@@ -14,14 +14,14 @@ namespace BoxBox
         internal static volatile bool Leaving;
         /// The person chose Sair with the agent at work: that is stopping it. It is written beside the request, with the goals that were in the middle of a turn, because an update, a restart of Windows and a fall also close the program, and those go on.
         internal const string Out = "saiu-no-meio.txt";
-        internal static void Leave(string folder, List<string> working) { try { File.WriteAllLines(Path.Combine(folder, Out), working.ToArray()); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        internal static void Leave(string folder, List<string> working) { try { Store.Put(Path.Combine(folder, Out), System.Text.Encoding.UTF8.GetBytes(string.Join("\n", working.ToArray())), false); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         /// null when nobody stopped it.
-        internal static List<string> Stopped(string folder) { try { string f = Path.Combine(folder, Out); return File.Exists(f) ? new List<string>(File.ReadAllLines(f)) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+        internal static List<string> Stopped(string folder) { try { string f = Path.Combine(folder, Out); return File.Exists(f) ? new List<string>(Crypt.Text(f).Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         internal static void Forget(string folder) { try { File.Delete(Path.Combine(folder, Out)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         static string At(string folder) { return Path.Combine(folder, Name); }
         internal static void Gone(string folder) { try { File.Delete(At(folder)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         internal static bool Any(string folder) { return folder != null && File.Exists(At(folder)); }
-        internal static Journey Read(string folder, out DateTime when) { when = DateTime.MinValue; try { if (!Any(folder)) return null; when = File.GetLastWriteTime(At(folder)); return Journey.Parse(File.ReadAllText(At(folder))); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+        internal static Journey Read(string folder, out DateTime when) { when = DateTime.MinValue; try { if (!Any(folder)) return null; when = File.GetLastWriteTime(At(folder)); return Journey.Parse(Crypt.Text(At(folder))); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
 
         /// What was going on becomes something that can be continued. go: the request, when it is right to go on without asking. false: there was nothing in the middle.
         internal static bool Recover(Journey j, DateTime when, Diary d, DateTime now, out string go, bool stopped = false)
