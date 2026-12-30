@@ -315,7 +315,7 @@ namespace BoxBox
             }
             catch (WebException e) { HttpWebResponse r = e.Response as HttpWebResponse; why = r != null ? Lang.T("A página respondeu com erro ") + (int)r.StatusCode + "." : Lang.T("Não consegui acessar a internet agora."); return null; } catch (IOException) { why = Lang.T("A conexão caiu no meio. Tente de novo."); return null; } catch (NotSupportedException) { why = Lang.T("Esse endereço não está certo."); return null; }
         }
-        static Dictionary<string, object> Read(string json) { return new JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object> ?? new Dictionary<string, object>(); }
+        static Dictionary<string, object> Read(string json) { return Store.Js().DeserializeObject(json) as Dictionary<string, object> ?? new Dictionary<string, object>(); }
         static double D(object o) { return o == null ? double.NaN : Convert.ToDouble(o, CultureInfo.InvariantCulture); }
         static string R(object o) { double v = D(o); return double.IsNaN(v) ? "?" : v.ToString("0", Talk.Br); }
         static string Safe(Func<string> ask, string fail) { try { return ask() ?? fail; } catch (WebException) { return Lang.T("Não consegui acessar a internet agora."); } catch (IOException) { return fail; } catch (KeyNotFoundException) { return fail; } catch (InvalidCastException) { return fail; } catch (FormatException) { return fail; } catch (ArgumentException) { return fail; } catch (NullReferenceException) { return fail; } catch (InvalidOperationException) { return fail; } }

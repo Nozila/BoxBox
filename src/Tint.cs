@@ -38,7 +38,7 @@ namespace BoxBox
         public Easel_(IScreens s, string file) { screens = s; this.file = file; }
         static string Pack(ushort[] c) { if (c == null) return null; byte[] b = new byte[c.Length * 2]; Buffer.BlockCopy(c, 0, b, 0, b.Length); return Convert.ToBase64String(b); }
         static ushort[] Open(string s) { if (string.IsNullOrEmpty(s)) return null; try { byte[] b = Convert.FromBase64String(s); if (b.Length != 1536) return null; ushort[] c = new ushort[768]; Buffer.BlockCopy(b, 0, c, 0, b.Length); return c; } catch (FormatException) { return null; } }
-        bool Write() { return Store.Write(file, new JavaScriptSerializer().Serialize(was)); }
+        bool Write() { return Store.Write(file, Store.Js().Serialize(was)); }
         static bool Same(ushort[] a, ushort[] b) { if (a == null || b == null) return a == b; for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 256) return false; return true; } // some drivers keep only the higher bits
         /// Called at each reading. want: null or empty without a game. front: the colors are only there with the game in front; the rest stays until it closes, because changing it makes the screen blink.
         public void Tick(ScreenLook want, IntPtr window, bool front)
@@ -71,7 +71,7 @@ namespace BoxBox
         /// The program or the computer went off with a game open. True when something had to be put back.
         public bool Recover()
         {
-            lock (gate) { if (!File.Exists(file)) return false; Was w = null; try { w = new JavaScriptSerializer().Deserialize<Was>(File.ReadAllText(file)); } catch (IOException) { return false; } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (UnauthorizedAccessException) { return false; } if (w != null && !string.IsNullOrEmpty(w.Screen)) { Return(w, null, Open(w.Curve)); if (w.Vivid != 0) screens.Vivid(0, w.Vivid); } try { File.Delete(file); } catch (IOException) { } catch (UnauthorizedAccessException) { } return w != null; }
+            lock (gate) { if (!File.Exists(file)) return false; Was w = null; try { w = Store.Js().Deserialize<Was>(File.ReadAllText(file)); } catch (IOException) { return false; } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (UnauthorizedAccessException) { return false; } if (w != null && !string.IsNullOrEmpty(w.Screen)) { Return(w, null, Open(w.Curve)); if (w.Vivid != 0) screens.Vivid(0, w.Vivid); } try { File.Delete(file); } catch (IOException) { } catch (UnauthorizedAccessException) { } return w != null; }
         }
         public void Dispose() { Back(); }
     }

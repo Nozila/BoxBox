@@ -31,8 +31,8 @@ namespace BoxBox
     static class Proving
     {
         public const string Name = "provas.json"; static readonly CultureInfo Br = Lang.Culture; public static readonly string[] Groups = { "placa", "sistema", "disco", "jogo" };
-        public static List<Attempt> Load(string folder) { try { string f = Path.Combine(folder, Name); if (File.Exists(f)) { List<Attempt> l = new JavaScriptSerializer().Deserialize<List<Attempt>>(Store.Text(f)); if (l != null) { l.RemoveAll(delegate(Attempt a) { return a == null || a.Id == null || a.Group == null || Store.Time(a.Begun) == DateTime.MinValue; }); return l; } } } catch (Exception) { } return new List<Attempt>(); }
-        public static bool Save(string folder, List<Attempt> l) { return Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer().Serialize(l)); }
+        public static List<Attempt> Load(string folder) { try { string f = Path.Combine(folder, Name); if (File.Exists(f)) { List<Attempt> l = Store.Js().Deserialize<List<Attempt>>(Store.Text(f)); if (l != null) { l.RemoveAll(delegate(Attempt a) { return a == null || a.Id == null || a.Group == null || Store.Time(a.Begun) == DateTime.MinValue; }); return l; } } } catch (Exception) { } return new List<Attempt>(); }
+        public static bool Save(string folder, List<Attempt> l) { return Store.Write(Path.Combine(folder, Name), Store.Js().Serialize(l)); }
         static string H(double h) { return h < 1 ? Math.Round(h * 60).ToString("0") + " min" : h.ToString(h < 10 ? "0.#" : "0", Br) + " h"; }
         static string On(DateTime t) { return t.ToString(Lang.F("dd/MM HH:mm"), Br); }
 

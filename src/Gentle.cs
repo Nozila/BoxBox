@@ -116,8 +116,8 @@ namespace BoxBox
         internal static long Booted { get { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds - Ticks() / 1000; } } [System.Runtime.InteropServices.DllImport("kernel32", EntryPoint = "GetTickCount64")] static extern long Ticks();
         internal static Func<int, string> PathOf = ThrottleStop.PathOf;
         internal bool Playing { get { if (Pid <= 0 || Math.Abs(Boot - Booted) > 120) return false; string p = PathOf(Pid); return p != null && string.Equals(p, Exe, StringComparison.OrdinalIgnoreCase); } }
-        internal static Handover Read(string folder) { string f = Path.Combine(folder, Name); try { return File.Exists(f) ? new JavaScriptSerializer().Deserialize<Handover>(File.ReadAllText(f)) : null; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
-        internal void Keep(string folder) { Store.Write(Path.Combine(folder, Name), new JavaScriptSerializer().Serialize(this)); }
+        internal static Handover Read(string folder) { string f = Path.Combine(folder, Name); try { return File.Exists(f) ? Store.Js().Deserialize<Handover>(File.ReadAllText(f)) : null; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
+        internal void Keep(string folder) { Store.Write(Path.Combine(folder, Name), Store.Js().Serialize(this)); }
         internal static void Gone(string folder) { try { File.Delete(Path.Combine(folder, Name)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         /// The game ended: the notebook and a card of AMD or Intel go back to how they were.
         internal void Back(IPower power, string folder) { if (Mode >= 0 && Mode != Sent) power.SetMode(Mode); if (Fans) power.SetFans(false); if (Card != null) using (CardKeeper k = new CardKeeper(Path.Combine(folder, "placa-original.json"), Brand, CardKeeper.For)) k.Restore(); Gone(folder); }

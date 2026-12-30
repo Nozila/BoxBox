@@ -19,7 +19,7 @@ namespace BoxBox
         static State Fresh() { State s = new State(); s.W = new double[N]; s.P = new double[N * N]; for (int i = 0; i < N; i++) s.P[i * N + i] = 100; return s; }
         public static State Load(string path)
         {
-            try { if (path != null && File.Exists(path)) { State s = new JavaScriptSerializer().Deserialize<State>(File.ReadAllText(path)); if (s != null && s.W != null && s.W.Length == N && s.P != null && s.P.Length == N * N && Array.TrueForAll(s.W, Fine) && Array.TrueForAll(s.P, Fine)) return s; } } catch (Exception) { } return Fresh();
+            try { if (path != null && File.Exists(path)) { State s = Store.Js().Deserialize<State>(File.ReadAllText(path)); if (s != null && s.W != null && s.W.Length == N && s.P != null && s.P.Length == N * N && Array.TrueForAll(s.W, Fine) && Array.TrueForAll(s.P, Fine)) return s; } } catch (Exception) { } return Fresh();
         }
         static bool Fine(double v) { return !double.IsNaN(v) && !double.IsInfinity(v) && Math.Abs(v) < 1e7; }
         public static bool Ready(State s) { return s.Seconds >= Trial && s.Still > .3 && s.Mine <= s.Still * Win; }
@@ -40,7 +40,7 @@ namespace BoxBox
             if (trace > 1e4) for (int i = 0; i < N * N; i++) s.P[i] *= .5; if (!Array.TrueForAll(s.W, Fine) || !Array.TrueForAll(s.P, Fine)) s = Fresh();
         }
         public State Score { get { return s; } }
-        public void Save() { Break(); if (file != null && s.Seconds > 0) Store.Write(file, new JavaScriptSerializer().Serialize(s)); }
+        public void Save() { Break(); if (file != null && s.Seconds > 0) Store.Write(file, Store.Js().Serialize(s)); }
         public static string Words(State s)
         {
             CultureInfo br = Lang.Culture; if (s == null || s.Seconds < 600) return Lang.T("Aprendo enquanto você joga, com temperatura, potência e ventoinhas. Ainda não tenho jogo suficiente para me avaliar.");

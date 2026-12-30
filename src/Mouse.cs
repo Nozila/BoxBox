@@ -17,7 +17,7 @@ namespace BoxBox
         public MouseSetup() { Low = true; LowAt = 15; }
         public override void Repair() { base.Repair(); Name = App = ""; if (LowAt < 5 || LowAt > 50) LowAt = 15; }
         internal bool Same(MouseSetup o) { return o != null && Written == o.Written; }
-        internal MouseSetup Copy() { return new JavaScriptSerializer().Deserialize<MouseSetup>(Written); }
+        internal MouseSetup Copy() { return Store.Js().Deserialize<MouseSetup>(Written); }
     }
 
     /// Another thing of the same maker that answered: what it is and what it said about itself.
@@ -277,8 +277,8 @@ namespace BoxBox
         public void Look() { bool was = Open; view.Write(0, DateTime.UtcNow.Ticks); if (!was) asked.Set(); }
         public bool Open { get { double s = (DateTime.UtcNow - new DateTime(Math.Max(0, Math.Min(DateTime.MaxValue.Ticks, view.ReadInt64(0))))).TotalSeconds; return s >= 0 && s < 5; } }
         void Locked(Action a) { try { gate.WaitOne(); } catch (AbandonedMutexException) { } try { a(); } finally { gate.ReleaseMutex(); } }
-        public void Say(MouseState s) { byte[] b = Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(s)); if (b.Length > Most) return; Locked(delegate { view.Write(8, b.Length); view.WriteArray(16, b, 0, b.Length); }); }
-        public MouseState Read() { byte[] b = null; Locked(delegate { int n = view.ReadInt32(8); if (n > 0 && n <= Most) { b = new byte[n]; view.ReadArray(16, b, 0, n); } }); return b == null ? new MouseState() : new JavaScriptSerializer().Deserialize<MouseState>(Encoding.UTF8.GetString(b)) ?? new MouseState(); }
+        public void Say(MouseState s) { byte[] b = Encoding.UTF8.GetBytes(Store.Js().Serialize(s)); if (b.Length > Most) return; Locked(delegate { view.Write(8, b.Length); view.WriteArray(16, b, 0, b.Length); }); }
+        public MouseState Read() { byte[] b = null; Locked(delegate { int n = view.ReadInt32(8); if (n > 0 && n <= Most) { b = new byte[n]; view.ReadArray(16, b, 0, n); } }); return b == null ? new MouseState() : Store.Js().Deserialize<MouseState>(Encoding.UTF8.GetString(b)) ?? new MouseState(); }
         /// Something the person asked, from the window to the program near the clock. Reading it takes it.
         public void Order(string s) { byte[] b = Encoding.UTF8.GetBytes(s); Locked(delegate { view.Write(Orders, b.Length); view.WriteArray(Orders + 8, b, 0, b.Length); }); asked.Set(); }
         public string Taken() { string s = null; Locked(delegate { int n = view.ReadInt32(Orders); if (n <= 0 || n > 200) return; byte[] b = new byte[n]; view.ReadArray(Orders + 8, b, 0, n); view.Write(Orders, 0); s = Encoding.UTF8.GetString(b); }); return s; }

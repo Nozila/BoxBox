@@ -31,13 +31,13 @@ namespace BoxBox
         public bool Set(int mhz)
         {
             if (mhz == now) return true; if (mhz <= 0) { Restore(); return true; } Guid g; if (!Active(out g)) return false;
-            if (!saved) { Kept k = new Kept(); k.Scheme = g.ToString(); k.Small = Read(g, 0); k.Big = Read(g, 1); if (!Store.Write(file, new JavaScriptSerializer().Serialize(k))) return false; saved = true; }
+            if (!saved) { Kept k = new Kept(); k.Scheme = g.ToString(); k.Small = Read(g, 0); k.Big = Read(g, 1); if (!Store.Write(file, Store.Js().Serialize(k))) return false; saved = true; }
             bool ok = Write(g, 1, (uint)mhz) & Write(g, 0, (uint)Chip.Small(mhz)); ok &= PowerSetActiveScheme(IntPtr.Zero, ref g) == 0; if (ok) now = mhz; else Restore(); return ok;
         }
         public void Restore()
         {
             now = 0; saved = false; if (!File.Exists(file)) return; Guid g;
-            try { Kept k = new JavaScriptSerializer().Deserialize<Kept>(File.ReadAllText(file)); if (k != null && Guid.TryParse(k.Scheme, out g)) { Write(g, 0, k.Small); Write(g, 1, k.Big); Guid a; if (Active(out a)) PowerSetActiveScheme(IntPtr.Zero, ref a); } File.Delete(file); }
+            try { Kept k = Store.Js().Deserialize<Kept>(File.ReadAllText(file)); if (k != null && Guid.TryParse(k.Scheme, out g)) { Write(g, 0, k.Small); Write(g, 1, k.Big); Guid a; if (Active(out a)) PowerSetActiveScheme(IntPtr.Zero, ref a); } File.Delete(file); }
             catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { }
         }
     }

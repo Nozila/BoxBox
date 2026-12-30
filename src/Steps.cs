@@ -94,8 +94,8 @@ namespace BoxBox
         internal static string Lasted(int ms) { return ms < 10000 ? (Math.Max(0, ms) / 1000.0).ToString("0.0", Lang.Culture) + " s" : ms < 60000 ? ms / 1000 + " s" : ms / 60000 + " min " + ms / 1000 % 60 + " s"; }
         /// Of the steps, those that did not do what they were for.
         internal int Bad { get { int n = 0; foreach (Stride s in Steps) if (s.State == "fail" || s.State == "none" || s.State == "skip" || s.State == "doubt") n += s.Times; return n; } }
-        internal string Json() { lock (gate) { if (End == null) Ms = (int)Clock(); At = Environment.TickCount; foreach (Stride s in Steps) if (s.Open) s.Ms = (int)(Clock() - s.From); return new JavaScriptSerializer().Serialize(this); } }
-        internal static Journey Parse(string json) { try { Journey j = new JavaScriptSerializer().Deserialize<Journey>(json); return Fine(j) ? j : null; } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
+        internal string Json() { lock (gate) { if (End == null) Ms = (int)Clock(); At = Environment.TickCount; foreach (Stride s in Steps) if (s.Open) s.Ms = (int)(Clock() - s.From); return Store.Js().Serialize(this); } }
+        internal static Journey Parse(string json) { try { Journey j = Store.Js().Deserialize<Journey>(json); return Fine(j) ? j : null; } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
         internal static bool Fine(Journey j) { if (j == null || string.IsNullOrEmpty(j.Id) || j.Steps == null) return false; j.Steps.RemoveAll(delegate(Stride s) { return s == null || string.IsNullOrEmpty(s.Say); }); return true; }
     }
 
@@ -106,11 +106,11 @@ namespace BoxBox
         static void Locked(Action a) { using (Mutex m = new Mutex(false, "BoxBox.Steps")) { try { m.WaitOne(); } catch (AbandonedMutexException) { } try { a(); } finally { m.ReleaseMutex(); } } }
         public static List<Journey> Load(string folder)
         {
-            string f = Path.Combine(folder, Name); for (int i = 0; ; i++) try { if (!File.Exists(f)) break; List<Journey> l = new JavaScriptSerializer().Deserialize<List<Journey>>(File.ReadAllText(f)) ?? new List<Journey>(); l.RemoveAll(delegate(Journey j) { return !Journey.Fine(j); }); return l; } catch (IOException) { if (i == 9) break; Thread.Sleep(15); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Journey>();
+            string f = Path.Combine(folder, Name); for (int i = 0; ; i++) try { if (!File.Exists(f)) break; List<Journey> l = Store.Js().Deserialize<List<Journey>>(File.ReadAllText(f)) ?? new List<Journey>(); l.RemoveAll(delegate(Journey j) { return !Journey.Fine(j); }); return l; } catch (IOException) { if (i == 9) break; Thread.Sleep(15); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Journey>();
         }
         static bool Save(string folder, List<Journey> l)
         {
-            if (l.Count > Most) l.RemoveRange(0, l.Count - Most); List<string> parts = l.ConvertAll<string>(delegate(Journey j) { return new JavaScriptSerializer().Serialize(j); }); int all = 2; int from = parts.Count; while (from > 0 && (all += parts[from - 1].Length + 1) <= Size) from--; return Store.Write(Path.Combine(folder, Name), "[" + string.Join(",", parts.GetRange(from, parts.Count - from).ToArray()) + "]");
+            if (l.Count > Most) l.RemoveRange(0, l.Count - Most); List<string> parts = l.ConvertAll<string>(delegate(Journey j) { return Store.Js().Serialize(j); }); int all = 2; int from = parts.Count; while (from > 0 && (all += parts[from - 1].Length + 1) <= Size) from--; return Store.Write(Path.Combine(folder, Name), "[" + string.Join(",", parts.GetRange(from, parts.Count - from).ToArray()) + "]");
         }
         /// One more finished request. false when there is nothing to keep or the disk did not take it.
         public static bool Keep(string folder, Journey j) { if (j.Steps.Count == 0) return false; bool ok = false; Journey copy = Journey.Parse(j.Json()); if (copy == null) return false; Locked(delegate { List<Journey> l = Load(folder); l.RemoveAll(delegate(Journey x) { return x.Id == j.Id; }); l.Add(copy); ok = Save(folder, l); }); return ok; }

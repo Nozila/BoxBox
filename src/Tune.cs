@@ -27,9 +27,9 @@ namespace BoxBox
         const int Need = 600; const double Again = 5 * 3600; readonly string file; State s; readonly List<double[]> rows = new List<double[]>(); bool gap = true; internal Func<Action, bool> Later = delegate(Action a) { return System.Threading.ThreadPool.QueueUserWorkItem(delegate { a(); }); }; volatile bool busy; volatile State ready;
         public Tamer(string path, string chip) { file = path; s = Load(path); if (s.Chip != chip) { s = Fresh(); s.Chip = chip; } if (s.Phase == "trial") s.Is = new Score(); }
         static State Fresh() { State n = new State(); n.Phase = "learn"; n.Now = new Gains(); n.Is = new Score(); return n; }
-        public static State Load(string path) { try { if (path != null && File.Exists(path)) { State l = new JavaScriptSerializer().Deserialize<State>(File.ReadAllText(path)); if (l != null && l.Now != null && l.Now.Sane && l.Phase != null && (l.Before == null || l.Before.Sane) && (l.Phase != "trial" || l.Before != null && l.Was != null)) { if (l.Is == null) l.Is = new Score(); return l; } } } catch (Exception) { } return Fresh(); }
+        public static State Load(string path) { try { if (path != null && File.Exists(path)) { State l = Store.Js().Deserialize<State>(File.ReadAllText(path)); if (l != null && l.Now != null && l.Now.Sane && l.Phase != null && (l.Before == null || l.Before.Sane) && (l.Phase != "trial" || l.Before != null && l.Was != null)) { if (l.Is == null) l.Is = new Score(); return l; } } } catch (Exception) { } return Fresh(); }
         public State Now { get { return s; } } public Gains Use { get { return s.Now; } }
-        void Save() { if (file != null) Store.Write(file, new JavaScriptSerializer().Serialize(s)); }
+        void Save() { if (file != null) Store.Write(file, Store.Js().Serialize(s)); }
         /// The processor is not being held now, or a reading was missed: what comes next does not follow from what came before.
         public void Break() { gap = true; }
         /// sent: how many times the limit was really sent in this step. true when the way of reacting changed.

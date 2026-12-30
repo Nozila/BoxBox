@@ -66,7 +66,7 @@ namespace BoxBox
         /// Beside what else it learned. null: only while the program is open.
         internal static void Use(string routines)
         {
-            string f = string.IsNullOrEmpty(routines) ? null : Path.Combine(Path.GetDirectoryName(routines) ?? "", File_); if (f == null) return; lock (gate) { if (f == path) return; path = f; known = new Dictionary<string, string>(); try { if (File.Exists(f)) known = new JavaScriptSerializer().Deserialize<Dictionary<string, string>>(File.ReadAllText(f)) ?? known; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } }
+            string f = string.IsNullOrEmpty(routines) ? null : Path.Combine(Path.GetDirectoryName(routines) ?? "", File_); if (f == null) return; lock (gate) { if (f == path) return; path = f; known = new Dictionary<string, string>(); try { if (File.Exists(f)) known = Store.Js().Deserialize<Dictionary<string, string>>(File.ReadAllText(f)) ?? known; } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (InvalidOperationException) { } }
         }
         internal static void Forget() { lock (gate) { known = new Dictionary<string, string>(); path = null; } }
         static string Label(string host) { string[] p = Guard.Site(host).Split('.'); return p[0]; }
@@ -84,7 +84,7 @@ namespace BoxBox
         internal static void Learn(Sight before, Sight now, string typed)
         {
             if (!Method.On("direto") || before == null || now == null || before.Shut != null || now.Shut != null || !Guard.Browser(now.App) || before.Address == now.Address || Guard.Host(before.Address) == "" || Guard.Site(Guard.Host(before.Address)) != Guard.Site(Guard.Host(now.Address)) || Hidden(before) || Hidden(now)) return; string s = Shape(now.Address, typed); if (s == null) return; string host = Guard.Host(s), name = Label(host); if (name.Length < 4 || Guard.Shut("chrome", "", s, null) != null) return;
-            lock (gate) { string had; if (known.TryGetValue(name, out had) && had == s) return; if (known.Count >= 60) known.Clear(); known[name] = s; if (path != null) Store.Write(path, new JavaScriptSerializer().Serialize(known), true); } Method.Did("direto");
+            lock (gate) { string had; if (known.TryGetValue(name, out had) && had == s) return; if (known.Count >= 60) known.Clear(); known[name] = s; if (path != null) Store.Write(path, Store.Js().Serialize(known), true); } Method.Did("direto");
         }
         /// "loja tal": the address of its search, when it was seen before.
         internal static string Site(string name, string query)
