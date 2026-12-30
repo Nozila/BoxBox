@@ -46,6 +46,6 @@ namespace BoxBox
         }
         /// The one of the work that is going on, from what is written about it.
         static Mood Going_(Journey j) { if (j.Wait == null) return Temper.Working(j.Now, false); Stride s = j.Steps.FindLast(delegate(Stride x) { return x.Open; }); return Temper.Asking(j.Wait, s == null || s.Say != Lang.T("Perguntando a você")); }
-        static bool Weary_() { System.Windows.Forms.PowerStatus p = System.Windows.Forms.SystemInformation.PowerStatus; return Temper.Weary(p.BatteryLifePercent > 1 || (p.BatteryChargeStatus & System.Windows.Forms.BatteryChargeStatus.NoSystemBattery) != 0 ? -1 : (int)Math.Round(p.BatteryLifePercent * 100), p.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline); }
+        internal static bool Weary_() { System.Windows.Forms.PowerStatus p = System.Windows.Forms.SystemInformation.PowerStatus; return Temper.Weary(p.BatteryLifePercent > 1 || (p.BatteryChargeStatus & System.Windows.Forms.BatteryChargeStatus.NoSystemBattery) != 0 ? -1 : (int)Math.Round(p.BatteryLifePercent * 100), p.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline); }
     }
 }

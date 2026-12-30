@@ -653,6 +653,15 @@ const EN = {
   "Nenhum outro computador da casa respondeu.": "No other computer of the house answered.",
   "Outro Box Box ligado na mesma casa chama este.": "Another Box Box that is on in the same house calls this one.",
   "Posso fazer isto?": "May I do this?",
+  "O microfone está aberto para você.": "The microphone is open for you.",
+  "Lendo a resposta em voz alta.": "Reading the answer aloud.",
+  "O computador está montando a resposta.": "The computer is working out the answer.",
+  "Dormindo": "Sleeping",
+  "Em dúvida": "In doubt",
+  "Não estou conseguindo falar com o computador.": "I cannot reach the computer.",
+  "Procurando": "Searching",
+  "Calmo": "Calm",
+  "Nada acontecendo agora.": "Nothing going on right now.",
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';

@@ -52,6 +52,18 @@ namespace BoxBox
             }
             finally { Telly.Send = send; Rouse.Ask = ask; Rouse.Forget(); Lan.Look(was); try { Directory.Delete(dir, true); } catch (IOException) { } }
         }
+        /// The face the phone shows: what goes on with the person first, then the machine, and what went wrong never glad.
+        static void Mien_()
+        {
+            Func<bool> was = Mien.Weary; try
+            {
+                Mien.Weary = delegate { return false; }; DateTime now = new DateTime(2026, 12, 29, 15, 0, 0); Diary y = new Diary(); Around a = new Around(); a.Now = now; a.Stats = new Stats(); Func<Mood> calm = delegate { return Mien.Now(a, y, null, false, null, false, false, null); };
+                Check("celular: nada acontecendo, rosto calmo, com nome e motivo", calm() == Mood.Calm && Mien.Tell(Mood.Calm).Length == 3 && (string)Mien.Tell(Mood.Reading)[0] == "Reading"); Check("celular: o agente que pergunta passa na frente de tudo", Mien.Now(a, y, "Envio?", true, "Envio?", true, true, null) == Mood.Waiting && Mien.Now(a, y, "Qual Ana?", false, "Qual Ana?", true, false, null) == Mood.Doubt); Check("celular: trabalhando, tem a cara do passo", Mien.Now(a, y, null, false, "Lendo a página…", true, false, null) == Mood.Reading && Mien.Now(a, y, null, false, null, true, false, null) == Mood.Thinking);
+                y.Wish = new Wish { Time = Store.Stamp(now), Ask = "Marco o dentista?" }; Check("celular: pedido à espera do sim", Mien.Now(a, y, null, false, null, false, true, null) == Mood.Waiting); y.Talk.Add(new Line { Text = "Não consegui fazer isso.", Time = Store.Stamp(now.AddSeconds(-5)) }); Check("celular: o que falhou nunca vem contente", calm() == Mood.Sheepish); a.Now = now.AddMinutes(5); Check("celular: e passa depois de um tempo", calm() == Mood.Calm);
+                a.Stats = new Stats { Game = "lua.exe" }; Check("celular: com jogo aberto, quieto", calm() == Mood.Focus); a.Stats = new Stats(); a.Falls = new List<Failure> { new Failure { Time = Store.Stamp(a.Now.AddMinutes(-4)), Kind = "driver", Title = "x", Text = "x" } }; Check("celular: queda da placa agora há pouco", calm() == Mood.Hurt); a.Falls = new List<Failure>(); Mien.Weary = delegate { return true; }; Check("celular: bateria no fim", calm() == Mood.Tired);
+            }
+            finally { Mien.Weary = was; }
+        }
         static byte[] Cut_(byte[] b, int at, int n) { byte[] r = new byte[n]; Buffer.BlockCopy(b, at, r, 0, n); return r; }
     }
 }
