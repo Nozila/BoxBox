@@ -348,7 +348,7 @@
             <TextBlock x:Name="TalkWaits" Text="Mando assim que esta resposta chegar. Para mudar o pedido de agora, comece com “na verdade”." Style="{StaticResource Soft}" Margin="8,8,0,0" FontSize="13" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
             <TextBlock x:Name="TalkTrouble" Margin="8,8,0,0" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Bad}" Visibility="Collapsed"/>
           </StackPanel>
-          <ScrollViewer x:Name="TalkScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="TalkLines" Margin="24,8,24,8" VerticalAlignment="Top" AutomationProperties.LiveSetting="Polite"/></ScrollViewer>
+          <ScrollViewer x:Name="TalkScroll" VerticalScrollBarVisibility="Auto" Focusable="False"><ScrollViewer.OpacityMask><LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,12"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="1"/></LinearGradientBrush></ScrollViewer.OpacityMask><StackPanel x:Name="TalkLines" Margin="24,8,24,8" VerticalAlignment="Top" AutomationProperties.LiveSetting="Polite"/></ScrollViewer>
         </DockPanel></Border>
         
       </Grid>

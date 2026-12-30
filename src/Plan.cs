@@ -66,7 +66,7 @@ namespace BoxBox
         static List<Finding> Mute_(Watched s)
         {
             List<Finding> l = new List<Finding>(); if (s != null) { string proof = Num(Math.Max(1, s.Minutes), "0") + Lang.T(" min com leitura"), sure = Lang.T("Medido"); if (s.Cpu >= .4) l.Add(new Finding { Kind = "warn", Sure = sure, Proof = proof, Title = string.Format(Lang.T("O processador ficou no teto de calor em {0} do tempo"), Num(s.Cpu * 100, "0") + "%"), Text = Lang.T("Nesses momentos a placa tinha folga. Sem o FPS não dá para dizer quanto isso custou.") }); else if (s.Gpu >= .4) l.Add(new Finding { Kind = "info", Sure = sure, Proof = proof, Title = string.Format(Lang.T("A placa ficou cheia em {0} do tempo"), Num(s.Gpu * 100, "0") + "%"), Text = Lang.T("Ela trabalhou a 95% ou mais. Sem o FPS não dá para dizer quanto isso custou.") }); }
-            l.Add(new Finding { Kind = "info", Title = Lang.T("Este jogo não informou o FPS ao Windows"), Text = Lang.T("É comum em jogo online com anti-cheat. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.") }); return l;
+            l.Add(new Finding { Kind = "info", Title = Lang.T("Este jogo não informou o FPS ao Windows"), Text = Lang.T("Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver. É comum em jogo online com anti-cheat.") }); return l;
         }
         void Pair(StackPanel to, string name, string change, string why, string sure)
         {
