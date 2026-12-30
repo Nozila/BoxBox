@@ -28,8 +28,8 @@ namespace BoxBox
                 closed = null; said.Clear(); Line(File_, Now(now) + "\tinicio\t", false); beat = DateTime.MinValue; Beat(now);
             }
         }
-        /// A sign of life once a minute.
-        public static void Beat(DateTime now) { lock (gate) { if (closed != null) { if (home != null && (now - closed.Value).TotalSeconds > 120) Begin(now); return; } /* it was going to turn off, and somebody cancelled */ if (home == null || (now - beat).TotalSeconds < 60 && now >= beat) return; beat = now; Line(Alive, Now(now), true); } }
+        /// A sign of life once a minute, or each so many seconds when nobody is here (Repose.Alive).
+        public static void Beat(DateTime now, int each = 60) { lock (gate) { if (closed != null) { if (home != null && (now - closed.Value).TotalSeconds > 120) Begin(now); return; } /* it was going to turn off, and somebody cancelled */ if (home == null || (now - beat).TotalSeconds < each && now >= beat) return; beat = now; Line(Alive, Now(now), true); } }
         public static void End(DateTime now) { lock (gate) { if (home == null || closed != null) return; closed = now; Line(File_, Now(now) + "\tfim\tnormal", false); } }
         /// kind: ia, jogo, leitura, energia. An empty value is "off".
         public static void Set(string kind, string value) { lock (gate) { string was; value = (value ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '); if (home == null || closed != null || (said.TryGetValue(kind, out was) ? was : "") == value) return; said[kind] = value; Line(File_, Now(DateTime.Now) + "\t" + kind + "\t" + value, false); } }

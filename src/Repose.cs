@@ -31,6 +31,10 @@ namespace BoxBox
         internal static bool Blinks(double idle, bool dark) { return !dark && idle < Gone; }
         /// How old the mode and the fans of the board may be, in milliseconds. busy: a game or the window. Only the Fn keys change these two, and that takes somebody here.
         internal static int Panel(bool busy, bool strip, double idle, bool dark) { return busy ? 0 : strip && !dark && idle < Gone ? 2000 : 5000; }
+        /// Seconds between two signs of life on the disk. They tell when the computer fell, so with anybody here, a game or the AI on the card it is each minute; with the screen off and nothing on, the disk may sleep.
+        internal static int Alive(bool dark, bool playing, bool card) { return dark && !playing && !card ? 300 : 60; }
+        /// The heavy half of the rounds (new version, network of the house, driver of the card, what came from the store): each ten minutes and when the computer wakes, and not at each percent of the battery nor in the first minute after opening, when Windows is still starting everything. The power cable is seen in every one of them.
+        internal static bool Whole(bool timer, bool woke) { return timer || woke; } internal const int First = 60000, Round = 600000;
         /// The complete reading, which keeps the graphics chip awake, is only for a page that shows numbers and that can be seen.
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
     }
