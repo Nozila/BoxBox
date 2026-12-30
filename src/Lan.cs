@@ -25,7 +25,7 @@ namespace BoxBox
     /// The network this computer is in now.
     sealed class Subnet
     {
-        public IPAddress Mine, Gate; public string Id; public int Bits; public int Category = -1; // Category, as Windows has it: 0 public, 1 private, 2 of a company, -1 unknown
+        public IPAddress Mine, Gate; public string Id; public int Bits; public int Category = -1, Online = -1 /* whether Windows reaches the internet by it: 1, 0 or -1 */; // Category, as Windows has it: 0 public, 1 private, 2 of a company, -1 unknown
         static uint Number(IPAddress i) { byte[] b = i.GetAddressBytes(); return (uint)(b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]); } static IPAddress Back_(uint n) { return new IPAddress(new byte[] { (byte)(n >> 24), (byte)(n >> 16), (byte)(n >> 8), (byte)n }); }
         /// Never more than 1022 addresses: in a bigger network, only the ones around this computer.
         uint Mask { get { int b = Math.Max(22, Math.Min(30, Bits)); return uint.MaxValue << 32 - b; } }
@@ -44,14 +44,14 @@ namespace BoxBox
                     foreach (UnicastIPAddressInformation u in p.UnicastAddresses) { if (!Yard.Home(u.Address) || IPAddress.IsLoopback(u.Address)) continue; uint m = Number(u.IPv4Mask); int bits = 0; while (m != 0) { bits += (int)(m & 1); m >>= 1; } Subnet s = new Subnet { Mine = u.Address, Gate = gate, Id = n.Id, Bits = bits }; if (!s.Has(gate)) continue; IPv4InterfaceProperties v = p.GetIPv4Properties(); if (found == null || v != null && v.Index == best) found = s; break; }
                 }
             }
-            catch (NetworkInformationException) { } if (found != null) found.Category = Kind(found.Id); return found;
+            catch (NetworkInformationException) { } if (found != null) { int net; found.Category = Kind(found.Id, out net); found.Online = net; } return found;
         }
         /// What the person told Windows about this network: a public one is a café, a hotel or an airport.
-        static int Kind(string id)
+        static int Kind(string id, out int net)
         {
-            object list = null; try
+            net = -1; object list = null; try
             {
-                Type t = Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")); list = Activator.CreateInstance(t); foreach (object c in (System.Collections.IEnumerable)Call(list, "GetNetworkConnections")) { if (new Guid(Call(c, "GetAdapterId").ToString()) != new Guid(id)) continue; return Convert.ToInt32(Call(Call(c, "GetNetwork"), "GetCategory")); }
+                Type t = Type.GetTypeFromCLSID(new Guid("DCB00C01-570F-4A9B-8D69-199FDBA5723B")); list = Activator.CreateInstance(t); foreach (object c in (System.Collections.IEnumerable)Call(list, "GetNetworkConnections")) { if (new Guid(Call(c, "GetAdapterId").ToString()) != new Guid(id)) continue; net = Convert.ToBoolean(c.GetType().InvokeMember("IsConnectedToInternet", System.Reflection.BindingFlags.GetProperty, null, c, null)) ? 1 : 0; return Convert.ToInt32(Call(Call(c, "GetNetwork"), "GetCategory")); }
             }
             catch (COMException) { } catch (System.Reflection.TargetInvocationException) { } catch (MissingMemberException) { } catch (InvalidCastException) { } catch (FormatException) { } catch (UnauthorizedAccessException) { } finally { if (list != null && Marshal.IsComObject(list)) Marshal.ReleaseComObject(list); } return -1;
         }

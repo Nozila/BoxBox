@@ -220,6 +220,7 @@ namespace BoxBox
         // ---- the conversation
         static void House_()
         {
+            { Thing none = new Thing { Ip = "192.168.0.55" }, brand = new Thing { Ip = "192.168.0.56", Brand = "Amazon" }, nick = new Thing { Ip = "192.168.0.57", Nick = "TV da sala" }; Check("aparelho sem nome é chamado pelo endereço, e os outros pelo que se sabe", Ui.Called_(none) == "192.168.0.55" && Ui.Called_(brand) == brand.Title && Ui.Called_(nick) == "TV da sala"); }
             Diary d = new Diary(); Around a = new Around(); a.Now = new DateTime(2026, 5, 20, 12, 0, 0); Func<string, Reply> ask = delegate(string s) { return HomeTalk.Answer(s, " " + string.Join(" ", Talk.Words(s).ToArray()) + " ", d, a); }; Lan.Edit(delegate(Lan w) { w.All.Clear(); w.When = null; }); Reply r = ask("quem está na minha rede?"); Check("sem ter olhado, leva à página em vez de inventar", r != null && r.Page == "net");
             List<string[]> gaps = new List<string[]>(); List<string> asked = new List<string>(); using (Toy t = Router_(gaps, "203.0.113.7", asked))
             {
