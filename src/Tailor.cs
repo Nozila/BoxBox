@@ -189,7 +189,7 @@ namespace BoxBox
         void WireFits()
         {
             ListBox kind = Get<ListBox>("FitKind"); kind.SelectionChanged += delegate { ListBoxItem i = kind.SelectedItem as ListBoxItem; if (loading || i == null || game == null) return; config.Remember(game, Of(game).Name); string v = (string)i.Tag; config.Game(game).Kind = v == "" ? null : v; Changed(false); fitNote = null; Window.Dispatcher.BeginInvoke(new Action(FitRows)); };
-            Get<Button>("DriverUndo").Click += delegate { if (example || game == null || driver == null) return; string exe = everyGame ? null : Of(game).Path; Dictionary<uint, uint?> back = DriverBefore.Back(Folder, exe, DriverProfile.Read(exe)); if (back.Count == 0) return; if (Drive(exe, back, Lang.T("O driver voltou ao que era antes do Box Box."))) DriverBefore.Forget(Folder, exe); fitNote = null; Window.Dispatcher.BeginInvoke(new Action(Detail)); };
+            Get<Button>("DriverRest").Click += delegate { everyDial = !everyDial; DriverRows(); }; Get<Button>("DriverUndo").Click += delegate { if (example || game == null || driver == null) return; string exe = everyGame ? null : Of(game).Path; Dictionary<uint, uint?> back = DriverBefore.Back(Folder, exe, DriverProfile.Read(exe)); if (back.Count == 0) return; if (Drive(exe, back, Lang.T("O driver voltou ao que era antes do Box Box."))) DriverBefore.Forget(Folder, exe); fitNote = null; Window.Dispatcher.BeginInvoke(new Action(Detail)); };
         }
     }
 }

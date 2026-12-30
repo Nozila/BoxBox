@@ -9825,3 +9825,16 @@ conversa com agente	agent conversation
 conversas com agentes	agent conversations
  espera você	 is waiting for you
 Ver a pergunta	See the question
+ de jogo, contadas pelo Windows.	 played, counted by Windows.
+Em uso agora.	In use now.
+, todos no padrão	, all at the default
+Ver os outros 	See the other 
+Ainda não percebi nada aqui	I haven't noticed anything here yet
+Comparações	Comparisons
+Comparo as partidas e as quedas entre si. Quando algo se repete, aparece aqui com os números.	I compare matches and crashes with each other. When something repeats, it shows here with the numbers.
+Comparo o jogo com a placa livre e com ela contida, para saber se o processador rende mais.	I compare the game with the graphics card free and held back, to learn whether the processor does better.
+Jogo medido	Play measured
+Meu erro	My error
+O que ainda não tem resposta	What has no answer yet
+O que os registros mostram	What the records show
+Sem prever	Without predicting

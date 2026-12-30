@@ -120,14 +120,14 @@ namespace BoxBox
         void WireMindFine_()
         {
             StackPanel fine = Rack_(Get<StackPanel>("MindFine"), Lang.T("De vez em quando"), null); mindSkills = new StackPanel(); mindCall = new StackPanel();
-            Tuck_(fine, "learned", "\uE7BE", Lang.T("O que repito em segundos, sem gastar IA."), delegate { return routines.Count == 0 ? Lang.T("Nada ainda") : Count(routines.Count, Lang.T("tarefa"), Lang.T("tarefas")); }, mindSkills);
+            mindLearned = Tuck_(fine, "learned", "\uE7BE", Lang.T("O que repito em segundos, sem gastar IA."), delegate { return routines.Count == 0 ? Lang.T("Nada ainda") : Count(routines.Count, Lang.T("tarefa"), Lang.T("tarefas")); }, mindSkills);
             Tuck_(fine, "call", "\uE99A", Lang.T("O atalho, o que faço e quem pensa por mim."), delegate { return config.Agent.Key == 0 ? null : Hud.Say(config.Agent.Key); }, mindCall);
         }
-        StackPanel mindSkills, mindCall;
+        StackPanel mindSkills, mindCall; Tucked mindLearned; bool mindUnfolded;
         Face mindFace; bool mindFaceDark;
         void Mind_()
         {
-            StackPanel left = Get<StackPanel>("MindLeft"), right = Get<StackPanel>("MindRight"); Glide.Clear(left); Glide.Clear(right); if (Blind_) { Say("MindTitle", Lang.T("Não consegui abrir a memória")); return; } Grid at = Get<Grid>("MindFace"); if (mindFace == null || mindFaceDark != dark) { mindFaceDark = dark; mindFace = Face_(56, Mood.Calm, 7, null); at.Children.Clear(); at.Children.Add(mindFace); } mindFace.Mood = mindNote != null || talkTrouble != null ? Mood.Sheepish : Mood.Calm;
+            if (!mindUnfolded && mindLearned != null && routines.Count > 0 && routines.Count < 5) { mindUnfolded = true; Open_(mindLearned, true, false); } /* a few fit in sight; many would push the rest away */ StackPanel left = Get<StackPanel>("MindLeft"), right = Get<StackPanel>("MindRight"); Glide.Clear(left); Glide.Clear(right); if (Blind_) { Say("MindTitle", Lang.T("Não consegui abrir a memória")); return; } Grid at = Get<Grid>("MindFace"); if (mindFace == null || mindFaceDark != dark) { mindFaceDark = dark; mindFace = Face_(56, Mood.Calm, 7, null); at.Children.Clear(); at.Children.Add(mindFace); } mindFace.Mood = mindNote != null || talkTrouble != null ? Mood.Sheepish : Mood.Calm;
             List<string[]> own = Yours_(), lacks = own.FindAll(delegate(string[] x) { return x[1] == null; }); int m_ = diary.Memories.Count, n = m_ + own.FindAll(delegate(string[] x) { return x[1] != null && x[2] == ""; }).Count; Say("MindTitle", n == 0 ? Lang.T("Ainda não sei nada de você") : n == 1 ? Lang.T("Sei 1 coisa de você") : Lang.T("Sei ") + n + Lang.T(" coisas de você")); Say("MindReply", mindNote ?? talkTrouble ?? ""); Get<TextBlock>("MindReply").Visibility = If(mindNote != null || talkTrouble != null); Get<Grid>("MindSeek").Visibility = If(m_ > 8 || mindSeek != "");
             string[] ideas = { Lang.T("Prefiro respostas curtas"), Lang.T("Minha conta principal da Steam é a primeira"), Lang.T("Trabalho das 9h às 18h") }; Action<string> put = delegate(string say) { TextBox box = Get<TextBox>("MindAsk"); box.Text = say; box.Focus(); box.CaretIndex = say.Length; };
             string p = Talk.Plain(mindSeek); List<Jot> l = diary.Memories.FindAll(delegate(Jot j) { return p == "" || Talk.Plain(j.Text ?? "").Contains(p); }); l.Sort(delegate(Jot a, Jot b) { return string.CompareOrdinal(b.Time, a.Time); }); int most = mindAll ? l.Count : Math.Min(20, l.Count);
