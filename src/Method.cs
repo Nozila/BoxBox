@@ -18,7 +18,7 @@ namespace BoxBox
         internal static void Forget() { lock (used) used.Clear(); }
         /// What the program now does by itself, or says at the moment it matters, leaves the text that goes with every step.
         internal static readonly string[] Said = { "- Os números valem só para a última tela recebida.\n", "Se terminou, use pronto. Se precisa ver o resultado, termine com ler. ", " Não repita o que já foi feito.", " Depois você vê a tela de novo.", " Tente outro lugar: outro menu, a busca do programa, o botão direito, as configurações, rolar." };
-        internal static string Lean(string system) { if (system == null) return null; if (On("enxuto")) foreach (string s in Said) system = system.Replace(s, ""); return system; }
+        internal static string Lean(string system) { if (system == null) return null; if (On("enxuto")) foreach (string s in Said) system = system.Replace(s, ""); return On("espero") ? system.Replace("opcional, antes deles: eu confiro e aviso se não apareceu", "opcional, antes de cada passo: se não aparecer, eu paro ali") : system; }
         /// The words of a request that say what it is about, without the ones that are in any request.
         internal static List<string> About(string request)
         {

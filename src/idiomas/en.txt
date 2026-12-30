@@ -16892,4 +16892,5 @@ Leitura dos pentes e partidas medidas	Memory module readings and measured matche
 Leitura dos pentes	Memory module readings
 Leitura da placa e partidas medidas	Card readings and measured matches
 Taxa da tela e partidas medidas	Screen rate and measured matches
+O texto já estava na busca, e faltava confirmar.	The text was already in the search box, and it only had to be confirmed.
 Teste do ajuste e partidas com ele	Test of the setting and matches with it
