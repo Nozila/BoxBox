@@ -26,6 +26,9 @@ jobs:
       - name: O laço nos pedidos do laboratório, com uma IA inventada
         run: cargo test --locked -p boxbox-agente --test laboratorio -- --nocapture --test-threads=1
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - name: Uma página da internet de verdade, pelo curl do sistema
+        if: ${{ !cancelled() }}
+        run: cargo test --locked -p boxbox-linha --lib -- --ignored --nocapture a_page_of_the_internet_comes
       # Apart from the tests: the mirror already took nine minutes to give 20 MB, and the time of the tests ended with it.
       - name: O que a tela de mentira do Linux precisa
         if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}

@@ -1,6 +1,7 @@
 //! Requests so common that no AI is needed: `Reflex.Plan` of src/Agent.cs. What it opens inside Steam, the account that is
 //! chosen there and the picture of the screen stay in the C#; here those requests go to the AI.
 use crate::apps::{find, folder, named, panel, site};
+use crate::direct::{self, Shops};
 use crate::rx::{group, rx, Rx};
 use crate::steps::Line;
 use crate::strokes;
@@ -21,16 +22,23 @@ pub struct Home {
     pub windows: bool,
     /// The calculator writes 2.5, and not 2,5.
     pub point: bool,
+    /// How the sites that were already used look for something: [`crate::direct`].
+    pub shops: Shops,
 }
 
 impl Home {
+    /// The address of a search in this site.
+    fn search(&self, name: &str, q: &str) -> Option<String> {
+        site(name, Some(q)).or_else(|| direct::site(&self.shops, name, Some(q)))
+    }
+
     fn has(&self, name: &str) -> Option<&str> {
         find(name, &self.apps, self.browser.as_deref()).map(|i| self.apps[i].as_str())
     }
 }
 
-const VERBS: &str = "abr(?:e|a|ir)|inici(?:a|e|ar)|pesquis(?:a|e|ar)|procur(?:a|e|ar)|busc(?:a|ar)|busque|clic(?:a|ar)|clique|escrev(?:e|a|er)|digit(?:a|e|ar)|apert(?:a|e|ar)|pression(?:a|e|ar)|fech(?:a|e|ar)|minimiz(?:a|e|ar)|maximiz(?:a|e|ar)|rol(?:a|e|ar)|vai|va|ir|entr(?:a|e|ar)|acess(?:a|e|ar)|volt(?:a|e|ar)|avanc(?:a|e|ar)|atualiz(?:a|e|ar)|recarreg(?:a|ue|ar)|copi(?:a|e|ar)|col(?:a|e|ar)|seleciona|mostr(?:a|e|ar)|tir(?:a|e|ar)|toc(?:a|ar)|v[eê]|veja|ver|olh(?:a|e|ar)|log(?:a|ue|ar)|us(?:a|e|ar)";
-const MORE: &str = "preench(?:e|a|er)|cri(?:a|e|ar)|manda|mande|mandar|envi(?:a|e|ar)|respond(?:e|a|er)|baix(?:a|e|ar)|organiz(?:a|e|ar)|renomei(?:a|e)|renomear|mov(?:e|a|er)|troc(?:a|ar)|troque|mud(?:a|e|ar)|edit(?:a|e|ar)|segu(?:e|ir)|assist(?:e|ir)|adicion(?:a|e|ar)|marc(?:a|ar)|marque|desmarc(?:a|ar)|exclu(?:i|a|ir)|instal(?:a|e|ar)|compar(?:a|e|ar)|encontr(?:a|e|ar)|ach(?:a|e|ar)|lig(?:a|ue|ar)|deslig(?:a|ue|ar)|us(?:a|e|ar)|faz|faca|fazer|resolv(?:e|a|er)|joga|coloc(?:a|ar)|coloque|poe|comec(?:a|e|ar)";
+pub(crate) const VERBS: &str = "abr(?:e|a|ir)|inici(?:a|e|ar)|pesquis(?:a|e|ar)|procur(?:a|e|ar)|busc(?:a|ar)|busque|clic(?:a|ar)|clique|escrev(?:e|a|er)|digit(?:a|e|ar)|apert(?:a|e|ar)|pression(?:a|e|ar)|fech(?:a|e|ar)|minimiz(?:a|e|ar)|maximiz(?:a|e|ar)|rol(?:a|e|ar)|vai|va|ir|entr(?:a|e|ar)|acess(?:a|e|ar)|volt(?:a|e|ar)|avanc(?:a|e|ar)|atualiz(?:a|e|ar)|recarreg(?:a|ue|ar)|copi(?:a|e|ar)|col(?:a|e|ar)|seleciona|mostr(?:a|e|ar)|tir(?:a|e|ar)|toc(?:a|ar)|v[eê]|veja|ver|olh(?:a|e|ar)|log(?:a|ue|ar)|us(?:a|e|ar)";
+pub(crate) const MORE: &str = "preench(?:e|a|er)|cri(?:a|e|ar)|manda|mande|mandar|envi(?:a|e|ar)|respond(?:e|a|er)|baix(?:a|e|ar)|organiz(?:a|e|ar)|renomei(?:a|e)|renomear|mov(?:e|a|er)|troc(?:a|ar)|troque|mud(?:a|e|ar)|edit(?:a|e|ar)|segu(?:e|ir)|assist(?:e|ir)|adicion(?:a|e|ar)|marc(?:a|ar)|marque|desmarc(?:a|ar)|exclu(?:i|a|ir)|instal(?:a|e|ar)|compar(?:a|e|ar)|encontr(?:a|e|ar)|ach(?:a|e|ar)|lig(?:a|ue|ar)|deslig(?:a|ue|ar)|us(?:a|e|ar)|faz|faca|fazer|resolv(?:e|a|er)|joga|coloc(?:a|ar)|coloque|poe|comec(?:a|e|ar)";
 /// What comes after opening something, and is not a step by itself.
 const THEN: &str = "calcul(?:a|e|ar)|diz|diga|dizer|fal(?:a|e|ar)|cont(?:a|e|ar)|inform(?:a|e|ar)|descobr(?:e|a|ir)|confer(?:e|ir)|confira|verifi(?:ca|car)|verifique|l(?:e|ê|er)|leia";
 
@@ -241,9 +249,9 @@ fn search(s: &str, place: Option<&str>, home: &Home) -> Found {
         if purpose(q) || home.has(name).is_some() {
             return None;
         }
-        site(name, Some(q)).map(|x| one("abrir", x))
+        home.search(name, q).map(|x| one("abrir", x))
     };
-    let known = |name: &str| site(name, Some("a")).is_some();
+    let known = |name: &str| home.search(name, "a").is_some();
     if let Some(m) = rx!(r"(?i)^(.+?)\s+(?:no|na|em)\s+([\p{L} ]+)$").caps(s).filter(|m| known(group(m, 2))) {
         return inside(group(&m, 2), group(&m, 1).trim_matches('"')).map(|l| (l, false));
     }

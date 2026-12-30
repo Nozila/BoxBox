@@ -6,6 +6,10 @@ use boxbox_guarda::guard::Area;
 mod pack;
 mod png;
 
+pub(crate) use png::loose;
+#[cfg(test)]
+pub(crate) use pack::zip as packed;
+
 /// The longest side of what is sent. The models make it smaller than this anyway.
 pub const SIDE: usize = 1280;
 

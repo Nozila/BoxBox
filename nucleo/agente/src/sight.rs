@@ -113,11 +113,20 @@ pub fn line(id: usize, x: &Spot) -> String {
 
 /// The screen told in few words: what can be used first, then the text that fits in `most`.
 pub fn list(s: &Sight, most: usize) -> String {
+    told(s, most, None)
+}
+
+/// The same with only these things of the main window, by their place in it, and all of them.
+pub(crate) fn chosen(s: &Sight, kept: &HashSet<usize>) -> String {
+    told(s, usize::MAX, Some(kept))
+}
+
+fn told(s: &Sight, most: usize, kept: Option<&HashSet<usize>>) -> String {
     let blank = |x: &Spot| x.name.is_empty() && x.kind != "campo" && x.kind != "imagem";
     let (mut l, mut size, mut seen) = (Vec::new(), 0, HashSet::new());
     for text in [false, true] {
         for (id, x) in s.spots.iter().enumerate().map(|(i, x)| (i + 1, x)) {
-            if (x.kind == "texto") != text || blank(x) && x.value.is_empty() {
+            if (x.kind == "texto") != text || blank(x) && x.value.is_empty() || kept.is_some_and(|k| !k.contains(&(id - 1))) {
                 continue;
             }
             if !seen.insert(x.name.as_str()) && text {
@@ -139,7 +148,7 @@ pub fn list(s: &Sight, most: usize) -> String {
     for (_, line) in &l {
         o.extend(["\n", line]);
     }
-    if l.len() < s.spots.len() {
+    if l.len() < s.spots.len() && kept.is_none() {
         o.push_str("\n(há mais coisas, role para ver)");
     }
     let mut id = s.spots.len();

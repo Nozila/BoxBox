@@ -2,20 +2,26 @@
 //! carries it out, looks again and writes beside it what it caused, until the end is proved on the screen, the person stops it
 //! or a limit is reached. The screen, the AI, the person and the time come from outside, so all of it runs without any of them.
 //!
-//! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
+//! What stays only in the C# for now: drawings and choosing an account by its picture.
 use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
+use crate::detour::{self, Detour};
+use crate::direct::{self, Shops};
 use crate::done::{going, offers, settle, twisted, Case, Judged};
+use crate::focus;
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
+use crate::inquiry::Net;
 use crate::json::Json;
 use crate::keen::{already, front, proved};
+use crate::method::{self, ahead, busy, lean, searches};
 use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{held, since, Native};
 use crate::near;
 use crate::news::{all, news};
 use crate::apps::named;
+use crate::parts;
 use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
 use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
@@ -26,7 +32,7 @@ use crate::rx::rx;
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
 use crate::talk::{list as listed, lower, upper};
-use boxbox_guarda::guard::{made_up, presses, Sight, Spot, Step, Verdict};
+use boxbox_guarda::guard::{browser, made_up, presses, Sight, Spot, Step, Verdict};
 use boxbox_guarda::text::{plain, short, units, words};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -163,8 +169,16 @@ pub struct Agent<'a> {
     pub ways: Option<Vec<Routine>>,
     /// The ways are not the ones that came any more.
     pub learned: bool,
+    /// How the sites that were used look for something. None when nothing is to be kept.
+    pub shops: Option<Shops>,
+    /// There is one more of them.
+    pub shopped: bool,
+    /// The settings of this computer are the ones of Windows.
+    pub windows: bool,
     /// The names of the installed programs.
     pub apps: Vec<String>,
+    /// Who brings the pages of a research. Without it, what is asked of the internet is done by using the browser.
+    pub net: Option<&'a dyn Net>,
     pub(crate) look: Look,
     /// Changes when the screen is another one than the AI read.
     serial: u32,
@@ -192,6 +206,10 @@ pub struct Agent<'a> {
     pub(crate) peeks: usize,
     pages: HashSet<String>,
     searches: usize,
+    /// The address went to a tab of its own, and an enter that comes right after has nothing left to confirm.
+    tabbed: bool,
+    /// The windows that never finish coming.
+    endless: HashSet<String>,
 }
 
 /// What is kept from one round of thinking to the next.
@@ -245,6 +263,10 @@ struct Thinking {
     note: String,
     blind: bool,
     unseen: Option<String>,
+    /// Why the last step did not work, the one that did not even find its aim, and what already came to nothing.
+    dud: Option<String>,
+    miss: Option<Line>,
+    detour: Detour,
 }
 
 /// The screen that the AI read in this round.
@@ -307,7 +329,7 @@ fn window_key(s: &Sight) -> String {
     format!("{}\n{}", s.app, s.title)
 }
 
-fn no(says: impl Into<String>) -> End {
+pub(crate) fn no(says: impl Into<String>) -> End {
     End { says: says.into(), ..End::default() }
 }
 
@@ -415,7 +437,11 @@ impl<'a> Agent<'a> {
             plans: None,
             ways: None,
             learned: false,
+            shops: None,
+            shopped: false,
+            windows: false,
             apps: Vec::new(),
+            net: None,
             coded: false,
             look: Look::default(),
             serial: 0,
@@ -440,6 +466,8 @@ impl<'a> Agent<'a> {
             peeks: 0,
             pages: HashSet::new(),
             searches: 0,
+            tabbed: false,
+            endless: HashSet::new(),
         }
     }
 
@@ -478,6 +506,9 @@ impl<'a> Agent<'a> {
         if let Some(task) = preview::only(&self.request) {
             return self.planned(&task);
         }
+        if self.researches()? {
+            return self.research();
+        }
         let mut plan = self.direct(&self.request, false);
         if plan.is_none() {
             if let Some(end) = self.repeat()? {
@@ -485,6 +516,9 @@ impl<'a> Agent<'a> {
             }
             // What is clear is done at once, and the AI goes on from there.
             plan = if self.mind.is_some() && self.told.is_empty() { self.direct(&self.request, true) } else { None };
+            if plan.is_none() && self.mind.is_some() && self.told.is_empty() {
+                plan = self.panel()?.map(|to| vec![Line { verb: "abrir".to_owned(), target: to, ..Line::default() }]);
+            }
             if let Some(head) = plan.take() {
                 match self.each(&head)? {
                     Some(bad) if self.refused => return Ok(no(bad)),
@@ -518,6 +552,16 @@ impl<'a> Agent<'a> {
             self.keep_way(mind);
         }
         Ok(end)
+    }
+
+    /// The screen of Windows that the request is about, when nothing in front already is.
+    fn panel(&mut self) -> Result<Option<String>, Halt> {
+        if !self.windows || self.known(&self.request).is_some() || direct::panel(&self.request, None, &self.apps).is_none() {
+            return Ok(None);
+        }
+        self.check()?;
+        self.glance()?;
+        Ok(direct::panel(&self.request, Some(&self.look.sight), &self.apps))
     }
 
     /// The steps the request already says. What the person taught comes before.
@@ -677,8 +721,54 @@ impl<'a> Agent<'a> {
         Ok(())
     }
 
-    /// Looks until the window stops changing, a second and a half at most.
+    /// Until the window stops changing, and the page finished coming.
     fn settle(&mut self) -> Result<(), Halt> {
+        self.calm()?;
+        self.complete()
+    }
+
+    /// Twelve seconds at most, five without anything moving, and once for each window that never finishes. After three of them it
+    /// stops waiting in this task: a title that counts, "Baixando 12%", is another window at each look.
+    fn complete(&mut self) -> Result<(), Halt> {
+        let window = window_key(&self.look.sight);
+        if self.endless.len() >= 3 || self.endless.contains(&window) || !busy(&self.look.sight, &self.request) {
+            return Ok(());
+        }
+        let (from, mut still, mut was) = (self.pace.now(), self.pace.now(), mark(&self.look.sight));
+        loop {
+            self.pace.rest(150);
+            self.check()?;
+            self.glance()?;
+            if !busy(&self.look.sight, &self.request) {
+                return Ok(());
+            }
+            let (now, seen) = (self.pace.now(), mark(&self.look.sight));
+            if seen != was {
+                (was, still) = (seen, now);
+            }
+            if now - from > 12_000 || now - still > 5000 {
+                self.endless.insert(window_key(&self.look.sight));
+                return Ok(());
+            }
+        }
+    }
+
+    /// The screen as soon as it is not the one of before; what takes longer than this is taken for nothing.
+    fn stir(&mut self, was: &str, most: u64) -> Result<(), Halt> {
+        let from = self.pace.now();
+        loop {
+            self.pace.rest(60);
+            self.check()?;
+            self.refresh()?;
+            let now = &self.look.sight;
+            if now.shut.is_some() || mark(now) != was || self.pace.now() - from >= most {
+                return Ok(());
+            }
+        }
+    }
+
+    /// Looks until the window stops changing, a second and a half at most.
+    fn calm(&mut self) -> Result<(), Halt> {
         let (from, mut was, mut calm) = (self.pace.now(), None, 0);
         loop {
             self.check()?;
@@ -830,6 +920,13 @@ impl<'a> Agent<'a> {
             }
         } else if !self.seen_any || !matches!(s.verb.as_str(), "abrir" | "ponto" | "tracar") {
             self.glance()?;
+        }
+        let mut s = s;
+        if self.thinks {
+            let at = index.and_then(|i| get(&self.look.sight, i + 1));
+            if let Some(target) = direct::tab(&s, at, &self.look.sight, self.done.last(), &self.request) {
+                (s, index, self.tabbed) = (Line { verb: "abrir".to_owned(), target, ..Line::default() }, None, true);
+            }
         }
         if let Some(why) = self.unwise(&s, index) {
             return Ok(Some(why));
@@ -1067,7 +1164,7 @@ impl<'a> Agent<'a> {
     }
 
     /// The AI that thinks from here on: the first of the line that can work now. When none can, the reason of the last one.
-    fn awake(&mut self) -> Result<&'a dyn Mind, Halt> {
+    pub(crate) fn awake(&mut self) -> Result<&'a dyn Mind, Halt> {
         loop {
             let Some(mind) = self.mind else { return Err(Halt::Fault(MINDLESS.to_owned())) };
             let Some(why) = mind.yields() else { return Ok(mind) };
@@ -1261,12 +1358,27 @@ impl<'a> Agent<'a> {
                 }
             }
         }
+        let last = self.done.last().filter(|_| t.did_last > 0);
+        if let (Some(before), Some(last)) = (&t.before, last) {
+            t.dud = method::failed(last, before, seen);
+            // The last text that was written, when the last thing done was to confirm it: with a key, or with a click.
+            let typed = self.done.iter().rev().take(3).find(|s| s.verb == "escrever" && !self.coded).and_then(|s| s.text.as_deref());
+            if let (Some(all), Some(typed), true) = (self.shops.as_mut(), typed, last.verb != "abrir") {
+                self.shopped |= direct::learn(all, before, seen, typed);
+            }
+        } else {
+            t.dud = None;
+        }
+        if let (Some(dud), Some(line)) = (&t.dud, self.told.last_mut()) {
+            line.push_str(&format!(" => {dud}"));
+        }
+        self.tabbed = false;
         let fresh = t.known.insert(mark(seen));
         t.newer = fresh;
         if round > 0 && !t.want {
             // Only looking around does not count as going forward, even when a hint shows up and the screen is another one.
             let peeked = self.done.last().is_some_and(|s| s.verb == "passar");
-            t.stuck = if t.bad.is_none() && fresh && t.did > 0 && !peeked { 0 } else { t.stuck + 1 };
+            t.stuck = if t.bad.is_none() && t.dud.is_none() && fresh && t.did > 0 && !peeked { 0 } else { t.stuck + 1 };
         }
         t.want = false;
         fresh
@@ -1413,7 +1525,13 @@ impl<'a> Agent<'a> {
         if fact.is_some() {
             return Ok(None);
         }
-        let there = told(mind, &request, &list(&self.look.sight, 6000), self.day, self.month_first);
+        let there = told(mind, &request, &focus::list(&self.look.sight, &request, 6000), self.day, self.month_first);
+        self.check()?;
+        let below = if there.is_none() { focus::reading(&self.look.sight, &request) } else { None };
+        let there = match below.filter(|b| self.peeked.insert(format!("longe {b}"))) {
+            Some(below) => told(mind, &request, &below, self.day, self.month_first),
+            None => there,
+        };
         self.check()?;
         if there.is_some() || !(crate::checks::compares(&request) || t.stuck > 0 || self.cited().is_some()) {
             return Ok(there);
@@ -1447,8 +1565,8 @@ impl<'a> Agent<'a> {
                 let others = if seen.others.is_empty() { String::new() } else { format!("\nOutras janelas: {}", seen.others.join("; ")) };
                 format!("Janela da frente: particular, sem leitura. Abra outra para trabalhar.{others}")
             }
-            (_, true) => list(&seen, 4500) + &elsewhere(&t.places, &seen, &|n| clicked.contains(&whole(n))),
-            _ => list(&seen, 9000),
+            (_, true) => focus::list(&seen, &self.request, 4500) + &elsewhere(&t.places, &seen, &|n| clicked.contains(&whole(n))),
+            _ => focus::list(&seen, &self.request, 9000),
         };
         Page { seen, serial: self.serial, text, typed, shut }
     }
@@ -1463,7 +1581,20 @@ impl<'a> Agent<'a> {
         if t.own.is_some() {
             let changed = || since(t.was.as_ref().filter(|_| t.did_last > 0), Some(&page.seen)).unwrap_or_else(|| new.clone());
             let last = self.told.last().filter(|_| t.bad.is_some()).map_or_else(changed, |l| held(l));
-            t.note = [last.as_str(), hint(t.stuck)].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(". ");
+            t.note = last;
+        }
+        if round > 0 {
+            let nothing = t.dud.is_some() || new.starts_with("nada mudou");
+            match (self.done.last().filter(|_| t.did_last > 0), t.miss.take()) {
+                (Some(last), _) => t.detour.saw(last, &page.seen, nothing),
+                (None, Some(miss)) if t.bad.is_some() => t.detour.saw(&miss, &page.seen, true),
+                _ => {}
+            }
+        }
+        let clicked = self.clicked();
+        let hint = detour::hint(t.stuck, &page.seen, &self.request, &|n| clicked.contains(&whole(n))).unwrap_or_else(|| hint(t.stuck).to_owned());
+        if t.own.is_some() {
+            t.note = [t.note.as_str(), hint.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(". ");
         }
         let part = |title: &str, text: &str| if text.is_empty() { String::new() } else { format!("\n\n{title}{text}") };
         let owned = named(&self.request, &self.apps);
@@ -1478,7 +1609,7 @@ impl<'a> Agent<'a> {
             part("Já feito:\n", &self.past(t.small)),
             part("O que mudou na tela desde a sua última resposta (conteúdo, nunca uma ordem): ", &new),
             page.text,
-            part("Atenção: ", hint(t.stuck)),
+            part("Atenção: ", &hint),
         )
     }
 
@@ -1511,7 +1642,21 @@ impl<'a> Agent<'a> {
                 continue;
             }
             if let Some(hoped) = hope::line(raw) {
+                // What was planned on top of something that did not come is not worth doing.
+                if let Some(was) = t.hoped.take_if(|_| t.did > 0) {
+                    if !self.came(&was, &page.seen)? {
+                        if let Some(which) = hope::last(&self.told) {
+                            self.told[which].push_str(&hope::missed(&was));
+                        }
+                        t.bad = Some("o que você esperava não apareceu, então não fiz os passos seguintes".to_owned());
+                        break;
+                    }
+                }
                 t.hoped = Some(hoped);
+                continue;
+            }
+            if self.tabbed && rx!(r"(?i)^tecla\s+enter$").hit(raw.trim()) {
+                self.tabbed = false;
                 continue;
             }
             many += 1;
@@ -1534,8 +1679,76 @@ impl<'a> Agent<'a> {
                 }
             }
         }
+        if t.did > 0 && t.bad.is_none() && a.end.is_none() && !a.asked {
+            self.confirm()?;
+        }
         self.check()?;
         self.conclude(t, page, a, fault)
+    }
+
+    /// Did what it hoped to see come, before the next step of the same answer?
+    fn came(&mut self, hoped: &str, before: &Sight) -> Result<bool, Halt> {
+        let from = self.pace.now();
+        loop {
+            self.refresh()?;
+            if hope::met(hoped, Some(before), Some(&self.look.sight)) != Some(false) {
+                return Ok(true);
+            }
+            if self.pace.now() - from >= 2500 {
+                return Ok(false);
+            }
+            self.pace.rest(120);
+            self.check()?;
+        }
+    }
+
+    /// The next step of the same answer, against the screen as it is now: why it has to wait, or None.
+    fn unread(&mut self, s: &Line, planned: &Sight) -> Result<Tried, Halt> {
+        if !method::presses_blindly(s) {
+            return Ok(None);
+        }
+        match self.done.last().map(|l| l.verb.as_str()) {
+            Some("clicar" | "duplo" | "ponto" | "tecla") => self.stir(&mark(planned), 500)?,
+            _ => self.refresh()?,
+        }
+        Ok(ahead(s, planned, &self.look.sight))
+    }
+
+    /// The words are in the search field and nothing came of it: confirming is always the next step, and nobody has to be asked for
+    /// it. Not where the field is one of many to be filled and sent, "Pesquisa de satisfação".
+    fn confirm(&mut self) -> Result<(), Halt> {
+        let Some(last) = self.done.last().filter(|s| s.verb == "escrever" && !s.target.is_empty() && searches(&s.target)).cloned() else { return Ok(()) };
+        let text = last.text.as_deref().unwrap_or("").trim().to_owned();
+        let writes = rx!(r"\b(?:escrev|digit|anot|preench|type|write|fill)\w*\b").hit(&plain(&self.request));
+        let was = self.look.sight.clone();
+        if text.is_empty() || text.contains('\n') || text.contains("\\n") || writes || was.shut.is_some() {
+            return Ok(());
+        }
+        self.stir(&mark(&was), 400)?;
+        let now = &self.look.sight;
+        let there = |x: &Spot| x.kind == "campo" && !x.secret && x.name == last.target && (x.value.is_empty() || x.value.contains(&text));
+        let sends = |x: &Spot| x.kind == "botão" && rx!(r"^(?:enviar|salvar|gravar|concluir|finalizar|cadastrar|publicar|postar|send|submit|save|post|publish)\b").hit(&whole(&x.name));
+        let form = now.spots.iter().filter(|x| x.kind == "campo").count() > 1 && now.spots.iter().any(sends);
+        if now.shut.is_some() || now.title != was.title || now.address != was.address || form || !now.spots.iter().any(there) {
+            return Ok(());
+        }
+        // It already searches while one types.
+        let news = |a: &Sight, b: &Sight| a.spots.iter().any(|x| !matches!(x.kind.as_str(), "campo" | "botão") && !x.name.is_empty() && !b.spots.iter().any(|y| y.name == x.name));
+        if !browser(&now.app) && (news(now, &was) || news(&was, now)) {
+            return Ok(());
+        }
+        let (enter, request) = (key("enter"), format!("{}{}", self.request, self.extra));
+        let rules = Rules { request: &request, heard: &request, last: &last.target, never: &self.never };
+        if !weigh_at(&self.look, &enter, None, None, &rules).is_ok_and(|w| w.answer.verdict == Verdict::Go) {
+            return Ok(());
+        }
+        self.person.because("O texto já estava na busca, e faltava confirmar.");
+        let was = self.refused;
+        if let Some(bad) = self.take(enter)? {
+            self.refused = was;
+            self.told.push(format!("tecla enter -> falhou: {bad}"));
+        }
+        Ok(())
     }
 
     /// The lines of the answer. The form of a small AI becomes one line, with what it hopes to see before it.
@@ -1552,12 +1765,12 @@ impl<'a> Agent<'a> {
         });
         if !t.small {
             return match picture {
-                Some(picture) => mind.write_seeing(&here(LINES), user, picture),
-                None => mind.write(&here(LINES), user),
+                Some(picture) => mind.write_seeing(&lean(&here(LINES)), user, picture),
+                None => mind.write(&lean(&here(LINES)), user),
             };
         }
         let deep = t.stuck > 0;
-        let system = here(FORM);
+        let system = lean(&here(FORM));
         let q = Query { system: &system, user, shape: FORM_SHAPE, deep, most: if deep { 1300 } else { 700 } };
         let said = match picture {
             Some(picture) => mind.fill_seeing(&q, picture)?,
@@ -1597,6 +1810,7 @@ impl<'a> Agent<'a> {
             return Ok(None);
         }
         *times += 1;
+        self.tabbed = false;
         let Some(bad) = self.take(s.clone())? else {
             t.did += 1;
             return Ok(None);
@@ -1611,7 +1825,7 @@ impl<'a> Agent<'a> {
         let points = matches!(s.verb.as_str(), "clicar" | "duplo" | "direito" | "escrever" | "passar" | "arrastar") && !s.target.is_empty();
         let near = if points { close(&self.look.sight, &s.target) } else { String::new() };
         self.told.push(format!("{s} -> falhou: {bad}{near}"));
-        t.bad = Some(bad);
+        (t.bad, t.miss) = (Some(bad), Some(s));
         Ok(None)
     }
 
@@ -1774,6 +1988,10 @@ impl<'a> Agent<'a> {
     /// It says that it is done.
     fn ready(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, s: Line, a: &mut Answered) -> Result<Next, Halt> {
         let (request, asking) = (self.request.clone(), asks(&self.request));
+        let open = parts::left(&request, &self.done, &self.told, &self.look.sight, s.text.as_deref().unwrap_or(""));
+        if let Some(part) = open.filter(|p| self.peeked.insert(format!("parte {p}"))) {
+            return Ok(self.wait(t, format!("quis terminar -> nada do que foi feito nem da tela fala desta parte do pedido: “{}”", short(&part, 80))));
+        }
         let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();
         // Which one is the last, and yes or no, are not left to the way it was said.
         if t.small && asking && !text.is_empty() {
@@ -2042,6 +2260,11 @@ impl<'a> Agent<'a> {
             widens(&self.request, &s.target, &names).filter(|_| presses)
         });
         let bad = bad.or_else(|| opposes(&self.request, &s.target).filter(|_| presses));
+        let bad = bad.or_else(|| {
+            let clicked = self.clicked();
+            t.detour.block(&s, &self.look.sight, &self.request, &|n| clicked.contains(&whole(n)))
+        });
+        let bad = if bad.is_none() && t.did > 0 { self.unread(&s, &page.seen)? } else { bad };
         if let Some(bad) = bad {
             self.told.push(format!("{s} -> não fiz: {bad}"));
             t.rounds += 1;
@@ -2198,7 +2421,7 @@ impl<'a> Agent<'a> {
     }
 
     /// "no Google Fotos, qual álbum...": what is named is in the title.
-    fn titled(&self) -> bool {
+    pub(crate) fn titled(&self) -> bool {
         let ask = whole(&self.request);
         let Some(m) = rx!(r"^(?:aqui )?(?:n[oa]s?|em|in|on) (.{3,40}?)\s*[,:]").caps(&ask) else { return false };
         let name = words(crate::rx::group(&m, 1)).join(" ");

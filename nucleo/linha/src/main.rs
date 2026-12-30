@@ -5,6 +5,7 @@
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::inquiry::Net;
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
@@ -14,8 +15,10 @@ use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
 use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
+use boxbox_linha::pdf;
 use boxbox_linha::playing::Games;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::process::ExitCode;
 use std::time::Duration;
@@ -26,6 +29,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha le <arquivo.pdf>          o que está escrito nele, até 30 páginas
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
   boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
@@ -128,7 +132,9 @@ fn does(request: &str, only_plan: bool) -> End {
     if mind.is_some_and(Mind::native) || reserve.as_ref().is_some_and(Mind::native) {
         reader = reader.wide(WIDE as usize);
     }
-    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point() };
+    let file = home::file();
+    let shops = file.as_deref().and_then(home::shops);
+    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point(), shops: shops.clone().unwrap_or_default() };
     let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
     if mind.is_none() {
         eprintln!("{NO_MIND}");
@@ -141,16 +147,17 @@ fn does(request: &str, only_plan: bool) -> End {
         (acting, console) = (reader.acting(), Console::new(&stop));
         (&mut acting, &mut console)
     };
+    let web = Web::here();
     let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
     agent.stop = stop;
     agent.reserve = reserve.iter().map(|e| e as &dyn Mind).collect();
     agent.month_first = home::month_first();
     agent.plans = Some(&plans);
-    agent.apps = apps;
+    agent.net = web.as_ref().map(|w| w as &dyn Net);
+    (agent.apps, agent.shops, agent.windows) = (apps, shops, cfg!(windows));
     if only_plan {
         return agent.plan();
     }
-    let file = home::file();
     agent.ways = file.as_deref().and_then(home::ways);
     let end = agent.run();
     if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
@@ -158,7 +165,27 @@ fn does(request: &str, only_plan: bool) -> End {
             eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");
         }
     }
+    if let (true, Some(file), Some(shops)) = (agent.shopped, &file, &agent.shops) {
+        // It is only a shorter way: without it everything works the same.
+        let _ = home::keep_shops(file, shops);
+    }
     end
+}
+
+/// What a file says. It is only read here, and nothing of it leaves the computer.
+fn reads(file: &str) -> End {
+    let size = match std::fs::metadata(file) {
+        Ok(m) if m.is_file() => m.len(),
+        Ok(_) => return no("Isso não é um arquivo."),
+        Err(e) => return no(&format!("Não consegui abrir esse arquivo: {e}")),
+    };
+    if size > pdf::BIGGEST {
+        return no("O arquivo é grande demais: passa de 40 MB.");
+    }
+    match std::fs::read(file).map_err(|e| format!("Não consegui ler esse arquivo: {e}")).and_then(|b| pdf::read(&b)) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
 }
 
 fn screen(seconds: u64) -> End {
@@ -279,6 +306,7 @@ fn main() -> ExitCode {
     let end = match args.split_first() {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
+        Some((what, rest)) if what == "le" && !rest.is_empty() => reads(&rest.join(" ")),
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
