@@ -85,7 +85,7 @@ fn line(keys: &str, more: &str) -> Choice {
 }
 
 fn go(w: &World, c: &Choice, picture: Option<&[u8]>) -> Result<(Got, Said), Fail> {
-    Relief { choice: c, wire: w, ledger: w }.go(&Ask { system: "s", user: "oi", shape: None, picture, most: 100 })
+    Relief { choice: c, wire: w, ledger: w }.go(&Ask { system: "s", user: "oi", shape: None, picture, most: 100, web: false })
 }
 
 fn asks(w: &World, c: &Choice) -> Result<(String, String), i32> {

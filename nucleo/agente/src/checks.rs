@@ -235,6 +235,10 @@ pub fn asks(request: &str) -> bool {
         return false;
     }
     let t = plain(request);
+    // Whether it can be paid that way, and not an order to pay.
+    if rx!(r"^\W*(?:sera que )?(?:da|daria|posso|consigo|e possivel|can i) (?:(?:pra|para) )?(?:pagar|parcelar|dividir|pay)\b[^?]*\b(?:em \d{1,2} ?(?:x|vezes|parcelas)|in \d{1,2} (?:installments|payments)|(?:no|com|por|with|by) (?:pix|cartao|dinheiro|boleto|debito|credito|cash|card))\b[^?]*\?\s*$").hit(&t) {
+        return true;
+    }
     // "a que horas é a maré baixa?": a question from its first word, whatever verbs come later
     if rx!(r"^\W*(?:[a-z]{1,4} )?(?:que horas|que dia|quant[oa]s?|qual|quais|onde|quem|em que|por que|what time|how (?:many|much)|which|where|who|why)\b(?!.*(?:[,;]| e| and) (?:me )?(?:mand|envi|escrev|cri|salv|apag|compr|marc|send|delete|save|buy))[^?]*\?\s*$").hit(&t) {
         return true;

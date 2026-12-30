@@ -106,6 +106,12 @@ pub fn now() -> Moment {
     Moment::since(i64::try_from(s).unwrap_or(0) + zone.unwrap_or(0))
 }
 
+/// How far the clock of the person is from the one of the world, in seconds.
+pub fn zone() -> i64 {
+    let world = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
+    ((now().seconds() - Moment::since(world).seconds()) as f64 / 60.0).round() as i64 * 60
+}
+
 /// The language that rules this part of the system, like "pt_BR.UTF-8".
 fn locale(part: &str) -> String {
     if let Some(name) = place::language() {

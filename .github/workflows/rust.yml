@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-rust-12, frente-rust-13, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-rust-12, frente-rust-13, frente-rust-14, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'src/idiomas/en.txt', 'src/painel/**', 'carteiro/pagina/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -65,6 +65,12 @@ jobs:
           $bad = @($all | Where-Object { cargo $test --exact $_ --nocapture | Out-Host; $LASTEXITCODE -ne 0 })
           "de $($all.Count), falharam $($bad.Count): $bad"
           if ($all.Count -eq 0 -or $bad.Count -ne 0) { exit 1 }
+      - name: Os documentos que ele cria, abertos por outros programas
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        timeout-minutes: 15
+        run: |
+          sudo apt-get install -y -q --no-install-recommends libreoffice-impress libreoffice-writer libreoffice-calc poppler-utils fonts-liberation
+          cargo test --locked -p boxbox-linha --test documentos_de_verdade -- --ignored --nocapture
       # The bus and the xdg-desktop-portal are the real ones. What GNOME or KDE put behind them is portal.py: theirs need a
       # whole desktop and a person to answer the question. So this proves how we speak, and not that a key is really pressed.
       - name: O portal de verdade do Linux, com um ambiente gráfico de mentira atrás dele

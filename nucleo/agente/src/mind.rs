@@ -1,6 +1,6 @@
 //! The AI, and the small closed questions that it is asked. It comes from outside behind [`Mind`]: the one of this computer, any
 //! other, or one that was invented for a test. What it answers is always checked here against the screen.
-use crate::landed::offtopic;
+use crate::landed::{self, offtopic};
 use crate::checks::{asks, borrowed, doors, fits, swapped};
 use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
@@ -158,7 +158,7 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     if let Some(Reckoned::Is(sum)) = reckon(mind, request, "", screen) {
         return Some(sum);
     }
-    if let Some(row) = beside(request, screen) {
+    if let Some(row) = beside(request, screen).or_else(|| landed::sure(request, screen, now)) {
         return Some(row);
     }
     if looks(mind) && !plainly(request) {
@@ -170,7 +170,7 @@ pub(crate) fn told(mind: &dyn Mind, request: &str, screen: &str, now: Moment, mo
     if r.flag("achou") != Some(true) || looks(mind) && only_leads(plain(&line).trim(), screen) {
         return None;
     }
-    if let Some(at) = elsewhen(request, &says, screen).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
+    if let Some(at) = landed::denied(request, &says, screen).or_else(|| elsewhen(request, &says, screen)).or_else(|| turn(request, &says, screen)).or_else(|| backed(request, &says, &line, screen)) {
         return Some(at);
     }
     if astray(request, &says, &line, screen) || offtopic(request, &format!("{says} {line}"), screen) {

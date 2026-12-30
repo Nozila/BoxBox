@@ -52,6 +52,31 @@ fn counted(ask: &str, row: &[Value]) -> Option<String> {
     said.all(|l| l == by).then(|| by.clone())
 }
 
+/// Metres do not tell which one is hotter. A unit that is not known is left alone.
+fn suits(ask: &str, unit: &str) -> bool {
+    let kind = match unit {
+        "km" | "cm" | "mm" => "size",
+        "kg" => "weight",
+        "$" => "money",
+        "gb" => "data",
+        "%" => "share",
+        "c" => "heat",
+        _ => return true,
+    };
+    let of = if rx!(r"\b(?:quentes?|fri[oa]s?|hot|cold)\b").hit(ask) {
+        "heat"
+    } else if rx!(r"\b(?:pesad[oa]s?|leves?|heaviest|lightest)\b").hit(ask) {
+        "weight"
+    } else if rx!(r"\b(?:barat[oa]s?|car[oa]s?|cheapest|expensive)\b").hit(ask) {
+        "money"
+    } else if matches!(kind, "weight" | "heat") && rx!(r"\b(?:curt[oa]s?|perto|ras[oa]s?|estreit[oa]s?|long[oea]s?|distantes?|fund[oa]s?|larg[oa]s?|alt[oa]s?|shortest|longest|closest|farthest)\b").hit(ask) {
+        "size"
+    } else {
+        kind
+    };
+    of == kind
+}
+
 /// Each line has its values, and the word before each one says what it is ("sai 09:10, chega 10:25"); the question says which
 /// of them counts. Gives back the winning line, or None when there is any doubt.
 pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
@@ -94,6 +119,9 @@ pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
             (Some(one), None) => fits.push(one),
             _ => return None,
         }
+    }
+    if !suits(&ask, &fits[0].unit) {
+        return None;
     }
     let (mut best, mut tie) = (0, false);
     for (i, v) in fits.iter().enumerate().skip(1) {
