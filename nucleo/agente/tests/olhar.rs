@@ -49,7 +49,7 @@ impl Mind for Eyes {
         true
     }
     fn fill(&self, q: &Query) -> Result<String, Fault> {
-        assert!(q.shape.starts_with("verb:") || q.shape.starts_with("quer:"), "it was not trained to fill this form: {}", q.shape);
+        assert!(["verb:", "quer:", "linha:", "item:"].iter().any(|s| q.shape.starts_with(s)), "it was not trained to fill this form: {}", q.shape);
         match q.user {
             "rega as plantas" => Ok(r#"{"verb":"regar","english":"water the plants"}"#.to_owned()),
             _ => Err(Fault("não sei".to_owned())),
@@ -228,6 +228,18 @@ fn a_question_ends_with_the_answer() {
     let (mind, mut person) = (Eyes::new(vec![ends("success", "A conta de luz vence dia 18/03.")]), Someone::default());
     let end = run("que dia vence a conta de luz?", &mut screen, &mind, &mut person);
     assert!(end.good && end.says.contains("18/03"), "{}", end.says);
+}
+
+/// It says that it is done and touched nothing: it hears that once, and then the person is told that it could not be checked.
+#[test]
+fn done_without_doing_anything_is_not_done() {
+    let mut screen = Fake::new(vec![window("Loja", &[("botão", "Outro"), ("texto", "Resumo")])]);
+    screen.picture = Some(vec![1, 2, 3]);
+    let (mind, mut person) = (Eyes::new(vec![ends("success", "")]), Someone::default());
+    let end = run("resolve isso na página pra mim", &mut screen, &mind, &mut person);
+    let heard = mind.heard.into_inner();
+    assert!(!end.good && end.says.starts_with("Não consegui confirmar na tela que ficou pronto: ") && screen.done.is_empty(), "{}", end.says);
+    assert!(heard.len() == 2 && heard[1].0.contains("você ainda não fez nada"), "{heard:?}");
 }
 
 /// What has no name is clicked where the picture shows it, with the same question before what matters.

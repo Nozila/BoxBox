@@ -14,6 +14,7 @@ pub mod form;
 pub mod hands;
 pub mod hope;
 pub mod json;
+pub mod keen;
 pub mod lab;
 pub mod lists;
 pub mod mind;

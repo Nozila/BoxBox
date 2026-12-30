@@ -5,7 +5,7 @@ use crate::clock::Moment;
 use crate::done::{settle, Proof, YesNo};
 use crate::json::{quoted, Json};
 use crate::native::{fair, Message, ROUGH};
-use crate::prompts::{DOOR, LEADS, PROOF, TOLD, WORDS, YES_NO};
+use crate::prompts::{DOOR, LEADS, NOTED, PICK, PROOF, TOLD, WORDS, YES_NO};
 use crate::proofs::{astray, backed, elsewhen, tidy};
 use crate::runner::{only_leads, plainly, top, weighed};
 use crate::rx::{group, rx};
@@ -88,10 +88,10 @@ pub(crate) fn looks(mind: &dyn Mind) -> bool {
     mind.small() && mind.native()
 }
 
-/// One that works by looking was not trained for these questions, and it is the same as if it did not answer: only these two it
-/// answers well, in a form.
-fn ask(mind: &dyn Mind, system: &str, user: &str, shape: &str) -> Option<Json> {
-    if looks(mind) && system != TOLD && system != ROUGH {
+/// One that works by looking was not trained for these questions, and it is the same as if it did not answer: only these it answers
+/// well, in a form. `Inquiry.Fills`.
+pub(crate) fn ask(mind: &dyn Mind, system: &str, user: &str, shape: &str) -> Option<Json> {
+    if looks(mind) && ![TOLD, ROUGH, NOTED, PICK, YES_NO].contains(&system) {
         return None;
     }
     let said = mind.fill(&Query { system, user, shape, deep: false, most: 400 }).ok()?;

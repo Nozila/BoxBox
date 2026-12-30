@@ -3,14 +3,15 @@
 //! or a limit is reached. The screen, the AI, the person and the time come from outside, so all of it runs without any of them.
 //!
 //! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
-use crate::checks::{about, agrees, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
+use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
 use crate::done::{going, offers, settle, twisted, Case, Judged};
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
 use crate::json::Json;
-use crate::mind::{door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
+use crate::keen::{already, front, proved};
+use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{held, since, Native};
 use crate::near;
 use crate::news::{all, news};
@@ -272,6 +273,22 @@ enum Next {
     /// The rest of the answer is left out.
     Leave,
     Over(End),
+}
+
+/// What stands between "done" and believing it.
+enum Doubt {
+    /// It is proved, or there is no use in asking again.
+    None,
+    Missing(String),
+    /// Nothing was done, and nobody could tell that it was like that already.
+    Untouched,
+    /// It began, and this line says that it is not over.
+    Going(String),
+}
+
+/// What was asked began, and how long it takes is up to the computer.
+fn under_way(line: &str) -> String {
+    format!("Comecei, e ainda está em andamento: {}.", short(line, 90).trim_end_matches('.'))
 }
 
 pub(crate) fn step(line: &Line) -> Step {
@@ -548,7 +565,8 @@ impl<'a> Agent<'a> {
         if self.coded || self.ways.is_none() || self.done.is_empty() {
             return;
         }
-        let clean = self.told.len() == self.done.len() && !self.told.iter().any(|t| t.contains(" -> "));
+        // One step alone has no detour to take out, and asking costs the person a wait after it was done.
+        let clean = self.done.len() == 1 || self.told.len() == self.done.len() && !self.told.iter().any(|t| t.contains(" -> "));
         let way = if clean {
             Some(self.done.clone())
         } else {
@@ -846,6 +864,12 @@ impl<'a> Agent<'a> {
         if s.verb == "tecla" {
             return unasked(&s.target, &self.request).map(str::to_owned);
         }
+        if s.verb == "abrir" && self.done.is_empty() {
+            let here = front(&self.request, &self.look.sight, &s.target, &named(&self.request, &self.apps));
+            if let Some(here) = here.filter(|_| self.peeked.insert("aqui".to_owned())) {
+                return Some(format!("não abri: a janela da frente, “{}”, já trata disso. Procure nela primeiro", short(&here, 60)));
+            }
+        }
         if s.verb == "abrir" && rx!(r"(?i)^https?:").hit(&s.target) {
             let new = self.pages.insert(s.target.trim_end_matches('/').to_lowercase());
             return (!new).then(|| "essa página já foi aberta nesta tarefa. Use a aba que já está aberta, com janela ou ctrl+tab".to_owned());
@@ -1091,6 +1115,13 @@ impl<'a> Agent<'a> {
         if t.small && t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 && open_window(&self.look.sight) {
             if let Some(end) = self.finished(mind, t)? {
                 return Ok(Some(end));
+            }
+        }
+        // What the screen proves is not asked to anybody, whatever the size of the AI.
+        if !t.small && t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 && !self.done.is_empty() && open_window(&self.look.sight) {
+            let (past, start) = (self.past(false), self.start.as_deref().unwrap_or(""));
+            if let Some(shown) = proved(&self.request, &past, start, &list(&self.look.sight, 9000)) {
+                return Ok(Some(good(format!("{}.", upper(shown.trim_end_matches('.'))))));
             }
         }
         let (claim, calm) = (t.claimed.take(), t.choice.is_none() && !typed && !asking);
@@ -1464,6 +1495,7 @@ impl<'a> Agent<'a> {
     fn ask(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, (user, picture): (&str, Option<&[u8]>), past: &dyn Fn(&str) -> bool) -> Result<Vec<String>, Fault> {
         if let Some(own) = t.own.as_mut() {
             let said = own.next(&self.request, &page.seen, picture.map(<[u8]>::to_vec), &t.note, &mut |said| mind.talk(said))?;
+            let said = own.found(&self.request, &page.seen, said, &t.note, past, &|system, user, shape| ask(mind, system, user, shape));
             return Ok(said.map_or_else(Vec::new, |l| l.split('\n').map(str::to_owned).collect()));
         }
         let user = &format!("{user}{}", match picture {
@@ -1592,7 +1624,7 @@ impl<'a> Agent<'a> {
                         let start = self.start.as_deref().unwrap_or("");
                         let line = if t.watched.1 > 2 { going(&self.request, &self.past(t.small), start, &page.text) } else { None };
                         if let Some(line) = line {
-                            a.end = Some(format!("Comecei, e ainda está em andamento: {}.", short(&line, 90).trim_end_matches('.')));
+                            a.end = Some(under_way(&line));
                             return Ok(Next::Leave);
                         }
                     }
@@ -1752,10 +1784,19 @@ impl<'a> Agent<'a> {
         let steps: Vec<Step> = self.done.iter().map(step).collect();
         // Only opened something: that it is open can be seen without asking anybody.
         let slight = steps.iter().all(|s| matches!(s.verb.as_str(), "abrir" | "janela"));
-        let doubtful = t.small || !steps.is_empty() && (!slight || hope::only_opened(&steps, &request));
+        // It says that it is over and did nothing: "me avisa quando chegar" is not answered by telling when it arrives.
+        let nothing = steps.is_empty() && !asking && !asked(&request) && !seeks(&request);
+        let doubtful = t.small || nothing || !steps.is_empty() && (!slight || hope::only_opened(&steps, &request));
         if doubtful && t.unsure.is_none() {
-            if let Some(lacks) = self.unproved(mind, t, page, &mut text) {
-                return Ok(self.wait(t, format!("quis terminar -> ainda não está pronto: {lacks}")));
+            match self.unproved(mind, t, page, &mut text) {
+                Doubt::None => {}
+                Doubt::Missing(lacks) => return Ok(self.wait(t, format!("quis terminar -> ainda não está pronto: {lacks}"))),
+                Doubt::Untouched => return Ok(self.wait(t, "quis terminar -> você ainda não fez nada, e a tela não mostra que já estava assim: faça o que foi pedido")),
+                // What is missing is only time, and that is up to the computer.
+                Doubt::Going(line) => {
+                    a.end = Some(under_way(&line));
+                    return Ok(Next::Leave);
+                }
             }
         }
         self.check()?;
@@ -1767,8 +1808,8 @@ impl<'a> Agent<'a> {
         Ok(Next::Leave)
     }
 
-    /// What is missing for the end to be believed, or None when it is proved or when there is no use in asking again.
-    fn unproved(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, text: &mut String) -> Option<String> {
+    /// What is missing for the end to be believed.
+    fn unproved(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, text: &mut String) -> Doubt {
         let j = self.judged(mind, &self.past(t.small), &page.text, Some(text));
         let (mut proved, asking) = (j.done, asks(&self.request));
         // A question ends with its answer, never with "done".
@@ -1779,19 +1820,36 @@ impl<'a> Agent<'a> {
                 text.clone_from(&j.says);
             }
         }
+        // Nobody checked it and nothing was done: that is not "done".
+        let idle = self.done.is_empty() && !asking && !asked(&self.request) && !seeks(&self.request);
+        if proved.is_none() && j.says.is_empty() && idle && already(&self.request, &page.text).is_none() {
+            t.denials += 1;
+            if t.own.is_some() && t.denials < 2 {
+                return Doubt::Untouched;
+            }
+            t.unsure = Some("não mexi em nada, e não deu para conferir se já estava assim".to_owned());
+            return Doubt::None;
+        }
         // Who checks did not answer: that says nothing against it.
         let silent = proved.is_none() && j.says.is_empty() && (!t.small || t.denials > 0 || t.own.is_some());
         if proved == Some(true) || silent || asking && (proved.is_none() || t.denials >= 3) {
-            return None;
+            return Doubt::None;
+        }
+        let waits = rx!(r"\b(?:esper\w+|aguard\w+|termin\w+|conclu\w+|acab\w+|finaliz\w+|em andamento|wait\w*|finish\w*|in progress)\b");
+        if !self.done.is_empty() && waits.hit(&plain(&j.says)) {
+            let start = self.start.as_deref().unwrap_or("");
+            if let Some(line) = going(&self.request, &self.past(t.small), start, &page.text) {
+                return Doubt::Going(line);
+            }
         }
         let lacks = if j.says.is_empty() { "falta ver o resultado na tela".to_owned() } else { short(&j.says, 120) };
         t.denials += 1;
         // Said again and again is not proof: it ends without claiming it.
         if t.denials > 3 {
             t.unsure = Some(lacks);
-            return None;
+            return Doubt::None;
         }
-        Some(lacks)
+        Doubt::Missing(lacks)
     }
 
     /// The hesitations of a small AI, turned into the step that was missing.
