@@ -115,7 +115,7 @@ namespace BoxBox
         {
             List<Clue> l = new List<Clue>(); Dictionary<Swap_, List<Crash_>> swapped = new Dictionary<Swap_, List<Crash_>>(); List<Crash_> rest = new List<Crash_>(); foreach (Crash_ c in s.All) { if (c.When > now || (now - c.When).TotalDays > 30) continue; Swap_ x = Cause(c, s.Swaps); if (x == null) { rest.Add(c); continue; } List<Crash_> of; if (!swapped.TryGetValue(x, out of)) swapped[x] = of = new List<Crash_>(); of.Add(c); }
             // ---- games that close while they open
-            Dictionary<string, List<Crash_>> open = new Dictionary<string, List<Crash_>>(StringComparer.OrdinalIgnoreCase); foreach (Crash_ c in rest) { if ((now - c.When).TotalDays > 7) continue; if (Title(c, games) == null || !(c.Life >= 0 ? c.Life <= Opening : Stayed(trail, c.Exe, c.When.AddMinutes(-2), c.When) == false)) continue; List<Crash_> of; if (!open.TryGetValue(c.Exe, out of)) open[c.Exe] = of = new List<Crash_>(); of.Add(c); }
+            Dictionary<string, List<Crash_>> open = new Dictionary<string, List<Crash_>>(StringComparer.OrdinalIgnoreCase); foreach (Crash_ c in rest) { if ((now - c.When).TotalDays > 7) continue; if (Title(c, games) == null || !(c.Life >= 0 ? c.Life <= Opening : Stayed(trail, c.Exe, c.When.AddMinutes(-2), c.When) == false)) continue; string which = c.Exe + "\t" + Title(c, games); List<Crash_> of; if (!open.TryGetValue(which, out of)) open[which] = of = new List<Crash_>(); of.Add(c); }
             foreach (List<Crash_> of in open.Values)
             {
                 Crash_ c = of[of.Count - 1]; List<Slot> ran; bool well = false; foreach (string k in trail.Keys) if (k.Equals("jogo\t" + c.Exe, StringComparison.OrdinalIgnoreCase)) { ran = trail[k]; foreach (Slot x in ran) if (x.To > c.When && (x.To - (x.From > c.When ? x.From : c.When)).TotalSeconds > Opening) well = true; } if (well) continue; /* it opened afterwards: solved */
@@ -137,7 +137,11 @@ namespace BoxBox
             return l;
         }
         /// The name people know the game by. null: not a game.
-        internal static string Title(Crash_ c, Dictionary<string, GameInfo> games) { if (games != null) foreach (GameInfo g in games.Values) if (g != null && !string.IsNullOrEmpty(g.Path) && !string.IsNullOrEmpty(g.Name) && g.Path.EndsWith("\\" + c.Exe, StringComparison.OrdinalIgnoreCase)) return g.Name; return c.Game; }
+        /// Windows wrote the whole path of the file, so the game it gave comes first. With only the name of the file, and two games that use it, nobody knows which one was.
+        internal static string Title(Crash_ c, Dictionary<string, GameInfo> games)
+        {
+            if (c.From == "windows" && c.Game != null || games == null) return c.Game; string one = null; foreach (GameInfo g in games.Values) if (g != null && !string.IsNullOrEmpty(g.Path) && !string.IsNullOrEmpty(g.Name) && g.Path.EndsWith("\\" + c.Exe, StringComparison.OrdinalIgnoreCase)) { if (one != null && one != g.Name) return c.Game; one = g.Name; } return one ?? c.Game;
+        }
         /// What just happened comes first in the diagnosis.
         internal static void Add(Diagnosis r, Shelf_ s, List<string> trail, DateTime alive, Dictionary<string, GameInfo> games, DateTime now) { if (s.All.Count > 0) r.Clues.InsertRange(0, Clues(s, Suspect.Everything(trail, alive), games, now)); }
     }
