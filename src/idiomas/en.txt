@@ -9925,7 +9925,6 @@ conclusões	findings
 {0} GB usados	{0} GB used
 Troca com ele parado	Updates while idle
 Você escolhe a hora	You pick the time
-Procura uma vez por dia no GitHub, e volta atrás se a versão nova não abrir.	Checks GitHub once a day, and goes back if the new version does not open.
 Dá para acompanhar	Easy to follow
 Menos espera	Less waiting
 O tempo entre um clique e outro.	The time between one click and the next.
@@ -9994,7 +9993,6 @@ Outro programa manda nele agora.	Another program controls it now.
 Mais fluida	Smoother
 Pesa menos	Lighter to run
 A sua voz	Your voice
-O que fica desligado some do menu e para de rodar. O que estava guardado volta ao ligar.	What is off leaves the menu and stops running. What was saved comes back when you turn it on.
  dias, até 	 days, up to 
 Por quanto tempo guardar, quanto espaço usar e quem pode ver.	How long to keep, how much space to use and who can see.
 Conferido e em ordem	Checked and in order
@@ -10389,7 +10387,6 @@ Portas abertas no roteador	Open ports on the router
 Dia livre	Free
 Arraste o painel, ou use as setas	Drag the panel, or use the arrow keys
 O que entra no seu painel	What goes in your panel
-Pode pedir	You can ask
 O que eu fiz por último	What I did last
 Nada marcado para as próximas horas	Nothing scheduled for the next hours
 O que estou fazendo	What I'm doing
@@ -10467,3 +10464,160 @@ Nada a mudar aqui	Nothing to change here
 Por ordem do que mais ajuda	In order of what helps most
 Queda grave em 30 dias	Serious crash in 30 days
 Quedas graves em 30 dias	Serious crashes in 30 days
+Editor de fotos	Photo editor
+Navegador de exemplo	Sample browser
+Programa de exemplo com nome bem comprido	Sample program with a really long name
+Onde cabe	Room on the disks
+ linhas de execução	 threads
+Aceita 	Can do 
+No máximo dela	At its highest
+Mudar a tela	Change the screen
+Instalada, sem jogos	Installed, no games
+Não instalada	Not installed
+Procurei 	I looked 
+Nenhum jogo no disco {0}	No games on disk {0}
+Nenhum jogo em {0} discos	No games on {0} disks
+O jogo que você abrir entra aqui sozinho, com ou sem loja.	Any game you open shows up here by itself, from a store or not.
+De graça agora	Free right now
+Ver todos	See all
+O que vai rodar os jogos	What will run your games
+Qual destes é um jogo?	Which of these is a game?
+Nenhum programa com janela aberta agora. Abra o jogo e ele aparece aqui.	No program has a window open right now. Open the game and it shows up here.
+São os programas abertos agora. Diga qual é jogo, e ele entra na biblioteca na hora.	These are the programs open right now. Say which one is a game and it joins the library at once.
+Outros jeitos	Other ways
+Escolher o arquivo do jogo	Choose the game file
+Serve para jogo sem loja e em disco externo.	Works for games with no store and on external disks.
+Ver os jogos de graça	See the free games
+Lendo os programas abertos	Reading the open programs
+O Windows não deixou ler os programas	Windows didn't let me read the programs
+Esperando um jogo abrir	Waiting for a game to open
+Olhar de novo	Look again
+Abertos agora	Open now
+Não está na lista	Not on the list
+Escolher o arquivo do jogo.	Choose the game file.
+Aberto há 	Open for 
+Horas	Hours
+Conto a partir de agora	Counted from now on
+Na primeira partida medida	After the first measured session
+É um jogo, guardar	It's a game, keep it
+Procurar nas lojas	Search the stores
+, nunca aberto	, never opened
+Nada baixando	Nothing downloading
+jogo seu fora do disco	game of yours not installed
+jogos seus fora do disco	games of yours not installed
+ livres neste computador.	 free on this computer.
+O que você quer baixar?	What do you want to download?
+Prontos para baixar	Ready to download
+Mais jogados primeiro	Most played first
+Nenhuma conta lida neste computador	No account read on this computer
+Entre na Steam, na Epic ou em outra loja uma vez. Os seus jogos aparecem aqui, com o botão de instalar em cada um.	Sign in to Steam, Epic or another store once. Your games show up here, each with its install button.
+Abrir a 	Open 
+Procurar nos seus jogos	Search your games
+Procurar nos seus {0} jogos	Search your {0} games
+Nenhum jogo seu com esse nome.	None of your games has that name.
+A {0} diz antes de baixar, e pergunta o disco	{0} tells you before downloading, and asks for the disk
+Instalar pela {0}	Install with {0}
+Chame alguém para jogar	Invite someone to play
+Ninguém online agora. O convite fica na conversa da Steam até a pessoa entrar.	Nobody is online right now. The invite waits in the Steam chat until they come on.
+amigo offline	friend offline
+amigos offline	friends offline
+Deixar mensagem	Leave a message
+Enquanto ninguém entra	While nobody is on
+ jogadas	 played
+Quem	Who
+Offline agora	Offline now
+Quando	When
+Bora jogar	Want to play
+Bora de {0}	Want to play {0}
+ agora?	 now?
+ às {0}?	 at {0}?
+A mensagem	The message
+O texto vai copiado. Na conversa que abre, cole e envie.	The text is copied. Paste and send it in the chat that opens.
+Copiar e abrir {0}	Copy and open {0}
+O Windows não deixou copiar ou abrir a Steam. Tente de novo.	Windows didn't let me copy it or open Steam. Try again.
+me diz o tempo	tell me the weather
+Previsão da sua cidade	The forecast for your city
+me lembra de fazer uma pausa	remind me to take a break
+apaga o teclado	turn off the keyboard light
+abre o Gmail	open Gmail
+Se você marcar agora, a primeira vez é	If you set it now, the first time is
+Quando algo mudar	When something changes
+O que já olho sem você pedir	What I already check without being asked
+Jogos de graça nas lojas	Free games in the stores
+Jogos novos nos discos	New games on the disks
+O que eu faço	What I do
+Em que dias	On which days
+Todo dia	Every day
+Dias úteis	Weekdays
+Fim de semana	Weekend
+Sem pular	No gaps
+Segunda a sexta	Monday to Friday
+Sábado e domingo	Saturday and Sunday
+A que horas	At what time
+ às {0}h 	 at {0}:00 
+Não entendi quando	I didn't get when
+A primeira vez	The first time
+O pedido	The request
+Precisa	Needs
+Computador ligado e o Box Box perto do relógio	The computer on and Box Box near the clock
+Mudar o texto	Change the text
+Nenhum teste gravado	No test recorded
+O computador está assim agora. O teste guarda estes mesmos números junto com o FPS.	This is the computer right now. The test keeps these same numbers along with the FPS.
+RAM livre	Free RAM
+Em qual jogo	In which game
+Sem teste ainda	No test yet
+Nenhum jogo instalado encontrado. Qualquer um que você abrir serve.	No installed game found. Any game you open will do.
+Para o teste ser justo	For a fair test
+A tela está em {0} de {1} Hz	The screen is at {0} of {1} Hz
+A tela está em {0} Hz	The screen is at {0} Hz
+Com sincronia ligada, o FPS para em 	With sync on, FPS stops at 
+É o máximo dela	That's its highest
+ GB de RAM livres	 GB of RAM free
+Sobra para o jogo carregar	Room for the game to load
+Feche programas antes de gravar	Close programs before recording
+Windows em 	Windows on 
+Deixe igual no antes e no depois	Keep it the same before and after
+{0} Hz mudam o jogo?	Does {0} Hz change the game?
+O modo de energia pesa?	Does the power mode matter?
+Qual gráfico custa mais?	Which setting costs the most?
+Um ajuste do jogo por vez	One game setting at a time
+Como estão hoje	As they are today
+Um ajuste mais baixo	One setting lower
+O driver novo ajudou?	Did the new driver help?
+Grave antes de atualizar	Record before updating
+O de hoje	Today's
+O novo	The new one
+O que você quer descobrir?	What do you want to find out?
+Um teste antes, um depois, e só uma coisa diferente entre os dois.	One test before, one after, and only one thing different between them.
+A pergunta	The question
+O mesmo, no mesmo lugar	The same, in the same place
+A mesma	The same
+Sai do primeiro teste	Comes from the first test
+Sai do segundo	Comes from the second
+Abrir {0}	Open {0}
+Mudar a energia	Change the power mode
+Ver o driver	See the driver
+Como você usa este computador?	How do you use this computer?
+Este computador não informa a temperatura	This computer doesn't report its temperature
+Processador em uso	Processor in use
+Termostato esperando	Thermostat waiting
+Ele precisa da temperatura. Se ela aparecer, começa sozinho.	It needs the temperature. If it shows up, it starts by itself.
+Na maior parte do tempo	Most of the time
+Para jogar	For games
+O jogo primeiro	The game first
+Para trabalhar	For work
+Muita coisa aberta	Lots of things open
+Sem barulho	Quiet
+Menos calor e gasto	Less heat and power
+O que ele tem agora	What it has now
+Já está assim	Already like this
+Muda 1 coisa	Changes 1 thing
+Muda {0} coisas	Changes {0} things
+Acalmados no jogo	Calmed during games
+, como já está	, as it is
+De {0} para {1}	From {0} to {1}
+Programas de fundo	Background programs
+Dá para mudar cada um depois, nesta mesma página.	You can change each one later, on this same page.
+Deixar assim	Set it like this
+De {0} GB	Of {0} GB
+Jogou em	Last played

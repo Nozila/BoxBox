@@ -609,3 +609,95 @@ advice:jeito=b:vazio:x2 pt
 advice:jeito=b:falha:x2 pt
 advice:jeito=b:lendo:x2 pt
 advice:jeito=b:muitos:h=1700:x2 pt
+# visual-vazios
+games:vazio:jeito=a:x2
+games:vazio:jeito=a:h=1300:x2 pt
+games:vazio:jeito=a:light:x2 pt
+games:vazio:jeito=a:w=900:h=620:x2
+games:vazio:jeito=a:pouco:x2 pt
+games:vazio:jeito=a:farto:x2 pt
+games:vazio:jeito=b:x2
+games:vazio:jeito=b:h=1300:x2 pt
+games:vazio:jeito=b:light:x2 pt
+games:vazio:jeito=b:w=900:h=620:x2
+games:vazio:jeito=b:pouco:x2 pt
+games:vazio:jeito=b:farto:x2 pt
+loads:vazio:jeito=a:x2
+loads:vazio:jeito=a:h=1300:x2 pt
+loads:vazio:jeito=a:light:x2 pt
+loads:vazio:jeito=a:w=900:h=620:x2
+loads:vazio:jeito=a:pouco:x2 pt
+loads:vazio:jeito=a:farto:x2 pt
+loads:vazio:jeito=b:x2
+loads:vazio:jeito=b:h=1300:x2 pt
+loads:vazio:jeito=b:light:x2 pt
+loads:vazio:jeito=b:w=900:h=620:x2
+loads:vazio:jeito=b:pouco:x2 pt
+loads:vazio:jeito=b:farto:x2 pt
+friends:vazio:jeito=a:x2
+friends:vazio:jeito=a:h=1300:x2 pt
+friends:vazio:jeito=a:light:x2 pt
+friends:vazio:jeito=a:w=900:h=620:x2
+friends:vazio:jeito=a:pouco:x2 pt
+friends:vazio:jeito=a:farto:x2 pt
+friends:vazio:jeito=b:x2
+friends:vazio:jeito=b:h=1300:x2 pt
+friends:vazio:jeito=b:light:x2 pt
+friends:vazio:jeito=b:w=900:h=620:x2
+friends:vazio:jeito=b:pouco:x2 pt
+friends:vazio:jeito=b:farto:x2 pt
+tasks:empty:jeito=a:x2
+tasks:empty:jeito=a:h=1300:x2 pt
+tasks:empty:jeito=a:light:x2 pt
+tasks:empty:jeito=a:w=900:h=620:x2
+tasks:empty:jeito=a:pouco:x2 pt
+tasks:empty:jeito=a:farto:x2 pt
+tasks:empty:jeito=b:x2
+tasks:empty:jeito=b:h=1300:x2 pt
+tasks:empty:jeito=b:light:x2 pt
+tasks:empty:jeito=b:w=900:h=620:x2
+tasks:empty:jeito=b:pouco:x2 pt
+tasks:empty:jeito=b:farto:x2 pt
+bench:vazio:jeito=a:x2
+bench:vazio:jeito=a:h=1300:x2 pt
+bench:vazio:jeito=a:light:x2 pt
+bench:vazio:jeito=a:w=900:h=620:x2
+bench:vazio:jeito=a:pouco:x2 pt
+bench:vazio:jeito=a:farto:x2 pt
+bench:vazio:jeito=b:x2
+bench:vazio:jeito=b:h=1300:x2 pt
+bench:vazio:jeito=b:light:x2 pt
+bench:vazio:jeito=b:w=900:h=620:x2
+bench:vazio:jeito=b:pouco:x2 pt
+bench:vazio:jeito=b:farto:x2 pt
+machine:vazio:jeito=a:x2
+machine:vazio:jeito=a:h=1300:x2 pt
+machine:vazio:jeito=a:light:x2 pt
+machine:vazio:jeito=a:w=900:h=620:x2
+machine:vazio:jeito=a:pouco:x2 pt
+machine:vazio:jeito=a:farto:x2 pt
+machine:vazio:jeito=b:x2
+machine:vazio:jeito=b:h=1300:x2 pt
+machine:vazio:jeito=b:light:x2 pt
+machine:vazio:jeito=b:w=900:h=620:x2
+machine:vazio:jeito=b:pouco:x2 pt
+machine:vazio:jeito=b:farto:x2 pt
+games:falha:jeito=a:x2 pt
+games:lendo:jeito=b:x2 pt
+loads:falha:jeito=a:x2 pt
+loads:lendo:jeito=b:x2 pt
+friends:falha:jeito=a:x2 pt
+friends:lendo:jeito=b:x2 pt
+bench:falha:jeito=a:x2 pt
+bench:lendo:jeito=b:x2 pt
+machine:falha:jeito=a:x2 pt
+machine:lendo:jeito=b:x2 pt
+bench pt
+machine pt
+games:vazio:falha:jeito=a:x2 pt
+games:vazio:falha:jeito=b:x2 pt
+games:vazio:lendo:jeito=a:x2 pt
+games:vazio:lendo:jeito=b:x2 pt
+bench:vazio:jeito=b:escolha=bench=power:x2 pt
+machine:vazio:jeito=b:escolha=machine=calm:x2 pt
+tasks:empty:jeito=b:escolha=task-day=nos+fins+de+semana:x2 pt
