@@ -125,7 +125,7 @@ namespace BoxBox
         void LookAround()
         {
             if (looking) return; looking = true; if (example) { looking = false; return; } List<string> paths = new List<string>(); foreach (GameInfo g in book.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); Checks();
-            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = null; try { l = Checkup.Run(paths, delegate(List<Check> some) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (!looking || checks != null) return; seen_ = some; if (page == "memory") Xray_(); })); }); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; seen_ = null; checksAt = DateTime.Now; checksLost = l == null || l.Count == 0; checks = checksLost ? checks ?? new List<Check>() : l; Checks(); if (page == "now") Best(); else if (page == "alerts") { Compare_(); shownAlerts = null; Alerts_(); } else if (page == "advice") Advice_(); })); });
+            ThreadPool.QueueUserWorkItem(delegate { List<Check> l = null; try { l = Checkup.Run(paths, delegate(List<Check> some) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (!looking || checks != null) return; seen_ = some; if (page == "alerts") Alerts_(); if (page == "memory") Xray_(); })); }); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { looking = false; seen_ = null; checksAt = DateTime.Now; checksLost = l == null || l.Count == 0; checks = checksLost ? checks ?? new List<Check>() : l; Checks(); if (page == "now") Best(); else if (page == "alerts") { Compare_(); shownAlerts = null; Alerts_(); } else if (page == "advice") Advice_(); })); });
         }
         void Checks()
         {

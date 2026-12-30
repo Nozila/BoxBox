@@ -30,7 +30,7 @@ namespace BoxBox
         }
         FrameworkElement Stamp_(string word, bool strong)
         {
-            Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.Padding = new Thickness(8, 2, 8, 3); b.Margin = new Thickness(6); b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Bottom; TextBlock t = Label_(word, 11.5); if (strong) { b.SetResourceReference(Border.BackgroundProperty, "Solid"); t.SetResourceReference(TextBlock.ForegroundProperty, "OnSolid"); } else { b.Background = new SolidColorBrush(Color.FromArgb(214, 16, 17, 20)); t.Foreground = Brushes.White; } b.Child = t; return b;
+            Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.Padding = new Thickness(6, 2, 6, 3); b.Margin = new Thickness(5); b.HorizontalAlignment = HorizontalAlignment.Left; b.VerticalAlignment = VerticalAlignment.Bottom; TextBlock t = Label_(word, 11.5); if (strong) { b.SetResourceReference(Border.BackgroundProperty, "Solid"); t.SetResourceReference(TextBlock.ForegroundProperty, "OnSolid"); } else { b.Background = new SolidColorBrush(Color.FromArgb(214, 16, 17, 20)); t.Foreground = Brushes.White; } b.Child = t; return b;
         }
         /// The cover, when a store left one on this disk. Without it, one is made with the picture of the game over its own colour, and with nothing at all, its initials.
         Border Jacket_(string k, GameInfo g, double w, double h, bool shelf)

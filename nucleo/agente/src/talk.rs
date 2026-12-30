@@ -37,7 +37,7 @@ pub fn is_in(w: &str, set: &str) -> bool {
 }
 
 /// The first `n` letters.
-pub(crate) fn prefix(s: &str, n: usize) -> &str {
+pub fn prefix(s: &str, n: usize) -> &str {
     s.char_indices().nth(n).map_or(s, |(i, _)| &s[..i])
 }
 

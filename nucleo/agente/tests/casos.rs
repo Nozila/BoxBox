@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, course, cutout, detour, diary, direct, easel, english, flair, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, course, craft, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -983,6 +983,30 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "de novo" => landed::again(s(0), s(1)),
         "o que se quer" => Some(landed::wanted(s(0))),
         "está dentro" => landed::inside(s(0), &window(s(1)).expect("a window"), &|n| s(2).split('|').any(|p| p == n)).map(|x| x.name.clone()),
+        "receita de um texto" => Some(cook::from_text(s(0)).map_or_else(none, |r| dish(&r))),
+        "receita de uma página" => Some(cook::from_page(s(0), "x").map_or_else(none, |r| dish(&r))),
+        "comando da cozinha" => Some(cook::command(s(0)).unwrap_or_else(none)),
+        "arquivo ou tela" => Some(if chat::paper(s(0)) { "arquivo" } else { "tela" }.to_owned()),
+        "critérios lidos" => Some(craft::read(s(0)).join("/")).filter(|l| !l.is_empty()),
+        "critério cumprido" => {
+            let (points, said): (Vec<String>, Vec<String>) = (s(0).split('\n').map(str::to_owned).collect(), s(1).split(';').filter(|x| !x.is_empty()).map(str::to_owned).collect());
+            Some(craft::sort(&points, &said, s(2)).iter().map(|m| if m.met() { format!("sim: {}", m.proof) } else { format!("não: {}", m.lacks) }).collect::<Vec<_>>().join("/"))
+        }
+        "critério mudado" => craft::changes(s(0)).map(|c| match c {
+            craft::Change::Swap(n, to) => format!("s{n} {to}"),
+            craft::Change::Drop(n) => format!("d{n} "),
+            craft::Change::Add(to) => format!("a0 {to}"),
+        }),
+        "apresentação" => Some(slides(s(0))),
+        "de graça na Epic" => given(gifts::epic(s(0), moment(s(1)), 0)),
+        "de graça na Steam" => given(gifts::steam(s(0))),
+        "de graça em outras" => given(gifts::others(s(0), moment(s(1)))),
+        "próxima dose" => landed::dose(s(0), s(1)),
+        "quanto cresceu" => landed::grew(s(0), s(1)),
+        "o que nega" => landed::denied(s(0), s(1), s(2)),
+        "em quantas vezes" => landed::parts(s(0), s(1)),
+        "virou resposta" => landed::echo(s(0), s(1), &rows_of(s(2)), s(3)),
+        "muitas do pedido" => landed::many(s(0), s(1), &rows_of(s(2)), s(3)),
         "cabe gente" => landed::room(s(0), s(1)),
         "soma do total" => landed::total(s(0), &sequel::figures(s(1))),
         "outro assunto" => yes(landed::offtopic(s(0), s(1), s(2))),
@@ -1076,10 +1100,38 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     }
 }
 
+/// Each game with what is known of it. None: that is not a list.
+fn given(l: Option<Vec<gifts::Gift>>) -> Option<String> {
+    let when = |t: Option<Moment>| t.map(|t| t.stamp()).unwrap_or_default();
+    Some(l?.iter().map(|g| format!("{}|{}|{}|{}|{}|{}", g.title, g.shop, g.link, when(g.from), when(g.until), if g.key { "código" } else { "" })).collect::<Vec<_>>().join(" ¦ "))
+}
+
+/// The one that was asked for is there and cannot be opened: the one beside it is not it. The C# still opens the other.
+#[test]
+fn what_cannot_be_opened_is_not_traded_for_the_one_beside() {
+    for shown in ["item:Oficina de tecido, 11h (não dá)", "botão:Oficina de tecido, 11h"] {
+        let seen = window(&format!("Feira|item:Oficina de barro, 9h|{shown}|botão:Voltar")).expect("a window");
+        assert_eq!(landed::inside("vai ter intérprete na oficina de tecido?", &seen, &|_| false).map(|x| x.name.clone()), None, "{shown}");
+    }
+}
+
+fn none() -> String {
+    "nada".to_owned()
+}
+
+fn dish(r: &cook::Recipe) -> String {
+    let times: Vec<String> = r.steps.iter().map(|s| cook::wait(s).to_string()).collect();
+    format!("{} / {} / {} / {} / {}", r.title, r.serves, r.needs.join("; "), r.steps.join("; "), times.join(" "))
+}
+
 /// A house with nothing but the diary.
 struct Alone(std::cell::RefCell<diary::Diary>);
 
 impl kit::House for Alone {
+    fn stopped(&self) -> bool {
+        false
+    }
+
     fn diary(&self) -> diary::Diary {
         self.0.borrow().clone()
     }
@@ -1094,6 +1146,18 @@ impl kit::House for Alone {
 
     fn step(&self, _: &str) {}
 
+    fn search(&self, _: &str) -> kit::Found {
+        Err(None)
+    }
+    fn gifts(&self) -> String {
+        String::new()
+    }
+    fn sheet(&self, _: &str, _: &str, _: &str, _: &str) -> Result<(Json, String), String> {
+        Err(String::new())
+    }
+    fn source(&self, _: &str) -> Result<String, String> {
+        Err(String::new())
+    }
     fn page(&self, _: &str) -> String {
         "Loja\nPreços".to_owned()
     }
@@ -1244,6 +1308,23 @@ fn understands_like_the_csharp() {
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 120);
+}
+
+/// Each slide: what it is about, what is said aloud, and what is drawn on it, with its colors. Not where nor how big: the letters are others.
+fn slides(text: &str) -> String {
+    let drawn = |i: &deck::Item| {
+        let (kind, t) = match &i.what {
+            deck::What::Box => ("box", String::new()),
+            deck::What::Round => ("round", String::new()),
+            deck::What::Text { text, .. } => ("text", text.replace('\n', "/")),
+            deck::What::List(l, _) => ("list", l.join("/")),
+            deck::What::Grid { rows, .. } => ("grid", rows.iter().map(|r| r.join("|")).collect::<Vec<_>>().join("/")),
+            deck::What::Bars(l, unit) => ("bars", format!("{} {unit}", l.iter().map(|(n, v)| format!("{n}={v}")).collect::<Vec<_>>().join("/"))),
+        };
+        format!("{kind} {} {} {t}", i.ink, i.fill)
+    };
+    let one = |s: &deck::Slide| format!("{} ({}) {}: {}", s.title, s.note, s.back, s.drawn.iter().filter(|i| i.role != "number").map(drawn).collect::<Vec<_>>().join("; "));
+    deck::Deck::read(text).slides.iter().map(one).collect::<Vec<_>>().join(" ¦ ")
 }
 
 /// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled. The kind "disco" is

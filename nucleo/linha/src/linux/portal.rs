@@ -115,7 +115,7 @@ pub(crate) struct Portal {
 
 /// Said in the terminal just before the system asks, so that its window is not a surprise.
 fn tell(what: &str) {
-    eprintln!("{}", shown(what));
+    eprintln!("{}", shown(&boxbox_agente::crossed::crossed(what)));
 }
 
 impl Portal {

@@ -346,3 +346,15 @@ desk:w=900:h=620 pt
 games:vazio
 games:lone:all pt
 games:w=1920:h=1040 pt
+desk:off
+desk:mouse:edit pt
+desk:mouse:edit:s420 pt
+desk:x2 pt
+alerts
+alerts:s620 pt
+advice
+advice:pro pt
+cams
+free
+loads pt
+settings:links pt

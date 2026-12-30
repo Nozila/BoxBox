@@ -1,5 +1,6 @@
 //! What an AI may ask for while it talks: the table of src/Kit.cs, with what works on the three systems, and how a call is read. The
 //! calls are lines of text, because every AI writes text and not every one has a way of its own for this.
+use crate::craft;
 use crate::json::Json;
 use crate::rx::{group, rx};
 use boxbox_guarda::text::plain;
@@ -8,7 +9,10 @@ use boxbox_guarda::text::plain;
 type Field = (&'static str, bool, &'static str);
 
 pub const TABLE: &[(&str, &str, &[Field])] = &[
+    (craft::TOOL, craft::ABOUT, &[("area", false, craft::AREA), ("criterios", true, craft::POINTS)]),
+    ("buscar_na_web", "Busca no Google fatos atuais: notícias, preços, placares, lugares, horários.", &[("pergunta", true, "o que buscar")]),
     ("ler_pagina", "Lê o texto de uma página da internet.", &[("endereco", true, "começando com https://")]),
+    ("jogos_gratis", "Jogos pagos que estão de graça para resgatar agora na Epic, Steam e outras lojas.", &[]),
     ("clima", "Tempo agora e previsão de uma cidade.", &[("cidade", false, "vazio usa a da pessoa"), ("dias", false, "de 1 a 5")]),
     ("cotacao", "Cotação em reais, ao vivo.", &[("moeda", true, "USD, EUR, GBP, ARS, JPY, CAD, CHF ou BTC"), ("valor", false, "quanto converter"), ("de_reais", false, "true para converter reais na moeda")]),
     ("calcular", "Conta exata ou conversão de medida. Use sempre que houver número.", &[("conta", true, "como 1500*(1+0.01)^12, 18% de 340, sqrt(2) ou 5 milhas em km")]),
@@ -21,7 +25,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("arquivos", "Procura arquivos pelo nome, mostra o que ocupa espaço ou organiza uma pasta na hora. Nada é apagado e dá para desfazer.", &[("acao", true, "procurar, espaco ou organizar"), ("nome", false, "palavras do nome do arquivo"), ("pasta", false, "downloads, área de trabalho, documentos, imagens, vídeos ou músicas"), ("por", false, "tipo ou mes")]),
     ("mexer_em_arquivos", "Move, copia, muda o nome ou manda para a Lixeira arquivos que a pessoa citou. Mover, copiar e renomear acontece na hora e dá para desfazer; para a Lixeira ela vê a lista e decide.", &[("acao", true, "mover, copiar, renomear ou lixeira"), ("nomes", true, "nome ou caminho de cada arquivo, separados por |"), ("para", false, "a pasta de destino, como Documentos/Notas, ou o nome novo")]),
     ("ler_arquivo", "Lê o que está escrito em um arquivo da pessoa: texto, Word, Excel, PowerPoint ou PDF.", &[("nome", true, "nome ou caminho, como aparece em arquivos")]),
-    ("criar_documento", "Cria um arquivo novo em Documentos. Nunca muda um que já existe. Escreva o conteúdo completo, pronto para usar.", &[("tipo", true, "docx, xlsx, csv ou txt"), ("nome", true, "nome curto do arquivo"), ("conteudo", true, "o texto inteiro. Em docx: # título, ## subtítulo, - item e **negrito**. Em xlsx e csv: uma linha por linha da tabela, colunas separadas por ponto e vírgula, a primeira com os nomes")]),
+    ("editar_planilha", "Escreve em uma planilha .xlsx ou .csv que a pessoa já tem: linhas novas no fim ou o valor de células. Não apaga contas e dá para desfazer. Leia com ler_arquivo antes, para acertar as colunas.", &[("nome", true, "nome ou caminho do arquivo"), ("acao", true, "acrescentar ou trocar"), ("conteudo", true, "para acrescentar, uma linha por linha da tabela, colunas separadas por ponto e vírgula, na ordem das que já existem. Para trocar, uma célula por linha, como B3; 120,50"), ("aba", false, "nome da aba, vazio para a primeira")]),
+    ("criar_documento", "Cria um arquivo novo em Documentos. Nunca muda um que já existe. Escreva o conteúdo completo, pronto para usar.", &[("tipo", true, "docx, xlsx, pptx, pdf, csv ou txt"), ("nome", true, "nome curto do arquivo"), ("conteudo", true, "o texto inteiro. Em docx e pdf: # título, ## subtítulo, - item e **negrito**. Em xlsx e csv: uma linha por linha da tabela, colunas separadas por ponto e vírgula, a primeira com os nomes. Em pptx, uma ideia por slide, de 5 a 12 slides: # capa (com uma linha embaixo), ## título do slide, - item, - Nome: explicação (vira duas colunas), > 42% | o que é (número grande, até 4), tabela com | entre colunas, barra: nome; valor (gráfico, uma linha por barra), nota: o que se fala nesse slide. Antes da capa pode ter cor: #1D4ED8 e tema: escuro. Só números que você sabe de verdade")]),
     ("guardar_memoria", "Guarda algo duradouro sobre a pessoa.", &[("texto", true, "frase curta e completa, em terceira pessoa")]),
     ("atualizar_memoria", "Troca uma memória que mudou.", &[("antiga", true, "parte do texto antigo"), ("nova", true, "o texto novo inteiro")]),
     ("esquecer_memoria", "Apaga uma memória.", &[("texto", true, "o que esquecer")]),
@@ -31,6 +36,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("lista_de_compras", "Lê ou muda a lista de compras.", &[("acao", true, "ler, adicionar, remover ou limpar"), ("itens", false, "separados por vírgula")]),
     ("gastos", "Consulta, registra ou desfaz gastos.", &[("acao", true, "consultar, gasto, entrada, listar ou desfazer"), ("valor", false, "em reais"), ("descricao", false, "onde ou com o quê"), ("periodo", false, "hoje, ontem, semana, mes ou mes_passado")]),
     ("combinados", "O que a pessoa prometeu e o que prometeram a ela.", &[("acao", true, "listar, criar ou concluir"), ("o_que", false, "a ação no infinitivo"), ("quem", false, "a outra pessoa"), ("meu", false, "true se foi a pessoa que prometeu"), ("prazo", false, "AAAA-MM-DD ou AAAA-MM-DDTHH:MM")]),
+    ("receitas", "Receitas guardadas.", &[("acao", true, "listar, ver, comecar ou parar"), ("nome", false, "qual")]),
+    ("importar_receita", "Guarda uma receita de uma página ou de um texto.", &[("origem", true, "o endereço ou o texto inteiro"), ("comecar", false, "true para já começar a cozinhar")]),
     ("perfil", "Lê ou muda nome, apelidos, cidade e orçamento do mês.", &[("acao", true, "ler ou mudar"), ("nome", false, "nome"), ("apelidos", false, "separados por vírgula"), ("cidade", false, "cidade"), ("orcamento", false, "em reais")]),
     ("computador", "Como está este computador agora: processador, placa de vídeo, temperaturas, ventoinhas, memória, disco e bateria.", &[]),
     ("usar_computador", "Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, ou para saber o que está dentro de um programa ou da internet.", &[("tarefa", true, "o pedido completo, com todos os detalhes")]),
@@ -39,7 +46,6 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
 /// What is only in the program with the window, and what it is called.
 pub const ELSEWHERE: &[(&str, &str)] = &[
     ("lojas_de_jogos", "o que é das lojas de jogos"),
-    ("jogos_gratis", "a lista de jogos de graça"),
     ("tempo_de_jogo", "o tempo de jogo"),
     ("conselhos_do_hardware", "os conselhos sobre as peças"),
     ("casa", "a casa inteligente"),
@@ -50,38 +56,29 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
     ("tarefas_agendadas", "a lista de tarefas que se repetem"),
     ("criar_meta", "o trabalho longo em segundo plano"),
     ("dividir_em_partes", "dividir um pedido em partes"),
-    ("receitas", "as receitas"),
-    ("importar_receita", "guardar receitas"),
-    ("editar_planilha", "escrever em uma planilha que já existe"),
     ("terminal", "rodar comandos"),
     ("ajustar_box_box", "mudar os ajustes do Box Box"),
 ];
 
-/// Searching has no tool here: the service that answers it in the program with the window is of a key that this one may not have.
-pub const SEARCH: &str = "buscar_na_web";
-
 fn known(name: &str) -> bool {
-    TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name) || name == SEARCH
+    TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name)
 }
 
-/// How the tools are told to the AI.
-pub fn listed(windows: bool) -> String {
+/// How the tools are told to the AI. `careful`: with the one that says first what makes a work good.
+pub fn listed(windows: bool, careful: bool) -> String {
     let mut s = "Para usar ferramentas, responda só com as chamadas, uma por linha, sem mais nada, assim:\nanotar {\"texto\": \"comprar pilhas\"}\nO que elas devolverem chega a você, e só então você responde à pessoa. O campo com * não pode faltar.".to_owned();
-    for (name, what, fields) in TABLE {
+    for (name, what, fields) in TABLE.iter().filter(|t| careful || t.0 != craft::TOOL) {
         s += &format!("\n- {name}: {what}");
         for (i, (field, must, about)) in fields.iter().enumerate() {
             s += &format!("{} {field}{}: {about}", if i == 0 { " Campos:" } else { ";" }, if *must { "*" } else { "" });
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, receitas, mudar planilha pronta, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.
 pub fn elsewhere(name: &str, windows: bool) -> Option<String> {
-    if name == SEARCH {
-        return Some("Aqui não há busca direta. Para procurar na internet, chame usar_computador com o pedido inteiro, que ele procura no navegador; se já souber o endereço, use ler_pagina.".to_owned());
-    }
     let what = ELSEWHERE.iter().find(|t| t.0 == name)?.1;
     Some(if windows { format!("Isso não existe aqui: {what} fica no programa com janela. Diga isso à pessoa em uma frase.") } else { format!("Isso não existe neste sistema: {what} só tem no Box Box para Windows. Diga isso à pessoa em uma frase.") })
 }
@@ -329,11 +326,11 @@ mod tests {
     /// Each tool has one place where it is told, and none is in both lists.
     #[test]
     fn every_tool_is_told_once() {
-        let all = listed(false);
+        let all = listed(false, true);
         for (name, ..) in TABLE {
             assert!(all.matches(&format!("\n- {name}: ")).count() == 1 && elsewhere(name, true).is_none(), "{name}");
         }
         assert!(ELSEWHERE.iter().all(|e| elsewhere(e.0, false).is_some_and(|s| s.contains("Windows")) && elsewhere(e.0, true).is_some_and(|s| s.contains("janela"))));
-        assert!(all.contains("Box Box para Windows") && listed(true).contains("programa com janela"));
+        assert!(all.contains("Box Box para Windows") && listed(true, false).contains("programa com janela") && !listed(true, false).contains(craft::TOOL));
     }
 }

@@ -5,7 +5,7 @@ use crate::json::{quoted, Json};
 use crate::mind::schema;
 use crate::quota::{inside, Fail, Now};
 use crate::relief::Ask;
-use crate::rx::rx;
+use crate::rx::{group, rx};
 
 /// The one of this computer that Box Box takes care of.
 pub const OWN: &str = "own";
@@ -94,10 +94,11 @@ fn open(maker: &Maker, model: &str, q: &Ask, how: How, picture: &dyn Fn(&[u8]) -
 fn gemini(model: &str, q: &Ask, how: How, picture: &dyn Fn(&[u8]) -> String) -> String {
     let image = q.picture.map(|p| format!(",{{\"type\":\"image\",\"mime_type\":\"image/png\",\"data\":\"{}\"}}", picture(p))).unwrap_or_default();
     let form = q.shape.map(|s| format!(",\"response_format\":{{\"type\":\"text\",\"mime_type\":\"application/json\",\"schema\":{}}}", schema(s))).unwrap_or_default();
+    let tools = if q.web { ",\"tools\":[{\"type\":\"google_search\"}]" } else { "" };
     let level = if how.bare { String::new() } else { format!(",\"thinking_level\":\"{}\"", if model == "gemini-3.8-flash" { "low" } else { "minimal" }) };
     // The service is asked not to store it.
     format!(
-        "{{\"model\":{},\"store\":false,\"input\":[{{\"type\":\"text\",\"text\":{}}}{image}],\"system_instruction\":{}{form},\"generation_config\":{{\"max_output_tokens\":{}{level}}}}}",
+        "{{\"model\":{},\"store\":false,\"input\":[{{\"type\":\"text\",\"text\":{}}}{image}],\"system_instruction\":{}{form}{tools},\"generation_config\":{{\"max_output_tokens\":{}{level}}}}}",
         quoted(model),
         quoted(q.user),
         quoted(q.system),
@@ -127,6 +128,30 @@ pub fn answer(maker: &Maker, body: &str, now: Now) -> Result<(String, Usage), Fa
     Ok((text, Usage::read(maker.id, all.get("usage"))))
 }
 
+/// How whoever searches is asked. `today` is the day and the hour, in words.
+pub fn seeker(today: &str, english: bool) -> String {
+    format!("Hoje é {today}. Responda em {}, em até 85 palavras, com os fatos, números e datas da busca, sem markdown.", if english { "inglês" } else { "português do Brasil" })
+}
+
+/// The pages that Google itself cited, and not the ones that the model may have written.
+pub fn pages(body: &str) -> Vec<(String, String)> {
+    let Some(all) = Json::read(body) else { return Vec::new() };
+    let list = |j: &Json, name: &str| j.get(name).map(Json::list).unwrap_or_default().to_vec();
+    let mut l: Vec<(String, String)> = Vec::new();
+    for note in list(&all, "steps").iter().flat_map(|s| list(s, "content")).flat_map(|c| list(&c, "annotations")) {
+        let (url, title) = (note.text("url"), note.text("title"));
+        if url.is_empty() || note.text("type") != "url_citation" {
+            continue;
+        }
+        let host = || rx!(r"^https?://(?:www\.)?([^/?#:@\s]+)(?:[/?#:].*)?$").caps(&url).map_or_else(|| "fonte".to_owned(), |m| group(&m, 1).to_owned());
+        let title = if title.trim().is_empty() { host() } else { title.trim().to_owned() };
+        if !l.iter().any(|x| x.0 == title) {
+            l.push((title, url));
+        }
+    }
+    l
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -134,7 +159,7 @@ mod tests {
     const NOW: Now = Now { here: 0, utc: 0 };
 
     fn asks(shape: Option<&'static str>, picture: Option<&'static [u8]>) -> Ask<'static> {
-        Ask { system: "regras", user: "a \"tela\"", shape, picture, most: 700 }
+        Ask { system: "regras", user: "a \"tela\"", shape, picture, most: 700, web: false }
     }
 
     fn body(id: &str, q: &Ask, how: How) -> Json {
@@ -154,7 +179,19 @@ mod tests {
         assert_eq!((b.flag("store"), b.text("system_instruction").as_str()), (Some(false), "regras"));
         assert_eq!(b.get("input").map(|i| i.list()[1].text("data")).as_deref(), Some("Zm9v"));
         assert!(b.write().contains("thinking_level") && !body("gemini", &q, How { plain: false, bare: true }).write().contains("thinking_level"));
-        assert!(!body("gemini", &asks(None, None), How::default()).write().contains("response_format"));
+        let plain = body("gemini", &asks(None, None), How::default()).write();
+        assert!(!plain.contains("response_format") && !plain.contains("google_search"));
+        let b = body("gemini", &Ask { web: true, ..asks(None, None) }, How::default());
+        assert_eq!(b.get("tools").map(|t| t.list()[0].text("type")).as_deref(), Some("google_search"));
+    }
+
+    #[test]
+    fn the_pages_are_the_ones_that_were_cited() {
+        let l = pages(r#"{"steps":[{"type":"model_output","content":[{"type":"text","text":"Oi. https://inventada.com","annotations":[
+            {"type":"url_citation","url":"https://exemplo.com/a","title":"exemplo.com"},{"type":"url_citation","url":"https://exemplo.com/b","title":"exemplo.com"},
+            {"type":"url_citation","url":"https://www.lua-torta.com/x?y=1"},{"type":"url_citation","title":"sem lugar"},{"type":"outra","url":"https://outra.com"}]}]}]}"#);
+        assert_eq!(l, [("exemplo.com".to_owned(), "https://exemplo.com/a".to_owned()), ("lua-torta.com".to_owned(), "https://www.lua-torta.com/x?y=1".to_owned())]);
+        assert!(pages("").is_empty() && pages("{}").is_empty() && seeker("hoje", true).contains("em inglês"));
     }
 
     #[test]

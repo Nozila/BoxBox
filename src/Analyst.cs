@@ -5,7 +5,7 @@ using System.Globalization;
 namespace BoxBox
 {
     /// One conclusion, with the numbers behind it, how sure it is and what can be done about it.
-    public sealed class Finding { public string Id, Kind, Title, Text, Proof, Sure, Label, Act, Game; public double Weight; } // Sure: Medido or Estimativa; Kind: bad, warn, good, info
+    public sealed class Finding { public string Id, Kind, Title, Text, Proof, Sure, Label, Act, Game, About; public double Weight; } // Sure: Medido or Estimativa; Kind: bad, warn, good, info
     /// Something that cannot be said yet, and how much is missing.
     public sealed class Need { public string Name; public double Have, Want; public string Unit; public bool Play = true; } // Play: it fills up by itself, just by playing
     /// What was read in a game that did not tell its frames. -1 = not read. Cpu and Gpu: share of the time the processor was at its heat ceiling with the card to spare, and the card was full.

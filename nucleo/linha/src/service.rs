@@ -3,7 +3,7 @@
 //! going to another address: whoever answers is who was asked.
 use crate::keys::Key;
 use crate::web::Came;
-use boxbox_agente::makers::{answer, question, How, Maker, GEMINI};
+use boxbox_agente::makers::{answer, pages, question, How, Maker, GEMINI};
 use boxbox_agente::quota::{judge, read, Fail, Now};
 use boxbox_agente::relief::{allowed, Ask, Got};
 use boxbox_sistema::process::{run, End, Order};
@@ -127,9 +127,10 @@ impl Post {
             let came = self.send(&To { time: left, ..*to }, path, &body, stop)?;
             let text = String::from_utf8_lossy(&came.body);
             if (200..300).contains(&came.code) {
+                let pages = if q.web { pages(&text) } else { Vec::new() };
                 let (text, usage) = answer(to.maker, &text, now)?;
                 let ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(0);
-                return Ok(Got { text, usage, told: read(to.maker.id, &came.head, now), ms, ..Got::default() });
+                return Ok(Got { text, usage, told: read(to.maker.id, &came.head, now), ms, pages, ..Got::default() });
             }
             let e = judge(to.maker.id, i32::from(came.code), &text, &came.head, now);
             let less = if to.maker.id == GEMINI { How { bare: true, ..how } } else { How { plain: q.shape.is_some(), ..how } };

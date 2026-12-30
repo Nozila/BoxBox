@@ -58,14 +58,14 @@ fn ago(since: Option<Moment>, now: Moment) -> i64 {
 /// A sentence that is about files, with a rule. What puts a folder in order is done at once, because it can be undone.
 pub fn asked(what: &str, d: &mut Diary, now: Moment) -> Option<Files> {
     let all = format!(" {} ", words(what).join(" "));
-    if rx!(r"^ (?:desfaz|desfaca|desfazer|volta|volte) (?:a organizacao|os arquivos|a arrumacao|a bagunca)(?: .*)?$").hit(&all) {
+    if rx!(r"^ (?:desfaz|desfaca|desfazer|volta|volte) (?:a organizacao|os arquivos|a arrumacao|a bagunca)(?: .*)?$|^ (?:undo|put back|restore) (?:the |those |my )?(?:files|organization|tidying)(?: .*)?$").hit(&all) {
         return Some(Files::Undo);
     }
     // Only right after files were moved: the word belongs to other things too.
-    if rx!(r"^ (?:desfaz|desfaca|desfazer|volta|volte|(?:coloca|coloque|poe|bota) de volta)(?: isso| isto| tudo)? $").hit(&all) && last(d).is_some_and(|l| said(l, "Text").contains(&t(UNDO)) && ago(time(l, "Time"), now) < 3600) {
+    if rx!(r"^ (?:desfaz|desfaca|desfazer|volta|volte|(?:coloca|coloque|poe|bota) de volta)(?: isso| isto| tudo)? $|^ (?:undo|put it back)(?: it| that| this| everything)? $").hit(&all) && last(d).is_some_and(|l| said(l, "Text").contains(&t(UNDO)) && ago(time(l, "Time"), now) < 3600) {
         return Some(Files::Undo);
     }
-    if rx!(r"^ (?:pode organizar|pode arrumar|organiza sim|sim organiza|sim pode organizar) $").hit(&all) {
+    if rx!(r"^ (?:pode organizar|pode arrumar|organiza sim|sim organiza|sim pode organizar|you can organi[sz]e(?: it| them)?|yes organi[sz]e(?: it| them)?|go ahead and organi[sz]e(?: it| them)?) $").hit(&all) {
         let plan = d.field("Plan").and_then(Json::str).unwrap_or("").to_owned();
         d.put("Plan", Json::Null);
         let x: Vec<&str> = plan.split('|').collect();
@@ -157,9 +157,14 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     })
 }
 
+/// What the order was given with.
+pub fn data(wish: &Json) -> Json {
+    Json::read(said(wish, "Data")).unwrap_or(Json::Null)
+}
+
 /// The files of the order, and where they go.
 pub fn order(wish: &Json) -> (String, Vec<String>, String) {
-    let data = Json::read(said(wish, "Data")).unwrap_or(Json::Null);
+    let data = data(wish);
     let files = data.get("arquivos").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect();
     (said(wish, "Tool").to_owned(), files, said(&data, "destino").to_owned())
 }

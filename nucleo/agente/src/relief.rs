@@ -245,6 +245,8 @@ pub struct Ask<'a> {
     pub shape: Option<&'a str>,
     pub picture: Option<&'a [u8]>,
     pub most: usize,
+    /// It searches the internet before it answers. Only Gemini knows how.
+    pub web: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -256,6 +258,8 @@ pub struct Got {
     pub model: Option<String>,
     pub slip: Option<String>,
     pub ms: u64,
+    /// The pages that the search says it used: what each one is called and where it is.
+    pub pages: Vec<(String, String)>,
 }
 
 /// Who really asks, and what it knows of this computer.

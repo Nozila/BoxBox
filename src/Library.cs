@@ -217,9 +217,11 @@ namespace BoxBox
     {
         readonly string file; readonly object gate = new object(); Dictionary<string, GameInfo> games = new Dictionary<string, GameInfo>();
         public Shelf(string path) { file = path; games = Read(path); }
+        /// The games of this folder. The voice asked for them by the name of the file and gave the one of the matches: it never knew a game, and said that the matches were damaged.
+        internal static Dictionary<string, GameInfo> In(string folder) { return Read(Path.Combine(folder, "jogos.json")); }
         public static Dictionary<string, GameInfo> Read(string path)
         {
-            try { if (File.Exists(path)) return Store.Parsed<Dictionary<string, GameInfo>>(path, null) ?? new Dictionary<string, GameInfo>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* it did not open now, which is not being broken */ catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            try { if (File.Exists(path)) return Store.Parsed<Dictionary<string, GameInfo>>(path, null) ?? new Dictionary<string, GameInfo>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* it did not open now, which is not being broken */ catch (Exception e) { Store.Bad(path, e); }
             return new Dictionary<string, GameInfo>();
         }
         /// The file that did not open at the start is asked for again, without waiting for the next match.
@@ -301,10 +303,14 @@ namespace BoxBox
         {
             try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { byte[] b = new byte[4096]; int n = f.Read(b, 0, b.Length); char first = '\0', last = '\0'; for (int i = 0; i < n; i++) if (!Blank(b[i])) { first = (char)b[i]; break; } f.Seek(-Math.Min(f.Length, b.Length), SeekOrigin.End); n = f.Read(b, 0, b.Length); for (int i = n - 1; i >= 0; i--) if (!Blank(b[i])) { last = (char)b[i]; break; } return Pair(first, last) && f.Length > 1; } } catch (IOException) { } catch (UnauthorizedAccessException) { } return false;
         }
+        /// It opened, and what is inside is not whole. In use by another program at that instant is something else: a match history that was fine was announced as damaged because of it.
+        internal static bool Spoilt(string file) { try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (StreamReader r = new StreamReader(f, Encoding.UTF8)) return !Sound(r.ReadToEnd()); } catch (IOException) { } catch (UnauthorizedAccessException) { } return false; }
+        /// It could not be used, after every try: it is kept for the notice, and the reason stays written beside it.
+        internal static void Bad(string file, Exception why) { try { File.Copy(file, file + ".invalido", true); File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file)), Slip), DateTime.Now + " " + Path.GetFileName(file) + "\r\n" + why); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         static bool Blank(byte b) { return b == 32 || b == 9 || b == 10 || b == 13 || b == 0xEF || b == 0xBB || b == 0xBF; /* the last three only mark the kind of text */ }
         public static bool Write(string file, string text, bool keep)
         {
-            if (Shut(file)) return false; try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) { if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && File.Exists(file) && new FileInfo(file).Length > 0 && !Whole(file) && !File.Exists(file + ".invalido")) try { File.Copy(file, file + ".invalido"); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* what was broken may still be worth something */ Put(file, b, keep); } return true; }
+            if (Shut(file)) return false; try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) { if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && File.Exists(file) && new FileInfo(file).Length > 0 && Spoilt(file) && !File.Exists(file + ".invalido")) try { File.Copy(file, file + ".invalido"); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* what was broken may still be worth something */ Put(file, b, keep); } return true; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         /// What is already on the disk is not written again: the disk is not woken for nothing.
