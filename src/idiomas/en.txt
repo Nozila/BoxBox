@@ -7966,3 +7966,21 @@ Para saber onde cada jogo guarda o progresso, uso uma lista pública do projeto 
 Baixar sozinho está desligado nos Ajustes. 	Automatic download is off in Settings. 
 Lista de onde ficam os salvos	List of save locations
 Baixa sozinha e se renova a cada duas semanas, da página do projeto Ludusavi no GitHub. É só texto, e nada seu é enviado.	Downloads by itself and renews every two weeks, from the Ludusavi project page on GitHub. It is only text, and nothing of yours is sent.
+”. Diga “para” para eu parar.	”. Say “stop” to stop me.
+Abrir conversa	Open conversation
+Não consegui	I couldn't
+Compara o preço de dois teclados mecânicos	Compare the price of two mechanical keyboards
+, neste computador	, on this computer
+O primeiro sai por R$ 249 e o segundo por R$ 310. O mais barato não tem luz.	The first one is R$ 249 and the second is R$ 310. The cheaper one has no lights.
+. Diga “	. Say “
+Continuar: 	Continue: 
+Qual é a diferença entre fluente e avançado?	What is the difference between fluent and advanced?
+Fluente é conversar sem travar. Avançado é também escrever e ler textos difíceis.	Fluent is talking without getting stuck. Advanced is also writing and reading hard texts.
+Ouvindo…	Listening…
+Respondendo	Answering
+Pensando há 	Thinking for 
+Um instante	One moment
+, pela internet	, over the internet
+Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
+Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
+Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
