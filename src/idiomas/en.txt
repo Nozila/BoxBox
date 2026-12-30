@@ -9388,3 +9388,4 @@ Fundos	Backgrounds
 Emoticons	Emoticons
 Pacotes	Packs
 Itens de jogos	Game items
+Você saiu do Box Box no meio.	You left Box Box in the middle.

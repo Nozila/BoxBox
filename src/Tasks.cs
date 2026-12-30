@@ -133,12 +133,13 @@ namespace BoxBox
         }
         public static double Left(Diary d, DateTime now) { double s = -1; foreach (Chore c in d.Chores) if (c.On && (!c.Waits || c.Pending != null)) { double x = Math.Max(.2, (Store.Time(c.Next) - now).TotalSeconds); if (s < 0 || x < s) s = x; } return s; }
         /// Called once, when the program opens: what it was doing when it closed. Nobody knows how far that went, so it is not done again by itself: it is written down for the person to decide. Looking again, telling something again or saying a reminder again harms nobody.
-        internal static void Wake(Diary d, DateTime now)
+        internal static void Wake(Diary d, DateTime now, bool stopped = false)
         {
-            foreach (Chore c in d.Chores) { if (c.Began == null) continue; string at = c.Began; c.Began = null; d.Dirty = true; if (c.Eye != null && c.Pending == null) { if (!c.Waits) c.Next = Store.Stamp(now); continue; } if (c.Eye == null && (Reminder(c.Text) != null || !c.Redone && Midst.Harmless(c.Text))) { c.Redone = c.On = true; c.Next = Store.Stamp(now); continue; } c.Redone = false; c.Pending = null; c.Missed = at; c.Result = Lang.T("Parou no meio: o programa fechou"); if (c.Waits) c.Next = null; }
+            foreach (Chore c in d.Chores) { if (c.Began == null) continue; string at = c.Began; c.Began = null; d.Dirty = true; if (c.Eye != null && c.Pending == null) { if (!c.Waits) c.Next = Store.Stamp(now); continue; } if (c.Eye == null && (Reminder(c.Text) != null || !stopped && !c.Redone && Midst.Harmless(c.Text))) { c.Redone = c.On = true; c.Next = Store.Stamp(now); continue; } c.Redone = false; c.Pending = null; c.Missed = at; c.Result = Lang.T("Parou no meio: o programa fechou"); if (c.Waits) c.Next = null; }
         }
         // What is being done right now, in this program. The same one is never done twice at the same time, even when it takes longer than the time between one turn and the next.
         static readonly HashSet<string> doing = new HashSet<string>(); internal static bool Take(string id) { lock (doing) return doing.Add(id ?? ""); } internal static void Free(string id) { lock (doing) doing.Remove(id ?? ""); }
+        internal static List<string> Doing { get { lock (doing) return new List<string>(doing); } }
         /// A task is being done now. A goal does not count: each turn of it is written down, and it goes on from there.
         internal static bool Busy { get { lock (doing) foreach (string id in doing) if (!id.StartsWith("meta ")) return true; return false; } }
         /// What came of doing one. Say: to be told; null when there is nothing new.

@@ -449,7 +449,7 @@ namespace BoxBox
                 try
                 {
                     double now = clock.Elapsed.TotalSeconds, passed = Math.Min(10, now - last); last = now; Interlocked.Exchange(ref temperature, meter.Read(passed, config.Ceiling)); if (now - look >= 2.9) { Look(now - look); signs.Front(Ahead(), now - look); look = now; } if (now - ports >= 60) { ports = now; Ports.Tell(Ports.Now(), Trail.Set); }
-                    Trail.Beat(DateTime.Now); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); bool card = Motor.OnCard(); /* the AI of this computer keeps the chip awake, and rests by the temperature it is told */ Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm || card) ? "placa" : ""); meter.Often = watching; Board(); if (gameId == 0 && Behind) { IPart part = control as IPart; if (part != null) part.Stay(); } else if (gameId == 0 && unsettled) Settle(); if (chosen != config.PowerMode && !(gameId == 0 && Behind)) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
+                    Trail.Beat(DateTime.Now, Repose.Alive(Eyes.Dark, gameId != 0 || Behind, held_)); Trail.Set("jogo", gameId == 0 ? "" : game); Trail.Set("energia", Plugged ? "tomada" : "bateria"); bool card = Motor.OnCard(); /* the AI of this computer keeps the chip awake, and rests by the temperature it is told */ Trail.Set("leitura", !gpu.Missing && (watching || gameId != 0 || warm || card) ? "placa" : ""); meter.Often = watching; Board(); if (gameId == 0 && Behind) { IPart part = control as IPart; if (part != null) part.Stay(); } else if (gameId == 0 && unsettled) Settle(); if (chosen != config.PowerMode && !(gameId == 0 && Behind)) { chosen = config.PowerMode; if (chosen >= 0) { if (gameId == 0 || before < 0) Send(chosen); else before = chosen; } }
                     if (scanIn > 0 && (scanIn -= passed) <= 0) Scan(); if ((unread += passed) > 21600 && gameId == 0) { unread = 0; Scan(); } /* a computer that stays on for days still has to be read */ Brake(card, DateTime.Now); held_ = card;
                     if (watching || gameId != 0 || warm || card)
                     {
@@ -483,12 +483,13 @@ namespace BoxBox
         string Ahead() { bool full; int id = gameId != 0 ? 0 : Front.Program(out full); string p = id == 0 ? null : ThrottleStop.PathOf(id); p = p == null ? "" : Path.GetFileName(p); return p.Equals("explorer.exe", StringComparison.OrdinalIgnoreCase) || p.Equals("BoxBox.exe", StringComparison.OrdinalIgnoreCase) ? "" : p; }
         internal bool InFront() { bool full; return Front.Program(out full) == gameId; }
         static bool Has(List<string> l, string exe) { return l != null && l.Exists(delegate(string e) { return string.Equals(e, exe, StringComparison.OrdinalIgnoreCase); }); }
+        readonly Plain_ plain = new Plain_(); Found Known_(string path) { Config c = config; return plain.Ask(path, c.Games, c.Refused, DateTime.UtcNow, delegate { return Library.Identify(path, c.Games, c.Refused); }); }
         void Look(double passed)
         {
-            bool off = !config.Has("games"); if (off) { if (gameId != 0) End(); bool any; int at = Front.Program(out any); string of = at == 0 ? null : ThrottleStop.PathOf(at); near = of != null && Library.Identify(of, config.Games, config.Refused) != null ? at : 0; return; } near = 0;
+            bool off = !config.Has("games"); if (off) { if (gameId != 0) End(); bool any; int at = Front.Program(out any); string of = at == 0 ? null : ThrottleStop.PathOf(at); near = of != null && Known_(of) != null ? at : 0; return; } near = 0;
             if (gameId != 0) { string now = ThrottleStop.PathOf(gameId); if (now == null || Path.GetFileName(now) != game || Has(config.Refused, game)) End(); else return; }
             bool full; int id = Front.Program(out full); string path = id == 0 ? null : ThrottleStop.PathOf(id); if (path == null) { suspicion = 0; return; }
-            Found f = Library.Identify(path, config.Games, config.Refused); if (f != null) { Begin(id, path, f); return; }
+            Found f = Known_(path); if (f != null) { Begin(id, path, f); return; }
             string exe = Path.GetFileName(path); if (!full || !Library.Suspect(path) || Has(config.Refused, exe)) { suspicion = 0; busy.Dispose(); return; } if (candidate != exe) suspicion = 0; candidate = exe;
             // Full screen and drawing hard for half a minute is what a game does.
             suspicion = busy.Use(id) >= 30 ? suspicion + passed : 0; if (suspicion < 30) return; suspicion = 0; if (Learned != null) Learned(exe); f = Library.Guess(path); f.Part = Library.PartOf(path); Begin(id, path, f);
