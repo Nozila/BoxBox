@@ -4089,10 +4089,6 @@ Vendo o que aparece em 	Looking at what shows up on
 a imagem 	image 
 Comparando: 	Comparing: 
 abre a calculadora e soma 128 com	open the calculator and add 128 to
-Menos ruído, menos força	Less noise, less power
-Poupa a bateria	Saves battery
-Para vídeo e uso leve	For video and light use
-Toda a força, mais ruído	Full power, more noise
 Só com um jogo aberto	Only with a game open
 O tempo todo, com ruído	All the time, with noise
 Gasta menos energia	Uses less energy

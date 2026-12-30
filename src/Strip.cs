@@ -16,7 +16,7 @@ namespace BoxBox
     public sealed class Active
     {
         public string Id, Value, Note, Top, Below; public bool Warm; public double Degrees; public int Trend; // Top, Below: the two lines on the taskbar; Trend: 1 rising, -1 falling
-        static readonly CultureInfo Br = Lang.Culture; public static readonly string[] Modes = { Lang.T("Silencioso"), Lang.T("Economia"), Lang.T("Desempenho"), Lang.T("Entretenimento") }, Notes = { Lang.T("Menos ruído, menos força"), Lang.T("Poupa a bateria"), Lang.T("Toda a força, mais ruído"), Lang.T("Para vídeo e uso leve") };
+        static readonly CultureInfo Br = Lang.Culture; public static readonly string[] Modes = { Lang.T("Silencioso"), Lang.T("Economia"), Lang.T("Desempenho"), Lang.T("Entretenimento") }, Notes = { Lang.T("Menos ruído"), Lang.T("Poupa bateria"), Lang.T("Toda a força"), Lang.T("Vídeo e uso leve") } /* the same words as the page */;
         static Active Make(string id, string value, string note, bool warm, double degrees) { Active a = Make(id, value, note, warm); a.Degrees = degrees; return a; }
         static Active Make(string id, string value, string note, bool warm) { Active a = new Active(); a.Id = id; a.Value = value; a.Note = note; a.Warm = warm; return a; }
         /// Only what was really applied: limits come from the helper that set them, never from what was asked.
