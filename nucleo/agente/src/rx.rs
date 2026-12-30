@@ -130,6 +130,7 @@ mod tests {
             include_str!("quota.rs"),
             include_str!("ranks.rs"),
             include_str!("recall.rs"),
+            include_str!("redraw.rs"),
             include_str!("reflex.rs"),
             include_str!("relief.rs"),
             include_str!("retouch.rs"),

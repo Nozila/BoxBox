@@ -75,7 +75,7 @@ const DIGITS: [[u8; 7]; 10] = [
 ];
 
 /// How many dots a number takes, in this size.
-fn room(n: usize, size: usize) -> (usize, usize) {
+pub(crate) fn room(n: usize, size: usize) -> (usize, usize) {
     ((n.to_string().len() * 6 + 1) * size, 9 * size)
 }
 

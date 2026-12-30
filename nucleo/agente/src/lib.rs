@@ -47,6 +47,7 @@ pub mod proofs;
 pub mod quota;
 pub mod ranks;
 pub mod recall;
+pub mod redraw;
 pub mod reflex;
 pub mod relief;
 pub mod retouch;

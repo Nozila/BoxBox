@@ -117,7 +117,7 @@ pub fn mend(l: &[Piece], said: &str) -> Option<Vec<Piece>> {
     (any && o.len() > 2).then_some(o)
 }
 
-pub(crate) fn table(l: &[Piece]) -> String {
+pub fn table(l: &[Piece]) -> String {
     l.iter().map(|p| format!("{}\n", p.line)).collect()
 }
 

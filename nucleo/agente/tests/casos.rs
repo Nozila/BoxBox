@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, canvas, checks, course, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, redraw, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -372,6 +372,40 @@ fn colors(svg: &str, places: &str) -> String {
     format!("{}x{} {}", d.wide, d.high, places.split(';').map(color).collect::<Vec<_>>().join(" "))
 }
 
+/// An AI that was invented: what it answers, by what it is asked.
+struct Told<'a>(&'a str, &'a str, &'a str);
+
+impl artist::Studio for Told<'_> {
+    fn small(&self) -> bool {
+        false
+    }
+
+    fn ask(&self, rule: &str, _: &str, _: Option<&easel::Dots>, _: usize) -> Result<String, boxbox_agente::mind::Fault> {
+        let of = [("Você olha", self.0), ("Você diz onde", self.1), ("Você confere", "Sim")];
+        Ok(of.iter().find(|(start, _)| rule.starts_with(start)).map_or(self.2, |(_, said)| said).to_owned())
+    }
+}
+
+/// Where it goes, in hundredths of the sheet, and the color that is left out.
+fn painted(t: Option<&retouch::Touch>) -> String {
+    let Some(t) = t else { return "igual".to_owned() };
+    let n = |v: f32| f64::from(v * 100.0).round_ties_even();
+    format!("{} {} {} {} {}", n(t.at.x), n(t.at.y), n(t.at.w), n(t.at.h), t.key.map_or("-".to_owned(), |k| format!("{k:06X}")))
+}
+
+fn remade(a: &[String], dots: bool) -> Option<String> {
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    let (shapes, sheet) = svg::drawn(s(0), s(1), &mut Vec::new(), &letters::no_faces);
+    let frame = |x: f32, y: f32, w: f32, h: f32| shapes::Frame { x, y, w, h };
+    let f = album::Leaf { what: s(1).to_owned(), shapes, sheet, area: frame(0.0, 0.0, 1000.0, 800.0), part: frame(0.05, 0.05, 0.9, 0.9) };
+    let page = f.draw(&f.shapes, 1000, 700, shapes::WHITE);
+    Some(match redraw::remade(&f, s(2), &page, &Told(s(3), s(4), s(5)))? {
+        Err(why) => why,
+        Ok(n) if dots => painted(redraw::between(&f, &n, &page, true).as_ref()),
+        Ok(n) => listed(&n.shapes, Vec::new()),
+    })
+}
+
 fn answer(what: &str, a: &[String]) -> Option<String> {
     let s = |i: usize| a.get(i).map_or("", String::as_str);
     let past = |list: &str| {
@@ -399,6 +433,26 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "palavras pedidas" => Some(grain::wanted(s(0)).join("|")).filter(|w| !w.is_empty()),
         "material" => grain::kind(s(0)).map(str::to_owned),
         "jeito do desenho" => Some(flair::of(s(0)).to_owned()),
+        "peças mudadas" => remade(a, false),
+        "onde pinta de novo" => remade(a, true),
+        "desenho de fora" => {
+            let past = redraw::Past { pages: &[], before: None };
+            Some(match redraw::change(s(1), &drawing(s(0)), &past, true, &Told(s(2), "", ""))? {
+                Err(why) => why,
+                Ok(c) => painted(Some(&c.touch)),
+            })
+        }
+        "desenho guardado" => {
+            let (l, z) = svg::drawn(s(0), "", &mut Vec::new(), &letters::no_faces);
+            let o = svg::write(&l, z);
+            let (l, z) = svg::kept(&o);
+            Some(if svg::write(&l, z) == o { o } else { "outro".to_owned() })
+        }
+        "recortes" => Some(collage::svg(&collage::read(s(0)), None)),
+        "recortes remendados" => collage::mend(&collage::read(s(0)), s(1)).map(|l| collage::table(&l)),
+        "encosta no desenho" => yes(anatomy::touching(s(0))),
+        "se desenha" => yes(artist::proper(s(0))),
+        "o que pensou" => Some(artist::thought(s(0), s(1))),
         "imagem em outro tamanho" => {
             let (d, z) = (drawing(s(0)), s(1).split(' ').collect::<Vec<_>>());
             let (w, h) = (z[0].parse().expect("wide"), z[1].parse::<usize>().expect("high"));
