@@ -286,7 +286,6 @@ O painel não abriu: {}	The panel didn't open: {}
 O pedido fala deste, e não do outro.	The request is about this one, not the other.
 O pedido fala disto, e eu ainda não tinha clicado.	The request mentions this, and I hadn't clicked it yet.
 O programa embaralhou as letras do que eu escrevi. Confira esse texto.	The program scrambled the letters of what I wrote. Check that text.
-O programa quer saber qual conta usar. Qual delas eu escolho?	The program wants to know which account to use. Which one should I pick?
 O próximo passo fica em uma tela anterior, então voltei.	The next step is on an earlier screen, so I went back.
 O que era transparente ficou branco.	What was transparent became white.
 O que eu faria:	What I would do:
@@ -741,6 +740,47 @@ A visita já está aberta em outra janela.	The visit is already open in another 
 Não consegui abrir a entrada neste computador: {}	I couldn't open the way in on this computer: {}
 Este sistema não me deu números para fazer uma chave.	This system didn't give me numbers to make a key.
 Cole isto no outro programa. A chave só aparece agora, e quem tiver ela pode perguntar o que você permitir.	Paste this in the other program. The key only shows now, and whoever has it can ask what you allow.
+Escolhendo a conta	Choosing the account
+Olhando as fotos	Looking at the pictures
+Você está usando o computador. Continuo quando soltar	You're using the computer. I'll continue when you let go
+Esperei dez minutos pelo mouse e parei. Peça de novo quando puder.	I waited ten minutes for the mouse and stopped. Ask again when you can.
+Qual conta eu uso?	Which account should I use?
+Qual conta eu uso? Pode ser “a primeira”, a cor da foto ou o nome.	Which account should I use? You can say “the first one”, the color of the picture or the name.
+{} Não estou conseguindo ver as fotos. Diga o nome da conta, como aparece na tela.	{} I can't see the pictures. Say the name of the account, as it appears on the screen.
+{} Diga a posição, como “a primeira”, a cor da foto ou o nome.	{} Say the position, like “the first one”, the color of the picture or the name.
+Não entendi qual conta é.	I didn't understand which account it is.
+Não achei a conta “{}” nesta tela.	I couldn't find the account “{}” on this screen.
+{} Vejo {} imagens.	{} I see {} pictures.
+Ele está perguntando qual conta usar. Me diga qual, por exemplo: a primeira, ou o nome dela.	It's asking which account to use. Tell me which one, for example: the first one, or its name.
+Essa conta pediu a senha. Digite você e me peça de novo.	That account asked for its password. Type it yourself and ask me again.
+{}\nAtenção: você já tinha deixado isto antes de o programa fechar, e pode já ter sido feito. Confira antes.	{}\nCareful: you had already allowed this before Box Box closed, and it may already be done. Check first.
+Isso eu só faço com você aqui.	I only do that with you here.
+Não consegui ler o que eu já aprendi, então não vou gravar por cima.	I couldn't read what I had already learned, so I won't write over it.
+Vi os passos, mas não consegui guardar: {}	I saw the steps, but couldn't save them: {}
+Estou de olho na tela. Aviso quando {}. Para parar, escreva parar	I'm watching the screen. I'll tell you when {}. To stop, type stop
+Fiquei seis horas de olho e não vi isso acontecer: {}. Parei de olhar.	I watched for six hours and didn't see this happen: {}. I stopped watching.
+Para acompanhar isso eu preciso de uma inteligência artificial, ou do texto exato entre aspas.	To follow that I need an AI, or the exact text in quotes.
+Parei de olhar a tela: {}	I stopped watching the screen: {}
+Parei de olhar.	I stopped watching.
+Aconteceu: {}.	It happened: {}.
+Parei de guiar.	I stopped guiding.
+Aqui: {}.	Here: {}.
+Não achei “{}” nesta tela. Com uma inteligência artificial eu guio até lá. Para ligar uma, veja boxbox-linha ia.	I couldn't find “{}” on this screen. With an AI I can guide you there. To set one up, see boxbox-linha ai.
+Para guiar passo a passo eu preciso de uma inteligência artificial. Sem ela eu mostro botões pelo nome: “onde fica o botão salvar”. Para ligar uma, veja boxbox-linha ia.	To guide you step by step I need an AI. Without one I show buttons by name: “where is the save button”. To set one up, see boxbox-linha ai.
+Esta janela é particular, então não olho. Continuo quando você sair dela	This window is private, so I don't look. I'll continue when you leave it
+Não consegui entender esta tela. Tente dizer de outro jeito o que você quer fazer.	I couldn't understand this screen. Try saying what you want to do in another way.
+Já foram muitos passos. Me chame de novo e eu continuo daqui.	That was a lot of steps. Call me again and I'll continue from here.
+Aprender vendo ainda não funciona neste sistema: ele não me deixa saber onde você clica. Peça a tarefa uma vez, e se eu acertar o caminho fica guardado.	Learning by watching doesn't work on this system yet: it doesn't let me know where you click. Ask for the task once, and if I get it right the way is kept.
+Tudo bem, não guardei nada.	All right, I didn't save anything.
+Estou vendo. Faça do seu jeito, e depois escreva aqui: terminei. Para desistir, escreva parar	I'm watching. Do it your way, and then type here: done. To give up, type stop
+Anotado: {}	Noted: {}
+Não vi nenhum passo que eu saiba repetir.	I didn't see any step I know how to repeat.
+Vi {}. Como você vai pedir isso?	I saw {}. How will you ask for this?
+Sem um nome, não guardei.	I didn't save it, because it has no name.
+Aprendi em {}. Peça “{}” e eu faço igual.{} O teclado eu não escuto: atalho e Enter precisam ser contados no pedido.	I learned it in {}. Ask for “{}” and I'll do the same.{} I don't listen to the keyboard: shortcuts and Enter have to be told in the request.
+ Ficou de fora: {}.	 Left out: {}.
+1 passo	1 step
+{}, no alto, à direita	{}, at the top, on the right
 # Put together from pieces that are apart in the program.
    Imagens da tela: não vão para ela, só o texto	   Pictures of the screen: don't go to it, only the text
    Imagens da tela: podem ir para ela	   Pictures of the screen: may go to it
@@ -774,3 +814,11 @@ Ainda não chegou no número pedido.	It isn't at the number you asked for yet.
 {} ({}): pede uma chave	{} ({}): asks for a key
 {}: pergunto antes, e pode ganhar um sempre. {}	{}: I ask first, and it may get an always. {}
 {}: permitido, usado em {}	{}: allowed, used on {}
+{}, no alto, à esquerda	{}, at the top, on the left
+{}, no alto, no centro	{}, at the top, in the center
+{}, no meio, à esquerda	{}, in the middle, on the left
+{}, no meio, no centro	{}, in the middle, in the center
+{}, no meio, à direita	{}, in the middle, on the right
+{}, embaixo, à esquerda	{}, at the bottom, on the left
+{}, embaixo, no centro	{}, at the bottom, in the center
+{}, embaixo, à direita	{}, at the bottom, on the right

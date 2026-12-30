@@ -10,7 +10,11 @@ use crate::home;
 use crate::plugs::Plugs;
 use crate::porter::Visits;
 use crate::starts;
-use boxbox_agente::agent::Stop;
+use boxbox_agente::agent::{End, Stop};
+use boxbox_agente::amid;
+use boxbox_agente::deed::{self, Deed};
+use boxbox_agente::dross;
+use boxbox_agente::{guide, lesson, vigil};
 use boxbox_agente::english;
 use boxbox_agente::lang::{en, t, within};
 use boxbox_agente::tr;
@@ -34,6 +38,7 @@ use boxbox_agente::yard::{self, Done, Meant, Yard};
 use boxbox_agente::proof;
 use boxbox_agente::tasks::{self, Able, Did};
 use boxbox_agente::term;
+use boxbox_agente::twice::covered;
 use boxbox_agente::voice::acts;
 use boxbox_guarda::text::plain;
 use boxbox_sistema::{signal, turn};
@@ -51,7 +56,17 @@ const AGAIN: Duration = Duration::from_secs(600);
 
 pub use boxbox_agente::kit::Think;
 /// Does a request on the screen, and says how it ended.
-pub type Does<'a> = &'a mut dyn FnMut(&str, Option<&mut Console<std::io::Stderr>>) -> String;
+pub type Does<'a> = &'a mut dyn FnMut(&Job, Option<&mut Console<std::io::Stderr>>) -> End;
+
+/// What is asked of the agent.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Job<'a> {
+    pub request: &'a str,
+    /// What the person answered to the question that this same request stopped at.
+    pub given: Option<&'a str>,
+    /// What the last try did and what it caused.
+    pub before: &'a str,
+}
 
 pub struct Talker<'a> {
     pub book: Book,
@@ -138,6 +153,20 @@ impl Talker<'_> {
         let what = heard(said);
         if what.trim().is_empty() {
             return Turn::Says(t(EMPTY));
+        }
+        if what.contains(deed::WRONG) {
+            // Changed while it was being done: it is known already what to do.
+            self.keep(|d| d.heard(true, deed::told(&what), now, &How { acts: Some(&orders), ..How::default() }));
+            return Turn::Does(what);
+        }
+        if deed::itself(&what) || deed::corrects(&what) {
+            if let Some(turn) = self.goes_on(&what, now) {
+                return turn;
+            }
+        }
+        if vigil::wanted(&what).is_some() {
+            self.keep(|d| d.heard(true, &what, now, &How { acts: Some(&orders), ..How::default() }));
+            return Turn::Does(what);
         }
         if let Some(change) = craft::changes(&what) {
             if let Some(c) = self.book.read().ok().and_then(|d| Craft::last(&d, now)) {
@@ -272,11 +301,25 @@ impl Talker<'_> {
             self.keep(|d| d.heard(false, &says, now, &quick()));
             return Turn::Says(says);
         }
+        if let Some(turn) = self.goes_on(&what, now) {
+            return turn;
+        }
         self.keep(|d| d.heard(true, &what, now, &How { acts: Some(&orders), ..How::default() }));
+        if lesson::wanted(text).is_some() || guide::wanted(text) {
+            return Turn::Does(text.to_owned());
+        }
         if acts && writes.is_none() && !paper(text) && !(en() && paper(&what)) {
             return Turn::Does(text.to_owned());
         }
         let (d, from) = (self.book.read().unwrap_or_default(), Instant::now());
+        if Deed::current(&d, now).is_none() && dross::murky(&what) {
+            // Nothing is done, looked for or kept: it is asked what it may have been.
+            if let Some(says) = (self.think)(dross::DOUBT, &format!("Frase: {}", boxbox_guarda::text::short(&what, 300))) {
+                let says = dross::doubt(&what, says.ok().as_deref());
+                self.did(&says, now);
+                return Turn::Says(says);
+            }
+        }
         let (system, user) = asked(&what, &d, now, cfg!(windows));
         let system = if en() { english::system(&system) } else { system };
         if let Some(told) = cook::help(&d, &what, now) {
@@ -305,9 +348,26 @@ impl Talker<'_> {
             }
             return Turn::Does(request);
         }
-        let says = says + &kit.close();
+        let says = dross::asking(&says) + &kit.close();
         self.did(&says, after);
         Turn::Says(says + &cited(&kit.pages))
+    }
+
+    /// "Continua", "a primeira", "onde você parou?": what was said is about the last work on the screen.
+    fn goes_on(&self, what: &str, now: Moment) -> Option<Turn> {
+        let home = Home { mind: (self.minded)(), windows: cfg!(windows), ..Home::default() };
+        let next = self.book.edit(|d| deed::next(what, d, now, &home)).ok()??;
+        self.keep(|d| d.heard(true, what, now, &How::default()));
+        Some(match next {
+            deed::Next::Says(says) => {
+                self.keep(|d| d.heard(false, &says, now, &How::default()));
+                Turn::Says(says)
+            }
+            deed::Next::Does { says, request, given } => {
+                aside(&says);
+                Turn::Does(deed::join(&request, given.as_deref()))
+            }
+        })
     }
 
     /// What a tool of others brought, in the words of the AI when it is long. It has no tools here: what is written there orders nothing.
@@ -471,22 +531,28 @@ impl Talker<'_> {
         self.keep(|d| d.heard(false, says, now, &How::default()));
     }
 
-    fn answer(&self, said: &str, does: Does, console: Option<&mut Console<std::io::Stderr>>) -> String {
-        match self.hear(said, home::now()) {
-            Turn::Says(says) => says,
-            Turn::Does(request) => {
-                // The work on the screen thinks in Portuguese, and what it says crosses before it gets here.
-                let says = within(false, || does(&request, console));
-                self.did(&says, home::now());
-                says
-            }
-        }
+    /// The answer, and the request when it was work on the screen.
+    fn answer(&self, said: &str, does: Does, console: Option<&mut Console<std::io::Stderr>>) -> (String, Option<String>) {
+        let both = match self.hear(said, home::now()) {
+            Turn::Says(says) => return (says, None),
+            Turn::Does(both) => both,
+        };
+        let (request, given) = deed::split(&both);
+        let last = self.book.read().ok().and_then(|d| Deed::current(&d, home::now())).filter(|w| !w.good && deed::same(&w.request, &covered(request)));
+        let job = Job { request, given, before: last.as_ref().map_or("", |w| w.trail.as_str()) };
+        // The work on the screen thinks in Portuguese, and what it says crosses before it gets here.
+        let end = within(false, || does(&job, console));
+        self.did(&end.says, home::now());
+        let w = Deed { request: covered(request), question: end.open, said: end.says.clone(), trail: end.trail, stuck: end.stuck, did: end.did, good: end.good, cut: false, quit: false, at: Some(home::now()) };
+        let w = Deed { quit: w.halted(), ..w };
+        self.keep(|d| w.keep(d));
+        (end.says, Some(request.to_owned()))
     }
 
     /// One sentence, and what is still needed for what it marked to ring.
     pub fn once(&self, said: &str, does: Does) -> String {
         let had = self.marked();
-        let says = self.answer(said, does, None);
+        let says = self.answer(said, does, None).0;
         let has = self.marked();
         if has.1 > had.1 && !watched(&self.book) {
             eprintln!("{}", t(if cfg!(windows) { "Para eu fazer na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa" } else { "Para eu fazer na hora, deixe aberto: boxbox-linha avisa. Para abrir sozinho com o computador: boxbox-linha avisa ligar" }));
@@ -530,8 +596,24 @@ impl Talker<'_> {
             if line.trim().is_empty() {
                 continue;
             }
-            self.stop.lift();
-            println!("{}", shown(&self.answer(&line, does, Some(&mut console))));
+            let mut line = vec![line];
+            while !line.is_empty() {
+                let said = line.remove(0);
+                self.stop.lift();
+                let (says, doing) = self.answer(&said, does, Some(&mut console));
+                let (mut changed, home) = (None, Home { windows: cfg!(windows), ..Home::default() });
+                for said in doing.iter().flat_map(|_| console.waiting()) {
+                    if amid::ends(&said) {
+                        (changed, line) = (None, Vec::new());
+                    } else if amid::take(doing.as_deref().unwrap_or_default(), &said, &mut line, &home) {
+                        changed = Some(if deed::amends(&said, &home) { "Certo, mudei o pedido. Continuo com ele." } else { "Certo, entendi errado. Vou de novo, com o seu pedido inteiro." });
+                    }
+                }
+                println!("{}", shown(&changed.map_or(says, t)));
+                if let Some(next) = line.first() {
+                    println!("> {}", shown(deed::told(next)));
+                }
+            }
         }
     }
 }
@@ -676,6 +758,46 @@ mod tests {
             self.0.borrow_mut().push(data.clone());
             "Foi.".to_owned()
         }
+    }
+
+    #[test]
+    fn what_came_out_wrong_is_asked_again_and_the_last_work_goes_on() {
+        let folder = std::env::temp_dir().join(format!("boxbox-segue-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let asked = RefCell::new(Vec::new());
+        let think = |system: &str, user: &str| {
+            asked.borrow_mut().push(user.to_owned());
+            Some(Ok(if system.contains("“Você quis dizer”") {
+                "Você quis dizer bolo com cobertura?"
+            } else if system.contains("Nada de texto de busca") {
+                "Cerca de 4 minutos."
+            } else {
+                "site:exemplo.com ovo de codorna"
+            }
+            .to_owned()))
+        };
+        let search = |q: &str| Ok((format!("Achei sobre {q}: 4 minutos."), Vec::new()));
+        let now = home::now();
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &search, own: &|_| None, drawer: None, mail: &Off, yard: &Nothing, links: &Plugs::here(&folder, &Stop::default()), stop: Stop::default(), minded: &|| true, work: NONE };
+        let egg = "quanto tempo leva para cozinhar um ovo de codorna?";
+        assert_eq!(t.hear(egg, now), Turn::Says("Cerca de 4 minutos.".to_owned()));
+        assert!(asked.borrow()[1].contains(&format!("Achei sobre {egg}")), "{:?}", asked.borrow());
+        assert_eq!(t.hear("eu queria uma receita de bolo com", now), Turn::Says("Você quis dizer bolo com cobertura?".to_owned()));
+        // It stopped at a question: the answer goes with the whole request, and what was done goes too.
+        let request = "clica em Salvar no Lua Torta";
+        let seen = RefCell::new(Vec::new());
+        let mut does = |j: &Job, _: Option<&mut Console<std::io::Stderr>>| {
+            seen.borrow_mut().push((j.request.to_owned(), j.given.map(str::to_owned), j.before.to_owned()));
+            End { says: "Fiquei sem a sua resposta e parei.".to_owned(), open: Some("Qual das janelas?".to_owned()), trail: "abrir lua torta".to_owned(), did: vec!["abri Lua Torta".to_owned()], ..End::default() }
+        };
+        let _ = t.answer(request, &mut does, None);
+        let Turn::Says(told) = t.hear("onde você parou?", home::now()) else { panic!("it is only told") };
+        assert!(told.contains(request) && told.contains("abri Lua Torta") && told.ends_with("Qual das janelas?"), "{told}");
+        let _ = t.answer("a primeira", &mut does, None);
+        let _ = t.answer("continua", &mut does, None);
+        let same = |given: Option<&str>, before: &str| (request.to_owned(), given.map(str::to_owned), before.to_owned());
+        assert_eq!(*seen.borrow(), [same(None, ""), same(Some("a primeira"), "abrir lua torta"), same(None, "abrir lua torta")]);
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]

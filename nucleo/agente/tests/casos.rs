@@ -9,7 +9,7 @@ use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::{counsel, knobs, moments, played, porter, yonder, compass, aim, stores, term};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
+use boxbox_agente::{agent, amid, deed, dross, guide, lesson, vigil, which, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1259,6 +1259,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "diz que fez" => yes(chat::claims(s(0))),
         "programa de outros" => Some(lent(a)),
         "visita" => Some(visited(a)),
+        "trabalho na tela" => worked(a),
         "sem pressa" => Some(native::plainer(s(0))),
         "número da tela" => match s(0) {
             "ganha" => aim::best(s(1), s(2), s(3)),
@@ -1299,6 +1300,56 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             }
         }
         _ => panic!("nobody answers {what}"),
+    }
+}
+
+/// What is said about the work on the screen, before it, while it goes on and after it.
+fn worked(a: &[String]) -> Option<String> {
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    let home = home(false);
+    match s(0) {
+        "resposta" => Some(match dross::of(s(2), s(1), s(1)) {
+            None => "ok",
+            Some(dross::Odd::Empty) => "vazia",
+            Some(dross::Odd::Query) => "busca",
+            Some(dross::Odd::Call) => "chamada",
+            Some(dross::Odd::Thought) => "pensamento",
+            Some(dross::Odd::Foreign) => "alfabeto",
+            Some(dross::Odd::Tongue) => "idioma",
+            Some(dross::Odd::Loop) => "repetida",
+        }
+        .to_owned()),
+        "ia buscar" => Some(dross::wanted(s(1))),
+        "de dentro" => Some(dross::bare(s(1))),
+        "quebrada" => yes(dross::murky(s(1))),
+        "não entendeu" => Some(dross::asking(s(1))),
+        "critério" => yes(craft::fits(s(1), true)),
+        "fala de si" => yes(deed::itself(s(1))),
+        "corrige" => yes(deed::corrects(s(1))),
+        "muda" => yes(deed::amends(s(1), &home)),
+        "volta" => yes(deed::resumes(s(1), &home)),
+        "junta" => Some(deed::mend(s(1), s(2), s(3))),
+        "qual" => {
+            let c = which::Which::read(s(1));
+            Some(c.color.map(str::to_owned).or_else(|| which::Which::within(c.at, 3).map(|n| n.to_string())).unwrap_or(c.name))
+        }
+        "qual já dita" => Some(which::told(s(1))).filter(|w| !w.is_empty()),
+        "aprende" => lesson::wanted(s(1)).map(|n| if n.is_empty() { "(sem nome)".to_owned() } else { n }),
+        "endereço" => lesson::clean(s(1)),
+        "guia" => yes(guide::wanted(s(1))),
+        "procurado" => guide::sought(s(1)),
+        "de olho" => vigil::wanted(s(1)),
+        "para" => yes(amid::ends(s(1))),
+        "segura" => {
+            let state = [amid::State::None, amid::State::Works, amid::State::Asks, amid::State::Sure][s(2).parse::<usize>().expect("a number")];
+            Some(if amid::holds(s(1), state, &home) { "fica" } else { "outro" }.to_owned())
+        }
+        "enquanto" => Some((amid::read(s(1), &home) as i32 + 1).to_string()),
+        "data" => {
+            clock::zone(-3 * 3600);
+            Some(clock::human(s(1), s(2), moment("2026-12-30 09:00")))
+        }
+        other => panic!("nobody works with {other}"),
     }
 }
 

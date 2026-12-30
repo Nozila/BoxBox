@@ -114,6 +114,13 @@ mod tests {
         let all = [
             include_str!("agent.rs"),
             include_str!("aim.rs"),
+            include_str!("amid.rs"),
+            include_str!("deed.rs"),
+            include_str!("dross.rs"),
+            include_str!("guide.rs"),
+            include_str!("lesson.rs"),
+            include_str!("vigil.rs"),
+            include_str!("which.rs"),
             include_str!("compass.rs"),
             include_str!("yonder.rs"),
             include_str!("counsel.rs"),

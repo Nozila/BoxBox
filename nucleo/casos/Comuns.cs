@@ -334,6 +334,7 @@ namespace BoxBox
                 case "programa de outros": return Lent_(a);
                 case "visita": return Visited_(a);
                 case "pedido em inglês": return Native.Fair(a(0), a(1), a(2));
+                case "trabalho na tela": return Worked_(a);
                 case "sem pressa": return Native.Plainer(a(0));
                 case "número da tela": case "qual da tela": return Aimed_(what, a);
                 case "outro lugar":
@@ -491,6 +492,22 @@ namespace BoxBox
         }
 
         /// The numbers of a screen and the names in it, against what was asked.
+        /// What is said about the work on the screen, before it, while it goes on and after it.
+        static string Worked_(Func<int, string> a)
+        {
+            string s = a(1); switch (a(0))
+            {
+                case "resposta": { string[] kinds = { "ok", "vazia", "busca", "chamada", "pensamento", "alfabeto", "idioma", "repetida" }; int[] all = { Dross.None, Dross.Empty, Dross.Query, Dross.Call, Dross.Thought, Dross.Foreign, Dross.Tongue, Dross.Loop }; return kinds[Array.IndexOf(all, Dross.Of(a(2), s, s))]; }
+                case "ia buscar": return Dross.Wanted(s); case "de dentro": return Dross.Bare(s); case "quebrada": return Yes_(Dross.Murky(s)); case "não entendeu": return Dross.Asking(s); case "critério": return Yes_(Craft.Fits(s));
+                case "fala de si": return Yes_(Deed.Itself(s)); case "corrige": return Yes_(Deed.Corrects(s)); case "muda": return Yes_(Deed.Amends(s)); case "volta": return Yes_(Deed.Resumes(s)); case "junta": return Deed.Mend(s, a(2), a(3));
+                case "qual": { Which c = Which.Read(s); return c.Color ?? (c.In(3) >= 0 ? c.In(3).ToString() : c.Name); } case "qual já dita": { string w = Which.Told(s); return w == "" ? null : w; }
+                case "aprende": { string n; return !Lesson.Wanted(s, out n) ? null : n == "" ? "(sem nome)" : n; } case "endereço": return Lesson.Clean(s); case "guia": return Yes_(Guide.Wanted(s)); case "procurado": return Guide.Sought(s); case "de olho": return Vigil.Wanted(s); case "para": return Yes_(Reach.Ends(s));
+                case "segura": return Amid.Holds(s, new int[] { Amid.None, Amid.Works, Amid.Asks, Amid.Sure }[int.Parse(a(2))]) ? "fica" : "outro"; case "enquanto": return Amid.Read(s).ToString();
+                case "data": return Clock.Human(s, a(2), new DateTime(2026, 12, 30, 9, 0, 0));
+            }
+            return "?";
+        }
+        static string Yes_(bool is_) { return is_ ? "sim" : "não"; }
         static string Aimed_(string what, Func<int, string> a)
         {
             if (what == "número da tela") switch (a(0)) { case "ganha": return Abacus.Best(a(1), a(2), a(3)); case "dura": return Abacus.Lapse(a(1), a(3)); case "prova": return Abacus.Proven(a(1), a(2), a(3)) ? "sim" : "não"; case "linha": return Abacus.Tells(a(1), a(2), a(3)); case "números": return string.Join("; ", Abacus.Figs(a(1)).ConvertAll<string>(delegate(Abacus.Fig f) { return f.Kind + " " + f.V.ToString("0.##", CultureInfo.InvariantCulture); }).ToArray()); case "resto": return Abacus.Rest(a(1)); case "rumo": { Abacus.Goal g = Abacus.Aim(a(1)); return g == null ? null : g.Way + " " + g.Rank + " " + (g.Kinds == null ? "tudo" : string.Join(",", g.Kinds)) + " " + (g.Unit ?? ""); } }

@@ -2,6 +2,7 @@
 //! and Mac the mouse of the person is never moved, on Windows it is borrowed for what cannot be used otherwise, and what a program does not offer is said to be impossible, with the reason.
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Look, Lost, Pieces, Place, Screen, Shot};
+use boxbox_agente::lesson::Press;
 use boxbox_agente::sight::mark;
 use boxbox_agente::yonder::meant;
 use boxbox_guarda::guard::{shut, Area, Sight, Spot};
@@ -193,6 +194,14 @@ pub trait Hands {
     fn clip(&mut self) -> Option<String> {
         None
     }
+    /// The person is using the mouse or the keyboard now. It answers at once.
+    fn busy(&mut self) -> bool {
+        false
+    }
+    /// Where their mouse is and which buttons are down. None: this system does not tell.
+    fn pointer(&mut self) -> Option<Press> {
+        None
+    }
     /// The names of the installed programs, and the browser that opens links.
     fn installed(&self) -> (Vec<String>, Option<String>);
 }
@@ -313,6 +322,14 @@ impl Screen for Reader {
         self.seen = closed(String::new());
         self.seen = system.look(&self.request).map_err(Lost::Broken)?;
         Ok(Look { turn: self.turn, sight: self.seen.clone() })
+    }
+
+    fn busy(&mut self) -> bool {
+        self.acts && self.system.as_mut().is_some_and(|s| s.busy())
+    }
+
+    fn pointer(&mut self) -> Option<Press> {
+        self.system.as_mut()?.pointer()
     }
 
     fn shot(&mut self, turn: u64) -> Result<Shot, Lost> {

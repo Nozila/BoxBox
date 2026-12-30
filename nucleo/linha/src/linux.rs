@@ -3,6 +3,7 @@
 use crate::screen::{add, barred, closed, private, secret, tool, Hands, Trouble, MOST, YOURS};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
+use boxbox_agente::lesson::Press;
 use boxbox_agente::json::Json;
 use boxbox_guarda::guard::{names, Area, Sight, Spot};
 use boxbox_guarda::text::short;
@@ -547,6 +548,22 @@ impl Hands for Linux {
 
     fn hover(&mut self, at: usize) -> Result<(), Lost> {
         self.over(at)
+    }
+
+    fn busy(&mut self) -> bool {
+        // On Wayland nobody says where the mouse is.
+        if !self.keys {
+            return false;
+        }
+        let Ok(x) = self.x() else { return false };
+        let Ok((was, down)) = x.mouse() else { return false };
+        std::thread::sleep(Duration::from_millis(60));
+        down || x.mouse().is_ok_and(|(now, down)| down || now != was)
+    }
+
+    fn pointer(&mut self) -> Option<Press> {
+        let (at, left, right) = self.x().ok().filter(|_| std::env::var_os("WAYLAND_DISPLAY").is_none())?.pressed().ok()?;
+        Some(Press { at, left, right })
     }
 
     fn point(&mut self, at: (i32, i32), how: Click) -> Result<(), Lost> {

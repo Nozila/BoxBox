@@ -101,6 +101,21 @@ fn proven(proof: &str, material: &str) -> bool {
 
 // ---- the points
 
+/// Whether it is work that can come out well or badly. A fact is right or wrong, and opening a program has only one way.
+pub fn fits(request: &str, windows: bool) -> bool {
+    if request.is_empty() || crate::chat::paper(request) || crate::chat::writing(request) {
+        return true;
+    }
+    let p = plain(request);
+    let p = p.trim();
+    if rx!(r"^(?:(?:e|mas|oi|ei|box box|me diz|me fala|sabe|voce sabe) )*(?:quant[oa]s?|quando|quem|onde|que (?:horas?|dia)|em que (?:ano|dia))\b").hit(p) && crate::talk::read(p).len() <= 20 {
+        return false;
+    }
+    let home = crate::reflex::Home { windows, ..Default::default() };
+    crate::reflex::plan(request, &home, false).is_none()
+        && !(crate::voice::acts(request, &home) && rx!(r"\b(?:programas?|aplicativos?|apps?|janelas?|abas?|navegador|sites?|pagina|tela)\b").hit(p))
+}
+
 /// From the list the AI wrote, one in each line.
 pub fn read(list: &str) -> Vec<String> {
     let lines: Vec<&str> = list.split('\n').collect();

@@ -7,6 +7,7 @@ use crate::screen::{barred, cannot, private, stuck, secret, Hands, HIDDEN, SECRE
 use boxbox_agente::agent::Stop;
 use boxbox_agente::carry::{along, go, may, on, route, End, Mouse, Point};
 use boxbox_agente::hands::{Click, Lost, Pieces, Shot};
+use boxbox_agente::lesson::Press;
 use boxbox_agente::strokes;
 use boxbox_guarda::guard::{browser, names, Area, Sight, Spot};
 use boxbox_guarda::text::{plain, short, words};
@@ -78,6 +79,8 @@ pub trait Desk {
     fn slide(&mut self, window: u64, down: bool, times: u32) -> bool;
     fn insert(&self, window: u64, text: &str) -> bool;
     fn calm(&self) -> bool;
+    /// The first button of the mouse, and the second.
+    fn buttons(&self) -> (bool, bool);
     fn click(&mut self, at: (i32, i32), times: u32, right: bool) -> bool;
     fn wheel(&mut self, at: (i32, i32), down: bool, times: u32) -> bool;
     fn press(&mut self, keys: &[u8]) -> bool;
@@ -141,6 +144,7 @@ same! {
     fn put(&self, at: usize, text: &str) -> Option<String>;
     fn insert(&self, window: u64, text: &str) -> bool;
     fn calm(&self) -> bool;
+    fn buttons(&self) -> (bool, bool);
     fn path(&self, process: u32) -> Option<String>;
     fn whole(&self, id: u64) -> bool;
     fn screens(&self) -> Place;
@@ -880,6 +884,15 @@ fn code(name: &str) -> Result<u8, Lost> {
 }
 
 impl<D: Desk> Hands for Windows<D> {
+    fn busy(&mut self) -> bool {
+        !self.desk.calm()
+    }
+
+    fn pointer(&mut self) -> Option<Press> {
+        let (left, right) = self.desk.buttons();
+        Some(Press { at: self.desk.mouse()?, left, right })
+    }
+
     fn look(&mut self, request: &str) -> Result<Sight, String> {
         self.things.clear();
         self.list.clear();

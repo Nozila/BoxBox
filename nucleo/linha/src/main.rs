@@ -2,11 +2,13 @@
 //! be done, `desenha` puts a drawing in a file, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
 //! first one clicks, writes or opens anything.
 #![forbid(unsafe_code)]
-use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
+use boxbox_agente::agent::{Agent, Clock, End, Mark, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::chat::today;
 use boxbox_agente::crossed::{crossed, speaks, spoken, English};
 use boxbox_agente::english;
+use boxbox_agente::deed;
+use boxbox_agente::{guide, lesson, routine, vigil};
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
 use boxbox_agente::kit::Found;
@@ -39,7 +41,7 @@ use boxbox_linha::screen::Reader;
 use boxbox_linha::starts;
 use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
-use boxbox_linha::talker::{screen as screen_work, watch, watch_alone, Talker};
+use boxbox_linha::talker::{screen as screen_work, watch, watch_alone, Job, Talker};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
@@ -182,17 +184,18 @@ enum Way<'a> {
 }
 
 /// The same in the language of the person. The plans and the rules read Portuguese.
-fn does(request: &str, way: Way) -> End {
+fn does(job: &Job, way: Way) -> End {
+    let request = job.request;
     let turned = if spoken() { english::turn(request) } else { None };
-    let end = works(turned.as_deref().unwrap_or(request), way);
+    let end = works(&Job { request: turned.as_deref().unwrap_or(request), ..*job }, way);
     // What to ask for is what the person wrote, and not how it was understood.
     let says = turned.map_or_else(|| end.says.clone(), |t| end.says.replace(&format!("“{t}”"), &format!("“{request}”")));
-    End { says: crossed(&says), ..end }
+    End { says: crossed(&says), open: end.open.as_deref().map(crossed), did: end.did.iter().map(|d| crossed(d)).collect(), stuck: crossed(&end.stuck), ..end }
 }
 
 /// Does the request, or only says how it would be done.
-fn works(request: &str, way: Way) -> End {
-    let only_plan = matches!(way, Way::Plan);
+fn works(job: &Job, way: Way) -> End {
+    let (request, only_plan, alone) = (job.request, matches!(way, Way::Plan), matches!(way, Way::Alone(_)));
     let stop = match &way {
         Way::With(Some(c)) => c.stop(),
         Way::Alone(stop) => (*stop).clone(),
@@ -239,6 +242,10 @@ fn works(request: &str, way: Way) -> End {
     if mind.is_none() {
         note(NO_MIND);
     }
+    let _busy = match &way {
+        Way::With(Some(c)) if vigil::wanted(request).is_none() && !guide::wanted(request) && lesson::wanted(request).is_none() => Some(c.works()),
+        _ => None,
+    };
     let (mut blank, mut acting, mut nobody, mut console);
     let (screen, person): (&mut dyn Screen, &mut dyn Person) = match way {
         Way::Plan => {
@@ -258,8 +265,30 @@ fn works(request: &str, way: Way) -> End {
             (&mut acting, &mut console)
         }
     };
-    let web = Web::here();
     let begun = home::now();
+    if !only_plan {
+        let (waits, taught) = (vigil::wanted(request), lesson::wanted(request));
+        if alone && (waits.is_some() || taught.is_some() || guide::wanted(request)) {
+            return no("Isso eu só faço com você aqui.");
+        }
+        if let Some(what) = waits {
+            return vigil::run(&what, screen, mind, person, &mut clock, &stop);
+        }
+        if let Some(name) = taught {
+            let Some(mut ways) = file.as_deref().and_then(home::ways) else { return no("Não consegui ler o que eu já aprendi, então não vou gravar por cima.") };
+            let end = lesson::Class { screen, person, pace: &mut clock, stop: &stop, apps: &apps, time: routine::stamp(begun) }.learn(&name, &mut ways);
+            return match file.as_deref().filter(|_| end.good).map(|f| home::keep(f, &ways)) {
+                Some(Err(e)) => no(&format!("Vi os passos, mas não consegui guardar: {e}")),
+                _ => end,
+            };
+        }
+        if guide::wanted(request) && !file.as_deref().and_then(home::ways).is_some_and(|w| lesson::knows(&w, request)) {
+            return guide::run(request, screen, mind, person, &mut clock, &stop);
+        }
+    }
+    let web = Web::here();
+    let journal = file.as_deref().filter(|_| !only_plan).and_then(|f| home::Journal::begin(f, request));
+    let write = |m: &Mark| journal.iter().for_each(|j| j.write(m));
     let mut agent = Agent::new(request, begun, screen, mind, person, &mut clock);
     agent.stop = stop;
     agent.reserve = others;
@@ -272,6 +301,11 @@ fn works(request: &str, way: Way) -> End {
     }
     agent.ways = file.as_deref().and_then(home::ways);
     agent.tried = file.as_deref().map_or_else(String::new, |f| home::tried(f, request, begun));
+    if agent.tried.is_empty() {
+        job.before.clone_into(&mut agent.tried);
+    }
+    agent.given = job.given.map(str::to_owned);
+    agent.journal = Some(&write);
     let end = agent.run();
     if let Some(f) = &file {
         let trail = Some(agent.left()).filter(|t| !end.good && !t.is_empty());
@@ -368,7 +402,7 @@ fn screen(seconds: u64) -> End {
     match Reader::new("", &Stop::default()).look() {
         Ok(Look { sight, .. }) => match sight.shut {
             Some(why) => no(&why),
-            None => End { good: true, says: if spoken() { listed(&sight) } else { list(&sight, 9000) }, open: None },
+            None => End { good: true, says: if spoken() { listed(&sight) } else { list(&sight, 9000) }, ..End::default() },
         },
         Err(Lost::Broken(why)) => no(&why),
         Err(_) => no("Não consegui ler a tela."),
@@ -431,7 +465,7 @@ fn computer() -> End {
     let home = std::env::home_dir().or_else(|| std::env::current_dir().ok()).and_then(|h| disk(&h).ok());
     lines.push(format!("Memória: {}", told(vec![memory().ok().map(room)])));
     lines.push(format!("Disco da sua pasta: {}", told(vec![home.map(room)])));
-    End { good: true, says: lines.join("\n"), open: None }
+    End { good: true, says: lines.join("\n"), ..End::default() }
 }
 
 /// How much the AI may write at once: also a whole document, inside a call.
@@ -506,7 +540,16 @@ fn tongue(to: Option<&str>) -> End {
 /// The conversation: one sentence, or until the person leaves.
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
-    within(&book.clone(), || talk(book, said))
+    within(&book.clone(), || {
+        // The program closed in the middle of something the last time: that is told, and it only goes on when the person says so.
+        if let Some(c) = home::file().and_then(|f| home::cut(&f, home::now())) {
+            let did = c.did.iter().map(|d| crossed(d)).collect();
+            if let Ok(says) = book.edit(|d| deed::recover(d, &c.request, &c.trail, did, c.open.as_deref().map(crossed).as_deref(), home::now())) {
+                aside(&says);
+            }
+        }
+        talk(book, said)
+    })
 }
 
 /// Whoever talks, with what this computer has.
@@ -526,7 +569,7 @@ fn talker<T>(book: Book, stop: &Stop, what: impl FnOnce(&Talker) -> T) -> T {
 }
 
 fn talk(book: Book, said: &str) -> End {
-    let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, Way::With(with)).says;
+    let mut act = |job: &Job, with: Option<&mut Console<std::io::Stderr>>| does(job, Way::With(with));
     let says = talker(book, &Stop::default(), |t| if said.trim().is_empty() { t.stay(&mut act) } else { t.once(said, &mut act) });
     End { good: true, ..no(&says) }
 }
@@ -538,7 +581,7 @@ const WORK: Work = Work { does: task, acts: |book, s| screen_work(s) && !yard::o
 fn task(book: &Book, todo: &str, stop: &Stop) -> Did {
     let act = |request: &str| {
         // The work on the screen thinks in Portuguese, and what it says crosses before it gets here.
-        let end = lang::within(false, || does(request, Way::Alone(stop)));
+        let end = lang::within(false, || does(&Job { request, ..Job::default() }, Way::Alone(stop)));
         if end.good { Did::Acted(end.says) } else { Did::Broke(end.says) }
     };
     talker(book.clone(), stop, |t| t.alone(todo, home::now(), &act))
@@ -655,11 +698,11 @@ fn main() -> ExitCode {
             Err(why) => no(&why),
         },
         Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
-        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), Way::Plan),
+        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&Job { request: &rest.join(" "), ..Job::default() }, Way::Plan),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
             let request = words.join(" ");
-            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&request, if words.len() < rest.len() { Way::Plan } else { Way::With(None) }) }
+            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&Job { request: &request, ..Job::default() }, if words.len() < rest.len() { Way::Plan } else { Way::With(None) }) }
         }
         Some((what, rest)) if what == "tela" && rest.len() < 2 => match rest.first().map_or(Ok(5), |s| s.parse::<u64>()) {
             Ok(seconds) => screen(seconds.min(60)),
