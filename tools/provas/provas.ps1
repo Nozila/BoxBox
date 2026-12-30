@@ -1,7 +1,7 @@
 ﻿# As provas, item por item. As frases e os nomes são inventados. A IA é de mentira e roteirizada: o que se prova aqui é o programa.
 . "$PSScriptRoot\base.ps1"
 Diz "tela: $([Mao]::Tela(1920, 1080)), $([Windows.Forms.Screen]::PrimaryScreen.Bounds)"; Diz "Windows: $((Get-CimInstance Win32_OperatingSystem).Caption)"; Diz "Paint: $((Get-Command mspaint -ErrorAction SilentlyContinue).Source)"
-$ia = Servidor 8765
+$ia = Servidor 8765; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1 # o terminal da máquina ficaria na frente
 try {
   Casa-Nova $DEMENTIRA; Abre 'talk'; Foto '00-aberto'
   Prova 60 'A IA agir, e não só dizer que está abrindo' {

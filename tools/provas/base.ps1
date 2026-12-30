@@ -36,7 +36,7 @@ function Clica($rx, $tipo, [int]$seg = 8, $de = 'BoxBox') { $e = Espera { Acha $
 function Foto($nome) { [Mao]::Longe(); $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $i.Save("$SAIDA\$nome.png"); $i.Dispose(); Guarda "$nome.txt" ((@(Ve | ForEach-Object { "$($_.Tipo)`t$($_.Nome)" }) | Select-Object -Unique) -join "`r`n") }
 
 # ---- o programa
-function Abre($pagina) { Start-Process "$CASA\BoxBox.exe" -ArgumentList $(if ($pagina) { "--page=$pagina" } else { '--page=talk' }) -WorkingDirectory $CASA; if (-not (Espera { @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' }).Count } 40)) { throw 'a janela do Box Box não abriu em 40 s' }; Start-Sleep 3 }
+function Abre($pagina) { Start-Process "$CASA\BoxBox.exe" -ArgumentList $(if ($pagina) { "--page=$pagina" } else { '--page=talk' }) -WorkingDirectory $CASA; if (-not (Espera { @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' }).Count } 40)) { throw 'a janela do Box Box não abriu em 40 s' }; Start-Sleep 3; if (Acha '^Agora não$' 'Button') { [void](Clica '^Agora não$' 'Button'); Start-Sleep 1 } } # a volta de boas-vindas aparece uma vez em cada pasta nova
 function Vai($pagina) { Start-Process "$CASA\BoxBox.exe" -ArgumentList "--page=$pagina" -WorkingDirectory $CASA; Start-Sleep -Milliseconds 1500 }
 function Fecha { if (Get-Process BoxBox -ErrorAction SilentlyContinue) { Start-Process "$CASA\BoxBox.exe" -ArgumentList '--quit' -Wait; [void](Espera { -not (Get-Process BoxBox -ErrorAction SilentlyContinue) } 20); Get-Process BoxBox -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 } }
 function Casa-Nova($ia, $config) {
