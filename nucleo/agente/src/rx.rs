@@ -113,6 +113,14 @@ mod tests {
     fn every_expression_is_built() {
         let all = [
             include_str!("agent.rs"),
+            include_str!("counsel.rs"),
+            include_str!("knobs.rs"),
+            include_str!("lite.rs"),
+            include_str!("moments.rs"),
+            include_str!("own.rs"),
+            include_str!("played.rs"),
+            include_str!("stores.rs"),
+            include_str!("term.rs"),
             include_str!("kit.rs"),
             include_str!("gifts.rs"),
             include_str!("cells.rs"),

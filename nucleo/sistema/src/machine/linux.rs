@@ -17,6 +17,10 @@ pub(super) fn memory() -> io::Result<Room> {
     meminfo(&read_to_string("/proc/meminfo")?).ok_or_else(|| odd("/proc/meminfo"))
 }
 
+pub(super) fn battery() -> super::Battery {
+    folders::battery(Path::new("/"))
+}
+
 /// `dlopen`, closed when it goes away.
 struct Open(*mut c_void);
 

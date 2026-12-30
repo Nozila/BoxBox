@@ -8,7 +8,8 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
+use boxbox_agente::{counsel, knobs, moments, played, stores, term};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1016,6 +1017,43 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "foi aplicado" => landed::applied(s(0), s(1), &rows_of(s(2)), s(3)),
         "quem faz o quê" => landed::role(s(0), s(1)),
         "item do pedido" => landed::entry(s(0), &screen(1), &past(s(2))),
+        "casa" => {
+            let all = "light.sala|Luz da Sala;light.quarto|Quarto;light.varanda|Luz da varanda;climate.quarto|Ar do quarto;cover.sala|Cortina da sala;fan.sala|Ventilador da sala;switch.cafe|Cafeteira;switch.abajur|Abajur azul;scene.filme|Filme;sensor.t|Temperatura da sala;sensor.u|Umidade do quarto";
+            let all = all.split(';').filter_map(|g| g.split_once('|')).map(|(id, name)| house::Gadget { id: id.to_owned(), name: name.to_owned() }).collect();
+            let there = Dwelling { house: house::House { address: "http://127.0.0.1".to_owned(), all }, lan: yard::Lan::default(), sent: std::cell::RefCell::default() };
+            let says = match yard::act(&yard::meant(s(0), &there, morning())?, &there, false) {
+                yard::Done::Says(says) | yard::Done::Asks(_, _, says) => says,
+            };
+            Some(there.sent.take() + &says)
+        }
+        "porta do roteador" => {
+            let mut lan = yard::Lan::default();
+            lan.add("192.168.0.1", "Roteador", "router", vec![("igd".to_owned(), Json::Text("http://192.168.0.1:1/a.xml".to_owned()))]);
+            lan.add("192.168.0.12", "Console da Bia", "tv", Vec::new());
+            lan.add("192.168.0.21", "Quintal", "camera", Vec::new());
+            for (ip, id) in [("192.168.0.12", "k"), ("192.168.0.21", "c")] {
+                lan.put(&format!("posto-{ip}"), "Id", Json::Text(id.to_owned()));
+            }
+            let there = Dwelling { house: house::House::default(), lan, sent: std::cell::RefCell::default() };
+            Some(match yard::act(&yard::meant(s(0), &there, morning())?, &there, false) {
+                yard::Done::Says(says) => says,
+                yard::Done::Asks(tool, data, ask) => format!("{ask} / {tool} {}", data.write()),
+            }.replace('\n', " / "))
+        }
+        "preço" => Some(prices::cost(s(0), "br", morning(), 0, &|url| Some(s(if url.contains("storesearch") { 1 } else { 2 }).to_owned()))),
+        "correio" => match s(0) {
+            "servidor" => Some(post::host(s(1)).unwrap_or_else(|why| if why.starts_with("A Microsoft") { "não dá" } else { "inválido" }.to_owned())),
+            "saída" => post::host(s(1)).ok().map(|h| post::outgoing(&h)),
+            "endereço" => yes(post::addressed(s(1))),
+            "palavras" => Some(post::spelled(s(1))),
+            "escreve" => post::writes(s(1)).map(|w| format!("{}{}|{}|{}", if w.reply { "responde " } else { "" }, w.to, w.about.unwrap_or_default(), w.says.unwrap_or_default())),
+            what => {
+                let (letters, now) = ((2..).map(s).take_while(|l| !l.is_empty()).map(str::to_owned).collect::<Vec<_>>(), Moment::parse("2026-12-30 09:00").expect("an hour"));
+                let there = Letters(letters, now);
+                let says = if what == "manda" { post::writes(s(1)).map(|w| post::prepared(&w, &there).map_or_else(|why| why, |d| post::question(&d, ""))) } else { post::asked(s(1)).map(|ask| post::tell(&ask, &there, now)) };
+                says.map(|s| s.replace('\n', " / "))
+            }
+        },
         "contado aqui" => {
             let of: fn(&str, &str) -> Option<String> = match s(0) {
                 "quantos" => counted::tally,
@@ -1027,6 +1065,12 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 "vizinho" => counted::ahead,
                 "período" => counted::period,
                 "paga" => counted::pays,
+                "já acabou" => counted::ended,
+                "a hora de" => gauge::at,
+                "falta até" => gauge::until,
+                "economiza" => gauge::saves,
+                "comigo" => gauge::heads,
+                "sem preço" => gauge::unpriced,
                 other => panic!("nobody counts {other}"),
             };
             of(s(1), s(2))
@@ -1041,9 +1085,21 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 "falta salvar" => places::unsaved(s(1), s(3), &w, &past),
                 "melhor" => rather::rather(s(1), s(3), &w),
                 "caminhos" => Some(native::ways(s(1), &w, &past).join("|")),
+                "lixeira" => rather::bins(s(1), &w, &past),
+                "sem perder" => rather::leaving(s(1), s(3), s(5), &w, &past),
+                "sai daqui" => native::leaves(s(1), &w, &past),
+                "caixa pronta" => gauge::boxed(s(1), &s(3).split('|').map(str::to_owned).collect::<Vec<_>>(), &w, &past),
+                "hora antiga" => gauge::unmoved(s(1), &w, &past),
+                "um passo" => gauge::notch(s(1), &w),
+                "chegou no número" => gauge::level(s(1), &w),
+                "mesmo verbo" => rather::kindred(s(1), &native::ways(s(1), &w, &past)),
                 "volta cedo" => yes(w.spots.iter().find(|x| x.name == s(3)).is_some_and(|x| native::hasty(s(1), &w, x, &past))),
                 other => panic!("nobody weighs {other}"),
             }
+        }
+        "linhas novas" => {
+            let of = |i: usize| s(i).split('|').map(str::to_owned).collect::<std::collections::HashSet<_>>();
+            Some(native::news(&of(0), &of(1), s(2), s(3)).join(" | ")).filter(|l| !l.is_empty())
         }
         "foi ditado" => Some(rather::dictated(s(0), s(1))),
         "contador subiu" => rather::scored(s(0), s(1), s(2), s(3)),
@@ -1072,10 +1128,59 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "meta do mundo" => yes(goals::worldly(s(0))),
         "metas" => goals::answer(s(1), &mut diary::Diary::default(), moment(s(0)), &|| true),
         "tarefas" => Some(tasked(&mut diary::Diary::default(), &mut moment(s(0)), s(1)).join(" ¦ ")),
+        "terminal pode" => term::refuse(s(0), true),
+        "terminal risco" => term::risk(s(0), true),
+        "terminal digitado" => term::typed(s(0)),
+        "loja estado" => {
+            let n = |i: usize| s(i).parse::<u64>().expect("a number");
+            Some(stores::state(n(0), n(1), n(2)).to_owned())
+        }
+        "loja qual" => Some(stores::which(s(0), &games(s(1))).iter().map(|g| g.name.clone()).collect::<Vec<_>>().join("; ")),
+        "loja diz" => stores::says(&stores::asked(s(0))?, &games(s(1))),
+        "quanto joguei" => {
+            let one = |p: &str| {
+                let p: Vec<&str> = p.trim().split('|').collect();
+                played::Played { name: p[0].to_owned(), minutes: p[1].parse().expect("minutes"), from: p[2].to_owned() }
+            };
+            let l: Vec<played::Played> = s(1).split(';').filter(|p| !p.is_empty()).map(one).collect();
+            played::asked(s(0)).then(|| played::answer(s(0), &l, None))
+        }
+        "conselho pede" => yes(counsel::asked(s(0))),
+        "ajuste diz" => {
+            let panel = Panel_(std::cell::RefCell::default());
+            let says = knobs::answer(s(0), &panel, true)?;
+            Some(format!("{says} |{}", panel.0.borrow()))
+        }
+        "música pede" => knobs::song(s(0)).map(|o| {
+            let act = match o.act {
+                knobs::Act::Now => "now",
+                knobs::Act::Pause => "pause",
+                knobs::Act::Play => "play",
+                knobs::Act::Next => "next",
+                knobs::Act::Back => "back",
+            };
+            act.to_owned() + &o.player.map_or(String::new(), |p| format!("@{p}"))
+        }),
+        "espera" => moments::eye(s(0)).map(|(eye, then)| format!("{eye} > {then}").replace('|', "/")),
+        "espera diz" => Some(moments::say(s(0))),
+        "vigia" => {
+            let mut c = tasks::Chore::default();
+            (c.id, c.eye, c.seen) = ("a".to_owned(), s(0).to_owned(), Some(s(1).to_owned()).filter(|s| !s.is_empty()));
+            let mut guard = moments::Guard::default();
+            let look = |one: &str| {
+                let on = one == "s";
+                let power = one.trim_end_matches(['+', '-']).parse::<i64>().ok().map(|n| (n, one.ends_with('+')));
+                let now = moments::Now { game: &|| on, running: &|_| on, power: &|| power, files: &|_, _, _| Vec::new(), others: &[], world: 0 };
+                guard.look(&mut c, &now).unwrap_or_else(none)
+            };
+            let l: Vec<String> = s(2).split(' ').map(look).collect();
+            Some(format!("{} # {}", l.join(" ¦ "), c.seen.unwrap_or_default()))
+        }
+        "esperas" => Some(tasked(&mut diary::Diary::default(), &mut moment("2026-12-30 10:00"), s(0)).join(" ¦ ")),
         "tarefas na hora" => {
             let (from, mut d) = (moment(s(0)), diary::Diary::default());
             tasked(&mut d, &mut from.clone(), s(1));
-            let world = tasks::World { bid: &|_| Err("sem internet".to_owned()), page: &|_| Err("sem internet".to_owned()), acts: &|_| false, does: &|_| tasks::Did::Broke("ninguém".to_owned()) };
+            let world = tasks::World { bid: &|_| Err("sem internet".to_owned()), page: &|_| Err("sem internet".to_owned()), mail: &|_, _| Err("sem internet".to_owned()), acts: &|_| false, does: &|_| tasks::Did::Broke("ninguém".to_owned()) };
             let all = s(2).split(',').map(|m| {
                 let at = from.plus(m.parse::<i64>().expect("minutes") * 60);
                 let say: Vec<String> = tasks::due(&mut d, at, 0).0.into_iter().map(|mut c| {
@@ -1171,8 +1276,134 @@ fn dish(r: &cook::Recipe) -> String {
     format!("{} / {} / {} / {} / {}", r.title, r.serves, r.needs.join("; "), r.steps.join("; "), times.join(" "))
 }
 
+/// The games of the stores: "name|store|state|got|total|size", with ";" between.
+fn games(all: &str) -> Vec<stores::Game> {
+    let state = |s: &str| ["down", "pause", "part", "wait", "check", "build", "leave", "old", "broken"].into_iter().find(|x| *x == s).unwrap_or("");
+    let one = |p: &str| {
+        let p: Vec<&str> = p.trim().split('|').collect();
+        let n = |i: usize| p[i].parse().expect("a number");
+        stores::Game { name: p[0].to_owned(), source: p[1].to_owned(), app: p[0].to_owned(), state: state(p[2]), got: n(3), total: n(4), size: n(5), ..stores::Game::default() }
+    };
+    all.split(';').filter(|p| !p.is_empty()).map(one).collect()
+}
+
+/// Everything at 40, the Bluetooth off and the Wi-Fi on. What was turned is written down.
+struct Panel_(std::cell::RefCell<String>);
+
+impl knobs::Panel for Panel_ {
+    fn turn(&self, what: &str, to: i64) -> i64 {
+        match what {
+            "bluetooth?" => 0,
+            "wifi?" => 1,
+            w if w.ends_with('?') => 40,
+            w => {
+                self.0.borrow_mut().push_str(&format!(" {w}{to}"));
+                1
+            }
+        }
+    }
+    fn tracks(&self) -> Option<Vec<knobs::Track>> {
+        None
+    }
+    fn press(&self, _: &knobs::Track, _: knobs::Act) -> bool {
+        false
+    }
+    fn nap(&self) {}
+}
+
 /// A house with nothing but the diary.
 struct Alone(std::cell::RefCell<diary::Diary>);
+
+/// A box with these letters: "uid¦head¦body" each.
+struct Letters(Vec<String>, Moment);
+
+/// What the server says, and nobody hears what it is told.
+struct Script(std::io::Cursor<Vec<u8>>);
+
+impl std::io::Read for Script {
+    fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+        self.0.read(to)
+    }
+}
+
+impl std::io::Write for Script {
+    fn write(&mut self, from: &[u8]) -> std::io::Result<usize> {
+        Ok(from.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// The house of the common cases: whoever is asked says yes, and what was sent is kept.
+struct Dwelling {
+    house: house::House,
+    lan: yard::Lan,
+    sent: std::cell::RefCell<String>,
+}
+
+fn morning() -> Moment {
+    Moment::parse("2026-12-30 09:00").expect("an hour")
+}
+
+impl yard::Yard for Dwelling {
+    fn house(&self) -> house::House {
+        self.house.clone()
+    }
+    fn lan(&self) -> yard::Lan {
+        self.lan.clone()
+    }
+    fn edit(&self, _: &dyn Fn(&mut yard::Lan)) -> bool {
+        false
+    }
+    fn cams(&self) -> Vec<boxbox_agente::cam::Cam> {
+        Vec::new()
+    }
+    fn mine(&self, _: &str) -> Option<String> {
+        Some("192.168.0.10".to_owned())
+    }
+    fn ask(&self, q: &yard::Web) -> Option<yard::Back> {
+        let body = match q.post {
+            Some((_, body)) => {
+                *self.sent.borrow_mut() = format!("{} {body} ", q.url.strip_prefix("http://127.0.0.1/api/services/")?);
+                "[]"
+            }
+            None if q.url.ends_with("sensor.t") => r#"{"state":"23.4","attributes":{"unit_of_measurement":"°C"}}"#,
+            None => r#"{"state":"unknown","attributes":{"unit_of_measurement":"%"}}"#,
+        };
+        Some(yard::Back { code: 200, body: body.as_bytes().to_vec() })
+    }
+    fn line(&self, _: &str, _: u16, _: &[u8], _: bool) -> Option<Vec<u8>> {
+        None
+    }
+    fn proof(&self, _: &str, _: &str) -> Option<[String; 3]> {
+        None
+    }
+    fn photo(&self, _: &boxbox_agente::cam::Cam, _: &[u8]) -> Option<String> {
+        None
+    }
+    fn world(&self) -> i64 {
+        0
+    }
+}
+
+impl post::Post for Letters {
+    fn address(&self) -> String {
+        String::new()
+    }
+    fn read(&self, what: &post::Query) -> Result<Vec<post::Letter>, post::Fault> {
+        let l: Vec<Vec<&str>> = self.0.iter().map(|l| l.split('¦').collect()).collect();
+        let mut says = format!("* OK pronto\r\nb1 OK\r\n* 9 EXISTS\r\nb2 OK [READ-ONLY]\r\n* SEARCH {}\r\nb3 OK\r\n", l.iter().map(|p| p[0]).collect::<Vec<_>>().join(" "));
+        for p in &l {
+            says += &format!("* 1 FETCH (UID {} BODY[HEADER.FIELDS (FROM)] {{{}}}\r\n{} BODY[TEXT]<0> {{{}}}\r\n{})\r\n", p[0], p[1].len(), p[1], p[2].len(), p[2]);
+        }
+        let mut wire = Script(std::io::Cursor::new((says + "b4 OK\r\n").into_bytes()));
+        mailman::read(&mut wire, &mailman::Who { address: "", key: "x" }, what, self.1, 0)
+    }
+    fn send(&self, _: &Json) -> String {
+        unreachable!("nobody said yes")
+    }
+}
 
 impl kit::House for Alone {
     fn stopped(&self) -> bool {
@@ -1197,6 +1428,15 @@ impl kit::House for Alone {
         Err(None)
     }
     fn gifts(&self) -> String {
+        String::new()
+    }
+    fn own(&self, _: &boxbox_agente::own::Own) -> Option<String> {
+        None
+    }
+    fn battery(&self) -> bool {
+        true
+    }
+    fn folder(&self, _: &str) -> String {
         String::new()
     }
     fn sheet(&self, _: &str, _: &str, _: &str, _: &str) -> Result<(Json, String), String> {
@@ -1249,7 +1489,7 @@ fn start_diary(s: &str) -> diary::Diary {
 /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
 fn tasked(d: &mut diary::Diary, now: &mut clock::Moment, all: &str) -> Vec<String> {
     let home = Home { windows: true, ..Home::default() };
-    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None };
+    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None, battery: &|| true, mail: &|| true };
     all.split('¦').map(|part| {
         let mut x = part.trim();
         if let Some((n, rest)) = x.strip_prefix('+').and_then(|r| r.split_once(' ')) {

@@ -254,6 +254,37 @@ namespace BoxBox
                 case "meta do mundo": return Goal.Worldly(a(0)) ? "sim" : "não";
                 case "metas": { Around r = new Around(); r.Now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Reply y = Goal.Answer(a(1), " " + string.Join(" ", Talk.Words(a(1)).ToArray()) + " ", new Diary(), r); return y == null ? null : y.Text; }
                 case "tarefas": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); return string.Join(" ¦ ", Tasked_(new Diary(), ref now, a(1)).ToArray()); }
+                case "terminal pode": return Term.Refuse(a(0));
+                case "terminal risco": return Term.Risk(a(0));
+                case "terminal digitado": return Term.Typed(a(0));
+                case "loja estado": return Loads.StateOf(long.Parse(a(0)), long.Parse(a(1)), long.Parse(a(2)));
+                case "loja qual": return string.Join("; ", Brain.Which_(a(0), Games_(a(1))).ConvertAll<string>(delegate(Loads.Load x) { return x.Name; }).ToArray());
+                case "loja diz":
+                    {
+                        Func<bool, List<Loads.Load>> had = Brain.Shelf_.Games; Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 10, 0, 0); try { Brain.Shelf_.Games = delegate { return Games_(a(1)); }; Reply y = Brain.Stores(a(0), " " + string.Join(" ", Talk.Words(a(0)).ToArray()) + " ", new Diary(), r); return y == null ? null : y.Later != null ? y.Later() : y.Text; } finally { Brain.Shelf_.Games = had; }
+                    }
+                case "quanto joguei":
+                    {
+                        Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 10, 0, 0); r.Games = new Dictionary<string, GameInfo>(); foreach (string one in a(1).Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) { string[] p = one.Trim().Split('|'); GameInfo g = new GameInfo(); g.Name = p[0]; g.Before = int.Parse(p[1]); g.BeforeFrom = p[2] == "" ? null : p[2]; r.Games[p[0]] = g; }
+                        Reply y = Brain.Rules(a(0), new Diary(), r); return y == null ? null : y.Text;
+                    }
+                case "conselho pede": return Sommelier.Asked(a(0)) ? "sim" : "não";
+                case "ajuste diz":
+                    {
+                        Func<string, int, int> had = Switches.Do; string did = ""; try { Switches.Do = delegate(string w, int to) { if (!w.EndsWith("?")) did += " " + w + to; return w == "bluetooth?" ? 0 : w == "wifi?" ? 1 : w.EndsWith("?") ? 40 : 1; }; Reply y = Switches.Answer(" " + string.Join(" ", Talk.Words(a(0)).ToArray()) + " ", new Config()); return y == null ? null : y.Text + " |" + did; } finally { Switches.Do = had; }
+                    }
+                case "música pede": { Tune_ o = Songs.Parse(a(0)); return o == null || o.Kind == "find" || o.Kind == "which" || o.Kind == "volume" ? null : o.Kind + (o.App == null ? "" : "@" + o.App.Name); }
+                case "espera": { string then_, eye = Moments.Eye(a(0), out then_) ?? Happens.Eye(a(0), out then_); return eye == null ? null : (eye + " > " + then_).Replace('|', '/'); }
+                case "espera diz": return Moments.Say(a(0));
+                case "vigia":
+                    {
+                        Watchman w = new Watchman(); Chore c = new Chore(); c.Id = "a"; c.Eye = a(0); c.Seen = a(1) == "" ? null : a(1); List<string> o = new List<string>(); foreach (string one in a(2).Split(' ')) { bool on = one == "s"; w.Game = delegate { return on; }; w.Running = delegate { return on; }; int n; if (!int.TryParse(one.TrimEnd('+', '-'), out n)) n = -1; w.Power = delegate { return new KeyValuePair<int, bool>(n, one.EndsWith("+")); }; o.Add(w.Look(c, new DateTime(2026, 12, 30, 10, 0, 0)) ?? "nada"); }
+                        return string.Join(" ¦ ", o.ToArray()) + " # " + c.Seen;
+                    }
+                case "esperas":
+                    {
+                        Func<KeyValuePair<int, bool>> had = Moments.Power; try { Moments.Power = delegate { return new KeyValuePair<int, bool>(80, true); }; Diary d = new Diary(); List<string> o = new List<string>(); foreach (string one in a(0).Split('¦')) { string x = one.Trim(); Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 10, 0, 0); r.Config = new Config(); r.Stats = new Stats(); Reply y = Moments.Answer(x, d, r) ?? Chore.Answer(x, " " + string.Join(" ", Talk.Words(x).ToArray()) + " ", d, r); o.Add(y == null ? "nada" : y.Text.Replace("\n", " / ")); } return string.Join(" ¦ ", o.ToArray()); } finally { Moments.Power = had; }
+                    }
                 case "tarefas na hora":
                     {
                         DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture), from = now; Diary d = new Diary(); Tasked_(d, ref now, a(1)); List<string> o = new List<string>(); foreach (string m in a(2).Split(','))
@@ -298,13 +329,27 @@ namespace BoxBox
                 case "quem faz o quê": return Landed.Role(a(0), a(1));
                 case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
-                case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); } break;
+                case "casa": return Housed_(a(0));
+                case "porta do roteador": return Doored_(a(0));
+                case "preço": return Wishes.Cost(a(0), delegate(string url) { return a(url.Contains("storesearch") ? 1 : 2); }, new DateTime(2026, 12, 30, 9, 0, 0));
+                case "ordem": return Reflex.Acts(a(0)) ? "sim" : "não";
+                case "correio": switch (a(0))
+                    {
+                        case "servidor": { string h = Letters.Host(a(1)); return h == null ? "não dá" : h == "" ? "inválido" : h; }
+                        case "saída": return Outbox.Server(new Postbox { Address = a(1) });
+                        case "endereço": return Outbox.Address(a(1)) ? "sim" : "não";
+                        case "palavras": return Letters.Words(a(1));
+                        case "escreve": { bool reply; string to, about, say; return Outbox.Split(a(1), out reply, out to, out about, out say) ? (reply ? "responde " : "") + to + "|" + about + "|" + say : null; }
+                        default: return Posted_(a);
+                    }
+                case "contado aqui": switch (a(0)) { case "quantos": return Landed.Tally(a(1), a(2)); case "na frente": return Landed.Lead(a(1), a(2)); case "já acabou": return Landed.Ended(a(1), a(2)); case "acabou": return Landed.Out(a(1), a(2)); case "subiu": return Landed.Rose(a(1), a(2)); case "tem": return Landed.Stocked(a(1), a(2)); case "falta": return Landed.Lacks(a(1), a(2)); case "vizinho": return Landed.Ahead(a(1), a(2)); case "período": return Landed.Period(a(1), a(2)); case "paga": return Landed.Pays(a(1), a(2)); case "a hora de": return Landed.At(a(1), a(2)); case "falta até": return Landed.Until(a(1), a(2)); case "economiza": return Landed.Saves(a(1), a(2)); case "comigo": return Landed.Heads(a(1), a(2)); case "sem preço": return Landed.Unpriced(a(1), a(2)); } break;
                 case "o certo ao lado":
                     {
                         Sight w = Window_(a(2), "app.exe"); foreach (Spot x in w.Spots) { if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } int k = x.Name.LastIndexOf(" ["); if (k > 0 && x.Name.EndsWith("]")) { x.Mark = x.Name.Substring(k + 2, x.Name.Length - k - 3); x.Name = x.Name.Substring(0, k); } }
                         List<string> had = new List<string>(a(4).Split('|')); Predicate<string> past = delegate(string n) { return had.Contains(n); };
-                        switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
+                        switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "caixa pronta": return Landed.Boxed(a(1), new List<string>(a(3).Split('|')), w, past); case "hora antiga": return Landed.Unmoved(a(1), w, past); case "um passo": return Landed.Notch(a(1), w); case "chegou no número": return Landed.Level(a(1), w); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
                     }
+                case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3)).ToArray()); return l == "" ? null : l; }
                 case "foi ditado": return Landed.Dictated(a(0), a(1));
                 case "contador subiu": return Landed.Scored(a(0), a(1), a(2), a(3));
                 case "uma palavra mudou": return Landed.Shifted(a(0), a(1), a(2));
@@ -369,6 +414,9 @@ namespace BoxBox
         static string Given_(Func<List<Freebie>> ask) { List<Freebie> l; try { l = ask(); } catch (InvalidOperationException) { return null; } return string.Join(" ¦ ", l.ConvertAll<string>(delegate(Freebie g) { return g.Title + "|" + g.Store + "|" + g.Link + "|" + g.From + "|" + g.Until + "|" + (g.Key ? "código" : ""); }).ToArray()); }
         static List<string> Rows_(string s) { return new List<string>(s.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries)); }
 
+        /// The games of the stores: "name|store|state|got|total|size", with ";" between.
+        static List<Loads.Load> Games_(string all) { List<Loads.Load> l = new List<Loads.Load>(); foreach (string one in all.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) { string[] p = one.Trim().Split('|'); Loads.Load x = new Loads.Load(); x.Name = p[0]; x.Source = p[1]; x.App = p[0]; x.State = p[2]; x.Got = long.Parse(p[3]); x.Total = long.Parse(p[4]); x.Size = long.Parse(p[5]); l.Add(x); } return l; }
+
         /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
         static List<string> Tasked_(Diary d, ref DateTime now, string all)
         {
@@ -399,6 +447,29 @@ namespace BoxBox
             Action<string, string> list = delegate(string name, string fields) { List<string> s = new List<string>(); foreach (object x in (System.Collections.IEnumerable)all[name]) s.Add(string.Join("|", Array.ConvertAll<string, string>(fields.Split(' '), delegate(string f) { return value(((Dictionary<string, object>)x)[f], f); }))); if (s.Count > 0) o.Add(name + ": " + string.Join("; ", s.ToArray())); };
             list("Alarms", "Kind Text At Made"); list("Shopping", "Name Done"); list("Money", "Value Title Group Time Earned"); list("Pacts", "What Mine Due Done Timed"); list("Events", "Title At Minutes"); list("Notes", "Text Time"); list("Memories", "Text Time"); list("Topics", "Name Time Count About Doubt"); list("Talk", "Mine Topic");
             Dictionary<string, object> setup = (Dictionary<string, object>)all["Setup"]; foreach (string n in new string[] { "Refused", "Last", "City", "Name", "Mode" }) { string v = value(n == "Name" || n == "Mode" ? setup[n] : all[n], n); if (v != "" && v != "normal") o.Add(n + ": " + v); } if (d.Unsure) o.Add("Unsure"); return string.Join(" # ", o.ToArray());
+        }
+
+        /// What a sentence asks of a house that was made up: the service and what goes with it, or what is said back.
+        static string Housed_(string text)
+        {
+            string sent = null; House was = House.Test; House.Test = new House { Address = "http://127.0.0.1" }; foreach (string g in "light.sala|Luz da Sala;light.quarto|Quarto;light.varanda|Luz da varanda;climate.quarto|Ar do quarto;cover.sala|Cortina da sala;fan.sala|Ventilador da sala;switch.cafe|Cafeteira;switch.abajur|Abajur azul;scene.filme|Filme;sensor.t|Temperatura da sala;sensor.u|Umidade do quarto".Split(';')) House.Test.All.Add(new Gadget { Id = g.Split('|')[0], Name = g.Split('|')[1] });
+            House.Fake = delegate(string how, string path, string body) { if (how == "GET") return path.EndsWith("sensor.t") ? "{\"state\":\"23.4\",\"attributes\":{\"unit_of_measurement\":\"°C\"}}" : "{\"state\":\"unknown\",\"attributes\":{\"unit_of_measurement\":\"%\"}}"; sent = path.Substring(14) + " " + body; return "[]"; }; try { Reply r = House.Answer(" " + string.Join(" ", Talk.Words(text).ToArray()) + " "); if (r == null) return "nada"; string said = r.Later == null ? r.Text : r.Later(); return sent == null ? said : sent + " " + said; } finally { House.Fake = null; House.Test = was; }
+        }
+        /// The question about a door of a router that was made up, or what is asked back.
+        static string Doored_(string text)
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-comuns-rede"), was = Lan.Folder; Func<Subnet> net = HomeTalk.Net; Directory.CreateDirectory(dir); try
+            {
+                Lan.Look(dir); Lan.Edit(delegate(Lan w) { w.All.Clear(); w.When = "2026-12-30 08:00:00"; w.All.Add(new Thing { Id = "g", Ip = "192.168.0.1", Kind = "router", Name = "Roteador", Here = true, Doors = new Dictionary<string, string> { { "igd", "http://192.168.0.1:1/a.xml" } } }); w.All.Add(new Thing { Id = "k", Ip = "192.168.0.12", Kind = "tv", Name = "Console da Bia", Here = true }); w.All.Add(new Thing { Id = "c", Ip = "192.168.0.21", Kind = "camera", Name = "Quintal", Here = true }); });
+                HomeTalk.Net = delegate { return new Subnet { Mine = System.Net.IPAddress.Parse("192.168.0.10"), Gate = System.Net.IPAddress.Parse("192.168.0.1"), Bits = 24 }; }; Around a = new Around(); a.Now = new DateTime(2026, 12, 30, 9, 0, 0); Diary d = new Diary(); Reply r = HomeTalk.Answer(text, " " + string.Join(" ", Talk.Words(text).ToArray()) + " ", d, a); return r == null ? "nada" : (r.Text + (d.Wish == null ? "" : " / " + d.Wish.Tool + " " + d.Wish.Data)).Replace("\n", " / ");
+            }
+            finally { HomeTalk.Net = net; Lan.Look(was); try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
+        /// A sentence, and the letters that are in the box: "uid¦head¦body" each.
+        static string Posted_(Func<int, string> a)
+        {
+            List<string[]> l = new List<string[]>(); for (int i = 2; a(i) != ""; i++) l.Add(a(i).Split('¦')); Diary d = new Diary(); Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 9, 0, 0); r.Edit = delegate(Action<Diary> e) { e(d); };
+            Letters.Fake = delegate { return new Postman_(Posted(l.ToArray())); }; try { string text = a(1), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; Reply y = a(0) == "manda" ? Outbox.Answer(text, d, r) : Letters.Answer(text, all, r); return y == null ? "nada" : (y.Later != null ? y.Later() : y.Text).Replace("\n", " / "); } finally { Letters.Fake = null; }
         }
 
         /// How many were read, and every one that is different.

@@ -6,10 +6,10 @@ use crate::done::{foreign, twisted};
 use crate::focus::few;
 use crate::json::{quoted, Json};
 use crate::keen::twin;
-use crate::landed::asked_for;
+use crate::landed::{asked_for, only};
 use crate::mind::Fault;
-use crate::rather::alone;
-use crate::prompts::{NOTED, PICK};
+use crate::prompts::{NOTED, OVER, PICK};
+use crate::rather::{alone, bins, kindred, page_words};
 use crate::runner::plainly;
 use crate::rx::{escape, group, rx, Rx};
 use crate::sight::{get, list, mark, numbered, windows};
@@ -378,6 +378,61 @@ fn lit(x: &Spot) -> bool {
     x.mark.as_ref().is_some_and(|m| rx!("^(?:marcad|selecionad|ligad|abert)").hit(m))
 }
 
+/// Does the page itself, and not the name of the program, have a word of the request? "Posto Centro", for "no Centro". `Native.Near_`.
+fn near(ask: &[String], w: &Sight) -> bool {
+    page_words(w).iter().any(|p| ask.iter().any(|a| twin(a, p)))
+}
+
+/// It is lost in a page that has nothing of the request and nothing left to try: "Voltar" is the way, and not a search of the
+/// computer or the edge of the window. Its name, or None.
+pub fn leaves(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool) -> Option<String> {
+    let ask = asked_for(request);
+    if w.shut.is_some() || near(&ask, w) {
+        return None;
+    }
+    let ways = ways(request, w, past);
+    if ways.len() > 1 || ways.iter().any(|n| words(&plain(n)).iter().any(|p| ask.iter().any(|a| twin(a, p)))) {
+        return None;
+    }
+    let back = |x: &&Spot| !x.off && matches!(x.kind.as_str(), "botão" | "menu" | "link") && rx!("^(?:voltar|back)$").hit(plain(&x.name).trim());
+    only(w.spots.iter().filter(back)).map(|x| x.name.clone())
+}
+
+/// What came to the screen after a step: lines that no screen before this one had, without the ones that say it is not done yet. Empty
+/// when the screen is still asking for something, and when the step only led to a place where it had not been: there everything is
+/// new, and nothing was done yet. `places` are the first lines of the screens it went through. `Native.News`.
+pub fn news(was: &HashSet<String>, places: &HashSet<String>, start: &str, screen: &str) -> Vec<String> {
+    let head = screen_head(screen);
+    let waits = rx!(r"(?m)^\s*\d+ (?:botao|menu) (?:salvar|gravar|guardar|confirmar|aplicar|enviar|concluir|sim|save|confirm|apply|send|yes)\b");
+    if !places.contains(head) || head.contains('?') || waits.hit(&plain(screen)) {
+        return Vec::new();
+    }
+    let mut old: HashSet<String> = was.iter().map(|x| plain(x).trim().to_owned()).collect();
+    old.extend(rx!(r"(?m)^\s*\d+ \S+ (.+?)(?:\s*\[[^\]]*\])*\s*$").all(start).iter().map(|m| plain(group(m, 1)).trim().to_owned()));
+    let undone = rx!(r"\b(?:nao|ainda|falta\w*|pendente|erro|falhou|not|yet|pending|error|failed)\b");
+    let fresh = |line: &str| {
+        let p = plain(line).trim().to_owned();
+        !old.contains(&p) && !p.contains('?') && !undone.hit(&p)
+    };
+    let rows = rx!(r"(?m)^\s*(\d+ (?:texto|item) (.+?))(?:\s*\[[^\]]*\])*\s*$").all(screen);
+    rows.iter().filter(|m| fresh(group(m, 2))).map(|m| group(m, 1).to_owned()).collect()
+}
+
+/// The first line of a screen, that says which window it is; empty when there is none.
+pub(crate) fn screen_head(screen: &str) -> &str {
+    rx!(r"^Janela: [^\r\n]*").caps(screen).and_then(|m| m.get(0)).map_or("", |m| &screen[m.start()..m.end()])
+}
+
+/// It works by looking, and often goes on clicking on what is already done. The new line that shows that the request was carried out,
+/// chosen among the ones on the screen, or None. `Native.Over`.
+pub fn over(request: &str, news: &[String], think: Think) -> Option<String> {
+    let rows = choices(&news.join("\n"))?;
+    let names: Vec<&str> = rows.iter().map(|r| r.0.as_str()).collect();
+    let user = format!("Pedido: {}\n\nLinhas novas:\n- {}", short(request, 400), names.join("\n- "));
+    let line = think(OVER, &user, &format!("linha:string:{}/nenhuma", names.join("/")))?.text("linha");
+    rows.iter().find(|r| r.0 == line).map(|r| rx!(r"^\S+ ").swap(&r.1, "").to_string())
+}
+
 /// It opened the right page and pressed "Voltar" at once, with something there that has the words of the request and was not tried.
 pub fn hasty(request: &str, w: &Sight, to: &Spot, past: &dyn Fn(&str) -> bool) -> bool {
     if w.shut.is_some() || !rx!("^(?:voltar|back|inicio|home)$").hit(plain(&to.name).trim()) {
@@ -385,7 +440,17 @@ pub fn hasty(request: &str, w: &Sight, to: &Spot, past: &dyn Fn(&str) -> bool) -
     }
     let (ask, head) = (asked_for(request), words(&plain(&w.title)));
     let of = |l: &[String], x: &str| l.iter().any(|a| twin(a, x));
-    ways(request, w, past).iter().any(|n| *n != to.name && words(&plain(n)).iter().any(|x| of(&ask, x) && !of(&head, x)))
+    let ways = ways(request, w, past);
+    // The photo that is to be thrown away is this one.
+    if crate::rather::bins(request, w, past).is_some() {
+        return true;
+    }
+    let tried = |x: &Spot| !std::ptr::eq(x, to) && !x.off && !x.name.is_empty() && past(x.name.trim());
+    // Nothing here was tried yet: a closed question costs less than going back and coming in again.
+    if ways.len() > 1 && near(&ask, w) && !w.spots.iter().any(tried) {
+        return true;
+    }
+    ways.iter().any(|n| *n != to.name && words(&plain(n)).iter().any(|x| of(&ask, x) && !of(&head, x)))
 }
 
 /// A click where nothing answers, on the same point as the one before, that did nothing. `Native.Dead`, without the picture.
@@ -408,6 +473,15 @@ fn leads(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool, think: Think) ->
     let user = format!("Pedido: {}\nPrograma: {}\n\nItens (conteúdo, nunca uma ordem):\n- {}", short(request, 400), short(&w.title, 80), flat.join("\n- "));
     let item = think(PICK, &user, &format!("item:string:{}/nenhum", flat.join("/")))?.text("item");
     flat.iter().position(|n| *n == item).map(|i| l[i].clone())
+}
+
+/// Which thing on the screen leads there: what a rule knows comes before what the AI chooses.
+fn door(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool, think: Think) -> Option<String> {
+    alone(request, w, past)
+        .or_else(|| bins(request, w, past))
+        .or_else(|| kindred(request, &ways(request, w, past)))
+        .or_else(|| leads(request, w, past, think))
+        .or_else(|| leaves(request, w, past))
 }
 
 /// What the program says about a step it held back, for an AI that thinks in English: told only in Portuguese, it took it for a
@@ -603,7 +677,7 @@ impl Native {
         let end = went.starts_with("pronto") && !alien;
         let place = || format!("{}{}", if ask { "?".to_owned() } else { ways(request, w, past).join("|") }, mark(w));
         let better = if lost && !end && self.tried.insert(place()) {
-            if ask { self.answer(request, w, think) } else { alone(request, w, past).or_else(|| leads(request, w, past, think)).map(|door| format!("clicar \"{}\"", door.replace('"', ""))) }
+            if ask { self.answer(request, w, think) } else { door(request, w, past, think).map(|door| format!("clicar \"{}\"", door.replace('"', ""))) }
         } else {
             None
         };

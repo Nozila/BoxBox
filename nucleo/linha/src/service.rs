@@ -36,7 +36,7 @@ fn version(told: &str) -> Option<(u32, u32)> {
 }
 
 /// Between quotes, as curl reads it.
-fn quoted(s: &str) -> String {
+pub(crate) fn quoted(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n").replace('\r', "\\r").replace('\t', "\\t"))
 }
 

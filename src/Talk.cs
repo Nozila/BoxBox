@@ -300,6 +300,18 @@ namespace BoxBox
         {
             return Day(d, now) + Lang.T(" às ") + Hour(d);
         }
+        const string Machine = @"(?<![\w/\\.:=""'-])(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d)(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:?\d\d)?)?(?![\w/\\:""'-]|\.\w)";
+        /// The dates that an AI copies as the computer writes them ("2026-12-31T19:00") become the ones people write ("31/12 às 19:00"). What is inside code, a link or the name of a file stays,
+        /// and so does everything when the person was the one who wrote a date like that or asked for the format.
+        public static string Human(string text, string asked, DateTime now)
+        {
+            if (string.IsNullOrEmpty(text) || !Regex.IsMatch(text, Machine) || Regex.IsMatch(asked ?? "", @"\d{4}-\d\d-\d\d|\biso\b|\bformat", RegexOptions.IgnoreCase)) return text; string[] parts = Regex.Split(text, @"(```.*?(?:```|$)|`[^`\n]*`)", RegexOptions.Singleline); for (int i = 0; i < parts.Length; i++) if (!parts[i].StartsWith("`")) parts[i] = Regex.Replace(parts[i], Machine, delegate(Match m)
+            {
+                DateTime d; bool timed = m.Groups[2].Success; if (!DateTime.TryParseExact(m.Groups[1].Value + (timed ? " " + m.Groups[2].Value : ""), timed ? "yyyy-MM-dd HH:mm" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d)) return m.Value;
+                string zone = m.Groups[3].Value; if (zone != "") { TimeSpan off = TimeSpan.Zero; if (zone != "Z") { int k = int.Parse(zone.Substring(1, 2)) * 60 + int.Parse(zone.Substring(zone.Length - 2)); if (k > 840) return m.Value; off = TimeSpan.FromMinutes(zone[0] == '-' ? -k : k); } d = new DateTimeOffset(d, off).LocalDateTime; }
+                return d.ToString(Math.Abs((d - now).TotalDays) < 180 ? Lang.F("dd/MM") : Lang.F("dd/MM/yyyy"), Lang.Culture) + (timed ? Lang.T(" às ") + Hour(d) : "");
+            }); return string.Concat(parts);
+        }
     }
 
     /// "põe leite e ovo na lista", "acabou o café", "o que tem na lista".

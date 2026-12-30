@@ -44,9 +44,17 @@ pub fn proper(what: &str) -> bool {
     !rx!(r"\b(?:nu|nua|nus|nuas|nude\w*|naked|pelad\w*|sem roupa|sem blusa|sem camisa|porno\w*|porn\w*|sex\w*|erotic\w*|hentai|nsfw|penis|vagina|vulva|topless|seios?|peitos? de fora|bunda|orgia|estupr\w*|lingerie)\b").hit(&plain(what))
 }
 
+/// "Abre o programa de pintura, que eu vou rabiscar uma ideia": who draws is the person. `Sketch.Theirs`.
+pub fn theirs(request: &str) -> bool {
+    rx!(r"\b(?:(?:vou|(?:ele|ela|a gente) vai|eles vao|elas vao|i'll|i will|i'm going to) |(?:pra|para) (?:eu|mim|ele|ela|eles|elas|gente|a gente|minha \w+|meu \w+) |(?:so|for) (?:i|me|her|him|we) (?:can |to )?)(?:(?:poder|tentar|ficar|try to) )?(?:desenhar|rabiscar|desenhando|rabiscando|draw|sketch)\b").hit(&plain(request))
+}
+
 /// What is asked to be drawn: "abre o paint e desenha uma gota de água" gives "uma gota de água". "cria uma imagem de um gato" is something
 /// else, a file ready to use. `Sketch.Wanted` of src/Sketch.cs.
 pub fn asked(request: &str) -> Option<String> {
+    if theirs(request) {
+        return None;
+    }
     let mut r = request.to_owned();
     if rx!(r"\b(?:paint|canvas|krita|gimp)\b").hit(&plain(request)) {
         // In a program for drawing, "faz um carro" is to draw it.
