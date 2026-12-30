@@ -141,6 +141,8 @@ mod tests {
         let lost: Vec<&String> = all.iter().filter(|s| !same(s)).collect();
         assert!(lost.is_empty(), "sem inglês: {lost:#?}");
         let (common, _) = EN.split_once("\n#").expect("two parts");
+        // On Windows the lines may come with two signs at their end.
+        let common = common.trim_end_matches('\r');
         for (k, v) in read(common) {
             assert_eq!(theirs.get(&k), Some(&v), "{k}");
         }
