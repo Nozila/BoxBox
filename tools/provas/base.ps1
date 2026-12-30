@@ -66,7 +66,7 @@ $CAMPO = '^Mensagem para o Box Box$'
 function Manda($frase) { Frente; [void](Clica $CAMPO 'Edit'); Start-Sleep -Milliseconds 200; [Mao]::Aperta(0x11, 0x41); [Mao]::Escreve($frase); Start-Sleep -Milliseconds 300; [void](Clica '^Enviar$' 'Button'); Diz "mandei: $frase" }
 # Há um pedido na tela enquanto este arquivo existe; e a conversa ainda pensa enquanto a IA não devolveu.
 # Tudo o que há nas janelas do Box Box, também o que ficou fora da vista por estar mais abaixo na página.
-function Ve-Tudo { foreach ($w in @(Janelas)) { try { foreach ($e in $w.FindAll('Subtree', $TUDO)) { try { $c = $e.Current; if ($c.Name) { [pscustomobject]@{ Nome = $c.Name; Tipo = $c.ControlType.ProgrammaticName -replace '^ControlType\.', ''; E = $e } } } catch { } } } catch { } } }
+function Ve-Tudo { foreach ($w in @(Janelas)) { try { foreach ($e in $w.FindAll('Subtree', $TUDO)) { try { $c = $e.Current; if ($c.Name -and -not $c.BoundingRectangle.IsEmpty) { [pscustomobject]@{ Nome = $c.Name; Tipo = $c.ControlType.ProgrammaticName -replace '^ControlType\.', ''; E = $e } } } catch { } } } catch { } } }
 function Aperta-Calado($x) { $x.E.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 # Abre todas as partes dobradas da página, sem mexer no mouse.
 function Desdobra { for ($i = 0; $i -lt 25; $i++) { $d = @(Ve-Tudo | Where-Object { $_.Tipo -eq 'Button' -and $_.Nome -match '\. Fechado$' }) | Select-Object -First 1; if (-not $d) { break }; try { Aperta-Calado $d } catch { break }; Start-Sleep -Milliseconds 350 } }

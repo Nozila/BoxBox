@@ -9586,3 +9586,5 @@ Nesta conversa eu não fiz nada na tela. O último trabalho foi na conversa “	
 Nesta conversa eu não travei em nada. O que parou foi na conversa “	I didn't get stuck on anything in this conversation. What stopped was in the conversation “
 Quer que eu abra essa conversa?	Do you want me to open that conversation?
 Abri a conversa. 	I opened the conversation. 
+Desenhei 	I drew 
+ O menor intervalo é de 5 minutos.	 The shortest interval is 5 minutes.
