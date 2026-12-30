@@ -38,3 +38,10 @@ talk:varias:w=1920:h=1040 pt
 games:bfsel:mudo pt
 games:bfsel:mudo:graficos pt
 hud pt
+talk:larguras
+talk:steps:larguras pt
+day:agenda:larguras
+day:larguras pt
+now:gta:larguras pt
+machine:larguras
+games:bfsel:mudo:larguras pt
