@@ -36,7 +36,7 @@ cams:jeito=b:foco=quieto:h=1200 pt
 cams:jeito=b:foco=fora:h=1200 pt
 cams:jeito=b:foco=caminho:light:h=1400 pt
 cams:jeito=b:foco=caminho:w=900:h=1900 pt
-cams:jeito=b:foco=caminho:w=1920:h=1040 pt
+cams:jeito=b:foco=caminho:w=1920:h=1400 pt
 cams:jeito=b:muitos:h=1700 pt
 cams:jeito=b:muitos:foco=evento:h=1700 pt
 cams:jeito=b:falha:h=1200 pt
