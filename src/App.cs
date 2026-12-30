@@ -45,7 +45,7 @@ namespace BoxBox
             { Grid veil = Get<Grid>("Veil"), pages = Get<Grid>("Pages"); Brush mask = veil.OpacityMask; veil.OpacityMask = null; pages.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(delegate { Brush want = Glass.Still(pages) ? null : mask; if (veil.OpacityMask != want) veil.OpacityMask = want; })); } if (sample != null) diary = SampleDiary(); Theme(); DrawKeys(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); WireRenew(); WireShelf(); if (sample != null) Shelve(SampleOwned(), 0); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); diary.Goals = SampleGoals(); ledger = SampleLedger(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
             preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); }; if (!example) Glide.Away = delegate { return Window.WindowState == WindowState.Minimized || Glide.Covered(new WindowInteropHelper(Window).Handle); };
             // Full rate only while someone is using the window, slow behind other programs, stopped when minimized.
-            Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); Awake(true); };
+            Window.Activated += delegate { preview.Interval = TimeSpan.FromMilliseconds(66); Awake(true); Refresh_(); };
             Window.Deactivated += delegate { preview.Interval = TimeSpan.FromMilliseconds(250); Awake(false); };
             preview.Start();
         }
@@ -192,7 +192,7 @@ namespace BoxBox
         void Page(string to)
         {
             to = Known(to); string left = page; bool moved = page != to; page = to; if (moved) Glide.Arriving(); string tab = TabOf(to); stayed[tab] = to; loading = true; loading = false; Marks_(); if (moved) { dayReply = dayAsked = null; shownTalk = null; mindNote = null; mindEdit = null; if (to == "talk") TalkHome(false); }
-            foreach (string p in Names) Named(p).Visibility = If(p == to); numbers = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud" || to == "reels"; Reads_(); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; Tucks_(); Sought_(); if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
+            foreach (string p in Names) Named(p).Visibility = If(p == to); numbers = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud" || to == "reels"; Reads_(); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; Tucks_(); Sought_(); if (moved) Refresh_(); if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
             if (!moved || !Moves) return;
             Glide.Enter(Named(to), Side_(left, to));
         }
