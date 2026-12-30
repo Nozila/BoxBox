@@ -86,13 +86,14 @@ namespace BoxBox
         FormattedText Words(string s, string color) { return new FormattedText(s, Lang.Culture, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text, Segoe UI"), 12, TryFindResource(color) as Brush, VisualTreeHelper.GetDpi(this).PixelsPerDip); }
         protected override void OnRender(DrawingContext d)
         {
-            double w = ActualWidth, h = ActualHeight - 22; if (w < 100 || h < 20) return; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); double step = w / Days, wide = Math.Min(24, step - 5); int at = over < 0 ? -1 : (int)(over / step), here = 0;
+            double w = ActualWidth, h = ActualHeight - 22; if (w < 100 || h < 20) return; d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, ActualHeight)); double step = w / Days, wide = Math.Min(24, step - 5); int at = over < 0 ? -1 : (int)(over / step), here = 0, high = 4; foreach (Failure f in all) high = Math.Max(high, all.FindAll(delegate(Failure g) { return g.When.Date == f.When.Date; }).Count); high = Math.Min(high, Math.Max(1, (int)(h / 11))); double each = (h - 6) / high; // the fullest day fills the height, so that few falls are still read from afar
             for (int i = 0; i < Days; i++)
             {
-                DateTime day = end.AddDays(i - Days + 1); double x = i * step + (step - wide) / 2; List<Failure> l = all.FindAll(delegate(Failure f) { return f.When.Date == day; }); l.Sort(delegate(Failure a, Failure b) { return string.CompareOrdinal(Ink(a.Kind), Ink(b.Kind)); }); if (i == at) here = l.Count; d.DrawRoundedRectangle(TryFindResource(i == at ? "Chosen" : "Fill") as Brush, null, new Rect(x, 0, wide, h), 5, 5);
-                int most = Math.Max(1, (int)(h / 11)), n = Math.Min(most, l.Count); for (int k = 0; k < n; k++) d.DrawRoundedRectangle(TryFindResource(Ink(l[k].Kind)) as Brush, null, new Rect(x + 3, h - 3 - (k + 1) * 10 + 2, wide - 6, 8), 2.5, 2.5);
+                DateTime day = end.AddDays(i - Days + 1); double x = i * step + (step - wide) / 2; List<Failure> l = all.FindAll(delegate(Failure f) { return f.When.Date == day; }); l.Sort(delegate(Failure a, Failure b) { return string.CompareOrdinal(Ink(a.Kind), Ink(b.Kind)); }); if (i == at) here = l.Count; if (i == at) d.DrawRoundedRectangle(TryFindResource("Fill") as Brush, null, new Rect(x - 2, 0, wide + 4, h), 6, 6); d.DrawRoundedRectangle(TryFindResource(l.Count > 0 ? "SoftText" : "Track") as Brush, null, new Rect(x, h - 3, wide, 3), 1.5, 1.5);
+                int n = Math.Min(high, l.Count); for (int k = 0; k < n; k++) d.DrawRoundedRectangle(TryFindResource(Ink(l[k].Kind)) as Brush, null, new Rect(x, h - 6 - (k + 1) * each + 3, wide, Math.Max(4, each - 3)), 4, 4);
                 if (at < 0 && (i == 0 || i == Days / 2 || i == Days - 1)) { FormattedText t = Words(i == Days - 1 ? Lang.T("Hoje") : day.ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.'), "SoftText"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, x + wide / 2 - t.Width / 2)), h + 6)); }
             }
+            if (all.Count == 0) { FormattedText calm = Words(Lang.T("Nenhuma queda em 30 dias"), "SoftText"); calm.SetFontSize(20); d.DrawText(calm, new Point((w - calm.Width) / 2, (h - calm.Height) / 2)); }
             if (at >= 0 && at < Days) { FormattedText t = Words(end.AddDays(at - Days + 1).ToString(Lang.F("d 'de' MMM"), Lang.Culture).TrimEnd('.') + ": " + here, "Text"); d.DrawText(t, new Point(Math.Max(0, Math.Min(w - t.Width, (at + .5) * step - t.Width / 2)), h + 6)); }
         }
     }

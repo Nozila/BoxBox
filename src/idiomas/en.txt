@@ -8016,3 +8016,9 @@ Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
 O que vale mudar entre um e outro	What is worth changing between the two
 Gráficos do jogo	Game graphics
 Na Biblioteca, em cada jogo.	In the Library, for each game.
+O Windows também guarda as quedas	Windows also keeps the crashes
+Histórico de confiabilidade	Reliability history
+Dia por dia, o que travou ou fechou.	Day by day, what froze or closed.
+O Windows não abriu essa janela.	Windows did not open that window.
+Visualizador de eventos	Event Viewer
+Os registros completos, com os códigos.	The full records, with the codes.
