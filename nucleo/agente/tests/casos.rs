@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, cutout, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, checks, collage, course, cutout, detour, direct, easel, flair, grain, hope, inquiry, keen, letters, lists, method, money, native, near, page, papers, parts, photo, preview, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, sight, steps, strokes, sums, svg, talk, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -971,8 +971,24 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "guarda" => yes(voice::of(s(0), s(1), &spoken(s(2)), &home(false))),
         "perfil" => yes(voice::gave(s(0), s(1), &spoken(s(2)), &home(false))),
         "orçamento" => yes(voice::gave_amount(s(0).parse().expect("an amount"), s(1), &spoken(s(2)))),
+        "quem vem depois" => sequel::beside(s(0), s(1)),
+        "a outra data" => sequel::turn(s(0), s(1), s(2)),
+        "linha copiada errada" => sequel::real(s(0), s(1)),
+        "pede conta" => yes(sequel::reckons(s(0))),
+        "números da tela" => Some(sequel::figures(s(0)).iter().map(figure).collect::<Vec<_>>().join("; ")).filter(|l| !l.is_empty()),
+        "conta da tela" => {
+            let l = sequel::figures(s(1));
+            let of = |i: usize| s(i).split(',').filter_map(|n| l.get(n.parse::<usize>().ok()?).cloned()).collect::<Vec<_>>();
+            let (whole, mut parts) = (of(2).pop(), of(3));
+            let whole = if s(0) == "diferença" { whole.map(|w| sequel::total(w, &mut parts)) } else { whole };
+            sequel::sum(s(0), whole.as_ref(), &parts)
+        }
         _ => panic!("nobody answers {what}"),
     }
+}
+
+fn figure(f: &sequel::Figure) -> String {
+    format!("{} = {} {}", f.name, f.value.normalize(), f.unit).trim_end().to_owned()
 }
 
 /// "eu: moro em Recife|ia: que bom": the last lines of a conversation.

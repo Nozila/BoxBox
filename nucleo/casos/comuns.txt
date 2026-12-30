@@ -429,3 +429,58 @@ escrever Código da família | ••••	número coberto	escrever Código da 
 a senha é ••••	número coberto	a senha é 1234
 meu pin: •••• e o ano 2026	número coberto	meu pin: 987654 e o ano 2026
 são 4321 pontos	número coberto	são 4321 pontos
+# o que o programa confere por si, sem depender do modelo: a ordem da lista, a próxima data, a linha copiada e a conta
+?	quem vem depois	quem fala logo depois do Caio no sarau?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	quem vem antes do Caio?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	who comes right after Nina?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	quem fala depois da Bia?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	quem fala antes da Nina?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	quem fala depois do Leo?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	quem é o Caio?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	que dia é depois do Caio?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	e quem entra imediatamente após a Nina?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	qual toca logo depois da Nina?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	qual é a música depois da Nina?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	quem fala depois do Caio?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Nina, conto\n3 item 2. Caio, poema\n4 item 7. Bia, música\n5 botão Avisar
+?	quem vem depois	quem fala depois do Caio?	Janela: a.exe - Sarau\n1 texto Hoje às 19h\n2 item 1. Caio, conto\n3 item 2. Caio, poema\n4 item 3. Bia, música\n5 botão Avisar
+?	quem vem depois	que remédio eu tomo depois do almoço?	Janela: x\n1 item Almoço, vitamina\n2 item Jantar, xarope
+?	quem vem depois	quem fala depois do Caio?	Janela: x\n1 item Caio 10:00\n2 item Bia 09:00
+?	quem vem depois	quem fala depois do Caio?	Janela: x\n1 item Caio 10:00\n2 item Bia 11h30
+?	quem vem depois	quem fala depois do Caio?	Janela: x\n1 item Caio\n2 texto Intervalo\n3 item Bia
+?	a outra data	quando eu preciso levar na revisão?	Última revisão: 04/08	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	quando foi a revisão?	04/02	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	quando eu preciso levar na revisão?	04/02	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	quando foi a revisão?	04/08	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	qual a placa?	04/08	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	quando é a próxima revisão?	É em 04/08	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	when is the next revisão due?	04/08	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próxima revisão: 04/02\n3 texto Placa: ABC
+?	a outra data	quando eu preciso levar na revisão?	04/08	Janela: a.exe - Van\n1 texto Última revisão: 04/08\n2 texto Próximo pneu: 04/02\n3 texto Placa: ABC
+?	linha copiada errada	Itens em oferta: sem troagem	Janela: a.exe - Regras\n1 texto Itens sem uso: troca em até 30 dias\n2 texto Itens em oferta: sem troca\n3 texto Itens com defeito: troca em até 90 dias
+?	linha copiada errada	Itens em oferta: com troca	Janela: a.exe - Regras\n1 texto Itens sem uso: troca em até 30 dias\n2 texto Itens em oferta: sem troca\n3 texto Itens com defeito: troca em até 90 dias
+?	linha copiada errada	Itens sem uso: troca em até 40 dias	Janela: a.exe - Regras\n1 texto Itens sem uso: troca em até 30 dias\n2 texto Itens em oferta: sem troca\n3 texto Itens com defeito: troca em até 90 dias
+?	linha copiada errada	Entrega grátis no sábado	Janela: a.exe - Regras\n1 texto Itens sem uso: troca em até 30 dias\n2 texto Itens em oferta: sem troca\n3 texto Itens com defeito: troca em até 90 dias
+?	linha copiada errada	Itens com defeito: troca em ate 90 dia	Janela: a.exe - Regras\n1 texto Itens sem uso: troca em até 30 dias\n2 texto Itens em oferta: sem troca\n3 texto Itens com defeito: troca em até 90 dias
+?	linha copiada errada	oferta	Janela: a.exe - Regras\n1 texto Itens sem uso: troca em até 30 dias\n2 texto Itens em oferta: sem troca\n3 texto Itens com defeito: troca em até 90 dias
+?	pede conta	quantos convidados ainda não responderam?
+?	pede conta	quanto deu tudo ao todo?
+?	pede conta	quantos pontos a mais ela fez?
+?	pede conta	quantos convidados vão?
+?	pede conta	que horas falta para sair?
+?	pede conta	qual o total do pedido?
+?	pede conta	how many are left?
+?	números da tela	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 item 3. Vaso, tamanho 2
+?	números da tela	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04
+?	números da tela	Janela: x\n1 texto Terra 10 kg; 3 sacos\n2 texto Loja aberta 9h às 18h\n3 item Desconto 15%\n4 item Vaso: 4 | Pá: 2
+?	números da tela	Janela: x\n1 botão Regar 3\n2 texto Nada
+?	conta da tela	diferença	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04	0	1,2
+?	conta da tela	diferença	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04	1	0,2
+?	conta da tela	soma	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04		1,2
+?	conta da tela	diferença	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04		1
+?	conta da tela	soma	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04		1
+?	conta da tela	diferença	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04	2	2
+?	conta da tela	nenhuma	Janela: a.exe - Passeio\n1 texto Convidados: 30\n2 texto Vão: 17\n3 texto 5 desistiram\n4 texto Saída 09:30, dia 12/04	0	1
+?	conta da tela	soma	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg		0,1
+?	conta da tela	diferença	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg	0	1
+?	conta da tela	soma	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg		0,2
+?	conta da tela	soma	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg		2,3
+?	conta da tela	diferença	Janela: x\n1 item Adubo, R$ 1.250,50\n2 item Regador, R$ 49,50\n3 texto Peso 12 kg\n4 texto Areia 3 kg	3	2

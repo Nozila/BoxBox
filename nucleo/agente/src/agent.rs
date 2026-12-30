@@ -29,6 +29,7 @@ use crate::proofs::{bare, hollow, payload};
 use crate::routine::{self, Routine};
 use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
+use crate::sequel::{reckon, Reckoned};
 use crate::sight::{close, find, get, list, mark, number};
 use crate::steps::{opened, Line};
 use crate::talk::{list as listed, lower, upper};
@@ -2041,6 +2042,18 @@ impl<'a> Agent<'a> {
             return Ok(self.wait(t, format!("quis terminar -> nada do que foi feito nem da tela fala desta parte do pedido: “{}”", short(&part, 80))));
         }
         let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();
+        if asking {
+            match reckon(mind, &request, &text, &all(&page.seen)) {
+                Some(Reckoned::Is(sum)) => {
+                    a.end = Some(sum);
+                    return Ok(Next::Leave);
+                }
+                Some(Reckoned::Part) if t.doubts.insert("conta".to_owned()) => {
+                    return Ok(self.wait(t, format!("quis responder “{}” -> esse número é só uma das partes, e a pergunta pede uma conta com os números da tela: faça a conta e responda com o resultado", short(&text, 90))));
+                }
+                _ => {}
+            }
+        }
         // Which one is the last, and yes or no, are not left to the way it was said.
         if t.small && asking && !text.is_empty() {
             let whole = all(&page.seen);

@@ -55,6 +55,7 @@ pub mod relief;
 pub mod retouch;
 pub mod routine;
 pub mod runner;
+pub mod sequel;
 pub mod shapes;
 pub mod sight;
 pub mod steps;

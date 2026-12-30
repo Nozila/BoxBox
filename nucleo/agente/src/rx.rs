@@ -148,6 +148,7 @@ mod tests {
             include_str!("strokes.rs"),
             include_str!("sums.rs"),
             include_str!("svg.rs"),
+            include_str!("sequel.rs"),
             include_str!("talk.rs"),
             include_str!("twice.rs"),
             include_str!("veil.rs"),

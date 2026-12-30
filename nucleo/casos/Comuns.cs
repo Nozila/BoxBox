@@ -215,6 +215,16 @@ namespace BoxBox
                         DateTime at = new DateTime(2026, 12, 29, 15, 0, 0); DateTime? t = Relief.Until(new AiError(int.Parse(a(0))) { Pause = int.Parse(a(1)), Daily = a(2) == "dia" }, int.Parse(a(3)), int.Parse(a(4)), at);
                         return t == null ? null : t.Value.Year == 9999 ? "nunca" : ((long)(t.Value - at).TotalSeconds).ToString();
                     }
+                case "quem vem depois": return Sequel.Beside(a(0), a(1));
+                case "a outra data": return Sequel.Turn(a(0), a(1), a(2));
+                case "linha copiada errada": return Sequel.Real(a(0), a(1));
+                case "pede conta": return Wits.Reckons(a(0)) ? "sim" : "não";
+                case "números da tela": { List<string> l = Wits.Figures_(a(0)).ConvertAll<string>(delegate(object[] o) { return (o[0] + " = " + ((decimal)o[1]).ToString("0.##", CultureInfo.InvariantCulture) + " " + o[2]).TrimEnd(); }); return l.Count == 0 ? null : string.Join("; ", l.ToArray()); }
+                case "conta da tela":
+                    {
+                        List<object[]> l = Wits.Figures_(a(1)); Func<string, List<object[]>> of = delegate(string s) { List<object[]> got = new List<object[]>(); foreach (string n in s.Split(',')) { int i; if (int.TryParse(n, out i) && i < l.Count) got.Add(l[i]); } return got; };
+                        List<object[]> one = of(a(2)), parts = of(a(3)); object[] whole = one.Count == 0 ? null : one[one.Count - 1]; if (a(0) == "diferença") whole = Sequel.Whole(whole, parts); return Wits.Sum(a(0), whole, parts);
+                    }
             }
             throw new ArgumentException("nobody answers " + what);
         }
