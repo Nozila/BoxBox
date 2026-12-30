@@ -8087,3 +8087,80 @@ Vídeos do gravador do Windows	Videos from the Windows recorder
 Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
 A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
 não mexi em nada, e não deu para conferir se já estava assim	I did not touch anything, and could not check whether it was already like that
+A curva desta placa mudou desde o desenho, talvez com o driver. Desenhe de novo.	The curve of this card has changed since you drew it, maybe with the driver. Draw it again.
+Esta placa só troca isso depois de reiniciar. Como o ajuste é só do jogo, deixei no original.	This card only changes that after a restart. As the setting is only for the game, I left the original.
+Curva de voltagem	Voltage curve
+Clock mínimo	Minimum clock
+Limite de corrente	Current limit
+Impede o clock de cair em cena leve. Mais alto, mais calor.	Keeps the clock from dropping in light scenes. Higher, more heat.
+Quanta corrente a placa pode puxar. Menos, menos calor nos picos.	How much current the card may draw. Less, less heat at the peaks.
+Clock mínimo, a mais ou a menos	Minimum clock, more or less
+Quanto clock a placa faz em cada voltagem. Tracejado: a de fábrica. Com a curva, o clock a mais acima não entra.	How much clock the card reaches at each voltage. Dashed: the factory one. With the curve, the extra clock above is not used.
+A tela acompanha o ritmo do jogo. Vale em todas as telas da placa que têm isso.	The screen follows the pace of the game. It applies to every screen of the card that has it.
+Escala por pixels inteiros	Whole pixel scaling
+Aumenta jogos antigos sem borrar.	Enlarges old games without blur.
+Cor da tela	Screen color
+Mais viva ou mais apagada, pelo próprio driver.	More vivid or more muted, by the driver itself.
+A tela acompanha o ritmo do jogo. As opções com limite servem para tela que pisca.	The screen follows the pace of the game. The limited options are for a screen that flickers.
+Faixa inteira da tela	The whole range of the screen
+Pouco limitada	Slightly limited
+Bem limitada	Very limited
+Como a tela pede	As the screen asks
+própria	custom
+os ajustes do processador	the processor settings
+o ajuste da placa: 	the card setting: 
+ depois de 	 after 
+ ganhou processador	 got more processor
+ perdeu processador	 lost processor
+: sem diferença provada no processador	: no proven difference in the processor
+: ainda não dá para comparar o processador	: the processor cannot be compared yet
+ sem a mudança	 without the change
+ com ela	 with it
+Mudança: 	Change: 
+. Faltam 	. Missing: 
+, de 10 minutos ou mais e sem limite de FPS.	, of 10 minutes or more and without an FPS limit.
+Clock no jogo: 	Clock in the game: 
+), valor do meio de 	), middle value of 
+ sem e 	 without and 
+ com.	 with.
+ Calor: 	 Heat: 
+ No FPS, nada que as partidas provem.	 In FPS, nothing the matches can prove.
+ Isso ainda cabe no que muda de uma partida para outra.	 That still fits what changes from one match to another.
+ Por acaso, isso apareceria em menos de 1 a cada 	 By chance, this would show up in fewer than 1 in every 
+ comparações.	 comparisons.
+ No mesmo período também mudou: 	 In the same period this also changed: 
+ As partidas de um lado vieram todas antes das do outro, então calor do ambiente e mapa também podem pesar.	 The matches of one side all came before the other ones, so room heat and map may also weigh in.
+ Conta só as de código 	 Only counts the ones with code 
+ h com a placa ocupada	 h with the card busy
+ h ligado	 h turned on
+sem um momento provado em que o ritmo mudou	without a proven moment when the pace changed
+ quedas separadas em 	 separate crashes in 
+, num ritmo que o acaso explica. Nenhuma mudança do computador pode ser culpada só pela data.	, at a pace that chance explains. No change on the computer can be blamed by its date alone.
+ficaram mais frequentes entre 	became more frequent between 
+ficaram mais raras entre 	became rarer between 
+. Depois: 	. After: 
+ Nada do que acompanho mudou nesse intervalo.	 Nothing I follow changed in that interval.
+ Nesse intervalo só mudou: 	 In that interval only this changed: 
+ Nesse intervalo mudaram: 	 In that interval these changed: 
+. Pelas quedas, não dá para separar um do outro.	. The crashes alone cannot tell one from the other.
+O Windows decide	Windows decides
+Placa que o jogo usa	Card the game uses
+Em computador com duas placas, o jogo às vezes abre na mais fraca.	On a computer with two cards, the game sometimes opens on the weaker one.
+A mais forte	The stronger one
+A mais econômica	The one that saves power
+Otimizar jogo em janela	Optimize windowed games
+Menos atraso em janela e sem borda, nos jogos de DirectX 10 e 11.	Less delay in windowed and borderless modes, in DirectX 10 and 11 games.
+Taxa variável pelo Windows	Variable rate by Windows
+Vale para todos os jogos. Leva G-SYNC e FreeSync a jogos que não pedem isso sozinhos.	Applies to every game. Brings G-SYNC and FreeSync to games that do not ask for them.
+Ajustes do Windows para o jogo	Windows settings for the game
+Não consegui ler os ajustes do Windows	I could not read the Windows settings
+O Windows não deixou abrir essa parte do registro.	Windows did not allow opening that part of the registry.
+ guardado no Windows e conferido.	 saved in Windows and checked.
+O Windows não guardou essa mudança.	Windows did not keep this change.
+São os mesmos dos Ajustes do Windows, em Tela e Elementos gráficos. Valem na próxima vez que o jogo abrir.	They are the same as in Windows Settings, under Display and Graphics. They apply the next time the game opens.
+ h com a placa ocupada. Depois: 	 h with the card busy. After: 
+Ventoinhas no automático	Fans on automatic
+Ventoinhas sempre no máximo	Fans always at maximum
+Ventoinhas pelo calor	Fans by heat
+Teto do processador em 	Processor ceiling at 
+Teto do processador desligado	Processor ceiling off

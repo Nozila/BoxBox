@@ -2,9 +2,10 @@
 
 O Box Box acessa a internet quando você pede, liga ou abre algo que precisa dela. Três coisas vêm sozinhas e nascem ligadas, cada uma com a sua chave em Ajustes: a versão nova do Box Box, a lista de lugares dos salvos e as novidades de drivers, jogos e modelos. O resto nasce desligado ou depende de um pedido seu:
 
-- **Procurar novidades sozinho**. Sem jogo aberto e com limite de vezes, pergunta se há driver novo, no site da NVIDIA e no Windows Update, versão nova dos jogos, na Steam, e modelos novos, no serviço de IA que você escolheu. O que vai em cada pedido está abaixo. Nenhum driver é baixado ou instalado.
+- **Procurar novidades sozinho**. Sem jogo aberto e com limite de vezes, pergunta se há driver novo, no site da NVIDIA, no Windows Update e, em computadores ASUS e Lenovo, no site do fabricante, versão nova dos jogos, na Steam, e modelos novos, no serviço de IA que você escolheu. O que vai em cada pedido está abaixo. Nenhum driver é baixado ou instalado.
 
 - **Procurar atualização**, no driver da NVIDIA. O pedido vai para o site da NVIDIA e leva a família da placa e a versão do Windows. O Box Box não baixa nem instala o driver.
+- **Procurar drivers**, em Desempenho. O pedido vai para o Windows Update e, em computador ou placa-mãe da ASUS ou da Lenovo, também para o site do fabricante, com o modelo do computador. Nada é baixado nem instalado.
 - **Previsão do tempo**, na conversa. O nome da cidade que você escreveu vai para o Open-Meteo.
 - **Cotação**, na conversa. A sigla da moeda vai para a AwesomeAPI.
 - **Reconhecimento de voz**. O download vem do GitHub do Vosk e do site alphacephei.com. Depois disso funciona sem internet.

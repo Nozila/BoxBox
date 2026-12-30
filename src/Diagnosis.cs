@@ -122,12 +122,20 @@ namespace BoxBox
             bool any = Note(l, "bios", bios, null, now, "BIOS " + bios, true); if (ram > 0) { string gb = Math.Round(ram).ToString("0"); any |= Note(l, "ram", gb, null, now, gb + Lang.T(" GB de memória"), true); }
             foreach (KeyValuePair<string, GameInfo> g in games ?? new Dictionary<string, GameInfo>()) if (g.Value != null && !string.IsNullOrEmpty(g.Value.Path)) try { FileInfo f = new FileInfo(g.Value.Path); if (!f.Exists) continue; DateTime at = f.LastWriteTime <= now && (now - f.LastWriteTime).TotalDays < 3 ? f.LastWriteTime : now; any |= Note(l, "versao:" + g.Key, f.Length + "|" + f.LastWriteTimeUtc.ToString("yyyyMMddHHmm"), null, at, Lang.T("atualização de ") + (g.Value.Name ?? g.Key), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (ArgumentException) { } catch (NotSupportedException) { } return any;
         }
+        /// What a person changes at will and has no part in a fall by itself. It only counts for the comparison of the processor.
+        internal static bool Light(string kind) { return kind == "ventoinha" || kind == "modo"; }
+        /// The choices that may give the processor more or less room.
+        internal static bool Room(List<Change> l, Config c, DateTime now)
+        {
+            string[] fans = { Lang.T("Ventoinhas no automático"), Lang.T("Ventoinhas no máximo durante o jogo"), Lang.T("Ventoinhas sempre no máximo"), Lang.T("Ventoinhas pelo calor") }, modes = { Lang.T("Modo Silencioso"), Lang.T("Modo Economia"), Lang.T("Modo Desempenho"), Lang.T("Modo Entretenimento") };
+            bool any = Note(l, "teto", c.Thermostat ? c.Ceiling.ToString() : "0", null, now, c.Thermostat ? Lang.T("Teto do processador em ") + c.Ceiling + " °C" : Lang.T("Teto do processador desligado"), true); if (c.FanMode >= 0 && c.FanMode < fans.Length) any |= Note(l, "ventoinha", c.FanMode.ToString(), null, now, fans[c.FanMode], true); if (c.PowerMode >= 0 && c.PowerMode < modes.Length) any |= Note(l, "modo", c.PowerMode.ToString(), null, now, modes[c.PowerMode], true); return any;
+        }
         static string Bios() { using (Microsoft.Win32.RegistryKey k = Open(@"HARDWARE\DESCRIPTION\System\BIOS")) return k == null ? null : k.GetValue("BIOSVersion") as string; }
         public static void Update(string file, Config c, DateTime now)
         {
             List<Change> l = Load(file); bool first = l.Count == 0; DateTime d, w; string driver = Driver(out d), windows = Windows(out w); bool any = Note(l, "driver", driver, null, d > DateTime.MinValue && d <= now ? d : now, Lang.T("Driver da NVIDIA ") + driver);
             any |= Note(l, "motor", Motor.Nvidia ? "nvidia" : "comum", "comum", now, Motor.Nvidia ? Lang.T("Motor da NVIDIA na IA local") : Lang.T("Motor comum na IA local")); any |= Note(l, "windows", windows, null, first && w > DateTime.MinValue ? w : now, "Windows " + windows); int offset = c.GpuTune ? c.GpuOffset : 0;
-            any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); Others(l, now, ref any); any |= Pieces(l, Bios(), Monitor.Ram(), Shelf.Read(Path.Combine(Path.GetDirectoryName(file), "jogos.json")), now); if (any) Store.Write(file, new JavaScriptSerializer().Serialize(l));
+            any |= Note(l, "undervolt", offset.ToString(), "0", now, offset == 0 ? Lang.T("Undervolt desligado") : Lang.T("Undervolt em +") + offset + " MHz"); any |= Note(l, "steady", c.Steady ? "1" : "0", "0", now, c.Steady ? Lang.T("Modo estabilidade ligado") : Lang.T("Modo estabilidade desligado")); Others(l, now, ref any); any |= Room(l, c, now); any |= Pieces(l, Bios(), Monitor.Ram(), Shelf.Read(Path.Combine(Path.GetDirectoryName(file), "jogos.json")), now); if (any) Store.Write(file, new JavaScriptSerializer().Serialize(l));
         }
     }
 
@@ -206,7 +214,7 @@ namespace BoxBox
         }
         void Split(List<Change> changes, Dictionary<string, Day> days, List<DateTime> starts, DateTime now, DateTime begin)
         {
-            List<Change> l = changes.FindAll(delegate(Change c) { return c.When <= now && c.When >= begin && !c.First && !c.Kind.StartsWith("versao:"); }); l.Sort(delegate(Change a, Change b) { return a.When.CompareTo(b.When); }); for (int i = 0; i < l.Count; )
+            List<Change> l = changes.FindAll(delegate(Change c) { return c.When <= now && c.When >= begin && !c.First && !c.Kind.StartsWith("versao:") && !Changes.Light(c.Kind); }); l.Sort(delegate(Change a, Change b) { return a.When.CompareTo(b.When); }); for (int i = 0; i < l.Count; )
             {
                 Period p = new Period(); p.From = l[i].When; List<string> t = new List<string>(); DateTime last = p.From; for (; i < l.Count && (l[i].When - p.From).TotalHours < 12; i++) { t.Add(l[i].Text); last = l[i].When; } p.From = last; p.Title = string.Join(Lang.T(" e "), t.ToArray()); Periods.Add(p);
             }
