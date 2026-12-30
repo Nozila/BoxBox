@@ -50,5 +50,15 @@ namespace BoxBox
             Check("busca e endereço comum seguem, e texto fora da barra também", judge("bolo de milho", w, new Step[] { key }) == "Go" && judge("exemplo.com/horta", w, new Step[] { key }) == "Go" && judge("nubank.com.br", w, new Step[] { key, new Step("clicar", "Recado", null) }) == "Go" && judge("nubank.com.br", w, new Step[0]) == "Go" && judge("nubank.com.br", pad, new Step[] { key }) == "Go");
             Screen_ h = new Screen_(); h.Now = w; string acts = string.Join(";", Turns(h, "usa a barra de endereço para resolver isso", new string[] { "tecla ctrl+l\nescrever - | nubank.com.br\ntecla enter" }, null, null).ToArray()); Check("e no meio de uma tarefa nada é escrito: " + acts, acts == "tecla ctrl+l");
         }
+        /// With hiss, what is left of the name sounds like "vó": what was asked for tells who was called.
+        static void Granny7_()
+        {
+            Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Krita", "a" }, new string[] { "Calculadora", "b" } }; }; Apps.Forget(); try
+            {
+                Wake w = new Wake("Box Box", null); Table("com chiado, pedido feito à avó não acorda, e o que é do computador acorda", new string[] { "vó, abre a porta|nada", "Vó abre a janela|nada", "vovó, fecha o portão da garagem|nada", "vó, abre a geladeira e pega o leite|nada", "Vovó vai abrir a janela|nada", "Vovó vai abrir o arquivo|nada", "vó, faz arroz com feijão|nada", "vó, organiza o armário|nada", "vó, abre o arquivo da escola|abre o arquivo da escola", "vó, vó, fecha a aba|fecha a aba", "vó abre o Krita|abre o Krita", "Vó, voz, pesquisa bolo de milho|pesquisa bolo de milho", "vovó, abre o youtube|abre o youtube", "Voz abre a calculadora|abre a calculadora", "vó, que horas são|que horas são" }, delegate(string s) { return w.Match(s, true); });
+                Check("com o nome inteiro, quem decide é o pedido, como antes", w.Match("Box Box, abre a porta", true) == "abre a porta");
+            }
+            finally { Apps.Source = had; Apps.Forget(); }
+        }
     }
 }
