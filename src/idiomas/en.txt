@@ -9562,6 +9562,118 @@ Este jogo não informou o FPS ao Windows	This game did not report its FPS to Win
 Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver. É comum em jogo online com anti-cheat.	To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one. It's common in online games with anti-cheat.
 Ainda não acompanhei nenhuma partida dele aqui. As horas acima vêm da loja.	I haven't followed a match of it here yet. The hours above come from the store.
 Ainda não acompanhei nenhuma partida dele aqui.	I haven't followed a match of it here yet.
+1 aparelho na sua rede	1 device on your network
+ aparelhos na sua rede	 devices on your network
+Olhando quem está no Wi-Fi e no cabo. Um ou dois minutos.	Checking who is on the Wi-Fi and cable. A minute or two.
+Quem está no seu Wi-Fi e no cabo.	Who is on your Wi-Fi and cable.
+Última olhada 	Last scan 
+Esta rede é sua?	Is this your network?
+Quem está na sua rede?	Who is on your network?
+Chamo cada endereço da sua rede e mostro quem responde. Leva um ou dois minutos e nada sai do computador.	I call each address on your network and show who answers. It takes a minute or two and nothing leaves the computer.
+Nos ajustes do Windows	In Windows settings
+Reconheço cada um só pelo que ele responde: anúncio, nome, portas e começo do endereço físico. Aparelho com o Wi-Fi dormindo pode não aparecer.	I recognize each one only by what it answers: announcement, name, ports and the start of its physical address. A device with sleeping Wi-Fi may not show up.
+Em casa	At home
+Só este computador e o roteador	Only this computer and the router
+Quando outro aparelho responder, ele aparece aqui.	When another device answers, it shows up here.
+Esconder quem saiu	Hide who left
+Avisar quando alguém novo entrar	Tell me when someone new joins
+Olho sozinho nesse intervalo, só nesta rede e nunca com jogo aberto.	I scan on my own at this interval, only on this network and never with a game open.
+Só olho quando você pedir.	I only scan when you ask.
+Marca	Brand
+Endereço físico	Physical address
+Portas que atendem	Ports that answer
+Primeira vez	First seen
+Última vez	Last seen
+1 amigo jogando agora	1 friend playing now
+ amigos jogando agora	 friends playing now
+1 amigo online	1 friend online
+ amigos online	 friends online
+Mais ninguém online.	No one else online.
+Ninguém em jogo por enquanto.	No one in a game for now.
+Quem entrar na Steam aparece aqui em até 90 segundos.	Anyone who joins Steam shows up here within 90 seconds.
+Quando você adicionar alguém na Steam, aparece aqui.	When you add someone on Steam, they show up here.
+Online, fora de jogo	Online, not in a game
+Ver o jogo	See the game
+Ver o que se sabe dele	See what is known about it
+Conectada	Connected
+Sem conexão agora	No connection now
+Rede 	Network: 
+O caminho até a internet	The path to the internet
+Novo na rede	New on the network
+Já conheço	I know it
+De quem é? Celular da Ana	Whose is it? Ana's phone
+Ligada: anda sozinha a cada duas horas, sem jogo aberto.	On: runs by itself every two hours, with no game open.
+Você mudou a regra. Aprove a leva de novo para ela voltar a andar.	You changed the rule. Approve the batch again so it runs again.
+Tipos que o mercado aceita	Types the market takes
+Vende na hora	Sells right away
+Mínimo que você recebe	Least you get
+Itens por dia, cabem mais 	Items a day, room for 
+Dias até baixar o preço, 0 nunca	Days until lowering the price, 0 never
+Nada para vender agora	Nothing to sell now
+Nenhum item desses tipos e jogos. Mude a regra ao lado.	No items of these types and games. Change the rule beside this.
+As cartas que caírem nos seus jogos aparecem aqui.	Cards that drop in your games show up here.
+Ver cartas e horas	See cards and hours
+Para você, por 1 item	For you, from 1 item
+Para você, por {0} itens	For you, from {0} items
+Pelos preços que já vi.	From the prices I've already seen.
+Pelos preços que já vi. Sem preço ainda: 	From the prices I've already seen. No price yet: 
+Os compradores pagam {0}. A diferença é a taxa da Steam e do jogo.	Buyers pay {0}. The difference is the Steam and game fee.
+O contrato da Steam fala contra automatizar o mercado, e a decisão é sua. Ao vender, você aceita os termos do mercado dela.	Steam's agreement is against automating the market, and it's your call. By selling, you accept its market terms.
+Com a regra ligada, o que você tirou daqui vai para Nunca vender.	With the rule on, what you removed here goes to Never sell.
+1 item pede o seu sim	1 item needs your OK
+ itens pedem o seu sim	 items need your OK
+1 item ficou de fora	1 item was left out
+ itens ficaram de fora	 items were left out
+Vai para a lista Nunca vender, na regra ao lado. De lá você pode tirar.	Goes to the Never sell list, in the rule beside this. You can remove it from there.
+Contas da Steam	Steam accounts
+Cartas da Steam	Steam cards
+Na conta 	On the account 
+O que eu levo em conta	What I take into account
+Dizer em Ajustes, Voz e IA	Tell it in Settings, Voice and AI
+falta dizer	not told yet
+Falta dizer	Not told yet
+Conte uma coisa sua e eu levo em conta nas respostas	Tell me something about you and I'll use it in my answers
+Ideias	Ideas
+Quanto dá para receber vendendo o que repete.	How much you can get from selling duplicates.
+Deixar a regra ligada	Leave the rule on
+A sua primeira leva deu certo. Quer que eu continue sozinho?	Your first batch went well. Want me to carry on by myself?
+Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quando quiser. O contrato da Steam fala contra automatizar o mercado, e a decisão é sua.	I sell by the same rule every two hours, with no game open, and you can turn it off anytime. Steam's agreement is against automating the market, and it's your call.
+O que você tirou da leva vai para Nunca vender.	What you removed from the batch goes to Never sell.
+Ao vender, você aceita os termos do mercado da Steam.	By selling, you accept the Steam market terms.
+Vendo sozinho por esta regra	Selling by myself with this rule
+A regra da leva	The batch rule
+Você mudou a regra, então parei. Venda uma leva com ela e eu volto a oferecer.	You changed the rule, so I stopped. Sell one batch with it and I'll offer again.
+todos os jogos	all games
+1 jogo	1 game
+Vendo 	I sell 
+nada ainda	nothing yet
+só as repetidas	only duplicates
+sem guardar nenhuma	keeping none
+para sair na hora	to sell right away
+pela média da semana	at the weekly average
+pela menor oferta	at the lowest listing
+. Você recebe pelo menos 	. You get at least 
+ por item. Acima de 	 per item. Above 
+, pergunto antes. Até 	, I ask first. Up to 
+1 item por dia	1 item a day
+ itens por dia	 items a day
+De quais jogos	From which games
+O mínimo que você recebe por item	The least you get per item
+A partir de que valor eu pergunto	The amount from which I ask
+Quantos itens por dia, no máximo	How many items a day, at most
+item que nunca vendo	item I never sell
+itens que nunca vendo	items I never sell
+Se ninguém comprar, baixar o preço depois de	If no one buys, lower the price after
+O que repito em segundos, sem gastar IA.	What I repeat in seconds, without using AI.
+O atalho, o que faço e quem pensa por mim.	The shortcut, what I do and who thinks for me.
+Aprender sozinho§eu	Learn on my own
+O que eu posso guardar	What I may keep
+Depois de uma conversa, guardo o que vale para as próximas. Preciso de uma IA.	After a conversation, I keep what is useful for the next ones. I need an AI.
+O que eu aprendi a fazer	What I learned to do
+Como me chamar	How to call me
+Deve ser um celular ou notebook: os novos escondem a marca.	Probably a phone or laptop: new ones hide their brand.
+Se é de alguém da casa, dê um nome. Se ninguém conhece, troque a senha do Wi-Fi.	If it belongs to someone at home, name it. If no one knows it, change the Wi-Fi password.
+ de §jogos	 from 
 Desenho de casa no Paint	House drawing in Paint
 Desenha uma casa no Paint	Draw a house in Paint
 Fiz as paredes e o telhado. A janela saiu fora do lugar.	I drew the walls and the roof. The window came out in the wrong place.
@@ -9609,3 +9721,7 @@ Desligado. Ligado, ele fica assim.	Off. Turned on, it looks like this.
 Ou arraste o painel na imagem ao lado.	Or drag the panel in the picture beside it.
 Partes dos ajustes	Parts of the settings
  é a indicada para este computador, mas falta espaço no disco para baixar.	 is the one for this computer, but there is not enough disk space to download it.
+Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quando quiser.	I sell by the same rule every two hours, with no game open, and you can turn it off anytime.
+Antes de ligar, saiba disto	Before turning it on, know this
+O contrato da Steam é contra programas que vendem sozinhos no mercado. Ela pode limitar ou bloquear a sua conta por isso. A decisão é sua.	Steam's agreement is against programs that sell on the market by themselves. Steam may limit or block your account for it. It's your call.
+Entendi, pode vender sozinho	Got it, sell by yourself
