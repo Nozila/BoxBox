@@ -101,7 +101,9 @@ fn a_search_is_confirmed_once_and_a_form_is_not() {
     // A program that already looks for it while one types.
     let list = window("app.exe", "Meias", &["campo:Pesquisar na vitrine", "item:Meia azul", "texto:b", "texto:c"]);
     let screen = Fake::new(vec![window("app.exe", "Meias", &page), list]).on(0, "escrever Pesquisar na vitrine", 1);
-    assert_eq!(turns(screen, "resolve a meia azul nessa vitrine", &[text]).0, ["escrever Pesquisar na vitrine"]);
+    let done = turns(screen, "resolve a meia azul nessa vitrine", &[text]).0;
+    // Before giving up it looks at what the item offers; what must not come is the enter.
+    assert!(done[0] == both[0] && !done.contains(&both[1].to_owned()), "{done:?}");
 }
 
 #[test]
