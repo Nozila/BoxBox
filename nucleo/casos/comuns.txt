@@ -2522,3 +2522,38 @@ https://example.com/2026-12-31	trabalho na tela	data	https://example.com/2026-12
 `2026-12-31T19:00`	trabalho na tela	data	`2026-12-31T19:00`	e a agenda?
 2026-13-45	trabalho na tela	data	2026-13-45	e a agenda?
 2026-12-31	trabalho na tela	data	2026-12-31	escreve amanhã em ISO
+confusa	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	assim, para o território em si, o total de habitantes em todo o país, o total de habitantes em todo o país. Para o questions em particular em Wikipedia, o insira em particular em todo o país. citation needed. Para o questions em particular Capital de Canberra, em geral,, em geral, em geral, travel, em geral, Internet, em5
+confusa	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	assim, para o território em si, o total de habitantes em todo o país, o total de habitantes em todo o país.
+confusa	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	A capital é Canberra, em geral,, em geral, em geral, travel, em geral.
+confusa	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	o clima da cidade, the weather in the city, citation needed, e o clima da cidade.
+confusa	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Canberra é a cidade [edit] que fica no país, no país, no país, em3 e em toda a região.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	A capital da Austrália é Canberra. O país tem cerca de 27 milhões de habitantes, e Canberra tem uns 470 mil.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Canberra, com cerca de 470 mil moradores.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Canberra.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	sim, pode usar o mesmo pote para guardar no freezer por até três meses
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Bata os ovos por 2 minutos. Junte o açúcar e bata por mais 2 minutos. Junte a farinha e bata por mais 2 minutos.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	1. Arroz\n2. Feijão\n3. Salada\n4. Carne\n5. Suco\n6. Pudim de leite condensado
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Segunda: peito e tríceps, 3 séries de 12. Terça: costas e bíceps, 3 séries de 12. Quarta: pernas, 3 séries de 12. Quinta: descanso. Sexta: ombros, 3 séries de 12.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	O melhor é o The Witcher 3, da CD Projekt. Depois, o Red Dead Redemption 2 e o Game of Thrones da Telltale.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Use o Task Manager para ver quais apps rodam em background, e desligue o que não precisa em Startup.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Quem não arrisca não petisca, e quem não chora não mama. É assim na feira, é assim no mercado, é assim na vida.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	A senha é gerada por um hash SHA-256, e o servidor nunca guarda o texto. É por isso que o reset manda um link para o e-mail.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Parabéns pra você, nesta data querida, muitas felicidades, muitos anos de vida!
+ok	trabalho na tela	resposta	escreve uma história com um relógio	tique, taque, tique, taque, tique, taque: é assim que o relógio faz na casa da avó.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Entre 2020 e 2024, o preço subiu 30%. Entre 2024 e 2026, o preço subiu 12%.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	sim, sim, sim, pode ficar tranquilo que eu anotei tudo o que você pediu.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	O filme Back to the Future é de 1985. O segundo é de 1989 e o terceiro é de 1990.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Ligue o modem, espere um minuto e desligue o modem. Depois ligue o modem de novo e veja se a luz fica verde.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	Para o jantar: massa com molho de tomate. Para a sobremesa: fruta com iogurte. Para o café: pão com queijo.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	iPhone 15 é o mais barato dos três, e o Galaxy S24 tem a melhor câmera para foto de noite.
+ok	trabalho na tela	resposta	Qual é a capital da Austrália e quantas pessoas moram lá?	O H2O tem dois átomos de hidrogênio e um de oxigênio, e o CO2 tem dois de oxigênio.
+ok	trabalho na tela	resposta	What is the capital of Australia?	The capital of Australia is Canberra. It has about 470 thousand people, and the country has around 27 million.
+ok	trabalho na tela	resposta	How do I boil an egg?	Boil the egg for four minutes, then put it in cold water for a minute. If you want it hard, boil it for eight minutes.
+ok	trabalho na tela	resposta	Which months are over the limit?	We need the total of each month: January, February, March. If the total is over the limit, tell me and I will check the total of each week.
+sim	trabalho na tela	responde	a primeira
+sim	trabalho na tela	responde	marina
+não	trabalho na tela	responde	continua
+não	trabalho na tela	responde	tenta de novo
+não	trabalho na tela	responde	que horas são
+não	trabalho na tela	responde	abre o spotify
+sim	trabalho na tela	responde	pode ser o de baixo

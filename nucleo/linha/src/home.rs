@@ -292,7 +292,8 @@ mod tests {
         let (did, agreed) = (["abri Lua Torta".to_owned()], ["Clicar em “Enviar”?".to_owned()]);
         j.write(&Mark { trail: "abrir lua torta", did: &did, open: Some("Clicando em Enviar"), agreed: &agreed });
         // Somebody still is at it, and what it wrote is enough for a next try.
-        assert!(Journal::begin(&ways, "outro").is_none() && cut(&ways, now()).is_none());
+        let other = ways.clone();
+        assert!(std::thread::spawn(move || Journal::begin(&other, "outro").is_none() && cut(&other, now()).is_none()).join().expect("another one"));
         drop(j);
         let c = cut(&ways, now()).expect("it was cut");
         assert_eq!((c.request.as_str(), c.did.len(), c.open.as_deref()), ("manda oi pra Ana", 1, Some("Clicando em Enviar")));

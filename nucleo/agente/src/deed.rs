@@ -220,10 +220,10 @@ pub fn itself(what: &str) -> bool {
         || rx!(r" (?:vc|voce|tu) (?:ta |esta )?(?:trav\w+|empac\w+|perdido) ").hit(&p)
 }
 
-/// Is this sentence the answer that was missing? Another request or another question is not.
+/// Is this sentence the answer that was missing? Another request, another question, or asking to go on without answering is not.
 pub fn answers(what: &str, home: &Home) -> bool {
     let p = plain(what).trim().to_owned();
-    !p.is_empty() && words(&p).len() <= 30 && !p.ends_with('?') && !acts(what, home) && plan(what, home, false).is_none() && !rx!(r"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b").hit(&p)
+    !p.is_empty() && words(&p).len() <= 30 && !p.ends_with('?') && !acts(what, home) && plan(what, home, false).is_none() && !rx!(r"^(?:pode )?(?:continua|continuar|continue|segue|prossiga|go on|keep going|(?:tenta|tente|faz|faca|try)(?: isso)? (?:de novo|outra vez|novamente|again))[ .!]*$").hit(&p) && !rx!(r"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b").hit(&p)
 }
 
 /// What the AI of the conversation is told of the last work, so that "agora manda pra Ana" is about it.

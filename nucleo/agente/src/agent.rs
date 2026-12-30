@@ -1210,8 +1210,9 @@ impl<'a> Agent<'a> {
 
     /// The person has the mouse in their hand: it waits for them to let go. True when it had to.
     fn gives_way(&mut self) -> Result<bool, Halt> {
-        let (from, mut told) = (self.pace.now(), false);
+        let (from, mut told, mut had) = (self.pace.now(), false, false);
         while self.screen.busy() {
+            had = true;
             let waited = self.pace.now() - from;
             if waited > 1500 && !told {
                 told = true;
@@ -1224,9 +1225,8 @@ impl<'a> Agent<'a> {
             self.pace.rest(100);
             self.check()?;
         }
-        let waited = self.pace.now() - from;
-        self.rested += waited;
-        Ok(waited > 0)
+        self.rested += self.pace.now() - from;
+        Ok(had)
     }
 
     // ---- which account

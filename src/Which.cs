@@ -134,7 +134,7 @@ namespace BoxBox
         /// Is this sentence the answer that was missing? Another request or another question is not.
         public static bool Answers(string text)
         {
-            string p = Talk.Plain(text ?? "").Trim(); return p != "" && Talk.Words(p).Count <= 30 && !p.EndsWith("?") && !Reflex.Acts(text) && Reflex.Plan(text) == null && !Regex.IsMatch(p, @"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b");
+            string p = Talk.Plain(text ?? "").Trim(); return p != "" && Talk.Words(p).Count <= 30 && !p.EndsWith("?") && !Reflex.Acts(text) && Reflex.Plan(text) == null && !Regex.IsMatch(p, @"^(?:pode )?(?:continua|continuar|continue|segue|prossiga|go on|keep going|(?:tenta|tente|faz|faca|try)(?: isso)? (?:de novo|outra vez|novamente|again))[ .!]*$") /* asking to go on answers nothing */ && !Regex.IsMatch(p, @"^(?:quem|quando|quanto|quantos|quantas|onde|por ?que|como|o que|oq|que horas|deixa|esquece|esqueca|cancela|nao precisa|obrigad[oa]|valeu|who|when|what|why|how|never mind|forget it)\b");
         }
     }
 }

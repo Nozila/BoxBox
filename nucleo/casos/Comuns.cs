@@ -497,9 +497,9 @@ namespace BoxBox
         {
             string s = a(1); switch (a(0))
             {
-                case "resposta": { string[] kinds = { "ok", "vazia", "busca", "chamada", "pensamento", "alfabeto", "idioma", "repetida" }; int[] all = { Dross.None, Dross.Empty, Dross.Query, Dross.Call, Dross.Thought, Dross.Foreign, Dross.Tongue, Dross.Loop }; return kinds[Array.IndexOf(all, Dross.Of(a(2), s, s))]; }
+                case "resposta": { string[] kinds = { "ok", "vazia", "busca", "chamada", "pensamento", "alfabeto", "idioma", "repetida", "confusa" }; int[] all = { Dross.None, Dross.Empty, Dross.Query, Dross.Call, Dross.Thought, Dross.Foreign, Dross.Tongue, Dross.Loop, Dross.Babble }; return kinds[Array.IndexOf(all, Dross.Of(a(2), s, s))]; }
                 case "ia buscar": return Dross.Wanted(s); case "de dentro": return Dross.Bare(s); case "quebrada": return Yes_(Dross.Murky(s)); case "não entendeu": return Dross.Asking(s); case "critério": return Yes_(Craft.Fits(s));
-                case "fala de si": return Yes_(Deed.Itself(s)); case "corrige": return Yes_(Deed.Corrects(s)); case "muda": return Yes_(Deed.Amends(s)); case "volta": return Yes_(Deed.Resumes(s)); case "junta": return Deed.Mend(s, a(2), a(3));
+                case "fala de si": return Yes_(Deed.Itself(s)); case "responde": return Yes_(Deed.Answers(s)); case "corrige": return Yes_(Deed.Corrects(s)); case "muda": return Yes_(Deed.Amends(s)); case "volta": return Yes_(Deed.Resumes(s)); case "junta": return Deed.Mend(s, a(2), a(3));
                 case "qual": { Which c = Which.Read(s); return c.Color ?? (c.In(3) >= 0 ? c.In(3).ToString() : c.Name); } case "qual já dita": { string w = Which.Told(s); return w == "" ? null : w; }
                 case "aprende": { string n; return !Lesson.Wanted(s, out n) ? null : n == "" ? "(sem nome)" : n; } case "endereço": return Lesson.Clean(s); case "guia": return Yes_(Guide.Wanted(s)); case "procurado": return Guide.Sought(s); case "de olho": return Vigil.Wanted(s); case "para": return Yes_(Reach.Ends(s));
                 case "segura": return Amid.Holds(s, new int[] { Amid.None, Amid.Works, Amid.Asks, Amid.Sure }[int.Parse(a(2))]) ? "fica" : "outro"; case "enquanto": return Amid.Read(s).ToString();

@@ -20,6 +20,8 @@ pub enum Odd {
     Foreign,
     Tongue,
     Loop,
+    /// Words that say nothing, one after the other.
+    Babble,
 }
 
 /// The answer without what is only of the inside of the model.
@@ -117,6 +119,8 @@ fn strange(s: &str, about: &str) -> bool {
     others().hit(&bare) || !rx!(r"\p{L}").hit(&bare)
 }
 
+const OURS: &str = "de que os um uma em na da dos das para pra com nao por se mais como sao voce e ou seu sua";
+
 fn foreigner(s: &str, about: &str, asked: &str) -> bool {
     let tongues = rx!(r"\b(?:ingles\w*|english|tradu\w*|translat\w*|letra|idiomas?|linguas?|espanhol|frances|alemao|italiano)\b");
     let p = plain(about);
@@ -125,10 +129,9 @@ fn foreigner(s: &str, about: &str, asked: &str) -> bool {
     }
     let count = |w: &[String], among: &str| w.iter().filter(|x| is_in(x, among)).count();
     let hers = "the is are was were of and for with that this you your it have has can will from by be not";
-    let ours = "de que os um uma em na da dos das para pra com nao por se mais como sao voce e ou seu sua";
     let (w, q) = (words(s), words(asked));
     let n = count(&w, hers);
-    w.len() >= 6 && n >= 3 && n > count(&w, ours) * 2 && count(&q, hers) <= count(&q, ours)
+    w.len() >= 6 && n >= 3 && n > count(&w, OURS) * 2 && count(&q, &format!("{hers} how what who when where why which does did i an my")) <= count(&q, OURS)
 }
 
 /// The same thing again and again: the model could not find the end.
@@ -171,6 +174,63 @@ fn thinks(s: &str, asked: &str) -> bool {
     !writing(asked) && rx!(r"(?i)^(?:(?:ok|okay|alright|hmm+|so|well|bem|certo|ent[aã]o)[,.]* )*(?:the user(?:'s)?\b|let me (?:think|analy[sz]e)|o usu[aá]rio (?:est[aá]|quer|pediu|perguntou|pergunta|disse|deseja|pede)\b|a pessoa (?:est[aá] (?:pedindo|perguntando)|quer saber|pediu|perguntou)\b)").hit(s)
 }
 
+/// Signs of a model that writes words without saying anything, each with its weight. One alone happens in good answers: a list repeats
+/// itself, a film has an English name. Together they do not.
+fn raves(s: &str, about: &str, asked: &str) -> i32 {
+    let (p, w) = (plain(s), words(s));
+    let n = w.len();
+    if n < 8 || coding(&plain(about)) {
+        return 0;
+    }
+    let verse = writing(asked) || rx!(r"\b(?:poem\w*|poesia|music\w*|letra|rima\w*|versos?|histori\w*|conto|repet\w*|refrao|trava|onomatop\w*|song|story|lyrics|repeat)\b").hit(&plain(asked));
+    // It begins in the middle of a sentence.
+    let mid = rx!(r"^\s*(\p{L}+)").caps(s).is_some_and(|m| group(&m, 1) == group(&m, 1).to_lowercase());
+    let mut sum = 0;
+    if rx!(r",\s*,|;\s*,|,\s*;").hit(s) {
+        sum += 2;
+    }
+    // Pieces of a page.
+    if rx!(r"\b(?:citation needed|carece de fontes|retrieved from|see also|main article|jump to|obtida de https?)\b|\[(?:edit|editar)\b").hit(&p) {
+        sum += 2;
+    }
+    if rx!(r"\b(?:em|de|do|da|que|para|com|no|na|e|um|uma)\d").hit(&p) {
+        sum += 1;
+    }
+    if !en() && w.iter().filter(|x| is_in(x, OURS)).count() * 8 >= n {
+        let bare = plain(&rx!(r#"\([^()]*\)|“[^”]*”|"[^"]*"|«[^»]*»"#).swap(s, " "));
+        let known = words(about);
+        let stray = "questions question the and of with from which their there this that these those are were was have has been about needed citation retrieved travel people because where when what your you they will would should could into than then between while during article page section edited see also source references reference click here read more";
+        sum += match words(&bare).iter().filter(|x| is_in(x, stray) && !known.contains(x)).count() {
+            0 => 0,
+            1 | 2 => 1,
+            _ => 2,
+        };
+    }
+    if verse {
+        return sum;
+    }
+    // The same stretch, one right after the other.
+    let mut most = 0;
+    for i in 0..n {
+        for j in i + 4..n.min(i + 18) {
+            let mut k = 0;
+            while j + k < n && i + k < j && w[i + k] == w[j + k] {
+                k += 1;
+            }
+            if k >= 4 && j - (i + k) <= 3 {
+                most = most.max(k);
+            }
+        }
+    }
+    sum += if most >= 5 { 2 } else { i32::from(most > 0) };
+    if mid && sum > 0 {
+        sum += 1;
+    }
+    let parts: Vec<&str> = p.split([',', ';']).map(str::trim).collect();
+    let same = parts.iter().enumerate().filter(|(_, x)| !x.is_empty()).map(|(i, x)| parts[i..].iter().take(6).filter(|y| *y == x).count()).max().unwrap_or(0);
+    sum + if same >= 3 { 2 } else { 0 }
+}
+
 /// What is wrong with it; None when it can be shown. `about`: everything the person said and what the tools brought; `asked`: the last
 /// request.
 pub fn of(said: &str, about: &str, asked: &str) -> Option<Odd> {
@@ -193,7 +253,7 @@ pub fn of(said: &str, about: &str, asked: &str) -> Option<Odd> {
     } else if foreigner(s, &about, asked) {
         Some(Odd::Tongue)
     } else {
-        None
+        (raves(s, &about, asked) >= 3).then_some(Odd::Babble)
     }
 }
 

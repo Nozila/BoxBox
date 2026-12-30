@@ -1317,6 +1317,7 @@ fn worked(a: &[String]) -> Option<String> {
             Some(dross::Odd::Foreign) => "alfabeto",
             Some(dross::Odd::Tongue) => "idioma",
             Some(dross::Odd::Loop) => "repetida",
+            Some(dross::Odd::Babble) => "confusa",
         }
         .to_owned()),
         "ia buscar" => Some(dross::wanted(s(1))),
@@ -1325,6 +1326,7 @@ fn worked(a: &[String]) -> Option<String> {
         "não entendeu" => Some(dross::asking(s(1))),
         "critério" => yes(craft::fits(s(1), true)),
         "fala de si" => yes(deed::itself(s(1))),
+        "responde" => yes(deed::answers(s(1), &home)),
         "corrige" => yes(deed::corrects(s(1))),
         "muda" => yes(deed::amends(s(1), &home)),
         "volta" => yes(deed::resumes(s(1), &home)),

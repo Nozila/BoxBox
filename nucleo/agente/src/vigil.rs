@@ -35,7 +35,7 @@ pub fn wanted(what: &str) -> Option<String> {
 
 /// Without the AI: something quoted, or the words that say that a job ended and were not there before. None: cannot tell.
 pub fn sure(what: &str, before: &str, now: &str) -> Option<bool> {
-    if let Some(q) = rx!("[\"“]([^\"”]{2,80})[\"”]").caps(what) {
+    if let Some(q) = rx!(r#"["“]([^"”]{2,80})["”]"#).caps(what) {
         return Some(plain(now).contains(&plain(group(&q, 1))));
     }
     if !jobs(&plain(&format!("fica {what}"))) {
