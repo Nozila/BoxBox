@@ -3,6 +3,7 @@
 use crate::craft;
 use crate::json::Json;
 use crate::rx::{group, rx};
+use crate::term;
 use boxbox_guarda::text::plain;
 
 /// A field of a tool, whether it cannot be missing, and what goes in it.
@@ -44,29 +45,30 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("importar_receita", "Guarda uma receita de uma página ou de um texto.", &[("origem", true, "o endereço ou o texto inteiro"), ("comecar", false, "true para já começar a cozinhar")]),
     ("perfil", "Lê ou muda nome, apelidos, cidade e orçamento do mês.", &[("acao", true, "ler ou mudar"), ("nome", false, "nome"), ("apelidos", false, "separados por vírgula"), ("cidade", false, "cidade"), ("orcamento", false, "em reais")]),
     ("computador", "Como está este computador agora: processador, placa de vídeo, temperaturas, ventoinhas, memória, disco e bateria.", &[]),
+    ("lojas_de_jogos", "Os jogos que as lojas instalaram neste computador: o que está baixando ou pede atualização, quais são e quanto espaço ocupam.", &[("pedido", true, "curto, como: o que está baixando, quais jogos tenho instalados, quanto o Lua Torta ocupa, qual jogo ocupa mais")]),
+    ("tempo_de_jogo", "Quantas horas foram jogadas.", &[("jogo", false, "nome, vazio para os mais jogados")]),
+    ("conselhos_do_hardware", "O que vale mudar neste computador, com base nas partidas medidas aqui: undervolt, overclock, ventoinhas, memória, limites e o que cada peça permite. Use sempre que perguntarem disso. Baseie-se só no que ela devolver, diga a medida, o risco e como desfazer, e nunca diga que aplicou: quem aplica é a pessoa.", &[]),
+    ("ajustar_box_box", "Muda o volume, o brilho, o Wi-Fi, o Bluetooth ou a música que está tocando, ou o modo do Box Box. Só quando a pessoa pediu isso.", &[("pedido", true, "uma destas frases: abaixa o volume, volume em 30, tira o som, aumenta o brilho, brilho em 50, desliga o Wi-Fi, liga o Bluetooth, que música é essa, pausa a música, continua a música, próxima música, música anterior, modo normal, modo discreto, modo economia")]),
+    (term::PLUG, "Pede para rodar um comando no terminal, na conta da pessoa: PowerShell no Windows, bash no Linux e no Mac. Ela vê o comando inteiro e decide; o resultado aparece para ela depois. Use só quando nenhuma outra ferramenta resolve. Comando curto, legível, sem apelidos nem truques. Nunca de administrador.", &[("comando", true, "o comando completo"), ("para_que", true, "o que ele faz, em uma frase simples"), ("pasta", false, "caminho completo de onde rodar, vazio é a pasta da pessoa")]),
     ("usar_computador", "Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, ou para saber o que está dentro de um programa ou da internet.", &[("tarefa", true, "o pedido completo, com todos os detalhes")]),
 ];
 
 /// What is only in the program with the window, and what it is called.
 pub const ELSEWHERE: &[(&str, &str)] = &[
-    ("lojas_de_jogos", "o que é das lojas de jogos"),
-    ("tempo_de_jogo", "o tempo de jogo"),
-    ("conselhos_do_hardware", "os conselhos sobre as peças"),
     ("casa", "a casa inteligente"),
     ("rede_e_cameras", "o que é da rede de casa e das câmeras"),
     ("ler_emails", "ler e-mail"),
     ("escrever_email", "mandar e-mail"),
-    ("terminal", "rodar comandos"),
-    ("ajustar_box_box", "mudar os ajustes do Box Box"),
 ];
 
 fn known(name: &str) -> bool {
     TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name)
 }
 
-/// How the tools are told to the AI. `careful`: with the one that says first what makes a work good.
-pub fn listed(windows: bool, careful: bool) -> String {
-    told(windows, |name| careful || name != craft::TOOL)
+/// How the tools are told to the AI. `careful`: with the one that says first what makes a work good. `shell`: the person lets commands be
+/// offered.
+pub fn listed(windows: bool, careful: bool, shell: bool) -> String {
+    told(windows, |name| (careful || name != craft::TOOL) && (shell || name != term::PLUG))
 }
 
 /// The same for one part of a request: what is of the whole request is not there.
@@ -75,7 +77,7 @@ pub fn listed_for_a_part(windows: bool) -> String {
 }
 
 /// What only the whole request can do.
-pub const WHOLE: [&str; 7] = [craft::TOOL, "criar_meta", "dividir_em_partes", "agendar_tarefa", "usar_computador", "mexer_em_arquivos", "editar_planilha"];
+pub const WHOLE: [&str; 8] = [craft::TOOL, term::PLUG, "criar_meta", "dividir_em_partes", "agendar_tarefa", "usar_computador", "mexer_em_arquivos", "editar_planilha"];
 
 fn told(windows: bool, has: impl Fn(&str) -> bool) -> String {
     let mut s = "Para usar ferramentas, responda só com as chamadas, uma por linha, sem mais nada, assim:\nanotar {\"texto\": \"comprar pilhas\"}\nO que elas devolverem chega a você, e só então você responde à pessoa. O campo com * não pode faltar.".to_owned();
@@ -86,7 +88,7 @@ fn told(windows: bool, has: impl Fn(&str) -> bool) -> String {
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": casa inteligente, câmeras, e-mail. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.
@@ -147,7 +149,7 @@ const MOST: usize = 6;
 /// A tool without fields is called only by its name.
 fn bare(text: &str) -> Option<Call> {
     let t = text.trim().trim_matches('`').trim_end_matches("()").trim_end_matches("{}").trim();
-    (t == "computador").then(|| (t.to_owned(), map()))
+    matches!(t, "computador" | "conselhos_do_hardware" | "tarefas_agendadas").then(|| (t.to_owned(), map()))
 }
 
 // ---- exact arithmetic with functions: 1500*(1+0.01)^12, sqrt(2), 18%
@@ -338,11 +340,12 @@ mod tests {
     /// Each tool has one place where it is told, and none is in both lists.
     #[test]
     fn every_tool_is_told_once() {
-        let all = listed(false, true);
+        let all = listed(false, true, true);
         for (name, ..) in TABLE {
             assert!(all.matches(&format!("\n- {name}: ")).count() == 1 && elsewhere(name, true).is_none(), "{name}");
         }
         assert!(ELSEWHERE.iter().all(|e| elsewhere(e.0, false).is_some_and(|s| s.contains("Windows")) && elsewhere(e.0, true).is_some_and(|s| s.contains("janela"))));
-        assert!(all.contains("Box Box para Windows") && listed(true, false).contains("programa com janela") && !listed(true, false).contains(craft::TOOL));
+        assert!(all.contains("Box Box para Windows") && listed(true, false, false).contains("programa com janela") && !listed(true, false, false).contains(craft::TOOL));
+        assert!(!listed(true, true, false).contains("\n- terminal: ") && !listed_for_a_part(false).contains("\n- terminal: "));
     }
 }

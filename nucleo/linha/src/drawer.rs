@@ -196,6 +196,11 @@ impl Drawer {
         Drawer { places: places.iter().map(|(id, n)| (*id, person.join(n))).collect(), person: person.to_owned(), list: list.to_owned(), bin }
     }
 
+    /// Where each of the six is.
+    pub fn places(&self) -> &[(&'static str, PathBuf)] {
+        &self.places
+    }
+
     fn folder(&self, id: &str) -> &Path {
         self.places.iter().find(|p| p.0 == id).map_or(&self.person, |p| &p.1)
     }

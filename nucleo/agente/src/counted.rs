@@ -13,9 +13,29 @@ pub(crate) fn items(screen: &str) -> Vec<String> {
     rx!(r"(?m)^\s*(?:\d+ )?item (.+?)(?:\s*\[[^\]]*\])*\s*$").all(screen).iter().map(|m| group(m, 1).to_owned()).collect()
 }
 
+/// "A lava-louça já acabou?", with "Situação: terminou às 14:10": yes, and the line that says it. None when another line says that
+/// something is still going.
+pub fn ended(request: &str, screen: &str) -> Option<String> {
+    let asks = rx!(r"^(?:[oa]s? )?[a-z][a-z \-]{2,30} ja (?:acab|termin|ficou pront|ficaram pront|conclu)\w*\s*\?$|^(?:is|has|have) .{3,40} (?:done|finished|ended)(?: yet)?\s*\?$");
+    if !asks.hit(plain(request).trim()) {
+        return None;
+    }
+    let goes = rx!(r"\b(?:falta\w*|resta\w*|andamento|ainda|nao|lavando|secando|rodando|pausad\w+|left|remaining|running|not|still)\b|\d ?%");
+    let over = rx!(r"\b(?:terminou|acabou|concluid[oa]|finalizad[oa]|pront[oa]|finished|done|completed)\b");
+    let mut one = None;
+    for m in rx!(r"(?m)^\s*\d+ texto (.+?)(?:\s*\[[^\]]*\])*\s*$").all(screen) {
+        let line = group(&m, 1);
+        let p = plain(line);
+        if goes.hit(&p) || over.hit(&p) && one.replace(line.to_owned()).is_some() {
+            return None;
+        }
+    }
+    one.map(|line| yes(true, &line))
+}
+
 /// Every rule of here, in the order of the C#.
 pub fn counted(request: &str, screen: &str) -> Option<String> {
-    let all: [fn(&str, &str) -> Option<String>; 9] = [tally, lead, out, rose, stocked, lacks, ahead, period, pays];
+    let all: [fn(&str, &str) -> Option<String>; 10] = [tally, lead, ended, out, rose, stocked, lacks, ahead, period, pays];
     all.iter().find_map(|f| f(request, screen))
 }
 

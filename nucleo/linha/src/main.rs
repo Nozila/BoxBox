@@ -52,8 +52,9 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
                                          dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
   boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos
-  boxbox-linha avisa                     fica aberto, avisa na hora o que você marcou e faz as suas tarefas. No Linux e no
-                                         Mac, avisa ligar faz isso abrir sozinho com o computador, e avisa desligar tira
+  boxbox-linha avisa                     fica aberto, avisa na hora o que você marcou, faz as suas tarefas e mede as partidas
+                                         dos jogos. No Linux e no Mac, avisa ligar faz isso abrir sozinho com o computador,
+                                         e avisa desligar tira
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
                                          mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
@@ -66,7 +67,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha --versao                  a versão dele
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
-Terminais, senhas e bancos ele não lê e não usa.
+Na tela, terminais, senhas e bancos ele não lê e não usa. Um comando no terminal só roda depois de você ver e dizer sim.
 
 A conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela.
   BOXBOX_PASTA           outra pasta para ela
@@ -504,7 +505,9 @@ fn talker<T>(book: Book, stop: &Stop, what: impl FnOnce(&Talker) -> T) -> T {
     let search = |question: &str| seeks(question, stop);
     let minded = || minded(stop);
     let drawer = errands::drawer(&book);
-    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, drawer, stop: stop.clone(), minded: &minded, work: WORK };
+    let folder = book.clone();
+    let own = |what: &boxbox_agente::own::Own| errands::own(&folder, stop, what);
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, stop: stop.clone(), minded: &minded, work: WORK };
     what(&talker)
 }
 

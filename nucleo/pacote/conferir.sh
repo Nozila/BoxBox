@@ -33,6 +33,25 @@ cat "$rang"
 test "$(grep -c 'Alongar\.' "$rang")" = 1
 "$1" conversa minhas tarefas | grep -q 'todo dia às 7:30'
 "$1" conversa apaga a tarefa alongar | grep -q '^Apaguei a tarefa'
+# A command: nothing runs before it is turned on, shown whole and agreed, and one yes is worth one.
+"$1" conversa roda no terminal: echo feito-aqui | grep -q '^O terminal está desligado'
+"$1" conversa liga o terminal | grep -q '^Terminal ligado'
+"$1" conversa roda no terminal: echo feito-aqui | grep -q '^Posso rodar isto no terminal, em '
+ran=$("$1" conversa pode fazer)
+echo "$ran"
+grep -q '^Pronto\.' <<< "$ran"
+grep -q '^feito-aqui' <<< "$ran"
+grep -q 'echo feito-aqui' "$BOXBOX_PASTA/comandos.txt"
+"$1" conversa roda no terminal: sudo ls | grep -q '^Comando de administrador'
+"$1" conversa desliga o terminal | grep -q '^Terminal desligado'
+# What this computer has is only asked: there may be no sound and no store here, and it says so.
+for ask in 'qual o volume' 'que música é essa' 'quais jogos tenho instalados' 'quanto joguei no total' 'dicas de hardware para o meu pc'; do
+  says=$("$1" conversa "$ask")
+  echo "$says"
+  test -n "$says"
+  if grep -q 'ainda não sei' <<< "$says"; then exit 1; fi
+done
+"$1" conversa quando o jogo fechar me lembra de comer | grep -q '^Combinado. Quando o jogo fechar'
 "$1" idioma en | grep -q '^The conversation is in English'
 grep -q 'boxbox-linha do <request>' <<< "$("$1" --help)"
 plan=$("$1" do --plan-only rola para baixo)

@@ -23,11 +23,13 @@ use boxbox_agente::goals::{self, Goal};
 use boxbox_agente::json::Json;
 use boxbox_agente::kit::{fetch, Found, House, Kit};
 use boxbox_agente::mind::trim;
+use boxbox_agente::own::{self, Own};
 use boxbox_agente::reflex::Home;
 use boxbox_agente::shelf::{self, Files, Reply};
 use boxbox_agente::talk::lower;
 use boxbox_agente::proof;
 use boxbox_agente::tasks::{self, Able, Did};
+use boxbox_agente::term;
 use boxbox_agente::voice::acts;
 use boxbox_guarda::text::plain;
 use boxbox_sistema::{signal, turn};
@@ -56,6 +58,8 @@ pub struct Talker<'a> {
     pub get: &'a dyn Fn(&str) -> Result<String, String>,
     /// Who searches the internet.
     pub search: &'a dyn Fn(&str) -> Found,
+    /// What this computer and its games have an answer for.
+    pub own: &'a dyn Fn(&Own) -> Option<String>,
     /// The files of the person.
     pub drawer: Option<Drawer>,
     /// Pressed by "parar" and by Ctrl+C, also while the AI thinks.
@@ -83,6 +87,7 @@ enum Ruled {
     Seeks(Sought),
     /// The address of a recipe, or a text that has one.
     Cook,
+    Own(Own),
 }
 
 /// Where what was searched came from. A long address is one that only leads to the page, and there its name says more.
@@ -92,9 +97,9 @@ fn cited(pages: &[(String, String)]) -> String {
     if l.is_empty() { String::new() } else { "\n".to_owned() + &t("\nFontes: ") + &l.join(", ") }
 }
 
-/// It is of files, or of the stores, and does not need the screen.
+/// It is of files, of the stores or of this computer, and does not need the screen.
 fn quiet(what: &str) -> bool {
-    shelf::asked(what, &mut Diary::default(), home::now()).is_some() || gifts::asked(what)
+    shelf::asked(what, &mut Diary::default(), home::now()).is_some() || gifts::asked(what) || own::any(what).is_some()
 }
 
 /// Work on the screen.
@@ -138,29 +143,41 @@ impl Talker<'_> {
         // "every day at 8 remind me to stretch": what comes after the time is still in English.
         let does = |s: &str| orders(s) || en() && (english::acts(s) || english::turn(s).is_some());
         let acts = orders(text) || en() && english::acts(&what);
-        let able = Able { acts: &|s| !quiet(s) && orders(s), lacks: &|s, d| self.lacks(s, d, now) };
+        let able = Able { acts: &|s| !quiet(s) && orders(s), lacks: &|s, d| self.lacks(s, d, now), battery: &|| self.house(now).battery() };
         let quick = || How { quick: true, ..How::default() };
-        let by_rule = self.book.edit(|d| {
+        // `mine`: what this computer answers for itself is tried. A game that is not here leaves the sentence to the others.
+        let ruled = |mine: bool| self.book.edit(|d| {
+            let own = |o: Option<Own>| o.filter(|_| mine);
             let ruled = match shelf::answered(text, d, now) {
                 Some(Reply::Goes(wish)) if shelf::order(&wish).0 == tasks::TOOL => Ruled::Says(tasks::agreed(d, &shelf::data(&wish), now)),
                 Some(Reply::Goes(wish)) => Ruled::Goes(wish),
                 Some(Reply::Says(says)) => Ruled::Says(says),
-                None => match goals::answer(text, d, now, self.minded).or_else(|| self.task(text, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
+                None => match self.shell(&what, d, now).or_else(|| goals::answer(text, d, now, self.minded)).or_else(|| self.task(text, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
                     Some(says) => Ruled::Says(says),
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
                         None if gifts::asked(text) => Ruled::Gifts,
-                        None if cook::brought(&what) => Ruled::Cook,
-                        None => match rules(text, d, now, &|| self.book.old()) {
-                            Some(says) => Ruled::Says(says),
-                            None => match facts::asked(text, d.city()).filter(|_| !acts)? {
-                                Sought::Sky(at, _) if at.is_empty() => Ruled::Says(t(NO_CITY)),
-                                sought => Ruled::Seeks(sought),
+                        None => match own(own::first(text)) {
+                            Some(o) => Ruled::Own(o),
+                            None if cook::brought(&what) => Ruled::Cook,
+                            None => match rules(text, d, now, &|| self.book.old()) {
+                                Some(says) => Ruled::Says(says),
+                                None => match own(own::then(text)) {
+                                    Some(o) => Ruled::Own(o),
+                                    None => match facts::asked(text, d.city()).filter(|_| !acts)? {
+                                        Sought::Sky(at, _) if at.is_empty() => Ruled::Says(t(NO_CITY)),
+                                        sought => Ruled::Seeks(sought),
+                                    },
+                                },
                             },
                         },
                     },
                 },
             };
+            // Written when it is known that this is really its answer.
+            if matches!(ruled, Ruled::Own(_)) {
+                return Some(ruled);
+            }
             d.heard(true, &what, now, &quick());
             if let Ruled::Says(says) = &ruled {
                 d.heard(false, says, now, &quick());
@@ -168,6 +185,18 @@ impl Talker<'_> {
             Some(ruled)
         });
         let house = self.house(now);
+        let mut by_rule = ruled(true);
+        if let Ok(Some(Ruled::Own(o))) = &by_rule {
+            house.step(&t(own::label(o)));
+            if let Some(says) = house.own(o) {
+                self.keep(|d| {
+                    d.heard(true, &what, now, &quick());
+                    d.heard(false, &says, now, &quick());
+                });
+                return Turn::Says(says);
+            }
+            by_rule = ruled(false);
+        }
         // The files are touched with the diary closed: it can take long, and others write in it.
         let done = match by_rule {
             Ok(Some(Ruled::Says(says))) => return Turn::Says(says),
@@ -185,7 +214,7 @@ impl Talker<'_> {
                 house.step(&t("Pegando a receita…"));
                 Some(fetch(&house, Some(self.think), &what, now).unwrap_or_else(|why| why))
             }
-            Ok(None) => None,
+            Ok(Some(Ruled::Own(_)) | None) => None,
             // What depends on the diary is not answered as if it had been kept.
             Err(why) if shelf::asked(text, &mut Diary::default(), now).is_some() || rules(text, &mut Diary::default(), now, &Vec::new).is_some() => return Turn::Says(why),
             Err(_) => None,
@@ -232,6 +261,24 @@ impl Talker<'_> {
         Turn::Says(says + &cited(&kit.pages))
     }
 
+    /// A command that the person typed, or turning that on and off. It is shown whole, and waits in the diary for the yes.
+    fn shell(&self, what: &str, d: &mut Diary, now: Moment) -> Option<String> {
+        if let Some(says) = term::turned(what, d) {
+            return Some(says);
+        }
+        let command = term::typed(what)?;
+        if !term::on(d) {
+            return Some(t(term::OFF));
+        }
+        if let Some(why) = term::refuse(&command, cfg!(windows)) {
+            return Some(why);
+        }
+        let folder = self.house(now).folder("");
+        let ask = term::tell(&command, "", &folder, cfg!(windows));
+        shelf::waits(d, term::TOOL, &term::data(&command, &folder), &ask, now);
+        Some(ask)
+    }
+
     /// What was asked about the tasks. The question about one that works on the screen waits in the diary for the yes.
     fn task(&self, text: &str, d: &mut Diary, now: Moment, able: &Able) -> Option<String> {
         Some(match tasks::answer(text, d, now, able)? {
@@ -269,6 +316,9 @@ impl Talker<'_> {
         if gifts::asked(text) {
             return Did::Says(house.gifts());
         }
+        if let Some(says) = own::first(text).and_then(|o| house.own(&o)) {
+            return Did::Says(says);
+        }
         if cook::brought(todo) {
             return fetch(&house, Some(self.think), todo, now).map_or_else(Did::Broke, Did::Says);
         }
@@ -277,11 +327,17 @@ impl Talker<'_> {
             Ok(None) => {}
             Err(why) => return Did::Later(why),
         }
+        if let Some(says) = own::then(text).and_then(|o| house.own(&o)) {
+            return Did::Says(says);
+        }
         match facts::asked(text, d.city()) {
             Some(Sought::Sky(at, _)) if at.is_empty() => return Did::Broke(t(NO_CITY)),
             Some(sought) => return house.seeks(&sought).map_or_else(Did::Later, Did::Says),
             None => {}
         }
+        // With nobody to say yes, no command is offered.
+        let mut d = d;
+        term::shut(&mut d);
         let (system, user) = asked(todo, &d, now, cfg!(windows));
         let system = if en() { english::system(&system) } else { system };
         let mut kit = Kit::new(todo, now, &house, cfg!(windows)).alone();
@@ -301,7 +357,7 @@ impl Talker<'_> {
     }
 
     fn house(&self, now: Moment) -> Errands<'_> {
-        Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, search: self.search, drawer: self.drawer.as_ref() }
+        Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, search: self.search, own: self.own, drawer: self.drawer.as_ref() }
     }
 
     /// The last work done again with a point of the person, and what is said of it.
@@ -506,7 +562,7 @@ mod tests {
             told.borrow_mut().push((system.to_owned(), user.to_owned()));
             gives.borrow().clone()
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: None, stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: None, stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let says = |what: &str, at: i64| match t.hear(what, day.plus(at)) {
             Turn::Says(s) => s,
@@ -531,7 +587,7 @@ mod tests {
         for (later, begins) in [
             ("todo dia às 8h me lembra de regar", "Combinado: todo dia às 8:00."),
             ("me avisa quando o dólar passar de 6", "Fico de olho a cada 15 minutos"),
-            ("me avisa quando a bateria chegar a 20%", "Ficar de olho nisso eu ainda não faço por aqui"),
+            ("me avisa quando chegar e-mail da Ana", "Ficar de olho nisso eu ainda não faço por aqui"),
             ("abre o navegador amanhã às 8h", "Posso fazer isto sozinho, sem perguntar na hora?\n• Abre o navegador, uma vez, amanhã às 8:00"),
             ("toda segunda abre o navegador", "Posso fazer isto sozinho, sem perguntar na hora?\n• Abre o navegador, toda segunda às 9:00"),
             ("todo dia às 7h30 resume as notícias do time", "Ainda não sei fazer “resume as notícias do time” sem uma inteligência artificial."),
@@ -577,7 +633,14 @@ mod tests {
             "cheio" => Err(Some("O serviço Google Gemini não atendeu: limite por minuto.".to_owned())),
             _ => Err(None),
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default(), minded: &|| false, work: NONE };
+        let mine = |o: &Own| match o {
+            Own::Knob(_) => Some("Volume em 30%.".to_owned()),
+            Own::Shops(boxbox_agente::stores::Ask::Size(_)) => None,
+            Own::Shops(_) => Some("Nada baixando agora.".to_owned()),
+            Own::Played(s) => Some(format!("Horas de {s}")),
+            _ => Some("Pronto.".to_owned()),
+        };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, own: &mine, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();
@@ -645,8 +708,42 @@ mod tests {
         // It goes around in circles: it is stopped, and what was done is what is told.
         let r = talk("me ajuda a lembrar do leite", 1600, &["anotar {\"texto\": \"leite\"}"; 9]);
         assert_eq!((r.as_str(), t.book.read().map(|d| d.write().matches("\"Leite\"").count())), ("Anotado: leite.", Ok(1)));
+        // The knobs, the stores and the hours of play, without any AI.
+        assert_eq!((talk("volume em 30", 1620, &[]).as_str(), talk("o que está baixando?", 1622, &[]).as_str()), ("Volume em 30%.", "Nada baixando agora."));
+        assert_eq!(talk("quanto o Lua Torta ocupa?", 1624, &["Não achei esse jogo."]), "Não achei esse jogo.");
+        assert_eq!(t.book.read().map(|d| d.write().matches("quanto o Lua Torta ocupa").count()), Ok(1));
+        // The AI turns only what the person asked for.
+        talk("tá muito alto isso aqui", 1626, &["ajustar_box_box {\"pedido\": \"desliga o Wi-Fi\"}", "Quer que eu abaixe?"]);
+        assert!(asked.borrow()[1].contains("A pessoa não pediu isso"));
+        talk("deixa o volume bem baixinho, por favor, que o neném dormiu agora e acorda fácil demais", 1628, &["ajustar_box_box {\"pedido\": \"volume em 30\"}", "Abaixei."]);
+        assert!(asked.borrow()[1].contains("Volume em 30%."));
+        talk("queria saber quanto tempo da vida já foi no Lua Torta", 1630, &["tempo_de_jogo {\"jogo\": \"Lua Torta\"}", "Bastante."]);
+        assert!(asked.borrow()[1].contains("Horas de quanto joguei Lua Torta"));
+        // A command: off until the person turns it on, shown whole, and run once after the yes.
+        let run = if cfg!(windows) { "'oi' > feito.txt" } else { "echo oi > feito.txt" };
+        let (made, order) = (folder.join("feito.txt"), format!("roda no terminal: cd \"{}\"; {run}", folder.display()));
+        assert!(talk(&order, 1640, &[]).starts_with("O terminal está desligado") && talk("sim", 1641, &["Sim o quê?"]) == "Sim o quê?");
+        talk("liga o terminal pra mim por favor, preciso muito dele hoje", 1642, &["terminal {\"comando\": \"echo 1\", \"para_que\": \"teste\"}", "Está desligado."]);
+        assert!(asked.borrow()[1].contains("O terminal está desligado"));
+        assert!(talk("liga o terminal", 1644, &[]).starts_with("Terminal ligado."));
+        let r = talk(&order, 1646, &[]);
+        assert!(r.starts_with("Posso rodar isto no terminal, em ") && r.contains(run) && r.ends_with("diga “pode fazer”.") && !made.exists(), "{r}");
+        assert_eq!((talk("não", 1648, &[]).as_str(), made.exists()), ("Certo, não fiz.", false));
+        talk(&order, 1650, &[]);
+        let r = talk("pode fazer", 1652, &[]);
+        assert!(r.starts_with("Pronto.") && made.is_file(), "{r}");
+        let _ = std::fs::remove_file(&made);
+        assert!(talk("pode fazer", 1654, &["Fazer o quê?"]) == "Fazer o quê?" && !made.exists());
+        assert!(talk("roda no terminal: sudo ls", 1656, &[]).starts_with("Comando de administrador"));
+        // The one of the AI waits too, and tells that it came after something of others.
+        let r = talk("o que tem nesta pasta? olha a página exemplo.com antes", 1658, &["ler_pagina {\"endereco\": \"https://exemplo.com\"}", "terminal {\"comando\": \"echo 1\", \"para_que\": \"Mostrar o número um\"}"]);
+        assert!(r.contains("echo 1") && r.contains("Mostrar o número um") && r.contains("ler algo de fora"), "{r}");
+        // Turned off between the question and the yes: it is not run.
+        t.keep(term::shut);
+        assert!(talk("pode fazer", 1660, &[]).starts_with("O terminal está desligado"));
+        assert!(matches!(t.alone("volume em 30", day.plus(1670), &|_| Did::Broke(String::new())), Did::Says(s) if s == "Volume em 30%."));
         // Files that are put in order without any AI.
-        assert!(talk("acha o arquivo aula", 1610, &[]).starts_with("Achei:\n• Documents") && talk("volta isso", 1615, &["Voltar o quê?"]) == "Voltar o quê?");
+        assert!(talk("acha o arquivo aula", 1700, &[]).starts_with("Achei:\n• Documents") && talk("volta isso", 1705, &["Voltar o quê?"]) == "Voltar o quê?");
         let _ = std::fs::remove_dir_all(folder);
     }
 
@@ -660,7 +757,7 @@ mod tests {
             asked.borrow_mut().push(format!("{system}\n{user}"));
             says.borrow_mut().pop().map(Ok)
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&str]| {
             *says.borrow_mut() = answers.iter().rev().map(|s| (*s).to_owned()).collect();
@@ -716,7 +813,7 @@ mod tests {
             told.borrow_mut().push(system.to_owned());
             Some(Ok(says.borrow_mut().pop().unwrap_or("Sure.").to_owned()))
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default(), minded: &|| false, work: NONE };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), own: &|_| None, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();

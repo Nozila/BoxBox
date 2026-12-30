@@ -6,6 +6,7 @@ use crate::json::Json;
 use crate::lang::t;
 use crate::rx::{group, rx};
 use crate::talk::{after, marks};
+use crate::term;
 use crate::tr;
 use boxbox_guarda::text::{plain, words};
 
@@ -96,16 +97,25 @@ pub fn moves(said: &str) -> bool {
     rx!(r"\b(?:mov(?:e|a|er|imenta\w*)|mud(?:a|e|ar)|renome\w*|copi(?:a|e|ar)|duplic\w*|organiz\w*|arrum\w*|separ(?:a|e|ar)|guard(?:a|e|ar)|coloc(?:a|ar)|coloque|bot(?:a|e|ar)|poe|ponha|pass(?:a|e|ar)|jog(?:a|ue|ar)|lev(?:a|e|ar)|junt(?:a|e|ar)|troc(?:a|ar)|troque|cham(?:e|ar)|tir(?:a|e|ar)|move|rename|copy|put|sort|tidy|organi[sz]e)\b").hit(&plain(said))
 }
 
+/// The question that was the last thing said to the person, while it is still of now.
+pub(crate) fn just_asked(d: &Diary, now: Moment) -> Option<String> {
+    last(d).filter(|l| said(l, "Text").contains('?') && ago(time(l, "Time"), now) < WAITS).map(|l| said(l, "Text").to_owned())
+}
+
 /// The same, or a yes to the question that spoke of it.
 pub fn wanted(request: &str, d: &Diary, now: Moment) -> bool {
     moves(request)
         || rx!(r"^(?:sim|pode|quero|isso|claro|ok|beleza|bora|manda|faz|faca|yes|sure|go ahead)\b").hit(plain(request).trim())
-            && last(d).is_some_and(|l| said(l, "Text").contains('?') && ago(time(l, "Time"), now) < WAITS && moves(said(l, "Text")))
+            && just_asked(d, now).is_some_and(|q| moves(&q))
 }
 
 /// Puts a question to wait. There is only one at a time.
 pub fn waits(d: &mut Diary, tool: &str, data: &Json, ask: &str, now: Moment) {
-    let plug = if tool == crate::tasks::TOOL { TASKS } else { PLUG };
+    let plug = match tool {
+        crate::tasks::TOOL => TASKS,
+        term::TOOL => term::PLUG,
+        _ => PLUG,
+    };
     d.put("Wish", map([("Plug", text(plug)), ("Tool", text(tool)), ("Data", Json::Text(data.write())), ("Time", Json::Text(now.stamp())), ("Ask", text(ask))]));
 }
 
@@ -139,7 +149,7 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     }
     const LATE: &str = "Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.";
     // Of something that this one does not know how to do: it stays there, for who asked.
-    if !no && ![PLUG, TASKS].contains(&said(&wish, "Plug")) {
+    if !no && ![PLUG, TASKS, term::PLUG].contains(&said(&wish, "Plug")) {
         return Some(Reply::Says(t("Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.")));
     }
     // Something else was said since: that yes may have been for it.
