@@ -9996,7 +9996,6 @@ A última queda foi em {0}.	The last crash was on {0}.
 Começo a contar as horas de jogo a partir da primeira partida com o Box Box aberto.	Hours of play start to count from the first match with Box Box open.
 Desligou sozinho	Shut down by itself
 Foram {0} de jogo vigiadas desde {1}.	{0} of play watched since {1}.
-O que é vigiado, sem nenhum caso	What is watched, with no case at all
 O que já aprendi com as partidas	What I have learned from your matches
 Ainda medindo	Still measuring
 O que mudou o FPS, a previsão do calor e o que falta medir em cada jogo.	What changed the FPS, the heat forecast and what is left to measure in each game.
@@ -10005,7 +10004,6 @@ conclusões	findings
 {0} GB usados	{0} GB used
 Troca com ele parado	Updates while idle
 Você escolhe a hora	You pick the time
-Não procura	Never checks
 Procura uma vez por dia no GitHub, e volta atrás se a versão nova não abrir.	Checks GitHub once a day, and goes back if the new version does not open.
 Dá para acompanhar	Easy to follow
 Menos espera	Less waiting
@@ -10025,3 +10023,54 @@ Tela parada ou bloqueada	Idle or locked
 Nos dois ao mesmo tempo	On both at once
 Só no computador	Only on the computer
 O pedido fala deste, e não do outro.	The request is about this one, not the other.
+30 segundos bastam	30 seconds is enough
+A procura parou no meio	The search stopped halfway
+Abra um jogo qualquer, mesmo sem loja ou em disco externo, e ele entra aqui sozinho.	Open any game, even without a store or on an external drive, and it shows up here by itself.
+Benchmark	Benchmark
+Cada jogo aparece aqui assim que eu acho.	Each game shows up here as soon as I find it.
+Em pausa	Paused
+Há atualização	Update available
+Lendo: 	Reading: 
+Na nuvem da 	In the cloud of 
+Nenhum jogo neste computador	No games on this computer
+No disco 	On drive 
+Onde procurei	Where I looked
+Parou aqui	Stopped here
+Pastas de jogos	Game folders
+Pode haver jogos que não vi. Procure de novo ou abra o jogo: ele entra aqui sozinho.	There may be games I missed. Search again or open the game: it shows up here by itself.
+Sem cópia guardada	No copy kept
+Sem o disco	Drive away
+Ver em Amigos	See in Friends
+amigo	friend
+amigos	friends
+Último salvo	Last save
+Último teste	Last test
+Fica nesta versão	Stays on this version
+O que é vigiado	What is watched
+O que as lojas estão dando agora.	What the stores are giving away now.
+Para ter o primeiro	To get your first one
+Horas de jogo por dia	Hours of play a day
+A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here goes to everything that follows the desk.
+Com o G HUB	With G HUB
+Este teclado não aceita luz pelo Box Box. A cor escolhida aqui vai para os outros aparelhos.	This keyboard does not take light from Box Box. The color you choose here goes to the other devices.
+Não encontrado	Not found
+O teclado, o mouse e o microfone num lugar só.	Keyboard, mouse and microphone in one place.
+Toque no botão do microfone para ligar e desligar o mudo.	Press the button on the microphone to mute and unmute it.
+Toque num botão do mouse, ou no nome dele, para trocar o que ele faz.	Press a mouse button, or its name, to change what it does.
+: o que ele faz	: what it does
+Acender a luz	Turn the light on
+Apagar a luz	Turn the light off
+Enquanto o botão da segunda camada está preso.	While the second layer button is held.
+Mesma luz da mesa	Same light as the desk
+Segue o efeito do teclado, na mesma cor e ao mesmo tempo.	Follows the keyboard effect, in the same color and at the same time.
+Toque no teclado para acender.	Press the keyboard to turn it on.
+Toque no teclado para apagar.	Press the keyboard to turn it off.
+Um toque já vale. O que não é clique funciona com o Box Box aberto.	One press is enough. Anything other than a click works while Box Box is open.
+Comando e mira	Control and aim
+Luz só do mouse	Light of the mouse only
+De onde vem o som	Where the sound comes from
+Fone e aparelho	Headphones and device
+Mudo. Ninguém ouve você.	Muted. Nobody hears you.
+Outro programa manda nele agora.	Another program controls it now.
+Mais fluida	Smoother
+Pesa menos	Lighter to run

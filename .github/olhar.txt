@@ -324,3 +324,25 @@ memory pt
 settings:links:s300 pt
 settings:agent pt
 controls:open=presets:s600
+desk
+desk:mouse
+desk:mic
+desk:off pt
+desk:mouse:light pt
+desk:mic:light pt
+desk:mouse:edit
+desk:mouse:lua pt
+desk:mouse:macro pt
+desk:mouse:asleep pt
+desk:mouse:none pt
+desk:mouse:lendo pt
+desk:mouse:falha pt
+desk:mic:none pt
+desk:mic:lendo pt
+desk:mic:falha pt
+desk:mouse:w=900:h=620 pt
+desk:mic:w=900:h=620 pt
+desk:w=900:h=620 pt
+games:vazio
+games:lone:all pt
+games:w=1920:h=1040 pt

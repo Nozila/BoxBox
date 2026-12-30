@@ -93,7 +93,7 @@ namespace BoxBox
         readonly List<double> loadPace = new List<double>(); /* the speed of each look since the page was opened */ readonly List<Action> loadLive = new List<Action>(); /* what changes at each look without the page being put together again */
         void ReadLoads()
         {
-            if (example || readingLoads) return; readingLoads = true; ThreadPool.QueueUserWorkItem(delegate { List<Loads.Load> l = null; double r = -1; try { l = Loads.All(out r); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { readingLoads = false; loadsLost = l == null; if (l != null) { loads = l; loadRate = r; if (r >= 0) loadPace.Add(r); if (loadPace.Count > 90) loadPace.RemoveAt(0); } if (page == "loads") { Loads_(); DepotAlone_(); } else if (page == "games" && l != null && aboutOf == game && Get<StackPanel>("GameAbout").Visibility == Visibility.Visible) About_(); })); });
+            if (example || readingLoads) return; readingLoads = true; ThreadPool.QueueUserWorkItem(delegate { List<Loads.Load> l = null; double r = -1; try { l = Loads.All(out r); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { readingLoads = false; loadsLost = l == null; if (l != null) { loads = l; loadRate = r; if (r >= 0) loadPace.Add(r); if (loadPace.Count > 90) loadPace.RemoveAt(0); } if (page == "loads") { Loads_(); DepotAlone_(); } else if (page == "games") ShowGamesAgain_(); })); });
         }
         static string Id_(Loads.Load x) { return x.Source + "|" + (x.App ?? x.Name); }
         static bool Going(Loads.Load x) { return x.State == "down" || x.State == "build" || x.State == "check" || x.State == "leave"; } static bool Waiting(Loads.Load x) { return x.State == "pause" || x.State == "wait" || x.State == "close" || x.State == "part"; } static bool Stale(Loads.Load x) { return x.State == "old" || x.State == "broken"; }
@@ -121,10 +121,12 @@ namespace BoxBox
         }
         static bool Answers_(string scheme) { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(scheme)) return k != null; } catch (System.Security.SecurityException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// The downloads as each store shows them: only the ones whose door exists on this computer.
-        Border Halls_()
+        Border Halls_() { return Halls_(false); }
+        /// free: with the games the stores are giving away, for who has none.
+        Border Halls_(bool free)
         {
             List<Button> l = new List<Button>(); foreach (string[] x in new string[][] { new string[] { "Steam", "steam", "steam://open/downloads", Lang.T("Abre os downloads dela.") }, new string[] { "Epic", "com.epicgames.launcher", "com.epicgames.launcher://store/library", Lang.T("Abre a biblioteca dela.") }, new string[] { "Ubisoft", "uplay", "uplay://", Lang.T("Abre o programa dela.") }, new string[] { "Battle.net", "battlenet", "battlenet://", Lang.T("Abre o programa dela.") }, new string[] { ItchHall.Store, "itch", "itch://downloads", Lang.T("Abre os downloads dela.") } }) { string door = x[2]; if (example ? x[0] == "Battle.net" || x[0] == "Ubisoft" : !Answers_(x[1])) continue; l.Add(Exit_(Logo(Shops.Of(x[0]), 22, "Text"), x[0], x[3], delegate { Open(door); })); }
-            return Exits_(Lang.T("Ver direto na loja"), 2, l.ToArray());
+            if (free) { Button gift = Exit_("\uE8EC", Lang.T("Grátis"), Lang.T("O que as lojas estão dando agora."), delegate { }); gift.Click += delegate { Page("free"); }; l.Add(gift); } return Exits_(free ? Lang.T("Para ter o primeiro") : Lang.T("Ver direto na loja"), 2, l.ToArray());
         }
         void Layout_(StackPanel to)
         {
