@@ -40,7 +40,7 @@ namespace BoxBox
     sealed partial class Ui
     {
         /// Which of the drawings still being chosen is shown. Only the pictures change it.
-        static readonly Dictionary<string, string> ways__ = new Dictionary<string, string>(); /* the drawings still to be chosen, one name for each page: talk, advice, areas and cams. A picture says "jeito-cams=b"; with nothing said it is the first */ internal static string Way__(string page) { string v; return ways__.TryGetValue(page, out v) ? v : "a"; } internal static void Way__(string page, string which) { ways__[page] = which; }
+        static readonly Dictionary<string, string> ways__ = new Dictionary<string, string>(); /* the drawings still to be chosen, one name for each page: advice, areas and cams. A picture says "jeito-cams=b"; with nothing said it is the first */ internal static string Way__(string page) { string v; return ways__.TryGetValue(page, out v) ? v : "a"; } internal static void Way__(string page, string which) { ways__[page] = which; }
         void WireRenew()
         {
             StackPanel page_ = Get<StackPanel>("GeneralPart"); rows = renewShow; after = delegate { Changed(false); RenewFill(); }; Panel loose = Get<StackPanel>("GeneralLoose"); List<UIElement> named = new List<UIElement>(); foreach (UIElement e in loose.Children) named.Add(e); loose.Children.Clear(); page_.Children.Remove(loose); foreach (UIElement e in named) ((FrameworkElement)e).VerticalAlignment = VerticalAlignment.Center;

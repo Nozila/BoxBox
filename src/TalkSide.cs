@@ -28,28 +28,8 @@ namespace BoxBox
             bool agent = config.Has("agent"), day = config.Has("day"); List<string> ask = new List<string>(); if (agent) { if (HasKey) { ask.Add(Lang.T("Desenha uma gota de água no Paint")); ask.Add(Lang.T("Compara os preços da RTX 5070")); } else ask.Add(Lang.T("Abre o YouTube e pesquisa lofi")); ask.Add(Lang.T("Organiza meus Downloads")); } if (day) ask.Add(Lang.T("Me lembra de beber água às 15h")); if (ask.Count < 4) ask.Add(Lang.T("Coloca o volume em 30"));
             List<string> few = ask.FindAll(delegate(string x) { return x != Lang.T("Desenha uma gota de água no Paint") && (!agent || !day || x != Lang.T("Coloca o volume em 30")); }); /* one line of them */ WayWelcome_(to, few);
         }
-        /// Nobody ever talked to him here: there is no list to show, and what he can do takes its place.
-        bool Nobody_ { get { return diary.Topics.Count == 0 && diary.Talk.Count == 0; } }
         void Put_(string say) { TextBox box = Get<TextBox>("Ask"); box.Text = say; box.Focus(); box.CaretIndex = say.Length; }
         Button Idea_(string say, Action go) { Button b = Chip(say, go); b.FontSize = 13.5; b.Padding = new Thickness(14, 7, 14, 8); b.Margin = new Thickness(0, 0, 8, 8); b.ToolTip = Lang.T("Colocar no campo de texto"); return b; }
-        /// One click goes on with it: the conversation opens and the work starts again from where it was. What is old, or waits for an answer, only opens with the words ready.
-        Border Halves_(List<Topic> l)
-        {
-            StackPanel s = new StackPanel(); for (int i = 0; i < l.Count; i++)
-            {
-                Topic x = l[i]; Deed d = x.Deed; string id = x.Id, again = Deed.First(d.Request ?? ""); bool asks = !string.IsNullOrEmpty(d.Question), goes = !asks && Fresh_(d, Moment_), big = i == 0; string word = asks ? Lang.T("Responder") : goes ? Lang.T("Continuar") : Lang.T("Pedir de novo"); if (i > 0) { Border cut = Rule(); cut.Margin = new Thickness(0, 13, 0, 13); s.Children.Add(cut); } DockPanel p = new DockPanel(); Action go = delegate { GoTalk(id); if (goes) AskFor(Lang.T("Continua")); else if (!asks) Put_(again); };
-                Button b = big ? Strong_(word, go) : Act(word, go); b.VerticalAlignment = VerticalAlignment.Center; b.Margin = new Thickness(18, 0, 0, 0); AutomationProperties.SetName(b, b.Content + ": " + x.Name); DockPanel.SetDock(b, Dock.Right); p.Children.Add(b);
-                Button open = new Button(); open.Style = (Style)Window.Resources["Row"]; open.Padding = new Thickness(12, 7, 12, 8); open.Margin = new Thickness(-12, -7, 0, -8); open.Click += delegate { GoTalk(id); }; AutomationProperties.SetName(open, x.Name + ", " + d.Half); StackPanel q = new StackPanel(); q.VerticalAlignment = VerticalAlignment.Center; Header_ top = new Header_(big ? Large_(x.Name, 20) : Label_(x.Name, 14.5), null); q.Children.Add(top);
-                TextBlock why = Small(asks ? d.Question : d.Said ?? d.Half); why.MaxHeight = big ? 38 : 19; why.LineHeight = 19; why.TextTrimming = TextTrimming.CharacterEllipsis; why.ToolTip = why.Text; why.Margin = new Thickness(0, 3, 0, 0); q.Children.Add(why); Journey j = string.IsNullOrEmpty(d.Steps) ? null : Walked(d.Steps); if (big && j != null && j.Steps.Count > 1) { FrameworkElement track = Beads_(j); track.Margin = new Thickness(0, 10, 0, 2); q.Children.Add(track); } open.Content = q; p.Children.Add(open); s.Children.Add(p);
-            }
-            StackPanel all = new StackPanel(); all.Children.Add(Top_(Lang.T("Ficou pela metade"), null)); s.Margin = new Thickness(0, 13, 0, 0); all.Children.Add(s); return Slab_(all);
-        }
-        /// The next thing with a time, when it is close enough to matter in a conversation. null when there is none.
-        Border Soon_(DateTime now)
-        {
-            if (Blind_) return null; List<Post> l = Road_(now, new List<Event>(), diary.Marks, new List<Pact>()); if (config.Has("day")) l = Road_(now); l = l.FindAll(delegate(Post x) { return x.Own && !x.Late && !x.Whole && (x.At - now).TotalHours < 12; }); if (l.Count == 0) return null; Post p = l[0]; StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Daqui a pouco"), null)); TextBlock n = new TextBlock(); n.Style = (Style)Window.Resources["Number"]; n.FontSize = 36; n.LineHeight = 40; n.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; n.Text = p.At <= now ? Lang.T("Agora") : Clock.Hour(p.At); n.Margin = new Thickness(0, 0, 16, 0); n.VerticalAlignment = VerticalAlignment.Center; Grid g = new Grid(); g.Margin = new Thickness(0, 9, 0, 0); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition()); g.Children.Add(n); StackPanel said = new StackPanel(); said.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Label_(Up_(p.Title), 15); t.ToolTip = t.Text; said.Children.Add(t); said.Children.Add(Small(Left_(p, now))); Grid.SetColumn(said, 1); g.Children.Add(said); g.RowDefinitions.Add(new RowDefinition());
-            for (int i = 1; i < l.Count && i < 3; i++) { g.RowDefinitions.Add(new RowDefinition()); TextBlock h = Small(Clock.Hour(l[i].At)), w = new TextBlock(); h.Margin = new Thickness(0, i == 1 ? 9 : 4, 16, 0); w.Text = Up_(l[i].Title); w.FontSize = 13.5; w.TextTrimming = TextTrimming.CharacterEllipsis; w.ToolTip = w.Text; w.Margin = new Thickness(0, i == 1 ? 9 : 4, 0, 0); Grid.SetRow(h, i); Grid.SetRow(w, i); Grid.SetColumn(w, 1); g.Children.Add(h); g.Children.Add(w); } s.Children.Add(g); return Slab_(s);
-        }
         const double Home_ = 1240; bool? homely; // the start screen is up: the same field serves both, and only changes place and size
         void Homely(bool on)
         {

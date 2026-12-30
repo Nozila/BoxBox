@@ -72,8 +72,6 @@ namespace BoxBox
 
         // ---- the ones that ended
         static string Sum_(Journey j) { int n = j.Cut; foreach (Stride x in j.Steps) n += x.Times; int bad = j.Bad; return (n == 1 ? Lang.T("1 passo") : n + Lang.T(" passos")) + Lang.T(" ao longo de ") + Journey.Lasted(j.Ms) + (bad == 0 ? "" : bad == 1 ? Lang.T(", 1 não deu certo") : ", " + bad + Lang.T(" não deram certo")); }
-        /// The walk as a row of blocks, one for each step, the way the bands are lit: where it went and where it stopped is seen before anything is read.
-        FrameworkElement Beads_(Journey j) { WrapPanel w = new WrapPanel(); foreach (Stride x in j.Steps) { Border b = new Border(); b.Width = 11; b.Height = 12; b.CornerRadius = new CornerRadius(2.5); b.Margin = new Thickness(0, 0, 3, 3); b.SetResourceReference(Border.BackgroundProperty, x.State == "ok" ? "Accent" : x.State == "fail" || x.State == "doubt" || x.State == "stop" ? "Hot" : "Track"); b.ToolTip = x.Say; w.Children.Add(b); } AutomationProperties.SetName(w, Sum_(j)); return w; }
         FrameworkElement Walk_(Journey j)
         {
             StackPanel all = new StackPanel(); Border plate = Plate_(all); Fill_(all, j); return plate;

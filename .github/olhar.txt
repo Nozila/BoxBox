@@ -555,16 +555,6 @@ advice:vazio:x2
 advice:falha:x2 pt
 advice:lendo:x2 pt
 advice:muitos:h=1700:x2 pt
-talk:jeito-talk=b:x2
-talk:jeito-talk=b:h=1300:x2 pt
-talk:jeito-talk=b:gta:x2 pt
-talk:jeito-talk=b:light:x2 pt
-talk:jeito-talk=b:w=900:h=620:x2 pt
-talk:jeito-talk=b:w=900:h=1500:x2 pt
-talk:jeito-talk=b:vazio:x2 pt
-talk:jeito-talk=b:falha:x2 pt
-talk:jeito-talk=b:lendo:x2 pt
-talk:jeito-talk=b:muitos:x2 pt
 advice:jeito-advice=b:x2
 advice:jeito-advice=b:h=1700:x2 pt
 advice:jeito-advice=b:light:h=1700:x2 pt

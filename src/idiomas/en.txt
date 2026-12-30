@@ -9501,12 +9501,7 @@ Eu faço sozinho	I do this on my own
 {0} deixa de ser grátis	{0} stops being free
 Jogo em 7 dias	Play in 7 days
 Mais em {0}	Mostly {0}
-Faz no computador	Does it on the computer
-Guarda para você	Keeps it for you
-Responde na hora	Answers right away
 Quanto joguei esta semana?	How much did I play this week?
-Quanto é 15% de 340?	What is 15% of 340?
-Daqui a pouco	Coming up
 Enviar (Enter)	Send (Enter)
 Dentista	Dentist
 Diminuir	Decrease
@@ -10764,20 +10759,8 @@ Não deu para ler se ele está ligado. Tente de novo aqui em cima.	I could not r
 O que fica ao lado da conversa	What stands beside the conversation
 RAM em uso, de {0} GB	RAM in use, of {0} GB
 Ver o dia	See the day
-Última partida, 	Last session, 
-Média de {0} FPS, e {1} nos 1% mais lentos	{0} FPS on average, {1} in the slowest 1%
-Nada parado e nada marcado para as próximas horas.	Nothing on hold and nothing set for the next hours.
-O que estou vendo	What I see
-Nenhum jogo aberto. Leitura de agora.	No game open. Readings of now.
-O que eu alcanço	What I can reach
-Nenhuma IA ligada. Faço só o que já sei	No AI connected. I only do what I already know
-Tela e programas	Screen and programs
-Posso abrir, clicar e escrever	I can open, click and type
 Voz	Voice
-Ouvindo. Chame por 	Listening. Call 
 Microfone desligado	Microphone off
-Nada guardado ainda	Nothing kept yet
-Avisos e tarefas	Reminders and tasks
 Sem jogo aberto	No game open
 Trabalhos	Work
 Abrir a conversa	Open the conversation
@@ -10810,8 +10793,6 @@ Ou arraste o painel na imagem.	Or drag the panel on the picture.
 Ao vivo, do jogo que está aberto	Live, from the game that is open
 Partida de exemplo. 	Example session. 
 Partida de exemplo, parada. 	Example session, paused. 
-coisa guardada sobre você	thing kept about you
-coisas guardadas sobre você	things kept about you
 marcado	set
 marcados	set
 conselho	tip
@@ -10848,7 +10829,6 @@ quedas em 30 dias	crashes in 30 days
 em que pode agir	where it can act
 Marcado: {0} a 82 °C ou mais.	Marked: {0} at 82 °C or more.
 Todos os conselhos	All tips
-Não abriu agora	Did not open now
 Nenhum perfil ainda. O primeiro guarda tudo como está agora:	No profile yet. The first one keeps everything as it is now:
 Sem resposta. Tento de novo sozinho.	No answer. I try again by myself.
 Enquanto isso	Meanwhile
@@ -11132,3 +11112,4 @@ Até 2 min	Up to 2 min
 Últimas 24 h	Last 24 h
 Queda mais longa	Longest drop
 Os números são a ordem em que as câmeras viram, e não o caminho exato.	The numbers are the order in which the cameras saw, not the exact path.
+Processador, em média	Processor, on average

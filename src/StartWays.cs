@@ -7,12 +7,10 @@ using System.Windows.Media;
 
 namespace BoxBox
 {
-    /// Two drawings of the start of the conversation, still to be chosen from. Only a picture says which one it wants.
-    /// "a": the frame of an open conversation. The agent speaks first, with what it has in hand, and beside it is what it sees at this moment.
-    /// "b": the hub. Every place the agent reaches is tied to the field, each one with its reading and with what to ask of it.
+    /// The start of the conversation, a hub: every place the agent reaches is tied to the field, each one with its reading and with what to ask of it.
     sealed partial class Ui
     {
-        readonly List<Action> startBeats = new List<Action>(); Border startSide; StackPanel startBox; bool startRoom; WrapPanel startChips;
+        readonly List<Action> startBeats = new List<Action>(); WrapPanel startChips;
         /// The readings of the start go on moving while it is open. Called once in each round of the window.
         void StartBeat_() { if (homely != true || page != "talk") return; foreach (Action a in startBeats) a(); }
         Course_ Course(Journey j, double high)
@@ -24,24 +22,17 @@ namespace BoxBox
         // ---- where the parts stand
         void WayHome_(bool on)
         {
-            bool way = on, a = Way__("talk") == "a"; DockPanel hello = Get<DockPanel>("Hello"); StackPanel box = Get<StackPanel>("TalkBox"), lines = Get<StackPanel>("TalkLines"); TextBox ask = Get<TextBox>("Ask"); if (startSide == null) StartMake_(); foreach (FrameworkElement f in new FrameworkElement[] { Get<Button>("HelloCall"), Get<Face>("HelloFace") }) f.Width = f.Height = way ? 64 : 112; Get<Button>("HelloCall").Margin = new Thickness(0, 0, way ? 18 : 24, 0); hello.HorizontalAlignment = box.HorizontalAlignment = HorizontalAlignment.Stretch; startSide.Visibility = Visibility.Collapsed; startChips.Visibility = If(way && !Blind_ && !Waits_ && !(a && Nobody_)); if (!on) return; Get<TextBlock>("HelloText").FontSize = way ? 28 : 40; Get<TextBlock>("HelloText").LineHeight = way ? 34 : 46; if (!way) return;
-            hello.MaxWidth = lines.MaxWidth = double.PositiveInfinity; if (a)
-            {
-                startRoom = WorkRoom_; Get<Border>("TalkPlate").Visibility = Visibility.Visible; hello.Margin = new Thickness(24, 20, 24, 6); DockPanel.SetDock(box, Dock.Bottom); box.Margin = new Thickness(18, 8, 18, 18); box.MaxWidth = 1000; ask.MinHeight = 40; ask.FontSize = Get<TextBlock>("AskHint").FontSize = 15.5; lines.Margin = new Thickness(24, 10, 24, 8); startSide.Visibility = If(startRoom); Get<Border>("TalkCard").Margin = Get<Border>("TalkPlate").Margin = new Thickness(0, 0, startRoom ? Work + 14 : 0, 0);
-            }
-            else { hello.Margin = new Thickness(0, 2, 0, 14); hello.HorizontalAlignment = HorizontalAlignment.Center; DockPanel.SetDock(box, Dock.Top); box.Margin = new Thickness(0); box.MaxWidth = 680; ask.MinHeight = 44; ask.FontSize = Get<TextBlock>("AskHint").FontSize = 16; lines.Margin = new Thickness(0, 0, 12, 6); }
+            bool way = on; DockPanel hello = Get<DockPanel>("Hello"); StackPanel box = Get<StackPanel>("TalkBox"), lines = Get<StackPanel>("TalkLines"); TextBox ask = Get<TextBox>("Ask"); if (startChips == null) StartMake_(); foreach (FrameworkElement f in new FrameworkElement[] { Get<Button>("HelloCall"), Get<Face>("HelloFace") }) f.Width = f.Height = way ? 64 : 112; Get<Button>("HelloCall").Margin = new Thickness(0, 0, way ? 18 : 24, 0); hello.HorizontalAlignment = box.HorizontalAlignment = HorizontalAlignment.Stretch; startChips.Visibility = If(way && !Blind_ && !Waits_); if (!on) return; Get<TextBlock>("HelloText").FontSize = way ? 28 : 40; Get<TextBlock>("HelloText").LineHeight = way ? 34 : 46; if (!way) return;
+            hello.MaxWidth = lines.MaxWidth = double.PositiveInfinity;
+            hello.Margin = new Thickness(0, 2, 0, 14); hello.HorizontalAlignment = HorizontalAlignment.Center; DockPanel.SetDock(box, Dock.Top); box.Margin = new Thickness(0); box.MaxWidth = 680; ask.MinHeight = 44; ask.FontSize = Get<TextBlock>("AskHint").FontSize = 16; lines.Margin = new Thickness(0, 0, 12, 6);
         }
         void StartMake_()
         {
-            startBox = new StackPanel(); startBox.Margin = new Thickness(20, 6, 17, 6); ScrollViewer v = new ScrollViewer(); v.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; v.Focusable = false; v.Margin = new Thickness(0, 14, 5, 14); v.Content = startBox; startSide = new Border(); startSide.Style = Get<Border>("PastSide").Style; startSide.Padding = new Thickness(0); startSide.Width = Work; startSide.HorizontalAlignment = HorizontalAlignment.Right; startSide.Child = v; Grid.SetColumn(startSide, 2); Grid page_ = Get<Grid>("TalkPage"); page_.Children.Add(startSide); page_.SizeChanged += delegate { if (Way__("talk") == "a" && homely == true && page == "talk" && WorkRoom_ != startRoom) { shownTalk = null; TalkPage_(); } };
             startChips = new WrapPanel(); startChips.Margin = new Thickness(0, 0, -8, 2); Get<StackPanel>("TalkBox").Children.Insert(0, startChips);
         }
-        /// The conversations did not open yet, but what it sees of the computer is as good as ever.
-        void WayBeside_() { startBeats.Clear(); startBox.Children.Clear(); if (Way__("talk") == "a" && startRoom) Watch__(startBox, 30); }
-        /// false: this start is drawn as always.
         void WayWelcome_(StackPanel to, List<string> ideas)
         {
-            startBeats.Clear(); startChips.Children.Clear(); foreach (string x in ideas) { string say = x; if (startChips.Children.Count < (Way__("talk") == "b" ? 2 : 3)) startChips.Children.Add(Idea_(say, delegate { Put_(say); })); } Button all = Idea_(Lang.T("Tudo o que eu sei fazer"), delegate { AskFor(Lang.T("Ajuda")); }); all.ToolTip = Lang.T("Exemplos por assunto"); startChips.Children.Add(all); if (Way__("talk") == "b") Hub__(to); else Speak__(to);
+            startBeats.Clear(); startChips.Children.Clear(); foreach (string x in ideas) { string say = x; if (startChips.Children.Count < 2) startChips.Children.Add(Idea_(say, delegate { Put_(say); })); } Button all = Idea_(Lang.T("Tudo o que eu sei fazer"), delegate { AskFor(Lang.T("Ajuda")); }); all.ToolTip = Lang.T("Exemplos por assunto"); startChips.Children.Add(all); Hub__(to);
         }
 
         // ---- the readings, that move
@@ -66,46 +57,10 @@ namespace BoxBox
         Session LastRace_(out List<Moment> m) { List<Moment> l = null; Session q = book.Sessions.Find(delegate(Session x) { return x.Fps > 0 && book.Moments.TryGetValue(x.Id ?? "", out l) && l.Count > 12; }); m = q == null ? null : l; return q; }
         internal static double[] Along_(List<Moment> m, int most, Func<Moment, double> of) { int each = Math.Max(1, (m.Count + most - 1) / most); List<double> r = new List<double>(); for (int i = 0; i < m.Count; i += each) { double all = 0; int n = 0; for (int j = i; j < Math.Min(m.Count, i + each); j++) { double v = of(m[j]); if (double.IsNaN(v)) continue; all += v; n++; } r.Add(n == 0 ? double.NaN : all / n); } return r.ToArray(); }
         Trail_ Rates_(List<Moment> m, double high) { double[] v = Along_(m, 160, delegate(Moment x) { return x.Fps > 0 ? x.Fps : double.NaN; }); double top = 0; foreach (double x in v) if (!double.IsNaN(x)) top = Math.Max(top, x); Trail_ t = new Trail_(); t.Height = high; t.Set(0, top * 1.1, double.NaN, null, null, null); t.Run(v, "Text"); return t; }
-        string Raced__(Session q) { return Ago_(Store.Time(q.When)) + ", " + Long(q.Seconds); }
 
         // ---- a: the agent speaks first
-        /// One thing it has to say: what is seen of it, the words, and the button that takes it from there.
-        void Say__(StackPanel to, FrameworkElement seen, string state, bool hot, string title, string text, Button go, Action open)
-        {
-            if (to.Children.Count > 0) { Border cut = Rule(); cut.Margin = new Thickness(0, 12, 0, 12); to.Children.Add(cut); } Grid g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(116) }); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); seen.VerticalAlignment = VerticalAlignment.Center; g.Children.Add(seen); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock k = Small(state); if (hot) { k.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); k.FontWeight = FontWeights.SemiBold; } s.Children.Add(k); TextBlock t = Label_(Tied(title), 15); t.TextWrapping = TextWrapping.Wrap; t.MaxHeight = 42; t.LineHeight = 20; t.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; t.ToolTip = title; s.Children.Add(t); if (!string.IsNullOrEmpty(text)) { TextBlock m = Small(text); m.LineHeight = 18; m.MaxHeight = 36; m.TextTrimming = TextTrimming.CharacterEllipsis; m.ToolTip = text; s.Children.Add(m); }
-            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Padding = new Thickness(10, 5, 10, 6); b.Margin = new Thickness(6, -5, 4, -6); b.Content = s; AutomationProperties.SetName(b, state + ": " + title); b.Click += delegate { open(); }; Grid.SetColumn(b, 1); g.Children.Add(b); if (go != null) { go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(6, 0, 0, 0); AutomationProperties.SetName(go, go.Content + ": " + title); Grid.SetColumn(go, 2); g.Children.Add(go); } to.Children.Add(g);
-        }
-        void Speak__(StackPanel to)
-        {
-            StackPanel all = new StackPanel(); DateTime now = Moment_; List<Topic> half = Waiting_(); int stops = Math.Min(2, half.Count); for (int i = 0; i < stops; i++)
-            {
-                Topic x = half[i]; string word, id = x.Id; Action go; Again__(x, out word, out go); Journey j = string.IsNullOrEmpty(x.Deed.Steps) ? null : Walked(x.Deed.Steps); FrameworkElement seen; if (j != null) { StackPanel q = new StackPanel(); int n = j.Cut; foreach (Stride y in j.Steps) n += y.Times; TextBlock big = Figure_(n.ToString(), 30); q.Children.Add(big); q.Children.Add(Brief_(n == 1 ? Up_(Lang.T("passo")) : Up_(Lang.T("passos")))); Course_ c = Course(j, 6); c.Margin = new Thickness(0, 6, 8, 0); q.Children.Add(c); seen = q; } else { TextBlock g = Symbol("\uE769", "Hot"); g.FontSize = 28; g.Width = double.NaN; seen = g; } Say__(all, seen, x.Deed.Half ?? Lang.T("Ficou pela metade"), true, x.Name, !string.IsNullOrEmpty(x.Deed.Question) ? x.Deed.Question : x.Deed.Said, i == 0 ? Strong_(word, go) : Act(word, go), delegate { GoTalk(id); });
-            }
-            List<Post> road = Next__(now); if (road.Count > 0) { Post p = road[0]; TextBlock hour = Figure_(p.At <= now ? Lang.T("Agora") : Clock.Hour(p.At), 34); string more = road.Count > 1 ? Lang.T("Depois: ") + Clock.Hour(road[1].At) + ", " + Up_(road[1].Title) : null; Say__(all, hour, Left_(p, now), false, Up_(p.Title), more, Act(Lang.T("Ver o dia"), delegate { Page("day"); }), delegate { Page("day"); }); }
-            List<Moment> m; Session q_ = LastRace_(out m); if (q_ != null) { Trail_ t = Rates_(m, 50); t.Margin = new Thickness(0, 0, 8, 0); Say__(all, t, Lang.T("Última partida, ") + Raced__(q_), false, q_.Title(), string.Format(Lang.T("Média de {0} FPS, e {1} nos 1% mais lentos"), q_.Fps.ToString("0"), q_.Low.ToString("0")), Act(Lang.T("Ver a partida"), delegate { Page("games"); }), delegate { Page("games"); }); }
-            List<Effort_> done = Works_(12).FindAll(delegate(Effort_ w) { return !half.Contains(w.Topic); }); if (done.Count > 0) { Effort_ w = done[0]; string id = w.Topic == null ? Topic.Day : w.Topic.Id; FrameworkElement seen; if (w.Files.Count > 0) { seen = Mark_(w.Files[0], 50); seen.HorizontalAlignment = HorizontalAlignment.Left; } else { Course_ c = Course(w.Walk, 8); c.Margin = new Thickness(0, 0, 8, 0); seen = c; } string file = w.Files.Count > 0 ? w.Files[0] : null; Say__(all, seen, Lang.T("Feito ") + Ago_(w.At) + ", " + Clock.Hour(w.At), false, Up_(w.Asked.Text), Craft.Bare(w.Said.Text).Replace('\n', ' '), file == null ? null : Act(Lang.T("Abrir"), delegate { if (!example) Open(file); }), delegate { GoTalk(id); }); }
-            if (Nobody_) Offers__(all); else if (all.Children.Count == 0) all.Children.Add(Small(Lang.T("Nada parado e nada marcado para as próximas horas."))); to.Children.Add(all); startBox.Children.Clear(); if (startRoom) Watch__(startBox, 30); else { StackPanel low = new StackPanel(); Border cut = Rule(); cut.Margin = new Thickness(0, 16, 0, 16); low.Children.Add(cut); Watch__(low, 26); to.Children.Add(low); }
-        }
-        /// Nobody has talked to it yet: what can be asked, by kind. A touch puts it in the field.
-        void Offers__(StackPanel to)
-        {
-            List<string[]> l = new List<string[]>(); if (config.Has("agent")) l.Add(new string[] { "\uE7F4", Lang.T("Faz no computador"), Lang.T("Abre o YouTube e pesquisa lofi"), Lang.T("Organiza meus Downloads"), Lang.T("Coloca o volume em 30") }); if (config.Has("day")) l.Add(new string[] { "\uE787", Lang.T("Guarda para você"), Lang.T("Me lembra de beber água às 15h"), Lang.T("Põe café na lista"), Lang.T("Gastei 40 no mercado") }); l.Add(new string[] { "\uE945", Lang.T("Responde na hora"), Lang.T("Como está o PC?"), Lang.T("Quanto é 15% de 340?"), config.Has("games") ? Lang.T("Quanto joguei esta semana?") : Lang.T("Que horas são em Tóquio?") });
-            foreach (string[] x in l) { if (to.Children.Count > 0) { Border cut = Rule(); cut.Margin = new Thickness(0, 10, 0, 16); to.Children.Add(cut); } DockPanel d = new DockPanel(); TextBlock g = Symbol(x[0], "Text"); g.FontSize = 18; g.Width = 30; g.Margin = new Thickness(0); g.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(g); d.Children.Add(Label_(x[1], 15)); to.Children.Add(d); WrapPanel w = new WrapPanel(); w.Margin = new Thickness(0, 9, -8, 0); for (int i = 2; i < x.Length; i++) { string say = x[i]; w.Children.Add(Idea_(say, delegate { Put_(say); })); } to.Children.Add(w); }
-        }
         /// The next things with a time, the same ones of the card of the start.
         List<Post> Next__(DateTime now) { if (Blind_) return new List<Post>(); List<Post> l = config.Has("day") ? Road_(now) : Road_(now, new List<Event>(), diary.Marks, new List<Pact>()); return l.FindAll(delegate(Post x) { return x.Own && !x.Late && !x.Whole && (x.At - now).TotalHours < 12; }); }
-        /// What it sees now and what is in its reach, each one a touch away from where it is changed.
-        void Watch__(StackPanel to, double size)
-        {
-            TextBlock head = Large_(Lang.T("O que estou vendo"), 20); to.Children.Add(head); TextBlock about = Small(last.Game != null ? last.Name + Lang.T(" está aberto") + (last.Fps > 0 ? Lang.T(", a ") + last.Fps.ToString("0") + " FPS" : "") : Lang.T("Nenhum jogo aberto. Leitura de agora.")); about.Margin = new Thickness(0, 2, 0, 12); to.Children.Add(about); Pulse__(to, size, 46, 12);
-            TextBlock can = Label_(Lang.T("O que eu alcanço"), 15); can.Margin = new Thickness(0, 6, 0, 5); to.Children.Add(can); foreach (object[] x in Grasp_()) { string where = (string)x[3]; DockPanel d = new DockPanel(); TextBlock g = Symbol((string)x[0], (bool)x[4] ? "Text" : "SoftText"); g.FontSize = 16; g.Width = 30; g.VerticalAlignment = VerticalAlignment.Center; g.Margin = new Thickness(0); d.Children.Add(g); TextBlock far = Symbol("\uE76C", "SoftText"); far.FontSize = 10; far.Width = double.NaN; far.VerticalAlignment = VerticalAlignment.Center; far.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(far, Dock.Right); d.Children.Add(far); StackPanel s = new StackPanel(); s.Children.Add(Label_((string)x[1], 14)); s.Children.Add(Brief_((string)x[2])); d.Children.Add(s); Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.HorizontalContentAlignment = HorizontalAlignment.Stretch; b.Padding = new Thickness(10, 6, 10, 7); b.Margin = new Thickness(-10, 0, -10, 0); b.Content = d; b.ToolTip = (string)x[2]; AutomationProperties.SetName(b, x[1] + ": " + x[2]); b.Click += delegate { To_(where); }; to.Children.Add(b); }
-        }
-        /// The parts of the agent as they are now: sign, name, state, where it is changed, and whether it is on.
-        List<object[]> Grasp_()
-        {
-            string who = example ? "gemini-helium, Google Gemini" : Musing.Mind(); bool hears = example || Hearing, hands = config.Has("agent"); int kept = diary.Memories.Count, set = diary.Alarms.Count + diary.Chores.Count; List<object[]> l = new List<object[]>(); l.Add(new object[] { "\uE945", Lang.T("Quem pensa"), string.IsNullOrEmpty(who) ? Lang.T("Nenhuma IA ligada. Faço só o que já sei") : who, "#agent", !string.IsNullOrEmpty(who) }); l.Add(new object[] { "\uE7F4", Lang.T("Tela e programas"), hands ? Lang.T("Posso abrir, clicar e escrever") : Lang.T("Desligado"), "#agent", hands }); l.Add(new object[] { "\uE720", Lang.T("Voz"), hears ? Lang.T("Ouvindo. Chame por ") + S_.Wake : Lang.T("Microfone desligado"), "#assist", hears });
-            l.Add(new object[] { "\uE82D", Lang.T("Memória"), Blind_ ? Lang.T("Não abriu agora") : Waits_ ? Lang.T("Lendo…") : kept == 0 ? Lang.T("Nada guardado ainda") : Count(kept, "coisa guardada sobre você", "coisas guardadas sobre você"), "mind", kept > 0 }); l.Add(new object[] { "\uE823", Lang.T("Avisos e tarefas"), Blind_ ? Lang.T("Não abriu agora") : Waits_ ? Lang.T("Lendo…") : set == 0 ? Lang.T("Nada marcado") : Count(set, "marcado", "marcados"), "tasks", set > 0 }); return l;
-        }
 
         // ---- b: the hub
         void Hub__(StackPanel to)
