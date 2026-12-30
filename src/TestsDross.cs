@@ -9,7 +9,7 @@ namespace BoxBox
     /// The conversation with a model that trips: what is no answer is never shown, it is asked again in a simpler way, and nobody waits for ever. The answers are written here.
     static partial class Tests
     {
-        static readonly string[] kinds_ = { "vazia", "ok", "vazia", "busca", "chamada", "pensamento", "alfabeto", "idioma", "repetida" };
+        static readonly string[] kinds_ = { "vazia", "ok", "vazia", "busca", "chamada", "pensamento", "alfabeto", "idioma", "repetida", "demora", "confusa" };
         static void Dross_()
         {
             const string egg = "Quanto tempo leva para cozinhar um ovo de codorna em água fervendo?"; Func<string, string, string> kind = delegate(string asked, string said) { int k = Dross.Of(said, asked, asked); return k == Dross.None ? "ok" : k == Dross.Empty ? "vazia" : kinds_[k + 1]; };

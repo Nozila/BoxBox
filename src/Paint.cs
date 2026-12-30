@@ -62,18 +62,29 @@ namespace BoxBox
             }
             catch (COMException) { return false; }
         }
+        /// The Paint of Windows 10 shows four sizes and no ruler, but the plus and minus of the number pad make the brush one dot wider or thinner. Down to the thinnest first, because it never says how wide it is.
+        const int Fat = 50; // it does not go beyond this, and says nothing
+        /// The same lines with the brush that program has: each one again a little to every side, until together they are as thick as they were planned.
+        internal static List<int[]> Fatter(List<int[]> lines, int by)
+        {
+            List<int[]> o = new List<int[]>(); foreach (int[] l in lines) for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { if (x == 0 && y == 0 || by < 5 && x != 0 && y != 0) continue; double far = x != 0 && y != 0 ? by * .7071 : by; int[] n = new int[l.Length]; for (int i = 0; i + 1 < l.Length; i += 2) { n[i] = l[i] + (int)Math.Round(x * far); n[i + 1] = l[i + 1] + (int)Math.Round(y * far); } o.Add(n); } return o;
+        }
+        void Keyed_(int px, Sight w)
+        {
+            if (!Regex.IsMatch(w.App ?? "", "^mspaint", RegexOptions.IgnoreCase) || !Front(w.Window)) return; int to = Math.Max(1, Math.Min(px, Fat)); if (wide < 1) { for (int i = 0; i < 90; i++) { Down(new int[] { 17, 109 }); Thread.Sleep(4); } wide = 1; Thread.Sleep(120); } while (wide != to) { bool more = wide < to; Down(new int[] { 17, more ? 107 : 109 }); wide += more ? 1 : -1; Thread.Sleep(6); } Thread.Sleep(120);
+        }
         void Thick(int px, Sight w)
         {
-            if (wide == px) return; Spot s = Kit_.Width(w); if (s == null || s.Thing == null) return; string ok = Try<string>(delegate { IUIAutomationRangeValuePattern r = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Range_) as IUIAutomationRangeValuePattern; if (r == null) { IUIAutomationValuePattern v = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Value_) as IUIAutomationValuePattern; if (v == null || v.CurrentIsReadOnly != 0) return null; v.SetValue(px.ToString()); return "sim"; } r.SetValue(Math.Max(r.CurrentMinimum, Math.Min(r.CurrentMaximum, px))); return "sim"; }, 1500); if (ok != null) wide = px;
+            if (wide == px) return; Spot s = Kit_.Width(w); if (s == null || s.Thing == null) { Keyed_(px, w); return; } string ok = Try<string>(delegate { IUIAutomationRangeValuePattern r = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Range_) as IUIAutomationRangeValuePattern; if (r == null) { IUIAutomationValuePattern v = ((IUIAutomationElement)s.Thing).GetCurrentPattern(Value_) as IUIAutomationValuePattern; if (v == null || v.CurrentIsReadOnly != 0) return null; v.SetValue(px.ToString()); return "sim"; } r.SetValue(Math.Max(r.CurrentMinimum, Math.Min(r.CurrentMaximum, px))); return "sim"; }, 1500); if (ok != null) wide = px;
         }
         /// One color, with all its lines. It looks at the longest one at the end: is the color really there?
         string Coat_(Step s, Sight w)
         {
-            if (s.Coat.Pours != null) return Pour_(s, w); Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); string bad = Dye(s.Coat, w); if (bad != null) return bad; double k = s.Room.Width / (double)s.Plan.Wide; Thick(Math.Max(1, (int)Math.Round(s.Coat.Width * k / s.Zoom)), w); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); At was; GetCursorPos(out was); int[] big = null; int n = 0; timeBeginPeriod(1); try
+            if (s.Coat.Pours != null) return Pour_(s, w); Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); string bad = Dye(s.Coat, w); if (bad != null) return bad; double k = s.Room.Width / (double)s.Plan.Wide; int px_ = Math.Max(1, (int)Math.Round(s.Coat.Width * k / s.Zoom)); Thick(px_, w); List<int[]> all_ = px_ > Fat && wide == Fat && Kit_.Width(w) == null ? Fatter(s.Coat.Lines, (int)Math.Ceiling((px_ - Fat) / 2.0 * s.Zoom / k)) : s.Coat.Lines; if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); At was; GetCursorPos(out was); int[] big = null; int n = 0; timeBeginPeriod(1); try
             {
-                for (int at = 0, late = 0; at < s.Coat.Lines.Count; at++)
+                for (int at = 0, late = 0; at < all_.Count; at++)
                 {
-                    int[] l = s.Coat.Lines[at]; if (Halt()) return null; int x0 = s.Room.X + (int)(l[0] * k), y0 = s.Room.Y + (int)(l[1] * k); if (n++ % 12 == 0 && (!Shows(x0, y0, w) || Root(GetForegroundWindow()) != Root(w.Window))) return Lang.T("Tem outra janela na frente."); if (big == null || Math.Abs(l[2] - l[0]) > Math.Abs(big[2] - big[0])) big = l;
+                    int[] l = all_[at]; if (Halt()) return null; int x0 = s.Room.X + (int)(l[0] * k), y0 = s.Room.Y + (int)(l[1] * k); if (n++ % 12 == 0 && (!Shows(x0, y0, w) || Root(GetForegroundWindow()) != Root(w.Window))) return Lang.T("Tem outra janela na frente."); if (big == null || Math.Abs(l[2] - l[0]) > Math.Abs(big[2] - big[0])) big = l;
                     Glide(x0, y0); Thread.Sleep(3); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); if (!Send(new Input[] { down })) return Refused; try { for (int p = 2; p + 1 < l.Length; p += 2) { int x1 = s.Room.X + (int)(l[p] * k), y1 = s.Room.Y + (int)(l[p + 1] * k), steps = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((double)(x1 - x0) * (x1 - x0) + (double)(y1 - y0) * (y1 - y0)) / 24)); for (int i = 1; i <= steps; i++) { Glide(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps); Thread.Sleep(1); } x0 = x1; y0 = y1; } Thread.Sleep(3); } finally { Free(new Input[] { up }); } Thread.Sleep(3); if (at == 0 && s.Coat.Width > 2) { Thread.Sleep(90); if (!Inked(l, s, k)) { if (++late > 4) { dyed = null; wide = 0; return Sketch.Blank; } Thread.Sleep(150); at--; } } // the program may still have the color of before: the first line goes again until it is right
                 }
             }
