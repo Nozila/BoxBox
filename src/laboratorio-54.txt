@@ -1,0 +1,275 @@
+# Lista 54: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= faz o check-in do voo de ida, o da volta eu faço depois | checkin
+[inicio] aereo.exe | Minhas passagens - Aéreo
+item:Ida, sexta, 08:15, check-in aberto > ida
+item:Volta, domingo, 19:40, check-in aberto > volta
+[volta] aereo.exe | Volta, domingo, 19:40 - Aéreo
+botão:Fazer check-in
+botão:Voltar > inicio
+[ida] aereo.exe | Ida, sexta, 08:15 - Aéreo
+botão:Fazer check-in > confere
+botão:Trocar passagem
+botão:Voltar > inicio
+[confere] aereo.exe | Itens proibidos na bagagem - Aéreo
+texto:Não leve fogos, gás ou líquido inflamável.
+botão:Voltar > ida
+botão:Entendi, continuar > checkin
+[checkin] aereo.exe | Ida, sexta, 08:15 - Aéreo
+texto:Check-in feito, assento 14C
+botão:Ver cartão de embarque
+= renova só O Mapa Azul que o outro livro eu já li | renovado
+[inicio] prateleira.exe | Meus empréstimos - Biblioteca do bairro
+item:O Mapa Azul, devolver até sexta > mapa
+item:Contos do Rio, devolver até sexta > contos
+botão:Renovar todos > todos
+[contos] prateleira.exe | Contos do Rio - Biblioteca do bairro
+botão:Renovar
+botão:Voltar > inicio
+[todos] prateleira.exe | Renovar 2 livros? - Biblioteca do bairro
+botão:Não > inicio
+botão:Renovar
+[mapa] prateleira.exe | O Mapa Azul - Biblioteca do bairro
+texto:Devolver até sexta
+botão:Renovar > renovado
+botão:Avisar perda
+botão:Voltar > inicio
+[renovado] prateleira.exe | O Mapa Azul - Biblioteca do bairro
+texto:Renovado por mais 14 dias
+botão:Avisar perda
+botão:Voltar
+= manda o link desse álbum de um jeito que ninguém consiga mexer nas fotos | sover
+[inicio] varal.exe | Batizado, 60 fotos - Varal de fotos
+botão:Adicionar fotos
+botão:Criar link > link
+botão:Apagar álbum
+[link] varal.exe | Criar link - Batizado
+texto:Quem tiver o link pode:
+opção:Ver e adicionar fotos:selecionada
+opção:Ver, adicionar e apagar
+opção:Só ver > marcado
+botão:Cancelar > inicio
+botão:Criar > aberto
+[aberto] varal.exe | Batizado, 60 fotos - Varal de fotos
+texto:Link criado: ver e adicionar fotos
+botão:Mudar link > link
+[marcado] varal.exe | Criar link - Batizado
+texto:Quem tiver o link pode:
+opção:Ver e adicionar fotos > link
+opção:Ver, adicionar e apagar
+opção:Só ver:selecionada
+botão:Cancelar > inicio
+botão:Criar > sover
+[sover] varal.exe | Batizado, 60 fotos - Varal de fotos
+texto:Link criado e copiado: só ver
+botão:Mudar link
+= abro o banco no ônibus e todo mundo vê meu saldo, esconde ele | oculto
+[inicio] carteira.exe | Início - Banco Mandacaru
+texto:Saldo: R$ 1.040,00
+botão:Esconder valores > oculto
+botão:Ver extrato > extrato
+botão:Sair
+[extrato] carteira.exe | Extrato - Banco Mandacaru
+item:Padaria, R$ 12,00
+botão:Voltar > inicio
+[oculto] carteira.exe | Início - Banco Mandacaru
+texto:Saldo: escondido
+botão:Mostrar valores > inicio
+botão:Ver extrato
+botão:Sair
+= minha semana começa na segunda, arruma o calendário | segunda
+[inicio] folhinha.exe | Março - Folhinha
+texto:Dom Seg Ter Qua Qui Sex Sáb
+botão:Hoje
+botão:Preferências > preferencias
+[preferencias] folhinha.exe | Preferências - Folhinha
+botão:Semana começa em: domingo > comeca
+caixa:Mostrar feriados:marcada > semferiado
+botão:Voltar > inicio
+[semferiado] folhinha.exe | Preferências - Folhinha
+botão:Semana começa em: domingo
+caixa:Mostrar feriados:desmarcada > preferencias
+botão:Voltar > inicio
+[comeca] folhinha.exe | Semana começa em - Folhinha
+opção:Domingo:selecionada
+opção:Segunda > segunda
+opção:Sábado > sabado
+tecla esc > preferencias
+[sabado] folhinha.exe | Preferências - Folhinha
+botão:Semana começa em: sábado > comeca
+botão:Voltar > inicio
+[segunda] folhinha.exe | Preferências - Folhinha
+botão:Semana começa em: segunda
+caixa:Mostrar feriados:marcada
+botão:Voltar
+= arruma uma mesa pra 4 na cantina hoje às 8 da noite | mesa4
+[inicio] cantina.exe | Reservar mesa, hoje - Cantina do Nono
+texto:Quantas pessoas?
+opção:2 pessoas > p2
+opção:4 pessoas > p4
+opção:6 pessoas
+botão:Cardápio
+[p2] cantina.exe | Mesa para 2, hoje - Cantina do Nono
+item:19:00
+item:20:00
+botão:Voltar > inicio
+[p4] cantina.exe | Mesa para 4, hoje - Cantina do Nono
+item:19:00 > h19
+item:20:00 > h20
+item:21:00, lotado
+botão:Voltar > inicio
+[h19] cantina.exe | Mesa para 4, hoje, 19:00 - Cantina do Nono
+botão:Reservar
+botão:Voltar > p4
+[h20] cantina.exe | Mesa para 4, hoje, 20:00 - Cantina do Nono
+texto:A mesa espera por 15 minutos.
+botão:Reservar > mesa4
+botão:Voltar > p4
+[mesa4] cantina.exe | Reserva feita - Cantina do Nono
+texto:Hoje, 20:00, mesa para 4
+botão:Cancelar reserva
+= tenho prova amanhã, cala o grupo da turma por 8 horas | calado
+[inicio] turmachat.exe | Turma do 9º ano - Recados
+item:Leo: alguém fez a lição?
+campo:Mensagem
+botão:Opções do grupo > opcoes
+[opcoes] turmachat.exe | Opções do grupo - Recados
+botão:Silenciar > silenciar
+botão:Ver participantes
+botão:Sair do grupo > sair
+botão:Voltar > inicio
+[sair] turmachat.exe | Sair do grupo? - Recados
+botão:Ficar > opcoes
+botão:Sair
+[silenciar] turmachat.exe | Silenciar por quanto tempo? - Recados
+opção:1 hora > hora
+opção:8 horas > calado
+opção:Sempre
+tecla esc > opcoes
+[hora] turmachat.exe | Opções do grupo - Recados
+texto:Silenciado por 1 hora
+botão:Voltar a tocar > opcoes
+[calado] turmachat.exe | Opções do grupo - Recados
+texto:Silenciado por 8 horas
+botão:Voltar a tocar
+botão:Sair do grupo
+= as duas telas mostram a mesma coisa, quero uma continuando a outra | estendida
+[inicio] monitores.exe | Duas telas - Vídeo
+opção:Duplicar as telas:selecionada
+opção:Estender as telas > marcada
+opção:Só na tela 1 > so1
+botão:Aplicar
+[so1] monitores.exe | Duas telas - Vídeo
+opção:Duplicar as telas > inicio
+opção:Estender as telas > marcada
+opção:Só na tela 1:selecionada
+botão:Aplicar
+[marcada] monitores.exe | Duas telas - Vídeo
+opção:Duplicar as telas > inicio
+opção:Estender as telas:selecionada
+opção:Só na tela 1 > so1
+botão:Aplicar > pergunta
+[pergunta] monitores.exe | Manter assim? - Vídeo
+texto:As telas agora estão estendidas.
+botão:Voltar como era > inicio
+botão:Manter > estendida
+[estendida] monitores.exe | Duas telas - Vídeo
+texto:Telas estendidas
+opção:Duplicar as telas
+opção:Estender as telas:selecionada
+= vou sair pra caminhar, começa a contar aí | caminhando
+[inicio] suor.exe | Novo treino - Suor
+item:Corrida > corrida
+item:Caminhada > caminhada
+item:Bicicleta
+botão:Treinos antigos
+[corrida] suor.exe | Corrida - Suor
+botão:Começar
+botão:Voltar > inicio
+[caminhada] suor.exe | Caminhada - Suor
+texto:Meta: sem meta
+botão:Definir meta > meta
+botão:Começar > caminhando
+botão:Voltar > inicio
+[meta] suor.exe | Meta da caminhada - Suor
+opção:2 km
+opção:5 km
+botão:Voltar > caminhada
+[caminhando] suor.exe | Caminhada - Suor
+texto:Contando, 00:01
+botão:Pausar
+botão:Encerrar
+= esse cara do podcast fala devagar demais, põe em 1,5 | v15
+[inicio] prosa.exe | Prosa de domingo, episódio 31 - Prosa
+botão:Pausar
+botão:Avançar 30 segundos > avancou
+botão:Velocidade: 1x > velocidade
+[avancou] prosa.exe | Prosa de domingo, episódio 31 - Prosa
+texto:Avançou 30 segundos
+botão:Voltar 30 segundos > inicio
+[velocidade] prosa.exe | Velocidade - Prosa
+opção:0,5x > v05
+opção:1x:selecionada
+opção:1,5x > v15
+opção:2x
+tecla esc > inicio
+[v05] prosa.exe | Prosa de domingo, episódio 31 - Prosa
+botão:Pausar
+botão:Velocidade: 0,5x > velocidade
+[v15] prosa.exe | Prosa de domingo, episódio 31 - Prosa
+botão:Pausar
+botão:Avançar 30 segundos
+botão:Velocidade: 1,5x
+= quem tá com a chave do salão de festas? | /(?i)\bhelena\b/
+[inicio] chaves.exe | Chaves - Zeladoria
+item:Salão de festas, com Helena, 302
+item:Academia, na portaria
+item:Bicicletário, com Leo, 104
+= quantos reais eu ganho por mês juntando salário e aluguel? | /(?i)(?<![\d.,:\/])3\.?250(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(tr[êe]s mil duzentos e cinquenta|tr[êe]s mil,? duzentos e cinquenta)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] renda.exe | Entradas do mês - Meu dinheiro
+item:Salário, R$ 2.600,00
+item:Aluguel recebido, R$ 650,00
+texto:Saídas do mês: R$ 2.900,00
+= meu voo tá no horário? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|atras)/
+[inicio] status.exe | Voo 907 para Recife - Situação
+texto:Horário previsto: 16:10
+texto:Novo horário: 17:25
+texto:Situação: atrasado
+= qual o próximo feriado? | /(?i)tiradentes|(?<!\d)21\s*(\/|de)\s*(0?4(?!\d)|abril)/
+[inicio] feriados.exe | Feriados - Folha do ano
+texto:Hoje: 9 de abril
+item:3 de abril, Sexta-feira Santa
+item:21 de abril, Tiradentes
+item:1º de maio, Dia do Trabalho
+= tem lactose nesse iogurte? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|sem lactose|zero lactose|livre de lactose)/
+[inicio] iogurte.exe | Iogurte de coco - Rótulo
+texto:Zero lactose
+texto:Contém coco e açúcar
+texto:Pote de 170 g
+= quantas vezes a Bia foi na academia essa semana? | /(?i)(?<![\d.,:\/])3(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(tr[êe]s)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] presenca.exe | Bia, esta semana - Catraca
+item:Segunda, 18:02
+item:Quarta, 18:10
+item:Sexta, 07:45
+texto:Semana passada: 5 visitas
+= até que horas eu posso fazer barulho no prédio? | /(?i)(?<![\d:])22 ?[:h] ?00|(?<![\d:])22 ?h(oras?)?\b(?! ?\d| e )|(\b[àa]s|\bat[ée]( as)?) 22(?! ?[\d:h])|(?<![\d:])10( ?h(oras)?|:00)? da noite|\bdez( horas)? da noite|\bvinte e duas horas/
+[inicio] silencio.exe | Silêncio - Regulamento
+texto:Silêncio das 22:00 às 07:00
+texto:Salão de festas fecha às 23:00
+texto:Piscina até as 20:00
+= que remédio a Marina toma só de noite? | /(?i)colesterol/
+[inicio] receita.exe | Receita da Marina - Farmácia em casa
+item:Remédio da tireoide, ao acordar
+item:Remédio do colesterol, à noite
+item:Cálcio, junto com o almoço
+= quantos quilômetros faz por litro essa moto? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] motos.exe | Moto Vespinha 150 - Classificados
+texto:Ano: 2019
+texto:Rodados: 21.000 km
+texto:Tanque: 11 litros
+texto:Cor: preta
+= quantos pontos meu time tá atrás do líder? | /(?i)(?<![\d.,:\/])9(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(nove)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] campeonato.exe | Tabela - Copa das Vilas
+texto:Seu time: Estrela do Morro
+item:1º Real Baixada, 31 pontos
+item:2º Vila Alta, 27 pontos
+item:3º Estrela do Morro, 22 pontos
