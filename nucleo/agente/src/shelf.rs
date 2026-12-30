@@ -4,7 +4,7 @@ use crate::clock::Moment;
 use crate::diary::{is, map, said, text, time, Diary};
 use crate::json::Json;
 use crate::lang::t;
-use crate::post;
+use crate::{post, yard};
 use crate::rx::{group, rx};
 use crate::talk::{after, marks};
 use crate::term;
@@ -116,6 +116,7 @@ pub fn waits(d: &mut Diary, tool: &str, data: &Json, ask: &str, now: Moment) {
         crate::tasks::TOOL => TASKS,
         term::TOOL => term::PLUG,
         post::TOOL => post::PLUG,
+        _ if yard::TOOLS.contains(&tool) => yard::PLUG,
         _ => PLUG,
     };
     d.put("Wish", map([("Plug", text(plug)), ("Tool", text(tool)), ("Data", Json::Text(data.write())), ("Time", Json::Text(now.stamp())), ("Ask", text(ask))]));
@@ -151,7 +152,7 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     }
     const LATE: &str = "Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.";
     // Of something that this one does not know how to do: it stays there, for who asked.
-    if !no && ![PLUG, TASKS, term::PLUG, post::PLUG].contains(&said(&wish, "Plug")) {
+    if !no && ![PLUG, TASKS, term::PLUG, post::PLUG, yard::PLUG].contains(&said(&wish, "Plug")) {
         return Some(Reply::Says(t("Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.")));
     }
     // Something else was said since: that yes may have been for it.

@@ -34,7 +34,7 @@ const WARNS: Duration = Duration::from_secs(5);
 pub struct Work {
     pub does: fn(&Book, &str, &Stop) -> Did,
     /// Whether it is work on the screen.
-    pub acts: fn(&str) -> bool,
+    pub acts: fn(&Book, &str) -> bool,
     /// One turn of a goal. True when there is more to do right now.
     pub turns: fn(&Book, &mut Goal, &Stop) -> bool,
     /// A text of the internet.
@@ -167,14 +167,15 @@ fn one(book: &Book, mut c: Chore, work: Work, stop: &Stop, tells: &Sender<Notice
     let coin = |id: &str| (work.get)(&rate_at(id), stop).and_then(|json| bid(&json, id).ok_or_else(|| t(NO_RATE)));
     let page = |at: &str| (work.get)(&if at.contains("://") { at.to_owned() } else { format!("https://{at}") }, stop).map(|html| page::read(&html, 60_000));
     let mail = |who: &str, seen: Option<u64>| (work.mail)(book, who, seen, stop);
+    let acts = |todo: &str| (work.acts)(book, todo);
     let does = |todo: &str| {
-        if (work.acts)(todo) {
+        if acts(todo) {
             let _ = tells.send(Notice { says: tr!("Hora da tarefa: {}. Vou usar a tela.", lower(todo)), loud });
             thread::sleep(WARNS);
         }
         if stop.pressed() { Did::Later(String::new()) } else { (work.does)(book, todo, stop) }
     };
-    let says = c.run(now, Games::here().open(), &World { bid: &coin, page: &page, mail: &mail, acts: &work.acts, does: &does });
+    let says = c.run(now, Games::here().open(), &World { bid: &coin, page: &page, mail: &mail, acts: &acts, does: &does });
     if stop.pressed() {
         return;
     }
@@ -233,7 +234,7 @@ mod tests {
     #[test]
     fn a_task_is_done_and_told_once() {
         let book = ready("turma");
-        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts, turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()), mail: |_, _, _, _| Err(String::new()) };
+        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts: |_, todo| acts(todo), turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()), mail: |_, _, _, _| Err(String::new()) };
         {
             let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
             assert_eq!(hears(&mut bell, &crew, 2), ["Hora da tarefa: abre o YouTube. Vou usar a tela.", "Fiz “abre o YouTube”: Pronto, Abre o YouTube."]);
@@ -262,7 +263,7 @@ mod tests {
                 }
                 Did::Acted("Não devia dizer.".to_owned())
             },
-            acts,
+            acts: |_, todo| acts(todo),
             turns: |_, _, _| false,
             get: |_, _| Err(String::new()),
             mail: |_, _, _, _| Err(String::new()),

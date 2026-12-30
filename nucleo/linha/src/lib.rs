@@ -34,3 +34,4 @@ pub mod talker;
 pub mod terminal;
 pub mod web;
 pub mod windows;
+pub mod yard;

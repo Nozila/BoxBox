@@ -17,6 +17,7 @@ use crate::knobs;
 use crate::own::{self, Own};
 use crate::page;
 use crate::post::{self, Post, Writes};
+use crate::yard::{self, Done, Meant, Yard};
 use crate::past;
 use crate::proof;
 use crate::recall::find;
@@ -29,7 +30,7 @@ use crate::talk::{lower, money, prefix, upper};
 use crate::tasks;
 use crate::term;
 use crate::tr;
-use crate::tools::{calls, elsewhere, eval, listed_for_a_part, written, Call, WHOLE};
+use crate::tools::{calls, eval, listed_for_a_part, written, Call, WHOLE};
 use crate::voice;
 use boxbox_guarda::text::{plain, units};
 use rust_decimal::Decimal;
@@ -78,6 +79,10 @@ pub trait House {
     }
     /// What this computer and its games have an answer for. None when it is about something that is not here.
     fn own(&self, what: &Own) -> Option<String>;
+    /// The devices of the house. None when this one does not talk to them.
+    fn yard(&self) -> Option<&dyn Yard> {
+        None
+    }
     /// Where a command would run: the folder that was said, or the one of the person.
     fn folder(&self, said: &str) -> String;
     fn files(&self, what: &shelf::Files) -> String;
@@ -132,6 +137,7 @@ pub struct Kit<'a> {
 const NOBODY: &str = "Isso precisa de um sim da pessoa, e não há ninguém agora. Continue sem isso e diga o que faltou.";
 
 const ASKED: &str = "Não faço isso na mesma resposta em que li uma página ou um arquivo. Diga à pessoa para pedir isso numa mensagem separada.";
+const NO_HOUSE: &str = "A casa não está ligada. A pessoa liga com boxbox-linha casa ligar.";
 const NO_MAIL: &str = "O e-mail da pessoa não está ligado. Ela liga com boxbox-linha email ligar.";
 const SILENT: &str = "A IA não respondeu nada. Pergunte de novo.";
 
@@ -190,6 +196,7 @@ fn label(tool: &str) -> &'static str {
         craft::TOOL => "Pensando no que faz isso ficar bom…",
         "ler_emails" => "Olhando seu e-mail…",
         "escrever_email" => "Escrevendo o e-mail…",
+        "casa" | "rede_e_cameras" => "Falando com a casa…",
         "computador" | "tempo_de_jogo" | "conselhos_do_hardware" => "Olhando o computador…",
         "ver_agenda" | "procurar_na_agenda" | "criar_compromisso" => "Olhando a agenda…",
         _ => "Um instante…",
@@ -364,9 +371,6 @@ impl<'a> Kit<'a> {
     pub fn run(&mut self, name: &str, g: &Json) -> String {
         let (now, house) = (self.now, self.house);
         let none = |why: &str| why.to_owned();
-        if let Some(says) = elsewhere(name, self.windows) {
-            return says;
-        }
         if self.part && WHOLE.contains(&name) && name != "dividir_em_partes" {
             return none("Isso é do pedido inteiro, e não de uma parte. Continue sem isso.");
         }
@@ -599,6 +603,33 @@ impl<'a> Kit<'a> {
                 post::give(&s(g, "de_ou_assunto"), b(g, "so_nao_lidos"), post)
             }
             "escrever_email" => self.letter(g),
+            "casa" => {
+                if self.outside.get() {
+                    return none(ASKED);
+                }
+                let Some(yard) = house.yard().filter(|y| !y.house().all.is_empty() || !y.lan().all().is_empty()) else { return none(NO_HOUSE) };
+                match yard::meant(&s(g, "pedido"), yard, now) {
+                    Some(m @ (Meant::House(_) | Meant::Lamp(_) | Meant::Says(_))) => self.done(yard::act(&m, yard, self.alone || self.part)),
+                    _ => none("Não achei esse aparelho na casa."),
+                }
+            }
+            "rede_e_cameras" => {
+                let ask = s(g, "pedido");
+                let Some(yard) = house.yard() else { return none(NO_HOUSE) };
+                let m = yard::meant(&ask, yard, now);
+                let looks = yard::only(&ask) || matches!(m, Some(Meant::Cam(_)));
+                if (self.outside.get() || self.closed.get()) && !looks {
+                    return none(ASKED);
+                }
+                if self.part && !looks {
+                    return none("Isso é com o trabalho principal, não com uma parte dele.");
+                }
+                let Some(m) = m else { return none("Não entendi. Exemplos: quem está na minha rede; mostra a câmera do portão; quais portas estão abertas no roteador; abre a porta 25565 tcp.") };
+                let says = self.done(yard::act(&m, yard, self.alone || self.part));
+                // The names in it were written by the devices.
+                self.outside.set(true);
+                says
+            }
             "ver_agenda" => {
                 let (d, from) = (house.diary(), now.midnight().plus(i(g, "a_partir_de", 0).clamp(-3650, 3650) * DAY));
                 events_say(&events(&d, from, from.plus(i(g, "dias", 1).clamp(1, 31) * DAY)), now, "Nada marcado nesse período.") + &other_calendar(&d)
@@ -790,6 +821,14 @@ impl<'a> Kit<'a> {
         }
         self.waiting = Some(ask);
         format!("Esperando o sim da pessoa. Ela já vai ver {sees}; não faça mais nada.")
+    }
+
+    /// What the house answered, or its question put to the person.
+    fn done(&mut self, done: Done) -> String {
+        match done {
+            Done::Says(says) => says,
+            Done::Asks(tool, data, ask) => self.wait(tool, &data, ask, "a pergunta inteira"),
+        }
     }
 
     /// Nothing leaves here: the person sees every word of it and decides.

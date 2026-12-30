@@ -623,6 +623,54 @@ Nada novo	Nothing new
 Não consegui falar com o servidor do seu e-mail.	I couldn't reach your email server.
 Olhando seu e-mail…	Checking your email…
 Escrevendo o e-mail…	Writing the email…
+A câmera recusou o pedido.	The camera refused the request.
+Esse endereço não é da sua rede.	That address isn't on your network.
+Não consegui gravar. Tente de novo.	I couldn't save. Try again.
+O roteador não deixa os programas da casa verem as portas dele. O UPnP está desligado, ou ele não tem.	The router doesn't let programs in your home see its ports. UPnP is off, or it doesn't have it.
+Essa porta já está aberta para outro aparelho.	That port is already open for another device.
+O roteador não deixa programas mudarem isso. Só pelo painel dele.	The router doesn't let programs change this. Only its own panel can.
+Essa porta não existe.	That port doesn't exist.
+Não abro porta para o próprio roteador.	I don't open a port to the router itself.
+O roteador abriu sem hora para fechar e não me deixou fechar. Feche agora pelo painel dele.	The router opened it with no closing time and didn't let me close it. Close it now on the router's own page.
+O roteador abriu sem hora para fechar, então fechei de novo. Abra pelo painel dele.	The router opened it with no closing time, so I closed it again. Open it in its panel.
+Porta aberta: 	Port open: 
+O roteador aceitou, mas a porta não aparece na lista dele: 	The router accepted, but the port isn't in its list: 
+ O seu provedor divide o endereço, então quem está fora ainda pode não conseguir entrar.	 Your provider shares your address, so people outside may still not be able to get in.
+Nenhuma aberta por programas da casa. As abertas à mão no painel podem não aparecer.	None opened by programs in your home. Ones opened by hand in the panel may not show up.
+Abertas: 	Open: 
+Por conversa, abro por até um dia. Por quanto tempo?	From the conversation, I can open it for up to one day. For how long?
+ dia	 day
+ Essa porta costuma servir para 	 This port is usually for 
+Abrir a porta 	Open port 
+ da internet para outro aparelho da casa: 	 from the internet to another device at home: 
+. Se ele tiver senha fraca, entra.	. If its password is weak, they get in.
+ Ele é, ou parece, uma câmera: quem entrar vê a sua casa.	 It is, or looks like, a camera: anyone who gets in sees your home.
+ da internet para este computador (	 from the internet to this computer (
+Abrir ou fechar porta precisa de um sim seu. Peça quando estiver aqui.	I need your OK to open or close a port. Ask when you're here.
+Fechar a porta 	Close port 
+ do roteador. O programa que a usa pode parar de receber conexões de fora.	 on the router. The program using it may stop receiving connections from outside.
+Esse aparelho mudou de endereço depois da pergunta. Peça de novo.	That device's address changed after I asked. Ask again.
+Essa porta não estava aberta por UPnP.	That port wasn't open through UPnP.
+Porta fechada: 	Port closed: 
+O Home Assistant não aceitou a chave.	Home Assistant didn't accept the key.
+O Home Assistant respondeu com erro 	Home Assistant returned an error 
+A casa respondeu sem nenhum aparelho, então fiquei com a lista de antes. Se ela acabou de ligar, confira de novo daqui a pouco.	Your home answered with no devices, so I kept the previous list. If it has just started, check again in a little while.
+Qual? Tem 	Which one? There is 
+ aparelhos	 devices
+sem leitura agora	no reading right now
+: o nome desse relé não diz o que ele liga, e um relé pode ser o botão de um portão.	: this relay's name doesn't say what it turns on, and a relay can be a gate's button.
+Esse aparelho não está mais na lista da rede.	That device is no longer in the network list.
+ Peça uma vez quando estiver aqui, para confirmar.	 Ask once while you're here, to confirm.
+ligo	turn it on
+desligo	turn it off
+ Se não for, libero esse relé daqui para a frente e 	 If it isn't, I'll allow this relay from now on and 
+ agora.	 now.
+Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.	That device has a password. Control it through Home Assistant or the maker's app.
+Esse aparelho não aceita isso pela rede.	That device doesn't accept this over the network.
+: ligado.	: on.
+: desligado.	: off.
+Conta 	Account 
+Sai em 	Comes out on 
 Gratuito	Free
 Sem preço na loja	No price in the store
 , até §until	, until 
@@ -640,6 +688,45 @@ Qual conta da Steam? 	Which Steam account?
 : as conquistas da 	: the achievements of 
 A Steam ainda não guardou as conquistas de 	Steam hasn't saved the achievements for 
  neste disco. Ela guarda quando a página do jogo é aberta nela.	 on this disk yet. It saves them when you open the game's page in Steam.
+Não identificado	Not identified
+Aparelho 	Device 
+Nenhum aparelho novo.	No new devices.
+Não vi nenhum.	I didn't see any.
+e mais 	and more: 
+Qual câmera? Tem 	Which camera? There is 
+A câmera não respondeu.	The camera didn't answer.
+Roteador	Router
+Computador	Computer
+Câmera	Camera
+Talvez câmera	Maybe a camera
+TV ou caixa de TV	TV or TV box
+Caixa de som	Speaker
+Impressora	Printer
+Central da casa	Home hub
+Luz	Light
+Tomada ou relé	Plug or relay
+Acessório	Accessory
+A casa não respondeu. O Home Assistant está ligado?	Your home didn't answer. Is Home Assistant on?
+Quem respondeu nesse endereço não é o Home Assistant.	Whatever answered at that address isn't Home Assistant.
+: abrindo.	: opening.
+: fechando.	: closing.
+O aparelho não respondeu. Ele está ligado?	The device didn't answer. Is it on?
+O aparelho recusou o pedido.	The device rejected the request.
+Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho.	Gates, doors, locks and alarms are kept out of Box Box, for safety. Use the device's own app.
+O roteador não respondeu.	The router didn't answer.
+Box Box	Box Box
+A porta é um número de 1 a 65535.	Ports are numbers from 1 to 65535.
+Não achei uma rede de casa: confira o cabo ou o Wi-Fi.	I couldn't find a home network: check the cable or Wi-Fi.
+arquivos	files
+comandos a distância	remote commands
+comandos a distância, sem proteção	remote commands, with no protection
+a página de um aparelho	a device's page
+arquivos do Windows	Windows files
+a tela do Windows	the Windows screen
+a tela do computador	the computer screen
+vídeo de câmera	camera video
+câmera ou gravador	a camera or recorder
+A câmera não aceitou o usuário ou a senha.	The camera didn't accept the user name or password.
 A Steam não respondeu. Veja a internet e tente de novo.	Steam didn't answer. Check the internet and try again.
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
@@ -826,6 +913,24 @@ Mandando o e-mail…	Sending the email…
 Só mando um e-mail com você aqui para dizer que sim.	I only send an email with you here to say yes.
 A Microsoft não aceita mais senha de programa nesse e-mail, então aqui eu não consigo ligar.	Microsoft no longer accepts app passwords for this email, so I can't connect it here.
 Seu e-mail ainda não está ligado. Para ligar: boxbox-linha email ligar.	Your email isn't connected yet. To connect it: boxbox-linha mail on.
+Falando com a casa…	Talking to your home…
+A câmera respondeu algo que não é uma foto.	The camera answered with something that isn't a photo.
+A foto da câmera 	The photo from the camera 
+, de agora, está em 	, taken now, is at 
+Este roteador só abre portas sem hora para fechar, e isso eu não faço. Abra pelo painel dele.	This router only opens ports with no closing time, and I don't do that. Open it in the router's own panel.
+O roteador recusou o pedido (	The router rejected the request (
+O roteador recusou o pedido.	The router rejected the request.
+Não sei qual é esse aparelho. Diga o nome que aparece em “quem está na minha rede”.	I don't know which device that is. Say the name shown in “who is on my network”.
+). Qualquer pessoa na internet vai poder tentar entrar nele por ela, por 	). Anyone on the internet will be able to try to get into it through that port, for 
+). Qualquer pessoa na internet vai poder tentar entrar por ela, por 	). Anyone on the internet will be able to try to get in through it, for 
 Não achei uma conta da Steam neste computador.	I couldn't find a Steam account on this computer.
 . Diga assim: lista de desejos da conta 	. Say it like this: lista de desejos da conta 
  não ficam em um arquivo aberto neste disco.	 aren't kept in an open file on this disk.
+Por aqui eu não procuro quem está na sua rede.	I don't search your network from here.
+Para colocar uma luz, uma tomada ou uma câmera, veja boxbox-linha casa ajuda.	To add a light, a plug or a camera, see boxbox-linha home help.
+Os que você colocou: 	The ones you added: 
+ Olhei 	 Last looked 
+aparelho	device
+aparelhos	devices
+Vigiar as câmeras e guardar o que elas viram ainda é só no Box Box para Windows. Aqui eu tiro uma foto: “mostra a câmera do portão”.	Watching the cameras and keeping what they saw is still only in Box Box for Windows. Here I take a photo: “show the gate camera”.
+Você ainda não colocou nenhuma câmera aqui. Para colocar: boxbox-linha casa camera <endereço> <nome>.	You haven't added a camera here yet. To add one: boxbox-linha home camera <address> <name>.

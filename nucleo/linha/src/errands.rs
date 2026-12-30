@@ -23,6 +23,7 @@ use boxbox_agente::post::{self, Post};
 use boxbox_agente::shelf::{data, order, Files};
 use boxbox_agente::term;
 use boxbox_agente::tr;
+use boxbox_agente::yard::{self, Yard};
 use boxbox_agente::{counsel, knobs, played};
 use boxbox_sistema::machine::{self, Battery};
 use std::path::{Path, PathBuf};
@@ -45,6 +46,7 @@ pub struct Errands<'a> {
     /// None when this computer does not say where the person's folders are.
     pub drawer: Option<&'a Drawer>,
     pub mail: &'a dyn Post,
+    pub yard: &'a dyn Yard,
 }
 
 /// An address of the internet, by the curl of the system.
@@ -128,6 +130,10 @@ impl Errands<'_> {
             aside(&t("Mandando o e-mail…"));
             return self.mail.send(&data(wish));
         }
+        if yard::TOOLS.contains(&tool.as_str()) {
+            aside(&t("Falando com a casa…"));
+            return yard::sure(&tool, &data(wish), self.yard);
+        }
         if tool == cells::OP {
             return self.shift(&tool, &data(wish));
         }
@@ -199,6 +205,10 @@ impl House for Errands<'_> {
 
     fn mail(&self) -> Option<&dyn Post> {
         Some(self.mail)
+    }
+
+    fn yard(&self) -> Option<&dyn Yard> {
+        Some(self.yard)
     }
 
     fn own(&self, what: &Own) -> Option<String> {

@@ -56,11 +56,12 @@ pub struct Ring {
 
 /// "groq" is in BOXBOX_CHAVE_GROQ when the system has no place for it.
 fn variable(maker: &str) -> String {
-    format!("BOXBOX_CHAVE_{}", maker.to_ascii_uppercase().replace('-', "_"))
+    format!("BOXBOX_CHAVE_{}", maker.to_ascii_uppercase().replace(['-', '.'], "_"))
 }
 
 fn known(maker: &str) -> bool {
-    maker == MAIL || maker != OWN && ALL.iter().any(|m| m.id == maker)
+    let cam = || maker.strip_prefix("camera-").is_some_and(boxbox_agente::yard::home);
+    [MAIL, HOUSE].contains(&maker) || cam() || maker != OWN && ALL.iter().any(|m| m.id == maker)
 }
 
 fn file(folder: &Path, maker: &str) -> PathBuf {
@@ -69,6 +70,13 @@ fn file(folder: &Path, maker: &str) -> PathBuf {
 
 /// Where the password of the e-mail is, among the keys.
 pub const MAIL: &str = "email";
+/// And the key of Home Assistant, in the same place as the program with the window has it.
+pub const HOUSE: &str = "casa";
+
+/// Where the person and the password of the camera of this address are.
+pub fn camera(ip: &str) -> String {
+    format!("camera-{ip}")
+}
 const SERVICE: &str = "boxbox";
 const LOST: &str = "O sistema não guardou a chave.";
 

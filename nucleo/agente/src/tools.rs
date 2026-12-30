@@ -37,6 +37,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("esquecer_memoria", "Apaga uma memória.", &[("texto", true, "o que esquecer")]),
     ("ler_emails", "Os e-mails recebidos da pessoa, só leitura.", &[("de_ou_assunto", false, "nome de quem mandou ou palavra do assunto, vazio para todos"), ("so_nao_lidos", false, "true para só os novos")]),
     ("escrever_email", "Prepara um e-mail da conta da pessoa. Não envia: ela vê tudo e decide.", &[("para", true, "o endereço, ou o nome de quem já escreveu para ela"), ("assunto", false, "vazio para eu tirar do texto"), ("texto", true, "o e-mail inteiro, pronto, na primeira pessoa"), ("responde", false, "true quando é resposta ao último e-mail dessa pessoa")]),
+    ("casa", "Liga, desliga ou ajusta um aparelho da casa da pessoa.", &[("pedido", true, "curto, como: apaga a luz da sala, ar do quarto em 23")]),
+    ("rede_e_cameras", "Os aparelhos da rede da pessoa, uma foto de uma câmera da casa e as portas do roteador. Abrir ou fechar porta só pergunta: quem diz sim é a pessoa.", &[("pedido", true, "curto, como: quem está na minha rede, mostra a câmera do portão, quais portas estão abertas no roteador, abre a porta 25565 tcp")]),
     ("ver_agenda", "Compromissos de um dia ou de vários.", &[("a_partir_de", false, "0 hoje, 1 amanhã, -1 ontem"), ("dias", false, "de 1 a 31")]),
     ("procurar_na_agenda", "Procura um compromisso pelo nome.", &[("termo", true, "palavra do compromisso")]),
     ("criar_compromisso", "Marca um compromisso, com lembrete.", &[("titulo", true, "o quê"), ("inicio", true, "AAAA-MM-DDTHH:MM"), ("minutos", false, "duração"), ("local", false, "onde")]),
@@ -55,14 +57,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("usar_computador", "Abre programas e sites, clica, escreve e navega no computador da pessoa. Use quando o pedido for para fazer algo na tela, ou para saber o que está dentro de um programa ou da internet.", &[("tarefa", true, "o pedido completo, com todos os detalhes")]),
 ];
 
-/// What is only in the program with the window, and what it is called.
-pub const ELSEWHERE: &[(&str, &str)] = &[
-    ("casa", "a casa inteligente"),
-    ("rede_e_cameras", "o que é da rede de casa e das câmeras"),
-];
-
 fn known(name: &str) -> bool {
-    TABLE.iter().any(|t| t.0 == name) || ELSEWHERE.iter().any(|t| t.0 == name)
+    TABLE.iter().any(|t| t.0 == name)
 }
 
 /// How the tools are told to the AI. `careful`: with the one that says first what makes a work good. `shell`: the person lets commands be
@@ -88,13 +84,7 @@ fn told(windows: bool, has: impl Fn(&str) -> bool) -> String {
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": casa inteligente, câmeras. Se pedirem, diga isso em uma frase."
-}
-
-/// The answer to a call of something that this one does not have. None: it has it, or nobody does.
-pub fn elsewhere(name: &str, windows: bool) -> Option<String> {
-    let what = ELSEWHERE.iter().find(|t| t.0 == name)?.1;
-    Some(if windows { format!("Isso não existe aqui: {what} fica no programa com janela. Diga isso à pessoa em uma frase.") } else { format!("Isso não existe neste sistema: {what} só tem no Box Box para Windows. Diga isso à pessoa em uma frase.") })
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": TV e caixa de som da casa, vigiar câmera, procurar aparelhos na rede. Se pedirem, diga isso em uma frase."
 }
 
 pub type Call = (String, Json);
@@ -337,14 +327,13 @@ mod tests {
         assert_eq!((written(1e21).len(), written(-0.000_000_000_1), written(999.999_999_999)), (29, "0".to_owned(), "1.000".to_owned()));
     }
 
-    /// Each tool has one place where it is told, and none is in both lists.
+    /// Each tool has one place where it is told, and only one.
     #[test]
     fn every_tool_is_told_once() {
         let all = listed(false, true, true);
         for (name, ..) in TABLE {
-            assert!(all.matches(&format!("\n- {name}: ")).count() == 1 && elsewhere(name, true).is_none(), "{name}");
+            assert!(all.matches(&format!("\n- {name}: ")).count() == 1, "{name}");
         }
-        assert!(ELSEWHERE.iter().all(|e| elsewhere(e.0, false).is_some_and(|s| s.contains("Windows")) && elsewhere(e.0, true).is_some_and(|s| s.contains("janela"))));
         assert!(all.contains("Box Box para Windows") && listed(true, false, false).contains("programa com janela") && !listed(true, false, false).contains(craft::TOOL));
         assert!(!listed(true, true, false).contains("\n- terminal: ") && !listed_for_a_part(false).contains("\n- terminal: "));
     }

@@ -9,7 +9,7 @@ use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::{counsel, knobs, moments, played, stores, term};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, mailman, method, mind, money, native, near, page, papers, parts, photo, post, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1017,6 +1017,30 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "foi aplicado" => landed::applied(s(0), s(1), &rows_of(s(2)), s(3)),
         "quem faz o quê" => landed::role(s(0), s(1)),
         "item do pedido" => landed::entry(s(0), &screen(1), &past(s(2))),
+        "casa" => {
+            let all = "light.sala|Luz da Sala;light.quarto|Quarto;light.varanda|Luz da varanda;climate.quarto|Ar do quarto;cover.sala|Cortina da sala;fan.sala|Ventilador da sala;switch.cafe|Cafeteira;switch.abajur|Abajur azul;scene.filme|Filme;sensor.t|Temperatura da sala;sensor.u|Umidade do quarto";
+            let all = all.split(';').filter_map(|g| g.split_once('|')).map(|(id, name)| house::Gadget { id: id.to_owned(), name: name.to_owned() }).collect();
+            let there = Dwelling { house: house::House { address: "http://127.0.0.1".to_owned(), all }, lan: yard::Lan::default(), sent: std::cell::RefCell::default() };
+            let says = match yard::act(&yard::meant(s(0), &there, morning())?, &there, false) {
+                yard::Done::Says(says) | yard::Done::Asks(_, _, says) => says,
+            };
+            Some(there.sent.take() + &says)
+        }
+        "porta do roteador" => {
+            let mut lan = yard::Lan::default();
+            lan.add("192.168.0.1", "Roteador", "router", vec![("igd".to_owned(), Json::Text("http://192.168.0.1:1/a.xml".to_owned()))]);
+            lan.add("192.168.0.12", "Console da Bia", "tv", Vec::new());
+            lan.add("192.168.0.21", "Quintal", "camera", Vec::new());
+            for (ip, id) in [("192.168.0.12", "k"), ("192.168.0.21", "c")] {
+                lan.put(&format!("posto-{ip}"), "Id", Json::Text(id.to_owned()));
+            }
+            let there = Dwelling { house: house::House::default(), lan, sent: std::cell::RefCell::default() };
+            Some(match yard::act(&yard::meant(s(0), &there, morning())?, &there, false) {
+                yard::Done::Says(says) => says,
+                yard::Done::Asks(tool, data, ask) => format!("{ask} / {tool} {}", data.write()),
+            }.replace('\n', " / "))
+        }
+        "preço" => Some(prices::cost(s(0), "br", morning(), 0, &|url| Some(s(if url.contains("storesearch") { 1 } else { 2 }).to_owned()))),
         "correio" => match s(0) {
             "servidor" => Some(post::host(s(1)).unwrap_or_else(|why| if why.starts_with("A Microsoft") { "não dá" } else { "inválido" }.to_owned())),
             "saída" => post::host(s(1)).ok().map(|h| post::outgoing(&h)),
@@ -1308,6 +1332,58 @@ impl std::io::Write for Script {
     }
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
+    }
+}
+
+/// The house of the common cases: whoever is asked says yes, and what was sent is kept.
+struct Dwelling {
+    house: house::House,
+    lan: yard::Lan,
+    sent: std::cell::RefCell<String>,
+}
+
+fn morning() -> Moment {
+    Moment::parse("2026-12-30 09:00").expect("an hour")
+}
+
+impl yard::Yard for Dwelling {
+    fn house(&self) -> house::House {
+        self.house.clone()
+    }
+    fn lan(&self) -> yard::Lan {
+        self.lan.clone()
+    }
+    fn edit(&self, _: &dyn Fn(&mut yard::Lan)) -> bool {
+        false
+    }
+    fn cams(&self) -> Vec<boxbox_agente::cam::Cam> {
+        Vec::new()
+    }
+    fn mine(&self, _: &str) -> Option<String> {
+        Some("192.168.0.10".to_owned())
+    }
+    fn ask(&self, q: &yard::Web) -> Option<yard::Back> {
+        let body = match q.post {
+            Some((_, body)) => {
+                *self.sent.borrow_mut() = format!("{} {body} ", q.url.strip_prefix("http://127.0.0.1/api/services/")?);
+                "[]"
+            }
+            None if q.url.ends_with("sensor.t") => r#"{"state":"23.4","attributes":{"unit_of_measurement":"°C"}}"#,
+            None => r#"{"state":"unknown","attributes":{"unit_of_measurement":"%"}}"#,
+        };
+        Some(yard::Back { code: 200, body: body.as_bytes().to_vec() })
+    }
+    fn line(&self, _: &str, _: u16, _: &[u8], _: bool) -> Option<Vec<u8>> {
+        None
+    }
+    fn proof(&self, _: &str, _: &str) -> Option<[String; 3]> {
+        None
+    }
+    fn photo(&self, _: &boxbox_agente::cam::Cam, _: &[u8]) -> Option<String> {
+        None
+    }
+    fn world(&self) -> i64 {
+        0
     }
 }
 

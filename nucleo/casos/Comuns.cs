@@ -329,6 +329,10 @@ namespace BoxBox
                 case "quem faz o quê": return Landed.Role(a(0), a(1));
                 case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
+                case "casa": return Housed_(a(0));
+                case "porta do roteador": return Doored_(a(0));
+                case "preço": return Wishes.Cost(a(0), delegate(string url) { return a(url.Contains("storesearch") ? 1 : 2); }, new DateTime(2026, 12, 30, 9, 0, 0));
+                case "ordem": return Reflex.Acts(a(0)) ? "sim" : "não";
                 case "correio": switch (a(0))
                     {
                         case "servidor": { string h = Letters.Host(a(1)); return h == null ? "não dá" : h == "" ? "inválido" : h; }
@@ -445,6 +449,22 @@ namespace BoxBox
             Dictionary<string, object> setup = (Dictionary<string, object>)all["Setup"]; foreach (string n in new string[] { "Refused", "Last", "City", "Name", "Mode" }) { string v = value(n == "Name" || n == "Mode" ? setup[n] : all[n], n); if (v != "" && v != "normal") o.Add(n + ": " + v); } if (d.Unsure) o.Add("Unsure"); return string.Join(" # ", o.ToArray());
         }
 
+        /// What a sentence asks of a house that was made up: the service and what goes with it, or what is said back.
+        static string Housed_(string text)
+        {
+            string sent = null; House was = House.Test; House.Test = new House { Address = "http://127.0.0.1" }; foreach (string g in "light.sala|Luz da Sala;light.quarto|Quarto;light.varanda|Luz da varanda;climate.quarto|Ar do quarto;cover.sala|Cortina da sala;fan.sala|Ventilador da sala;switch.cafe|Cafeteira;switch.abajur|Abajur azul;scene.filme|Filme;sensor.t|Temperatura da sala;sensor.u|Umidade do quarto".Split(';')) House.Test.All.Add(new Gadget { Id = g.Split('|')[0], Name = g.Split('|')[1] });
+            House.Fake = delegate(string how, string path, string body) { if (how == "GET") return path.EndsWith("sensor.t") ? "{\"state\":\"23.4\",\"attributes\":{\"unit_of_measurement\":\"°C\"}}" : "{\"state\":\"unknown\",\"attributes\":{\"unit_of_measurement\":\"%\"}}"; sent = path.Substring(14) + " " + body; return "[]"; }; try { Reply r = House.Answer(" " + string.Join(" ", Talk.Words(text).ToArray()) + " "); if (r == null) return "nada"; string said = r.Later == null ? r.Text : r.Later(); return sent == null ? said : sent + " " + said; } finally { House.Fake = null; House.Test = was; }
+        }
+        /// The question about a door of a router that was made up, or what is asked back.
+        static string Doored_(string text)
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-comuns-rede"), was = Lan.Folder; Func<Subnet> net = HomeTalk.Net; Directory.CreateDirectory(dir); try
+            {
+                Lan.Look(dir); Lan.Edit(delegate(Lan w) { w.All.Clear(); w.When = "2026-12-30 08:00:00"; w.All.Add(new Thing { Id = "g", Ip = "192.168.0.1", Kind = "router", Name = "Roteador", Here = true, Doors = new Dictionary<string, string> { { "igd", "http://192.168.0.1:1/a.xml" } } }); w.All.Add(new Thing { Id = "k", Ip = "192.168.0.12", Kind = "tv", Name = "Console da Bia", Here = true }); w.All.Add(new Thing { Id = "c", Ip = "192.168.0.21", Kind = "camera", Name = "Quintal", Here = true }); });
+                HomeTalk.Net = delegate { return new Subnet { Mine = System.Net.IPAddress.Parse("192.168.0.10"), Gate = System.Net.IPAddress.Parse("192.168.0.1"), Bits = 24 }; }; Around a = new Around(); a.Now = new DateTime(2026, 12, 30, 9, 0, 0); Diary d = new Diary(); Reply r = HomeTalk.Answer(text, " " + string.Join(" ", Talk.Words(text).ToArray()) + " ", d, a); return r == null ? "nada" : (r.Text + (d.Wish == null ? "" : " / " + d.Wish.Tool + " " + d.Wish.Data)).Replace("\n", " / ");
+            }
+            finally { HomeTalk.Net = net; Lan.Look(was); try { Directory.Delete(dir, true); } catch (IOException) { } }
+        }
         /// A sentence, and the letters that are in the box: "uid¦head¦body" each.
         static string Posted_(Func<int, string> a)
         {

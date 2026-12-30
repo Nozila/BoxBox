@@ -27,6 +27,7 @@ use boxbox_linha::home;
 use boxbox_linha::ias;
 use boxbox_linha::keys::Ring;
 use boxbox_linha::mail::{self, Mail};
+use boxbox_linha::yard::{self, Ground};
 use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
 use boxbox_linha::papers;
@@ -66,6 +67,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha ia                        as IAs que pensam, a ordem delas, o uso e os limites. ia ajuda mostra o resto
   boxbox-linha email                     liga o seu e-mail: leio sem marcar como lido e só mando com o seu sim. email ajuda
                                          mostra como
+  boxbox-linha casa                      liga as luzes, o roteador e as câmeras da sua casa. casa ajuda mostra como
   boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
 
@@ -510,8 +512,9 @@ fn talker<T>(book: Book, stop: &Stop, what: impl FnOnce(&Talker) -> T) -> T {
     let drawer = errands::drawer(&book);
     let folder = book.clone();
     let mail = Mail::here(book.folder(), stop);
+    let ground = Ground::here(book.folder(), stop);
     let own = |what: &boxbox_agente::own::Own| errands::own(&folder, stop, what);
-    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, mail: &mail, stop: stop.clone(), minded: &minded, work: WORK };
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, mail: &mail, yard: &ground, stop: stop.clone(), minded: &minded, work: WORK };
     what(&talker)
 }
 
@@ -522,7 +525,7 @@ fn talk(book: Book, said: &str) -> End {
 }
 
 /// How a task is done when its time comes.
-const WORK: Work = Work { does: task, acts: screen_work, turns: |book, g, stop| talker(book.clone(), stop, |t| t.turns(g, home::now())), get: errands::get, mail: |book, who, seen, stop| boxbox_agente::post::came(who, seen, &Mail::here(book.folder(), stop)).map_err(boxbox_agente::post::Fault::says) };
+const WORK: Work = Work { does: task, acts: |book, s| screen_work(s) && !yard::ours(book.folder(), s), turns: |book, g, stop| talker(book.clone(), stop, |t| t.turns(g, home::now())), get: errands::get, mail: |book, who, seen, stop| boxbox_agente::post::came(who, seen, &Mail::here(book.folder(), stop)).map_err(boxbox_agente::post::Fault::says) };
 
 /// In the thread of the tasks, with nobody to answer.
 fn task(book: &Book, todo: &str, stop: &Stop) -> Did {
@@ -597,7 +600,7 @@ fn board(at: Option<&str>) -> End {
 
 /// The commands in English, by the names that the help in English gives.
 fn turned(mut args: Vec<String>) -> Vec<String> {
-    let names = [("do", "faz"), ("plan", "plano"), ("chat", "conversa"), ("talk", "conversa"), ("language", "idioma"), ("notify", "avisa"), ("draw", "desenha"), ("screen", "tela"), ("read", "le"), ("computer", "computador"), ("ai", "ia"), ("mail", "email"), ("panel", "painel"), ("help", "ajuda")];
+    let names = [("do", "faz"), ("plan", "plano"), ("chat", "conversa"), ("talk", "conversa"), ("language", "idioma"), ("notify", "avisa"), ("draw", "desenha"), ("screen", "tela"), ("read", "le"), ("computer", "computador"), ("ai", "ia"), ("mail", "email"), ("home", "casa"), ("panel", "painel"), ("help", "ajuda")];
     if let Some(what) = args.first_mut() {
         if let Some((_, to)) = names.iter().find(|n| n.0 == what.as_str()) {
             (*to).clone_into(what);
@@ -622,6 +625,10 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "avisa" && rest.len() < 3 => watches(rest),
         Some((what, rest)) if what == "idioma" && rest.len() < 2 => tongue(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
+            Ok(says) => End { good: true, ..no(&says) },
+            Err(why) => no(&why),
+        },
+        Some((what, rest)) if what == "casa" => match yard::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),
         },

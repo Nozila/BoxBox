@@ -101,6 +101,7 @@ dependencies = [
  "boxbox-agente",
  "boxbox-guarda",
  "boxbox-sistema",
+ "ring",
  "rustls",
  "rustls-platform-verifier",
 ]
