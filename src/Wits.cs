@@ -171,7 +171,13 @@ namespace BoxBox
         internal static string Going(string request, string past, string start, string screen)
         {
             if (Asked(request) || Runner.Asks(request) || string.IsNullOrEmpty(start) || !Press.IsMatch(past ?? "") || Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:quando|ate|depois|assim que|espera\w*|termin\w*|when|until|after|wait)\b")) return null;
-            foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*\d+ (?:texto|item|barra|andamento|escrito) ([^\r\n]{3,120}?)\s*$")) { string l = m.Groups[1].Value.Trim(), p = Talk.Plain(l); if (start.IndexOf(l, StringComparison.Ordinal) >= 0) continue; if (Regex.IsMatch(p, @"\b(?:em andamento|in progress)\b") || Regex.IsMatch(p, @"\b[a-z]{3,}(?:ando|endo|indo|ing)\b") && Regex.IsMatch(p, @"\d ?%|\b\d+ (?:de|of) \d+\b|\b(?:falta|faltam|resta|restam|remaining|left)\b|(?:\.\.\.|…)$")) return l; } return null;
+            foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*\d+ (?:texto|item|barra|andamento|escrito) ([^\r\n]{3,120}?)\s*$")) { string l = m.Groups[1].Value.Trim(), p = Talk.Plain(l); if (start.IndexOf(l, StringComparison.Ordinal) >= 0) continue; if (Regex.IsMatch(p, @"\b(?:em andamento|in progress)\b") || Regex.IsMatch(p, @"\b[a-z]{3,}(?:ando|endo|indo|ing)\b") && Regex.IsMatch(p, @"\d ?%|\b\d+ (?:de|of) \d+\b|\b(?:falta|faltam|resta|restam|remaining|left)\b|(?:\.\.\.|…)$")) return l; if (Doing_(p, request, past)) return l; } return null;
+        }
+        /// "Regando a horta da frente", without how much is left: it is what was asked when the verb is the one of the request or of the button, or when it speaks of the same thing. "Carregando" alone says nothing.
+        static bool Doing_(string line, string request, string past)
+        {
+            List<string> kin = new List<string>(); foreach (KeyValuePair<string, List<string>> p in Orders_(request)) foreach (string v in p.Value) { string r = Root__(v); if (r != null) kin.Add(r); } List<string> about = new List<string>(); foreach (Match m in Press.Matches(past ?? "")) about.AddRange(Talk.Words(Talk.Plain(m.Groups[1].Value))); foreach (string w in about) { string r = Root__(w); if (r != null) kin.Add(r); } about.AddRange(Talk.Words(Talk.Plain(request ?? ""))); about.RemoveAll(delegate(string w) { return w.Length < 4 || Regex.IsMatch(w, "^(?:para|pela|pelo|esse|essa|este|esta|isso|aqui|agora)$"); });
+            Match g = Regex.Match(line, @"^\W*([a-z]{3,})(?:ando|endo|indo)\b"); if (!g.Success || Regex.IsMatch(g.Value, @"^\W*(?:comando|segundo|quando)$") || No_.IsMatch(line)) return false; if (kin.Contains(g.Groups[1].Value)) return true; return Talk.Words(line.Substring(g.Length)).Exists(delegate(string w) { return w.Length > 3 && about.Exists(delegate(string a) { return Twin_(a, w); }); });
         }
         /// "A Ana não pode domingo, põe o Rafa": a day is not something to be done, so nothing was forbidden.
         internal static bool Reason_(string no)
