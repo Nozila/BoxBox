@@ -85,6 +85,14 @@ namespace BoxBox
     }
 
     /// The title of a card and what stands at its right end. When the two do not fit in one line the second goes under the title: neither covers the other.
+    sealed class Ends_ : Panel
+    {
+        /// The words under a bar: what there is now ends where the filled part ends, and the most there can be stands at the end of the bar.
+        readonly double part; readonly UIElement now, far;
+        internal Ends_(double part, UIElement now, UIElement far) { this.part = Math.Max(0, Math.Min(1, part)); this.now = now; this.far = far; Children.Add(now); if (far != null) Children.Add(far); }
+        protected override Size MeasureOverride(Size s) { double high = 0, wide = 0; foreach (UIElement e in Children) { e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); high = Math.Max(high, e.DesiredSize.Height); wide += e.DesiredSize.Width; } return new Size(double.IsInfinity(s.Width) ? wide : Math.Min(s.Width, wide), high); }
+        protected override Size ArrangeOverride(Size s) { double end = far == null ? s.Width : s.Width - far.DesiredSize.Width; if (far != null) far.Arrange(new Rect(new Point(Math.Max(0, end), 0), far.DesiredSize)); now.Arrange(new Rect(new Point(Math.Max(0, Math.Min(s.Width * part - now.DesiredSize.Width, end - (far == null ? 0 : 12) - now.DesiredSize.Width)), 0), now.DesiredSize)); return s; }
+    }
     sealed class Header_ : Panel
     {
         const double Gap = 14; readonly UIElement title, aside;
