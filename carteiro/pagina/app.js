@@ -16,7 +16,7 @@ const far = document.querySelector('meta[name=box]').content === 'rede'; let net
 const api = (path, init) => far ? net.fetch(path, init) : fetch(path, init);
 
 /** What only looks, or can be done again without harm, goes without a number. */
-const PLAIN = /^\/api\/(?:live\/(?:look|sound|touch|ask|how|end)|files\/|voice|speak|straight|late|sure|bell|level)/, acts = (path, body) => body !== undefined && !PLAIN.test(path) && !(path === '/api/live/clip' && body.text === undefined);
+const PLAIN = /^\/api\/(?:live\/(?:look|sound|touch|ask|how|back|end)|files\/|voice|speak|straight|late|sure|bell|level)/, acts = (path, body) => body !== undefined && !PLAIN.test(path) && !(path === '/api/live/clip' && body.text === undefined);
 /** What was cut in the middle: nobody here knows whether the computer did it, and it never goes again by itself. */
 const doubts = [], unsure = path => L('Não sei se foi feito, e não repito sozinho. ') + (path === '/api/say' ? L('Veja se o pedido aparece na conversa.') : path === '/api/session' ? L('Veja a conversa em Sessões.') : path === '/api/press' ? L('Veja em Controles como ficou.') : path.startsWith('/api/live/') ? L('Olhe a tela do computador.') : path === '/api/answer' || path === '/api/stop' ? L('Veja na conversa o que o computador diz.') : L('Confira a lista antes de tentar de novo.'));
 const doubt = (n, path, body, e) => { doubts.push({ n, path, text: path === '/api/say' && !body.file ? body.text : '' }); if (doubts.length > 20) doubts.shift(); return Object.assign(new Error(e.message), { why: e.why, doubt: true }); };

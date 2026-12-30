@@ -150,7 +150,7 @@ namespace BoxBox
                 if (e.Code == -9 || Flight.Shut || spoke != null && spoke()) throw e; e.Who = x.Maker; why = Why(e); Rest had = Kept(x.Key); int times = (had == null ? 0 : had.Times) + 1; DateTime? until = Until(e, times, line.Count > 1 ? s.Back : 0, Bill.Clock()); if (until != null) Put(new Rest { Key = x.Key, Until = Store.Stamp(until.Value), Why = why, Times = times }); if (e.Pause > 0 && (e.Code == 429 || e.Code >= 500) && (soon == 0 || e.Pause < soon)) soon = e.Pause;
                 if (first == null) first = e; if (x == line[0]) front = Word(why); if (!s.On(why)) throw e;
             }
-            if (first == null) throw new AiError(-12); bool alone = line.Count == 1 && line[0].Maker == "gemini"; /* it already waited by itself */ if (!waited && !alone && Ai.Worth_(soon, stream ? 99 : (ms - clock.ElapsedMilliseconds) / 1000.0 - 3)) { waited = true; for (int n = 0; n < soon * 10 && !Flight.Shut; n++) { if (quit != null && quit()) return default(T); Thread.Sleep(100); } if (!Flight.Shut) goto again; } throw first;
+            if (first == null) throw new AiError(-12); bool alone = line.Count == 1 && line[0].Maker == "gemini"; /* it already waited by itself */ if (!waited && !alone && Ai.Worth_(soon, stream ? 99 : (ms - clock.ElapsedMilliseconds) / 1000.0 - 3)) { waited = true; for (int n = 0; n < soon * 10 && !Flight.Shut; n++) { if (quit != null && quit()) return default(T); Thread.Sleep(100); Ai.Hold(100); } if (!Flight.Shut) goto again; } throw first;
         }
 
         // ---- telling

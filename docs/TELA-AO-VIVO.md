@@ -16,9 +16,24 @@ A tela, o que é digitado e o controle do computador. O caminho é o mesmo do pa
 | Alguém que insiste | Depois de um não, ou de 30 segundos sem resposta, espera um minuto | |
 | Um programa, ou o próprio celular, clicando em Permitir | O sim só vale vindo de mouse ou tela de verdade, e o botão acorda depois de um segundo | Um programa que já manda no Windows pode mais do que isto |
 | O agente, a pedido do celular, ligando isto em Ajustes | Ligar e marcar "Entrar sem perguntar" só vale com o mouse ou o teclado do computador | |
-| Uma sessão aberta e esquecida | Acaba com 20 segundos sem o celular, 10 minutos sem toque, ou ao bloquear o computador | |
+| Uma sessão aberta e esquecida | Com 20 segundos sem o celular, ela para. Acaba dois minutos depois se ele não voltar, com 10 minutos sem toque, ou ao bloquear o computador | |
+| Alguém voltar no lugar do celular que caiu | Só o mesmo aparelho, e só provando que tem a chave da sessão. Veja abaixo | Quem está com o seu celular desbloqueado, com a página ainda aberta, volta sem nova pergunta nesses dois minutos. O aviso com Parar continua na tela |
 | Uso escondido | Sem o aviso na tela não há sessão. Ele fica por cima de tudo, com o botão Parar | Um jogo em tela cheia exclusiva pode cobrir o aviso |
 | Quem recebeu a sessão querer ficar | Ninguém vira "de confiança" durante uma sessão | Quem controla o computador pode mudar outras coisas nele. Só permita quem você deixaria sentar na sua cadeira |
+
+## Com mais de um monitor
+
+A pergunta e o aviso aparecem no monitor em que a pessoa está: o da janela em uso; sem ela, o do mouse; por último, o principal. O tamanho segue a escala daquele monitor. Durante a sessão, o aviso acompanha o mouse de verdade quando ele fica um pouco mais de um segundo em outro monitor. O mouse movido pelo celular não leva o aviso, para ninguém o mandar para uma tela que não está sendo vista.
+
+## Quando a conexão cai
+
+1. **O celular some.** O que estava apertado é solto em até 3 segundos. Com 20 segundos, nenhuma imagem é tirada, o som para, e o aviso no computador passa a dizer que o celular caiu, com o mesmo botão Parar.
+2. **Ele volta em até dois minutos.** Não há outra pergunta: o sim foi para esta sessão. A chave dela é trocada, os toques voltam a contar do zero e a primeira imagem vem inteira.
+3. **Passou disso, ou a página foi fechada.** É um pedido novo, com a pergunta no computador.
+
+A troca da chave: o celular manda um número sorteado, o computador responde com outro e com uma prova (HMAC-SHA-256 da chave atual sobre os dois números). O celular confere, manda a prova dele, e os dois calculam a próxima chave pela mesma conta. **Nenhuma chave viaja na troca**, uma prova vale uma vez só e por 15 segundos, e uma prova errada encerra a sessão. O que saiu antes da queda e chega atrasado vem com a chave velha e é recusado, então um clique perdido não acontece depois. Isso vem por cima da cifra da [rede](REDE.md), não no lugar dela. Se a resposta final se perder, o celular descobre pela prova do computador qual das duas chaves vale.
+
+Em um navegador sem as contas de cifra (página sem `https`), vale a regra antiga: 20 segundos e a pergunta de novo.
 
 ## O que ele não faz
 

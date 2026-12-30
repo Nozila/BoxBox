@@ -147,20 +147,21 @@ namespace BoxBox
     /// The part "Sobre" of a game that is not of Steam.
     sealed partial class Ui
     {
-        string leafletOf; Leaflet leaflet; List<Feats> won; List<string[]> goals; bool leafletBusy, leafletLost, goalsOpen; internal bool sampleOutside;
+        string leafletOf; Leaflet leaflet; List<Feats> won; List<string[]> goals; bool leafletBusy, leafletLost, goalsOpen; internal bool sampleOutside; readonly Dictionary<string, int> sought_ = new Dictionary<string, int>(); /* how many times each game was looked for: only the last one counts */
+        bool Past__(string at, int turn) { lock (sought_) { int n; return sought_.TryGetValue(at, out n) && n != turn; } }
         /// pick: what the person chose, "" to look again from the start. near: only what is on this disk. The name of the game only goes out with near off.
         void Learn(GameInfo g, string pick, bool near)
         {
-            if (example) return; string at = game, folder = Folder, name = g.Name, source = g.Source, home = Haul.Home(g.Path); leafletBusy = true; leafletLost = false; ThreadPool.QueueUserWorkItem(delegate
+            if (example) return; string at = game, folder = Folder, name = g.Name, source = g.Source, home = Haul.Home(g.Path); int turn; lock (sought_) { sought_.TryGetValue(at, out turn); sought_[at] = ++turn; } leafletBusy = true; leafletLost = false; ThreadPool.QueueUserWorkItem(delegate
             {
                 Leaflet s = null; List<Feats> f = new List<Feats>(); List<string[]> l = null; bool lost = false, blind = false; string id = null; try
                 {
-                    Loads.Load x = home == null ? null : Rivals.All(false).Find(delegate(Loads.Load y) { return home.StartsWith(y.Folder + "\\", StringComparison.OrdinalIgnoreCase); }); if (x != null) { id = x.App; source = x.Source; } f = Laurels.Galaxy_(Galaxy.Where, source, name, id); if (source == "Ubisoft" && f.Count == 0) l = Laurels.Ubisoft(UbiHall.Home, id); s = pick == null ? Leaflet.Near(Galaxy.Where, source, name, id) : null; if (s == null && pick != "") s = Leaflet.Read(folder, at, name);
-                } catch (Exception) { blind = true; }
-                bool ask = !near && (pick != null || s == null || s.From != "GOG Galaxy" && s.Old(DateTime.Now)); Seen_(at, s, f, l, blind, ask, false); if (!ask) return; try { Leaflet n = Leaflet.Far(name, source == "GOG" ? id : null, pick == "" ? null : pick ?? (s == null ? null : s.Pick), Leaflet.Ask); if (n.Pick == "none" && s != null) n.Among = s.Among; Leaflet.Keep(folder, at, n, DateTime.Now); s = n; } catch (InvalidOperationException) { lost = true; } catch (Exception) { lost = true; } Seen_(at, s, f, l, blind, false, lost);
+                    Loads.Load x = home == null ? null : Rivals.All(false).Find(delegate(Loads.Load y) { return home.StartsWith(y.Folder + "\\", StringComparison.OrdinalIgnoreCase); }); if (x != null) { id = x.App; source = x.Source; } f = Laurels.Galaxy_(Galaxy.Where, source, name, id); if (source == "Ubisoft" && f.Count == 0) l = Laurels.Ubisoft(UbiHall.Home, id); s = pick == null ? Leaflet.Near(Galaxy.Where, source, name, id) : null;
+                } catch (Exception) { blind = true; } if (s == null && pick != "") try { s = Leaflet.Read(folder, at, name); } catch (Exception) { } /* also when Galaxy broke: what the person chose before is there */
+                bool ask = !near && (pick != null || s == null || s.From != "GOG Galaxy" && s.Old(DateTime.Now)); Seen_(at, turn, s, f, l, blind, ask, false); if (!ask) return; try { Leaflet n = Leaflet.Far(name, source == "GOG" ? id : null, pick == "" ? null : pick ?? (s == null ? null : s.Pick), Leaflet.Ask); if (n.Pick == "none" && s != null) n.Among = s.Among; lock (sought_) { if (Past__(at, turn)) return; Leaflet.Keep(folder, at, n, DateTime.Now); } s = n; } catch (InvalidOperationException) { lost = true; } catch (Exception) { lost = true; } Seen_(at, turn, s, f, l, blind, false, lost);
             });
         }
-        void Seen_(string at, Leaflet s, List<Feats> f, List<string[]> l, bool blind, bool busy, bool lost) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (leafletOf != at) return; leaflet = s; won = blind ? null : f; goals = l; leafletBusy = busy; leafletLost = lost; if (page == "games" && game == at && Get<StackPanel>("GameAbout").Visibility == Visibility.Visible) About_(); })); }
+        void Seen_(string at, int turn, Leaflet s, List<Feats> f, List<string[]> l, bool blind, bool busy, bool lost) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (leafletOf != at || Past__(at, turn)) return; leaflet = s; won = blind ? null : f; goals = l; leafletBusy = busy; leafletLost = lost; if (page == "games" && game == at && Get<StackPanel>("GameAbout").Visibility == Visibility.Visible) About_(); })); }
         static void Facts_(StackPanel p, List<string[]> facts) { foreach (string[] f in facts) { DockPanel r = new DockPanel(); r.Margin = new Thickness(0, 3, 0, 3); TextBlock a = Bare_(f[0]); a.Width = 170; r.Children.Add(a); TextBlock v = new TextBlock(); v.Text = f[1]; v.TextWrapping = TextWrapping.Wrap; r.Children.Add(v); p.Children.Add(r); } }
         static TextBlock Bare_(string s) { TextBlock t = new TextBlock(); t.Text = s; t.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); return t; }
         void Foreign_(StackPanel to, GameInfo g)

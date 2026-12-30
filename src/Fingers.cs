@@ -45,14 +45,16 @@ namespace BoxBox
     /// thing goes back to where it came from.
     internal static class Carry
     {
-        internal enum End { Dropped, Halted, Covered }
+        internal enum End { Dropped, Halted, Covered, Missed }
         /// clear: is the destination still what it was? home: is the place it came from still free? cancel: gives up what is being dragged. drop: the button goes up, always and once.
-        internal static End Go(Point from, Point to, Action<Point> walk, Func<bool> halt, Func<bool> clear, Func<bool> home, Action<int> rest, Action cancel, Action drop)
+        internal static End Go(Point from, Point to, Action<Point> walk, Func<bool> halt, Func<bool> clear, Func<bool> home, Action<int> rest, Action cancel, Action drop) { List<Point> way = new List<Point>(); for (int i = 1; i <= 16; i++) way.Add(new Point(from.X + (to.X - from.X) * i / 16, from.Y + (to.Y - from.Y) * i / 16)); return Go(from, way, walk, halt, clear, home, delegate { return true; }, rest, cancel, drop); }
+        /// way: every place it passes, the last one being the end. landed: is the mouse really there? On another monitor Windows may leave it beside the place.
+        internal static End Go(Point from, IList<Point> way, Action<Point> walk, Func<bool> halt, Func<bool> clear, Func<bool> home, Func<bool> landed, Action<int> rest, Action cancel, Action drop)
         {
             End end = End.Dropped; try
             {
-                rest(90); for (int i = 1; i <= 16 && end == End.Dropped; i++) { if (halt()) end = End.Halted; else if (i % 4 == 0 && !clear()) end = End.Covered; else { walk(new Point(from.X + (to.X - from.X) * i / 16, from.Y + (to.Y - from.Y) * i / 16)); rest(14); } }
-                for (int i = 0; i < 8 && end == End.Dropped; i++) { rest(20); if (halt()) end = End.Halted; } /* a slow program takes a moment to see where it is */ if (end == End.Dropped && !clear()) end = End.Covered;
+                rest(90); for (int i = 1; i <= way.Count && end == End.Dropped; i++) { if (halt()) end = End.Halted; else if (i % 4 == 0 && !clear()) end = End.Covered; else { walk(way[i - 1]); rest(14); } }
+                for (int i = 0; i < 8 && end == End.Dropped; i++) { rest(20); if (halt()) end = End.Halted; } /* a slow program takes a moment to see where it is */ if (end == End.Dropped && !landed()) { walk(way[way.Count - 1]); rest(40); if (!landed()) end = End.Missed; } if (end == End.Dropped && !clear()) end = End.Covered;
                 if (end != End.Dropped) { walk(from); rest(60); if (!home()) { cancel(); rest(60); } }
             }
             finally { drop(); } return end;

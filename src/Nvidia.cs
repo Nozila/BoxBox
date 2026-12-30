@@ -28,12 +28,16 @@ namespace BoxBox
             try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(Service + code); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "Mozilla/5.0"; using (WebResponse r = q.GetResponse()) using (StreamReader t = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) return Parse(t.ReadToEnd()); }
             catch (WebException) { n.Problem = Lang.T("Não consegui falar com a NVIDIA. Confira a internet e tente de novo."); } catch (IOException) { n.Problem = Lang.T("A resposta da NVIDIA veio cortada. Tente de novo."); } return n;
         }
+        static bool Own(string page) { Uri u; return page != null && Uri.TryCreate(page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com"; }
+        /// The answer as it is kept between one window and the next, and back. null when what is kept is of no use.
+        internal string Kept { get { return Ai.Js().Serialize(this); } }
+        internal static DriverNews Back(string kept) { if (kept == null) return null; try { DriverNews n = Ai.Js().Deserialize<DriverNews>(kept); double v; if (n == null || n.Problem != null || n.All == null || n.All.Contains(null) || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) return null; if (!Own(n.Page)) n.Page = null; foreach (DriverRelease r in n.All) if (!Own(r.Page)) r.Page = null; return n; } catch (ArgumentException) { } catch (InvalidOperationException) { } return null; }
         internal static DriverNews Parse(string json)
         {
             DriverNews n = new DriverNews(); try
             {
                 Dictionary<string, object> all = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); object ids; System.Collections.ArrayList l = all != null && all.TryGetValue("IDS", out ids) ? ids as System.Collections.ArrayList : null; Dictionary<string, object> d = l == null || l.Count == 0 ? null : ((Dictionary<string, object>)l[0])["downloadInfo"] as Dictionary<string, object>;
-                if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } Uri u; if (n.Page != null && !(Uri.TryCreate(n.Page, UriKind.Absolute, out u) && u.Scheme == "https" && u.Host == "www.nvidia.com")) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
+                if (d != null) { n.Version = d["Version"] as string; n.Date = d["ReleaseDateTime"] as string; n.Size = d["DownloadURLFileSize"] as string; n.Page = d["DetailsURL"] as string; } if (!Own(n.Page)) n.Page = null; double v; if (n.Version == null || !double.TryParse(n.Version, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) n.Version = null;
             }
             catch (ArgumentException) { } catch (InvalidOperationException) { } catch (InvalidCastException) { } catch (KeyNotFoundException) { }
             if (n.Version != null) n.Every(json); if (n.Version == null) n.Problem = Lang.T("A NVIDIA respondeu de um jeito que não entendi."); return n;

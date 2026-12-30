@@ -1389,13 +1389,11 @@ Ensinar uma tarefa	Teach a task
 Entende imagens.	Understands images.
 Entende melhor que o E2B e ocupa mais. Entende imagens.	Understands better than E2B and takes more space. Understands images.
 Entender mensagens de voz	Understand voice messages
-Entendi	Got it
 Entendi o risco, continuar	I understand the risk, continue
 Enter aqui pode enviar a mensagem. Envio?	Enter here may send the message. Should I send it?
 Enter envia. O microfone ao lado liga a conversa por voz.	Enter sends. The microphone next to it starts a voice conversation.
 Enter envia. Toque no microfone para falar uma vez.	Enter sends. Tap the microphone to speak once.
 Entre desempenho e qualidade	Between performance and quality
-Entre nos dois com a mesma conta.	Sign in on both with the same account.
 Entrega uma chave	Gives a key
 Entretenimento	Entertainment
 Entrou 	Money in: 
@@ -1658,7 +1656,6 @@ Formato	Shape
 Foto.jpg	Photo.jpg
 Frequência dos raios	Lightning frequency
 Funciona em qualquer programa. Durante uma tarefa, o mesmo atalho para tudo.	Works in any program. During a task, the same shortcut stops everything.
-Funciona sem internet depois de baixado. Só ocupa memória enquanto o microfone estiver ligado.	Works without internet once downloaded. It only uses memory while the microphone is on.
 Funcionando.	Working.
 Fundo	Background
 Fundo escuro com relâmpagos aleatórios.	Dark background with random lightning.
@@ -1783,7 +1780,6 @@ Já está em uso	Already in use
 Já está neste computador.	Already on this computer.
 Já está tudo no painel.	Everything is already on the panel.
 Já fiz	I did it
-Já fiz isso	I already did this
 Já foram muitos passos. Me chame de novo e eu continuo daqui.	That was a lot of steps. Call me again and I continue from here.
 Já ganho com folga, então mostro a previsão durante o jogo.	I already win by a margin, so I show the forecast during games.
 Já peguei	Already claimed
@@ -1911,7 +1907,6 @@ Medido duas vezes no mesmo clock. Só fica se baixar o consumo de verdade.	Measu
 Medido em 	Measured in 
 Medindo por um segundo.	Measuring for one second.
 Medir antes e depois	Measure before and after
-Medir de novo	Measure again
 Medir o efeito de um ajuste	Measure the effect of a setting
 Melhorou	Improved
 Melhorou, e já não parece sorte.	It improved, and it no longer looks like luck.
@@ -2633,7 +2628,6 @@ Palavras separadas por vírgula, ou descreva a situação: quando alguém marcar
 Palavras separadas por vírgula: prazo, multa.	Words separated by commas: deadline, fine.
 Palavras: 	Words: 
 Para a previsão do tempo.	For the weather forecast.
-Para começar, sem chave e sem instalar nada:	To start, with no key and nothing to install:
 Para conta do trabalho ou da escola, com permissão para instalar apps. Usa a rede do Box Box.	For a work or school account, with permission to install apps. Uses the Box Box network.
 Para descrever uma situação, falta escolher uma IA. Por enquanto, use palavras separadas por vírgula.	To describe a situation, you need to choose an AI. For now, use words separated by commas.
 Para desfazer	To undo
@@ -3276,7 +3270,6 @@ Ver tamanho	See size
 Ver todos os avisos	See all alerts
 Verdadeiro. 	True. 
 Verificando este computador	Checking this computer
-Verificar de novo	Check again
 Vi 	I saw 
 Você ainda não anotou nada.	You haven't written any notes yet.
 Você ainda não me pediu para guardar nada. Diga, por exemplo: lembra que minha placa tem 6 GB.	You haven't asked me to remember anything yet. Say, for example: remember that my card has 6 GB.
@@ -3381,7 +3374,6 @@ arrastar, que eu ainda não sei repetir	dragging, which I cannot repeat yet
 arroz 5 quilos 25 reais	rice 5 kilos 25 dollars
 até	until
 até 	up to 
-baixar 	download 
 bateria	battery
 bonita e pesada	beautiful and demanding
 box-bot@suaequipe.zulipchat.com	box-bot@yourteam.zulipchat.com
@@ -4939,15 +4931,12 @@ Não achei a pasta da Steam nesse disco.	I did not find the Steam folder on that
 Termine antes o que já começou: 	First finish what was already started: 
 O Windows não deixou gravar na pasta da Steam.	Windows did not allow writing to the Steam folder.
 O Windows não deixou abrir o SteamCMD.	Windows did not allow SteamCMD to open.
-Está tudo no disco. Feche a Steam e toque em Terminar, para ela reconhecer.	Everything is on the disk. Close Steam and press Finish, so that it recognizes the game.
 Sem abrir a Steam	Without opening Steam
 Baixando o SteamCMD da Valve.	Downloading SteamCMD from Valve.
 Perguntando à Steam a versão de cada jogo. A primeira vez demora mais, porque o SteamCMD se atualiza.	Asking Steam for the version of each game. The first time takes longer, because SteamCMD updates itself.
 Entre na janela do SteamCMD. A senha vai do teclado para a Valve: o Box Box não lê aquela janela.	Sign in using the SteamCMD window. The password goes from the keyboard to Valve: Box Box does not read that window.
-O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. São menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program for downloading games without the store. With it, Box Box checks, downloads, pauses and resumes from here. It is less than 1 MB from Valve, and then it completes itself.
 Procurar atualizações já funciona. Para baixar, escolha a conta e digite a senha na janela do SteamCMD.	Checking for updates already works. To download, choose the account and type the password in the SteamCMD window.
 Baixo com a Steam fechada. Para jogar, muitos jogos ainda pedem que ela esteja aberta por trás.	I download with Steam closed. To play, many games still need it open in the background.
-Baixar o SteamCMD	Download SteamCMD
 Procurar atualizações	Check for updates
  jogo conferido.	 game checked.
  jogos conferidos.	 games checked.
@@ -5220,14 +5209,12 @@ Segurar o clock daqui em diante	Hold the clock from here on
 O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card does not ask for more voltage.
 Testar a curva	Test the curve
 , original	, stock
-Ler de novo	Read again
 Lendo	Reading
 Quanto clock a placa faz em cada voltagem	How much clock the card reaches at each voltage
 A curva está como veio de fábrica	The curve is as it came from the factory
 Esta curva já falhou. Desenhe outra.	This curve has already failed. Draw another one.
 Curva testada, em uso nos jogos	Curve tested, in use in games
 Curva desenhada, ainda sem teste	Curve drawn, not tested yet
-Só leio quando você pede. Ler não muda nada.	I only read it when you ask. Reading changes nothing.
 Enquanto o modo estabilidade estiver ligado, a curva fica parada.	While stability mode is on, the curve is on hold.
 Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part with permission in Live.
 O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve is not used either.
@@ -5778,7 +5765,6 @@ O HomePod só aceita comandos dos aparelhos da Apple. Aqui eu mostro se ele est�
 Ele já pertence a uma central, como o Apple Casa ou o Google Home, e só obedece a ela. Pelo Home Assistant, o Box Box também controla.	It already belongs to a hub, like Apple Home or Google Home, and only obeys it. Through Home Assistant, Box Box controls it too.
 O aparelho não disse em que volume está.	The device did not say what its volume is.
 No primeiro toque, a TV pergunta na tela dela se este computador pode. Aceite por lá.	On the first tap, the TV asks on its own screen whether this computer may. Accept it there.
-Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar.	Press the round button on the Hue bridge and, within 30 seconds, tap Turn on.
 ligado em 	on at 
 Chamando a câmera…	Calling the camera…
 Sem imagem nova	No new picture
@@ -5937,7 +5923,6 @@ O aparelho recusou o pedido.	The device refused the request.
 Nada está tocando nele agora.	Nothing is playing on it now.
 A TV não deixou. Aceite o pedido que aparece na tela dela e tente de novo.	The TV did not allow it. Accept the request that shows on its screen and try again.
 Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.	That device has a password. Control it through Home Assistant or the maker's app.
-Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar de novo.	Press the round button on the Hue bridge and, within 30 seconds, tap Turn on again.
 A ponte Hue recusou o pedido.	The Hue bridge refused the request.
 A ponte Hue esqueceu este computador. Ligue de novo.	The Hue bridge forgot this computer. Connect it again.
 Ligue a ponte Hue antes, em Rede de casa.	Connect the Hue bridge first, in Home network.
@@ -5995,7 +5980,6 @@ Ainda não sei de qual conta olhar. Em Jogos, Amigos, escolha a conta da Steam.	
 Quem está online e em qual jogo, sem abrir a Steam.	Who is online and in which game, without opening Steam.
 De qual conta	Which account
 Nenhuma conta da Steam aqui	No Steam account here
-Entre uma vez na Steam neste computador e volte. Uso só o número da conta.	Sign in to Steam once on this computer and come back. I only use the account number.
 Vai para a Steam só o número da conta, sem senha. Funciona quando a lista de amigos do perfil é pública. Os nomes não ficam guardados.	Only the account number goes to Steam, without a password. It works when the profile's friends list is public. The names are not kept.
 Nenhum amigo online agora	No friends online right now
  em jogo, 	 in a game, 
@@ -6183,7 +6167,6 @@ Pelo 	Through
 . Diga: manda um SMS para… Eu sempre mostro para quem e o texto antes.	. Say: send a text to… I always show who it goes to and the text first.
 Lê e manda pelo seu celular, por Bluetooth. Sem app, sem conta e sem internet.	Reads and sends through your phone, over Bluetooth. No app, no account and no internet.
 Celular da Ana	Ana's phone
-Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular.	No phone paired. In Bluetooth, in Windows, add your phone.
 O celular precisa estar pareado em Bluetooth, no Windows.	The phone has to be paired in Bluetooth, in Windows.
 Abrir o Bluetooth	Open Bluetooth
 No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	On the phone, in the Bluetooth details of this computer, allow access to messages.
@@ -6826,7 +6809,6 @@ Copia, confere e depois apaga daqui.	Copies, checks, then deletes it from here.
 A conferência é feita na loja dela.	The check is done in its own store.
 Baixa de novo só o que faltar.	Downloads again only what is missing.
 Jogo de exemplo 	Sample game 
-A página também se atualiza sozinha, a cada 90 segundos.	The page also updates by itself, every 90 seconds.
 Esquece a conta escolhida. Os nomes nunca foram guardados.	Forgets the chosen account. The names were never kept.
 Sem senha	No password
 Vai para a Steam só o número da conta.	Only the number of the account goes to Steam.
@@ -7164,10 +7146,7 @@ O Windows não abriu a janela de desinstalar. Tente de novo.	Windows did not ope
 O Windows não deixou colar agora. Tente de novo.	Windows did not allow pasting now. Try again.
 Não consegui guardar a imagem colada.	I could not save the pasted image.
 O arquivo da conversa não abriu.	The file of the conversation did not open.
-Ainda não conferi o Tailscale neste computador.	I haven't checked Tailscale on this computer yet.
-Conferir	Check
  O painel está desligado aqui, mas o Tailscale pode continuar com o endereço dele.	 The panel is off here, but Tailscale may still keep its address.
- Não consegui conferir o Tailscale. Tente de novo.	 I couldn't check Tailscale. Try again.
  Não consegui ler o que a tela aceita. Tento de novo ao abrir outro jogo.	 I couldn't read what the screen accepts. I try again when another game is opened.
  Não consegui ler o driver. Tento de novo quando você voltar a este jogo.	 I couldn't read the driver. I try again when you come back to this game.
 Não consegui ver se este jogo tem anti-cheat.	I couldn't see whether this game has anti-cheat.
@@ -7959,10 +7938,232 @@ Outros arquivos	Other files
 Livres	Free
 Menos de 1% do disco 	Less than 1% of disk 
 % do disco 	% of disk 
-Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede ou liga algo que precisa dela: driver, tempo, cotação, agenda e a inteligência artificial com a sua chave. A versão nova e a lista de onde ficam os salvos vêm sozinhas, e dá para desligar acima.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask or turn on something that needs it: driver, weather, exchange rates, calendar and the AI with your key. New versions and the list of save locations come by themselves, and you can turn that off above.
+Partidas, quedas, conversa e o que o Box Box aprendeu ficam só neste computador. O Box Box só usa a internet quando você pede, liga ou abre algo que precisa dela: tempo, cotação, agenda, amigos, preços e fichas de jogos e a inteligência artificial com a sua chave. A versão nova, a lista de onde ficam os salvos e as novidades de drivers, jogos e modelos vêm sozinhas, e dá para desligar acima.	Sessions, crashes, the conversation and what Box Box learned stay only on this computer. Box Box only uses the internet when you ask for, turn on or open something that needs it: weather, exchange rates, calendar, friends, game prices and pages, and the AI with your key. New versions, the list of save locations and the news about drivers, games and models come by themselves, and you can turn that off above.
 Uma parte desta cópia é do Registro do Windows, e sem a lista de lugares não sei conferir se é deste jogo. Com internet ela vem sozinha; tente de novo.	Part of this copy is from the Windows Registry, and without the list of places I cannot check whether it belongs to this game. With internet it comes by itself; try again.
  A lista de lugares ainda não veio: com internet, ela baixa sozinha.	 The list of places has not come yet: with internet, it downloads by itself.
 Para saber onde cada jogo guarda o progresso, uso uma lista pública do projeto Ludusavi, com cerca de 3 MB. Nada sobre os seus jogos é enviado.	To know where each game keeps its progress, I use a public list from the Ludusavi project, about 3 MB. Nothing about your games is sent.
 Baixar sozinho está desligado nos Ajustes. 	Automatic download is off in Settings. 
 Lista de onde ficam os salvos	List of save locations
 Baixa sozinha e se renova a cada duas semanas, da página do projeto Ludusavi no GitHub. É só texto, e nada seu é enviado.	Downloads by itself and renews every two weeks, from the Ludusavi project page on GitHub. It is only text, and nothing of yours is sent.
+ O Windows remove na hora, e os salvos que ficam junto do jogo saem com ele. Antes, guardo uma cópia dos que eu achar.	 Windows removes it at once, and the saves that stay with the game leave with it. Before that, I keep a copy of the ones I find.
+Ele mandou uma mensagem grande demais, então parei de ler.	It sent a message that is too big, so I stopped reading.
+Este agente não oferece a lista das conversas dele. Dá para ver no programa dele.	This agent does not offer the list of its conversations. You can see them in its own program.
+a lista veio fora do que o protocolo pede	the list did not follow the protocol
+Ele não mandou a lista: 	It did not send the list: 
+Retomada. Ele não mostra aqui as mensagens antigas, mas diz que lembra delas.	Resumed. It does not show the old messages here, but says it remembers them.
+Conversas guardadas no agente	Conversations kept by the agent
+Perguntando ao agente…	Asking the agent…
+O agente é aberto por um instante, só para dizer quais conversas guarda. Nenhuma mensagem é mandada.	The agent opens for a moment, only to say which conversations it keeps. No message is sent.
+Parei de perguntar.	I stopped asking.
+Ele respondeu que não guarda nenhuma conversa.	It answered that it keeps no conversations.
+Todas as que ele guarda já estão abertas ou na lista de cima.	All the ones it keeps are already open or in the list above.
+Ele mostra a lista, mas não sabe reabrir por aqui. Dá para continuar no programa dele.	It shows the list, but cannot reopen from here. You can go on in its own program.
+1 conversa que não começou aqui.	1 conversation that did not start here.
+ conversas que não começaram aqui.	 conversations that did not start here.
+ Ele tem mais do que estas.	 It has more than these.
+Ver conversas	See conversations
+Ele não disse de quando é.	It did not say when it is from.
+Montar o cardápio de sexta	Put together Friday's menu
+Contar os sacos de farinha	Count the bags of flour
+Traduzir as etiquetas	Translate the labels
+Conferir as notas de compra	Check the purchase receipts
+Escolher o nome do bolo novo	Choose the name of the new cake
+ perdeu a conexão. Espero 2 minutos	 lost the connection. I wait 2 minutes
+De um programa para outro, eu só arrasto o que sai de uma pasta.	From one program to another, I only drag what comes out of a folder.
+Esse lugar está fora dos monitores.	That place is outside the monitors.
+O mouse não chegou ao lugar certo, então não arrastei nada.	The mouse did not reach the right place, so I dragged nothing.
+O mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu estava arrastando.	The mouse did not reach the right place on the other monitor, so I put back what I was dragging.
+”. Diga “para” para eu parar.	”. Say “stop” to stop me.
+Abrir conversa	Open conversation
+Não consegui	I couldn't
+Compara o preço de dois teclados mecânicos	Compare the price of two mechanical keyboards
+, neste computador	, on this computer
+O primeiro sai por R$ 249 e o segundo por R$ 310. O mais barato não tem luz.	The first one is R$ 249 and the second is R$ 310. The cheaper one has no lights.
+. Diga “	. Say “
+Continuar: 	Continue: 
+Qual é a diferença entre fluente e avançado?	What is the difference between fluent and advanced?
+Fluente é conversar sem travar. Avançado é também escrever e ler textos difíceis.	Fluent is talking without getting stuck. Advanced is also writing and reading hard texts.
+Ouvindo…	Listening…
+Respondendo	Answering
+Pensando há 	Thinking for 
+Um instante	One moment
+, pela internet	, over the internet
+Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
+Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
+Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
+Procurar novidades sozinho	Look for news by itself
+Quando você abre a página de cada um: driver novo, na NVIDIA e no Windows Update, atualizações dos jogos da Steam e os modelos da sua IA. Com limite de vezes e nunca com um jogo aberto.	When you open the page of each one: a new driver, at NVIDIA and in Windows Update, updates of the Steam games and the models of your AI. With a limit of times and never with a game open.
+ Conferido 	 Checked 
+Está tudo no disco. Quando você fechar a Steam, eu termino sozinho, para ela reconhecer.	Everything is on the disk. When you close Steam, I finish by myself, so that it recognizes the game.
+O SteamCMD é o programa da própria Valve para baixar jogos sem a loja. Com ele o Box Box procura, baixa, pausa e continua daqui. Ele vem junto na primeira vez que for preciso: menos de 1 MB da Valve, e depois ele mesmo se completa.	SteamCMD is Valve's own program to download games without the store. With it Box Box checks, downloads, pauses and resumes from here. It comes along the first time it is needed: less than 1 MB from Valve, and then it completes itself.
+Baixando o SteamCMD da Valve, menos de 1 MB, e perguntando a versão de cada jogo. Só a primeira vez demora.	Downloading SteamCMD from Valve, less than 1 MB, and asking the version of each game. Only the first time is slow.
+Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.	I check the NVIDIA site once a day, sending nothing of yours, and never with a game open.
+Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I look again. I only use the number of the account.
+Leio quando você abre esta parte. Ler não muda nada.	I read it when you open this part. Reading changes nothing.
+Aperte agora o botão redondo da ponte Hue. Espero até 30 segundos.	Press the round button on the Hue bridge now. I wait up to 30 seconds.
+Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Tap Turn on and press the round button on the Hue bridge. I wait up to 30 seconds.
+Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.	I did not notice the button of the Hue bridge. Tap Turn on again and press its round button.
+Entre nos dois com a mesma conta. Eu percebo sozinho quando este computador estiver pronto.	Sign in on both with the same account. I notice by myself when this computer is ready.
+ Depois de permitir, eu percebo sozinho.	 After you allow it, I notice by myself.
+Para começar, sem chave e sem instalar nada. Um toque liga, e só o que você pedir a ela vai para o endereço dela:	To start, with no key and nothing to install. One tap connects it, and only what you ask of it goes to its address:
+Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular. Eu percebo quando ele aparecer.	No paired phone. In Bluetooth, in Windows, add your phone. I notice when it shows up.
+ Não consegui conferir o Tailscale. Tento de novo em um minuto.	 I could not check Tailscale. I try again in a minute.
+. Quando terminar, o microfone liga e ele passa a atender pelo nome.	. When it finishes, the microphone turns on and it starts answering to its name.
+São 45 MB. Ligar “Atender pelo nome” já baixa. Depois funciona sem internet e só ocupa memória com o microfone ligado.	It is 45 MB. Turning on “Answer to its name” downloads it. After that it works offline and only uses memory with the microphone on.
+baixar e ligar, 	download and turn on, 
+Lido do Windows	Read from Windows
+, quase cheio	, almost full
+Abre os downloads dela.	Opens its downloads.
+Abre a biblioteca dela.	Opens its library.
+Abre o programa dela.	Opens its program.
+Ver direto na loja	See it in the store itself
+Os jogos estão em dia	The games are up to date
+Jogo para atualizar	Game to update
+Jogos para atualizar	Games to update
+ para baixar	 to download
+O que sai deste computador	What leaves this computer
+Só o número da conta	Only the account number
+Vai para a Steam, sem senha.	It goes to Steam, with no password.
+A Steam só mostra os amigos desta conta para quem entra nela.	Steam shows the friends of this account only to who signs in to it.
+Como abrir a lista	How to open the list
+Abra a privacidade na Steam, com esta conta.	Open privacy on Steam, with this account.
+Em Lista de amigos, escolha Público.	Under Friends List, choose Public.
+Volte para cá. Eu confiro sozinho a cada 90 segundos.	Come back here. I check by myself every 90 seconds.
+A outra conta deste computador.	The other account of this computer.
+Lista de amigos na Steam	Friends list on Steam
+Abre a janela dela, com as conversas.	Opens its window, with the chats.
+Adicionar um amigo	Add a friend
+Abre a página da Steam que procura pelo nome ou pelo código.	Opens the Steam page that searches by name or code.
+Direto na Steam	Straight on Steam
+Em jogo	In a game
+Silenciados	Silenced
+Dá para ver direto no Windows	You can see it straight in Windows
+Resolução e taxa de atualização.	Resolution and refresh rate.
+Quanto cada disco tem livre.	How much each disk has free.
+Atualizações e drivers que esperam.	Updates and drivers waiting.
+Modo de energia e bateria.	Power mode and battery.
+Os jogos grátis da semana.	The free games of the week.
+Jogos pagos que estão saindo de graça.	Paid games going free.
+Outras lojas	Other stores
+A lista do GamerPower, com GOG, itch.io e mais.	The GamerPower list, with GOG, itch.io and more.
+Antes	Before
+Depois	After
+Mude uma coisa só e grave de novo, no mesmo lugar do jogo.	Change only one thing and record again, at the same place in the game.
+E os 1% e 0,1% mais lentos.	And the slowest 1% and 0.1%.
+Com o tempo de cada quadro.	With the time of each frame.
+Calor e consumo	Heat and power
+Do processador e da placa, com clock e uso.	Of the processor and the graphics card, with clock and usage.
+Ainda sem teste	No test yet
+Em Desempenho, com as ventoinhas.	Under Performance, with the fans.
+Driver de vídeo	Graphics driver
+Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
+O que vale mudar entre um e outro	What is worth changing between the two
+Gráficos do jogo	Game graphics
+Na Biblioteca, em cada jogo.	In the Library, for each game.
+O Windows também guarda as quedas	Windows also keeps the crashes
+Histórico de confiabilidade	Reliability history
+Dia por dia, o que travou ou fechou.	Day by day, what froze or closed.
+O Windows não abriu essa janela.	Windows did not open that window.
+Visualizador de eventos	Event Viewer
+Os registros completos, com os códigos.	The full records, with the codes.
+Painel do roteador	Router panel
+Mostra quem está ligado nele.	Shows who is connected to it.
+Rede e internet	Network and internet
+Os ajustes de rede do Windows.	The network settings of Windows.
+Trocar de rede ou ver as que alcançam.	Switch networks or see the ones in range.
+O que ainda dá para abrir	What can still be opened
+Particular	Private
+Pública	Public
+De trabalho	Work
+Este computador na rede	This computer on the network
+Endereço dele	Its address
+Tipo de rede no Windows	Network type in Windows
+Antes da primeira gravação	Before the first recording
+Escolher os atalhos	Choose the shortcuts
+Para gravar sem sair do jogo.	To record without leaving the game.
+Escolher a pasta	Choose the folder
+Em qual disco os vídeos ficam.	Which disk the videos stay on.
+Vídeos do gravador do Windows	Videos from the Windows recorder
+Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
+A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
+não mexi em nada, e não deu para conferir se já estava assim	I did not touch anything, and could not check whether it was already like that
+A curva desta placa mudou desde o desenho, talvez com o driver. Desenhe de novo.	The curve of this card has changed since you drew it, maybe with the driver. Draw it again.
+Esta placa só troca isso depois de reiniciar. Como o ajuste é só do jogo, deixei no original.	This card only changes that after a restart. As the setting is only for the game, I left the original.
+Curva de voltagem	Voltage curve
+Clock mínimo	Minimum clock
+Limite de corrente	Current limit
+Impede o clock de cair em cena leve. Mais alto, mais calor.	Keeps the clock from dropping in light scenes. Higher, more heat.
+Quanta corrente a placa pode puxar. Menos, menos calor nos picos.	How much current the card may draw. Less, less heat at the peaks.
+Clock mínimo, a mais ou a menos	Minimum clock, more or less
+Quanto clock a placa faz em cada voltagem. Tracejado: a de fábrica. Com a curva, o clock a mais acima não entra.	How much clock the card reaches at each voltage. Dashed: the factory one. With the curve, the extra clock above is not used.
+A tela acompanha o ritmo do jogo. Vale em todas as telas da placa que têm isso.	The screen follows the pace of the game. It applies to every screen of the card that has it.
+Escala por pixels inteiros	Whole pixel scaling
+Aumenta jogos antigos sem borrar.	Enlarges old games without blur.
+Cor da tela	Screen color
+Mais viva ou mais apagada, pelo próprio driver.	More vivid or more muted, by the driver itself.
+A tela acompanha o ritmo do jogo. As opções com limite servem para tela que pisca.	The screen follows the pace of the game. The limited options are for a screen that flickers.
+Faixa inteira da tela	The whole range of the screen
+Pouco limitada	Slightly limited
+Bem limitada	Very limited
+Como a tela pede	As the screen asks
+própria	custom
+os ajustes do processador	the processor settings
+o ajuste da placa: 	the card setting: 
+ depois de 	 after 
+ ganhou processador	 got more processor
+ perdeu processador	 lost processor
+: sem diferença provada no processador	: no proven difference in the processor
+: ainda não dá para comparar o processador	: the processor cannot be compared yet
+ sem a mudança	 without the change
+ com ela	 with it
+Mudança: 	Change: 
+. Faltam 	. Missing: 
+, de 10 minutos ou mais e sem limite de FPS.	, of 10 minutes or more and without an FPS limit.
+Clock no jogo: 	Clock in the game: 
+), valor do meio de 	), middle value of 
+ sem e 	 without and 
+ com.	 with.
+ Calor: 	 Heat: 
+ No FPS, nada que as partidas provem.	 In FPS, nothing the matches can prove.
+ Isso ainda cabe no que muda de uma partida para outra.	 That still fits what changes from one match to another.
+ Por acaso, isso apareceria em menos de 1 a cada 	 By chance, this would show up in fewer than 1 in every 
+ comparações.	 comparisons.
+ No mesmo período também mudou: 	 In the same period this also changed: 
+ As partidas de um lado vieram todas antes das do outro, então calor do ambiente e mapa também podem pesar.	 The matches of one side all came before the other ones, so room heat and map may also weigh in.
+ Conta só as de código 	 Only counts the ones with code 
+ h com a placa ocupada	 h with the card busy
+ h ligado	 h turned on
+sem um momento provado em que o ritmo mudou	without a proven moment when the pace changed
+ quedas separadas em 	 separate crashes in 
+, num ritmo que o acaso explica. Nenhuma mudança do computador pode ser culpada só pela data.	, at a pace that chance explains. No change on the computer can be blamed by its date alone.
+ficaram mais frequentes entre 	became more frequent between 
+ficaram mais raras entre 	became rarer between 
+. Depois: 	. After: 
+ Nada do que acompanho mudou nesse intervalo.	 Nothing I follow changed in that interval.
+ Nesse intervalo só mudou: 	 In that interval only this changed: 
+ Nesse intervalo mudaram: 	 In that interval these changed: 
+. Pelas quedas, não dá para separar um do outro.	. The crashes alone cannot tell one from the other.
+O Windows decide	Windows decides
+Placa que o jogo usa	Card the game uses
+Em computador com duas placas, o jogo às vezes abre na mais fraca.	On a computer with two cards, the game sometimes opens on the weaker one.
+A mais forte	The stronger one
+A mais econômica	The one that saves power
+Otimizar jogo em janela	Optimize windowed games
+Menos atraso em janela e sem borda, nos jogos de DirectX 10 e 11.	Less delay in windowed and borderless modes, in DirectX 10 and 11 games.
+Taxa variável pelo Windows	Variable rate by Windows
+Vale para todos os jogos. Leva G-SYNC e FreeSync a jogos que não pedem isso sozinhos.	Applies to every game. Brings G-SYNC and FreeSync to games that do not ask for them.
+Ajustes do Windows para o jogo	Windows settings for the game
+Não consegui ler os ajustes do Windows	I could not read the Windows settings
+O Windows não deixou abrir essa parte do registro.	Windows did not allow opening that part of the registry.
+ guardado no Windows e conferido.	 saved in Windows and checked.
+O Windows não guardou essa mudança.	Windows did not keep this change.
+São os mesmos dos Ajustes do Windows, em Tela e Elementos gráficos. Valem na próxima vez que o jogo abrir.	They are the same as in Windows Settings, under Display and Graphics. They apply the next time the game opens.
+ h com a placa ocupada. Depois: 	 h with the card busy. After: 
+Ventoinhas no automático	Fans on automatic
+Ventoinhas sempre no máximo	Fans always at maximum
+Ventoinhas pelo calor	Fans by heat
+Teto do processador em 	Processor ceiling at 
+Teto do processador desligado	Processor ceiling off
+Separando as peças de 	Working out the pieces of 
+Olhando cada parte de perto	Looking at each part up close
+Recortando a peça: 	Cutting out the piece: 

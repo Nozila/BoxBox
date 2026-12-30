@@ -9,13 +9,13 @@ using System.Threading;
 namespace BoxBox
 {
     /// An agent that the person chose, already installed on this computer. Path: the program itself, found when it was chosen, so that another with the same name never takes its place.
-    public sealed class Rower { public string Id { get; set; } public string Name { get; set; } public string Path { get; set; } public List<string> Args { get; set; } public string Folder { get; set; } /* the last one it worked in */ public bool Met { get; set; } public bool Loads { get; set; } public bool Pictures { get; set; } public bool Files { get; set; } /* what it said of itself the last time it was opened */ public Rower() { Args = new List<string>(); } internal string Says { get { string s = Pipe.Quote(Path ?? ""); foreach (string a in Args) s += " " + Pipe.Quote(a); return s; } } }
-    /// What the window asks of the program near the clock, which is the one that keeps the conversations. Kind: open, load, say, pick, stop or close. Key: the conversation to open again; Files: what the person picked to go along.
+    public sealed class Rower { public string Id { get; set; } public string Name { get; set; } public string Path { get; set; } public List<string> Args { get; set; } public string Folder { get; set; } /* the last one it worked in */ public bool Met { get; set; } public bool Loads { get; set; } public bool Resumes { get; set; } public bool? Lists { get; set; } /* null: nobody asked it yet */ public bool Pictures { get; set; } public bool Files { get; set; } /* what it said of itself the last time it was opened */ public Rower() { Args = new List<string>(); } internal string Says { get { string s = Pipe.Quote(Path ?? ""); foreach (string a in Args) s += " " + Pipe.Quote(a); return s; } } }
+    /// What the window asks of the program near the clock, which is the one that keeps the conversations. Kind: open, load, list, say, pick, stop or close. Key: the conversation to open again; Files: what the person picked to go along.
     public sealed class Bid { public string Kind { get; set; } public string To { get; set; } public string Folder { get; set; } public string Text { get; set; } public int N { get; set; } public string Option { get; set; } public string Time { get; set; } public string Key { get; set; } public List<string> Files { get; set; } }
     /// A conversation that was opened here and can be opened again. Only its number, its name and its folder: what was said stays with the agent.
-    public sealed class Bygone { public string Agent { get; set; } public string Key { get; set; } public string Title { get; set; } public string Cwd { get; set; } public string At { get; set; } }
+    public sealed class Bygone { public string Agent { get; set; } public string Key { get; set; } public string Title { get; set; } public string Cwd { get; set; } public string At { get; set; } public string Bad { get; set; } /* in what the agent itself told: why it does not open from here */ }
     public sealed class Roster { public List<Rower> All { get; set; } public List<Bid> Bids { get; set; } public List<Bygone> Past { get; set; } public Roster() { All = new List<Rower>(); Bids = new List<Bid>(); Past = new List<Bygone>(); } }
-    public sealed class Afloat { public List<Seance> Live { get; set; } public string Trouble { get; set; } public Afloat() { Live = new List<Seance>(); } }
+    public sealed class Afloat { public List<Seance> Live { get; set; } public List<Roll> Rolls { get; set; } /* what each agent said that it keeps */ public string Trouble { get; set; } public Afloat() { Live = new List<Seance>(); Rolls = new List<Roll>(); } }
 
     /// The program of an agent, running: what it says, what it hears, how to close it and the last thing it wrote about an error.
     sealed class Boat { public Stream From, To; public Action End; public Func<string> Last; }
@@ -26,7 +26,7 @@ namespace BoxBox
         internal const int Most = 4, Old = 30;
         /// Box: the chosen ones and what the window asked; Air: the conversations of now, written by the program near the clock for the window to show.
         internal static readonly Vault<Roster> Box = new Vault<Roster>("agentes.dat", "BoxBox.Agentes"); internal static readonly Vault<Afloat> Air = new Vault<Afloat>("agentes-agora.dat", "BoxBox.AgentesAgora");
-        static readonly object gate = new object(); static readonly List<KeyValuePair<Seance, Helm>> on = new List<KeyValuePair<Seance, Helm>>(); static DateTime seen = DateTime.MinValue.AddTicks(1); static string trouble; static readonly HashSet<string> told = new HashSet<string>();
+        static readonly object gate = new object(); static readonly List<KeyValuePair<Seance, Helm>> on = new List<KeyValuePair<Seance, Helm>>(); static readonly List<Muster> asked = new List<Muster>(); static DateTime seen = DateTime.MinValue.AddTicks(1); static string trouble; static readonly HashSet<string> told = new HashSet<string>();
         /// Opens the program. The tests put an invented one here.
         internal static Func<Rower, string, Boat> Start = Start_; internal static Action<string> Notice = delegate { };
         internal static void Look_(string folder) { Box.Look(folder); Air.Look(folder); }
@@ -53,6 +53,8 @@ namespace BoxBox
         internal static bool Forget(string agent, string key) { return Box.Edit(delegate(Roster x) { x.Past.RemoveAll(delegate(Bygone y) { return y.Agent == agent && y.Key == key; }); }); }
         /// The newest first, without the ones that are open now.
         internal static List<Bygone> Before(Roster r, List<Seance> live) { List<Bygone> l = r.Past.FindAll(delegate(Bygone y) { return r.All.Exists(delegate(Rower a) { return a.Id == y.Agent; }) && !live.Exists(delegate(Seance s) { return !s.Over && s.Agent == y.Agent && s.Key == y.Key; }); }); l.Sort(delegate(Bygone a, Bygone b) { return string.CompareOrdinal(b.At, a.At); }); return l; }
+        /// The ones that only the agent knows of: neither open now nor in the list above.
+        internal static List<Bygone> Theirs(Roster r, Afloat a, string agent) { Roll x = a.Rolls.Find(delegate(Roll y) { return y.Agent == agent; }); if (x == null) return new List<Bygone>(); return x.All.FindAll(delegate(Bygone y) { return !r.Past.Exists(delegate(Bygone z) { return z.Agent == agent && z.Key == y.Key; }) && !a.Live.Exists(delegate(Seance s) { return !s.Over && s.Agent == agent && s.Key == y.Key; }); }); }
         /// Why an agent does not work in this folder. null when it may.
         internal static string Bad(string folder)
         {
@@ -72,21 +74,29 @@ namespace BoxBox
         /// Costs one look at a date when nothing changed. What waited more than a minute is not done: the moment has passed.
         internal static void Look()
         {
-            DateTime t = Box.Stamp; List<Bid> todo; lock (gate) { if (t == seen) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; if (first) { if (Air.Now.Live.Count > 0) Air.Edit(delegate(Afloat x) { x.Live.Clear(); x.Trouble = null; }); } if (Box.Now.Bids.Count == 0) return; todo = null; if (!Box.Edit(delegate(Roster x) { todo = new List<Bid>(x.Bids); x.Bids.Clear(); })) { seen = t.AddTicks(-1); return; } }
+            DateTime t = Box.Stamp; List<Bid> todo; lock (gate) { if (t == seen) return; bool first = seen == DateTime.MinValue.AddTicks(1); seen = t; if (first) { Afloat was = Air.Now; if (was.Live.Count > 0 || was.Rolls.Count > 0) Air.Edit(delegate(Afloat x) { x.Live.Clear(); x.Rolls.Clear(); x.Trouble = null; }); } if (Box.Now.Bids.Count == 0) return; todo = null; if (!Box.Edit(delegate(Roster x) { todo = new List<Bid>(x.Bids); x.Bids.Clear(); })) { seen = t.AddTicks(-1); return; } }
             ThreadPool.QueueUserWorkItem(delegate { lock (doing) foreach (Bid b in todo) Say(Math.Abs((DateTime.Now - Store.Time(b.Time)).TotalSeconds) < 60 ? Do(b) : Lang.T("O pedido passou da hora. Tente de novo.")); });
         }
         static readonly object doing = new object(); static void Say(string bad) { lock (gate) { if (trouble == bad) return; trouble = bad; } Changed(); }
-        static string Do(Bid b) { if (b.Kind == "open") return Open(b.To, b.Folder, b.Text, b.Files); if (b.Kind == "load") return Reopen(b.To, b.Key); if (b.Kind == "say") return Send(b.To, b.Text, b.Files); if (b.Kind == "pick") return Pick(b.To, b.N, b.Option, b.Text, false); Helm h = Find(b.To); if (h == null) return null; if (b.Kind == "stop") h.Stop(); else if (b.Kind == "close") { h.Dispose(); lock (gate) on.RemoveAll(delegate(KeyValuePair<Seance, Helm> x) { return x.Value == h; }); Changed(); } return null; }
+        static string Do(Bid b) { if (b.Kind == "open") return Open(b.To, b.Folder, b.Text, b.Files); if (b.Kind == "load") return Reopen(b.To, b.Key); if (b.Kind == "list") return Seek(b.To); if (b.Kind == "say") return Send(b.To, b.Text, b.Files); if (b.Kind == "pick") return Pick(b.To, b.N, b.Option, b.Text, false); Helm h = Find(b.To); if (h == null) return null; if (b.Kind == "stop") h.Stop(); else if (b.Kind == "close") { h.Dispose(); lock (gate) on.RemoveAll(delegate(KeyValuePair<Seance, Helm> x) { return x.Value == h; }); Changed(); } return null; }
         static Helm Find(string id) { lock (gate) return on.Find(delegate(KeyValuePair<Seance, Helm> x) { return x.Key.Id == id; }).Value; }
         internal static string Open(string agent, string folder, string text) { return Open(agent, folder, text, null); }
         internal static string Open(string agent, string folder, string text, List<string> files)
         {
             text = (text ?? "").Trim(); if (text == "" || text.Length > 20000) return Lang.T("A mensagem precisa ter entre 1 e 20.000 letras."); string bad; List<Enclosure> with = Enclosure.Take(files, true, out bad); if (bad != null) return bad; return Launch(agent, folder, Peer.Row(text, 90), delegate(Helm h) { h.Open(text, with); });
         }
-        /// One of those that were opened here before.
+        /// One of those that were opened here before, or that the agent has just said that it keeps. A number from anywhere else opens nothing.
         internal static string Reopen(string agent, string key)
         {
-            Roster all = Box.Now; Bygone y = all.Past.Find(delegate(Bygone x) { return x.Agent == agent && x.Key == key; }); if (y == null) return Lang.T("Não encontrei esta conversa."); if (Now().Exists(delegate(Seance s) { return !s.Over && s.Agent == agent && s.Key == key; })) return Lang.T("Esta conversa já está aberta."); return Launch(agent, y.Cwd, y.Title, delegate(Helm h) { h.Reopen(key); });
+            Roster all = Box.Now; Bygone y = all.Past.Find(delegate(Bygone x) { return x.Agent == agent && x.Key == key; }); if (y == null) foreach (Roll l in Told_()) if (y == null && l.Agent == agent) y = l.All.Find(delegate(Bygone x) { return x.Key == key; }); if (y == null) return Lang.T("Não encontrei esta conversa."); if (Now().Exists(delegate(Seance s) { return !s.Over && s.Agent == agent && s.Key == key; })) return Lang.T("Esta conversa já está aberta."); return Launch(agent, y.Cwd, y.Title, delegate(Helm h) { h.Reopen(key); });
+        }
+        static List<Roll> Told_() { List<Muster> l; lock (gate) l = new List<Muster>(asked); return l.ConvertAll<Roll>(delegate(Muster m) { return m.Copy(); }); }
+        /// Opens the agent only to hear which conversations it keeps, and closes it. It works in the folder of the last time; without one, in the temporary folder.
+        internal static string Seek(string agent)
+        {
+            Rower r = Box.Now.All.Find(delegate(Rower x) { return x.Id == agent; }); if (r == null) return Lang.T("Esse agente não está mais na lista."); if (r.Lists == false) return Lang.T("Este agente não oferece a lista das conversas dele. Dá para ver no programa dele."); if (Sessions.Raised()) return Lang.T("O Box Box está aberto como administrador, e o agente ganharia esse poder. Abra sem isso.");
+            lock (gate) if (asked.Exists(delegate(Muster m) { return m.Agent == agent && !m.Over; })) return null; string folder = Bad(r.Folder) == null ? r.Folder : Path.GetTempPath(); Boat w; try { w = Start(r, folder); } catch (PlugError e) { return e.Message; }
+            Muster n = null; n = new Muster(new Roll { Id = Phone.Secret(8), Agent = agent }, new Seance { Agent = agent, Over = true }, new Peer(w.From, w.To), w.End, w.Last, Bad, delegate { Seance s = n.Met; if (s.Met) Keep(new List<Seance> { s }); Changed(); }, Helm.Slow); lock (gate) { asked.RemoveAll(delegate(Muster m) { return m.Agent == agent; }); asked.Add(n); } n.Go(); Changed(); return null;
         }
         static string Launch(string agent, string folder, string title, Action<Helm> go)
         {
@@ -97,12 +107,12 @@ namespace BoxBox
         internal static string Send(string id, string text) { return Send(id, text, null); }
         internal static string Send(string id, string text, List<string> files) { Helm h = Find(id); if (h == null) return Lang.T("Não encontrei esta conversa."); string bad; List<Enclosure> with = Enclosure.Take(files, true, out bad); return bad ?? h.Send(text, with); }
         internal static string Pick(string id, int n, string option, string words, bool far) { Helm h = Find(id); return h == null ? Lang.T("Não encontrei esta conversa.") : h.Pick(n, option, words, far); }
-        internal static void Quit() { List<KeyValuePair<Seance, Helm>> l; lock (gate) { l = new List<KeyValuePair<Seance, Helm>>(on); on.Clear(); told.Clear(); trouble = null; seen = DateTime.MinValue.AddTicks(1); } foreach (KeyValuePair<Seance, Helm> x in l) x.Value.Dispose(); }
+        internal static void Quit() { List<KeyValuePair<Seance, Helm>> l; List<Muster> m; lock (gate) { m = new List<Muster>(asked); asked.Clear(); l = new List<KeyValuePair<Seance, Helm>>(on); on.Clear(); told.Clear(); trouble = null; seen = DateTime.MinValue.AddTicks(1); } foreach (KeyValuePair<Seance, Helm> x in l) x.Value.Dispose(); foreach (Muster x in m) x.Dispose(); }
         /// At most one writing a second, however fast the agent speaks.
         static bool due; static void Changed() { lock (due_) { if (due) return; due = true; } Timer t = null; t = new Timer(delegate { lock (due_) due = false; t.Dispose(); Publish(); }, null, 1000, Timeout.Infinite); } static readonly object due_ = new object();
         static void Publish()
         {
-            List<Seance> l = Now(); Keep(l); string say; lock (gate) { say = trouble; foreach (Seance s in l) if (s.Query != null && told.Add(s.Id + "/" + s.Query.N)) { string who = s.Name; ThreadPool.QueueUserWorkItem(delegate { Notice(who + Lang.T(" espera uma resposta sua. Veja em Ajustes, Conexões.")); }); } } if (l.Count == 0 && say == null && Air.Stamp == DateTime.MinValue) return; Air.Edit(delegate(Afloat x) { x.Live = l; x.Trouble = say; });
+            List<Seance> l = Now(); List<Roll> told_ = Told_(); Keep(l); string say; lock (gate) { say = trouble; foreach (Seance s in l) if (s.Query != null && told.Add(s.Id + "/" + s.Query.N)) { string who = s.Name; ThreadPool.QueueUserWorkItem(delegate { Notice(who + Lang.T(" espera uma resposta sua. Veja em Ajustes, Conexões.")); }); } } if (l.Count == 0 && told_.Count == 0 && say == null && Air.Stamp == DateTime.MinValue) return; Air.Edit(delegate(Afloat x) { x.Live = l; x.Rolls = told_; x.Trouble = say; });
         }
         /// Writes down what each agent said of itself and which conversations can be opened again. Touches the disk only when something is new.
         static void Keep(List<Seance> l)
@@ -113,7 +123,7 @@ namespace BoxBox
         {
             bool any = false; foreach (Seance s in l)
             {
-                Rower a = r.All.Find(delegate(Rower x) { return x.Id == s.Agent; }); if (a == null) continue; if (s.Met && !(a.Met && a.Loads == s.Loads && a.Pictures == s.Pictures && a.Files == s.Files)) { any = true; if (write) { a.Met = true; a.Loads = s.Loads; a.Pictures = s.Pictures; a.Files = s.Files; } }
+                Rower a = r.All.Find(delegate(Rower x) { return x.Id == s.Agent; }); if (a == null) continue; if (s.Met && !(a.Met && a.Loads == s.Loads && a.Resumes == s.Resumes && a.Lists == s.Lists && a.Pictures == s.Pictures && a.Files == s.Files)) { any = true; if (write) { a.Met = true; a.Loads = s.Loads; a.Resumes = s.Resumes; a.Lists = s.Lists; a.Pictures = s.Pictures; a.Files = s.Files; } }
                 if (s.Over || string.IsNullOrEmpty(s.Key)) continue; Bygone y = r.Past.Find(delegate(Bygone x) { return x.Agent == s.Agent && x.Key == s.Key; }); if (y != null && y.Title == s.Title && (y.At == s.At || s.State == "work")) continue; any = true; if (!write) continue; if (y == null) r.Past.Add(y = new Bygone { Agent = s.Agent, Key = s.Key, Cwd = s.Cwd }); y.Title = s.Title; y.At = s.At;
             }
             if (write && r.Past.Count > Old) { r.Past.Sort(delegate(Bygone a, Bygone b) { return string.CompareOrdinal(b.At, a.At); }); r.Past.RemoveRange(Old, r.Past.Count - Old); } return any;

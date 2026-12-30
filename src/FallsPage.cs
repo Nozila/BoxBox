@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 namespace BoxBox
 {
@@ -18,6 +19,12 @@ namespace BoxBox
         StackPanel Block_(StackPanel to, string title)
         {
             TextBlock t = new TextBlock(); t.Text = title; t.Style = (Style)Window.Resources["CardHead"]; Border b = new Border(); b.Style = Get<Border>("NoticedBox").Style; /* "Card" is also the name of a colour */ b.Padding = new Thickness(24, 17, 24, 6); b.Margin = new Thickness(0, 0, 0, 14); StackPanel all = new StackPanel(), s = new StackPanel(); all.Children.Add(t); all.Children.Add(s); b.Child = all; to.Children.Add(b); return s;
+        }
+        /// The history that did not open. Windows keeps its own list of the same failures, and it opens from here.
+        FrameworkElement Untold_(FrameworkElement gap)
+        {
+            if (gap.Tag as string == "reading") return gap; StackPanel s = new StackPanel(); s.Children.Add(gap); Border line = Rule(); line.Margin = new Thickness(0, 4, 0, 14); s.Children.Add(line); s.Children.Add(Label_(Lang.T("O Windows também guarda as quedas"), 15)); UniformGrid g = new UniformGrid(); g.Columns = 2; g.Margin = new Thickness(-12, 6, -12, 0);
+            g.Children.Add(Exit_("\uE9D2", Lang.T("Histórico de confiabilidade"), Lang.T("Dia por dia, o que travou ou fechou."), delegate { try { using (System.Diagnostics.Process.Start("perfmon.exe", "/rel")) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu essa janela.")); } })); g.Children.Add(Exit_("\uE8A5", Lang.T("Visualizador de eventos"), Lang.T("Os registros completos, com os códigos."), delegate { Open("eventvwr.msc"); })); s.Children.Add(g); return s;
         }
         static FrameworkElement Under_(FrameworkElement f) { f.Margin = new Thickness(34, 0, 0, 14); return f; }
 
