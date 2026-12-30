@@ -153,8 +153,8 @@ namespace BoxBox
         }
         void Pick(string list, int value)
         {
-            ListBox box = Get<ListBox>(list); box.SelectedItem = null;
-            foreach (ListBoxItem i in box.Items) if ((string)i.Tag == value.ToString()) box.SelectedItem = i;
+            /* the numbers are read all the time: choosing again what is already chosen would make it blink at each reading */ ListBox box = Get<ListBox>(list); ListBoxItem to = null;
+            foreach (ListBoxItem i in box.Items) if ((string)i.Tag == value.ToString()) to = i; if (box.SelectedItem != to) box.SelectedItem = to;
         }
         static readonly ControlTemplate Swatch = (ControlTemplate)XamlReader.Parse(
             "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'><Border CornerRadius='19' BorderThickness='2.5' Padding='3' BorderBrush='{TemplateBinding BorderBrush}'><Border CornerRadius='14' Background='{TemplateBinding Background}'/></Border></ControlTemplate>");
