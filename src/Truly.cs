@@ -20,7 +20,7 @@ namespace BoxBox
         {
             string[] all = Regex.Split(Talk.Plain(request ?? ""), @"(?<=[,.;:!])\s|\b(?:mas|porem|but)\b"); List<string> l = new List<string>(); foreach (string c in all) if (!Regex.IsMatch(c, @"\b(?:nao|nem|not|don't)\b")) l.Add(c); return Landed.Wanted(l.Count == 0 || string.Join("", l.ToArray()).Trim().Length < 4 ? request : string.Join(" ", l.ToArray()));
         }
-        internal static bool Like(string a, string b) { return Wits.Twin_(a, b) || a.Length > 4 && b.Length > 4 && a != Stem_(a) && Stem_(a).Length > 3 && Stem_(a) == Stem_(b) || a.Length > 3 && b.Length > 3 && !char.IsDigit(a[0]) && a.TrimEnd('s').TrimEnd('a', 'o', 'e') == b.TrimEnd('s').TrimEnd('a', 'o', 'e'); }
+        internal static bool Like(string a, string b) { return Wits.Twin_(a, b) || a.Length > 3 && b.Length > 3 && a != Stem_(a) && Stem_(a).Length > 2 && Stem_(a) == Stem_(b) || a.Length > 3 && b.Length > 3 && !char.IsDigit(a[0]) && a.TrimEnd('s').TrimEnd('a', 'o', 'e') == b.TrimEnd('s').TrimEnd('a', 'o', 'e'); }
         static List<string> Core(List<string> l) { return l.FindAll(delegate(string w) { return !Dull_.IsMatch(w) && (w.Length > 2 || char.IsDigit(w[0])); }); }
         /// Each number that is wanted, with the word after it: "1 dia". A number with a comma needs no word.
         static List<string> Values(string request)

@@ -604,7 +604,7 @@ impl Native {
         self.notes.truncate(k);
         self.pictures.push(picture);
         self.notes.push(note.to_owned());
-        let from = if k < 4 { 0 } else { (k - 2) / 2 * 2 };
+        let from = k / 4 * 4;
         // What will not be shown again does not stay in the memory.
         self.pictures[..from].fill(None);
         let was: Vec<String> = self.acts[..from].iter().enumerate().map(|(i, a)| format!("Step {}: {a}", i + 1)).collect();
