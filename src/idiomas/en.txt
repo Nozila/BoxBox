@@ -8975,7 +8975,7 @@ Guardar o corte	Save the trim
 Cortando o vídeo.	Trimming the video.
 Corte guardado: 	Trim saved: 
 Últimos {0} s	Last {0} s
-Desistir	Give up
+Desistir	Cancel
 Mandar para a Lixeira	Move to the Recycle Bin
 Juntar	Join
 Mandar {0} para a Lixeira?	Move {0} to the Recycle Bin?
@@ -9301,7 +9301,7 @@ Raro também pergunta	Rare ones ask too
 Limite por dia	Limit per day
 Itens	Items
 Anúncio parado	Listing that stopped
-Dias até baixar o preço. 0 não baixa	Days before the price goes down. 0 never
+Dias até baixar o preço. 0 não baixa	Days before the price drops. 0 keeps it
 Nunca vender	Never sell
 Última volta 	Last round 
 A leva	The load

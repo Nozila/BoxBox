@@ -257,7 +257,7 @@ namespace BoxBox
         /// A match that went past midnight says so: Steam gives the day it ended, and this list the day it began.
         internal static string Began(Session x) { DateTime a = Store.Time(x.When), b = a.AddSeconds(x.Seconds); return a == DateTime.MinValue || a.Date == b.Date ? x.Start : x.Start + Lang.T(" até ") + b.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture); }
         internal static string Long(int seconds) { return seconds < 3600 ? Math.Max(1, seconds / 60) + " min" : seconds / 3600 + " h" + (seconds % 3600 / 60 > 0 && seconds < 36000 ? " " + seconds % 3600 / 60 + " min" : ""); }
-        static string Count(int n, string one, string many) { return n + " " + Lang.T(n == 1 ? one : many); }
+        static string Count(int n, string one, string many) { return n.ToString("#,##0", Lang.Culture) + " " + Lang.T(n == 1 ? one : many); }
         TextBlock Small(string text) { TextBlock t = new TextBlock(); t.Style = (Style)Window.Resources["Soft"]; t.Text = Tied(text); return t; }
         Border Rule() { Border b = new Border(); b.Style = (Style)Window.Resources["Rule"]; return b; }
         TextBlock Symbol(string glyph, string color) { TextBlock t = new TextBlock(); t.Style = (Style)Window.Resources["Glyph"]; t.FontSize = 18; t.Text = glyph; t.Width = 34; t.VerticalAlignment = VerticalAlignment.Top; t.Margin = new Thickness(0, 1, 0, 0); if (color != null) t.SetResourceReference(TextBlock.ForegroundProperty, color); return t; }
