@@ -17,5 +17,13 @@ namespace BoxBox
             }); t.SetApartmentState(ApartmentState.STA); t.IsBackground = true; t.Start(); made.WaitOne(10000); System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); bool? went = Hands.Knock(button); long ms = w.ElapsedMilliseconds; bool pressed = hit.WaitOne(5000); bool? other = Hands.Knock(field), none = Hands.Knock(IntPtr.Zero); end.Set(); loop.ExitThread();
             Check("apertar não espera o que o botão faz, e só vale para botão (" + ms + " ms)", went == true && pressed && ms < 1500 && other == null && none == null);
         }
+        /// What a small AI says that was asked, in English, and the names it types.
+        static void Gloss_()
+        {
+            Check("tradução que troca um nome ou um número não vale", Native.Fair("marca o dentista com a Dra. Pedreira", "marcar", "Schedule the dentist with Dr. Quarry") == null && Native.Fair("coloca 40 minutos no forno", "colocar", "Set the oven to 14 minutes") == null && Native.Fair("coloca 40 minutos no forno", "colocar", "Set the oven to 40 minutes") == "Set the oven to 40 minutes.");
+            Check("tradução que fala do serviço, e não do pedido, também não", Native.Fair("para de tocar isso", "parar", "Finish the current task") == null && Native.Fair("marca essa tarefa como feita", "marcar", "Mark the task as done") == "Mark the task as done.");
+            Check("nome do pedido é digitado como foi dito", Native.Spelled("vê o tempo em Serra Bonita", "escrever 2 \"Cidade\" | Serra Bonite\ntecla enter") == "escrever 2 \"Cidade\" | Serra Bonita\ntecla enter" && Native.Spelled("chama a Marina e o Marino", "escrever - | Marino") == "escrever - | Marino" && Native.Spelled("troca Marina por outra", "escrever - | Marine") == "escrever - | Marine" && Native.Spelled("avisa a Marina que eu chego", "escrever - | Eu chegou") == "escrever - | Eu chegou" && Native.Spelled("x", null) == null);
+        }
+
     }
 }

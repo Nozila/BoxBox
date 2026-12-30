@@ -104,7 +104,13 @@ Rules:
         /// A translation whose verb is not in what was said, or that is the same words again, says nothing.
         internal static string Fair(string request, string verb, string english)
         {
-            string q = Talk.Plain(request ?? ""), v = Talk.Plain(verb ?? "").Trim(), e = Regex.Replace(english ?? "", @"\s+", " ").Trim(); if (v.Length < 3 || Regex.IsMatch(v, "^(?:nao|ser|estar|ter|not|be)$") || !Regex.IsMatch(q, @"\b" + Regex.Escape(v.Substring(0, 3)))) return null; List<string> words = Talk.Words(Talk.Plain(e)); if (words.Count < 2 || e.IndexOf('<') >= 0) return null; int same = words.FindAll(delegate(string w) { return Regex.IsMatch(q, @"\b" + Regex.Escape(w) + @"\b"); }).Count; return same * 2 > words.Count ? null : e.EndsWith(".") ? e : e + ".";
+            string q = Talk.Plain(request ?? ""), v = Talk.Plain(verb ?? "").Trim(), e = Regex.Replace(english ?? "", @"\s+", " ").Trim(); if (v.Length < 3 || Regex.IsMatch(v, "^(?:nao|ser|estar|ter|not|be)$") || !Regex.IsMatch(q, @"\b" + Regex.Escape(v.Substring(0, 3)))) return null; List<string> words = Talk.Words(Talk.Plain(e)); if (words.Count < 2 || e.IndexOf('<') >= 0) return null; int same = words.FindAll(delegate(string w) { return Regex.IsMatch(q, @"\b" + Regex.Escape(w) + @"\b"); }).Count; return same * 2 > words.Count || Bent(request, e) ? null : e.EndsWith(".") ? e : e + ".";
+
+        }
+        /// Did the translation change what cannot change, or speak of the work instead of the request? A town called "Lagoa" came out as "Lagoon", and was searched for by that name; "chega de papel" came out as "arrive at the end of the current step".
+        static bool Bent(string request, string english)
+        {
+            string e = Talk.Plain(english), q = Talk.Plain(request ?? ""); foreach (Match m in Regex.Matches(request ?? "", @"(?<=[\p{L}\p{Nd},] )\p{Lu}[\p{L}\p{Nd}]+|\d+")) if (!Regex.IsMatch(e, @"(?<![\p{L}\p{Nd}])" + Regex.Escape(Talk.Plain(m.Value)) + @"(?![\p{L}\p{Nd}])")) return true; return Regex.IsMatch(e, @"\b(?:(?:current|next|previous|this) (?:step|task|request|selection|app)|the (?:task|request|assistant)|requested|user)\b") && !Regex.IsMatch(q, @"\b(?:passo|etapa|tarefa|pedido|solicitac\w*|assistente|selec\w*|usuario|aplicativo|app)\b");
         }
         static readonly Regex Elsewhere = new Regex(@"^(?:win|alt\+(?:tab|esc|f1|f2|`|space))$");
         /// What the last step changed, in the words of the list: it does not see a small mark move, and does the same thing again. null: nothing that the list can tell.
@@ -119,8 +125,15 @@ Rules:
         /// The next steps, as lines of the agent, or null when it said nothing that can be done.
         internal string Next(string request, Sight w, byte[] jpeg, string note)
         {
-            if (doubt != null) { note = doubt + (string.IsNullOrEmpty(note) ? "" : " " + note); doubt = null; } string reply = Ask(Messages(request, w, Seen(jpeg), note)), act = Regex.Match(reply, @"(?m)^\s*Action:\s*(.+)$").Groups[1].Value.Trim(); says.Add(reply); acts.Add(act == "" ? "No executable action" : act); return Lines(reply, act, w);
+            if (doubt != null) { note = doubt + (string.IsNullOrEmpty(note) ? "" : " " + note); doubt = null; } string reply = Ask(Messages(request, w, Seen(jpeg), note)), act = Regex.Match(reply, @"(?m)^\s*Action:\s*(.+)$").Groups[1].Value.Trim(); says.Add(reply); acts.Add(act == "" ? "No executable action" : act); return Spelled(request, Lines(reply, act, w));
         }
+        /// A name of the request written in another language, or with a letter off, in what it types: the name is the one that the person said. Only names, and not when the request is about the spelling itself.
+        internal static string Spelled(string request, string lines)
+        {
+            if (lines == null || lines.IndexOf("escrever ", StringComparison.Ordinal) < 0 || Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:traduz\w*|corrig\w*|corrij\w*|troc\w*|substitu\w*|renome\w*|mud\w*|translate|correct|fix|replace|rename|change)\b")) return lines; List<string> names = new List<string>(); foreach (Match m in Regex.Matches(request ?? "", @"(?<=[\p{L}\p{Nd},] )\p{Lu}\p{L}{4,}")) names.Add(m.Value); List<string> said = Talk.Words(request ?? ""); if (names.Count == 0) return lines;
+            return Regex.Replace(lines, @"(?m)^(escrever [^|\n]*\| )(.*)$", delegate(Match l) { return l.Groups[1].Value + Regex.Replace(l.Groups[2].Value, @"\p{L}{5,}", delegate(Match m) { string p = Talk.Plain(m.Value); if (said.Contains(p)) return m.Value; foreach (string n in names) { string q = Talk.Plain(n); if (q.Substring(0, 3) == p.Substring(0, 3) && Talk.Distance(p, q) <= 2) return n; } return m.Value; }); });
+        }
+
         static readonly Regex Roams = new Regex(@"(?i)\bpress\w*\b.*\b(?:alt ?\+ ?(?:tab|esc)|ctrl ?\+ ?alt|super|windows key|win(?: ?\+|\b)|f\d{1,2})\b"); readonly HashSet<string> tried = new HashSet<string>();
         internal const string Noted_ = "Uma pessoa fez uma pergunta que a tela de um programa pode responder. Alguém que viu a imagem dessa tela anotou o que viu, e a anotação pode estar em inglês e ter erros: vale o que está na tela.\nlinha: copie da tela a linha que prova a resposta, ou escreva nenhuma.\nresposta: a resposta à pergunta, curta, em português: o nome, o número ou a hora; se for de sim ou não, comece por sim ou não e diga o porquê.\nachou: true só se a tela responde mesmo à pergunta.";
         internal const string Leads_ = "Você escolhe onde clicar em um programa para fazer um pedido.\nitem: copie o item que faz o que foi pedido, ou o que mais provavelmente leva até lá. Mais, Opções, Exibir e Preferências guardam o que não está à vista.";
