@@ -543,7 +543,7 @@ namespace BoxBox
         public readonly Journey Walk = new Journey(); volatile string[] thought; // why the next step, the line of the screen it came from, and "rule" when it was the program that decided. null: nobody gave a reason, and none is made up
         static string[] Rule_(string why) { return new string[] { why, null, "rule" }; }
         void Seen_(string say, Spot at) { Walk.Doing(say); shown_(say, at); }
-        bool Asked_(string q) { Walk.Waits(q); bool yes = false; try { yes = ask_(q); return yes; } finally { Walk.Allowed(yes); } }
+        bool Asked_(string q) { Walk.Waits(q); bool yes = false; try { yes = ask_(Midst.Warn(Before, q)); return yes; } finally { Walk.Allowed(yes); } }
         string Heard_(string q) { Stride n = Walk.Questions(q); string a = null; try { a = question_(q); return a; } finally { Walk.Told(n, q, a); } }
         /// The window it is looking at and, from an AI, the line it read there.
         string Saw_() { string[] t = thought; string line = t == null ? null : t[1], where = sight == null || sight.Shut != null ? null : sight.Title; return line == null ? where : "“" + line + "”" + (string.IsNullOrEmpty(where) ? "" : Lang.T(" em ") + where); }

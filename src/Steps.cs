@@ -21,7 +21,7 @@ namespace BoxBox
     {
         internal const int Most = 40; public string Id { get; set; } public string Request { get; set; } public string Now { get; set; } public string Wait { get; set; } /* the question that is open */ public List<string> Ahead { get; set; } /* the steps already known that come next */ public List<Stride> Steps { get; set; } public int Cut { get; set; } /* how many of the first steps no longer fit */
         public string End { get; set; } /* null while it works; "ok", "fail", "stop", "ask" when it stopped for lack of an answer */ public string Said { get; set; } public string Proof { get; set; } public int Ms { get; set; } public int At { get; set; } // At: the clock of Windows when this was written, so that whoever reads it can go on counting
-        readonly object gate = new object(); readonly HashSet<string> secrets = new HashSet<string>(); int version, last; internal Func<long> Clock = delegate { return 0; }; internal int Version { get { return Thread.VolatileRead(ref version); } }
+        readonly object gate = new object(); readonly HashSet<string> secrets = new HashSet<string>(); int version, last; internal Func<long> Clock = delegate { return 0; }; internal Action Saving = delegate { }; /* called before what comes next can have any effect */ internal int Version { get { return Thread.VolatileRead(ref version); } }
         public Journey() { Id = Guid.NewGuid().ToString("N").Substring(0, 12); Steps = new List<Stride>(); }
 
         // ---- what may not be written
@@ -45,7 +45,7 @@ namespace BoxBox
         // ---- while it happens
         Stride Last { get { return Steps.FindLast(delegate(Stride s) { return s.Open; }); } }
         void Put(Stride s) { s.N = ++last; s.Times = 1; Steps.Add(s); if (Steps.Count > Most) { Steps.RemoveAt(0); Cut++; } version++; }
-        internal Stride Begin(string say, string why, bool rule, string saw) { lock (gate) { Stride s = new Stride { State = "now", Say = Hide(say, 100), Why = Hide(why, 200), Rule = rule, Saw = Hide(saw, 160), From = Clock() }; Now = s.Say; Put(s); return s; } }
+        internal Stride Begin(string say, string why, bool rule, string saw) { lock (gate) { Stride s = new Stride { State = "now", Say = Hide(say, 100), Why = Hide(why, 200), Rule = rule, Saw = Hide(saw, 160), From = Clock() }; Now = s.Say; Put(s); Saving(); return s; } }
         /// The sentence of this second.
         internal void Doing(string say) { lock (gate) { string t = Hide(say, 100); Stride s = Last; if (s != null && s.Loose) { s.Loose = false; s.Say = t; version++; } if (t != Now) { Now = t; version++; } } }
         internal string Reason { get { lock (gate) { Stride s = Last; return s == null ? null : s.Why; } } }
@@ -55,7 +55,7 @@ namespace BoxBox
             lock (gate)
             {
                 if (!s.Open) return; s.State = bad == null ? "ok" : "fail"; if (bad != null) s.Got = Hide(bad, 240); s.Act = Hide(act, 200); s.Ms = (int)(Clock() - s.From); int i = Steps.IndexOf(s); Stride was = i > 0 ? Steps[i - 1] : null;
-                if (was != null && !was.Open && was.Asked == null && s.Asked == null && was.Say == s.Say && was.Act == s.Act && (was.State == s.State || was.State == "none" && s.State == "ok")) { was.Times++; was.Ms += s.Ms; was.Got = s.Got; was.Why = s.Why; was.Rule = s.Rule; was.Saw = s.Saw; was.State = s.State; Steps.RemoveAt(i); } version++;
+                if (was != null && !was.Open && was.Asked == null && s.Asked == null && was.Say == s.Say && was.Act == s.Act && (was.State == s.State || was.State == "none" && s.State == "ok")) { was.Times++; was.Ms += s.Ms; was.Got = s.Got; was.Why = s.Why; was.Rule = s.Rule; was.Saw = s.Saw; was.State = s.State; Steps.RemoveAt(i); } version++; Saving();
             }
         }
         internal void Halt(Stride s) { lock (gate) { if (!s.Open) return; s.State = "stop"; s.Ms = (int)(Clock() - s.From); version++; } }
@@ -68,7 +68,7 @@ namespace BoxBox
         }
         /// A yes or no in the middle of a step, or before one.
         internal void Waits(string q) { lock (gate) { Stride s = Last; if (s == null) s = Begin(Lang.T("Pedindo o seu ok"), null, false, null); s.State = "wait"; s.Asked = Wait = Hide(q, 240); version++; } }
-        internal void Allowed(bool yes) { lock (gate) { Wait = null; Stride s = Last; if (s == null) return; bool alone = s.Say == Hide(Lang.T("Pedindo o seu ok"), 100); s.State = "now"; s.Asked += yes ? Lang.T(" Você deixou.") : Lang.T(" Fiquei sem o seu ok."); if (alone) Ended(s, yes ? null : Lang.T("Fiquei sem o seu ok."), null); version++; } }
+        internal void Allowed(bool yes) { lock (gate) { Wait = null; Stride s = Last; if (s == null) return; bool alone = s.Say == Hide(Lang.T("Pedindo o seu ok"), 100); s.State = "now"; s.Asked += yes ? Lang.T(" Você deixou.") : Lang.T(" Fiquei sem o seu ok."); if (alone) Ended(s, yes ? null : Lang.T("Fiquei sem o seu ok."), null); version++; Saving(); } }
         internal Stride Questions(string q) { lock (gate) { Stride s = Begin(Lang.T("Perguntando a você"), null, false, null); s.State = "wait"; s.Asked = Wait = Hide(q, 240); return s; } }
         internal void Told(Stride s, string q, string a) { if (Which.Secret(q, a)) Secret(a); lock (gate) { Wait = null; bool none = string.IsNullOrEmpty((a ?? "").Trim()); if (!s.Open) return; if (!none) s.Got = Hide(Lang.T("Você respondeu: ") + Which.Veil(q, a), 240); Ended(s, none ? Lang.T("Fiquei sem a sua resposta.") : null, null); } }
         internal void Next(List<string> l) { lock (gate) { Ahead = l == null || l.Count == 0 ? null : l.ConvertAll<string>(delegate(string s) { return Hide(s, 60); }); version++; } }
@@ -121,9 +121,11 @@ namespace BoxBox
     /// Writes down the request of this moment twice a second, and only when something changed and the conversation is on the screen.
     sealed class Scribe : IDisposable
     {
-        readonly Timer timer; readonly object gate = new object(); readonly string folder; readonly Journey journey; readonly Func<bool> watched; int wrote = -1; bool over;
-        public Scribe(string folder, Journey j, Func<bool> watched) { this.folder = folder; journey = j; this.watched = watched; Journal.Gone(folder); timer = new Timer(delegate { Look(); }, null, 500, 500); }
+        readonly Timer timer; readonly object gate = new object(); readonly string folder; readonly Journey journey; readonly Func<bool> watched; int wrote = -1; bool over; readonly object middle = new object(); /* apart from the other, because it is taken with the journey already held */
+        public Scribe(string folder, Journey j, Func<bool> watched) { this.folder = folder; journey = j; this.watched = watched; Journal.Gone(folder); Save(); j.Saving = Save; timer = new Timer(delegate { Look(); }, null, 500, 500); }
         internal void Look() { if (!System.Threading.Monitor.TryEnter(gate)) return; try { int v = journey.Version; if (over || v == wrote || !watched()) return; if (Store.Write(Path.Combine(folder, Journal.Live), journey.Json())) wrote = v; } finally { System.Threading.Monitor.Exit(gate); } }
-        public void Dispose() { timer.Dispose(); lock (gate) { over = true; Journal.Gone(folder); } }
+        /// Every step reaches the disk before it is done, so that a program that closes in the middle knows where it was.
+        void Save() { lock (middle) if (!over) Store.Write(Path.Combine(folder, Midst.Name), journey.Json(), false); }
+        public void Dispose() { timer.Dispose(); lock (gate) { lock (middle) { over = true; if (!Midst.Leaving) Midst.Gone(folder); } Journal.Gone(folder); } }
     }
 }
