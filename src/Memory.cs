@@ -204,7 +204,7 @@ namespace BoxBox
 
         /// What counts as a failure. A disk that somebody took out does not.
         public static List<Failure> Load(string file) { return All(file).FindAll(delegate(Failure f) { return !f.Out; }); }
-        public static List<Failure> All(string file) { try { if (File.Exists(file)) return Store.Js().Deserialize<List<Failure>>(Store.Text(file)) ?? new List<Failure>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } } return new List<Failure>(); }
+        public static List<Failure> All(string file) { try { if (File.Exists(file)) return Store.Parsed<List<Failure>>(file, null) ?? new List<Failure>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } } return new List<Failure>(); }
         /// Adds what is new. Kept in our own file because Windows throws its old records away. Returns the new ones.
         public static List<Failure> Update(string file, string history, Func<string, Found> name, List<string> logs = null)
         {

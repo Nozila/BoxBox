@@ -70,7 +70,7 @@ namespace BoxBox
         public static Diary Load(string file)
         {
             for (int i = 0; ; i++) try { if (!Store.There(file)) return new Diary(); string s = File.ReadAllText(file); if (s.Trim('\0', ' ', '\r', '\n', '\uFEFF') == "") break; /* the power went out while Windows was writing: the size is there and the words are not */ return Parse(s); } catch (IOException) { if (i == 9) throw; Thread.Sleep(15); } catch (UnauthorizedAccessException e) { if (i == 9) throw new IOException(e.Message, e); Thread.Sleep(15); } // another part may be changing it at this very moment, and what Windows does not let open is not broken
-            catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } break; }
+            catch (Exception) { if (i < 2) { Thread.Sleep(60); continue; } try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } break; }
             try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } return new Diary(); // the version before the last one
         }
         /// How much is kept. When it gets smaller, somebody erased something, and what was erased does not stay in the copy either.
