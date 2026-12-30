@@ -64,10 +64,10 @@ namespace BoxBox
         {
             string again = Unanswered_(diary.Talk, l); if (again == null) return; Button go = Act(Lang.T("Pedir de novo"), delegate { AskFor(again); }); go.ToolTip = Which.Cover(again); go.Margin = new Thickness(0, 0, 12, 0); w.Children.Insert(0, go);
         }
-        /// What was asked before an answer that says that it failed. null when it did not fail, or when files went with it, which would be left out.
+        /// What was asked before an answer that says that it failed or was stopped. null when it is a real answer, or when files went with it, which would be left out.
         internal static string Unanswered_(List<Line> talk, Line l)
         {
-            if (l == null || l.Mine || !Temper.Failed(l.Text)) return null; int i = talk.FindLastIndex(delegate(Line x) { return x == l || !x.Mine && x.Time == l.Time && x.Text == l.Text; }); for (i--; i >= 0; i--) if (talk[i].Topic == l.Topic) return talk[i].Mine && (talk[i].With == null || talk[i].With.Count == 0) && !string.IsNullOrEmpty(talk[i].Text) ? talk[i].Text : null; return null;
+            if (l == null || l.Mine || !Temper.Failed(l.Text) && l.Text != Lang.T("Parei.")) return null; int i = talk.FindLastIndex(delegate(Line x) { return x == l || !x.Mine && x.Time == l.Time && x.Text == l.Text; }); for (i--; i >= 0; i--) if (talk[i].Topic == l.Topic) return talk[i].Mine && (talk[i].With == null || talk[i].With.Count == 0) && !string.IsNullOrEmpty(talk[i].Text) ? talk[i].Text : null; return null;
         }
 
         /// For the pictures: what was asked by voice, in each of its moments.
