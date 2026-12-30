@@ -8209,7 +8209,6 @@ Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na fren
 Os atalhos usam o gravador do Windows. O do Box Box guarda os últimos instantes, grava só o som do jogo e deixa escolher a qualidade.	The shortcuts use the Windows recorder. Box Box's own keeps the last moments, records only the game's sound and lets you choose the quality.
 Perguntando às lojas	Asking the stores
 Epic Games, Steam e a lista das outras lojas. Costuma levar alguns segundos.	Epic Games, Steam and the other stores' list. It usually takes a few seconds.
-Marcar: 	Schedule: 
 O arquivo das tarefas não abriu	Couldn't open the tasks file
 O que dá para fazer	What can be done
 Para fechar o programa que está com o arquivo.	Close the program that has the file open.
@@ -9737,7 +9736,6 @@ Segura a placa mais cedo	Holds the card sooner
 Toda a força	Full power
  do dia seguinte	 the next day
 Preencher	Fill in
-Preencher: 	Fill in: 
 Código aberto, sem conta e sem anúncio.	Open source, with no account and no ads.
 Antivírus	Antivirus
 Apostas	Betting
@@ -9933,8 +9931,6 @@ amigos	friends
 Último teste	Last test
 Fica nesta versão	Stays on this version
 O que é vigiado	What is watched
-O que as lojas estão dando agora.	What the stores are giving away now.
-Para ter o primeiro	To get your first one
 Horas de jogo por dia	Hours of play a day
 A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here goes to everything that follows the desk.
 Com o G HUB	With G HUB
@@ -10603,3 +10599,4 @@ Por Bluetooth	By Bluetooth
 Só os que falam a língua da marca por ele.	Only those that speak the brand's language over it.
 Mouse de outra marca	Mouse of another brand
 Velocidade e botões ficam no Windows.	Speed and buttons are in Windows.
+Ligado, mas sem agir: ele precisa da temperatura, e ela não está chegando.	On, but idle: it needs the temperature, and none is coming in.

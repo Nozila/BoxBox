@@ -64,12 +64,6 @@ namespace BoxBox
         {
             foreach (Routine x in routines) Known_(s, x); if (routines.Count == 0) { TextBlock t = Small(Lang.T("Quando um pedido na tela dá certo, eu guardo o caminho. Depois repito em segundos, sem gastar IA, e adapto para pedidos parecidos.")); t.LineHeight = 19; t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 2, 0, 2); s.Children.Add(t); } Button b = Chip(Lang.T("Ensinar uma tarefa"), Teach); b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(0, 10, 0, 0); b.ToolTip = Lang.T("Faça uma vez, em qualquer programa, e eu repito quando você pedir."); s.Children.Add(b);
         }
-        /// The line puts the words in the box, to change them; the button marks them as they are. ready: nothing in it has to be changed first.
-        FrameworkElement Starter(string glyph, string say, string sub, bool ready)
-        {
-            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 1, 14, 1); Button go = Act(ready ? Lang.T("Marcar") : Lang.T("Preencher"), delegate { if (ready) NewTask(say); else Fill_(say); }); go.VerticalAlignment = VerticalAlignment.Center; go.Margin = new Thickness(8, 0, 0, 0); AutomationProperties.SetName(go, (ready ? Lang.T("Marcar: ") : Lang.T("Preencher: ")) + say); DockPanel.SetDock(go, Dock.Right); d.Children.Add(go);
-            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Cursor = Cursors.Hand; b.Padding = new Thickness(12, 9, 10, 10); b.VerticalAlignment = VerticalAlignment.Center; DockPanel p = new DockPanel(); TextBlock g = Symbol(glyph, "SoftText"); g.FontSize = 18; g.Width = 36; g.Margin = new Thickness(0); g.VerticalAlignment = VerticalAlignment.Center; p.Children.Add(g); StackPanel s = new StackPanel(); TextBlock t = new TextBlock(); t.Text = Talk.Upper(say); t.FontSize = 14.5; t.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); s.Children.Add(Small(sub)); p.Children.Add(s); b.Content = p; b.ToolTip = Lang.T("Colocar no campo de texto"); AutomationProperties.SetName(b, say); b.Click += delegate { Fill_(say); }; d.Children.Add(b); return d;
-        }
         readonly HashSet<string> opened = new HashSet<string>();
         /// A goal with its points: what was checked shows the proof, what was not shows what is missing.
         void Goal_(StackPanel to, Goal x, DateTime now)
