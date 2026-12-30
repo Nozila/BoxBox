@@ -107,5 +107,11 @@ namespace BoxBox
             Check("a parte em que ninguém mexeu é dita", left(null, "") == "apaga o rascunho"); Check("na dúvida, não acusa", left("Lixeira", "") == "não" && left("Título", " => apareceu: “Rascunho apagado”") == "não" && Shares_.Left("muda o título", new List<Step> { new Step("clicar", "Título", null) }, new List<string>(), Screen_.Of("app.exe", "Editor")) == null);
             List<string> heard = new List<string>(); Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Editor", "campo:Título", "botão:Fechar", "texto:a", "texto:b"); Turns(h, "coloca Horta no título e apaga o rascunho", new string[] { "escrever 1 \"Título\" | Horta", "pronto Feito.", "desisto Parei." }, heard, null); Check("quem diz pronto antes da hora ouve qual parte falta", heard.Count > 2 && heard[2].Contains("apaga o rascunho”"));
         }
+        /// A place that only the picture shows.
+        static void Pointed_()
+        {
+            Func<string> aim = delegate { Screen_ p = new Screen_(); p.Photo = new byte[] { 1 }; p.Now = Screen_.Of("app.exe", "Loja", "botão:Outro"); p.Now.Width = p.Now.Height = 1000; Spot b = p.Now.Spots[0]; b.X = 900; b.W = 50; b.H = 20; List<string> acts = Turns(p, "resolve isso na página pra mim", new string[] { "ponto 300 300 | a engrenagem", "desisto Parei." }, null, delegate(Runner r) { r.Eyes = true; r.Zoom = delegate { return new byte[] { 2 }; }; }); return acts.Count == 0 ? "" : acts[0]; };
+            string on = aim(), off = With("perto", aim); Check("olha de perto antes de clicar onde só a imagem mostra: " + on + " / " + off, on == "ponto 235 300=a engrenagem" && off == "ponto 300 300=a engrenagem" && Runner.Around(10, 990) == new System.Drawing.Rectangle(0, 740, 260, 260));
+        }
     }
 }

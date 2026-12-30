@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Text.RegularExpressions;
 
 namespace BoxBox
@@ -23,5 +25,19 @@ namespace BoxBox
         internal static Point Whole(Rectangle tile, Point p) { return new Point(tile.X + p.X * tile.Width / 1000, tile.Y + p.Y * tile.Height / 1000); }
         /// The piece in the pixels of a picture.
         internal static Rectangle Part(Rectangle tile, int wide, int high) { return Rectangle.Intersect(new Rectangle(0, 0, wide, high), Rectangle.FromLTRB(tile.X * wide / 1000, tile.Y * high / 1000, (tile.Right * wide + 999) / 1000, (tile.Bottom * high + 999) / 1000)); }
+    }
+
+    public sealed partial class Runner
+    {
+        readonly HashSet<string> aimed = new HashSet<string>();
+        /// A place in the picture that no name confirms is looked at from near before it is clicked. The same line, with the place put right; or the line that says that it is not there.
+        string Near_(string raw, bool picture, Sight seen)
+        {
+            if (!picture || Zoom == null || !Method.On("perto")) return raw; Step s = Step.Parse(raw); if (s == null || s.Verb != "ponto" || string.IsNullOrEmpty(s.Text) || s.Text.Trim('?', ' ').Length < 2) return raw; Match m = Regex.Match(s.Target ?? "", @"(\d+)[ ,]+(\d+)$"); int px, py; if (!m.Success || !Hands.Point(s, null, seen, out px, out py)) return raw; Spot at = seen.Over(px, py).At(px, py); if (at != null && at.Name != "" && at.Kind != "texto" && at.Kind != "área" || looks >= (Home ? Rounds : 16) || !aimed.Add(s.Text + seen.Mark)) return raw;
+            System.Drawing.Rectangle tile = Around(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value)); byte[] pic = Zoom(seen, tile); if (pic == null) return raw; looks++; Step_(Lang.T("Olhando de perto"), null); string said = null; try { Stream(Near.Rule, new List<object> { Ai.Map("type", "text", "text", "Procure: " + s.Text), Photo(pic) }, delegate(string x) { if (said == null && x.Trim() != "") said = x; }, delegate { return stopped || said != null; }); } catch (AiError) { return raw; } catch (IOException) { return raw; }
+            Check(); string how = Near.How(raw); System.Drawing.Point? p = Near.Read(said); if (p != null) { Method.Did("perto"); System.Drawing.Point to = Near.Whole(tile, p.Value); return "ponto " + how + to.X + " " + to.Y + " | " + s.Text; } if (!Regex.IsMatch(Talk.Plain(said ?? "").Trim(), @"^(?:nao|no|not)\b")) return raw; Method.Did("perto"); return "ponto " + how + "nao | " + s.Text;
+        }
+        /// A quarter of the picture on each side, with the place in the middle unless it is at the edge. In thousandths.
+        internal static System.Drawing.Rectangle Around(int x, int y) { const int Side = 260; return new System.Drawing.Rectangle(Math.Max(0, Math.Min(1000 - Side, x - Side / 2)), Math.Max(0, Math.Min(1000 - Side, y - Side / 2)), Side, Side); }
     }
 }
