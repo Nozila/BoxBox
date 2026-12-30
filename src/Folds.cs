@@ -109,14 +109,14 @@ namespace BoxBox
         void Named_(Tucked x) { AutomationProperties.SetName(x.Head, Folds.All[(int)x.Row.Tag][2] + (x.Say.Text == "" ? "" : ": " + x.Say.Text) + ". " + (x.Open ? Lang.T("Aberto") : Lang.T("Fechado"))); }
         void Open_(Tucked x, bool open, bool move)
         {
-            if (x.Open == open) return; x.Open = open; double turned = open ? 180 : 0; RotateTransform r = x.Arrow.RenderTransform as RotateTransform; if (r == null || r.IsFrozen) x.Arrow.RenderTransform = r = new RotateTransform(0); double from = r.Angle; Glide.Halt(r, RotateTransform.AngleProperty); r.Angle = turned; if (move && Glide.On) { Glide.Shift(x.Row, delegate { x.Body.Visibility = If(open); }); Glide.Run(r, RotateTransform.AngleProperty, from, turned, 0, Glide.Long, Glide.Swift, null); if (open) Glide.Come(x.Body, 0, -Glide.Near, 0, Glide.Calm); } else x.Body.Visibility = If(open); Named_(x); if (open && !example && x.Opens != null) x.Opens(); Window.Dispatcher.BeginInvoke(new Action(delegate { Frosted.Follow(false); }), DispatcherPriority.Loaded);
+            if (x.Open == open) return; x.Open = open; double turned = open ? 180 : 0; RotateTransform r = x.Arrow.RenderTransform as RotateTransform; if (r == null || r.IsFrozen) x.Arrow.RenderTransform = r = new RotateTransform(0); double from = r.Angle; Glide.Halt(r, RotateTransform.AngleProperty); r.Angle = turned; if (move && Glide.On) { Glide.Shift(x.Row, delegate { x.Body.Visibility = If(open); }); Glide.Run(r, RotateTransform.AngleProperty, from, turned, 0, Glide.Long, Glide.Swift, null); if (open) Glide.Come(x.Body, 0, -Glide.Near, 0, Glide.Calm); } else x.Body.Visibility = If(open); Named_(x); if (x == agentsFold_) Window.Dispatcher.BeginInvoke(new Action(ShowAssist), DispatcherPriority.Loaded); /* the question above is asked in one place only */ if (open && !example && x.Opens != null) x.Opens(); Window.Dispatcher.BeginInvoke(new Action(delegate { Frosted.Follow(false); }), DispatcherPriority.Loaded);
         }
         /// For the pictures: "*" opens all of them.
         void Unfold_(string id) { opened_ = id; foreach (Tucked x in tucked) if (id == "*" || x.Id == id) Open_(x, true, false); }
         /// The words at the right follow what is true now.
         void Tucks_()
         {
-            string at = page == "settings" ? "#" + part : page; List<Border> seen = new List<Border>(), all = new List<Border>(); foreach (Tucked x in tucked) { if (x.Page != at) continue; string say = x.Now == null ? null : x.Now(); if (x.Say.Text != (say ?? "")) { x.Say.Text = say ?? ""; Named_(x); } if (!all.Contains(x.Rack)) all.Add(x.Rack); if (x.Row.Visibility == Visibility.Visible) seen.Add(x.Rack); } foreach (Border b in all) b.Visibility = If(seen.Contains(b));
+            string at = page == "settings" ? "#" + part : page; List<Border> seen = new List<Border>(), all = new List<Border>(); foreach (Tucked x in tucked) { if (x.Page != at) continue; string say = x.Now == null ? null : x.Now(); if (x.Say.Text != (say ?? "")) { x.Say.Text = say ?? ""; Named_(x); } if (!all.Contains(x.Rack)) all.Add(x.Rack); if (x.Row.Visibility == Visibility.Visible) seen.Add(x.Rack); } foreach (Border b in all) b.Visibility = If(seen.Contains(b)); Dim_();
         }
         /// Someone looked for it in the menu: the page opens with it in sight.
         void Sought_()

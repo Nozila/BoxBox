@@ -45,7 +45,7 @@ namespace BoxBox
         Grid Cells_(params FrameworkElement[] l) { Grid g = new Grid(); for (int i = 0; i < l.Length; i++) { g.ColumnDefinitions.Add(new ColumnDefinition { Width = i == 2 ? new GridLength(1, GridUnitType.Star) : new GridLength(AreaCuts_[i]) }); if (l[i] == null) continue; l[i].VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(l[i], i); g.Children.Add(l[i]); } return g; }
         FrameworkElement Table_(string open)
         {
-            StackPanel all = new StackPanel(); Grid heads = Cells_(Small(Lang.T("Setor")), Small(Lang.T("Páginas no menu")), Small(Lang.T("Guardado"))); heads.Margin = new Thickness(0, 0, 100, 8); all.Children.Add(heads); foreach (string id in Order__) { all.Children.Add(Rule()); all.Children.Add(AreaRow_(Area.Get(id), id == open)); } Border b = Slab_(all); b.Padding = new Thickness(22, 16, 22, 8); return b;
+            StackPanel all = new StackPanel(); Grid heads = Cells_(Small(Lang.T("Setor")), Small(Lang.T("Páginas no menu")), Small(Lang.T("Guardado", "kept"))); heads.Margin = new Thickness(0, 0, 100, 8); all.Children.Add(heads); foreach (string id in Order__) { all.Children.Add(Rule()); all.Children.Add(AreaRow_(Area.Get(id), id == open)); } Border b = Slab_(all); b.Padding = new Thickness(22, 16, 22, 8); return b;
         }
         FrameworkElement AreaRow_(Area x, bool open)
         {

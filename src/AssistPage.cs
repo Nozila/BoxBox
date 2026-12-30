@@ -24,7 +24,7 @@ namespace BoxBox
         bool HasEar { get { return sampleVoice ?? (!example && Parcel.Ear); } }
         bool HasPack(string id) { return sampleVoice != null ? sampleVoice.Value && (id == "motor" || id == "pt" || id == "en") : !example && Parcel.Get(id).Here; }
         void Set(Action<Habits> change) { if (!Keep(delegate(Diary d) { change(d.Setup); d.Setup.Repair(); d.Dirty = true; })) assistNote = talkTrouble; else assistNote = null; ShowAssist(); }
-        void ShowAssist() { if (part != "assist" && part != "links") return; bool was = loading; loading = true; try { foreach (Action a in assistShow) a(); } finally { loading = was; } Tucks_(); Dim_(); Window.Dispatcher.BeginInvoke(new Action(delegate { if (part == "assist") assistEven(); }), System.Windows.Threading.DispatcherPriority.Loaded); }
+        void ShowAssist() { if (part != "assist" && part != "links") return; bool was = loading; loading = true; try { foreach (Action a in assistShow) a(); } finally { loading = was; } Tucks_(); Window.Dispatcher.BeginInvoke(new Action(delegate { if (part == "assist") assistEven(); }), System.Windows.Threading.DispatcherPriority.Loaded); }
         Action assistEven = delegate { }; FrameworkElement thinks; StackPanel keeps;
 
         // ---- builders that only this part uses

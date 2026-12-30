@@ -35,7 +35,7 @@ namespace BoxBox
         /// The rows that open and the ones that do not have the same size of name, the heads of the cards are all the same, and no card starts with a line. What is off is quieter than what is on.
         void Tidy_(string at, Panel page_)
         {
-            foreach (Tucked x in tucked) if (x.Page == at) { DockPanel d = (DockPanel)x.Head.Content; foreach (UIElement e in d.Children) { StackPanel w = e as StackPanel; if (w != null && w.Children.Count > 0 && w.Children[0] is TextBlock) w.Children[0].ClearValue(TextBlock.FontSizeProperty); } Panel rack = (Panel)x.Row.Parent; if (rack.Children[0] == x.Row && x.Rack.Child == rack.Parent && ((Panel)rack.Parent).Children.IndexOf(rack) < 3 && rack.Tag == x.Rack && ((Panel)rack.Parent).Children.Count < 4) x.Row.Children[0].Visibility = Visibility.Collapsed; } Heads_(page_);
+            foreach (Tucked x in tucked) if (x.Page == at) { Thickness pad = x.Rack.Padding; x.Rack.Padding = new Thickness(pad.Left, pad.Top, pad.Right, 14); DockPanel d = (DockPanel)x.Head.Content; foreach (UIElement e in d.Children) { StackPanel w = e as StackPanel; if (w != null && w.Children.Count > 0 && w.Children[0] is TextBlock) w.Children[0].ClearValue(TextBlock.FontSizeProperty); } Panel rack = (Panel)x.Row.Parent; if (rack.Children[0] == x.Row && x.Rack.Child == rack.Parent && ((Panel)rack.Parent).Children.IndexOf(rack) < 3 && rack.Tag == x.Rack && ((Panel)rack.Parent).Children.Count < 4) x.Row.Children[0].Visibility = Visibility.Collapsed; } Heads_(page_);
         }
         void Heads_(DependencyObject o)
         {

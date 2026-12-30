@@ -10219,3 +10219,5 @@ Conversar por um app que você já usa	Chat through an app you already use
 Um app nos dois aparelhos	An app on both devices
 Nada para instalar no celular	Nothing to install on the phone
 Continua guardado	Still kept
+Guardado§kept	Kept
+Não deu para ler se ele está ligado. Tente de novo aqui em cima.	I could not read whether it is on. Try again just above.
