@@ -55,6 +55,11 @@ namespace BoxBox
         {
             TextBlock t = Brief_(""); t.HorizontalAlignment = HorizontalAlignment.Center; t.Height = 17; t.LineHeight = 17; t.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; say = delegate(int n) { t.Inlines.Clear(); if (n < 0) return; Run r = new Run(names[n]); r.SetResourceReference(TextElement.ForegroundProperty, "Text"); t.Inlines.Add(r); t.Inlines.Add(new Run(".  " + does[n])); }; say(at); return t;
         }
+        /// The same with room to spare: what is on is read first, in the size of the other cards, and the keys rest at the bottom.
+        FrameworkElement Upright_(Leaf_ x, string[] names, string[] does, string[] glyphs, int at, double wide, Action<int> pick)
+        {
+            TextBlock name = Label_("", 17), what = Brief_(""); Action<int> say = delegate(int n) { if (n < 0) return; name.Text = names[n]; what.Text = does[n]; }; say(at); StackPanel top = new StackPanel(); top.Children.Add(name); top.Children.Add(what); DockPanel.SetDock(top, Dock.Top); DockPanel d = new DockPanel(); d.Children.Add(top); d.Children.Add(Choose_(x, names, glyphs, at, wide, wide > 440, pick, say)); return d;
+        }
         /// Something to set without leaving the capsule.
         FrameworkElement Dial_(Leaf_ x, string name, int now, int least, Action<int> set)
         {
@@ -270,7 +275,7 @@ namespace BoxBox
                     }
                 case "hud":
                     {
-                        int at = Math.Max(0, Math.Min(Hud.Levels.Length - 1, config.Overlay)); key = at.ToString(); tell = Hud.Levels[at]; string[] marks = { "\uE711", "\uEC4A", "\uE99A", "\uE9D9", "\uE70F" }; Action<int> pick = delegate(int v) { config.Overlay = v; Changed(false); Tell_(x); }; if (line) { FrameworkElement c = Choose_(x, Hud.Levels, marks, at, Math.Min(206, wide - 116), false, pick); c.Width = Math.Min(206, wide - 116); c.HorizontalAlignment = HorizontalAlignment.Right; c.VerticalAlignment = VerticalAlignment.Center; return c; } Action<int> say; TextBlock does = Caption_(Hud.Levels, Hud.Notes, at, out say); FrameworkElement g = Choose_(x, Hud.Levels, marks, at, wide, wide > 440, pick, say); bool tight = size == 2; if (tight) g.Margin = new Thickness(0, -3, 0, 0); StackPanel gear = Pile_(tight ? 2 : 5, g, does); gear.VerticalAlignment = tight ? VerticalAlignment.Top : VerticalAlignment.Center; return gear;
+                        int at = Math.Max(0, Math.Min(Hud.Levels.Length - 1, config.Overlay)); key = at.ToString(); tell = Hud.Levels[at]; string[] marks = { "\uE711", "\uEC4A", "\uE99A", "\uE9D9", "\uE70F" }; Action<int> pick = delegate(int v) { config.Overlay = v; Changed(false); Tell_(x); }; if (line) { FrameworkElement c = Choose_(x, Hud.Levels, marks, at, Math.Min(206, wide - 116), false, pick); c.Width = Math.Min(206, wide - 116); c.HorizontalAlignment = HorizontalAlignment.Right; c.VerticalAlignment = VerticalAlignment.Center; return c; } if (size > 2) return Upright_(x, Hud.Levels, Hud.Notes, marks, at, wide, pick); Action<int> say; TextBlock does = Caption_(Hud.Levels, Hud.Notes, at, out say); FrameworkElement g = Choose_(x, Hud.Levels, marks, at, wide, wide > 440, pick, say); g.Margin = new Thickness(0, -3, 0, 0); return Pile_(2, g, does);
                     }
                 case "reels":
                     {
