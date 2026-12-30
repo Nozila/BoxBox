@@ -45,3 +45,4 @@ now:gta:cheio:cap=mine:x2 pt
 now:casa:cap=games:x2:w=900:h=620 en
 now:casa:cap=mine:light:x2 pt
 machine:casa:cap=pc:light:x2 en
+now:cap=mine:x2

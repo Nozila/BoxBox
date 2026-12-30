@@ -160,10 +160,10 @@ namespace BoxBox
         /// The heights in which this page looks right now, and how much it matters. Nothing to tell is one line, and at most two.
         double[] Ask_(string id, double wide)
         {
-            double[] none = Colonnade.Ask(1, 1, 2, 1); if (id == "talk") { if (Forced_ || !Talked_()) return Colonnade.Ask(2, 2, 3, 3); int said = Lines_(Heard_(false), 13.5, false, wide - 56); return Colonnade.Ask(2, said > 2 ? 5 : 4, 5, 3); } if (id == "hud") return Colonnade.Ask(1, 1, 2, 2); if (Forced_) return none; Stats s = last; switch (id)
+            double[] none = Colonnade.Ask(1, 1, 2, 1); if (id == "talk") { if (Forced_ || !Talked_()) return Colonnade.Ask(2, 2, 3, 3); if (part_ != "agent" && (last.Game != null || Stale__())) return Colonnade.Ask(2, 2, 3, 3); /* with a game open, or after half an hour, the place to ask is enough: old words do not take the room of what is going on */ int said = Lines_(Heard_(false), 13.5, false, wide - 56); return Colonnade.Ask(2, said > 2 ? 5 : 4, 5, 3); } if (id == "hud") return Colonnade.Ask(1, 1, 2, 2); if (Forced_) return none; Stats s = last; switch (id)
             {
                 case "now": if (s.Game != null) return Colonnade.Ask(2, 4, 4, 5); return Past_() == null ? none : Colonnade.Ask(1, 2, 3, 1.5);
-                case "machine": { if (!Warm_()) return none; int all = s.Ready && s.Mode >= 0 ? 4 : 3; return Colonnade.Ask(1, all, all, 2.5); }
+                case "machine": { if (!Warm_()) return none; int all = s.Ready && s.Mode >= 0 ? 4 : 3; return Colonnade.Ask(1, all, all, s.Game == null ? 2.5 : 4); }
                 case "bench": return Tests_().Count == 0 ? none : Colonnade.Ask(1, 2, 2, 1.2);
                 case "games": { int n = Recent_().Count; return n == 0 ? none : Colonnade.Ask(1, n > 1 ? 3 : 2, n > 1 ? 3 : 2, 2); }
                 case "loads": { if (loads == null) return none; Loads.Load down = Down_; if (down == null) return Old_().Count == 0 ? none : Colonnade.Ask(1, 2, Old_().Count > 1 ? 3 : 2, 2); int more = Behind_(down).Count; return Colonnade.Ask(2, more > 0 ? 3 : 2, more > 0 ? 3 : 2, 3); }
@@ -353,6 +353,7 @@ namespace BoxBox
             Grid g = new Grid(); g.Width = wide; g.Height = high; x.Kept["posts"] = g; for (int i = 0; i < of.Length; i++) { g.ColumnDefinitions.Add(new ColumnDefinition()); DateTime day = Moment_.Date.AddDays(i - of.Length + 1); bool today = i == of.Length - 1; DockPanel c = new DockPanel(); c.ToolTip = day.ToString("dddd", Lang.Culture) + ": " + of[i]; TextBlock n = new TextBlock(); n.Text = day.ToString("ddd", Lang.Culture).Substring(0, 1).ToUpper(Lang.Culture); n.FontSize = 11.5; n.LineHeight = 14; n.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; n.HorizontalAlignment = HorizontalAlignment.Center; n.Margin = new Thickness(0, 3, 0, 0); n.SetResourceReference(TextBlock.ForegroundProperty, today ? "Text" : "SoftText"); DockPanel.SetDock(n, Dock.Bottom); c.Children.Add(n); double most = high - 17; Border b = new Border(); b.Width = 11; b.Height = of[i] <= 0 ? 4 : Math.Max(8, most * of[i] / top); b.CornerRadius = new CornerRadius(of[i] <= 0 ? 2 : 3.5); b.VerticalAlignment = VerticalAlignment.Bottom; b.HorizontalAlignment = HorizontalAlignment.Center; b.SetResourceReference(Border.BackgroundProperty, of[i] <= 0 ? "Track" : today ? "Text" : "SoftText"); c.Children.Add(b); Grid.SetColumn(c, i); g.Children.Add(c); } return g;
         }
         bool Talked_() { return Heard_(true) != null && Heard_(false) != null; }
+        bool Stale__() { Line l = diary.Talk.FindLast(delegate(Line o) { return !string.IsNullOrEmpty(o.Text); }); return l == null || Math.Abs((Moment_ - Store.Time(l.Time)).TotalMinutes) > 30; } /// The conversation stopped a while ago.
         string Heard_(bool me) { Line l = diary.Talk.FindLast(delegate(Line o) { return o.Mine == me && !string.IsNullOrEmpty(o.Text); }); return l == null ? null : Spot.Short(l.Text.Replace('\n', ' '), me ? 90 : 420); }
         /// The last words of the conversation and a place to ask, so that asking does not need the page.
         FrameworkElement Talk_(Leaf_ x, double wide, double high, out string key, out string tell)
