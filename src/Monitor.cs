@@ -434,7 +434,7 @@ namespace BoxBox
 
         void Run()
         {
-            if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && Card.Left) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
+            if (plan != null) plan.Restore(); if (Choices != null) Choices.Restore(); FindCard(); if (Card != null && (Card.Left || Card.Owes)) Card.Restore(); Recover(); if (chosen >= 0) Send(chosen); else if (firmware.FansSaved == 0) firmware.SetFans(false); // nothing else sends the mode after a boot
             Ledger.Edit(folder, delegate(Ledger l) { l.Begun(DateTime.Now); }); watcher.Turns.Began = delegate(Warn w, Stats s) { Ledger.Edit(folder, delegate(Ledger l) { l.Begin(w, s.Key ?? s.Game, s.Name ?? s.Game, Watcher.Measure(w.Id, s), DateTime.Now); }); }; watcher.Turns.Ended = delegate(string id, Stats s, int seconds, bool left) { Ledger.Edit(folder, delegate(Ledger l) { l.End(id, s.Key ?? s.Game, Watcher.Measure(id, s), seconds, left, DateTime.Now); }); };
             if (Chip.Mixed) ThreadPool.QueueUserWorkItem(delegate { try { told = (int)(Ratio.Ask(Heart.Here, Chip.Told ? Chip.Top : 0) * 10000); } catch (Exception) { } }); // without it, only the measuring is left
             Trail.Home = folder; Trail.Begin(DateTime.Now); Stopwatch clock = Stopwatch.StartNew(); double last = 0, look = -3, cool = 0, ports = -60, unread = 0; bool warm = false; Signs signs = new Signs();
