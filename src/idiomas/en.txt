@@ -1395,7 +1395,6 @@ Enter aqui pode enviar a mensagem. Envio?	Enter here may send the message. Shoul
 Enter envia. O microfone ao lado liga a conversa por voz.	Enter sends. The microphone next to it starts a voice conversation.
 Enter envia. Toque no microfone para falar uma vez.	Enter sends. Tap the microphone to speak once.
 Entre desempenho e qualidade	Between performance and quality
-Entre nos dois com a mesma conta.	Sign in on both with the same account.
 Entrega uma chave	Gives a key
 Entretenimento	Entertainment
 Entrou 	Money in: 
@@ -1783,7 +1782,6 @@ Já está em uso	Already in use
 Já está neste computador.	Already on this computer.
 Já está tudo no painel.	Everything is already on the panel.
 Já fiz	I did it
-Já fiz isso	I already did this
 Já foram muitos passos. Me chame de novo e eu continuo daqui.	That was a lot of steps. Call me again and I continue from here.
 Já ganho com folga, então mostro a previsão durante o jogo.	I already win by a margin, so I show the forecast during games.
 Já peguei	Already claimed
@@ -2632,7 +2630,6 @@ Palavras separadas por vírgula, ou descreva a situação: quando alguém marcar
 Palavras separadas por vírgula: prazo, multa.	Words separated by commas: deadline, fine.
 Palavras: 	Words: 
 Para a previsão do tempo.	For the weather forecast.
-Para começar, sem chave e sem instalar nada:	To start, with no key and nothing to install:
 Para conta do trabalho ou da escola, com permissão para instalar apps. Usa a rede do Box Box.	For a work or school account, with permission to install apps. Uses the Box Box network.
 Para descrever uma situação, falta escolher uma IA. Por enquanto, use palavras separadas por vírgula.	To describe a situation, you need to choose an AI. For now, use words separated by commas.
 Para desfazer	To undo
@@ -5772,7 +5769,6 @@ O HomePod só aceita comandos dos aparelhos da Apple. Aqui eu mostro se ele est�
 Ele já pertence a uma central, como o Apple Casa ou o Google Home, e só obedece a ela. Pelo Home Assistant, o Box Box também controla.	It already belongs to a hub, like Apple Home or Google Home, and only obeys it. Through Home Assistant, Box Box controls it too.
 O aparelho não disse em que volume está.	The device did not say what its volume is.
 No primeiro toque, a TV pergunta na tela dela se este computador pode. Aceite por lá.	On the first tap, the TV asks on its own screen whether this computer may. Accept it there.
-Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar.	Press the round button on the Hue bridge and, within 30 seconds, tap Turn on.
 ligado em 	on at 
 Chamando a câmera…	Calling the camera…
 Sem imagem nova	No new picture
@@ -5931,7 +5927,6 @@ O aparelho recusou o pedido.	The device refused the request.
 Nada está tocando nele agora.	Nothing is playing on it now.
 A TV não deixou. Aceite o pedido que aparece na tela dela e tente de novo.	The TV did not allow it. Accept the request that shows on its screen and try again.
 Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.	That device has a password. Control it through Home Assistant or the maker's app.
-Aperte o botão redondo da ponte Hue e, em até 30 segundos, toque em Ligar de novo.	Press the round button on the Hue bridge and, within 30 seconds, tap Turn on again.
 A ponte Hue recusou o pedido.	The Hue bridge refused the request.
 A ponte Hue esqueceu este computador. Ligue de novo.	The Hue bridge forgot this computer. Connect it again.
 Ligue a ponte Hue antes, em Rede de casa.	Connect the Hue bridge first, in Home network.
@@ -6176,7 +6171,6 @@ Pelo 	Through
 . Diga: manda um SMS para… Eu sempre mostro para quem e o texto antes.	. Say: send a text to… I always show who it goes to and the text first.
 Lê e manda pelo seu celular, por Bluetooth. Sem app, sem conta e sem internet.	Reads and sends through your phone, over Bluetooth. No app, no account and no internet.
 Celular da Ana	Ana's phone
-Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular.	No phone paired. In Bluetooth, in Windows, add your phone.
 O celular precisa estar pareado em Bluetooth, no Windows.	The phone has to be paired in Bluetooth, in Windows.
 Abrir o Bluetooth	Open Bluetooth
 No celular, nos detalhes deste computador em Bluetooth, permita o acesso às mensagens.	On the phone, in the Bluetooth details of this computer, allow access to messages.
@@ -7156,10 +7150,8 @@ O Windows não abriu a janela de desinstalar. Tente de novo.	Windows did not ope
 O Windows não deixou colar agora. Tente de novo.	Windows did not allow pasting now. Try again.
 Não consegui guardar a imagem colada.	I could not save the pasted image.
 O arquivo da conversa não abriu.	The file of the conversation did not open.
-Ainda não conferi o Tailscale neste computador.	I haven't checked Tailscale on this computer yet.
 Conferir	Check
  O painel está desligado aqui, mas o Tailscale pode continuar com o endereço dele.	 The panel is off here, but Tailscale may still keep its address.
- Não consegui conferir o Tailscale. Tente de novo.	 I couldn't check Tailscale. Try again.
  Não consegui ler o que a tela aceita. Tento de novo ao abrir outro jogo.	 I couldn't read what the screen accepts. I try again when another game is opened.
  Não consegui ler o driver. Tento de novo quando você voltar a este jogo.	 I couldn't read the driver. I try again when you come back to this game.
 Não consegui ver se este jogo tem anti-cheat.	I couldn't see whether this game has anti-cheat.
@@ -7968,3 +7960,11 @@ Baixando o SteamCMD da Valve, menos de 1 MB, e perguntando a versão de cada jog
 Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.	I check the NVIDIA site once a day, sending nothing of yours, and never with a game open.
 Entre uma vez na Steam neste computador. Quando você voltar para cá, eu olho de novo. Uso só o número da conta.	Sign in to Steam once on this computer. When you come back here, I look again. I only use the number of the account.
 Leio quando você abre esta parte. Ler não muda nada.	I read it when you open this part. Reading changes nothing.
+Aperte agora o botão redondo da ponte Hue. Espero até 30 segundos.	Press the round button on the Hue bridge now. I wait up to 30 seconds.
+Toque em Ligar e aperte o botão redondo da ponte Hue. Eu espero até 30 segundos.	Tap Turn on and press the round button on the Hue bridge. I wait up to 30 seconds.
+Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.	I did not notice the button of the Hue bridge. Tap Turn on again and press its round button.
+Entre nos dois com a mesma conta. Eu percebo sozinho quando este computador estiver pronto.	Sign in on both with the same account. I notice by myself when this computer is ready.
+ Depois de permitir, eu percebo sozinho.	 After you allow it, I notice by myself.
+Para começar, sem chave e sem instalar nada. Um toque liga, e só o que você pedir a ela vai para o endereço dela:	To start, with no key and nothing to install. One tap connects it, and only what you ask of it goes to its address:
+Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular. Eu percebo quando ele aparecer.	No paired phone. In Bluetooth, in Windows, add your phone. I notice when it shows up.
+ Não consegui conferir o Tailscale. Tento de novo em um minuto.	 I could not check Tailscale. I try again in a minute.
