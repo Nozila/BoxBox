@@ -77,7 +77,7 @@ namespace BoxBox
             if (string.IsNullOrEmpty(answer)) return answer; string q = Talk.Plain(question ?? ""), a = Talk.Plain(answer); if (Regex.IsMatch(q, @"\b(?:senha|password|token)\b")) return "••••"; return Regex.IsMatch(q + " " + a, Hidden) ? Regex.Replace(answer, @"\d(?:[ -]?\d){2,}", "••••") : answer;
         }
         /// A code said inside a request is never kept written either.
-        public static string Cover(string text) { return string.IsNullOrEmpty(text) ? text : Regex.Replace(text, @"((?:c[oó]digo (?:d[aeo] )?(?:fam[ií]lia|steam|acesso)|\b(?:family|steam|access) code\b|\bpin\b|\bsenha\b|\bpass(?:word|code)\b)[^\d\n]{0,12})\d{4,8}\b", "$1••••", RegexOptions.IgnoreCase); }
+        public static string Cover(string text) { return Secrets.Cover(text); }
         /// The answer carries something that may not be learned nor written down.
         public static bool Secret(string question, string answer) { return Veil(question, answer) != answer; }
     }

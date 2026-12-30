@@ -33,7 +33,7 @@ namespace BoxBox
         internal static string Lost { get { return Unread.Why(At); } }
         public static long Stamp { get { string f = At; return f == null || !File.Exists(f) ? 0 : File.GetLastWriteTimeUtc(f).Ticks; } }
         /// The newest first.
-        public static List<Incident> All { get { string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; List<Incident> l = Ai.Js().Deserialize<List<Incident>>(File.ReadAllText(f)) ?? new List<Incident>(); l.RemoveAll(delegate(Incident x) { return x == null || x.Id == null || !Regex.IsMatch(x.Id, "^[0-9a-f-]{10,40}$"); }); return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Incident>(); } }
+        public static List<Incident> All { get { string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; List<Incident> l = Ai.Js().Deserialize<List<Incident>>(Crypt.Text(f)) ?? new List<Incident>(); l.RemoveAll(delegate(Incident x) { return x == null || x.Id == null || !Regex.IsMatch(x.Id, "^[0-9a-f-]{10,40}$"); }); return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new List<Incident>(); } }
         internal static string Photo(string id) { return Home == null || !Regex.IsMatch(id ?? "", "^[0-9a-f-]{10,40}$") ? null : Path.Combine(Home, id + ".jpg"); }
         /// Where its video is, there or not.
         internal static string Video(string id) { string f = Photo(id); return f == null ? null : Path.ChangeExtension(f, ".mp4"); }

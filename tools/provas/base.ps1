@@ -32,7 +32,9 @@ public static class Mao {
 [void][Mao]::SetProcessDPIAware(); $UIA = [Windows.Automation.AutomationElement]; $TUDO = [Windows.Automation.Condition]::TrueCondition
 function Diz($s) { "$(Get-Date -Format HH:mm:ss) $s" | Out-Host }
 function Guarda($nome, $s) { [IO.File]::WriteAllText("$SAIDA\$nome", $s, $utf) }
-function Le-Arquivo($f) { if (-not (Test-Path $f)) { return '' }; $s = New-Object IO.StreamReader (New-Object IO.FileStream $f, 'Open', 'Read', 'ReadWrite,Delete'), ([Text.Encoding]::UTF8); try { $s.ReadToEnd() } finally { $s.Dispose() } }
+# O que é da pessoa fica cifrado pelo Windows (src/Crypt.cs): uma linha que diz o que é e, depois, o que o Windows deu.
+Add-Type -AssemblyName System.Security
+function Le-Arquivo($f) { if (-not (Test-Path $f)) { return '' }; $m = New-Object IO.MemoryStream; $s = New-Object IO.FileStream $f, 'Open', 'Read', 'ReadWrite,Delete'; try { $s.CopyTo($m) } finally { $s.Dispose() }; $b = $m.ToArray(); if ($b.Length -gt 15 -and [Text.Encoding]::ASCII.GetString($b, 0, 15) -eq "BOXBOX-COFRE-1`n") { $b = [Security.Cryptography.ProtectedData]::Unprotect([byte[]]$b[15..($b.Length - 1)], $null, 'CurrentUser') }; [Text.Encoding]::UTF8.GetString($b).TrimStart([char]0xFEFF) }
 
 # ---- o que está à vista nas janelas do Box Box (ou nas de outro programa, pelo nome do processo)
 function Janelas($de = 'BoxBox') { $ids = @(Get-Process $de -ErrorAction SilentlyContinue | ForEach-Object Id); if ($ids.Count) { foreach ($w in $UIA::RootElement.FindAll('Children', $TUDO)) { try { if ($ids -contains $w.Current.ProcessId -and -not $w.Current.IsOffscreen) { $w } } catch { } } } }

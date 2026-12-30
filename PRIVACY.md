@@ -1,5 +1,7 @@
 # Privacidade
 
+O que fica guardado neste computador, e como, está em [docs/SEGURANCA.md](docs/SEGURANCA.md).
+
 O Box Box acessa a internet quando você pede, liga ou abre algo que precisa dela. Quatro coisas vêm sozinhas e nascem ligadas, cada uma com a sua chave em Ajustes: a versão nova do Box Box, a da parte com permissão, se você a liberou, a lista de lugares dos salvos e as novidades de drivers, jogos e modelos. O resto nasce desligado ou depende de um pedido seu:
 
 - **Procurar novidades sozinho**. Sem jogo aberto e com limite de vezes, pergunta se há driver novo, no site da NVIDIA, no Windows Update e, em computadores ASUS e Lenovo, no site do fabricante, versão nova dos jogos, na Steam, e modelos novos, no serviço de IA que você escolheu. O que vai em cada pedido está abaixo. Nenhum driver é baixado ou instalado.

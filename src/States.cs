@@ -125,7 +125,9 @@ namespace BoxBox
             string name = where.TrimEnd('\\'); int cut = name.LastIndexOf('\\'); if (cut >= 0) name = name.Substring(cut + 1); return gone || !File.Exists(where) && !Directory.Exists(where) ? Lang.T("Não encontrei mais ") + name + "." : Directory.Exists(where) ? Lang.T("O Windows não abriu a pasta.") : Lang.T("O Windows não conseguiu abrir ") + name + ".";
         }
         /// Puts a text where Ctrl+V finds it. False when Windows refused, and then the person knows.
-        bool Copy_(string text) { if (example) return true; try { Clipboard.SetText(text); return true; } catch (ExternalException) { Fail_(Lang.T("O Windows não deixou copiar agora. Tente de novo.")); return false; } }
+        /// A key or a code goes to the clipboard asking Windows not to keep it in the history (Win+V) nor to send it to the other computers of the account.
+        static void Hushed(string text) { DataObject o = new DataObject(); o.SetText(text); foreach (string k in new string[] { "ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard" }) o.SetData(k, new System.IO.MemoryStream(new byte[4])); Clipboard.SetDataObject(o, true); }
+        bool Copy_(string text, bool secret = false) { if (example) return true; try { if (secret || Secrets.Cover(text) != text) Hushed(text); else Clipboard.SetText(text); return true; } catch (ExternalException) { Fail_(Lang.T("O Windows não deixou copiar agora. Tente de novo.")); return false; } }
 
         // ---- work done away from the window
         /// What breaks there would take the whole window down. Here it comes back as words, with the kind of error and no cause made up.

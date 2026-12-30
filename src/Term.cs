@@ -56,6 +56,6 @@ namespace BoxBox
         /// One argument exactly as it was written, by the rules every Windows program follows to read it.
         internal static string Quote(string s) { return "\"" + Regex.Replace(Regex.Replace(s, "(\\\\*)\"", "$1$1\\\""), @"(\\+)$", "$1$1") + "\""; }
         internal static string Log { get { return Past.Folder == null ? null : Path.Combine(Past.Folder, "comandos.txt"); } }
-        static void Keep(string c, int code) { string f = Log; if (f == null) return; try { if (File.Exists(f) && new FileInfo(f).Length > 500000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString(Lang.F("dd/MM/yyyy HH:mm"), Lang.Culture) + (code == 0 ? "" : Lang.T("  (erro)")) + "\r\n" + c.Trim().Replace("\n", "\r\n") + "\r\n\r\n", Encoding.UTF8); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        static void Keep(string c, int code) { string f = Log; if (f == null) return; try { if (File.Exists(f) && new FileInfo(f).Length > 500000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString(Lang.F("dd/MM/yyyy HH:mm"), Lang.Culture) + (code == 0 ? "" : Lang.T("  (erro)")) + "\r\n" + Secrets.Cover(c.Trim()).Replace("\n", "\r\n") + "\r\n\r\n", Encoding.UTF8); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 }
