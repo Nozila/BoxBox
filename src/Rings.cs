@@ -38,15 +38,6 @@ namespace BoxBox
             if (t == null) b.IsHitTestVisible = b.Focusable = false; else { b.ToolTip = Lang.T("Ver o que se sabe dele"); if (openThing == t.Id) b.SetResourceReference(Control.BackgroundProperty, "Picked"); b.Click += delegate { Unfold_(t); }; } return b;
         }
         static Meter Lane__(double level) { Meter m = new Meter(); m.Height = 12; m.MinWidth = 40; m.VerticalAlignment = VerticalAlignment.Center; m.Margin = new Thickness(16, 0, 10, 0); m.Set(level, "Accent"); return m; }
-        /// This computer, the router and the internet, with the blocks between them lit where the way is open. While it looks around, the first stretch fills with how much was done.
-        Border Road_(List<Thing> here, bool busy, int done)
-        {
-            Thing gate_ = Router; if (gate_ != null && !here.Contains(gate_)) gate_ = null; Thing own = netWire == null ? null : here.Find(delegate(Thing t) { return t.Ip == netWire[0]; }); if (netWire == null && gate_ == null) return null;
-            if (example && portal == null && gate_ != null) portal = SamplePortal(gate_); string net = portal == null ? null : portal.Up > 0 ? Lang.T("Conectado há ") + Portal.Span(portal.Up) : portal.Outside; int open = netWire == null || netWire.Length < 4 ? portal != null && portal.Up > 0 ? 1 : -1 : netWire[3] == "1" ? 1 : netWire[3] == "0" ? 0 : -1; if (net == null) net = open == 1 ? Lang.T("Conectada") : open == 0 ? Lang.T("Sem conexão agora") : Lang.T("Sem leitura");
-            Grid g = new Grid(); g.Margin = new Thickness(-8, -2, -8, -2); for (int i = 0; i < 5; i++) g.ColumnDefinitions.Add(new ColumnDefinition { Width = i % 2 == 0 ? GridLength.Auto : new GridLength(1, GridUnitType.Star) }); string kind = netWire == null || netWire[2] == null ? null : Lang.T("Rede ") + netWire[2].ToLower(Lang.Culture);
-            FrameworkElement[] all = { Station_(own == null ? Lan.Glyph("computer") : Lan.Glyph(own.Kind), Lang.T("Este computador"), (netWire == null ? "" : netWire[0]) + (kind == null ? "" : netWire == null ? kind : ", " + kind), own), Lane__(busy ? done / 100.0 : 1), Station_(Lan.Glyph("router"), gate_ == null ? Lang.T("Roteador") : gate_.Title, gate_ == null ? netWire == null ? null : netWire[1] : gate_.Ip, gate_), Lane__(open == 1 ? 1 : 0), Station_("\uE774", "Internet", net, null) };
-            for (int i = 0; i < 5; i++) { Grid.SetColumn(all[i], i); g.Children.Add(all[i]); } StackPanel s_ = new StackPanel(); s_.Children.Add(g); foreach (Thing t in new Thing[] { own, gate_ }) if (t != null && openThing == t.Id) { s_.Children.Add(Rule()); FrameworkElement m = Detail_(t); m.Margin = new Thickness(0, 14, 0, 2); s_.Children.Add(m); } Border x = Slab_(s_); AutomationProperties.SetName(x, Lang.T("O caminho até a internet")); return x;
-        }
         /// Somebody that was not here before: who it is, asked where it is seen.
         Border Guest_(Thing t, bool first)
         {
@@ -56,20 +47,6 @@ namespace BoxBox
         FrameworkElement Nickname_(Thing t, bool strong, Button more)
         {
             TextBox nick = new TextBox(); nick.Width = 230; nick.MaxLength = 40; nick.Text = t.Nick ?? ""; AutomationProperties.SetName(nick, Lang.T("Apelido")); Action keep = delegate { string v = nick.Text.Trim(); if (example) return; Saved_(Lan.Edit(delegate(Lan w) { Thing x = w.Find(t.Id); if (x != null) { x.Nick = v == "" ? null : v; x.New = false; } })); netFresh.Remove(t.Id); Focus_(); NetFill(); }; nick.KeyDown += delegate(object o, System.Windows.Input.KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; keep(); } }; FrameworkElement box = Hinted(nick, Lang.T("De quem é? Celular da Ana")); Button ok = strong ? Strong_(Lang.T("Guardar"), keep) : Act(Lang.T("Guardar"), keep); return more == null ? Side(box, ok) : Side(box, ok, more);
-        }
-        Button House_(Thing t)
-        {
-            Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(10, 9, 12, 9); b.Margin = new Thickness(0, 0, 6, 2); DockPanel d = new DockPanel(); Border p = Plate_(Lan.Glyph(t.Kind), 42, t.Here ? "Text" : "SoftText"); p.Margin = new Thickness(0, 0, 13, 0); d.Children.Add(p); if (t.New) { FrameworkElement tag = Tag(Lang.T("Novo")); tag.VerticalAlignment = VerticalAlignment.Center; tag.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(tag, Dock.Right); d.Children.Add(tag); }
-            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock n = Label_(Called_(t), 15); n.ToolTip = n.Text; if (!t.Here) n.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); s.Children.Add(n); s.Children.Add(Brief_(t.Here ? Sort_(t) : Lang.T("Visto ") + Talk.Lower(Clock.Day(Store.Time(t.Last), Moment_)))); d.Children.Add(s); b.Content = d; if (openThing == t.Id) b.SetResourceReference(Control.BackgroundProperty, "Picked"); AutomationProperties.SetName(b, Called_(t) + ", " + Lan.Kind(t.Kind) + ", " + t.Ip + (t.New ? ", " + Lang.T("Novo") : "")); AutomationProperties.SetItemStatus(b, openThing == t.Id ? Lang.T("Aberto") : ""); b.Click += delegate { Unfold_(t); }; return b;
-        }
-        /// Two by two, and what one of them can do opens right under its line.
-        void Houses_(StackPanel s, List<Thing> l)
-        {
-            for (int i = 0; i < l.Count; i += 2)
-            {
-                Grid g = new Grid(); g.Margin = new Thickness(-10, 0, -6, 0); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition()); for (int k = 0; k < 2 && i + k < l.Count; k++) { Button b = House_(l[i + k]); Grid.SetColumn(b, k); g.Children.Add(b); } s.Children.Add(g);
-                for (int k = 0; k < 2 && i + k < l.Count; k++) if (openThing == l[i + k].Id) { Border b = new Border(); b.CornerRadius = new CornerRadius(14); b.Padding = new Thickness(18, 14, 18, 14); b.Margin = new Thickness(0, 4, 0, 10); b.SetResourceReference(Border.BackgroundProperty, "Fill"); b.Child = Detail_(l[i + k]); s.Children.Add(b); }
-            }
         }
         /// Which cards go to the right (1) and which to the left (0) so that both sides end as near to each other as they can. When the right one is empty, the first card is there, seen at once.
         internal static int[] Even_(double left, double right, double[] high)
