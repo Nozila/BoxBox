@@ -123,7 +123,7 @@ namespace BoxBox
             if (d.Chores.RemoveAll(delegate(Chore c) { return c.Once != null && !c.On && c.Began == null && (now - Store.Time(c.Last ?? c.Once)).TotalDays > 3; }) > 0) d.Dirty = true; /* done, and seen */ List<Chore> l = new List<Chore>(); foreach (Chore c in d.Chores)
             {
                 if (!c.On || c.Waits && c.Pending == null) continue; DateTime at = Store.Time(c.Next); if (at > now) { if (c.Far(at, now)) { c.Next = c.After = null; c.Plan(now); d.Dirty = true; } continue; }
-                bool late = c.Eye == null && c.Wait == 0 && !c.Often && (now - at).TotalHours > 6; c.Took = c.Next; c.Plan(now); d.Dirty = true; if (c.Once != null) c.On = false; if (late && Reminder(c.Text) == null) { c.Result = Lang.T("Perdida: o Box Box não estava rodando nessa hora"); c.Missed = c.Took ?? Store.Stamp(now); continue; } c.Missed = null; c.Began = Store.Stamp(now); l.Add(c); if (l.Count >= 4) break;
+                bool late = c.Eye == null && !c.Often && (now - at).TotalHours > 6; c.Took = c.Next; c.Plan(now); d.Dirty = true; if (c.Once != null) c.On = false; if (late && Reminder(c.Text) == null) { c.Result = Lang.T("Perdida: o Box Box não estava rodando nessa hora"); c.Missed = c.Took ?? Store.Stamp(now); c.Wait = c.Fails = 0; continue; } c.Missed = null; c.Began = Store.Stamp(now); l.Add(c); if (l.Count >= 4) break;
             }
             return l;
         }

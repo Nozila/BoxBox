@@ -30,6 +30,12 @@ namespace BoxBox
             Check("a que ainda vai rodar diz quando", say(delegate(Chore c) { c.On = true; c.Next = c.Once = "2026-12-27 08:00:00"; }) == "amanhã às 8:00"); Check("a que espera algo acontecer não inventa uma data", !new Chore { Text = "x", Eye = "app|discord|open", Then = "y" }.State(now).Contains("0001"));
             d.Chores.Add(new Chore { Id = "y", Text = "Abre o YouTube", Once = "2026-12-26 08:00:00", Next = "2026-12-26 08:00:00", Last = "2026-12-26 08:00:00", On = false }); Reply r = Chore.Answer("minhas tarefas", " minhas tarefas ", d, At(now)); Check("e a lista na conversa não a chama de pausada", r != null && r.Text.Contains("feita, hoje às 8:00"));
         }
+        /// Held by a game, and then the computer was turned off: the next day it is written down as missed, and not done by surprise.
+        static void Held_()
+        {
+            DateTime t = new DateTime(2026, 12, 26, 8, 0, 1); Diary d = new Diary(); Chore.Later_("amanhã às 8h abre o YouTube", d, At(t.AddHours(-14))); List<Chore> l = Chore.Due(d, t); if (l.Count == 1) { l[0].Run(Near_(d, t), true); l[0].Settle(d); } bool held = l.Count == 1 && d.Chores[0].On && d.Chores[0].Wait > 0;
+            l = Chore.Due(d, t.AddHours(20)); Check("adiada por um jogo e o computador desligado: não roda horas depois", held && l.Count == 0 && d.Chores[0].Missed != null && !d.Chores[0].On && d.Chores[0].Wait == 0);
+        }
         // ---- fim
     }
 }
