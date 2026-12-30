@@ -382,6 +382,7 @@
       <ScrollViewer x:Name="CloakPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26"><StackPanel Margin="4,0,0,18"><TextBlock Text="Capa de privacidade" Style="{StaticResource Title}"/><TextBlock Text="Saia de perto sem fechar nada. Já funciona como está; o resto é escolha sua." TextWrapping="Wrap" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0"/></StackPanel>
         <StackPanel x:Name="CloakTop"/>
         <Grid x:Name="CloakEven"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="CloakLeft"/><StackPanel x:Name="CloakRight" Grid.Column="2"/></Grid>
+        <StackPanel x:Name="CloakEnd"/>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="ControlsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26"><StackPanel Margin="4,0,0,18"><TextBlock Text="Controles" Style="{StaticResource Title}"/><TextBlock Text="Troque de perfil, mexa na tela e no som, e dê uma tecla ao que você mais pede. Tudo vale na hora." TextWrapping="Wrap" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0"/></StackPanel>
         <Border x:Name="ControlTop" Style="{StaticResource CardBox}" Padding="22,17,22,18" Margin="0,0,0,14"/>

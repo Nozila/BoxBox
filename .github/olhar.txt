@@ -25,11 +25,12 @@ momentos:jeito=b pt
 aviso
 aviso:light pt
 cloak:h=1500
-cloak:x2 pt
+cloak:jeito=b:x2 pt
 cloak:light:h=1500 pt
-cloak:jeito=b:h=1000 pt
 cloak:preta:h=1000 pt
-cloak:descanso:open:camera:depois:h=2900
+cloak:descanso:open:camera:depois:h=2400
+cloak:descanso:h=1500 pt
+cloak:x2:h=1500 pt
 cloak:descanso:mede:senha:h=1500 pt
 cloak:vazio:open:h=2000 pt
 cloak:falha:open:h=2000 pt

@@ -28,7 +28,7 @@ namespace BoxBox
             CloakPose p = new CloakPose(); double alone = touch < 0 ? now : touch; if (open >= 0)
             {
                 // it knows who it is: the eyes go wide, then smile, and the whole tyre gives a little jump
-                double v = open / Hello; p.Stare = v < .32 && !still ? Stare.Of(Mood.Startled).Copy() : Stare.Of(Mood.Better).Copy(); p.Stare.Free = false; p.Stare.X = 0; p.Stare.Y = v < .32 ? 0 : -.3; p.Mood = Mood.Better; if (!still) { p.Up = 26 * Hill((v - .3) / .5, .4, .5); p.Turn = 40 * Ease((v - .3) / .7); p.Moves = v < 1; } return p;
+                double v = open / Hello; p.Stare = v < .32 && !still ? Stare.Of(Mood.Startled).Copy() : Stare.Of(Mood.Better).Copy(); p.Stare.Free = false; p.Stare.X = 0; if (v >= .32) p.Stare.Pupil = .24; /* smaller and higher, away from the smile that comes up from below */ p.Stare.Y = v < .32 ? 0 : -.9; p.Mood = Mood.Better; if (!still) { p.Up = 26 * Hill((v - .3) / .5, .4, .5); p.Turn = 40 * Ease((v - .3) / .7); p.Moves = v < 1; } return p;
             }
             if (wrong >= 0 && wrong < Cross) { p.Stare = Stare.Of(Mood.Hot).Copy(); p.Stare.X = p.Stare.Y = 0; p.Stare.Free = false; if (!still) { p.Turn = 9 * Math.Sin(wrong * 26) * Math.Max(0, 1 - wrong / .7); p.Moves = wrong < .75; } return p; } // no, with the head
             if (counting) { p.Stare = Stare.Of(Mood.Waiting).Copy(); p.Shut = still ? 0 : Blink(now); p.Moves = p.Shut > 0; return p; }
@@ -51,7 +51,7 @@ namespace BoxBox
     /// All that is on the cover at one moment.
     sealed class CloakScene
     {
-        public bool Black, Main = true, Bad, Caps; public string Style = "a", Clock, Date, Note, Doing, Told, Message; public CloakPose Pose = new CloakPose(); public double X, Y, Open, DriftX, DriftY, Out; /* Open: the ways of opening are shown, 0 to 1; Out: it is going away */
+        /* Near: the picture on the page, seen from closer than the screen */ public bool Near, Black, Main = true, Bad, Caps; public string Style = "a", Clock, Date, Note, Doing, Told, Message; public CloakPose Pose = new CloakPose(); public double X, Y, Open, DriftX, DriftY, Out; /* Open: the ways of opening are shown, 0 to 1; Out: it is going away */
         public List<CloakWay> Ways = new List<CloakWay>(); public int Dots, Wait, Count = -1, Coming; public string Hot; public PointF? Hand; public double Scale = 1;
         public readonly List<KeyValuePair<string, RectangleF>> Hits = new List<KeyValuePair<string, RectangleF>>(); /* where each button was drawn */
     }
@@ -64,7 +64,7 @@ namespace BoxBox
         static Font F(double px, bool bold = false) { return new Font(bold ? Face_ + (Face_ == "Segoe UI" ? " Semibold" : " Semib") : Face_, (float)px, FontStyle.Regular, GraphicsUnit.Pixel); }
         static Font Glyph(double px) { return new Font("Segoe MDL2 Assets", (float)px, FontStyle.Regular, GraphicsUnit.Pixel); }
         /// How large everything is: the scale of the screen or its height, whichever asks for more, as long as it fits.
-        internal static float Unit(Size z, double dpi) { return (float)Math.Max(.7, Math.Min(Math.Min(z.Height / 640.0, z.Width / 760.0), Math.Max(dpi, z.Height / 1080.0))); }
+        internal static float Unit(Size z, double dpi) { if (dpi > 8) return z.Height / 470f; /* the picture on the page */  return (float)Math.Max(.7, Math.Min(Math.Min(z.Height / 640.0, z.Width / 760.0), Math.Max(dpi, z.Height / 1080.0))); }
         /// The square of the tyre. Only this part is drawn again while it moves.
         internal static RectangleF Tyre(Size z, CloakScene s)
         {
@@ -94,7 +94,7 @@ namespace BoxBox
         /// The words under the tyre: the hour while nobody touches, the ways of opening when somebody does. Both in the same place, so that nothing jumps.
         static void Middle(Graphics g, Size z, CloakScene s, Skin skin, float k, double shown)
         {
-            RectangleF tyre = Tyre(z, s); float x = tyre.X + tyre.Width / 2, y = s.Black ? z.Height * .38f : tyre.Bottom + 30 * k; double calm = (1 - s.Open) * shown, open = s.Open * shown; if (calm > .02 && !s.Black && s.Count < 0) { if (s.Clock != null) { using (Font f = F(76 * k, true)) Text(g, s.Clock, f, C(Ink, calm), x, y, 1); using (Font f = F(19 * k)) Text(g, s.Date, f, C(Soft, calm), x, y + 98 * k, 1); y += 142 * k; } Lines(g, z, s, k, x, y, 1, calm); }
+            RectangleF tyre = Tyre(z, s); float x = tyre.X + tyre.Width / 2, y = s.Black ? z.Height * .38f : tyre.Bottom + 30 * k; double calm = (1 - s.Open) * shown, open = s.Open * shown; if (calm > .02 && !s.Black && s.Count < 0) { if (s.Clock != null) { using (Font f = F(76 * k, true)) Text(g, s.Clock, f, C(Ink, calm), x, y, 1); using (Font f = F(19 * k)) Text(g, s.Date, f, C(Soft, calm), x, y + 98 * k, 1); y += (s.Date == null ? 112 : 142) * k; } Lines(g, z, s, k, x, y, 1, calm); }
             if (s.Count >= 0) { Coming(g, s, skin, k, x, y, 1); return; } if (open > .02) Ask(g, z, s, skin, k, x, y, 1, open);
         }
         /// The second drawing keeps the words in a corner, as on a clock by the bed.
@@ -104,7 +104,7 @@ namespace BoxBox
             if (calm > .02) { float y = low - (string.IsNullOrEmpty(s.Note) && string.IsNullOrEmpty(s.Doing) && s.Told == null ? 0 : string.IsNullOrEmpty(s.Note) ? 30 * k : 44 * k); if (s.Clock != null) { using (Font f = F(58 * k, true)) Text(g, s.Clock, f, C(Ink, calm), x, y - 104 * k, 0); using (Font f = F(18 * k)) Text(g, s.Date, f, C(Soft, calm), x, y - 28 * k, 0); } Lines(g, z, s, k, x, y + 8 * k, 0, calm); }
             if (open > .02) Ask(g, z, s, skin, k, x, low - (s.Ways.Exists(delegate(CloakWay w) { return w.Id == "pin" && w.On; }) ? 176 : 112) * k, 0, open);
         }
-        static void Lines(Graphics g, Size z, CloakScene s, float k, float x, float y, int how, double a) { float most = z.Width * .8f; if (!string.IsNullOrEmpty(s.Note)) { using (Font f = F(25 * k, true)) Text(g, s.Note, f, C(0xFFD400, a), x, y, how, most); y += 40 * k; } string l = s.Doing; if (s.Told != null) l = string.IsNullOrEmpty(l) ? s.Told : l + ". " + s.Told; if (!string.IsNullOrEmpty(l)) using (Font f = F(17 * k)) Text(g, l, f, C(Soft, a), x, y, how, most); }
+        static void Lines(Graphics g, Size z, CloakScene s, float k, float x, float y, int how, double a) { float most = z.Width * .8f; if (!string.IsNullOrEmpty(s.Note)) { using (Font f = F(25 * k, true)) Text(g, s.Note, f, C(0xFFD400, a), x, y, how, most); y += 40 * k; } string l = s.Doing; if (s.Told != null) l = string.IsNullOrEmpty(l) ? s.Told : l + ". " + s.Told; if (!string.IsNullOrEmpty(l)) using (Font f = F((s.Near ? 20 : 17) * k)) Text(g, l, f, C(Soft, a), x, y, how, most); }
         /// The minute before it goes off, with the no in the same place.
         static void Coming(Graphics g, CloakScene s, Skin skin, float k, float x, float y, int how) { using (Font f = F(29 * k, true)) Text(g, CloakAfter.Coming(s.Coming, s.Count), f, C(Ink), x, y, how); using (Font f = F(17 * k)) Text(g, Lang.T("Nada com alteração não salva é fechado à força."), f, C(Soft), x, y + 42 * k, how); Row(g, s, skin, k, x, y + 80 * k, how, 1, new List<string[]> { new string[] { "stay", "\uE711", Lang.T("Não, continue ligado") } }, 0); }
         static GraphicsPath Round(RectangleF r, float c) { GraphicsPath p = new GraphicsPath(); c = Math.Min(c, Math.Min(r.Width, r.Height) / 2); p.AddArc(r.X, r.Y, 2 * c, 2 * c, 180, 90); p.AddArc(r.Right - 2 * c, r.Y, 2 * c, 2 * c, 270, 90); p.AddArc(r.Right - 2 * c, r.Bottom - 2 * c, 2 * c, 2 * c, 0, 90); p.AddArc(r.X, r.Bottom - 2 * c, 2 * c, 2 * c, 90, 90); p.CloseFigure(); return p; }

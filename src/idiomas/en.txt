@@ -10239,12 +10239,9 @@ Hibernar quase não gasta, porque desliga o computador. O descanso gasta mais, e
 Quando eu sair de perto	When I step away
 Cobrir sozinha	Cover by itself
 Sem ninguém no mouse nem no teclado. Não entra com jogo, vídeo, chamada ou apresentação.	With nobody at the mouse or the keyboard. It does not start with a game, a video, a call or a presentation.
-Depois de coberta. Mexer acende a capa.	After it is covered. Moving lights the cover.
 Hibernar na bateria	Hibernate on battery
-Só quando nada está em andamento.	Only when nothing is in progress.
 Hibernar na tomada	Hibernate when plugged in
 Bateria mínima	Lowest battery
-Ao chegar nela, guardo o que está em andamento e hiberno.	When it gets there, I save what is in progress and hibernate.
 Tampa fechada	Lid closed
 Vale o que está no Windows. Na bateria eu sempre durmo: fechado na mochila, ele esquenta.	What is set in Windows applies. On battery I always sleep: closed in a bag, it heats up.
 A última volta	The last return
@@ -10260,10 +10257,8 @@ Quem mexeu aparece na foto, guardada só neste computador.	Whoever touched it sh
 Sem câmera	No camera
 Quando terminar	When it finishes
 Espero downloads, medições e tarefas do agente. Aviso 1 minuto antes, na capa e no celular, e programa com alteração não salva nunca é fechado à força.	I wait for downloads, measurements and tasks of the agent. I warn 1 minute before, on the cover and on the phone, and a program with unsaved changes is never forced to close.
-Depois de cobrir	After covering
 Quando	When
 O tempo conta desde a capa.	The time counts from the cover.
-Continuar tudo, apagar a tela, suspender, hibernar ou desligar.	Keep everything, turn the screen off, sleep, hibernate or shut down.
 Não consegui perguntar ao Windows	I could not ask Windows
 O login do Windows continua abrindo a capa.	The Windows sign-in still unlocks the cover.
 Sempre funciona, mesmo com a senha da capa esquecida. Só protege se a sua conta tiver senha ou PIN.	Always works, even with the cover password forgotten. It only protects if your account has a password or a PIN.
@@ -10336,7 +10331,6 @@ Medido neste computador: {0} W em média, em {1} minutos de descanso na bateria.
 Ainda não medi neste computador. O número aparece depois de 10 minutos de descanso na bateria.	Not measured on this computer yet. The number shows after 10 minutes of rest on battery.
 O que aparece nela	What it shows
 Foto de quem mexer	Photo of whoever touches it
-Por trás da capa	Behind the cover
 Pronta para usar	Ready to use
 Um clique cobre todas as telas.	One click covers every screen.
 Cobre a tela enquanto você sai, com o PC trabalhando.	Covers the screen while you are away, with the PC working.
@@ -10345,3 +10339,13 @@ Cobrir as telas	Cover the screens
 O computador tinha ficado no descanso. Voltei o brilho e a energia ao que eram antes.	The computer had been left resting. I put the brightness and the power back as they were.
 Saia de perto sem fechar nada. Já funciona como está; o resto é escolha sua.	Step away without closing anything. It already works as it is; the rest is up to you.
 Foto de teste. Não fica guardada.	Test photo. It is not kept.
+Escolher um atalho	Choose a shortcut
+Nada para	Nothing stops
+O trabalho segue	Work goes on
+Volta em segundos	Back in seconds
+Quase não gasta	Spends almost nothing
+Espera terminar	Waits for the work
+Continuar, suspender ou desligar	Keep running, sleep or shut down
+Quando fazer isso	When to do it
+Hiberna só quando nada está em andamento, ou ao chegar na bateria mínima.	It hibernates only when nothing is in progress, or at the lowest battery.
+Nada terminou nem avisou com a tela coberta.	Nothing finished and nothing was reported while covered.
