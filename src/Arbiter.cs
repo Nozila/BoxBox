@@ -9,8 +9,10 @@ namespace BoxBox
     /// a history and a place in the library, and keeps the AI of this computer waiting for it to close. Each store is asked in its own files.
     static class Arbiter
     {
-        /// The categories of Epic. 1 a game, -1 a program, an engine or an extra, 0 it does not say.
-        internal static int Epic(IEnumerable<string> paths) { bool other = false; foreach (string s in paths) { if (s == null) continue; string p = s.Trim().ToLowerInvariant(), top = p.Split('/')[0]; if (top == "games") return 1; if (top == "applications" || top == "software" || top == "engines" || top == "addons" || top == "digitalextras" || top == "plugins" || top == "assets" || top == "projects") other = true; } return other ? -1 : 0; }
+        /// The categories of Epic. 1 a game, -1 a program, an engine or an extra, 0 it does not say, Open it only says that it is something that opens, which it says of games and of programs.
+        internal const int Open = -2; internal static int Epic(IEnumerable<string> paths) { bool other = false, opens = false; foreach (string s in paths) { if (s == null) continue; string p = s.Trim().ToLowerInvariant(), top = p.Split('/')[0]; if (top == "games") return 1; if (top == "applications") opens = true; if (top == "software" || top == "engines" || top == "addons" || top == "digitalextras" || top == "plugins" || top == "assets" || top == "projects") other = true; } return other ? -1 : opens ? Open : 0; }
+        /// One that Epic only calls something that opens: its own folder answers. A disk that is away does not, and then nobody knows.
+        internal static int Settle(string folder, string exe) { if (!Directory.Exists(folder)) return 0; string at = exe == null ? Installed.Biggest(folder) : Path.Combine(folder, exe); return Plays(at ?? folder, folder) ? 1 : -1; }
 
         // ---- GOG
         /// The sheet GOG leaves beside each game. inside: the program, from the folder of the sheet. 1 it plays, -1 it is there for something else, like settings or a manual, 0 it is not in the sheet. An extra of a game says nothing.
