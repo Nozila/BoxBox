@@ -7591,7 +7591,8 @@ No lugar de 	In place of
 Quando trocar	When to switch
 O arquivo ia.json está estragado. Ele continua no lugar, e uma escolha nova só é gravada depois de guardar uma cópia dele.	The file ia.json is damaged. It stays in place, and a new choice is only saved after a copy of it is kept.
 Gemini, automático	Gemini, automatic
-limite por minuto	limit per minute
+limite de uso	usage limit
+ está no limite de uso. Tento ele de novo depois de 	 is at its usage limit. I ask it again after 
 limite do dia ou do crédito	daily or credit limit
 demorou demais	took too long
 chegou ao teto que você pôs	reached the limit you set
