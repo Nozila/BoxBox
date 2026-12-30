@@ -310,7 +310,8 @@ fn what_is_already_known_needs_no_ai() {
     let plan = |_: &str, _: bool| Line::parse("abrir calculadora").map(|l| vec![l]);
     let mut agent = Agent::new("abre a calculadora", day(), &mut w, None, &mut person, &mut pace);
     agent.plans = Some(&plan);
-    assert_eq!(agent.run(), End { good: true, says: "Aberto.".to_owned(), open: None });
+    let end = agent.run();
+    assert_eq!((end.good, end.says.as_str(), end.open), (true, "Aberto.", None));
     assert_eq!(w.acts, ["abrir calculadora"]);
 }
 

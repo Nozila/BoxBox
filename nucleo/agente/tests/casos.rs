@@ -8,8 +8,8 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{counsel, knobs, moments, played, stores, term};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
+use boxbox_agente::{counsel, knobs, moments, played, porter, yonder, compass, aim, stores, term};
+use boxbox_agente::{agent, amid, deed, dross, guide, lesson, vigil, which, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1099,7 +1099,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         }
         "linhas novas" => {
             let of = |i: usize| s(i).split('|').map(str::to_owned).collect::<std::collections::HashSet<_>>();
-            Some(native::news(&of(0), &of(1), s(2), s(3)).join(" | ")).filter(|l| !l.is_empty())
+            Some(native::news(&of(0), &of(1), s(2), s(3), a.get(4).map(|by| (by.as_str(), s(5)))).join(" | ")).filter(|l| !l.is_empty())
         }
         "foi ditado" => Some(rather::dictated(s(0), s(1))),
         "contador subiu" => rather::scored(s(0), s(1), s(2), s(3)),
@@ -1257,7 +1257,101 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             Some(format!("{} # {}", l.join(" ¦ "), dump(&d)))
         }
         "diz que fez" => yes(chat::claims(s(0))),
+        "programa de outros" => Some(lent(a)),
+        "visita" => Some(visited(a)),
+        "trabalho na tela" => worked(a),
+        "sem pressa" => Some(native::plainer(s(0))),
+        "número da tela" => match s(0) {
+            "ganha" => aim::best(s(1), s(2), s(3)),
+            "dura" => aim::lapse(s(1), s(3)),
+            "prova" => yes(aim::proven(s(1), s(2), s(3))),
+            "linha" => aim::tells(s(1), s(2), s(3)),
+            "números" => Some(aim::figs(s(1)).iter().map(|f| format!("{} {}", f.kind, (f.v * 100.0).round() / 100.0)).collect::<Vec<_>>().join("; ")),
+            "resto" => Some(aim::rest(s(1))),
+            "rumo" => aim::aim(s(1)).map(|g| format!("{} {} {} {}", g.way, g.rank, if g.kinds.is_empty() { "tudo".to_owned() } else { g.kinds.join(",") }, g.unit)),
+            other => panic!("nobody counts {other}"),
+        },
+        "qual da tela" => {
+            let (w, past) = (screen(2), past(s(4)));
+            match s(0) {
+                "número" => aim::better(s(1), s(3), &w),
+                "nada abre" => yes(aim::bare(&w)),
+                "fala" => Some(compass::says(s(1), s(3), &w.title, s(4) == "perto").to_string()),
+                "vai" => compass::to(s(1), &w, &past),
+                "melhor" => compass::better(s(1), s(3), &w, &past),
+                "faz" => yes(compass::acts(s(1), s(3))),
+                "desfaz" => compass::offers(s(1), s(3), &screen(5), &w, s(6), &past),
+                "só abriu" => compass::walked(s(1), s(3), s(4), s(5)),
+                "paga" => compass::costly(s(1), s(3)),
+                "estraga" => checks::ruins(s(1), s(3)),
+                "pergunta" => yes(checks::asks(s(1))),
+                other => panic!("nobody points at {other}"),
+            }
+        }
+        "outro lugar" => {
+            let apps = ["Paint", "Bloco de Notas", "Discord", "Krita", "Calculadora"].map(str::to_owned);
+            let here = yonder::Here { apps: &apps, browser: None };
+            match s(0) {
+                "onde" => Some(yonder::to(s(1), here).join(", ")),
+                "só abrir" => yes(yonder::only(s(1), here)),
+                "é dela" => Some(yonder::meant(s(1), s(2), s(3)).to_string()),
+                "conta" => Some(yonder::told(&Sight { others: s(1).split('|').filter(|o| !o.is_empty()).map(str::to_owned).collect(), ..Sight::default() })),
+                other => panic!("nobody goes to {other}"),
+            }
+        }
         _ => panic!("nobody answers {what}"),
+    }
+}
+
+/// What is said about the work on the screen, before it, while it goes on and after it.
+fn worked(a: &[String]) -> Option<String> {
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    let home = home(false);
+    match s(0) {
+        "resposta" => Some(match dross::of(s(2), s(1), s(1)) {
+            None => "ok",
+            Some(dross::Odd::Empty) => "vazia",
+            Some(dross::Odd::Query) => "busca",
+            Some(dross::Odd::Call) => "chamada",
+            Some(dross::Odd::Thought) => "pensamento",
+            Some(dross::Odd::Foreign) => "alfabeto",
+            Some(dross::Odd::Tongue) => "idioma",
+            Some(dross::Odd::Loop) => "repetida",
+            Some(dross::Odd::Babble) => "confusa",
+        }
+        .to_owned()),
+        "ia buscar" => Some(dross::wanted(s(1))),
+        "de dentro" => Some(dross::bare(s(1))),
+        "quebrada" => yes(dross::murky(s(1))),
+        "não entendeu" => Some(dross::asking(s(1))),
+        "critério" => yes(craft::fits(s(1), true)),
+        "fala de si" => yes(deed::itself(s(1))),
+        "responde" => yes(deed::answers(s(1), &home)),
+        "corrige" => yes(deed::corrects(s(1))),
+        "muda" => yes(deed::amends(s(1), &home)),
+        "volta" => yes(deed::resumes(s(1), &home)),
+        "junta" => Some(deed::mend(s(1), s(2), s(3))),
+        "qual" => {
+            let c = which::Which::read(s(1));
+            Some(c.color.map(str::to_owned).or_else(|| which::Which::within(c.at, 3).map(|n| n.to_string())).unwrap_or(c.name))
+        }
+        "qual já dita" => Some(which::told(s(1))).filter(|w| !w.is_empty()),
+        "aprende" => lesson::wanted(s(1)).map(|n| if n.is_empty() { "(sem nome)".to_owned() } else { n }),
+        "endereço" => lesson::clean(s(1)),
+        "guia" => yes(guide::wanted(s(1))),
+        "procurado" => guide::sought(s(1)),
+        "de olho" => vigil::wanted(s(1)),
+        "para" => yes(amid::ends(s(1))),
+        "segura" => {
+            let state = [amid::State::None, amid::State::Works, amid::State::Asks, amid::State::Sure][s(2).parse::<usize>().expect("a number")];
+            Some(if amid::holds(s(1), state, &home) { "fica" } else { "outro" }.to_owned())
+        }
+        "enquanto" => Some((amid::read(s(1), &home) as i32 + 1).to_string()),
+        "data" => {
+            clock::zone(-3 * 3600);
+            Some(clock::human(s(1), s(2), moment("2026-12-30 09:00")))
+        }
+        other => panic!("nobody works with {other}"),
     }
 }
 
@@ -1579,6 +1673,87 @@ fn near(kind: &str, a: &str, b: &str) -> bool {
             "quantos riscos" => within(a, b, 5),
             _ => false,
         })
+}
+
+/// The computer that another program asks about.
+struct Near(std::cell::RefCell<diary::Diary>, porter::Measures);
+
+impl porter::Host for Near {
+    fn now(&self) -> Moment {
+        Moment::new(2026, 12, 30, 9, 0).expect("a moment")
+    }
+    fn measures(&self) -> porter::Measures {
+        self.1.clone()
+    }
+    fn games(&self) -> Vec<porter::Game> {
+        Vec::new()
+    }
+    fn diary(&self) -> Result<diary::Diary, String> {
+        Ok(self.0.borrow().clone())
+    }
+    fn edit(&self, change: &mut dyn FnMut(&mut diary::Diary)) -> bool {
+        change(&mut self.0.borrow_mut());
+        true
+    }
+    fn hides(&self) -> Vec<String> {
+        Vec::new()
+    }
+    fn rings(&self, _: &str) {}
+}
+
+/// Another program of this computer at the door: what is hidden, who comes in, and what is answered.
+fn visited(a: &[String]) -> String {
+    const KEY: &str = "chave-de-teste-que-ninguem-adivinha";
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    match s(0) {
+        "cobre" => return porter::cover(s(1), &[]),
+        "chaves" => return porter::masked(s(1)),
+        _ => {}
+    }
+    let free = if s(0).starts_with("porta") { "" } else { s(2) };
+    let porch = porter::Porch { on: s(0) != "porta fechada", mark: KEY.to_owned(), free: free.split(',').filter(|f| !f.is_empty()).map(str::to_owned).collect(), ..porter::Porch::default() };
+    let mut p = porter::Porter::default();
+    if s(0).starts_with("porta") {
+        let size = if s(4) == "-" { String::new() } else { format!("\r\nContent-Length: {}", s(4).len()) };
+        let head = format!("{} {} HTTP/1.1{}{size}", s(1), s(2), s(3).split(';').filter(|h| !h.is_empty()).map(|h| format!("\r\n{}", h.replace("CHAVE", KEY))).collect::<String>());
+        let mut near = |body: &str, head: &porter::Head| p.take(body, head, &porch, &beside(""), &mut |_, _| ()).0;
+        let came = porter::Porter::default().admit(&head, &porch, 0, &|k| k == KEY, 0);
+        return match came {
+            Err(code) => code,
+            Ok((head, _)) => near(s(4), &head),
+        }.to_string();
+    }
+    let head = s(1).split(';').filter_map(|h| h.split_once(':')).map(|(n, v)| (n.to_owned(), v.trim().to_owned())).collect();
+    let (code, said) = p.take(s(3), &head, &porch, &beside(s(4)), &mut |_, _| ());
+    format!("{code} {}", said.map_or("nada".to_owned(), |j| j.write()))
+}
+
+fn beside(measures: &str) -> Near {
+    let n: Vec<Option<f64>> = measures.split(' ').map(|v| v.parse().ok().filter(|v: &f64| *v >= 0.0)).chain([None; 12]).collect();
+    let m = porter::Measures { cpu: [n[0], n[1], n[2], n[3]], gpu: [n[4], n[5], n[6], n[7]], video: [n[8], n[9]], memory: [n[10], n[11]], game: None };
+    let d = r#"{"Alarms":[{"Kind":"timer","Text":"bolo","At":"2026-12-30 09:20:00"},{"Kind":"reminder","Text":"ligar para o Leo","At":"2026-12-30 11:00:00"}]}"#;
+    Near(std::cell::RefCell::new(diary::Diary::read(d).expect("a diary")), m)
+}
+
+/// What is accepted as a program of others, what may get an "always", the question, and the shape of the data.
+fn lent(a: &[String]) -> String {
+    let s = |i: usize| a.get(i).map_or("", String::as_str);
+    if s(0) == "liga" {
+        let one = |p: &mcp::Plug| {
+            let env: String = p.env.iter().map(|(n, v)| format!(" {n}={v}")).chain(p.headers.iter().map(|(n, v)| format!(" {n}: {v}"))).collect();
+            format!("{} [{}] {}{env}", p.name, p.id, p.says())
+        };
+        return mcp::parse(s(1)).map_or_else(|why| why, |l| l.iter().map(one).collect::<Vec<_>>().join(" + "));
+    }
+    if s(0) == "forma" {
+        return mcp::shape(&Json::read(s(1)).expect("JSON"), 0).write();
+    }
+    let g = mcp::Gift { name: s(1).to_owned(), about: s(2).to_owned(), shape: s(3).to_owned(), reads: s(0) != "calma sem dizer", free: false };
+    let with = if s(4).is_empty() { Json::Map(Vec::new()) } else { Json::read(s(4)).expect("JSON") };
+    if s(0) == "pergunta" {
+        return mcp::tell(&mcp::Plug { name: "Lua".to_owned(), ..mcp::Plug::default() }, &g, &with).replace('\n', " / ");
+    }
+    if mcp::calm_with(&g, &with) { "sempre" } else { "toda vez" }.to_owned()
 }
 
 fn same(name: &str, all: &str, least: usize) {

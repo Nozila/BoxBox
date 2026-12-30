@@ -3,6 +3,7 @@
 use crate::clock::Moment;
 use crate::diary::{is, map, said, text, time, Diary};
 use crate::json::Json;
+use crate::porter;
 use crate::lang::t;
 use crate::{post, yard};
 use crate::rx::{group, rx};
@@ -110,6 +111,17 @@ pub fn wanted(request: &str, d: &Diary, now: Moment) -> bool {
             && just_asked(d, now).is_some_and(|q| moves(&q))
 }
 
+/// What only the program with the window asks.
+const THEIRS: [&str; 2] = ["sms", "disco"];
+/// The person said "pode fazer sempre".
+const ALWAYS: &str = "Always";
+
+/// The connection that a question is of, and whether it is not to be asked again. None when it is one of ours.
+pub fn linked(wish: &Json) -> Option<(String, bool)> {
+    let plug = said(wish, "Plug");
+    (![PLUG, TASKS, term::PLUG, post::PLUG, yard::PLUG, porter::PLUG, ""].contains(&plug) && !THEIRS.contains(&plug)).then(|| (plug.to_owned(), wish.flag(ALWAYS) == Some(true)))
+}
+
 /// Puts a question to wait. There is only one at a time.
 pub fn waits(d: &mut Diary, tool: &str, data: &Json, ask: &str, now: Moment) {
     let plug = match tool {
@@ -119,6 +131,11 @@ pub fn waits(d: &mut Diary, tool: &str, data: &Json, ask: &str, now: Moment) {
         _ if yard::TOOLS.contains(&tool) => yard::PLUG,
         _ => PLUG,
     };
+    waits_of(d, plug, tool, data, ask, now);
+}
+
+/// The same, of who is said.
+pub fn waits_of(d: &mut Diary, plug: &str, tool: &str, data: &Json, ask: &str, now: Moment) {
     d.put("Wish", map([("Plug", text(plug)), ("Tool", text(tool)), ("Data", Json::Text(data.write())), ("Time", Json::Text(now.stamp())), ("Ask", text(ask))]));
 }
 
@@ -147,12 +164,13 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     let (clear, fresh) = (always || rx!(r"pode (?:fazer|usar)").hit(&all), ago(time(&wish, "Time"), now) <= WAITS);
     let (ask, before) = (said(&wish, "Ask"), last(d).map_or("", |l| said(l, "Text")));
     let shown = if ask.is_empty() { before.contains(&t("“pode fazer”")) } else { letters(before).contains(&letters(ask)) };
-    if !clear && (!fresh || !shown) {
+    // Asked by another program: the person has to say it whole.
+    if !clear && (!fresh || !shown || !no && said(&wish, "Plug") == porter::PLUG) {
         return None;
     }
     const LATE: &str = "Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.";
     // Of something that this one does not know how to do: it stays there, for who asked.
-    if !no && ![PLUG, TASKS, term::PLUG, post::PLUG, yard::PLUG].contains(&said(&wish, "Plug")) {
+    if !no && THEIRS.contains(&said(&wish, "Plug")) {
         return Some(Reply::Says(t("Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.")));
     }
     // Something else was said since: that yes may have been for it.
@@ -164,6 +182,10 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
         return Some(Reply::Says(says));
     }
     d.put("Wish", Json::Null);
+    let mut wish = wish;
+    if always {
+        wish.put(ALWAYS, Json::Bool(true));
+    }
     Some(if no {
         Reply::Says(t("Certo, não fiz."))
     } else if fresh {

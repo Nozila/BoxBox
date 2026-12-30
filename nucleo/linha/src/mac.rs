@@ -3,7 +3,7 @@
 //! window comes from `screencapture`, also of the system, and needs Screen Recording in the same place. The mouse of the person is
 //! only borrowed for what nothing else does, dragging and staying over a thing, and goes back to where it was.
 use crate::picture::{Picture, SIDE};
-use crate::screen::{add, cannot, closed, deaf, private, secret, tool, Hands, Trouble, HIDDEN, SECRET, YOURS};
+use crate::screen::{add, barred, cannot, deaf, private, secret, tool, Hands, Trouble, HIDDEN, SECRET, YOURS};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::apps;
 use boxbox_agente::carry::{even, may, Point};
@@ -442,7 +442,7 @@ fn read(ask: &Ask, who: &Who, menu: Option<&str>, request: &str) -> Result<(Sigh
     let app = &who.app;
     let first = who.titles.first().map_or("", String::as_str);
     if let Some(why) = private(app, first, "", request) {
-        return Ok((closed(why), Vec::new()));
+        return Ok((barred(why, (app, first, ""), request), Vec::new()));
     }
     let many = who.titles.len().min(5);
     let open: Vec<String> = (0..many).filter(|i| private(app, &who.titles[*i], "", request).is_none()).map(|i| i.to_string()).collect();
@@ -462,7 +462,7 @@ fn read(ask: &Ask, who: &Who, menu: Option<&str>, request: &str) -> Result<(Sigh
         let why = private(app, &s.title, &s.address, request);
         if i == 0 {
             if let Some(why) = why {
-                return Ok((closed(why), Vec::new()));
+                return Ok((barred(why, (app, &s.title, &s.address), request), Vec::new()));
             }
             main = s;
             seen.extend(l);

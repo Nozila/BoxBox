@@ -331,6 +331,16 @@ namespace BoxBox
                 case "pergunta": return Runner.Asks(a(0)) ? "sim" : "não";
                 case "casa": return Housed_(a(0));
                 case "porta do roteador": return Doored_(a(0));
+                case "programa de outros": return Lent_(a);
+                case "visita": return Visited_(a);
+                case "pedido em inglês": return Native.Fair(a(0), a(1), a(2));
+                case "trabalho na tela": return Worked_(a);
+                case "sem pressa": return Native.Plainer(a(0));
+                case "número da tela": case "qual da tela": return Aimed_(what, a);
+                case "outro lugar":
+                    {
+                        Func<List<string[]>> had = Apps.Source; try { Apps.Source = delegate { return new List<string[]> { new string[] { "Paint", "mspaint" }, new string[] { "Bloco de Notas", "notepad" }, new string[] { "Discord", "discord" }, new string[] { "Krita", "krita" }, new string[] { "Calculadora", "calc" } }; }; Apps.Forget(); switch (a(0)) { case "onde": return string.Join(", ", Yonder.To(a(1)).ToArray()); case "só abrir": return Yonder.Only(a(1)) ? "sim" : "não"; case "é dela": return Yonder.Meant(a(1), a(2), a(3)).ToString(); case "conta": { Sight s = new Sight(); foreach (string o in a(1).Split('|')) if (o != "") s.Others.Add(o); return Yonder.Told(s); } } } finally { Apps.Source = had; Apps.Forget(); } break;
+                    }
                 case "preço": return Wishes.Cost(a(0), delegate(string url) { return a(url.Contains("storesearch") ? 1 : 2); }, new DateTime(2026, 12, 30, 9, 0, 0));
                 case "ordem": return Reflex.Acts(a(0)) ? "sim" : "não";
                 case "correio": switch (a(0))
@@ -349,7 +359,7 @@ namespace BoxBox
                         List<string> had = new List<string>(a(4).Split('|')); Predicate<string> past = delegate(string n) { return had.Contains(n); };
                         switch (a(0)) { case "só um": return Landed.Only(a(1), w, past); case "opção": return Landed.Choice(a(1), a(3), w); case "caixa": return Landed.Ticked(a(1), a(3), w, past); case "guarda": return Wits.Keeps(a(1), a(3), w, past); case "falta salvar": return Wits.Unsaved(a(1), a(3), w, past); case "melhor": return Landed.Rather(a(1), a(3), w); case "caminhos": return string.Join("|", Native.Ways(a(1), w, past).ToArray()); case "lixeira": return Landed.Bins(a(1), w, past); case "sem perder": return Landed.Leaving(a(1), a(3), a(5), w, past); case "sai daqui": return Native.Leaves(a(1), w, past); case "caixa pronta": return Landed.Boxed(a(1), new List<string>(a(3).Split('|')), w, past); case "hora antiga": return Landed.Unmoved(a(1), w, past); case "um passo": return Landed.Notch(a(1), w); case "chegou no número": return Landed.Level(a(1), w); case "mesmo verbo": return Landed.Meant(a(1), Native.Ways(a(1), w, past)); case "volta cedo": return Native.Hasty(a(1), w, w.Spots.Find(delegate(Spot x) { return x.Name == a(3); }), past) ? "sim" : "não"; } break;
                     }
-                case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3)).ToArray()); return l == "" ? null : l; }
+                case "linhas novas": { string l = string.Join(" | ", Native.News(new HashSet<string>(a(0).Split('|')), new HashSet<string>(a(1).Split('|')), a(2), a(3), a(4) == "" ? null : a(4), a(5) == "" ? null : a(5)).ToArray()); return l == "" ? null : l; }
                 case "foi ditado": return Landed.Dictated(a(0), a(1));
                 case "contador subiu": return Landed.Scored(a(0), a(1), a(2), a(3));
                 case "uma palavra mudou": return Landed.Shifted(a(0), a(1), a(2));
@@ -470,6 +480,54 @@ namespace BoxBox
         {
             List<string[]> l = new List<string[]>(); for (int i = 2; a(i) != ""; i++) l.Add(a(i).Split('¦')); Diary d = new Diary(); Around r = new Around(); r.Now = new DateTime(2026, 12, 30, 9, 0, 0); r.Edit = delegate(Action<Diary> e) { e(d); };
             Letters.Fake = delegate { return new Postman_(Posted(l.ToArray())); }; try { string text = a(1), all = " " + string.Join(" ", Talk.Words(text).ToArray()) + " "; Reply y = a(0) == "manda" ? Outbox.Answer(text, d, r) : Letters.Answer(text, all, r); return y == null ? "nada" : (y.Later != null ? y.Later() : y.Text).Replace("\n", " / "); } finally { Letters.Fake = null; }
+        }
+
+        /// What is accepted as a program of others, what may get an "always", the question, and the shape of the data.
+        static string Lent_(Func<int, string> a)
+        {
+            if (a(0) == "liga") { string bad; List<Plug> l = Plugs.Parse(a(1), out bad); return bad ?? string.Join(" + ", l.ConvertAll<string>(delegate(Plug p) { string s = p.Name + " [" + p.Id + "] " + p.Says; foreach (KeyValuePair<string, string> x in p.Env) s += " " + x.Key + "=" + x.Value; foreach (KeyValuePair<string, string> x in p.Headers) s += " " + x.Key + ": " + x.Value; return s; }).ToArray()); }
+            if (a(0) == "forma") return Ai.Js().Serialize(Wire.Shape(Ai.Js().DeserializeObject(a(1)), 0));
+            Gift g = new Gift { Name = a(1), About = a(2), Shape = a(3), Reads = a(0) != "calma sem dizer" }; Dictionary<string, object> with = (a(4) == "" ? new Dictionary<string, object>() : Ai.Js().DeserializeObject(a(4))) as Dictionary<string, object>;
+            return a(0) == "pergunta" ? Plugs.Tell(new Plug { Name = "Lua" }, g, with).Replace("\n", " / ") : Calm.Is(g, with) ? "sempre" : "toda vez";
+        }
+
+        /// The numbers of a screen and the names in it, against what was asked.
+        /// What is said about the work on the screen, before it, while it goes on and after it.
+        static string Worked_(Func<int, string> a)
+        {
+            string s = a(1); switch (a(0))
+            {
+                case "resposta": { string[] kinds = { "ok", "vazia", "busca", "chamada", "pensamento", "alfabeto", "idioma", "repetida", "confusa" }; int[] all = { Dross.None, Dross.Empty, Dross.Query, Dross.Call, Dross.Thought, Dross.Foreign, Dross.Tongue, Dross.Loop, Dross.Babble }; return kinds[Array.IndexOf(all, Dross.Of(a(2), s, s))]; }
+                case "ia buscar": return Dross.Wanted(s); case "de dentro": return Dross.Bare(s); case "quebrada": return Yes_(Dross.Murky(s)); case "não entendeu": return Dross.Asking(s); case "critério": return Yes_(Craft.Fits(s));
+                case "fala de si": return Yes_(Deed.Itself(s)); case "responde": return Yes_(Deed.Answers(s)); case "corrige": return Yes_(Deed.Corrects(s)); case "muda": return Yes_(Deed.Amends(s)); case "volta": return Yes_(Deed.Resumes(s)); case "junta": return Deed.Mend(s, a(2), a(3));
+                case "qual": { Which c = Which.Read(s); return c.Color ?? (c.In(3) >= 0 ? c.In(3).ToString() : c.Name); } case "qual já dita": { string w = Which.Told(s); return w == "" ? null : w; }
+                case "aprende": { string n; return !Lesson.Wanted(s, out n) ? null : n == "" ? "(sem nome)" : n; } case "endereço": return Lesson.Clean(s); case "guia": return Yes_(Guide.Wanted(s)); case "procurado": return Guide.Sought(s); case "de olho": return Vigil.Wanted(s); case "para": return Yes_(Reach.Ends(s));
+                case "segura": return Amid.Holds(s, new int[] { Amid.None, Amid.Works, Amid.Asks, Amid.Sure }[int.Parse(a(2))]) ? "fica" : "outro"; case "enquanto": return Amid.Read(s).ToString();
+                case "data": return Clock.Human(s, a(2), new DateTime(2026, 12, 30, 9, 0, 0));
+            }
+            return "?";
+        }
+        static string Yes_(bool is_) { return is_ ? "sim" : "não"; }
+        static string Aimed_(string what, Func<int, string> a)
+        {
+            if (what == "número da tela") switch (a(0)) { case "ganha": return Abacus.Best(a(1), a(2), a(3)); case "dura": return Abacus.Lapse(a(1), a(3)); case "prova": return Abacus.Proven(a(1), a(2), a(3)) ? "sim" : "não"; case "linha": return Abacus.Tells(a(1), a(2), a(3)); case "números": return string.Join("; ", Abacus.Figs(a(1)).ConvertAll<string>(delegate(Abacus.Fig f) { return f.Kind + " " + f.V.ToString("0.##", CultureInfo.InvariantCulture); }).ToArray()); case "resto": return Abacus.Rest(a(1)); case "rumo": { Abacus.Goal g = Abacus.Aim(a(1)); return g == null ? null : g.Way + " " + g.Rank + " " + (g.Kinds == null ? "tudo" : string.Join(",", g.Kinds)) + " " + (g.Unit ?? ""); } }
+            Sight w = Marked_(a(2)); List<string> had = new List<string>((a(4) ?? "").Split('|')); Predicate<string> past = delegate(string n) { return had.Contains(n); };
+            switch (a(0)) { case "número": return Abacus.Rather(a(1), a(3), w); case "nada abre": return Abacus.Bare(w) ? "sim" : "não"; case "fala": return Compass.Says(a(1), a(3), w.Title, a(4) == "perto").ToString(); case "vai": return Compass.To(a(1), w, past); case "melhor": return Compass.Better(a(1), a(3), w, past); case "faz": return Compass.Acts(a(1), a(3)) ? "sim" : "não"; case "desfaz": return Compass.Offers(a(1), a(3), Marked_(a(5)), w, a(6), past); case "só abriu": return Compass.Walked(a(1), a(3), a(4), a(5)); case "paga": return Compass.Costly(a(1), a(3)); case "estraga": return Wits.Ruins(a(1), a(3)); case "pergunta": return Runner.Asks(a(1)) ? "sim" : "não"; } return "?";
+        }
+        static Sight Marked_(string all)
+        {
+            Sight w = Window_(all, "app.exe"); foreach (Spot x in w.Spots) { if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } int k = x.Name.LastIndexOf(" ["); if (k > 0 && x.Name.EndsWith("]")) { x.Mark = x.Name.Substring(k + 2, x.Name.Length - k - 3); x.Name = x.Name.Substring(0, k); } } return w;
+        }
+        /// Another program of this computer at the door: what is hidden, who comes in, and what is answered.
+        static string Visited_(Func<int, string> a)
+        {
+            if (a(0) == "cobre") return Porter.Cover(a(1)); if (a(0) == "chaves") return Sessions.Mask(a(1));
+            Porch porch = new Porch { On = a(0) != "porta fechada", Token = "chave-de-teste-que-ninguem-adivinha" }; Diary diary = new Diary(); Around r = new Around { Now = new DateTime(2026, 12, 30, 9, 0, 0) }; r.Read = delegate { return diary; }; r.Edit = delegate(Action<Diary> c) { c(diary); }; diary.Ring("reminder", "ligar para o Leo", r.Now.AddHours(2)); diary.Ring("timer", "bolo", r.Now.AddMinutes(20));
+            Porter x = new Porter(delegate { return porch; }, delegate { return r; }, delegate { }); Dictionary<string, string> head = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); int code;
+            if (a(0).StartsWith("porta")) { string lines = ""; foreach (string h in a(3).Split(';')) if (h != "") lines += h.Replace("CHAVE", porch.Token) + "\r\n"; Call_(x, a(1), a(2), lines, a(4) == "-" ? null : a(4), out code); return code.ToString(); }
+            foreach (string h in a(1).Split(';')) if (h != "") head[h.Substring(0, h.IndexOf(':'))] = h.Substring(h.IndexOf(':') + 1).Trim(); foreach (string f in a(2).Split(',')) if (f != "") porch.Free.Add(f);
+            if (a(4) != "") { double[] n = Array.ConvertAll<string, double>(a(4).Split(' '), delegate(string s) { return double.Parse(s, CultureInfo.InvariantCulture); }); r.Stats = new Stats { CpuTemp = n[0], CpuUse = n[1], CpuMhz = n[2], CpuWatts = n[3], GpuTemp = n[4], GpuUse = n[5], GpuMhz = n[6], GpuWatts = n[7], VideoUsed = n[8], VideoTotal = n[9], FreeGb = n[10], TotalGb = n[11] }; }
+            object said = x.Take(a(3), head, porch, out code); return code + " " + (said == null ? "nada" : Ai.Js().Serialize(said));
         }
 
         /// How many were read, and every one that is different.

@@ -104,6 +104,14 @@ pub trait Screen {
     fn point(&mut self, _turn: u64, _at: (i32, i32), _how: Click) -> Result<(), Lost> {
         Err(Lost::Unable)
     }
+    /// The person is using the mouse or the keyboard now.
+    fn busy(&mut self) -> bool {
+        false
+    }
+    /// Where the mouse of the person is and which buttons are down, to learn from what they do. None: this system does not tell.
+    fn pointer(&mut self) -> Option<crate::lesson::Press> {
+        None
+    }
     /// Only the mouse over it, to read hints.
     fn hover(&mut self, _at: Place) -> Result<(), Lost> {
         Err(Lost::Unable)

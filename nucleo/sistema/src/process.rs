@@ -6,8 +6,9 @@
 //! On Windows neither happens, because the system itself ends the job.
 //!
 //! What the person asked to open is the opposite: [`open`] starts it and lets go of it.
+use std::collections::VecDeque;
 use std::ffi::OsString;
-use std::io::{self, Read, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -215,6 +216,131 @@ pub fn run(order: &Order, stop: &AtomicBool) -> io::Result<Told> {
     let over = held.finish()?;
     let cut = if last_words(&news, open) { cut.or(Some(End::Loud)) } else { cut };
     Ok(Told { end: cut.unwrap_or(End::Itself(over.code())), out: taken(&out), err: taken(&err) })
+}
+
+/// How many lines may wait to be read, and how many of what it complains of are remembered.
+const WAITS: usize = 64;
+const LAST: usize = 12;
+
+/// A program that stays, spoken to line by line. It, and what it started, end when this goes away.
+pub struct Kept {
+    held: Held,
+    /// None after it was told that nothing else comes.
+    to: Option<Sender<Vec<u8>>>,
+    lines: Receiver<Vec<u8>>,
+    said: Arc<Mutex<VecDeque<String>>>,
+}
+
+/// What was heard of it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Line {
+    Said(Vec<u8>),
+    /// Nothing in this time.
+    Quiet,
+    /// It ended, or closed its output.
+    Over,
+}
+
+/// The lines of one output, without their end. One longer than `most` is thrown away whole.
+fn lines(from: impl Read, most: usize, mut each: impl FnMut(Vec<u8>) -> bool) {
+    let mut from = BufReader::new(from);
+    let (mut line, mut long) = (Vec::new(), false);
+    loop {
+        let (n, end) = match from.fill_buf() {
+            Ok([]) => break,
+            Ok(b) => {
+                let end = b.iter().position(|c| *c == b'\n');
+                let piece = &b[..end.unwrap_or(b.len())];
+                long = long || line.len() + piece.len() > most;
+                if !long {
+                    line.extend_from_slice(piece);
+                }
+                (piece.len() + usize::from(end.is_some()), end.is_some())
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        };
+        from.consume(n);
+        if end && !std::mem::take(&mut long) && !each(std::mem::take(&mut line)) {
+            return;
+        }
+        if end {
+            line.clear();
+        }
+    }
+    if !line.is_empty() && !long {
+        each(line);
+    }
+}
+
+impl Kept {
+    /// The time and the input of the order are not of this: it lives while it is held, and hears what [`Kept::say`] takes to it.
+    /// `most`: how long a line may be.
+    pub fn start(order: &Order) -> io::Result<Kept> {
+        if !order.program.is_absolute() {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "the program needs its whole path"));
+        }
+        let mut held = Held::start(&Order { input: vec![0], ..order.clone() })?;
+        let missing = || io::Error::other("the child has no output");
+        let (out, err, mut input) = (held.child.stdout.take().ok_or_else(missing)?, held.child.stderr.take().ok_or_else(missing)?, held.child.stdin.take().ok_or_else(missing)?);
+        let (tell, lines_) = mpsc::sync_channel(WAITS);
+        let most = order.most;
+        thread::Builder::new().name("linhas".to_owned()).spawn(move || lines(out, most, |l| tell.send(l).is_ok()))?;
+        let said = Arc::new(Mutex::new(VecDeque::new()));
+        let keep = Arc::clone(&said);
+        thread::Builder::new().name("queixas".to_owned()).spawn(move || {
+            lines(err, 4096, |l| {
+                let mut kept = keep.lock().unwrap_or_else(PoisonError::into_inner);
+                kept.push_back(String::from_utf8_lossy(&l).trim().to_owned());
+                if kept.len() > LAST {
+                    kept.pop_front();
+                }
+                true
+            });
+        })?;
+        // It may never read, and then who waits is this thread.
+        let (to, all) = mpsc::channel::<Vec<u8>>();
+        thread::Builder::new().name("fala".to_owned()).spawn(move || {
+            for l in all {
+                if input.write_all(&l).and_then(|()| input.flush()).is_err() {
+                    break;
+                }
+            }
+        })?;
+        Ok(Kept { held, to: Some(to), lines: lines_, said })
+    }
+
+    /// False when it is not listening any more.
+    pub fn say(&self, line: &[u8]) -> bool {
+        self.to.as_ref().is_some_and(|to| to.send([line, b"\n"].concat()).is_ok())
+    }
+
+    /// Nothing else comes: who reads to the end goes on.
+    pub fn hush(&mut self) {
+        self.to = None;
+    }
+
+    pub fn hear(&self, until: Duration) -> Line {
+        match self.lines.recv_timeout(until) {
+            Ok(l) => Line::Said(l),
+            Err(RecvTimeoutError::Timeout) => Line::Quiet,
+            Err(RecvTimeoutError::Disconnected) => Line::Over,
+        }
+    }
+
+    /// The last thing it complained of, that says something.
+    pub fn last(&self) -> Option<String> {
+        self.said.lock().unwrap_or_else(PoisonError::into_inner).iter().rev().find(|s| s.chars().count() > 3).cloned()
+    }
+
+    /// Asks it to end by closing what it reads, and waits for this long. After that it is ended.
+    pub fn close(mut self, wait: Duration) {
+        self.to = None;
+        let until = Instant::now() + wait;
+        while Instant::now() < until && !self.held.tree.over(&mut self.held.child).unwrap_or(true) {
+            thread::sleep(BEAT);
+        }
+    }
 }
 
 /// Starts a program that the person asked for, and that goes on when Box Box ends. It sees the environment of the person, but

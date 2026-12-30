@@ -235,6 +235,10 @@ pub fn asks(request: &str) -> bool {
         return false;
     }
     let t = plain(request);
+    // "Ninguém precisa saber quantos anos eu tenho, esconde a idade": the last part is an order, whatever the first one talks about.
+    if !t.contains('?') && rx!(r"[,;.!:]\s*(?:(?:entao|agora|por favor|ai|e|ja|please|so) )*(?:me )?(?:mand[ae]|envi[ae]|escrev[ae]|respond[ae]|cri[ae]|faz|faca|salv[ae]|compr[ae]|marc[a]|marque|adicion[ae]|convid[ae]|apag[a]|apague|instal[ae]|baix[ae]|mud[ae]|troc[a]|troque|lig[a]|ligue|deslig[a]|desligue|abr[ae]|fech[ae]|clic[a]|clique|bot[ae]|coloc[a]|coloque|poe|ponha|tir[ae]|limp[ae]|mov[ae]|copi[ae]|renomei[ae]|cancel[ae]|send|write|reply|create|save|buy|add|invite|delete|change|turn|open|close|click|put|move|install|imprim[ae]|reserv[ae]|agend[ae]|grav[ae]|paus[ae]|toc[ae]|toque|coloc[ae]|pergunt[ae]|print|book|play|pause|record|call|post|export[ae]?|some(?! (?:of|people|are|is)\b)|suma|escond[ae]|ocult[ae]|prend[ae]|solt[ae]|cort[ae]|vir[ae]|gir[ae]|guard[ae]|junt[ae]|separ[ae]|acab[ae]|trav[ae]|bloquei[ae]|trac[ae]|aument[ae]|diminu[ai]|abaix[ae]|arrum[ae]|corrig[ae]|corrij[ae]|encerr[ae]|remov[ae]|exclu[ai]|anot[ae]|avis[ae]|entreg[ae]|ativ[ae]|desativ[ae]|silenci[ae]|aceit[ae]|recus[ae]|hide|remove|lock|unlock|mute) (?:com |o |a |os |as |um |uma |ess[ea]s? |est[ea]s? |iss?o |meu |minha |el[ea] |tudo|the |my |it\b|this )").hit(&t) {
+        return false;
+    }
     // "Procura o mais perto e traça o caminho": finding it is only the first half.
     if rx!(r"^\W*(?:ach|encontr|procur|busc|busqu)\w* .*\be (?!(?:qual|quais|que|quem|onde|quando|quanto|diz|diga|fala|fale|conta|conte|mostra|mostre|informa|mais|menos)\b)[a-z]{3,}[ae] (?:o|a|os|as|um|uma)\b").hit(&t) {
         return false;
@@ -1192,6 +1196,17 @@ pub fn opposes(request: &str, label: &str) -> Option<String> {
     let v = root(what);
     let wanted = units(&v) > 2 && ask.iter().any(|w| units(w) > 3 && root(w) == v);
     wanted.then(|| format!("“{}” deixa de fazer o que foi pedido", label.trim()))
+}
+
+/// The button destroys something, and nothing in the request speaks of taking away: "põe o Leo no lugar dela" and "Apagar escala". Said
+/// once for each button, because there are programs where that is the way. Why, or None.
+pub fn ruins(request: &str, label: &str) -> Option<String> {
+    let takes = rx!(r"^(?:apagar|excluir|remover|deletar|descartar|eliminar|zerar|desinstalar|redefinir|resetar|delete|erase|remove|discard|reset|wipe|uninstall)\b");
+    let asked = rx!(r"\b(?:(?:apag|exclu|remov|delet|descart|elimin|zer[ae]|desinstal|redefin|reset|tir[aeo]|retir|limp|sum|livr|cancel|desist|recomec|acab|esvazi|liber|eras|discard|wip|uninstall|clear|clean|cancel)\w*|sem|nao|joga\w* fora|do zero|get rid|start over|without|not|don't)\b");
+    if !takes.hit(plain(label).trim()) || asked.hit(&plain(request)) {
+        return None;
+    }
+    Some(format!("“{}” apaga, e o pedido não fala em apagar nada: procure o que muda ou troca", label.trim()))
 }
 
 /// "Escolher contato" was pressed and the list came: until one of them is pressed nothing was chosen. The one that the request
