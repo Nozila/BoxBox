@@ -1,0 +1,7 @@
+﻿# O overlay (e quanto custa a partida de exemplo) e a capa de privacidade.
+Abre 'hud'; Moldura
+Volta-A 'alerts'; Start-Sleep 3; $parado = Custo 12; Volta-A 'hud'; Start-Sleep 3; Foto 'overlay-cena'; $s = @(Tudo | Where-Object { $_.Janela -match '^Box Box' -and $_.R.Width -gt 300 -and $_.R.Height -gt 150 } | ForEach-Object { "$($_.Tipo) $($_.Nome) $($_.R)" } | Select-Object -First 12); $s | ForEach-Object { Linha "grande: $_" }; $q = [Olho]::Quadros(400, 200, 1100, 500, 6000); $vista = Custo 12
+[Mao]::Roda(960, 700, -2400); [Mao]::Roda(960, 700, -2400); Start-Sleep 2; Foto 'overlay-rolada'; $rolada = Custo 12; Vai 'alerts'; Start-Sleep 4; $outra = Custo 12; Vai 'hud'; Start-Sleep 3; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 3; $mini = Custo 12; Frente
+Linha "animação do overlay: $([Math]::Round($q, 1)) quadros diferentes por segundo; processador, em % de um núcleo: outra página $parado, à vista $vista, rolada para fora $rolada, em outra página $outra, minimizada $mini ($([Environment]::ProcessorCount) núcleos, sem placa de vídeo)"
+Vale '[hud] a cena anima à vista' ($q -ge 5) $q; Vale '[hud] para em outra página' ($outra -le $parado + 3) "$outra contra $parado"; Vale '[hud] para com a janela minimizada' ($mini -le $parado + 3) "$mini contra $parado"; Vale '[hud] para quando sai da vista ao rolar' ($rolada -le $parado + ($vista - $parado) * .4 + 2) "$rolada, com $vista à vista"
+Percorre 'hud' 2 9; Percorre 'cloak' 2 9 '^(Baixar|Instalar o|Atualizar|Desinstalar|Cobrir agora)'

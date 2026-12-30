@@ -1,0 +1,33 @@
+name: Páginas novas
+# Cada botão das páginas do ramo do visual, clicado em um Windows emprestado. O programa vem do outro ramo, só para ler; as provas são deste.
+on:
+  push: { branches: [provas-no-github] }
+  workflow_dispatch:
+    inputs: { ref: { description: 'O que provar', default: visual-junto } }
+permissions: { contents: read }
+concurrency: { group: paginas-novas, cancel-in-progress: true }
+jobs:
+  paginas:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[paginas')
+    strategy: { fail-fast: false, matrix: { parte: [vazias, vazias2, vazias3, casa, conversa, overlay] } }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with: { ref: "${{ inputs.ref || 'visual-junto' }}", path: visual }
+      - name: Compilar
+        shell: powershell
+        run: cd visual; git log -1 --format=%h; .\build.ps1
+      - name: Clicar em tudo
+        shell: powershell
+        env: { PARTE: "${{ matrix.parte }}", VISUAL: "${{ github.workspace }}\\visual", MENSAGEM: "${{ github.event.head_commit.message }}" }
+        run: |
+          if ($env:MENSAGEM -match '\[paginas ([\w ]+)\]' -and ($matches[1] -split ' ') -notcontains $env:PARTE) { 'não pedida'; exit 0 }
+          .\tools\provas\paginas.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "textos-${{ matrix.parte }}", path: "provas-saida/*.*\n!provas-saida/*.jpg\n!provas-saida/*.png", retention-days: 14, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "fotos-${{ matrix.parte }}", path: "provas-saida/*.jpg", retention-days: 7, if-no-files-found: ignore }

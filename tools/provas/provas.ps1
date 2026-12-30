@@ -216,7 +216,7 @@ public static class Fita
 {
     [DllImport("user32")] static extern bool SystemParametersInfo(uint what, uint n, IntPtr v, uint f);
     public static void Anima(bool on) { SystemParametersInfo(0x1043, 0, new IntPtr(on ? 1 : 0), 3); }
-    static readonly List<byte[]> frames = new List<byte[]>(); static readonly List<int> at = new List<int>(); static Thread work; static volatile bool stop; static int W = 480, H = 300; static int[] kept;
+    static readonly List<byte[]> frames = new List<byte[]>(); static readonly List<int> at = new List<int>(); static Thread work; static volatile bool stop; static int W = 480, H = 300;
     public static void Grava(int ms)
     {
         frames.Clear(); at.Clear(); stop = false; Rectangle r = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea; int x = r.X + (r.Width - W) / 2, y = r.Y + (r.Height - H) / 2; ManualResetEvent ready = new ManualResetEvent(false);
