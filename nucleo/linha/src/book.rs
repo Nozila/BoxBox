@@ -10,6 +10,7 @@ use boxbox_sistema::turn;
 use std::fs::{copy, create_dir_all, metadata, read, remove_file, File, OpenOptions};
 use std::io::{ErrorKind, Read, Result, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::thread::sleep;
 use std::time::{Duration, SystemTime};
 
 /// Past this, years of talk, the older half goes.
@@ -60,18 +61,25 @@ impl Book {
     /// What is there. An error when it is there and did not open: then nothing is written over it.
     pub fn read(&self) -> std::result::Result<Diary, String> {
         let name = self.file.display();
-        let got = store::load(&self.file).map_err(|e| tr!("O arquivo da conversa está aqui e não abriu, então não mexi nele: {} ({})", name, e))?;
-        let Some(bytes) = got else { return Ok(Diary::default()) };
         let sound = |b: &[u8]| Diary::read(std::str::from_utf8(b).ok()?);
-        if let Some(d) = sound(&bytes) {
-            return Ok(d);
+        let mut bytes = Vec::new();
+        // Whoever does not wait for a turn can be caught in the middle of writing: nothing is called broken before it was read three
+        // times.
+        for wait in [0, 60, 60] {
+            sleep(Duration::from_millis(wait));
+            let got = store::load(&self.file).map_err(|e| tr!("O arquivo da conversa está aqui e não abriu, então não mexi nele: {} ({})", name, e))?;
+            let Some(got) = got else { return Ok(Diary::default()) };
+            if let Some(d) = sound(&got) {
+                return Ok(d);
+            }
+            bytes = got;
         }
         let before = || read(store::beside(&self.file, store::COPY)).ok().and_then(|b| sound(&b));
         // The power went out while it was being written: the size is there and the words are not.
         if bytes.iter().all(|b| b.is_ascii_whitespace() || *b == 0) {
             return Ok(before().unwrap_or_default());
         }
-        let broken = store::beside(&self.file, ".invalido");
+        let broken = store::beside(&self.file, store::BROKEN);
         let kept = copy(&self.file, &broken).is_ok();
         before().filter(|_| kept).ok_or_else(|| tr!("O arquivo da conversa está estragado, então não mexi nele: {}. Para começar outro, mude o nome desse", name))
     }

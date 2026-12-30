@@ -3,6 +3,7 @@
 //! doubt it says nothing, and the AI goes on deciding.
 use crate::checks::{asked, asks, single, then, toward};
 use crate::clock::Moment;
+use crate::counted::counted;
 use crate::keen::{twin, LIGHT};
 use crate::proofs;
 use crate::rx::{escape, group, rx, Rx};
@@ -18,7 +19,7 @@ static ORDERS: LazyLock<Rx> = LazyLock::new(|| Rx::new(&format!(r"\b(?:{LIGHT}|a
 const UNITS: [&str; 11] = ["zero", "um", "dois", "tres", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
 
 /// A word that says nothing by itself.
-fn small(w: &str) -> bool {
+pub(crate) fn small(w: &str) -> bool {
     rx!(r"^(?:de|da|do|das|dos|em|na|no|nas|nos|a|o|as|os|e|com|para|pra|por|ao|hoje|agora|the|of|in|at|to|and|is|now|today)$").hit(w)
 }
 
@@ -54,6 +55,7 @@ fn told(text: &str) -> Vec<String> {
 /// without what goes away ("troca a Ana por Bia").
 pub fn wanted(request: &str) -> String {
     let t = rx!(r"\b(um|dois|tres|quatro|cinco|\d+) e meio\b").change(&plain(request), |m| format!("{},5", number(group(m, 1).to_owned())));
+    let t = rx!(r"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao (?:quero|queria|precis\w+|gosto|gostei|interessa)\b\s*(?=[,.;:!]|$)").swap(&t, " ");
     let t = rx!(r"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)").swap(&t, " ");
     let t = rx!(r"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*").swap(&t, " ");
     let t = rx!(r"\b(?:ta|esta|estao|tava|estava|era|is|was) (?:(?:em|no|na|com|in|on|at) )?[\p{L}\d]+").swap(&t, " ");
@@ -67,6 +69,11 @@ pub fn wanted(request: &str) -> String {
         at = whole.end();
     }
     out + &t[at..]
+}
+
+/// The words that say what is wanted: not the orders, not what was refused, not the small ones. `Landed.Asked`.
+pub(crate) fn asked_for(request: &str) -> Vec<String> {
+    words(&plain(&wanted(request))).into_iter().filter(|w| units(w) > 3 && !small(w) && !ORDERS.hit(w)).collect()
 }
 
 /// "Bota em centímetro": "Régua em polegadas" became "Régua em centímetros". The new line, or None. Every word that changed has
@@ -143,12 +150,12 @@ fn lines(screen: &str) -> Vec<String> {
 }
 
 /// The only one of them. None when there is none, or more than one.
-fn only<T>(mut l: impl Iterator<Item = T>) -> Option<T> {
+pub(crate) fn only<T>(mut l: impl Iterator<Item = T>) -> Option<T> {
     let one = l.next()?;
     l.next().is_none().then_some(one)
 }
 
-fn yes(is: bool, line: &str) -> String {
+pub(crate) fn yes(is: bool, line: &str) -> String {
     format!("{}. {}.", if is { "Sim" } else { "Não" }, line.trim_end_matches('.'))
 }
 
@@ -295,6 +302,7 @@ pub fn sure(request: &str, screen: &str, now: Moment) -> Option<String> {
         .or_else(|| dose(request, screen))
         .or_else(|| parts(request, screen))
         .or_else(|| grew(request, screen))
+        .or_else(|| counted(request, screen))
 }
 
 /// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. None when

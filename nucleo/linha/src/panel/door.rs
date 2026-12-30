@@ -1,6 +1,6 @@
 //! Who may see the panel. An invitation is worth 15 minutes and three devices; each device gets a key of its own, and here only the
 //! print of that key is kept, so the file does not open the panel. The rules are the ones of `Door` and `Pair_` in src/Board.cs.
-use super::sum::sha256;
+use boxbox_agente::sum::sha256;
 use crate::home;
 use crate::picture::base64;
 use boxbox_agente::json::{quoted, Json};

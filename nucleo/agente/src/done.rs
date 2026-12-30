@@ -263,6 +263,24 @@ pub fn twisted(says: &str) -> bool {
         && !rx!(r"^(?:sim|yes)\b[^.;!?]*\b(?:mas|porem|so que|embora|but|though|except|menos)\b").hit(&t)
 }
 
+/// It was asked in Portuguese and answered in English: only the words that nobody wrote, neither the person nor the screen, count.
+/// `Wits.Foreign`.
+pub fn foreign(request: &str, says: &str, screen: &str) -> bool {
+    if crate::crossed::spoken() || says.is_empty() {
+        return false;
+    }
+    let of = |s: &str| words(&plain(s));
+    let here = |w: &&String| rx!("^(?:o|a|os|as|de|que|e|do|da|dos|das|no|na|nos|nas|em|para|com|um|uma|esta|estao|sao|foi|tem|nao|sim|por|ate|mais|voce|seu|sua|ao|se)$").hit(w);
+    let there = |w: &&String| rx!("^(?:the|is|are|was|were|not|yes|and|of|with|there|has|have|this|that|your|you|from|above|below|until|after|before|items?|only|by|at|to|it|its|will|can|been|they)$").hit(w);
+    let asks = |w: &&String| there(w) || rx!("^(?:what|which|who|where|when|how|why|does|did|could|please|my|any|show|tell|many|much)$").hit(w);
+    let (ask, seen, l) = (of(request), of(screen), of(says));
+    if ask.iter().filter(asks).count() > ask.iter().filter(here).count() {
+        return false;
+    }
+    let away = l.iter().filter(there).filter(|w| !seen.contains(w) && !ask.contains(w)).count();
+    away > 0 && away > l.iter().filter(here).count()
+}
+
 /// "Copiando 1.204 arquivos, 12%", that was not there before the button was pressed: what was asked began, and how long it takes is
 /// up to the computer. The line, or None. `Wits.Going`.
 pub fn going(request: &str, past: &str, start: &str, screen: &str) -> Option<String> {

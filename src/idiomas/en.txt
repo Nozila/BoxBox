@@ -9439,6 +9439,7 @@ Mudo§state	Muted
 em §on	on 
 , até §until	, until 
  até §up to	, up to 
+ na lista.§added	 to the list.
 Faltam §items	Still to go: 
 faltam §amount	left: 
 Falta: §missing	Missing: 
@@ -10097,3 +10098,4 @@ Tempo de jogo medido	Play time measured
 Não sei se houve quedas	I don't know if there were crashes
  nas contas: 	 in your accounts: 
 O calor da placa é lido à parte e aparece ao lado.	The heat of the card is read separately and shown beside it.
+Combinado: §task	All set: 

@@ -12,7 +12,10 @@ namespace BoxBox
         public string Title { get; set; } public string Serves { get; set; } public List<string> Needs { get; set; } public List<string> Steps { get; set; } public string Source { get; set; } public string Time { get; set; }
         public Recipe() { Needs = new List<string>(); Steps = new List<string>(); }
         /// The time a step asks for, in seconds, or 0: "asse por 40 minutos".
-        public static int Wait(string step) { int a, b, s = Clock.Span(Talk.Read(step), out a, out b); return s >= 30 && s <= 6 * 3600 ? s : 0; }
+        public static int Wait(string step)
+        {
+            int a, b, s = Clock.Span(Talk.Read(step), out a, out b); if (s >= 30 && s <= 6 * 3600) return s; /* a recipe in English says it in English, whatever the language of the person is */ s = Clock.Span(Talk.Read(Regex.Replace(step ?? "", @"\b(hour|minute|second)(s?)\b(?: and\b)?", delegate(Match m) { string w = m.Groups[1].Value.ToLowerInvariant(); return (w == "hour" ? "hora" : w == "minute" ? "minuto" : "segundo") + m.Groups[2].Value; }, RegexOptions.IgnoreCase)), out a, out b); return s >= 30 && s <= 6 * 3600 ? s : 0;
+        }
         /// The ingredients that answer "quanto de sal?".
         public List<string> About(string question)
         {
