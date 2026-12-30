@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -32,6 +33,16 @@ namespace BoxBox
         internal static int Panel(bool busy, bool strip, double idle, bool dark) { return busy ? 0 : strip && !dark && idle < Gone ? 2000 : 5000; }
         /// The complete reading, which keeps the graphics chip awake, is only for a page that shows numbers and that can be seen.
         internal static bool Reads(bool page, bool minimized, bool dark) { return page && !minimized && !dark; }
+    }
+
+    /// The program in front that was already found not to be a game. Finding that out reads the lists of every store, and the same browser stays in front for hours: it is asked again only when another program comes, when the lists of the person change, or after a minute.
+    internal sealed class Plain_
+    {
+        internal const int Again = 60; string key; DateTime at;
+        internal Found Ask(string path, IList<string> added, IList<string> refused, DateTime now, Func<Found> look)
+        {
+            string k = path + "|" + (added == null ? "" : string.Join("/", added)) + "|" + (refused == null ? "" : string.Join("/", refused)); if (k == key && now >= at && (now - at).TotalSeconds < Again) return null; Found f = look(); key = f == null ? k : null; at = now; return f;
+        }
     }
 
     /// Windows says when the screen goes off and when it comes back; nobody has to ask. If it never says, everything goes on as with the screen on.
