@@ -30,7 +30,7 @@ namespace BoxBox
             return l;
         }
         static void Inner_()
-        {
+        { { List<int[]> f_ = Hands.Fatter(new List<int[]> { new int[] { 100, 50, 300, 50 } }, 2), g_ = Hands.Fatter(new List<int[]> { new int[] { 100, 50, 300, 50 } }, 10); int up = 0, low = 0; foreach (int[] l in f_) { up = Math.Min(up, l[1] - 50); low = Math.Max(low, l[3] - 50); } Check("pincel que não chega à largura passa de novo dos lados, sem sair do que foi planejado", f_.Count == 4 && g_.Count == 8 && up == -2 && low == 2 && g_.TrueForAll(delegate(int[] l) { return Math.Abs(l[1] - 50) <= 10 && Math.Abs(l[0] - 100) <= 10; })); }
             // what is written for the AI never reaches the person
             Dictionary<string, string> en = Lang.Load(); string loose = "", bare = ""; int seen = 0; Regex prose = new Regex(@"^[a-zà-ú“][^\n=\\^$]{18,}$"), regex = new Regex(@"\(\?|\\b|\[\^|\.\*");
             foreach (string s in Said_(typeof(Runner), typeof(Hands), typeof(Wits), typeof(Detour), typeof(Effect_), typeof(Landed), typeof(Sketch), typeof(Hope), typeof(Near), typeof(Direct), typeof(Blind), typeof(Reflex), typeof(Guard), typeof(Compass), typeof(Lesson)))

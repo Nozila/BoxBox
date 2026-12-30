@@ -551,7 +551,7 @@ namespace BoxBox
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self);
-            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave); string at = Path.GetDirectoryName(Install.Self); ThreadPool.QueueUserWorkItem(delegate { Renew.Clocked(at); });
+            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave); string at = Path.GetDirectoryName(Install.Self); int to_ = mode.StartsWith("--page=") ? Array.IndexOf(Link.Pages, mode.Substring(7)) : -1; if (to_ >= 0) try { using (Link l = new Link("BoxBox", false)) l.Page = to_ + 1; } catch (FileNotFoundException) { } /* the same place when it was closed: the window reads it when it opens */ ThreadPool.QueueUserWorkItem(delegate { Renew.Clocked(at); });
             Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
         }
     }
