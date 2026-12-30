@@ -133,7 +133,7 @@ namespace BoxBox
         /// Only the first value of each setting is kept: it is the one from before this program. false when it could not be written down, and then nothing may change.
         public static bool Keep(string folder, string exe, Dictionary<uint, uint> now, IEnumerable<uint> ids)
         {
-            try { Dictionary<string, Dictionary<string, string>> all = All(folder); Dictionary<string, string> d; if (!all.TryGetValue(Key(exe), out d) || d == null) all[Key(exe)] = d = new Dictionary<string, string>(); foreach (uint id in ids) { string k = id.ToString(CultureInfo.InvariantCulture); uint v; if (!d.ContainsKey(k)) d[k] = now.TryGetValue(id, out v) ? v.ToString(CultureInfo.InvariantCulture) : ""; } return Store.Write(File_(folder), Store.Js().Serialize(all)); }
+            try { Dictionary<string, Dictionary<string, string>> all = All(folder); Dictionary<string, string> d; if (!all.TryGetValue(Key(exe), out d) || d == null) all[Key(exe)] = d = new Dictionary<string, string>(); foreach (uint id in ids) { string k = id.ToString(CultureInfo.InvariantCulture); uint v; if (!d.ContainsKey(k)) d[k] = now.TryGetValue(id, out v) ? v.ToString(CultureInfo.InvariantCulture) : ""; } return Store.Original(File_(folder), Store.Js().Serialize(all)); }
             catch (ArgumentException) { return false; } catch (InvalidOperationException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         /// What has to be written to go back; empty when everything already is as it was. Null means the way NVIDIA ships it.
@@ -142,7 +142,7 @@ namespace BoxBox
             Dictionary<uint, uint?> back = new Dictionary<uint, uint?>(); if (now == null) return back; try { Dictionary<string, string> d; if (!All(folder).TryGetValue(Key(exe), out d) || d == null) return back; foreach (KeyValuePair<string, string> p in d) { uint id, v, is_; if (!uint.TryParse(p.Key, out id)) continue; uint? was = uint.TryParse(p.Value, out v) ? v : (uint?)null; bool has = now.TryGetValue(id, out is_); if (was == null ? has : !has || is_ != was.Value) back[id] = was; } }
             catch (ArgumentException) { } catch (InvalidOperationException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } return back;
         }
-        public static void Forget(string folder, string exe) { try { Dictionary<string, Dictionary<string, string>> all = All(folder); if (all.Remove(Key(exe))) Store.Write(File_(folder), Store.Js().Serialize(all)); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        public static void Forget(string folder, string exe) { try { Dictionary<string, Dictionary<string, string>> all = All(folder); if (all.Remove(Key(exe))) Store.Original(File_(folder), Store.Js().Serialize(all)); } catch (ArgumentException) { } catch (InvalidOperationException) { } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     /// DLSS, frame generation and Reflex as the open game has them written in its own file. It is what was chosen there, not a measurement; a game whose file is not known says nothing.

@@ -276,6 +276,8 @@ namespace BoxBox
         }
         /// Written beside, made to reach the disk and then swapped, so that a crash in the middle never leaves half a file.
         public static bool Write(string file, string text) { return Write(file, text, Dear(file)); }
+        /// For what was there before this program changed something: the copy is of this very version, and never of the one before. An older one would bring back an original that was already given back, or lack the newest, and then our own change would be taken for the original.
+        public static bool Original(string file, string text) { if (!Write(file, text)) return false; try { File.Copy(file, file + Copy, true); } catch (IOException) { try { File.Delete(file + Copy); } catch (IOException) { } catch (UnauthorizedAccessException) { } } catch (UnauthorizedAccessException) { } return true; }
         /// The version before the last one, for what cannot be made again. Only what is still whole gets there: after a crash Windows can give back a file of the right size with nothing but zeros inside.
         public const string Copy = ".copia"; public static bool Whole(string file)
         {

@@ -190,7 +190,7 @@ namespace BoxBox
         }
         public static string Undo(string folder, GameFile g, string exe)
         {
-            Dictionary<string, Dictionary<string, string>> all = Originals(folder); Dictionary<string, string> mine; if (!all.TryGetValue(g.Path, out mine)) return null; List<string> set = new List<string>(); foreach (KeyValuePair<string, string> k in mine) { set.Add(k.Key); set.Add(k.Value); } string r = Write(folder, g, exe, set, false); if (r == null) { all.Remove(g.Path); Store.Write(Store_(folder), Store.Js().Serialize(all)); } return r;
+            Dictionary<string, Dictionary<string, string>> all = Originals(folder); Dictionary<string, string> mine; if (!all.TryGetValue(g.Path, out mine)) return null; List<string> set = new List<string>(); foreach (KeyValuePair<string, string> k in mine) { set.Add(k.Key); set.Add(k.Value); } string r = Write(folder, g, exe, set, false); if (r == null) { all.Remove(g.Path); Store.Original(Store_(folder), Store.Js().Serialize(all)); } return r;
         }
         static string Write(string folder, GameFile g, string exe, List<string> set, bool remember)
         {
@@ -201,7 +201,7 @@ namespace BoxBox
                 if (remember)
                 {
                     Dictionary<string, Dictionary<string, string>> all = Originals(folder); Dictionary<string, string> mine; if (!all.TryGetValue(g.Path, out mine)) { all[g.Path] = mine = new Dictionary<string, string>(); string copies = Path.Combine(folder, "copias"); Directory.CreateDirectory(copies); Store.Put(Path.Combine(copies, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss ") + Path.GetFileName(g.Path)), was, false); }
-                    Dictionary<string, int> index = g.Kind == "red" ? Indexes(GameFile.Text(was)) : null; foreach (string k in want.Keys) if (!mine.ContainsKey(k)) { int n; mine[k] = old[k] + (index != null && want[k].IndexOf('#') > 0 && index.TryGetValue(k, out n) ? "#" + n : ""); } if (!Store.Write(Store_(folder), Store.Js().Serialize(all))) return Lang.T("Não consegui guardar os valores originais, então não mudei nada.");
+                    Dictionary<string, int> index = g.Kind == "red" ? Indexes(GameFile.Text(was)) : null; foreach (string k in want.Keys) if (!mine.ContainsKey(k)) { int n; mine[k] = old[k] + (index != null && want[k].IndexOf('#') > 0 && index.TryGetValue(k, out n) ? "#" + n : ""); } if (!Store.Original(Store_(folder), Store.Js().Serialize(all))) return Lang.T("Não consegui guardar os valores originais, então não mudei nada.");
                 }
                 Change(g.Path, GameFile.Bytes(text, was)); Dictionary<string, string> now = GameFile.Values(g.Kind, GameFile.Text(File.ReadAllBytes(g.Path))); foreach (KeyValuePair<string, string> w in want) { string v; int cut = g.Kind == "red" ? w.Value.LastIndexOf('#') : -1; if (!now.TryGetValue(w.Key, out v) || !GameFile.Equal(v, cut > 0 ? w.Value.Substring(0, cut) : w.Value)) { Change(g.Path, was); return Lang.T("Conferi o arquivo depois de gravar e ele não ficou como devia. Voltei tudo ao que era."); } } return null;
             }

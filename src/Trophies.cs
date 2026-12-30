@@ -12,7 +12,7 @@ namespace BoxBox
         public const string Name = "steam-conquistas.json"; internal delegate string Setter(string app, Dictionary<string, bool> want, out Dictionary<string, bool> was);
         /// null when the file is there and did not open.
         internal static List<Change> Read(string folder) { string f = folder == null ? null : Path.Combine(folder, Name); try { if (f == null || !File.Exists(f)) return new List<Change>(); List<Change> l = Ai.Js().Deserialize<List<Change>>(Store.Text(f)); if (l == null) return null; l.RemoveAll(delegate(Change c) { return c == null || c.Before == null || c.After == null; }); return l; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; } }
-        static bool Keep(string folder, List<Change> l) { if (l.Count > 200) l.RemoveRange(0, l.Count - 200); return Store.Write(Path.Combine(folder, Name), Ai.Js().Serialize(l)); }
+        static bool Keep(string folder, List<Change> l) { if (l.Count > 200) l.RemoveRange(0, l.Count - 200); return Store.Original(Path.Combine(folder, Name), Ai.Js().Serialize(l)); }
         /// The last change of this game that can still be undone.
         internal static Change Last(string folder, string seat, string app) { List<Change> l = Read(folder); return l == null ? null : l.FindLast(delegate(Change c) { return c.App == app && c.Seat == seat && !c.Undone; }); }
         /// Only what is different from now, and never what only the server of the game can give.
