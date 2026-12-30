@@ -16903,3 +16903,81 @@ Não comecei: estou aprendendo com você. Termine ou cancele a aula e peça de n
 Não comecei: estou gravando ou repetindo os seus comandos. Pare isso e peça de novo.	I did not start: I am recording or repeating your commands. Stop that and ask again.
 O trabalho não parou no tempo certo e eu fechei o agente. Não comecei: 	The work did not stop in time and I closed the agent. I did not start: 
 . Peça de novo.	. Ask again.
+medido pelo 	measured by 
+Gravado uma vez só	Recorded only once
+ repetições, 	 repetitions, 
+ FPS no meio	 FPS in the middle
+Grave o mesmo trecho mais 2 vezes sem mudar nada. Com 3 eu digo qual fugiu do normal e quanto o jogo varia sozinho.	Record the same stretch 2 more times without changing anything. With 3 I can tell which one is out of line and how much the game varies by itself.
+1% mais lentos em 	1% slowest at 
+ FPS. Do menor ao maior, 	 FPS. From lowest to highest, 
+ É muito para o mesmo trecho: o caminho mudou de uma vez para outra, ou o calor. Grave sempre no mesmo lugar, com o jogo já quente.	 That is a lot for the same stretch: the route changed from one to the next, or the heat did. Always record in the same place, with the game already warm.
+ Uma ficou mais de 3% longe das outras e não entra na conta.	 One was more than 3% away from the others and is left out.
+ ficaram mais de 3% longe das outras e não entram na conta.	 were more than 3% away from the others and are left out.
+ Falta 	 Missing 
+1 repetição	1 repetition
+ repetições	 repetitions
+ para eu confiar.	 before I trust it.
+% de FPS entre os grupos	% FPS between the groups
+. Com 3 repetições de cada lado eu digo se é de verdade.	. With 3 repetitions on each side I can tell whether it is real.
+. Os dois grupos se misturam, então pode ser só acaso.	. The two groups overlap, so it may be just chance.
+. Por acaso isso acontece em menos de 1 vez em 20.	. By chance this happens less than once in 20 times.
+. Nenhuma repetição de um lado alcançou as do outro. Com 4 de cada lado deixa de ser sorte.	. No repetition on one side reached those of the other. With 4 on each side it stops being luck.
+O arquivo passa de 60 MB. Exporte um trecho menor.	The file is over 60 MB. Export a shorter stretch.
+Não consegui abrir o arquivo. Ele pode ter mudado de lugar ou estar em uso.	I could not open the file. It may have moved or be in use.
+O Windows não deixou ler esse arquivo.	Windows did not allow reading this file.
+Não achei nesse arquivo pelo menos 10 segundos de quadros. Leio o CSV do PresentMon, do OCAT e do FrameView, e o arquivo do CapFrameX.	I did not find at least 10 seconds of frames in this file. I read the CSV of PresentMon, OCAT and FrameView, and the file of CapFrameX.
+ FPS, 1% em 	 FPS, 1% at 
+Fora da conta	Left out
+, este	, this one
+Repetições	Repetitions
+Exportar o teste	Export the test
+Tabela CSV|*.csv	CSV table|*.csv
+Exportado. Vai o tempo de cada quadro e os sensores, sem nada sobre você.	Exported. It carries the time of each frame and the sensors, with nothing about you.
+Abrir a medição de outro programa	Open a measurement from another program
+Medições|*.csv;*.json	Measurements|*.csv;*.json
+Lendo o arquivo.	Reading the file.
+Aberto de 	Opened from 
+Tempo abaixo de 	Time below 
+Abrir medição de outro programa	Open a measurement from another program
+CSV do PresentMon, do OCAT e do FrameView, ou o arquivo do CapFrameX	CSV from PresentMon, OCAT and FrameView, or the CapFrameX file
+Há um driver preparado para 	There is a driver prepared for 
+As notas da 	The notes of 
+ citam este jogo. 	 mention this game. 
+O driver foi trocado depois da queda. Abra o jogo de novo antes de mexer em mais nada.	The driver was changed after the crash. Open the game again before touching anything else.
+ Se continuar, há um mais novo.	 If it goes on, there is a newer one.
+Se o jogo pediu um driver mais novo, é este o caminho.	If the game asked for a newer driver, this is the way.
+Troque antes de jogar, se quiser o que ela corrigiu.	Change it before playing, if you want what it fixed.
+O driver já é o mais novo, então a causa deve ser outra. Confira os arquivos do jogo pela loja e veja as quedas em Diagnóstico.	The driver is already the newest, so the cause must be another. Check the game files in the store and see the crashes in Diagnosis.
+O Windows mostra outra numeração, então compare pela data no site.	Windows shows another numbering, so compare by the date on the site.
+Perguntando para a 	Asking 
+ qual é o mais novo.	 which one is the newest.
+O site da Intel não responde a programas. Abra a página dela para ver o mais novo.	Intel's site does not answer programs. Open its page to see the newest one.
+Ainda não perguntei qual é o mais novo.	I have not asked yet which one is the newest.
+A AMD respondeu de um jeito que não entendi. Abra a página dela.	AMD answered in a way I did not understand. Open its page.
+Não consegui falar com a AMD. Confira a internet e tente de novo.	I could not reach AMD. Check the internet and try again.
+Abrir na 	Open at 
+O Box Box nunca instala driver sozinho.	Box Box never installs a driver by itself.
+Driver instalado	Installed driver
+O mais novo da 	The newest from 
+Perguntando	Asking
+0,1% mais lentos da partida	0.1% slowest of the match
+Sumir enquanto está tudo bem	Hide while all is well
+Aparece quando o jogo abre, em um aviso, em um teste ou quando um número muda de cor. Fica fora da tela no resto.	Shows up when the game opens, in a warning, in a test or when a number changes color. It stays off the screen the rest of the time.
+Como nos outros	As in the others
+Painel sobre o jogo	Panel over the game
+O que aparece	What shows
+Vale só neste jogo. O atalho de trocar o modelo também passa a valer só nele.	It counts only in this game. The shortcut that changes the model also starts to count only here.
+0,1%	0.1%
+Escreva o seu nome na GOG, como aparece no endereço do perfil.	Type your name on GOG, as it shows in the address of the profile.
+A GOG não mostrou essa lista. Confira o nome e veja se a lista está aberta para todos na Privacidade da GOG.	GOG did not show this list. Check the name and see whether the list is open to everyone in GOG's Privacy settings.
+A GOG respondeu de um jeito que não entendi.	GOG answered in a way I did not understand.
+A GOG não respondeu. A lista pode estar fechada para quem não é seu amigo.	GOG did not answer. The list may be closed to those who are not your friends.
+Lista de desejos da GOG	GOG wish list
+Escreva o seu nome na GOG. Vai só ele, sem senha, e funciona se a lista estiver aberta para todos.	Type your name on GOG. Only that goes, no password, and it works if the list is open to everyone.
+Seu nome na GOG	Your name on GOG
+Ver a lista	See the list
+Coloque um jogo na lista de desejos da GOG e ele aparece aqui com o preço.	Put a game on the GOG wish list and it shows up here with the price.
+Perguntando à GOG.	Asking GOG.
+A da Epic fica de fora: ela só abre com a sua conta conectada, e o Box Box não pede a sua senha.	Epic's stays out: it only opens with your account signed in, and Box Box does not ask for your password.
+Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	I followed {0} of this game, but without FPS: in the matches measured it did not report its frames to Windows, which is common in online games with anti-cheat. I did measure temperature, clock and use. Without FPS I do not recommend settings. To measure, play 5 minutes of the campaign or of the performance test of the game itself, if it has one.
+O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is its work: one level lower leaves more processor for the game, without taking any of its strength. Record a test before and another after.
