@@ -7011,7 +7011,6 @@ O Windows não deixou mudar o volume.	Windows did not allow changing the volume.
 Ainda não há planilhas. A primeira aparece depois de uma partida.	There are no spreadsheets yet. The first one appears after a match.
 Lendo a ficha do jogo	Reading the game's page
 Não havia cópia guardada da ficha deste jogo. Confira a internet e tente de novo.	There was no saved copy of this game's page. Check the internet and try again.
-Não consegui ler as conquistas guardadas neste disco.	I could not read the achievements stored on this disk.
 Nenhuma notícia deste jogo	No news about this game
 O estúdio não publicou nada na Steam. Se publicar, aparece aqui.	The studio has not published anything on Steam. If it does, it appears here.
 A procura parou no meio.	The search stopped halfway.
@@ -8975,7 +8974,7 @@ Guardar o corte	Save the trim
 Cortando o vídeo.	Trimming the video.
 Corte guardado: 	Trim saved: 
 Últimos {0} s	Last {0} s
-Desistir	Give up
+Desistir	Cancel
 Mandar para a Lixeira	Move to the Recycle Bin
 Juntar	Join
 Mandar {0} para a Lixeira?	Move {0} to the Recycle Bin?
@@ -9301,7 +9300,7 @@ Raro também pergunta	Rare ones ask too
 Limite por dia	Limit per day
 Itens	Items
 Anúncio parado	Listing that stopped
-Dias até baixar o preço. 0 não baixa	Days before the price goes down. 0 never
+Dias até baixar o preço. 0 não baixa	Days before the price drops. 0 keeps it
 Nunca vender	Never sell
 Última volta 	Last round 
 A leva	The load
@@ -9309,9 +9308,6 @@ Vendo os preços	Looking at the prices
 Anunciando	Listing
 Um pedido por vez, no ritmo que a Steam aceita.	One request at a time, at the pace Steam accepts.
 Nada para vender com esta regra	Nothing to sell with this rule
-O seu inventário não tem item vendável desses tipos e jogos. Mude os filtros acima.	Your inventory has no sellable item of these kinds and games. Change the filters above.
-1 item entra na regra.	1 item fits the rule.
- itens entram na regra.	 items fit the rule.
 Vejo o preço de cada um antes de qualquer anúncio.	I look at the price of each one before any listing.
 Ver a leva com os preços	See the load with the prices
 Nenhum item passou	No item passed
@@ -9325,7 +9321,6 @@ O contrato da Steam fala contra automatizar o mercado. Extensões de navegador f
 Vender e deixar a regra ligada	Sell and leave the rule on
 Vender estes	Sell these
 Vender só estes	Sell only these
-Com a regra ligada, o que você tirou vai para Nunca vender.	With the rule on, what you took out goes to Never sell.
 Pedem o seu sim	They ask for your yes
 A regra nunca vende estes sozinha.	The rule never sells these by itself.
 Vender este	Sell this one
@@ -9405,3 +9400,21 @@ escolhidos	chosen
 jogo completo	complete game
 jogos completos	complete games
 Mercado da Steam	Steam Market
+O que a regra pega	What the rule takes
+O seu inventário não tem item vendável desses tipos e jogos. Mude os filtros ao lado.	Your inventory has no sellable item of these kinds and games. Change the filters beside this.
+O seu inventário não tem item que o mercado aceite. As cartas que caírem aparecem aqui.	Your inventory has no item that the market accepts. The cards that drop show up here.
+Item para vender	Item to sell
+Itens para vender	Items to sell
+Nenhum vai nesta leva. O motivo de cada um está abaixo.	None goes in this load. The reason for each one is below.
+Para você, se vender tudo.	For you, if everything sells.
+Para você, pelos preços que já vi.	For you, at the prices I have already seen.
+Para você, pelos preços que já vi. Sem preço ainda: 	For you, at the prices I have already seen. Without a price yet: 
+Ficam de fora pelo preço	Stay out because of the price
+Ainda cabem hoje	Still fit today
+Nenhum deles foi anunciado ainda. Veja um por um abaixo e aprove no fim da lista.	None of them is listed yet. See them one by one below and approve at the end of the list.
+Tirar desta leva	Leave out this time
+Só desta vez. A próxima leva pode trazer este item de novo.	Only this time. The next load may bring this item again.
+Vai para a lista Nunca vender, na regra acima. De lá você pode tirar.	Goes to the Never sell list, in the rule above. You can take it out from there.
+Se você deixar a regra ligada, o que tirou desta leva vai para Nunca vender. Senão, ela venderia depois.	If you leave the rule on, what you left out of this load goes to Never sell. Otherwise it would sell it later.
+Não consegui ler as conquistas	I could not read the achievements
+O arquivo que as guarda neste disco não abriu agora. Nada foi mexido.	The file that keeps them on this disk did not open now. Nothing was touched.
