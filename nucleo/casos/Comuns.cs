@@ -229,7 +229,7 @@ namespace BoxBox
                 case "quanto vale": return Web.Rate(a(0), a(1), decimal.Parse(a(2), CultureInfo.InvariantCulture), a(3) == "sim");
                 case "ferramentas":
                     {
-                        DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); d.Heard(true, a(3), now); Around r = new Around(); r.Now = now; r.Read = delegate { return d; }; r.Edit = delegate(Action<Diary> f) { f(d); };
+                        DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); d.Quick = false; d.Heard(true, a(3), now); Around r = new Around(); r.Now = now; r.Read = delegate { return d; }; r.Edit = delegate(Action<Diary> f) { f(d); };
                         Kit k = new Kit(r, a(3)); List<string> o = new List<string>(); foreach (string x in a(4).Split('¦')) { string s = x.Trim(); int i = s.IndexOf(' '); o.Add(k.Run(s.Substring(0, i), Store.Js().Deserialize<Dictionary<string, object>>(s.Substring(i + 1))).Replace("\n", " / ")); }
                         return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
                     }

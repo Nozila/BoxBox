@@ -378,7 +378,7 @@ fn spending(what: &str, d: &mut Diary, now: Moment) -> Option<String> {
         money::Order::Earn { value, title } => (value, title, None),
     };
     let before = d.spent(Period::Month, None, now);
-    let entry = map([("Value", number(value)), ("Title", text(&title)), ("Group", of.map_or(Json::Null, text)), ("Time", Json::Text(now.stamp())), ("Earned", Json::Bool(of.is_none()))]);
+    let entry = map([("Value", number(value)), ("Title", text(&title)), ("Group", text(of.unwrap_or("Entrada"))), ("Time", Json::Text(now.stamp())), ("Earned", Json::Bool(of.is_none()))]);
     d.list_mut("Money").push(entry);
     d.dirty = true;
     if of.is_none() {

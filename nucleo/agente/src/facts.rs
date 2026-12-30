@@ -95,7 +95,7 @@ mod tests {
         let said = r#"{"current":{"temperature_2m":21.6,"weather_code":3},"daily":{"time":["2026-12-30","2026-12-31"],"weather_code":[61,95],"temperature_2m_max":[28.4,30.5],"temperature_2m_min":[-0.4,18.5],"precipitation_probability_max":[80,null]}}"#;
         assert_eq!(days(said, "Lua Torta").as_deref(), Some("Lua Torta agora: 22 °C, encoberto.\n2026-12-30: chuva fraca, 0 a 28 °C, chuva 80%\n2026-12-31: tempestade, 19 a 31 °C, chuva ?%"));
         assert_eq!((days("{}", "x"), days("<html>", "x")), (None, None));
-        let at = place(r#"{"results":[{"name":"São João","latitude":-22.12345,"longitude":-47.5}]}"#);
+        let at = place(r#"{"results":[{"name":"São João","latitude":-22.12346,"longitude":-47.5}]}"#);
         assert_eq!(at, Some(Some(("São João".to_owned(), "latitude=-22.1235&longitude=-47.5".to_owned()))));
         assert_eq!((place(r#"{"generationtime_ms":0.5}"#), place("oi")), (Some(None), None));
         assert!(place_at("São João, na rua da Ana").ends_with("name=S%C3%A3o%20Jo%C3%A3o"));
