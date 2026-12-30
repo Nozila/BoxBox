@@ -21,7 +21,7 @@ namespace BoxBox
         static double Middle(List<double> l) { l = l.FindAll(delegate(double v) { return v > 0; }); if (l.Count == 0) return 0; l.Sort(); return l.Count % 2 == 1 ? l[l.Count / 2] : (l[l.Count / 2 - 1] + l[l.Count / 2]) / 2; }
         static double Middle(List<Session> l, Converter<Session, double> of) { return Middle(l.ConvertAll<double>(of)); }
         /// A match held at a fixed rate asks the processor for less, so its clock says nothing about what it could do.
-        static bool Counts(Session s) { return s.Id != null && s.Seconds >= 600 && !s.Cut && s.CpuMhz > 0 && s.Lock < .4 && Store.Time(s.When) != DateTime.MinValue; }
+        static bool Counts(Session s) { return s.Id != null && s.Seconds >= 600 && !s.Cut && s.CpuMhz > 0 && s.Lock < .4 && s.CpuSign != "misto" && s.CardSign != CardProof.Mixed /* changed halfway */ && Store.Time(s.When) != DateTime.MinValue; }
         static string Cpu(Session s) { return s.CpuSign ?? ""; } static string Card(Session s) { return s.CardSign ?? ""; }
 
         /// changes may be null: then only the choices written with each match are looked at.
