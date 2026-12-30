@@ -1082,6 +1082,15 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     }
 }
 
+/// The one that was asked for is there and cannot be opened: the one beside it is not it. The C# still opens the other.
+#[test]
+fn what_cannot_be_opened_is_not_traded_for_the_one_beside() {
+    for shown in ["item:Oficina de tecido, 11h (não dá)", "botão:Oficina de tecido, 11h"] {
+        let seen = window(&format!("Feira|item:Oficina de barro, 9h|{shown}|botão:Voltar")).expect("a window");
+        assert_eq!(landed::inside("vai ter intérprete na oficina de tecido?", &seen, &|_| false).map(|x| x.name.clone()), None, "{shown}");
+    }
+}
+
 /// A house with nothing but the diary.
 struct Alone(std::cell::RefCell<diary::Diary>);
 

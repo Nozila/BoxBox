@@ -500,6 +500,11 @@ fn spoken<'s>(request: &str, seen: &'s Sight, past: &dyn Fn(&str) -> bool) -> Op
     }
     // "Encerra a votação da fachada", with "Cor da fachada, aberta": one word is enough when it is of one item alone, and not of the
     // whole window.
+    // What says two of its words is there and cannot be opened, or was: another one is not what was asked for.
+    let more = |x: &Spot| words(&plain(&x.name)).iter().filter(|w| units(w) > 3 && ask.iter().any(|a| twin(a, w))).collect::<HashSet<_>>().len() > 1;
+    if seen.spots.iter().any(more) {
+        return None;
+    }
     let title = words(&plain(&seen.title));
     let tells = |w: &String| units(w) > 4 && !ORDERS.hit(w) && !title.iter().any(|h| twin(h, w)) && ask.iter().any(|a| twin(a, w));
     only(seen.spots.iter().filter(|x| !x.off && x.kind == "item" && words(&plain(&x.name)).iter().any(tells))).filter(|x| !past(&x.name))
