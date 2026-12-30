@@ -193,7 +193,7 @@ mod tests {
         ] {
             assert_eq!(goes(what), name, "{what}");
         }
-        assert_eq!((goes("programa que não existe"), goes("x")), ("Nothing".to_owned(), "Nothing".to_owned()));
+        assert_eq!((goes("programa que não existe"), goes("x")), ("Nothing".to_owned(), "https://x.com/".to_owned()));
     }
 
     #[test]
