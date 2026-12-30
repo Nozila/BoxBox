@@ -1035,6 +1035,7 @@ Chamando o carteiro…	Calling the relay…
 Chamar	Calling
 Chamar agora	Call it now
 Chamar o agente	Call the agent
+Me chamar	Call me
 Chave	Key
 Chave apagada.	Key deleted.
 Chave da IA	AI key
@@ -6398,8 +6399,8 @@ Segurar e arrastar passa por “	Holding and dragging goes over “
 Isso aperta um botão que eu ainda não vi qual é. Faço?	This presses a button I haven't identified yet. Should I?
 a tela mudou enquanto a pergunta esperava, então não fiz nada nela. Olhe de novo	the screen changed while the question was waiting, so I did nothing on it. Look again
 Peça qualquer coisa por texto ou voz.	Ask for anything by text or voice.
-O que ele faz sozinho, com hora marcada.	What it does by itself, on a schedule.
-O que ele sabe de você. Corrija ou apague.	What it knows about you. Correct it or delete it.
+O que eu faço sozinho, com hora marcada.	What I do by myself, on a schedule.
+O que eu sei de você. Corrija ou apague.	What I know about you. Correct it or delete it.
 FPS agora e o que está segurando o jogo.	FPS now and what's holding the game back.
 Os jogos de todas as lojas, com horas e salvos.	The games from every store, with hours and saves.
 O que está baixando e o que falta atualizar.	What's downloading and what needs an update.
@@ -6417,8 +6418,8 @@ As quedas, o calor e o que causou.	The crashes, the heat and what caused them.
 Agenda, compras, gastos e notas.	Calendar, shopping, spending and notes.
 Quem está no seu Wi-Fi e as portas abertas.	Who's on your Wi-Fi and the open ports.
 Ver as câmeras e receber aviso.	Watch the cameras and get alerts.
-Como o Box Box abre, e o idioma.	How Box Box opens, and the language.
-O que ele pode fazer sozinho e onde nunca toca.	What it may do on its own and what it never touches.
+Como eu abro, e o idioma.	How I open, and the language.
+O que eu posso fazer sozinho e onde nunca toco.	What I may do on my own and what I never touch.
 Quem pensa, a voz e o microfone.	Who thinks, the voice and the microphone.
 Celular, casa e mais.	Phone, home and more.
 Ligue só as partes que você usa.	Turn on only the parts you use.
@@ -6426,7 +6427,7 @@ selecionada	selected
 Selecionada	Selected
 Mais um favorito	One more favorite
 Toque na estrela do que você mais usa.	Press the star on what you use most.
-Nada com esse nome. Tente outra palavra, ou peça ao agente do seu jeito.	Nothing by that name. Try another word, or ask the agent in your own way.
+Nada com esse nome. Tente outra palavra, ou me peça do seu jeito.	Nothing by that name. Try another word, or ask me in your own way.
 Nenhum favorito ainda. Abra uma parte e toque na estrela do que você mais usa.	No favorites yet. Open a part and press the star on what you use most.
 Tirar dos favoritos	Remove from favorites
 Pôr nos favoritos	Add to favorites
@@ -6446,8 +6447,8 @@ queda em 7 dias	crash in 7 days
 quedas em 7 dias	crashes in 7 days
 tarefa marcada	scheduled task
 tarefas marcadas	scheduled tasks
-coisa que ele sabe	thing it knows
-coisas que ele sabe	things it knows
+coisa que eu sei	thing I know
+coisas que eu sei	things I know
 aparelho conhecido	known device
 aparelhos conhecidos	known devices
 Tema escuro	Dark theme
@@ -6839,7 +6840,7 @@ vídeos	videos
 E outros 	And others: 
 Só falta 	Time left: 
 Outras de 	Others from 
-Pedir ao agente: 	Ask the agent: 
+Me pedir: 	Ask me: 
 Abra um jogo e eu começo a medir.	Open a game and I'll start measuring.
 O processador segura o jogo	The processor holds the game back
 A placa está dando tudo	The graphics card is giving all it has
@@ -6868,9 +6869,9 @@ Ninguém agora	No one right now
 vigiando	watching
 sem vigia	not watching
  partes ligadas	 parts on
-O agente responde ou faz.	The agent answers, or does it for you.
+Eu respondo ou faço.	I answer, or do it for you.
 amanhã, 	tomorrow, 
-Peça ao agente	Ask the agent
+Me peça o que quiser	Ask me anything
 Peça qualquer coisa	Ask for anything
 Ele abre programas, organiza arquivos, desenha e responde.	It opens programs, sorts files, draws and answers.
 item para comprar	item to buy
@@ -7491,7 +7492,7 @@ Este arquivo está vazio: 	This file is empty:
 Os anexos passam de 10 MB. Tire algum.	The attachments are over 10 MB. Remove one.
 Não consegui ler este arquivo: 	I couldn't read this file: 
 Testes	Tests
-Veja o agente sendo medido, passo a passo.	Watch the agent being measured, step by step.
+Veja como eu me saio nos testes, passo a passo.	See how I do in the tests, step by step.
 medição gravada	recorded measurement
 medições gravadas	recorded measurements
 danificada	damaged
