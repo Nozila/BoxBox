@@ -9322,7 +9322,6 @@ O contrato da Steam fala contra automatizar o mercado. Extensões de navegador f
 Vender e deixar a regra ligada	Sell and leave the rule on
 Vender estes	Sell these
 Vender só estes	Sell only these
-Com a regra ligada, o que você tirou vai para Nunca vender.	With the rule on, what you took out goes to Never sell.
 Pedem o seu sim	They ask for your yes
 A regra nunca vende estes sozinha.	The rule never sells these by itself.
 Vender este	Sell this one
@@ -9414,3 +9413,7 @@ Para você, pelos preços que já vi. Sem preço ainda: 	For you, at the prices 
 Ficam de fora pelo preço	Stay out because of the price
 Ainda cabem hoje	Still fit today
 Nenhum deles foi anunciado ainda. Veja um por um abaixo e aprove no fim da lista.	None of them is listed yet. See them one by one below and approve at the end of the list.
+Tirar desta leva	Leave out this time
+Só desta vez. A próxima leva pode trazer este item de novo.	Only this time. The next load may bring this item again.
+Vai para a lista Nunca vender, na regra acima. De lá você pode tirar.	Goes to the Never sell list, in the rule above. You can take it out from there.
+Se você deixar a regra ligada, o que tirou desta leva vai para Nunca vender. Senão, ela venderia depois.	If you leave the rule on, what you left out of this load goes to Never sell. Otherwise it would sell it later.
