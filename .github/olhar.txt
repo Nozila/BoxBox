@@ -1,5 +1,5 @@
 # Todas as cenas do desenho novo. Uma por linha; sem língua, sai nas duas. As de .github/pares.txt também são fotografadas.
-# antes: 3b131f43
+# antes: ca5485e0
 
 # menu e páginas
 now:cap=games:x2 pt
@@ -455,7 +455,6 @@ machine pt
 
 # escolhas em aberto
 advice:jeito-advice=b:h=1700:x2 pt
-cams:jeito-cams=b:h=1300:x2 pt
 settings:areas:jeito-areas=b:h=2000:x2 pt
 cloak:h=1500:x2 pt
 
