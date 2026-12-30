@@ -400,6 +400,7 @@
  °C, sensação de 	 °C, feels like 
  É pouco.	 That's low.
  Última vez em 	 Last time on 
+ Última vez 	 Last time 
  às 	 at 
 " para começar.	" to start.
 % de 	% of 
@@ -9469,7 +9470,7 @@ A mais nova não entrou: 	The newest one didn't go in:
 O que eu busco sozinho	What I look up on my own
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
  jogos para atualizar	 games to update
- para ver	 to see
+ para testar	 to try
 , igual	, same
 1 jogo para atualizar	1 game to update
 A última	The last one
