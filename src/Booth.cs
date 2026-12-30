@@ -24,9 +24,9 @@ namespace BoxBox
         /// Every time something changes: the settings, or the game that is open. id: 0 without a game.
         public void Apply(TapeSetup s, int id, string name)
         {
-            bool other = id != process || Sign(s) != Sign(set); set = s; process = id; game = name ?? ""; if (id == 0 || other) refused = 0; if (other) { problem = null; Later(delegate { if (tape != null && made != process + Sign(set) && (process == 0 || !tape.Rolling)) Close(); Settle(); }); }
+            bool other = id != process || Sign(s) != Sign(set); set = s; process = id; game = name ?? ""; Deck_ t = tape; if (t != null) t.Loud(s); if (id == 0 || other) refused = 0; if (other) { problem = null; Later(delegate { if (tape != null && made != process + Sign(set) && (process == 0 || !tape.Rolling)) Close(); Settle(); }); }
         }
-        static string Sign(TapeSetup s) { return s.Own + "|" + s.Replay + "|" + s.Seconds + "|" + s.Height + "|" + s.Fps + "|" + s.Quality + "|" + s.Sound + "|" + s.Mic + "|" + s.Hevc + "|" + s.Anyway; }
+        static string Sign(TapeSetup s) { return s.Own + "|" + s.Replay + "|" + s.Seconds + "|" + s.Height + "|" + s.Fps + "|" + s.Quality + "|" + s.Sound + "|" + s.Mic + "|" + s.Apart + "|" + s.Hevc + "|" + s.Anyway; }
         void Later(Action a) { ThreadPool.QueueUserWorkItem(delegate { lock (work) { if (over) return; try { a(); } catch (Exception e) { refused = process; /* not tried again every second */ problem = Lang.T("O gravador parou com um erro: ") + e.GetType().Name + "."; tell(problem); } } }); }
         /// The game in front, asked at most ten times a second.
         bool Ahead() { long now = clock.ElapsedMilliseconds; if (now - Interlocked.Read(ref looked) > 100) { Interlocked.Exchange(ref looked, now); front = Front(); } return front; }

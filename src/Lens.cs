@@ -86,24 +86,24 @@ namespace BoxBox
         sealed class Bell : IDone, IAgile { public readonly ManualResetEvent Rang = new ManualResetEvent(false); public void ActivateCompleted(IGoing g) { Rang.Set(); } }
         [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Format { public short Tag, Channels; public int Rate, Bytes; public short Block, Bits, More; } [StructLayout(LayoutKind.Sequential)] struct Variant { public short Kind, a, b, c; public int Size; public IntPtr Data; }
         [DllImport("mmdevapi", CharSet = CharSet.Unicode)] static extern int ActivateAudioInterfaceAsync(string path, ref Guid id, ref Variant v, IDone d, out IGoing g);
-        IClient client; ICatch taker; public string Problem { get; private set; } short[] room = new short[4800];
-        /// kind: 1 the game, 2 everything, 3 the microphone. A sound that cannot be opened never stops the picture: it says why.
+        IClient client; ICatch taker; public string Problem { get; private set; } public int Parts { get { return 1; } } short[] room = new short[4800];
+        /// kind: 1 the game, 2 everything, 3 the microphone, 5 everything but the game. A sound that cannot be opened never stops the picture: it says why.
         public SoundEar(int kind, int process)
         {
             try
             {
-                Guid id = typeof(IClient).GUID; object o; int r; if (kind == 1) { r = Of(process, ref id, out o); if (r < 0 || o == null) { Problem = Lang.T("Este Windows não separa o som do jogo, então o vídeo fica sem som. Dá para escolher Tudo que toca."); return; } } else { Switches.IDevice d; if (((Switches.IFinder)new Switches.Finder()).Usual(kind == 3 ? 1 : 0, 0, out d) != 0) { Problem = kind == 3 ? Lang.T("Não encontrei um microfone.") : Lang.T("Não encontrei uma saída de som."); return; } if (d.Activate(ref id, 23, IntPtr.Zero, out o) != 0) { Problem = Lang.T("O Windows não deixou ouvir."); return; } }
+                Guid id = typeof(IClient).GUID; object o; int r; if (kind == 1 || kind == 5) { r = Of(process, kind == 5, ref id, out o); if (r < 0 || o == null) { Problem = Lang.T("Este Windows não separa o som do jogo, então o vídeo fica sem som. Dá para escolher Tudo que toca."); return; } } else { Switches.IDevice d; if (((Switches.IFinder)new Switches.Finder()).Usual(kind == 3 ? 1 : 0, 0, out d) != 0) { Problem = kind == 3 ? Lang.T("Não encontrei um microfone.") : Lang.T("Não encontrei uma saída de som."); return; } if (d.Activate(ref id, 23, IntPtr.Zero, out o) != 0) { Problem = Lang.T("O Windows não deixou ouvir."); return; } }
                 client = (IClient)o; Format f = new Format(); f.Tag = 1; f.Channels = 2; f.Rate = Mixer.Rate; f.Block = 4; f.Bits = 16; f.Bytes = Mixer.Rate * 4; r = client.Initialize(0, unchecked((int)0x88000000) | (kind == 3 ? 0 : 0x20000), 2000000, 0, ref f, IntPtr.Zero); Guid t = typeof(ICatch).GUID; if (r < 0 || client.GetService(ref t, out o) != 0) { Problem = kind == 3 ? Lang.T("O Windows não deixou usar o microfone. Veja em Configurações do Windows, Privacidade.") : Lang.T("O Windows não deixou ouvir."); Dispose(); return; } taker = (ICatch)o; client.Start();
             }
             catch (COMException) { Problem = Lang.T("O Windows não deixou ouvir."); Dispose(); } catch (InvalidCastException) { Problem = Lang.T("O Windows não deixou ouvir."); Dispose(); } catch (EntryPointNotFoundException) { Problem = Lang.T("O Windows não deixou ouvir."); }
         }
-        static int Of(int process, ref Guid id, out object o)
+        static int Of(int process, bool others, ref Guid id, out object o)
         {
-            o = null; IntPtr p = Marshal.AllocHGlobal(12); try { Marshal.WriteInt32(p, 0, 1); Marshal.WriteInt32(p, 4, process); Marshal.WriteInt32(p, 8, 0); /* this process and the ones it opened */ Variant v = new Variant(); v.Kind = 65; v.Size = 12; v.Data = p; Bell b = new Bell(); IGoing g; int r = ActivateAudioInterfaceAsync("VAD\\Process_Loopback", ref id, ref v, b, out g); if (r < 0) return r; if (!b.Rang.WaitOne(3000)) { p = IntPtr.Zero; return -1; } int how; r = g.GetActivateResult(out how, out o); return r < 0 ? r : how; } finally { if (p != IntPtr.Zero) Marshal.FreeHGlobal(p); }
+            o = null; IntPtr p = Marshal.AllocHGlobal(12); try { Marshal.WriteInt32(p, 0, 1); Marshal.WriteInt32(p, 4, process); Marshal.WriteInt32(p, 8, others ? 1 : 0); /* this process and the ones it opened, or all the others */ Variant v = new Variant(); v.Kind = 65; v.Size = 12; v.Data = p; Bell b = new Bell(); IGoing g; int r = ActivateAudioInterfaceAsync("VAD\\Process_Loopback", ref id, ref v, b, out g); if (r < 0) return r; if (!b.Rang.WaitOne(3000)) { p = IntPtr.Zero; return -1; } int how; r = g.GetActivateResult(out how, out o); return r < 0 ? r : how; } finally { if (p != IntPtr.Zero) Marshal.FreeHGlobal(p); }
         }
-        public void Drain(Action<short[], int> give)
+        public void Drain(Action<int, short[], int> give)
         {
-            if (taker == null) return; int n; while (true) { int r = taker.GetNextPacketSize(out n); if (r < 0) { Problem = Lang.T("O aparelho de som mudou no meio da gravação, então o resto fica sem som."); Dispose(); return; } if (n == 0) return; IntPtr p; int frames, flags; long a, b; if (taker.GetBuffer(out p, out frames, out flags, out a, out b) < 0) return; if (room.Length < frames * 2) room = new short[frames * 2]; if ((flags & 2) != 0) Array.Clear(room, 0, frames * 2); else Marshal.Copy(p, room, 0, frames * 2); taker.ReleaseBuffer(frames); give(room, frames * 2); }
+            if (taker == null) return; int n; while (true) { int r = taker.GetNextPacketSize(out n); if (r < 0) { Problem = Lang.T("O aparelho de som mudou no meio da gravação, então o resto fica sem som."); Dispose(); return; } if (n == 0) return; IntPtr p; int frames, flags; long a, b; if (taker.GetBuffer(out p, out frames, out flags, out a, out b) < 0) return; if (room.Length < frames * 2) room = new short[frames * 2]; if ((flags & 2) != 0) Array.Clear(room, 0, frames * 2); else Marshal.Copy(p, room, 0, frames * 2); taker.ReleaseBuffer(frames); give(0, room, frames * 2); }
         }
         public void Dispose() { if (client != null) client.Stop(); Mf.Free(taker); Mf.Free(client); taker = null; client = null; }
     }
@@ -112,6 +112,6 @@ namespace BoxBox
     sealed class Studio : IStudio
     {
         public ILens Lens(IntPtr window) { return new ScreenLens(window); } public bool Hardware(ILens l, bool hevc) { return PictureCoder.Any(((IPicture)l).Luid, hevc) || hevc && PictureCoder.Any(((IPicture)l).Luid, false); }
-        public ICoder Coder(ILens l, TapePlan p) { return PictureCoder.Make(l, p, p.High > 720 || p.Fps > 30 || Hardware(l, p.Hevc)); } public ICoder Voice() { return new SoundCoder(); } public IFilm Film(string f, Mp4Kind v, Mp4Kind[] s, bool growing) { return new Mp4Film(f, v, s, growing); } public IEar Ear(int kind, int process) { return new SoundEar(kind, process); } public void Photo(ILens l, string file) { ((ScreenLens)l).Photo(file); }
+        public ICoder Coder(ILens l, TapePlan p) { return PictureCoder.Make(l, p, p.High > 720 || p.Fps > 30 || Hardware(l, p.Hevc)); } public ICoder Voice() { return new SoundCoder(); } public IFilm Film(string f, Mp4Kind v, Mp4Kind[] s, bool growing) { return new Mp4Film(f, v, s, growing); } public IEar Ear(int kind, int process) { return kind == Deck_.Talk ? (IEar)new CallEar(process) : new SoundEar(kind, process); } public void Photo(ILens l, string file) { ((ScreenLens)l).Photo(file); }
     }
 }

@@ -14,26 +14,30 @@ namespace BoxBox
         public bool Own { get; set; }      // the shortcuts of video and photo use this recorder; off, they use the one of Windows
         public bool Replay { get; set; }   // keeps the last seconds while a game is open, so that they can be saved after they happened
         public int Seconds { get; set; } public int Height { get; set; } public int Fps { get; set; } public int Quality { get; set; } // Height: lines of the picture, 0 = as the screen; Quality 0 light, 1 good, 2 high
-        public int Sound { get; set; } public bool Mic { get; set; } // 0 none, 1 only the game, 2 everything that comes out of the computer; the microphone is only on when asked for
+        public int Sound { get; set; } public bool Mic { get; set; } // 0 none, 1 only the game, 2 everything that comes out of the computer, 3 the game and the conversations; the microphone is only on when asked for
+        public bool Apart { get; set; } public int LoudGame { get; set; } public int LoudTalk { get; set; } public int LoudRest { get; set; } public int LoudMic { get; set; } // Apart: besides the line with everything together, one for each sound; the others: percent of each one in the line with everything together
         public bool Hevc { get; set; } public string Folder { get; set; } public int MostGb { get; set; } public int Corner { get; set; } // Folder: null = Videos; MostGb: how much the recordings may take, 0 = no limit of ours; Corner: where the red light is
         public bool Anyway { get; set; }   // record even with the graphics chip failing in the last days
         public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120 }, Rooms = { 10, 25, 50, 100, 250, 0 };
-        public TapeSetup() { Seconds = 60; Fps = 60; Quality = 1; Sound = 1; MostGb = 50; Corner = 1; }
+        public TapeSetup() { Seconds = 60; Fps = 60; Quality = 1; Sound = 1; MostGb = 50; Corner = 1; Apart = true; LoudGame = LoudTalk = LoudRest = LoudMic = 100; }
+        static int Percent(int v) { return Math.Max(0, Math.Min(200, v)); }
+        /// How many lines of sound the file has.
+        public int Lines() { int n = (Sound == 0 ? 0 : Sound == 1 ? 1 : 2) + (Mic ? 1 : 0); return n < 2 ? n : Apart ? n + 1 : 1; }
         static int In(int[] l, int v, int none) { return Array.IndexOf(l, v) >= 0 ? v : none; }
-        public void Repair() { Seconds = In(Lengths, Seconds, 60); Height = In(Heights, Height, 0); Fps = In(Rates, Fps, 60); Quality = Math.Max(0, Math.Min(2, Quality)); Sound = Math.Max(0, Math.Min(2, Sound)); MostGb = In(Rooms, MostGb, 50); Corner = Math.Max(0, Math.Min(3, Corner)); if (!Own) Replay = false; if (Folder != null) { try { if (!Path.IsPathRooted(Folder) || Folder.Length > 200) Folder = null; } catch (ArgumentException) { Folder = null; } } }
+        public void Repair() { Seconds = In(Lengths, Seconds, 60); Height = In(Heights, Height, 0); Fps = In(Rates, Fps, 60); Quality = Math.Max(0, Math.Min(2, Quality)); Sound = Math.Max(0, Math.Min(3, Sound)); LoudGame = Percent(LoudGame); LoudTalk = Percent(LoudTalk); LoudRest = Percent(LoudRest); LoudMic = Percent(LoudMic); MostGb = In(Rooms, MostGb, 50); Corner = Math.Max(0, Math.Min(3, Corner)); if (!Own) Replay = false; if (Folder != null) { try { if (!Path.IsPathRooted(Folder) || Folder.Length > 200) Folder = null; } catch (ArgumentException) { Folder = null; } } }
         public string Home { get { return Folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Box Box"); } }
     }
 
     /// What will really be recorded on this computer: it comes from the screen, from what the computer has to compress with and from the room it has.
     public sealed class TapePlan
     {
-        public int Wide, High, Fps, Bitrate, Seconds; public bool Memory, Hevc; public double Megabits { get { return Bitrate / 1e6; } }
-        public long Bytes(int seconds) { return (long)(Bitrate / 8.0 + 24000) * seconds; }
+        public int Wide, High, Fps, Bitrate, Seconds, Sounds; public bool Memory, Hevc; public double Megabits { get { return Bitrate / 1e6; } }
+        public long Bytes(int seconds) { return (long)(Bitrate / 8.0 + 24000 * Sounds) * seconds; }
         static int Even(double v) { return Math.Max(2, (int)Math.Round(v / 2) * 2); }
         /// hardware: is there a part of a chip made for this? Without it the processor does the work, and the picture is kept small so that the game does not pay for it.
         public static TapePlan Of(TapeSetup s, int wide, int high, bool hardware, long freeRam)
         {
-            TapePlan p = new TapePlan(); int lines = s.Height == 0 ? high : Math.Min(s.Height, high); p.Fps = s.Fps; if (!hardware) { lines = Math.Min(lines, 720); p.Fps = Math.Min(30, p.Fps); } p.High = Even(lines); p.Wide = Even(wide * (double)lines / Math.Max(1, high)); p.Hevc = s.Hevc && hardware; p.Seconds = s.Seconds;
+            TapePlan p = new TapePlan(); int lines = s.Height == 0 ? high : Math.Min(s.Height, high); p.Fps = s.Fps; if (!hardware) { lines = Math.Min(lines, 720); p.Fps = Math.Min(30, p.Fps); } p.High = Even(lines); p.Wide = Even(wide * (double)lines / Math.Max(1, high)); p.Hevc = s.Hevc && hardware; p.Seconds = s.Seconds; p.Sounds = s.Lines();
             double pixels = (double)p.Wide * p.High * (p.Fps <= 60 ? p.Fps : 60 + (p.Fps - 60) * .5), each = s.Quality == 0 ? .055 : s.Quality == 1 ? .095 : .16; p.Bitrate = (int)Math.Max(1.5e6, Math.Min(130e6, pixels * each * (p.Hevc ? .65 : 1))); // twice the pictures do not need twice the bits, because they are more alike
             p.Memory = p.Bytes(p.Seconds) * 1.2 <= freeRam * .12; return p; // a small part of what is free; more than that goes to the disk, so that the game keeps its memory
         }
@@ -84,25 +88,32 @@ namespace BoxBox
     /// Puts sounds that arrive in pieces, and stop arriving when nobody plays anything, on one line of time that never stops. 48000 a second, two channels.
     public sealed class Mixer
     {
-        public const int Rate = 48000, Frame = 1024; const long Late = Rate / 10; readonly Queue<short>[] lines; long at; readonly object gate = new object();
-        public Mixer(int sources) { lines = new Queue<short>[sources]; for (int i = 0; i < sources; i++) lines[i] = new Queue<short>(); }
+        public const int Rate = 48000, Frame = 1024; const long Late = Rate / 10; readonly Queue<short>[] sources; readonly int[] first; volatile int[] loud; long at; readonly object gate = new object();
+        public Mixer(int sources) : this(Ones(sources), Ones(sources)) { for (int i = 0; i < sources; i++) loud[i] = 100; }
+        static int[] Ones(int n) { int[] l = new int[n]; for (int i = 0; i < n; i++) l[i] = 1; return l; }
+        /// parts: how many sources each line has, because a conversation may be in two programs at once; loud: percent of each line in the mix.
+        public Mixer(int[] parts, int[] loud) { first = new int[parts.Length + 1]; for (int i = 0; i < parts.Length; i++) first[i + 1] = first[i] + parts[i]; sources = new Queue<short>[first[parts.Length]]; for (int i = 0; i < sources.Length; i++) sources[i] = new Queue<short>(); this.loud = loud; }
+        public void Loud(int[] l) { if (l.Length == first.Length - 1) loud = l; }
         static long Samples(long time) { return time * Rate / 10000000; }
+        public void Push(int line, short[] pcm, int count, long now) { Push(line, 0, pcm, count, now); }
         /// now: where the tape is when these samples finished arriving. pcm: left, right, left…
-        public void Push(int source, short[] pcm, int count, long now)
+        public void Push(int line, int part, short[] pcm, int count, long now)
         {
             lock (gate)
             {
-                Queue<short> q = lines[source]; long end = at + q.Count / 2, start = Samples(now) - count / 2; if (end < start - Rate / 50) for (long i = end; i < start; i++) { q.Enqueue(0); q.Enqueue(0); } // it was quiet until here
+                Queue<short> q = sources[first[line] + part]; long end = at + q.Count / 2, start = Samples(now) - count / 2; if (end < start - Rate / 50) for (long i = end; i < start; i++) { q.Enqueue(0); q.Enqueue(0); } // it was quiet until here
                 else if (end > start + Rate / 5) return; /* two clocks that walk at different speeds: a little is thrown away instead of the voice getting later and later */ int skip = (int)Math.Max(0, Math.Min(count / 2, at - Math.Max(end, start))); for (int i = skip * 2; i < count; i++) q.Enqueue(pcm[i]);
             }
         }
-        /// Gives every whole piece that is already old enough to have everything in it.
-        public void Pull(long now, Action<byte[], long, long> give)
+        public void Pull(long now, Action<byte[], long, long> give) { Pull(now, false, delegate(int line, byte[] pcm, long when, long lasts) { give(pcm, when, lasts); }); }
+        static void Put(byte[] b, int i, int v) { v = Math.Max(-32768, Math.Min(32767, v)); b[i * 2] = (byte)v; b[i * 2 + 1] = (byte)(v >> 8); }
+        /// Gives every whole piece that is already old enough to have everything in it: line 0 is everything together, at the volume chosen for each; when they go apart, the others follow, as they were heard.
+        public void Pull(long now, bool apart, Action<int, byte[], long, long> give)
         {
             while (true)
             {
-                byte[] b; long mine; lock (gate) { if (at + Frame > Samples(now) - Late) return; mine = at; at += Frame; b = new byte[Frame * 4]; for (int i = 0; i < Frame * 2; i++) { int v = 0; foreach (Queue<short> q in lines) if (q.Count > 0) v += q.Dequeue(); v = Math.Max(-32768, Math.Min(32767, v)); b[i * 2] = (byte)v; b[i * 2 + 1] = (byte)(v >> 8); } }
-                give(b, mine * 10000000 / Rate, Frame * 10000000L / Rate);
+                int lines = first.Length - 1; byte[][] all = new byte[apart ? lines + 1 : 1][]; long mine; lock (gate) { if (at + Frame > Samples(now) - Late) return; mine = at; at += Frame; int[] mix = new int[Frame * 2], how = loud; for (int l = 0; l < lines; l++) { byte[] own = apart ? all[l + 1] = new byte[Frame * 4] : null; for (int i = 0; i < Frame * 2; i++) { int v = 0; for (int k = first[l]; k < first[l + 1]; k++) if (sources[k].Count > 0) v += sources[k].Dequeue(); if (v == 0) continue; mix[i] += v * how[l] / 100; if (own != null) Put(own, i, v); } } all[0] = new byte[Frame * 4]; for (int i = 0; i < mix.Length; i++) Put(all[0], i, mix[i]); }
+                for (int l = 0; l < all.Length; l++) give(l, all[l], mine * 10000000 / Rate, Frame * 10000000L / Rate);
             }
         }
     }
@@ -113,8 +124,8 @@ namespace BoxBox
     public interface ICoder : IDisposable { string Name { get; } bool Hardware { get; } Mp4Kind Type { get; } void Press(byte[] pcm, long at, long lasts, Action<Packet> give); void End(Action<Packet> give); }
     /// The file being written.
     public interface IFilm : IDisposable { void Write(Packet p); long Bytes { get; } void Close(); }
-    /// What brings sound: each piece goes to the line it was given.
-    public interface IEar : IDisposable { string Problem { get; } void Drain(Action<short[], int> give); }
+    /// What brings sound. Parts: how many it can bring at the same time; each piece comes with the number of its part.
+    public interface IEar : IDisposable { string Problem { get; } int Parts { get; } void Drain(Action<int, short[], int> give); }
     /// Everything that touches Windows. The tests put another one in its place.
     public interface IStudio { ILens Lens(IntPtr window); ICoder Coder(ILens lens, TapePlan plan); ICoder Voice(); IFilm Film(string file, Mp4Kind video, Mp4Kind[] sounds, bool growing); IEar Ear(int kind, int process); void Photo(ILens lens, string file); bool Hardware(ILens lens, bool hevc); }
     public sealed class TapeTrouble : Exception { public TapeTrouble(string say) : base(say) { } }
@@ -122,12 +133,12 @@ namespace BoxBox
     /// Records: one line of pictures and one of sound, compressed once, that go to the last seconds and, when asked for, to a file.
     public sealed class Deck_ : IDisposable
     {
-        readonly IStudio studio; readonly object gate = new object(); ILens lens; ICoder coder, voice; Backlog loop; Mixer mixer; readonly List<IEar> ears = new List<IEar>(); IFilm film; long filmFrom = -1, filmTo; string filmFile; TapePlan plan; Thread eye, ear; volatile bool over; readonly Stopwatch watch = Stopwatch.StartNew();
+        readonly IStudio studio; readonly object gate = new object(); ILens lens; ICoder coder; readonly List<ICoder> voices = new List<ICoder>(); readonly List<int> kinds = new List<int>(); Backlog loop; Mixer mixer; readonly List<IEar> ears = new List<IEar>(); IFilm film; long filmFrom = -1, filmTo; string filmFile; TapePlan plan; Thread eye, ear; volatile bool over; readonly Stopwatch watch = Stopwatch.StartNew();
         public Func<bool> Front = delegate { return true; }; public Func<long, string> Room = delegate { return null; }; /* why there is no more room, given the size of the file */ public Action<string> Ended = delegate { }; /* it had to stop by itself */ public Func<ILens, string> Allow = delegate { return null; }; // why this chip should be left alone
         public TapePlan Plan { get { return plan; } } public string Coder { get { return coder == null ? null : coder.Name; } } public bool Hardware { get { return coder != null && coder.Hardware; } } public string SoundProblem { get { foreach (IEar e in ears) if (e.Problem != null) return e.Problem; return null; } }
         public bool Rolling { get { return film != null; } } public int Rolled { get { lock (gate) return filmFrom < 0 ? 0 : (int)((filmTo - filmFrom) / 10000000); } } public bool Resting { get { return resting; } } public long Dropped, Pressed; public double Each { get { return Pressed == 0 ? 0 : spent / (double)Pressed / Stopwatch.Frequency * 1000; } } public int Held { get { Backlog l = loop; return l == null ? 0 : l.Held; } } long spent;
         public Deck_(IStudio s) { studio = s; }
-        long begin = -1, paused, restFrom, last = -1; volatile bool resting, halted; bool seen;
+        bool apart; long begin = -1, paused, restFrom, last = -1; volatile bool resting, halted; bool seen;
         /// Paused by the person: nothing of the picture or of the sound is kept, not even for the last seconds, and the time of the tape stops, so the video goes on from the very next picture.
         public bool Halted { get { return halted; } set { halted = value; } }
         /// Opens everything. Throws TapeTrouble with what to tell the person.
@@ -136,10 +147,20 @@ namespace BoxBox
             try
             {
                 lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Hevc), freeRam); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
-                loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); if (s.Sound > 0) ears.Add(studio.Ear(s.Sound, process)); if (s.Mic) ears.Add(studio.Ear(3, 0)); if (ears.Count > 0) { mixer = new Mixer(ears.Count); voice = studio.Voice(); }
+                loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); Listen(s, process);
             }
             catch { Shut(); throw; }
         }
+        public const int Game = 1, All = 2, Mine = 3, Talk = 4, Rest = 5; // what each ear listens to
+        void Listen(TapeSetup s, int process)
+        {
+            if (s.Sound > 0) kinds.Add(Game); if (s.Sound == 3) kinds.Add(Talk); if (s.Sound == 2) kinds.Add(Rest); if (s.Mic) kinds.Add(Mine); for (int i = 0; i < kinds.Count; i++) { IEar e = studio.Ear(kinds[i], process); if (s.Sound == 2 && kinds[i] == Game && e.Problem != null) { e.Dispose(); kinds[i] = All; kinds.Remove(Rest); e = studio.Ear(All, process); } /* a Windows that does not tell one program from another still gives everything together */ ears.Add(e); }
+            if (ears.Count == 0) return; int[] parts = new int[ears.Count]; for (int i = 0; i < parts.Length; i++) parts[i] = ears[i].Parts; mixer = new Mixer(parts, Volumes(s)); apart = s.Apart && ears.Count > 1; for (int i = 0; i < (apart ? ears.Count + 1 : 1); i++) voices.Add(studio.Voice());
+        }
+        int[] Volumes(TapeSetup s) { int[] l = new int[kinds.Count]; for (int i = 0; i < l.Length; i++) l[i] = kinds[i] == Mine ? s.LoudMic : kinds[i] == Talk ? s.LoudTalk : kinds[i] == Game ? s.LoudGame : s.LoudRest; return l; }
+        /// The volumes change while it records, without beginning again.
+        public void Loud(TapeSetup s) { Mixer m = mixer; if (m != null) m.Loud(Volumes(s)); }
+        internal static string Called(int kind) { return kind == Game ? Lang.T("Jogo") : kind == Talk ? Lang.T("Conversas") : kind == Rest ? Lang.T("Resto do computador") : kind == Mine ? Lang.T("Microfone") : Lang.T("Tudo que toca"); }
         public void Run()
         {
             eye = new Thread(delegate() { string why = null; try { while (!over) { long next = Step(watch.Elapsed.Ticks); if (next > 10000) Thread.Sleep((int)Math.Min(50, next / 10000)); else if (next > 0) Thread.Sleep(0); } } catch (TapeTrouble t) { why = t.Message; } catch (Exception e) { why = Lang.T("A gravação parou: ") + e.Message; } if (why != null) { over = true; string saved = Cut(); Ended(why + (saved == null ? "" : " " + Lang.T("O que já estava gravado foi guardado."))); } }); eye.IsBackground = true; eye.Name = "fita"; eye.Priority = ThreadPriority.AboveNormal; /* it sleeps almost all the time, and a late picture is a jump in the video */ eye.Start();
@@ -159,12 +180,12 @@ namespace BoxBox
         }
         internal void Hear(long raw)
         {
-            bool off = resting || begin < 0; for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(short[] pcm, int count) { if (!off) mixer.Push(line, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), delegate(byte[] pcm, long at, long lasts) { voice.Press(pcm, at, lasts, delegate(Packet p) { p.Line = 1; Give(p); }); });
+            bool off = resting || begin < 0; for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(int part, short[] pcm, int count) { if (!off) mixer.Push(line, part, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), apart, delegate(int line, byte[] pcm, long at, long lasts) { voices[line].Press(pcm, at, lasts, delegate(Packet p) { p.Line = line + 1; Give(p); }); });
         }
         void Give(Packet p) { lock (gate) { if (film != null) ToFilm(p); loop.Add(p); } }
         void ToFilm(Packet p) { if (filmFrom < 0) { if (p.Sound || !p.Key) return; filmFrom = p.At; } if (p.At < filmFrom) return; film.Write(Moved(p, filmFrom)); filmTo = Math.Max(filmTo, p.At + p.For); }
         static Packet Moved(Packet p, long by) { Packet q = new Packet(); q.At = p.At - by; q.For = p.For; q.Decode = p.Decode == long.MinValue ? p.Decode : p.Decode - by; q.Key = p.Key; q.Sound = p.Sound; q.Line = p.Line; q.Data = p.Bytes(); return q; }
-        Mp4Kind[] Sounds() { return voice == null ? new Mp4Kind[0] : new Mp4Kind[] { voice.Type }; }
+        Mp4Kind[] Sounds() { Mp4Kind[] l = new Mp4Kind[voices.Count]; for (int i = 0; i < l.Length; i++) { l[i] = voices[i].Type; l[i].Name = i == 0 ? apart ? Lang.T("Tudo junto") : Called(kinds[0]) : Called(kinds[i - 1]); } if (l.Length == 1 && kinds.Count > 1) l[0].Name = Lang.T("Tudo junto"); return l; }
         /// Starts a file. What was seen since the last whole picture goes in, so the video begins at once.
         public void Roll(string file)
         {
@@ -184,7 +205,7 @@ namespace BoxBox
         {
             Action done; List<Packet> l = loop.Take(seconds * 10000000L, out done); try { if (l.Count == 0) return null; long from = l[0].At; Directory.CreateDirectory(Path.GetDirectoryName(file)); using (IFilm f = studio.Film(Half(file), coder.Type, Sounds(), false)) { foreach (Packet p in l) f.Write(Moved(p, from)); f.Close(); } return Finish(file); } finally { done(); }
         }
-        void Shut() { foreach (IEar e in ears) e.Dispose(); ears.Clear(); if (coder != null) coder.Dispose(); if (voice != null) voice.Dispose(); if (lens != null) lens.Dispose(); if (loop != null) loop.Dispose(); coder = voice = null; lens = null; }
+        void Shut() { foreach (IEar e in ears) e.Dispose(); ears.Clear(); if (coder != null) coder.Dispose(); foreach (ICoder v in voices) v.Dispose(); voices.Clear(); if (lens != null) lens.Dispose(); if (loop != null) loop.Dispose(); coder = null; lens = null; }
         public void Dispose() { over = true; bool mine = Thread.CurrentThread == eye; if (eye != null && !mine) eye.Join(4000); if (ear != null) ear.Join(2000); Cut(); if (eye == null || mine || !eye.IsAlive) Shut(); }
     }
 
