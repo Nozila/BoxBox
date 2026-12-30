@@ -357,7 +357,7 @@ namespace BoxBox
         {
             List<Word> t = Talk.Read(text); t.RemoveAll(delegate(Word w) { return w.Raw == "?" || w.Raw == ","; }); for (int i = 0; i < 3 && t.Count > 0 && Talk.In(t[0].N, "eu hoje ontem agora ja acabei de pode"); i++) t.RemoveAt(0); if (t.Count == 0) return null; string first = t[0].N, all = ""; foreach (Word w in t) all += w.N + " "; Order o = new Order();
             if (Talk.In(first, "apaga apague cancela cancele tira desfaz remove") && Regex.IsMatch(all, "ultim[oa] (gasto|lancamento|despesa|entrada)")) { o.Kind = "undo"; return o; }
-            decimal v; int a, b; if (all.Contains("orcamento") && !all.StartsWith("quanto") && Talk.Cash(t, out v, out a, out b) && v > 0) { o.Kind = "budget"; o.Value = v; return o; }
+            decimal v; int a, b; if (all.Contains("orcamento") && !all.StartsWith("quanto") && Talk.Cash(t, out v, out a, out b) && v > 0 && Whole_(t, a, b)) { o.Kind = "budget"; o.Value = v; return o; }
             if (Regex.IsMatch(all, "^(quanto (que )?(eu )?(ja )?gastei|meus gastos|total de gastos|quanto foi .*gast)"))
             {
                 o.Kind = "sum"; o.Period = all.Contains("mes passado") ? "lastMonth" : all.Contains("ontem") ? "yesterday" : all.Contains("hoje") ? "today" : all.Contains("semana") ? "week" : "month"; int at = t.FindIndex(delegate(Word w) { return Talk.In(w.N, "com no na de em"); }); if (at >= 0) o.Group = Named(Talk.Join(t, at + 1, t.Count)); return o;
@@ -365,6 +365,9 @@ namespace BoxBox
             bool earn = Talk.In(first, "recebi receber ganhei ganhar entrou caiu vendi vender"); if (!earn && !Talk.In(first, "gastei gastar paguei pagar comprei comprar torrei deixei investi doei transferi passei") || !Talk.Cash(t, out v, out a, out b) || v <= 0 || v >= 10000000) return null;
             if (Clock_(t, b)) return null; string name = Clean(t, b, t.Count); if (name == "" && a > 1) name = Clean(t, 1, a); o.Kind = earn ? "earn" : "spend"; o.Value = v; o.Group = earn ? "Entrada" : Guess(name == "" ? text : name); o.Title = name != "" ? Talk.Upper(name) : earn ? "Entrada" : o.Group; return o;
         }
+        /// The whole sentence is about the budget of the month. "uma planilha para a reforma com orçamento de 8 mil" speaks of another one, and must not change this.
+        static bool Whole_(List<Word> t, int from, int to) { for (int i = 0; i < t.Count; i++) if ((i < from || i >= to) && t[i].N != "" && char.IsLetterOrDigit(t[i].N[0]) && !Talk.In(t[i].N, Own_)) return false; return true; }
+        const string Own_ = "orcamento meu minha o a novo do da de no em para pra pro por este esse deste desse neste nesse mes mensal cada todo e ser vai seja fica sera agora hoje quero queria coloca coloque bota bote poe define defina muda mude ajusta ajuste marca marque troca troque anota anote limite total gastos meus com reais real r$ conto contos pila favor";
         /// "passei 3 horas jogando" is time, not money.
         static bool Clock_(List<Word> t, int at) { return at < t.Count && Talk.In(t[at].N, "hora horas h minuto minutos min dia dias semana semanas mes meses ano anos vezes fps kg quilos pontos partidas"); }
         static string Clean(List<Word> t, int from, int to)
