@@ -21,6 +21,8 @@ namespace BoxBox
         public bool Anyway { get; set; }   // record even with the graphics chip failing in the last days
         public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120, 240, 0 }, Rooms = { 10, 25, 50, 100, 250, 500, 1000, 0 };
         public TapeSetup() { Seconds = 60; Fps = 60; Quality = 1; Sound = 1; MostGb = 50; Corner = 1; Apart = true; LoudGame = LoudTalk = LoudRest = LoudMic = 100; }
+        /// A copy that does not change when the person moves something in the window.
+        public TapeSetup Twin() { return (TapeSetup)MemberwiseClone(); }
         static int Percent(int v) { return Math.Max(0, Math.Min(200, v)); }
         /// How many lines of sound the file has.
         public int Lines() { int n = (Sound == 0 ? 0 : Sound == 1 ? 1 : 2) + (Mic ? 1 : 0); return n < 2 ? n : Apart ? n + 1 : 1; }
@@ -151,7 +153,7 @@ namespace BoxBox
         readonly IStudio studio; readonly object gate = new object(); ILens lens; ICoder coder; readonly List<ICoder> voices = new List<ICoder>(); readonly List<int> kinds = new List<int>(); Backlog loop; Mixer mixer; readonly List<IEar> ears = new List<IEar>(); IFilm film; long filmFrom = -1, filmTo; string filmFile; TapePlan plan; Thread eye, ear; volatile bool over; readonly Stopwatch watch = Stopwatch.StartNew();
         public Func<bool> Front = delegate { return true; }; public Func<long, string> Room = delegate { return null; }; /* why there is no more room, given the size of the file */ public Action<string> Ended = delegate { }; /* it had to stop by itself */ public Func<ILens, string> Allow = delegate { return null; }; // why this chip should be left alone
         public Func<ILens, int> Ease = delegate { return 0; }; public volatile int Every = 1; // how much lighter it has to be here, and one of how many pictures is recorded now
-        public TapePlan Plan { get { return plan; } } public string Coder { get { return coder == null ? null : coder.Name; } } public bool Hardware { get { return coder != null && coder.Hardware; } } public string SoundProblem { get { foreach (IEar e in ears) if (e.Problem != null) return e.Problem; return null; } }
+        public TapePlan Plan { get { return plan; } } public string Coder { get { return coder == null ? null : coder.Name; } } public bool Hardware { get { return coder != null && coder.Hardware; } } public string SoundProblem { get { for (int i = 0; i < ears.Count; i++) { string no = ears[i].Problem; if (no != null) return no; } return null; } }
         public bool Rolling { get { return film != null; } } public int Rolled { get { lock (gate) return filmFrom < 0 ? 0 : (int)((filmTo - filmFrom) / 10000000); } } public bool Resting { get { return resting; } } public long Dropped, Pressed; public double Each { get { return Pressed == 0 ? 0 : spent / (double)Pressed / Stopwatch.Frequency * 1000; } } public int Held { get { Backlog l = loop; return l == null ? 0 : l.Held; } } long spent;
         public Deck_(IStudio s) { studio = s; }
         bool apart; long begin = -1, paused, restFrom, last = -1; volatile bool resting, halted; bool seen;
@@ -162,7 +164,7 @@ namespace BoxBox
         {
             try
             {
-                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
+                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); lens.Look(300); /* only the first picture tells whether it comes in HDR */ plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr, Ease(lens)); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
                 loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); Listen(s, process);
             }
             catch { Shut(); throw; }
@@ -176,6 +178,9 @@ namespace BoxBox
         int[] Volumes(TapeSetup s) { int[] l = new int[kinds.Count]; for (int i = 0; i < l.Length; i++) l[i] = kinds[i] == Mine ? s.LoudMic : kinds[i] == Talk ? s.LoudTalk : kinds[i] == Game ? s.LoudGame : s.LoudRest; return l; }
         /// The volumes change while it records, without beginning again.
         public void Loud(TapeSetup s) { Mixer m = mixer; if (m != null) m.Loud(Volumes(s)); }
+        readonly object hearing = new object(); sealed class Silence : IEar { public string Problem { get { return null; } } public int Parts { get { return 1; } } public void Drain(Action<int, short[], int> give) { } public void Dispose() { } }
+        /// The microphone was turned off: it is let go right now, even in the middle of a recording, whose line stays there without sound. When this returns, it is closed.
+        public void Hush() { lock (hearing) for (int i = 0; i < ears.Count && i < kinds.Count; i++) if (kinds[i] == Mine && !(ears[i] is Silence)) { IEar was = ears[i]; ears[i] = new Silence(); was.Dispose(); } }
         internal static string Called(int kind) { return kind == Game ? Lang.T("Jogo") : kind == Talk ? Lang.T("Conversas") : kind == Rest ? Lang.T("Resto do computador") : kind == Mine ? Lang.T("Microfone") : Lang.T("Tudo que toca"); }
         public void Run()
         {
@@ -196,7 +201,7 @@ namespace BoxBox
         }
         internal void Hear(long raw)
         {
-            bool off = resting || begin < 0; for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(int part, short[] pcm, int count) { if (!off) mixer.Push(line, part, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), apart, delegate(int line, byte[] pcm, long at, long lasts) { voices[line].Press(pcm, at, lasts, delegate(Packet p) { p.Line = line + 1; Give(p); }); });
+            bool off = resting || begin < 0; lock (hearing) for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(int part, short[] pcm, int count) { if (!off) mixer.Push(line, part, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), apart, delegate(int line, byte[] pcm, long at, long lasts) { voices[line].Press(pcm, at, lasts, delegate(Packet p) { p.Line = line + 1; Give(p); }); });
         }
         void Give(Packet p) { lock (gate) { if (film != null) ToFilm(p); loop.Add(p); } }
         void ToFilm(Packet p) { if (filmFrom < 0) { if (p.Sound || !p.Key) return; filmFrom = p.At; } if (p.At < filmFrom) return; film.Write(Moved(p, filmFrom)); filmTo = Math.Max(filmTo, p.At + p.For); }
