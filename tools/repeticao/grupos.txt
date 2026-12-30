@@ -1,0 +1,13 @@
+# Groups of rules turned off together in the replay, to see what each one is worth. A name ending in * takes the whole class. The ones that protect (what costs, what erases, what undoes) are never here: they stay whatever they are worth.
+abacus: Abacus.*
+bussola: Compass.Acts Compass.Better Compass.Offers Compass.Same Compass.To Compass.Verb Compass.Walked Yonder.*
+sequencia: Sequel.*
+pousou: Landed.*
+pousou-de-um-caso-so: Landed.Applied Landed.Whole Landed.Many Landed.Denied Landed.Scored Landed.Ticked Landed.Lead Landed.Out Landed.Apart Landed.Room Landed.Total Landed.Echo Landed.Dose Landed.Tally Landed.Boxed Landed.Firm Landed.Ahead Landed.Period Landed.Gauge_ Landed.Notch
+pousou-sem-efeito: Landed.Again Landed.Swap Landed.Own Landed.Shift_ Landed.Slot Landed.Leaving Landed.Bins Landed.Ended Landed.First Landed.Still Landed.Stale Landed.Mirror Landed.Unmoved Landed.Level Landed.Unpriced Landed.Only
+fim: Truly.Valued Truly.Written Truly.Sent Truly.Picked Truly.Marked Truly.Due Truly.Switch Truly.Hourly Truly.Clear Truly.Verb Truly.Nearest Truly.Remaining Truly.Way Truly.Unstarted Truly.Keep Truly.Arrived Truly.Agreed
+resposta: Truly.Typed Truly.Stray Truly.Closest Truly.Sole Truly.Told Truly.Denies Truly.Other Truly.Quoted Truly.Labelled Truly.Gap Truly.Newer Truly.Leftover Truly.Everything Truly.Allowed Truly.Pointed Truly.Home
+juizo-fim: Wits.Done Wits.Settle Wits.Settled Wits.Settle_ Wits.Pending Wits.Proved Wits.Unsaved Wits.Owed Wits.Reached Wits.Already Wits.Confirmed Wits.Waiting Wits.Unpicked Wits.Became Wits.Switched Wits.Turned Wits.Untaken Wits.Unmarked
+juizo-resposta: Wits.Told Wits.Reckons Wits.Reckon Wits.Sum Wits.Most Wits.Ranked Wits.Measure Wits.Borrowed Wits.Astray Wits.Foreign Wits.Suits Wits.Agrees Wits.Closed Wits.Single Wits.Fits Wits.Freshest Wits.Hour_ Wits.Reason_ Wits.Then Wits.Going
+avisos: Native.Since Native.Over Native.Held Native.Hasty Native.Idle Native.Leads Native.Rests Native.Last Native.Near_ Native.Lit
+pousou-fim-resposta: Landed.* Truly.Valued Truly.Written Truly.Sent Truly.Picked Truly.Marked Truly.Due Truly.Switch Truly.Hourly Truly.Clear Truly.Verb Truly.Nearest Truly.Remaining Truly.Way Truly.Unstarted Truly.Keep Truly.Arrived Truly.Agreed Truly.Typed Truly.Stray Truly.Closest Truly.Sole Truly.Told Truly.Denies Truly.Other Truly.Quoted Truly.Labelled Truly.Gap Truly.Newer Truly.Leftover Truly.Everything Truly.Allowed Truly.Pointed Truly.Home
