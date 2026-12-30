@@ -274,7 +274,7 @@ mod tests {
         assert!(asked.borrow()[0].ends_with("steamid=76561197960265735"));
         // What was asked less than an hour ago is not asked again, and what is kept is told when nobody answers.
         assert_eq!((steam(&s, &root, &ask, &get).as_deref(), asked.borrow().len()), (says, 2));
-        let old = Wishes { time: None, ..Wishes::read(&text(&root.join(WISHES)).expect("kept")) };
+        let old = Wishes { time: None, ..Wishes::read(&crate::store::text(&root.join(WISHES)).expect("kept")) };
         put(WISHES, &old.write());
         assert!(steam(&s, &root, &ask, &|_| None).is_some_and(|s| s.ends_with("Isto é da última vez.")));
         let _ = std::fs::remove_dir_all(root);

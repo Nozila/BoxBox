@@ -74,6 +74,10 @@ fn plain_words_are_never_kept_in_silence() {
 fn the_system_keeps_the_key() {
     let ring = Ring::here();
     assert!(ring.get(CHEST).is_none(), "there is one already, and it is not of this test");
+    // Whether it is kept at all, before the program asks for it.
+    let try_ = boxbox_linha::keys::Key::new("inventada-1234==");
+    println!("guardar: {:?}, ler igual: {}", ring.put(CHEST, try_.as_ref()), ring.get(CHEST) == try_);
+    let _ = ring.put(CHEST, None);
     let folder = folder("sistema");
     let first = says(&folder, "anota regar a horta", None);
     let (file, made) = (folder.join("conversa.json"), ring.get(CHEST).is_some());
