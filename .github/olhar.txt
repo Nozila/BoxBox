@@ -57,3 +57,9 @@ now:falha:cap=games:x2:w=900:h=620 pt
 now:find=personalizar:x2:w=900:h=620 pt
 now:casa:cap=agent:x2:w=900:h=620 pt
 settings:cap=settings:x2:w=900:h=620 pt
+now:vazio:cap=mine:x2
+settings:vazio:cap=settings:x2
+now:falha:cap=mine:x2
+settings:falha:cap=settings:x2
+now:lendo:cap=mine:x2
+settings:lendo:cap=settings:x2
