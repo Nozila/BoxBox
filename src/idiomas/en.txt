@@ -7820,7 +7820,6 @@ O resultado de um teste das quedas	The result of a crash test
  Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.
 Comecei, e ainda está em andamento: 	I started it, and it is still going: 
 A lista desta loja não abriu, então podem faltar jogos: 	The list of this store did not open, so games may be missing: 
-Leio os instalados e o que ficou pela metade. Do programa novo dela eu ainda não leio a lista da conta, e ele não escreve as horas no disco.	I read the installed ones and what stopped halfway. I do not read the account list of its new launcher yet, and it does not write the hours to the disk.
 Leio os instalados, a versão, quanto falta de cada download e o último dia de cada jogo. A lista da conta e as horas não estão no disco.	I read the installed ones, the version, how much is left of each download and the last day of each game. The account list and the hours are not on the disk.
 Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the games of each account I saw in use here, the installed ones and what stopped halfway. It does not write the hours to the disk.
 Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco.	I read the games of each account that signed in here, the installed ones and what stopped halfway. The hours are not on the disk.
@@ -8546,6 +8545,8 @@ Nada foi apagado. Eu tento de novo sozinho.	Nothing was erased. I try again by m
 Lendo as conversas…	Reading the conversations…
 Lendo as conversas	Reading the conversations
 Procurando também nas conversas antigas…	Also looking in the old conversations…
+Como o Box Box abre, aparece e o que ele guarda.	How Box Box opens, how it looks and what it keeps.
+Como o Box Box abre, aparece e o idioma.	How Box Box opens and looks, and the language.
 Fora da lista, porque a Epic não diz se são jogos: 	Left out, because Epic does not say whether they are games: 
 Um programa pode ser jogo	One program may be a game
  programas podem ser jogos	 programs may be games
@@ -8814,6 +8815,38 @@ Segue no mesmo vídeo.	Goes on in the same video.
   diz que só consulta, mas pergunto sempre	  says it only looks, but I always ask
   pergunto sempre: pode mudar algo	  I always ask: it may change something
 lista de exemplo	sample list
+ O vídeo chegou ao limite de 	 The video reached the limit of 
+ minutos e ficou sem os últimos slides: 	 minutes and went without the last slides: 
+A nova ainda não tinha terminado de abrir depois de 	The new one had not finished opening after 
+ min. Pode ser só este computador ocupado, então na próxima vez espero o dobro.	 min. It may only be this computer being busy, so next time I wait twice as long.
+Não consegui anotar a hora de fechar, então não abri a porta. Tente de novo; se repetir, veja se o disco está cheio.	I could not write down when to close it, so I did not open the port. Try again; if it happens again, check if the disk is full.
+, passou da hora de fechar	, past its closing time
+: passou do prazo de 	: did not answer within 
+ s sem responder.	 s.
+ (passou do prazo)	 (took too long)
+: o nome desse relé não diz o que ele liga, e um relé pode ser o botão de um portão.	: the name of this relay does not say what it turns on, and a relay can be the button of a gate.
+ Confirme uma vez em Rede de casa, na linha dele.	 Confirm it once in Home network, on its line.
+ Se não abrir nem fechar a casa, libere uma vez.	 If it does not open or close the house, allow it once.
+Não é portão, pode usar	Not a gate, use it
+ Peça uma vez quando estiver aqui, para confirmar.	 Ask once when you are here, to confirm.
+ Se não for, libero esse relé daqui para a frente e 	 If it is not, I allow this relay from now on and 
+ligo	turn it on
+desligo	turn it off
+ agora.	 now.
+Esse aparelho não está mais na lista da rede.	That device is no longer in the network list.
+ Para trocar mesmo assim, peça de novo.	 To change anyway, ask again.
+A Steam está baixando 	Steam is downloading 
+. Trocar de conta para o download, e ele só continua numa conta que tenha esse jogo.	. Changing the account stops the download, and it only goes on in an account that has that game.
+A Steam não lembra a senha da conta 	Steam does not remember the password of the account 
+: ela vai pedir, e às vezes também o código do celular. Digite só na janela dela.	: it will ask for it, and sometimes for the code on the phone too. Type them only in its own window.
+No navegador, onde você já entrou, ela mostra os preços e os descontos.	In the browser, where you are already signed in, it shows the prices and the discounts.
+Abrir a da Epic no navegador	Open the Epic one in the browser
+Leio os instalados e o que ficou pela metade. O programa novo dela só entrega a lista da conta a quem entra com a sua senha, e isso eu não peço. Ele também não escreve as horas no disco.	I read the installed ones and what was left halfway. Its new program only gives the list of the account to whoever signs in with your password, and I do not ask for that. It also does not write the hours on the disk.
+ Para ver todos aqui, com as horas, ligue a Epic no GOG Galaxy.	 To see all of them here, with the hours, connect Epic in GOG Galaxy.
+ Para ver todos aqui, com as horas, instale o GOG Galaxy e ligue a Epic nele.	 To see all of them here, with the hours, install GOG Galaxy and connect Epic in it.
+Arquivos	Files
+Acordar os computadores da casa pelo celular	Wake the computers of the house from the phone
+Ligue isto em dois computadores com o Box Box. Quando um dorme, o celular pede e o outro o chama pela rede da casa. O celular passa a guardar o endereço físico da placa de rede. Só acorda se a placa e a BIOS de quem dorme deixarem, e funciona melhor pelo cabo.	Turn this on in two computers with Box Box. When one sleeps, the phone asks and the other one calls it through the network of the house. The phone then keeps the physical address of the network card. It only wakes if the card and the BIOS of the one that sleeps allow it, and it works better by cable.
  virou 	 is now 
  copiado para 	 copied to 
  copiados para 	 copied to 
@@ -8869,6 +8902,130 @@ Um aviso passou sem resposta, então espero pelo menos 	One notice went by witho
 {0} avisos passaram sem resposta, então espero pelo menos 	{0} notices went by without an answer, so I wait at least 
  entre um e outro. Volto aos poucos, e mais depressa quando você responde.	 between one and the next. I come back little by little, and faster when you answer.
 Voltar ao normal	Back to normal
+Resto do computador	Rest of the computer
+Tudo junto	Everything together
+Esta tela está em um formato de cor que ainda não sei gravar.	This screen is in a color format that I cannot record yet.
+A tela saiu do HDR no meio, então a gravação terminou.	The screen left HDR halfway through, so the recording ended.
+A placa não acompanhou a gravação em HDR.	The graphics card did not keep up with recording in HDR.
+Deixei a gravação mais leve neste jogo, para não tirar quadros dele.	I made the recording lighter in this game, so that it does not lose frames.
+Mais leve por minha conta neste jogo: a placa não dava conta de todas as imagens.	Made lighter by me in this game: the graphics card was not keeping up with every picture.
+Mais leve por minha conta neste jogo: do jeito escolhido, custava cerca de {0}% dos quadros.	Made lighter by me in this game: with your choices, it cost about {0}% of the frames.
+Medindo, {0} de até {1} comparações. Enquanto isso, a repetição alterna entre todas as imagens e metade delas.	Measuring, {0} of up to {1} comparisons. Meanwhile, the replay alternates between all the pictures and half of them.
+Ficar mais leve sozinho	Get lighter by itself
+Meço quanto a repetição tira de cada jogo. Se passar de 3% dos quadros, baixo os quadros do vídeo e, se precisar, a resolução.	I measure how much the replay takes from each game. If it goes over 3% of the frames, I lower the frame rate of the video and, if needed, its resolution.
+Nunca passa do que a tela mostra.	Never more than the screen shows.
+Os da tela	As the screen
+Guardar em HDR	Keep in HDR
+Só com a tela em HDR, e com HEVC ou AV1. Desligado, as cores viram as comuns, sem ficar lavadas, e o vídeo abre igual em tudo.	Only with the screen in HDR, and with HEVC or AV1. Turned off, the colors become ordinary ones without looking washed out, and the video looks the same everywhere.
+Conversas são o Discord, o WhatsApp e outros programas em que você está falando.	Conversations are Discord, WhatsApp and other programs you are talking in.
+Jogo e conversas	Game and conversations
+Só fica ligado com um jogo aberto, enquanto o gravador trabalha.	Only on with a game open, while the recorder is working.
+Uma faixa para cada som	One track for each sound
+O vídeo toca com tudo junto. As outras faixas servem para mexer depois, em um editor.	The video plays with everything together. The other tracks are there to be changed later, in an editor.
+Volume do jogo	Game volume
+Volume das conversas	Conversations volume
+Volume do resto	Volume of the rest
+Aqui as conversas ficam junto da música e dos avisos.	Here conversations stay together with music and alerts.
+Volume do microfone	Microphone volume
+Formato do vídeo	Video format
+H.264 abre em tudo. HEVC ocupa cerca de um terço a menos, e o AV1, quase a metade, mas o Windows pode pedir uma extensão e nem todo site aceita.	H.264 opens everywhere. HEVC takes about a third less space, and AV1 almost half, but Windows may ask for an extension and not every site accepts them.
+Esta placa não comprime neste formato.	This graphics card cannot compress in this format.
+Escolher vários	Choose several
+Para juntar ou apagar mais de um de uma vez	To join or delete more than one at once
+Nada com essas palavras	Nothing with those words
+Procurei “{0}” no jogo, no dia e no nome.	I looked for “{0}” in the game, the day and the name.
+Cortar	Trim
+Cortar 	Trim 
+Procurar nas gravações	Search the recordings
+Procurar por jogo, dia ou nome	Search by game, day or name
+Juntando 3 vídeos.	Joining 3 videos.
+Não entendi este vídeo: 	I could not understand this video: 
+O arquivo está aberto em outro programa ou saiu do lugar.	The file is open in another program or was moved.
+O Windows não deixou ler este vídeo.	Windows did not allow reading this video.
+Este vídeo é grande demais para cortar agora.	This video is too big to trim right now.
+Não dá para cortar este vídeo	This video cannot be trimmed
+Lendo o vídeo	Reading the video
+Procurando os pontos em que dá para cortar sem perder qualidade.	Looking for the points where it can be cut without losing quality.
+O começo anda de imagem inteira em imagem inteira, e por isso nada perde qualidade. O original continua na pasta.	The start moves from one whole picture to the next, so nothing loses quality. The original stays in the folder.
+Começo	Start
+Fica com {0}, cerca de {1}	It will have {0}, about {1}
+Este computador não mostra a imagem deste vídeo, mas o corte funciona do mesmo jeito.	This computer cannot show the picture of this video, but trimming works the same way.
+Começo do corte	Start of the trim
+Fim do corte	End of the trim
+Guardar o corte	Save the trim
+Cortando o vídeo.	Trimming the video.
+Corte guardado: 	Trim saved: 
+Últimos {0} s	Last {0} s
+Desistir	Give up
+Mandar para a Lixeira	Move to the Recycle Bin
+Juntar	Join
+Mandar {0} para a Lixeira?	Move {0} to the Recycle Bin?
+Toque no que quer escolher	Click what you want to choose
+Dá para trazer de volta pela Lixeira do Windows.	You can bring them back from the Windows Recycle Bin.
+Fotos dá para apagar. Só vídeos se juntam.	Photos can be deleted. Only videos can be joined.
+Juntar põe um depois do outro, do mais antigo para o mais novo, em um vídeo novo.	Joining puts one after the other, from the oldest to the newest, in a new video.
+Juntando {0} vídeos.	Joining {0} videos.
+Vídeo novo: 	New video: 
+Mandei {0} para a Lixeira.	Moved {0} to the Recycle Bin.
+Mandei {0} de {1} para a Lixeira. Os outros podem estar abertos em outro programa.	Moved {0} of {1} to the Recycle Bin. The others may be open in another program.
+Parei. Nada foi mudado.	Stopped. Nothing was changed.
+O disco não deixou guardar o vídeo novo. O original continua inteiro.	The disk did not allow saving the new video. The original is still whole.
+Faltou memória para juntar tudo. Escolha menos vídeos.	There was not enough memory to join everything. Choose fewer videos.
+Não há espaço no disco para o vídeo novo. O original continua inteiro.	There is no room on the disk for the new video. The original is still whole.
+corte	trim
+Estes vídeos foram gravados com tamanho ou qualidade diferentes, e juntar assim estragaria a imagem. Escolha os da mesma partida.	These videos were recorded with a different size or quality, and joining them like this would ruin the picture. Choose the ones from the same match.
+Um dos vídeos não tem o mesmo som dos outros, e não consegui completar com silêncio.	One of the videos does not have the same sound as the others, and I could not fill it with silence.
+junto	joined
+O vídeo mudou enquanto eu lia. Tente de novo.	The video changed while I was reading it. Try again.
+A placa não disse como abrir o vídeo dela.	The graphics card did not say how to open its video.
+O disco não acompanhou a gravação.	The disk did not keep up with the recording.
+Falta uma parte do programa para gravar esta tela.	A part of the program is missing to record this screen.
+Menos de {0}% dos quadros do jogo, medido com a repetição ligada.	Less than {0}% of the game's frames, measured with the replay on.
+Entre {0}% e {1}% dos quadros do jogo, medido com a repetição ligada.	Between {0}% and {1}% of the game's frames, measured with the replay on.
+Não consegui voltar para o pincel.	I couldn't go back to the brush.
+Não entendi em que parte do desenho mexer. Diga o nome dela.	I didn't understand which part of the drawing to change. Say its name.
+Tem mais de uma coisa com esse nome no desenho: 	There is more than one thing with that name in the drawing: 
+Diga qual: a da esquerda, a da direita, a maior, ou todas.	Say which one: the one on the left, the one on the right, the biggest, or all of them.
+Não achei isso no desenho que está na folha: 	I didn't find that in the drawing on the page: 
+O que eu tenho nele: 	What I have in it: 
+Não mexi em nada.	I changed nothing.
+Não entendi para onde levar.	I didn't understand where to move it.
+Isso já está nesse canto do desenho, então não mexi em nada.	That is already in that corner of the drawing, so I changed nothing.
+Isso já está no maior ou no menor tamanho que cabe na folha, então não mexi em nada.	That is already the largest or smallest size that fits on the page, so I changed nothing.
+Desenhando a parte nova	Drawing the new part
+Não consegui desenhar isso. Não mexi em nada.	I couldn't draw that. I changed nothing.
+Não achei essa cor no desenho, então não mexi em nada.	I didn't find that color in the drawing, so I changed nothing.
+Isso é o desenho inteiro. Se quer a folha em branco, peça uma folha nova.	That is the whole drawing. If you want a blank page, ask for a new page.
+Não achei nada separado para mexer nesse desenho. Não mexi em nada.	I didn't find anything separate to change in this drawing. I changed nothing.
+Isso já está assim no desenho, então não mexi em nada.	That is already like this in the drawing, so I changed nothing.
+Não tenho guardado como essa folha era antes, então não mexi em nada.	I have no copy of how this page was before, so I changed nothing.
+Pronto, o desenho voltou a ser como era antes.	Done, the drawing is back to how it was.
+Pronto, mudei só o que você pediu no desenho, e o resto ficou como estava.	Done, I changed only what you asked in the drawing, and the rest stayed as it was.
+abriu	opened
+fechou	closed
+tirou o limite de clock da placa	removed the clock limit of the graphics card
+limitou o clock da placa em 	limited the clock of the graphics card to 
+tirou o ajuste de clock da placa	removed the clock adjustment of the graphics card
+aplicou o ajuste de clock da placa de +	applied the clock adjustment of the graphics card of +
+devolveu o clock da memória da placa	gave back the memory clock of the graphics card
+subiu a memória da placa em 	raised the memory of the graphics card by 
+devolveu o limite de energia da placa	gave back the power limit of the graphics card
+limitou a energia da placa em 	limited the power of the graphics card to 
+devolveu o limite de temperatura da placa	gave back the temperature limit of the graphics card
+limitou a temperatura da placa em 	limited the temperature of the graphics card to 
+devolveu a curva de voltagem da placa	gave back the voltage curve of the graphics card
+aplicou a curva de voltagem da placa	applied the voltage curve of the graphics card
+devolveu as ventoinhas à placa	gave the fans back to the graphics card
+assumiu as ventoinhas da placa	took over the fans of the graphics card
+devolveu as ventoinhas ao automático	gave the fans back to automatic
+pôs as ventoinhas no máximo	put the fans at maximum
+trocou o modo de energia do notebook	changed the power mode of the laptop
+devolveu os ajustes da placa	gave back the settings of the graphics card
+aplicou os ajustes da placa	applied the settings of the graphics card
+Nos 30 segundos antes, o Box Box 	In the 30 seconds before, Box Box 
+Logo antes de tudo parar, o Box Box 	Right before everything stopped, Box Box 
+. Ter sido perto não prova que foi a causa.	. Being close in time does not prove that it was the cause.
+Leio os instalados e o que ficou pela metade. Do programa novo dela eu ainda não leio a lista da conta, e ele não escreve as horas no disco.	I read the installed ones and what stopped halfway. I do not read the account list of its new launcher yet, and it does not write the hours to the disk.
 Lugares	Places
 O computador está aqui agora	The computer is here now
 Ainda sem rede conhecida	No known network yet

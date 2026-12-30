@@ -431,6 +431,11 @@ impl<D: Desk> Windows<D> {
         true
     }
 
+    /// A game is open, in front or not. One that nobody knows is only told when it is in front, by [`Windows::gaming`].
+    pub fn playing(&mut self) -> bool {
+        self.desk.game() || self.desk.windows().iter().any(|w| self.kind_of(w) == game::Kind::Game)
+    }
+
     /// The other windows that can be seen, read together. One that was open before is only read when the request talks about it.
     /// `Hands.Around`.
     fn around(&mut self, s: &mut Sight, w: &Window, all: &[Window], request: &str) {

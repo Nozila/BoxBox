@@ -57,6 +57,10 @@ pub trait Mind {
     fn talk(&self, _said: &[Message]) -> Result<String, Fault> {
         Err(Fault("Esta IA não conversa desse jeito.".to_owned()))
     }
+    /// Why it cannot work now, like a game that is open and uses the same graphics chip. The next one of the line goes on.
+    fn yields(&self) -> Option<String> {
+        None
+    }
     /// What the internet says about how something is done. None when it does not search.
     fn search(&self, _question: &str) -> Option<String> {
         None

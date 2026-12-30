@@ -167,7 +167,12 @@ namespace BoxBox
         /// Somebody pressed the button to speak: the name is not needed.
         public void Call(DateTime now, int seconds) { follow = 0; awake = now.AddSeconds(seconds); }
         /// Somebody is in the middle of a sentence: do not give up on it yet.
-        public void Hold(DateTime now) { if (now < awake && awake < now.AddSeconds(2)) awake = now.AddSeconds(2); if (part != null) held = now; if (said != null && after <= saidAt && now > saidAt) after = now; }
+        public void Hold(DateTime now)
+        {
+            if (now < awake && awake < now.AddSeconds(2)) { if (awake != reached) since = now; if ((now - since).TotalSeconds < Most) awake = reached = now.AddSeconds(2); } if (part != null && (now - split).TotalSeconds < Most) held = now; if (said != null && after <= saidAt && now > saidAt) after = now;
+        }
+        /// Seconds: longer than the longest sentence heard at once. Music or a television sound like somebody speaking and never write a word, and the request would wait for its end for ever, with the program listening to everybody.
+        const int Most = 30; DateTime reached, since, split; // reached: until where Hold took it, since when; split: when the request was left in the middle
         /// After answering, it listens a little longer without needing the name: twice in a row at most or, in a conversation, for as long as the person goes on answering.
         public void Answered(DateTime end, bool on, bool chat = false) { said = null; if (on && follow < (chat ? 60 : 2)) { follow++; awake = end.AddSeconds(8); } else awake = DateTime.MinValue; }
         /// It was stopped: neither the half of a sentence that was waiting for its end nor the rest of the last request come back after that.
@@ -197,9 +202,9 @@ namespace BoxBox
             if (tail == null) { Hint more = Grow(text, now); if (more != null) return more; }
             if (tail != null)
             {
-                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) return Stopped(); if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
+                follow = 0; if (tail == "") { awake = now.AddSeconds(8); return new Hint("call", ""); } if (Cues.Stop(tail)) return Stopped(); if (Course.Bye(tail)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (Cues.Unfinished(tail) || Course.Turning(tail)) { part = tail; held = split = now; awake = now.AddSeconds(8); return null; } awake = DateTime.MinValue; return Asked(tail, now);
             }
-            if (now < awake && (!busy || follow == 0 || Wake.Clear(text))) { if (Cues.Stop(text)) return Stopped(); if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
+            if (now < awake && (!busy || follow == 0 || Wake.Clear(text))) { if (Cues.Stop(text)) return Stopped(); if (follow > 0 && Course.Bye(text)) { awake = DateTime.MinValue; return new Hint("bye", ""); } if (follow == 0 || Talk.Words(text).Count >= 2 || Talk.In(Talk.Plain(text), "sim nao quero pode claro repete total proximo volta obrigado valeu")) { if (Cues.Unfinished(text) || Course.Turning(text)) { part = text; held = split = now; return null; } awake = DateTime.MinValue; return Asked(text, now); } }
             if (d.Stove != null && Cook.Command(text) != null || d.Trip != null && Brain.Buying(text)) return new Hint("command", text);
             Said s = new Said(); s.At = now; s.Text = text; past.Add(s); return Watch(text, now, d);
         }

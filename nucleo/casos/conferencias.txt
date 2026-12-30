@@ -276,6 +276,13 @@ sim	pergunta	teve mais alguém convidado?
 sim	pergunta	are there any saved files?
 sim	pergunta	did Leo send it?
 não	pergunta	do you send it?
+# “do you” com um verbo de ordem é pedido; com outro verbo é pergunta
+não	pergunta	do you open it?
+não	pergunta	do you close the window?
+não	pergunta	do you play the song?
+não	pergunta	do you print this page?
+sim	pergunta	do you know this song?
+sim	pergunta	do you like the new cover?
 não	pergunta	tem que mandar para a Ana
 não	pergunta	já marca a reunião?
 # de sim ou não

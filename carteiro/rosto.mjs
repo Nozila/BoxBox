@@ -1,0 +1,19 @@
+// The faces of the phone come from the same numbers as the ones of the window. This reads them in the source of the program and writes them in src/painel/rosto.js. node rosto.mjs; with "conferir" it only tells whether they are the same.
+import { readFileSync, writeFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
+const at = n => new URL('../src/' + n, import.meta.url), read = n => readFileSync(at(n), 'utf8'), low = s => s[0].toLowerCase() + s.slice(1), num = s => +s.trim().replace(/^(-?)\./, '$10.');
+const need = (m, what) => { if (!m) throw new Error('não achei ' + what); return m; }, body = (text, from) => { const a = text.indexOf(from); need(a >= 0, from); let deep = 0; for (let i = text.indexOf('{', a); i < text.length; i++) { if (text[i] === '{') deep++; else if (text[i] === '}' && !--deep) return text.slice(a, i); } };
+const list = (text, kind) => { const all = {}; for (const m of text.matchAll(new RegExp('(\\w+) = new ' + kind + '(?:\\(\\))?(?: \\{((?:[^{}]|\\{[^{}]*\\})*)\\})?(?:\\.Fixed\\(([^)]*)\\))?[,;]', 'g'))) { const o = {}; for (const p of (m[2] || '').matchAll(/(\w+) = (new double\[\] \{([^}]*)\}|[^,]+)/g)) o[low(p[1])] = p[3] ? p[3].split(',').map(num) : p[2].trim() === 'true' ? 1 : num(p[2]); if (m[3]) [o.x, o.y] = m[3].split(',').map(num); all[m[1]] = o; } return all; };
+/** What a switch answers for each mood. */
+const cases = text => { const o = {}; for (const m of text.matchAll(/((?:case Mood\.\w+:\s*)+)return ([\w.]+);/g)) for (const c of m[1].matchAll(/Mood\.(\w+)/g)) o[c[1]] = m[2]; return o; };
+export function data() {
+  const mark = read('Mark.cs'), moods = read('Moods.cs'), form = read('Form.cs'), names = need(/enum Mood\s*\{([\s\S]*?)\}/.exec(moods), 'os nomes')[1].replace(/\/\/[^\n]*/g, '').split(',').map(s => s.trim()).filter(Boolean);
+  const stares = list(mark.slice(0, mark.indexOf('Aimed = ')), 'Stare'), eyes = cases(body(mark, 'public static Stare Of(')), moves = list(moods.slice(0, moods.indexOf('public static Gesture Of(')), 'Gesture'), how = cases(body(moods, 'public static Gesture Of(')), big = cases(body(moods, 'public static double Swell(')), turned = body(moods, 'public static double Turned('), band = body(form, 'public uint Band('), faces = {};
+  const pick = (text, name) => { for (const part of text.slice(text.indexOf('return ') + 7).split(' : ')) { const [q, v] = part.split(' ? '); if (v === undefined) return null; if (q.split(' || ').some(x => x.trim() === 'm == Mood.' + name)) return v; } return null; };
+  for (const n of names) { const c = pick(band, n); faces[n] = [need(stares[eyes[n] || 'calm'], n), need(moves[how[n] || 'plain'], n), c ? '#' + c.slice(2) : '', num(pick(turned, n) || '0'), num(big[n] || '1')]; }
+  const skins = [...need(/new Palette\("([^"]*)", "([^"]*)"\)/.exec(form), 'as cores')].slice(1).map(s => s.split(' ')).map(v => [v[0], v[3], v[4], v[5], v[7]].map(c => '#' + c)), shape = n => need(new RegExp(n + ' = new Form\\(([^)]*)\\)').exec(form), n)[1].split(',').map(num), one = n => num(need(new RegExp('\\b' + n + ' = ([\\d.]+)').exec(form), n)[1]);
+  return { faces, skins, tyre: shape('tyre'), tiny: shape('tiny'), little: one('Little'), lift: one('Lift'), squash: one('Squash'), drop: one('Drop') };
+}
+export const line = () => 'const FACES = ' + JSON.stringify(data()) + ';';
+if (process.argv[1] && fileURLToPath(import.meta.url).toLowerCase() === process.argv[1].replace(/\//g, '\\').toLowerCase() || process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const now = read('painel/rosto.js'), want = now.replace(/^const FACES = .*;$/m, () => line()); if (process.argv[2] === 'conferir') { console.log(now === want ? 'O rosto do celular é o mesmo do computador' : 'Desatualizado: rode node carteiro/rosto.mjs'); process.exit(now === want ? 0 : 1); } if (now !== want) writeFileSync(at('painel/rosto.js'), want); console.log(Object.keys(data().faces).length + ' expressões');
+}
