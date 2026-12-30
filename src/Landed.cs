@@ -19,7 +19,7 @@ namespace BoxBox
         /// What is wanted, without what is refused ("inteira não"), without how it was ("tá em polegada", "de terça pra quinta") and without what goes away ("troca a Ana por Bia").
         internal static string Wanted(string request)
         {
-            string t = Regex.Replace(Talk.Plain(request ?? ""), @"\b(um|dois|tres|quatro|cinco|\d+) e meio\b", delegate(Match h) { return Number(h.Groups[1].Value) + ",5"; }); t = Regex.Replace(t, @"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)", " "); t = Regex.Replace(t, @"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*", " ");
+            string t = Regex.Replace(Talk.Plain(request ?? ""), @"\b(um|dois|tres|quatro|cinco|\d+) e meio\b", delegate(Match h) { return Number(h.Groups[1].Value) + ",5"; }); t = Regex.Replace(t, @"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao (?:quero|queria|precis\w+|gosto|gostei|interessa)\b\s*(?=[,.;:!]|$)", " "); t = Regex.Replace(t, @"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)", " "); t = Regex.Replace(t, @"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*", " ");
             t = Regex.Replace(t, @"\b(?:ta|esta|estao|tava|estava|era|is|was) (?:(?:em|no|na|com|in|on|at) )?[\p{L}\d]+", " "); t = Regex.Replace(t, @"\b(?:de|do|da|from) [\p{L}\d]+ (?=(?:pra|para|pro|to)\b(?! (?:mim|eu|elas?|eles?|a gente|nos|me|us|him|her)\b))", " "); /* "de terça pra quinta", and not "um de meia pra mim" */ return Regex.Replace(t, @"\b(troc\w*|troqu\w*|substitu\w*|replace) (?:(?:o|a|os|as|the) )?[\p{L}\d]+ (?=(?:por|pelo|pela|with|by)\b)", "$1 ");
         }
         /// "Bota em centímetro": "Régua em polegadas" became "Régua em centímetros". The new line, or null. Every word that changed has to be of the request, and every number of the request has to be there.
@@ -94,7 +94,7 @@ namespace BoxBox
             foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (\p{L}[\p{L} ]{2,30}): (\p{Lu}[\p{L} ]{1,40})\s*$")) { rows++; List<string> l = Talk.Words(m.Groups[1].Value).FindAll(delegate(string w) { return !Small.IsMatch(w); }); if (l.Count == 0 || !l.TrueForAll(delegate(string w) { return ask.Contains(w); })) continue; if (one != null) return null; one = m.Groups[1].Value + ": " + m.Groups[2].Value.Trim(); } return rows < 2 ? null : one;
         }
         /// What the program answers by itself from what is on the screen, before any AI: room, expiry, who does what, the next dose, how many instalments.
-        internal static string Sure(string request, string screen) { return Room(request, screen) ?? Stale(request, screen, DateTime.Today) ?? Role(request, screen) ?? Dose(request, screen) ?? Parts(request, screen) ?? Grew(request, screen); }
+        internal static string Sure(string request, string screen) { return Room(request, screen) ?? Stale(request, screen, DateTime.Today) ?? Role(request, screen) ?? Dose(request, screen) ?? Parts(request, screen) ?? Grew(request, screen) ?? Tally(request, screen); }
         /// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. null when the screen says it by itself or there is more than one of each.
         internal static string Dose(string request, string screen)
         {
@@ -119,6 +119,18 @@ namespace BoxBox
         {
             if (!Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:nesse|nessa|neste|nesta|desse|dessa|deste|desta|esse|essa|este|esta|meu|minha|my|this)\b")) return null; Spot one = null; foreach (Spot t in seen.Spots) { Match m = Regex.Match(Talk.Plain(t.Name ?? ""), @"^(?:sua|seu|minha|meu|your|my) [^:]{2,30}: (.{3,})$"); if (t.Kind != "texto" || !m.Success) continue; List<string> is_ = Talk.Words(m.Groups[1].Value); foreach (Spot s in seen.Spots) { if (s.Off || s.Kind != "item") continue; List<string> w = Talk.Words(s.Name ?? ""); if (w.Count == 0 || !w.TrueForAll(delegate(string x) { return is_.Contains(x); })) continue; if (one != null && one != s) return null; one = s; } }
             return one == null || past != null && past(one.Name) ? null : one.Name;
+        }
+        /// The words that say what is wanted: not the orders, not what was refused, not the small ones.
+        internal static List<string> Asked(string request) { return Talk.Words(Wanted(request)).FindAll(delegate(string w) { return w.Length > 3 && !Small.IsMatch(w) && !Orders.IsMatch(w); }); }
+        /// "Topa a troca com o Caio, a da Ana eu não quero", with "Ana quer a 45" and "Caio quer a 45": the only item that has what is wanted, and that the title does not have already. null when none or more than one does.
+        internal static string Only(string request, Sight seen, Predicate<string> past)
+        {
+            if (seen == null || seen.Shut != null || Runner.Asks(request)) return null; List<string> ask = Asked(request), head = Talk.Words(seen.Title ?? ""); string one = null; foreach (Spot x in seen.Spots) { if (x.Off || x.Kind != "item" || string.IsNullOrEmpty(x.Name) || !Talk.Words(x.Name).Exists(delegate(string w) { return w.Length > 3 && !head.Exists(delegate(string h) { return Wits.Twin_(h, w); }) && ask.Exists(delegate(string a) { return Wits.Twin_(a, w); }); })) continue; if (one != null) return null; one = x.Name; } return one == null || past != null && past(one) ? null : one;
+        }
+        /// "Quantas colmeias estão vazias?", with "Colmeia A, cheia" and "Colmeia B, vazia": the lines that say so are counted here. Only when every item of the list is one of them and says how it is.
+        internal static string Tally(string request, string screen)
+        {
+            Match q = Regex.Match(Talk.Plain(request ?? ""), @"^\W*(?:quant[oa]s|how many) ([\p{L}]{3,}) (?:ja |ainda |still )?(?:estao|tao|sao|ficaram|continuam|are) (?:de |do |da )?([\p{L}]{4,})\W*$"); if (!q.Success) return null; int n = 0, all = 0; foreach (Match m in Item_.Matches(screen ?? "")) { string l = m.Groups[1].Value; int c = l.LastIndexOf(", ", StringComparison.Ordinal); if (c < 1 || !Talk.Words(l.Substring(0, c)).Exists(delegate(string w) { return Wits.Twin_(w, q.Groups[1].Value); })) return null; List<string> how = Talk.Words(l.Substring(c + 2)); if (how.Count == 0) return null; all++; if (how.Count == 1 && Wits.Twin_(how[0], q.Groups[2].Value)) n++; else if (how.Exists(delegate(string w) { return Wits.Twin_(w, q.Groups[2].Value); })) return null; /* "quase vazia" is for somebody else to judge */ } return all < 2 || n == 0 ? null : n + " " + Regex.Match(request, @"\p{L}+\s+(\p{L}+)").Groups[1].Value + ".";
         }
         /// "Dá pra pagar em 10 vezes?", with "Cartão: em até 12 vezes sem juros": yes, and the line that says it.
         internal static string Parts(string request, string screen)
