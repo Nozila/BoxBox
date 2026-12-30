@@ -1,40 +1,31 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-now:semplaca pt
-tasks
-tasks:empty pt
-settings:general
-settings:agent
-settings:areas
-settings:links
-settings:links:phone pt
-settings:links:falha pt
-games
+desk pt
+desk:mouse pt
+desk:mic pt
+desk:vazio pt
+desk:mouse:vazio pt
+desk:mic:vazio pt
+desk:lendo pt
+desk:falha pt
+desk:light pt
+alerts pt
+alerts:vazio pt
+advice pt
+advice:vazio pt
+cams pt
+cams:vazio pt
+free pt
+free:vazio pt
+games:light pt
+games pt
+games:lone pt
 games:vazio pt
 games:lendo pt
-games:falha pt
-games:bfsel:x=tune
-games:bfsel:x=tune:s400
-games:bfsel:x=tune:s1100
-memory
-memory:s500
-memory:vazio pt
-memory:lendo pt
-memory:falha pt
-memory:x=pc
+memory:x=pc:light pt
+memory:x=pc pt
 memory:x=pc:lendo pt
-memory:x=pc:falha pt
-memory:x=learn
-memory:x=learn:vazio pt
-memory:x=learn:lendo pt
-memory:x=learn:falha pt
-memory:x=learn:light pt
-memory:x=learn:x2 pt
-memory:x=learn:w=900:h=620
-mind
-mind:new pt
-mind:falha pt
-controls
-controls:vazio pt
-controls:lendo pt
-controls:falha pt
+memory:vazio pt
+memory:x=learn pt
+settings:areas:x2 pt
+settings:links:x2 pt
