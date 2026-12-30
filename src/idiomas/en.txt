@@ -7985,4 +7985,8 @@ Contar os sacos de farinha	Count the bags of flour
 Traduzir as etiquetas	Translate the labels
 Conferir as notas de compra	Check the purchase receipts
 Escolher o nome do bolo novo	Choose the name of the new cake
- caiu. Espero a volta por 2 minutos	 dropped. I wait 2 minutes for it to return
+ perdeu a conexão. Espero 2 minutos	 lost the connection. I wait 2 minutes
+De um programa para outro, eu só arrasto o que sai de uma pasta.	From one program to another, I only drag what comes out of a folder.
+Esse lugar está fora dos monitores.	That place is outside the monitors.
+O mouse não chegou ao lugar certo, então não arrastei nada.	The mouse did not reach the right place, so I dragged nothing.
+O mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu estava arrastando.	The mouse did not reach the right place on the other monitor, so I put back what I was dragging.

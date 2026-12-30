@@ -43,7 +43,7 @@ namespace BoxBox
     }
 
     /// One monitor, in real pixels. Id says which one it is for Windows; it stays here, the phone only gets a number.
-    sealed class Wall { internal string Id; internal Rectangle Area; internal bool Main; internal static Wall Of(string id, int x, int y, int w, int h) { return new Wall { Id = id, Area = new Rectangle(x, y, w, h), Main = x == 0 && y == 0 }; } }
+    sealed class Wall { internal string Id; internal Rectangle Area, Work; /* without the taskbar */ internal bool Main; internal static Wall Of(string id, int x, int y, int w, int h) { return new Wall { Id = id, Area = new Rectangle(x, y, w, h), Work = new Rectangle(x, y, w, h), Main = x == 0 && y == 0 }; } }
 
     /// The monitors as they are now, the main one first and then from left to right. Nothing here asks Windows, so every arrangement can be invented in a test. Set changes whenever they do, from 1 to 255: a touch aimed at another arrangement is recognized by it.
     sealed class Walls
@@ -70,8 +70,8 @@ namespace BoxBox
         {
             lock (asking) using (Pixels.Real())
             {
-                List<Info> l = new List<Info>(); StringBuilder all = new StringBuilder(); Each each = delegate(IntPtr m, IntPtr dc, IntPtr box, IntPtr mine) { Info i = new Info(); i.Size = Marshal.SizeOf(typeof(Info)); if (GetMonitorInfo(m, ref i)) { l.Add(i); all.Append(i.Name).Append(' ').Append(i.Whole.L).Append(' ').Append(i.Whole.T).Append(' ').Append(i.Whole.R).Append(' ').Append(i.Whole.B).Append(' ').Append(i.Flags & 1).Append('|'); } return true; };
-                if (!EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, each, IntPtr.Zero)) return last; GC.KeepAlive(each); string now = all.ToString(); if (now == lastOf) return last; List<Wall> r = new List<Wall>(); foreach (Info i in l) { string id = Which(i.Name); if (r.Exists(delegate(Wall w) { return w.Id == id; })) id += i.Name; r.Add(new Wall { Id = id, Area = Rectangle.FromLTRB(i.Whole.L, i.Whole.T, i.Whole.R, i.Whole.B), Main = (i.Flags & 1) != 0 }); } lastOf = now; return last = r.ToArray();
+                List<Info> l = new List<Info>(); StringBuilder all = new StringBuilder(); Each each = delegate(IntPtr m, IntPtr dc, IntPtr box, IntPtr mine) { Info i = new Info(); i.Size = Marshal.SizeOf(typeof(Info)); if (GetMonitorInfo(m, ref i)) { l.Add(i); all.Append(i.Name).Append(' ').Append(i.Whole.L).Append(' ').Append(i.Whole.T).Append(' ').Append(i.Whole.R).Append(' ').Append(i.Whole.B).Append(' ').Append(i.Flags & 1).Append(' ').Append(i.Work.L).Append(' ').Append(i.Work.T).Append(' ').Append(i.Work.R).Append(' ').Append(i.Work.B).Append('|'); } return true; };
+                if (!EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, each, IntPtr.Zero)) return last; GC.KeepAlive(each); string now = all.ToString(); if (now == lastOf) return last; List<Wall> r = new List<Wall>(); foreach (Info i in l) { string id = Which(i.Name); if (r.Exists(delegate(Wall w) { return w.Id == id; })) id += i.Name; r.Add(new Wall { Id = id, Area = Rectangle.FromLTRB(i.Whole.L, i.Whole.T, i.Whole.R, i.Whole.B), Work = Rectangle.FromLTRB(i.Work.L, i.Work.T, i.Work.R, i.Work.B), Main = (i.Flags & 1) != 0 }); } lastOf = now; return last = r.ToArray();
             }
         }
         /// The monitor behind a place of the desktop. The name of the place, DISPLAY1, passes to another monitor when one leaves, so it is only used when there is nothing better.
@@ -174,7 +174,7 @@ namespace BoxBox
         void Pause()
         {
             int mine; lock (gate) { if (state != "on" || now() - touched <= Gone) return; state = "away"; left = now(); mark = null; mine = ++turn; } Hush(); Release(); nudge.Set(); ThreadPool.QueueUserWorkItem(delegate { lock (eyes) if (State != "on") Blind(); });
-            bool shown; lock (plates) { lock (gate) if (turn != mine) return; shown = sill.Tell(who + Lang.T(" caiu. Espero a volta por 2 minutos"), delegate { End("stop"); }); } bool late; lock (gate) late = state == "off"; if (late) sill.Hide(); else if (!shown) { lock (gate) if (turn != mine) return; End("gone"); }
+            bool shown; lock (plates) { lock (gate) if (turn != mine) return; shown = sill.Tell(who + Lang.T(" perdeu a conexão. Espero 2 minutos"), delegate { End("stop"); }); } bool late; lock (gate) late = state == "off"; if (late) sill.Hide(); else if (!shown) { lock (gate) if (turn != mine) return; End("gone"); }
         }
         /// A clean start after the line fell: each side proves that it has the key of the session without showing it, and both calculate the next one, which never travels. What was sent with the old key and arrives late is worth nothing.
         /// First the page sends a number of its own; the computer answers with another one and with its proof. Then the page sends its proof.
