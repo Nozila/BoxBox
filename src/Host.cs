@@ -533,7 +533,7 @@ namespace BoxBox
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self);
-            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave);
+            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave); string at = Path.GetDirectoryName(Install.Self); ThreadPool.QueueUserWorkItem(delegate { Renew.Clocked(at); });
             Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
         }
     }

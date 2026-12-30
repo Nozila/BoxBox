@@ -26,6 +26,13 @@ namespace BoxBox
         }
         /// A relay can be the button of a gate. What closes the house stays out, whatever plug it hangs from.
         internal static bool Guards(Thing t) { string w = Way(t); return (w == "shelly" || w == "tasmota" || w == "kasa") && House.Guards("switch.", t.Title); } internal static string Shut { get { return Lang.T("Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho."); } }
+        /// A relay whose name does not say what it turns on: it may be the button of a gate. It waits for one yes of the person, kept with the device.
+        internal static bool Vague(Thing t)
+        {
+            string w = Way(t); return !t.Sure && t.Kind != "light" && (w == "shelly" || w == "tasmota" || w == "kasa") && !Guards(t) && !Regex.IsMatch(Talk.Plain(t.Title).Replace('_', ' ').Replace('-', ' '), @"\b(?:luz|luzes|lampadas?|luminarias?|lustre|spots?|refletor|abajur|leds?|fita|pisca|arvore|lights?|lamps?|bulb|tomadas?|plug|outlet|ventilador|exaustor|fan|heater|aquecedor|chuveiro|cafeteira|coffee|chaleira|geladeira|freezer|fogao|forno|micro ?ondas|maquina|lavadora|secadora|tv|televisao|som|radio|caixa|computador|pc|monitor|impressora|roteador|carregador|charger|bomba|irrigacao|aquario|ar condicionado|umidificador)\b");
+        }
+        internal static string Unsure(Thing t) { return t.Title + Lang.T(": o nome desse relé não diz o que ele liga, e um relé pode ser o botão de um portão."); }
+        internal static bool Allow(string id) { bool found = false; return Lan.Edit(delegate(Lan w) { Thing y = w.Find(id); if (y != null) found = y.Sure = true; }) && found; }
         static int Number(object o) { try { return o == null ? 0 : (int)Math.Round(Convert.ToDouble(o, CultureInfo.InvariantCulture)); } catch (InvalidCastException) { return 0; } catch (FormatException) { return 0; } catch (OverflowException) { return 0; } }
         static int Part(object o, int of) { return Math.Max(1, Math.Min(100, (int)Math.Round(Number(o) * 100.0 / of))); }
 
@@ -51,7 +58,7 @@ namespace BoxBox
         /// bright: -1 leaves it as it is.
         internal static void Set(Thing t, string id, bool on, int bright)
         {
-            string w = Way(t), word = on ? "on" : "off"; if (w == null || !Regex.IsMatch(id ?? "", @"^(?:\d{1,4}|light|(?:switch|light):\d)$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (Guards(t)) throw new HomeTrouble(Shut); if (bright > 100) bright = 100; if (bright == 0) { on = false; word = "off"; bright = -1; }
+            string w = Way(t), word = on ? "on" : "off"; if (w == null || !Regex.IsMatch(id ?? "", @"^(?:\d{1,4}|light|(?:switch|light):\d)$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (Guards(t)) throw new HomeTrouble(Shut); if (!id.StartsWith("light", StringComparison.Ordinal) && Vague(t)) throw new HomeTrouble(Unsure(t) + Lang.T(" Confirme uma vez em Rede de casa, na linha dele.")); if (bright > 100) bright = 100; if (bright == 0) { on = false; word = "off"; bright = -1; }
             if (w == "hue") { string key = Pockets.Get(Hue, t.Id); if (key == null) throw new HomeTrouble(Lang.T("Ligue a ponte Hue antes, em Rede de casa.")); Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 254 / 100); object[] r = Ai.List(Ask(t, "PUT", "/api/" + key + "/lights/" + id + "/state", s)); if (r.Length > 0 && Ai.Get(r[0], "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); }
             else if (w == "wled") { Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 255 / 100); Ask(t, "POST", "/json/state", s); }
             else if (w == "shelly") { Match m = Regex.Match(id, @"^(switch|light):(\d)$"); if (m.Success) Ask(t, "GET", "/rpc/" + (m.Groups[1].Value == "light" ? "Light" : "Switch") + ".Set?id=" + m.Groups[2].Value + "&on=" + (on ? "true" : "false") + (on && bright > 0 && m.Groups[1].Value == "light" ? "&brightness=" + bright : ""), null); else if (id == "light") Ask(t, "GET", "/light/0?turn=" + word + (on && bright > 0 ? "&brightness=" + bright : ""), null); else Ask(t, "GET", "/relay/" + id + "?turn=" + word, null); }

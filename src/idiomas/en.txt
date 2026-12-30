@@ -7820,7 +7820,6 @@ O resultado de um teste das quedas	The result of a crash test
  Para calar por um tempo, diga “fica quieto hoje” ou “não me chama por duas horas”.	 To silence it for a while, say “be quiet today” or “do not disturb me for two hours”.
 Comecei, e ainda está em andamento: 	I started it, and it is still going: 
 A lista desta loja não abriu, então podem faltar jogos: 	The list of this store did not open, so games may be missing: 
-Leio os instalados e o que ficou pela metade. Do programa novo dela eu ainda não leio a lista da conta, e ele não escreve as horas no disco.	I read the installed ones and what stopped halfway. I do not read the account list of its new launcher yet, and it does not write the hours to the disk.
 Leio os instalados, a versão, quanto falta de cada download e o último dia de cada jogo. A lista da conta e as horas não estão no disco.	I read the installed ones, the version, how much is left of each download and the last day of each game. The account list and the hours are not on the disk.
 Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the games of each account I saw in use here, the installed ones and what stopped halfway. It does not write the hours to the disk.
 Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco.	I read the games of each account that signed in here, the installed ones and what stopped halfway. The hours are not on the disk.
@@ -8546,6 +8545,8 @@ Nada foi apagado. Eu tento de novo sozinho.	Nothing was erased. I try again by m
 Lendo as conversas…	Reading the conversations…
 Lendo as conversas	Reading the conversations
 Procurando também nas conversas antigas…	Also looking in the old conversations…
+Como o Box Box abre, aparece e o que ele guarda.	How Box Box opens, how it looks and what it keeps.
+Como o Box Box abre, aparece e o idioma.	How Box Box opens and looks, and the language.
 Fora da lista, porque a Epic não diz se são jogos: 	Left out, because Epic does not say whether they are games: 
 Um programa pode ser jogo	One program may be a game
  programas podem ser jogos	 programs may be games
@@ -8816,3 +8817,30 @@ Segue no mesmo vídeo.	Goes on in the same video.
 lista de exemplo	sample list
  O vídeo chegou ao limite de 	 The video reached the limit of 
  minutos e ficou sem os últimos slides: 	 minutes and went without the last slides: 
+A nova ainda não tinha terminado de abrir depois de 	The new one had not finished opening after 
+ min. Pode ser só este computador ocupado, então na próxima vez espero o dobro.	 min. It may only be this computer being busy, so next time I wait twice as long.
+Não consegui anotar a hora de fechar, então não abri a porta. Tente de novo; se repetir, veja se o disco está cheio.	I could not write down when to close it, so I did not open the port. Try again; if it happens again, check if the disk is full.
+, passou da hora de fechar	, past its closing time
+: passou do prazo de 	: did not answer within 
+ s sem responder.	 s.
+ (passou do prazo)	 (took too long)
+: o nome desse relé não diz o que ele liga, e um relé pode ser o botão de um portão.	: the name of this relay does not say what it turns on, and a relay can be the button of a gate.
+ Confirme uma vez em Rede de casa, na linha dele.	 Confirm it once in Home network, on its line.
+ Se não abrir nem fechar a casa, libere uma vez.	 If it does not open or close the house, allow it once.
+Não é portão, pode usar	Not a gate, use it
+ Peça uma vez quando estiver aqui, para confirmar.	 Ask once when you are here, to confirm.
+ Se não for, libero esse relé daqui para a frente e 	 If it is not, I allow this relay from now on and 
+ligo	turn it on
+desligo	turn it off
+ agora.	 now.
+Esse aparelho não está mais na lista da rede.	That device is no longer in the network list.
+ Para trocar mesmo assim, peça de novo.	 To change anyway, ask again.
+A Steam está baixando 	Steam is downloading 
+. Trocar de conta para o download, e ele só continua numa conta que tenha esse jogo.	. Changing the account stops the download, and it only goes on in an account that has that game.
+A Steam não lembra a senha da conta 	Steam does not remember the password of the account 
+: ela vai pedir, e às vezes também o código do celular. Digite só na janela dela.	: it will ask for it, and sometimes for the code on the phone too. Type them only in its own window.
+No navegador, onde você já entrou, ela mostra os preços e os descontos.	In the browser, where you are already signed in, it shows the prices and the discounts.
+Abrir a da Epic no navegador	Open the Epic one in the browser
+Leio os instalados e o que ficou pela metade. O programa novo dela só entrega a lista da conta a quem entra com a sua senha, e isso eu não peço. Ele também não escreve as horas no disco.	I read the installed ones and what was left halfway. Its new program only gives the list of the account to whoever signs in with your password, and I do not ask for that. It also does not write the hours on the disk.
+ Para ver todos aqui, com as horas, ligue a Epic no GOG Galaxy.	 To see all of them here, with the hours, connect Epic in GOG Galaxy.
+ Para ver todos aqui, com as horas, instale o GOG Galaxy e ligue a Epic nele.	 To see all of them here, with the hours, install GOG Galaxy and connect Epic in it.
