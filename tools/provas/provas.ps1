@@ -209,8 +209,34 @@ try {
   }
 
   Prova 112 'A abertura: o B, o pneu e os olhos' {
-    Fecha; for ($i = 0; $i -lt 2; $i++) { Get-ChildItem $SAIDA -Filter '112-*.jpg' | Remove-Item; Start-Process "$CASA\BoxBox.exe" -ArgumentList '--page=now' -WorkingDirectory $CASA; $w = [Diagnostics.Stopwatch]::StartNew(); $n = 0; $visto = $false; while ($w.Elapsed.TotalSeconds -lt 14 -and $n -lt 26) { if (-not $visto) { $visto = @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' }).Count -gt 0; Start-Sleep -Milliseconds 20; if (-not $visto) { continue } }; Foto-Rapida '112'; $n++ }; if ($i -eq 0) { Start-Sleep 2; Fecha } }
-    Confere 'a janela foi filmada desde que apareceu' ($n -gt 8) "$n quadros em $([int]$w.Elapsed.TotalSeconds) s"; Anota 'o que se vê em cada quadro é conferido nas fotos'
+    Fecha; Add-Type -ReferencedAssemblies System.Drawing, System.Windows.Forms -TypeDefinition @'
+using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Imaging; using System.Runtime.InteropServices; using System.Threading;
+/// Films only the middle of the screen, where the opening is, into memory: a file for each picture would take longer than the opening itself.
+public static class Fita
+{
+    [DllImport("user32")] static extern bool SystemParametersInfo(uint what, uint n, IntPtr v, uint f);
+    public static void Anima(bool on) { SystemParametersInfo(0x1043, 0, new IntPtr(on ? 1 : 0), 3); }
+    static readonly List<byte[]> frames = new List<byte[]>(); static readonly List<int> at = new List<int>(); static Thread work; static volatile bool stop; static int W = 480, H = 300; static int[] kept;
+    public static void Grava(int ms)
+    {
+        frames.Clear(); at.Clear(); stop = false; Rectangle r = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea; int x = r.X + (r.Width - W) / 2, y = r.Y + (r.Height - H) / 2; ManualResetEvent ready = new ManualResetEvent(false);
+        work = new Thread(delegate() { System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); using (Bitmap b = new Bitmap(W, H, PixelFormat.Format32bppRgb)) using (Graphics g = Graphics.FromImage(b)) while (!stop && w.ElapsedMilliseconds < ms && frames.Count < 900) { try { g.CopyFromScreen(x, y, 0, 0, new Size(W, H)); } catch (Exception) { Thread.Sleep(5); continue; } BitmapData d = b.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.ReadOnly, PixelFormat.Format32bppRgb); byte[] p = new byte[W * H * 4]; Marshal.Copy(d.Scan0, p, 0, p.Length); b.UnlockBits(d); if (frames.Count == 0 || Apart(frames[frames.Count - 1], p) > 30) { frames.Add(p); at.Add((int)w.ElapsedMilliseconds); } ready.Set(); Thread.Sleep(6); } }); work.Priority = ThreadPriority.AboveNormal; work.Start(); ready.WaitOne(3000);
+    }
+    static int Apart(byte[] a, byte[] b) { int n = 0; for (int i = 0; i < a.Length; i += 4) if (Math.Abs(a[i] - b[i]) + Math.Abs(a[i + 1] - b[i + 1]) + Math.Abs(a[i + 2] - b[i + 2]) > 24) n++; return n; }
+    /// The corners are never painted by the opening: when they change, it is the window of the program that arrived.
+    static bool Corners(byte[] a, byte[] b) { int off = 0; for (int y = 0; y < H; y += H - 6) for (int x = 0; x < W; x += W - 6) for (int j = 0; j < 6; j++) for (int i = 0; i < 6; i++) { int k = ((Math.Min(H - 1, y + j)) * W + Math.Min(W - 1, x + i)) * 4; if (Math.Abs(a[k] - b[k]) + Math.Abs(a[k + 1] - b[k + 1]) + Math.Abs(a[k + 2] - b[k + 2]) > 24) off++; } return off < 20; }
+    /// Different pictures of the opening, how long it lasted, and all of them in one sheet.
+    public static int[] Acaba(string file)
+    {
+        stop = true; work.Join(); List<int> own = new List<int>(); for (int i = 1; i < frames.Count; i++) { if (!Corners(frames[0], frames[i])) break; if (Apart(frames[0], frames[i]) > 300) own.Add(i); } if (own.Count == 0) return new int[] { 0, 0, frames.Count };
+        int show = Math.Min(24, own.Count), cols = 6, w = 240, h = 150; using (Bitmap o = new Bitmap(cols * w, ((show + cols - 1) / cols) * h)) using (Graphics g = Graphics.FromImage(o)) using (Font f = new Font("Segoe UI", 9)) { for (int j = 0; j < show; j++) { int i = own[show == 1 ? 0 : j * (own.Count - 1) / (show - 1)]; using (Bitmap b = new Bitmap(W, H, PixelFormat.Format32bppRgb)) { BitmapData d = b.LockBits(new Rectangle(0, 0, W, H), ImageLockMode.WriteOnly, PixelFormat.Format32bppRgb); Marshal.Copy(frames[i], 0, d.Scan0, frames[i].Length); b.UnlockBits(d); g.DrawImage(b, new Rectangle(j % cols * w, j / cols * h, w, h)); g.FillRectangle(Brushes.Black, j % cols * w, j / cols * h, 58, 17); g.DrawString((at[i] - at[own[0]]) + " ms", f, Brushes.White, j % cols * w, j / cols * h); } } o.Save(file, ImageFormat.Jpeg); }
+        return new int[] { own.Count, at[own[own.Count - 1]] - at[own[0]], frames.Count };
+    }
+}
+'@
+    (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2; $feito = @{}
+    foreach ($anima in $true, $false) { [Fita]::Anima($anima); Set-Content "$CASA\abertura.txt" '1800 1800 1800' -Encoding ascii; Start-Sleep 1; [Fita]::Grava(20000); Start-Process "$CASA\BoxBox.exe" -ArgumentList '--page=now' -WorkingDirectory $CASA; for ($i = 0; $i -lt 100 -and @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' -and $_.Current.BoundingRectangle.Width -gt 700 }).Count -eq 0; $i++) { Start-Sleep -Milliseconds 150 }; Start-Sleep -Milliseconds 700; $r = [Fita]::Acaba("$SAIDA\112-quadros-$(if ($anima) { 'com' } else { 'sem' })-animacao.jpg"); $feito[$anima] = $r; Anota "animações do Windows $(if ($anima) { 'ligadas' } else { 'desligadas' }): $($r[0]) quadros diferentes da abertura em $($r[1]) ms, de $($r[2]) filmados"; Start-Sleep 1; Fecha }; [Fita]::Anima($true)
+    Confere 'com as animações do Windows ligadas a abertura se move' ($feito[$true][0] -ge 12 -and $feito[$true][1] -ge 500) "$($feito[$true][0]) quadros diferentes em $($feito[$true][1]) ms"; Confere 'com elas desligadas é um desenho parado' ($feito[$false][0] -ge 1 -and $feito[$false][0] -le 4) "$($feito[$false][0]) quadros diferentes"
   }
 
   $GATO = "ESTUDO: um gato sentado, de frente.`n<svg viewBox=`"0 0 1000 800`"><ellipse id=`"corpo`" cx=`"500`" cy=`"590`" rx=`"150`" ry=`"170`" fill=`"#e08a2e`"/><circle id=`"cabeca`" em=`"corpo`" cx=`"500`" cy=`"350`" r=`"120`" fill=`"#e8963a`"/><polygon id=`"orelha-esquerda`" em=`"cabeca`" points=`"400,300 410,190 480,245`" fill=`"#c8741f`"/><polygon id=`"orelha-direita`" em=`"cabeca`" points=`"600,300 590,190 520,245`" fill=`"#c8741f`"/><ellipse id=`"olho-esquerdo`" em=`"cabeca`" cx=`"455`" cy=`"340`" rx=`"18`" ry=`"24`" fill=`"#23232b`"/><ellipse id=`"olho-direito`" em=`"cabeca`" cx=`"545`" cy=`"340`" rx=`"18`" ry=`"24`" fill=`"#23232b`"/><polygon id=`"nariz`" em=`"cabeca`" points=`"485,385 515,385 500,403`" fill=`"#f08db0`"/><ellipse id=`"barriga`" em=`"corpo`" cx=`"500`" cy=`"620`" rx=`"80`" ry=`"105`" fill=`"#f6d9a8`"/></svg>"
