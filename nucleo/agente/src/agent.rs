@@ -18,7 +18,7 @@ use crate::landed;
 use crate::keen::{already, front, proved};
 use crate::method::{self, ahead, busy, delivers, lean, searches};
 use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
-use crate::native::{held, since, Native};
+use crate::native::{self, held, screen_head, since, Native};
 use crate::near;
 use crate::news::news;
 use crate::apps::named;
@@ -27,7 +27,7 @@ use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
 use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
 use crate::proofs::{bare, hollow, payload};
-use crate::rather::{dictated, keeps, marked, rather, scored, shifted, ticked};
+use crate::rather::{dictated, keeps, leaving, marked, rather, scored, shifted, ticked};
 use crate::routine::{self, Routine};
 use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
@@ -270,6 +270,8 @@ struct Thinking {
     judged: HashSet<String>,
     /// The lines of every screen it went through.
     lines: HashSet<String>,
+    /// The first line of each of them: which window it was.
+    heads: HashSet<String>,
     blanks: usize,
     /// It asked for the picture of the window, and whether this round has one.
     eyes: bool,
@@ -1317,6 +1319,7 @@ impl<'a> Agent<'a> {
                 }
             }
             t.lines.extend(landed::rows(&screen));
+            t.heads.insert(screen_head(&screen).to_owned());
         }
         let (claim, calm) = (t.claimed.take(), t.choice.is_none() && !typed && !asking);
         let end = match claim {
@@ -1505,6 +1508,13 @@ impl<'a> Agent<'a> {
         let since = if since.is_empty() { since } else { format!(" => {}", short(&since, 200)) };
         let judged = self.judged(mind, &format!("{}{since}", self.past(true)), &list(&now, 4500), None);
         self.check()?;
+        // Whether it did what was asked can be told from what is new on a screen that it had seen before.
+        if judged.done.is_none() && t.own.is_some() {
+            let news = native::news(&t.lines, &t.heads, self.start.as_deref().unwrap_or(""), &list(&now, 4500));
+            let line = native::over(&self.request, &news, &|system, user, shape| ask(mind, system, user, shape));
+            self.check()?;
+            return Ok(line.map(|l| good(format!("{}.", upper(l.trim_end_matches('.'))))));
+        }
         if judged.done != Some(true) {
             return Ok(None);
         }
@@ -2250,7 +2260,10 @@ impl<'a> Agent<'a> {
             }
         }
         if verb == "clicar" {
-            let other = meant(seen, &s).and_then(|x| rather(&self.request, &x.name, seen));
+            let other = meant(seen, &s).and_then(|x| {
+                let left = if t.did_last > 0 { leaving(&self.request, &x.name, &last.target, seen, &past) } else { None };
+                left.or_else(|| rather(&self.request, &x.name, seen))
+            });
             // The right one is chosen already: what is missing is to keep it, and not to choose again.
             let had = other.as_ref().is_some_and(|o| seen.spots.iter().any(|x| x.kind == "opção" && x.name == *o && marked(x)));
             let other = if had { other.and_then(|o| unsaved(&self.request, &o, seen, &past)) } else { other };

@@ -1027,6 +1027,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 "vizinho" => counted::ahead,
                 "período" => counted::period,
                 "paga" => counted::pays,
+                "já acabou" => counted::ended,
                 other => panic!("nobody counts {other}"),
             };
             of(s(1), s(2))
@@ -1041,9 +1042,17 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
                 "falta salvar" => places::unsaved(s(1), s(3), &w, &past),
                 "melhor" => rather::rather(s(1), s(3), &w),
                 "caminhos" => Some(native::ways(s(1), &w, &past).join("|")),
+                "lixeira" => rather::bins(s(1), &w, &past),
+                "sem perder" => rather::leaving(s(1), s(3), s(5), &w, &past),
+                "sai daqui" => native::leaves(s(1), &w, &past),
+                "mesmo verbo" => rather::kindred(s(1), &native::ways(s(1), &w, &past)),
                 "volta cedo" => yes(w.spots.iter().find(|x| x.name == s(3)).is_some_and(|x| native::hasty(s(1), &w, x, &past))),
                 other => panic!("nobody weighs {other}"),
             }
+        }
+        "linhas novas" => {
+            let of = |i: usize| s(i).split('|').map(str::to_owned).collect::<std::collections::HashSet<_>>();
+            Some(native::news(&of(0), &of(1), s(2), s(3)).join(" | ")).filter(|l| !l.is_empty())
         }
         "foi ditado" => Some(rather::dictated(s(0), s(1))),
         "contador subiu" => rather::scored(s(0), s(1), s(2), s(3)),

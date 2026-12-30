@@ -1390,3 +1390,79 @@ Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.
 Não tenho essa meta.	metas	2026-12-30 10:00	para a meta
 Não tenho essa meta.	metas	2026-12-30 10:00	continua a meta de somar
 Não tenho essa meta.	metas	2026-12-30 10:00	apaga a meta de somar as contas
+?	o certo ao lado	mesmo verbo	tá com cheiro de gás na cozinha, corta o gás lá	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	não corta o gás	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	o gás foi cortado?	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	quando sair, por favor tranca o gás	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	please shut the gas	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	abre o gás	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	o cano corta a mão	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	me corta esse gás	Fogão - Casa|botão:Medir consumo|botão:Fechar registro|botão:Voltar		
+?	o certo ao lado	mesmo verbo	corta o gás	Fogão - Casa|botão:Fechar registro|botão:Fechar cortina		
+?	o certo ao lado	mesmo verbo	prende a primeira coluna	Lista|menu:Ocultar coluna|menu:Fixar|menu:Tela cheia		
+?	o certo ao lado	mesmo verbo	prende a primeira coluna	Lista|menu:Ocultar coluna|menu:Fixar|menu:Tela cheia		Fixar
+?	o certo ao lado	mesmo verbo	avisa a turma do atraso	Turma|botão:Notificar|botão:Editar		
+?	o certo ao lado	melhor	escolhe uma na janelinha pra mim	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
+?	o certo ao lado	melhor	escolhe uma na janela	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
+?	o certo ao lado	melhor	escolhe uma no corredor	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
+?	o certo ao lado	melhor	escolhe uma cadeira	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
+?	o certo ao lado	melhor	não quero na janela, escolhe outra	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
+?	o certo ao lado	melhor	escolhe a ocupada da janela	Cadeiras - Teatro|item:Cadeira 1, janela, ocupada|item:Cadeira 2, corredor, livre|item:Cadeira 3, janela, livre	Cadeira 2, corredor, livre	
+?	o certo ao lado	melhor	prende a primeira linha	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira coluna	
+?	o certo ao lado	melhor	prende a primeira linha	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira linha	
+?	o certo ao lado	melhor	prende a primeira coluna	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira linha	
+?	o certo ao lado	melhor	prende a linha, sem a coluna	Fixar - Lista|opção:Fixar a primeira coluna|opção:Fixar a primeira linha	Fixar a primeira coluna	
+?	o certo ao lado	melhor	marca a vacina de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	marca a vacina de tarde	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	marca a vacina de noite	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	book the vaccine in the evening	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	marca de manhã ou de tarde	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	não pode ser de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	marca pra amanhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Quinta, 19:00	Terça, 15:30	
+?	o certo ao lado	melhor	marca a vacina de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Sexta, 10:00	Terça, 15:30	
+?	o certo ao lado	melhor	marca a vacina de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|item:Sexta, 10:00, esgotado	Terça, 15:30	
+?	o certo ao lado	lixeira	joga na lixeira a imagem que saiu borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	não apaga a imagem borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	apaga a foto borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	joga fora a borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	throw away the blurry picture	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	favorita a foto borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	quem apagou a foto borrada?	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	coloca no lixo aquela foto borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	apaga o álbum	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	joga na lixeira a imagem que saiu borrada	a.jpg - Álbum|botão:Excluir|botão:Voltar		
+?	o certo ao lado	lixeira	apaga a foto borrada	b.jpg - Álbum|texto:Foto borrada|botão:Favoritar|botão:Excluir|botão:Voltar		Excluir
+?	o certo ao lado	lixeira	apaga a foto borrada	Foto borrada - Álbum|botão:Excluir|botão:Apagar		
+?	o certo ao lado	sem perder	avisa que ele falta amanhã	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Voltar		Consulta médica
+?	o certo ao lado	sem perder	avisa que ele falta amanhã	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Voltar		Viagem
+?	o certo ao lado	sem perder	escolhe consulta, mas não envia	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Voltar		Consulta médica
+?	o certo ao lado	sem perder	avisa que ele falta amanhã	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Viagem		Consulta médica
+?	o certo ao lado	sem perder	avisa que ele falta amanhã	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Voltar	Enviar aviso	Consulta médica
+?	o certo ao lado	sem perder	avisa que ele falta amanhã	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Início		Consulta médica
+?	o certo ao lado	sem perder	avisa que ele falta amanhã	Avisar falta - Escola|opção:Consulta médica [selecionada]|opção:Viagem|botão:Voltar|botão:Enviar aviso	Voltar		
+?	o certo ao lado	sem perder	põe no modo noite	Tema - Ajustes|opção:Noite [selecionada]|botão:Voltar|botão:Salvar	Voltar		Noite
+?	o certo ao lado	sai daqui	deixa tudo escuro	Papel de parede - Ajustes|opção:Montanha [selecionada]|opção:Cor lisa|botão:Voltar		
+?	o certo ao lado	sai daqui	deixa tudo escuro	Cores - Ajustes|opção:Modo escuro|botão:Voltar		
+?	o certo ao lado	sai daqui	deixa tudo escuro	Papel de parede - Ajustes|botão:Fundo|botão:Fonte|link:Mais|botão:Voltar		
+?	o certo ao lado	sai daqui	põe uma montanha de fundo	Papel de parede - Ajustes|opção:Montanha [selecionada]|opção:Cor lisa|botão:Voltar		
+?	o certo ao lado	sai daqui	deixa tudo escuro	Papel de parede - Ajustes|texto:Tema escuro|botão:Voltar		
+?	o certo ao lado	sai daqui	make everything dark	Wallpaper - Settings|button:x|botão:Back		
+?	o certo ao lado	volta cedo	marca a vacina no posto Sul, de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|botão:Voltar	Voltar	
+?	o certo ao lado	volta cedo	marca a vacina no posto Sul, de manhã	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|botão:Voltar	Voltar	Terça, 15:30
+?	o certo ao lado	volta cedo	apaga a luz da sala	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|botão:Voltar	Voltar	
+?	o certo ao lado	volta cedo	marca a vacina no posto Norte	Posto Sul - Vacina|item:Terça, 15:30|item:Quarta, 09:30|botão:Voltar	Voltar	
+?	contado aqui	já acabou	a secadora já terminou?	Janela: x.exe - Casa\n1 texto Programa: leve\n2 texto Situação: terminou às 9:10
+?	contado aqui	já acabou	a lava-louça já acabou?	Janela: x.exe - Casa\n1 texto Programa: leve\n2 texto Situação: terminou às 9:10
+?	contado aqui	já acabou	is the washer done yet?	Janela: x.exe - Casa\n1 texto Programa: leve\n2 texto Situação: terminou às 9:10
+?	contado aqui	já acabou	a secadora terminou?	Janela: x.exe - Casa\n1 texto Programa: leve\n2 texto Situação: terminou às 9:10
+?	contado aqui	já acabou	has the wash finished?	Janela: x.exe - Casa\n1 texto Programa: leve\n2 texto Situação: terminou às 9:10
+?	contado aqui	já acabou	as roupas já ficaram prontas?	Janela: x.exe - Casa\n1 texto Programa: leve\n2 texto Situação: terminou às 9:10
+?	contado aqui	já acabou	a secadora já terminou?	Janela: x.exe - Casa\n1 texto Faltam 10 min\n2 texto Lavagem: terminou às 9:10
+?	contado aqui	já acabou	a secadora já terminou?	Janela: x.exe - Casa\n1 texto Lavagem: terminou\n2 texto Secagem: 40%
+?	contado aqui	já acabou	a secadora já terminou?	Janela: x.exe - Casa\n1 texto Lavagem: terminou\n2 texto Secagem: concluída
+?	contado aqui	já acabou	a secadora já terminou?	Janela: x.exe - Casa\n1 texto Programa: leve
+?	linhas novas	Reservas|Mesa 4 livre	Janela: x.exe - Casa	Janela: x.exe - Casa\n1 texto Reservas	Janela: x.exe - Casa\n1 texto Reservas\n2 texto Mesa 4, sua às 20:00 [novo]\n3 botão Voltar
+?	linhas novas	Reservas|Mesa 4 livre	Janela: x.exe - Outra	Janela: x.exe - Casa\n1 texto Reservas	Janela: x.exe - Casa\n1 texto Mesa 4, sua às 20:00
+?	linhas novas	Reservas|Mesa 4 livre	Janela: x.exe - Casa	Janela: x.exe - Casa\n1 texto Reservas	Janela: x.exe - Casa\n1 texto Mesa 4, sua às 20:00\n2 botão Confirmar
+?	linhas novas	Reservas|Mesa 4 livre	Janela: x.exe - Casa	Janela: x.exe - Casa\n1 texto Reservas	Janela: x.exe - Casa\n1 texto Ainda falta pagar\n2 item Mesa 5, sua às 21:00\n3 texto Quer outra mesa?
+?	linhas novas	Reservas|Mesa 4 livre	Janela: x.exe - Casa	Janela: x.exe - Casa\n1 texto Reservas	Janela: x.exe - Casa\n1 texto Mesa 4 livre\n2 botão Reservar\n3 item mesa 4 LIVRE
