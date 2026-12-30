@@ -306,7 +306,7 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
     let mut r = Read { sight: Sight { app: app.to_owned(), title: window.name.clone(), ..Sight::default() }, ..Read::default() };
     let number = window.id.path.rsplit('/').next().and_then(|n| n.parse().ok());
     r.sight.window = number.unwrap_or(1);
-    let (mut left, mut had, mut asked) = (vec![window.clone()], HashSet::new(), 0);
+    let (mut left, mut had, mut asked, mut links) = (vec![window.clone()], HashSet::new(), 0, 0);
     while let Some(n) = left.pop() {
         if !had.insert(n.id.clone()) || r.sight.spots.len() >= MOST {
             continue;
@@ -346,8 +346,15 @@ fn contents(walk: &mut Walk, app: &str, window: &Node, nodes: &[Node], request: 
             let said = n.id.call(bus, "Text.GetText", &["ii", "0", "200"]).ok();
             value = said.as_ref().and_then(first).and_then(Json::str).unwrap_or("").to_owned();
         }
+        // Where a link of a page goes. Each one takes a question of its own.
+        let mut url = String::new();
+        if kind == "link" && !r.sight.address.is_empty() && !n.name.is_empty() && links < 80 {
+            links += 1;
+            let said = n.id.call(bus, "Hyperlink.GetURI", &["i", "0"]).ok();
+            url = said.as_ref().and_then(first).and_then(Json::str).unwrap_or("").to_owned();
+        }
         let off = !n.is(ENABLED) && !n.is(SENSITIVE);
-        let spot = Spot { kind: kind.to_owned(), name: n.name.clone(), value, secret, off, mark: mark(&n, kind), ..Spot::default() };
+        let spot = Spot { kind: kind.to_owned(), name: n.name.clone(), value, secret, off, mark: mark(&n, kind), url, ..Spot::default() };
         if add(&mut r.sight, spot) {
             if n.is(FOCUSED) {
                 r.focus = Some(r.seen.len());

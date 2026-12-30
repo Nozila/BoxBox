@@ -81,7 +81,8 @@ pub fn schema(shape: &str) -> String {
             Some(all) => format!(",\"enum\":[{}]", all.split('/').map(quoted).collect::<Vec<_>>().join(",")),
             None => String::new(),
         };
-        fields.push(format!("{name}:{{\"type\":{}{limit}}}", quoted(kind)));
+        let of = if kind == "array" { ",\"items\":{\"type\":\"string\"}" } else { "" };
+        fields.push(format!("{name}:{{\"type\":{}{limit}{of}}}", quoted(kind)));
         names.push(name);
     }
     format!("{{\"type\":\"object\",\"properties\":{{{}}},\"required\":[{}]}}", fields.join(","), names.join(","))

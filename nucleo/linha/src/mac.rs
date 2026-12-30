@@ -43,7 +43,7 @@ function run(argv) {
       abertos: get(function () { return shown.name(); }, []), ids: get(function () { return shown.unixId(); }, []) });
   }
   var windows = p.windows, titles = windows.name();
-  var until = Date.now() + 12000, all = [], left = 400;
+  var until = Date.now() + 12000, all = [], left = 400, web = false, links = 0;
   var walk = function (at, deep, out, path) {
     if (deep > 25 || left <= 0 || Date.now() > until) return;
     var k = at.uiElements, n = get(function () { return k.length; }, 0);
@@ -61,7 +61,10 @@ function run(argv) {
       var valued = /^AX(StaticText|TextField|TextArea|ComboBox|CheckBox|RadioButton|PopUpButton)$/.test(role[i] || '');
       var value = secret || !valued ? '' : get(function () { return k[i].value(); }, '');
       var page = role[i] === 'AXWebArea' ? get(function () { return k[i].attributes.byName('AXURL').value(); }, '') : '';
-      out.push({ role: role[i] || '', sub: sub[i] || '', name: called, value: String(value).slice(0, 200), page: String(page),
+      if (page) web = true;
+      // Each one takes a question of its own, so only the first ones of a page are asked where they go.
+      var goes = web && role[i] === 'AXLink' && called && links++ < 50 ? get(function () { return k[i].attributes.byName('AXURL').value(); }, '') : '';
+      out.push({ role: role[i] || '', sub: sub[i] || '', name: called, value: String(value).slice(0, 200), page: String(page), goes: String(goes),
         bare: !name[i] && !!says[i] && says[i] === sort[i],
         on: on[i] !== false, focus: focus[i] === true, at: at_[i] || [], size: size[i] || [], path: path + i });
       walk(k[i], deep + 1, out, path + i + '/');
@@ -555,6 +558,7 @@ fn spot(x: &Json) -> Option<Spot> {
         secret,
         off: x.flag("on") == Some(false),
         mark: mark.map(str::to_owned),
+        url: if kind == "link" { x.text("goes") } else { String::new() },
         place: area(x),
     })
 }

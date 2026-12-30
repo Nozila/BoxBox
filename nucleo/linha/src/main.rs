@@ -5,6 +5,7 @@
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
 use boxbox_agente::apps;
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
+use boxbox_agente::inquiry::Net;
 use boxbox_agente::mind::Mind;
 use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
@@ -16,6 +17,7 @@ use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
 use boxbox_linha::playing::Games;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::process::ExitCode;
 use std::time::Duration;
@@ -141,11 +143,13 @@ fn does(request: &str, only_plan: bool) -> End {
         (acting, console) = (reader.acting(), Console::new(&stop));
         (&mut acting, &mut console)
     };
+    let web = Web::here();
     let mut agent = Agent::new(request, home::now(), screen, mind, person, &mut clock);
     agent.stop = stop;
     agent.reserve = reserve.iter().map(|e| e as &dyn Mind).collect();
     agent.month_first = home::month_first();
     agent.plans = Some(&plans);
+    agent.net = web.as_ref().map(|w| w as &dyn Net);
     agent.apps = apps;
     if only_plan {
         return agent.plan();

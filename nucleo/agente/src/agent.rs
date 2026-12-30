@@ -2,13 +2,14 @@
 //! carries it out, looks again and writes beside it what it caused, until the end is proved on the screen, the person stops it
 //! or a limit is reached. The screen, the AI, the person and the time come from outside, so all of it runs without any of them.
 //!
-//! What stays only in the C# for now: research on the internet, drawings and choosing an account by its picture.
+//! What stays only in the C# for now: drawings and choosing an account by its picture.
 use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, could, doors, flipped, later, listing, most, opposes, pending, reached, seeks, settings, single, stepped, switched, toward, undone, whole, widens};
 use crate::clock::Moment;
 use crate::done::{going, offers, settle, twisted, Case, Judged};
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
+use crate::inquiry::Net;
 use crate::json::Json;
 use crate::keen::{already, front, proved};
 use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
@@ -165,6 +166,8 @@ pub struct Agent<'a> {
     pub learned: bool,
     /// The names of the installed programs.
     pub apps: Vec<String>,
+    /// Who brings the pages of a research. Without it, what is asked of the internet is done by using the browser.
+    pub net: Option<&'a dyn Net>,
     pub(crate) look: Look,
     /// Changes when the screen is another one than the AI read.
     serial: u32,
@@ -307,7 +310,7 @@ fn window_key(s: &Sight) -> String {
     format!("{}\n{}", s.app, s.title)
 }
 
-fn no(says: impl Into<String>) -> End {
+pub(crate) fn no(says: impl Into<String>) -> End {
     End { says: says.into(), ..End::default() }
 }
 
@@ -416,6 +419,7 @@ impl<'a> Agent<'a> {
             ways: None,
             learned: false,
             apps: Vec::new(),
+            net: None,
             coded: false,
             look: Look::default(),
             serial: 0,
@@ -477,6 +481,9 @@ impl<'a> Agent<'a> {
         // Before anything else: from here on nothing is touched.
         if let Some(task) = preview::only(&self.request) {
             return self.planned(&task);
+        }
+        if self.researches()? {
+            return self.research();
         }
         let mut plan = self.direct(&self.request, false);
         if plan.is_none() {
@@ -1067,7 +1074,7 @@ impl<'a> Agent<'a> {
     }
 
     /// The AI that thinks from here on: the first of the line that can work now. When none can, the reason of the last one.
-    fn awake(&mut self) -> Result<&'a dyn Mind, Halt> {
+    pub(crate) fn awake(&mut self) -> Result<&'a dyn Mind, Halt> {
         loop {
             let Some(mind) = self.mind else { return Err(Halt::Fault(MINDLESS.to_owned())) };
             let Some(why) = mind.yields() else { return Ok(mind) };
@@ -2198,7 +2205,7 @@ impl<'a> Agent<'a> {
     }
 
     /// "no Google Fotos, qual álbum...": what is named is in the title.
-    fn titled(&self) -> bool {
+    pub(crate) fn titled(&self) -> bool {
         let ask = whole(&self.request);
         let Some(m) = rx!(r"^(?:aqui )?(?:n[oa]s?|em|in|on) (.{3,40}?)\s*[,:]").caps(&ask) else { return false };
         let name = words(crate::rx::group(&m, 1)).join(" ");

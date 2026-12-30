@@ -10,4 +10,5 @@ pub mod panel;
 pub mod picture;
 pub mod playing;
 pub mod screen;
+pub mod web;
 pub mod windows;

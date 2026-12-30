@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, hope, keen, lists, money, native, near, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, hope, inquiry, keen, lists, money, native, near, page, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -407,6 +407,22 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let n = |i: usize| s(i).parse::<i32>().expect("a number");
             let p = near::part(near::TILES[n(0) as usize], n(1), n(2));
             Some(format!("{} {} {} {}", p.x, p.y, p.w, p.h))
+        }
+        "pergunta na internet" => yes(inquiry::asks(s(0))),
+        "quer pesquisa" => yes(inquiry::wanted(s(0))),
+        "quer uma coisa só" => yes(inquiry::single(s(0))),
+        "só o primeiro" => yes(inquiry::ranks(s(0))),
+        "site do endereço" => Some(inquiry::host(s(0))).filter(|h| !h.is_empty()),
+        "melhores linhas" => Some(inquiry::best(s(0), s(1), s(2).parse().expect("a number"))),
+        "trecho da página" => Some(inquiry::stretch(s(0), s(1), s(2).parse().expect("a number"))),
+        "buscas do pedido" => Some(inquiry::queries(s(0), &s(1).split('|').filter(|q| !q.is_empty()).map(str::to_owned).collect::<Vec<_>>()).join("|")),
+        "texto da página" => Some(page::read(s(0), s(1).parse().expect("a number"))),
+        "título da página" => Some(page::title(s(0))),
+        "resultados da busca" => {
+            let link = |p: &str| p.split_once('=').map(|(n, u)| Spot { kind: "link".to_owned(), name: n.to_owned(), url: u.to_owned(), ..Spot::default() });
+            let w = Sight { spots: s(0).split('|').filter_map(link).collect(), ..Sight::default() };
+            let l = inquiry::results(&w, &mut Default::default());
+            Some(l.into_iter().map(|f| format!("{}={}", f.title, f.url)).collect::<Vec<_>>().join("|")).filter(|l| !l.is_empty())
         }
         "só o plano" => preview::only(s(0)),
         "passo limpo" => preview::clean(s(0)),

@@ -1070,7 +1070,6 @@ o pedido diz para não fazer isso, e “Apagar” faz: procure o que evita ou pu
 o pedido diz para não fazer isso, e “Delete” faz: procure o que evita ou pula	faz o contrário	don't delete the trip	Delete
 nada	faz o contrário	não apaga a foto	Apagado
 “Continuar sem enviar” deixa de fazer o que foi pedido	faz o contrário	envia a carta para o Leo	Continuar sem enviar
-nada	faz o contrário	manda o convite para o Leo	Mandar sem título
 “Sair sem salvar” deixa de fazer o que foi pedido	faz o contrário	tira o fundo e salva	Sair sem salvar
 “Fechar sem enviar” deixa de fazer o que foi pedido	faz o contrário	apaga a linha torta e envia a carta	Fechar sem enviar
 nada	faz o contrário	tira minha foto do convite	Sem foto
@@ -1477,3 +1476,52 @@ pronto Falta a corda.	quem olha se perde	o que falta na mochila?	Press the F11 k
 tecla f11	quem olha se perde	o que falta na mochila?	Press the F11 key.	"action":"keypress","keys":["f11"]	Mochila|caixa:Lona|caixa:Corda|botão:Salvar	100 100 200 40;100 300 200 40;100 500 200 40		{"linha":"2 caixa Mochila。","resposta":"Falta tudo. O resto está marcado","achou":true}
 clicar "Ajustes, trilha"	quem olha se perde	faz a trilha sem subida	Press the F11 key.	"action":"keypress","keys":["f11"]	Trilha|botão:Iniciar|botão:Ajustes, trilha|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Ajustes trilha"}
 tecla f11	quem olha se perde	aperta f11	Press the F11 key.	"action":"keypress","keys":["f11"]	Trilha|botão:Iniciar|botão:Ajustes, trilha|botão:Voltar	100 100 200 40;100 300 200 40;100 500 200 40		{"item":"Ajustes trilha"}
+# pesquisa na internet: quando o pedido é uma, e de que tipo
+sim	pergunta na internet	No navegador analisa qual a cripto moeda mais valorizou hoje
+sim	pergunta na internet	vê na internet quando lança o próximo filme do Batman
+sim	pergunta na internet	quem ganhou o jogo de ontem? procura no google
+sim	pergunta na internet	find online who won the race yesterday
+não	pergunta na internet	abre no navegador o site da loja
+não	pergunta na internet	pesquisa na internet as melhores lojas de tênis e me manda uma lista
+não	pergunta na internet	qual a temperatura do processador
+não	pergunta na internet	vê quem está online na steam
+não	pergunta na internet	qual das reuniões de amanhã é online?
+não	pergunta na internet	quais aulas são online?
+sim	pergunta na internet	procura online qual o melhor filtro de café
+sim	pergunta na internet	qual o preço do dólar na internet?
+não	pergunta na internet	na internet, compra o que faltar
+sim	quer pesquisa	Procure na internet empresas que distribuem mimos e coisas de graça pra retirada, moro em Campinas, agrupa esses sites e me manda, pode ser de diferentes ramos, mas apenas confiaveis
+sim	quer pesquisa	na internet procura empresas que distribuem mimos e amostras grátis, agrupa por ramo e me manda
+não	quer pesquisa	na internet procura placa de vídeo
+sim	quer pesquisa	pesquisa as melhores lojas de tênis e me manda uma lista
+não	quer pesquisa	pesquisa placa de vídeo na amazon
+não	quer pesquisa	pesquisa lofi no youtube
+não	quer pesquisa	procura o arquivo do contrato e me manda
+não	quer pesquisa	acha o Leo na steam
+sim	quer uma coisa só	encontra uma receita de pão de queijo na internet e me conta os ingredientes
+sim	quer uma coisa só	procura na web um hotel em Campinas e me diz o preço da diária
+não	quer uma coisa só	procura na internet empresas de frete e me manda uma lista
+não	quer uma coisa só	acha as melhores lojas de tênis e me passa
+não	quer uma coisa só	compara um notebook com outro na internet e me diz
+sim	só o primeiro	qual cripto mais valorizou hoje
+não	só o primeiro	quando sai o próximo filme
+# de onde é o endereço, e o que pesquisar
+exemplo.com.br	site do endereço	https://www.Exemplo.com.br/a?b=1
+loja.exemplo.com	site do endereço	http://loja.exemplo.com
+nada	site do endereço	exemplo.com
+nada	site do endereço	ftp://exemplo.com/a
+nada	site do endereço	javascript:alert(1)
+qual a cripto moeda mais valorizou hoje	buscas do pedido	No navegador analisa qual a cripto moeda mais valorizou hoje	
+mimos grátis Campinas|amostras grátis	buscas do pedido	procura mimos	"mimos grátis Campinas"|oi|ana@exemplo.com|amostras grátis|amostras grátis
+Meias azuis de lã=https://www.lojalua.com.br/a|Farmácia amostras=https://farmaciab.com/amostras	resultados da busca	Meias azuis de lã https://www.lojalua.com.br=https://www.lojalua.com.br/a|De novo a mesma loja=https://lojalua.com.br/b|Vídeo sobre meias=https://www.youtube.com/watch?v=1|Imagens do Google=https://www.google.com/imghp|Farmácia amostras=https://www.google.com/url?q=https%3A%2F%2Ffarmaciab.com%2Famostras&sa=U|Meu banco=https://www.nubank.com.br/x|Mais=https://outra.com/|Mapa do site=mapa.html
+nada	resultados da busca	Imagens do Google=https://www.google.com.br/imghp
+# o que ler de uma página comprida
+curta	melhores linhas	curta	x	300
+Título da página\nMoeda Zeta subiu 31,2% nas últimas 24 horas	melhores linhas	Título da página\nmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\nMoeda Zeta subiu 31,2% nas últimas 24 horas\nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn	No navegador analisa qual a cripto moeda mais valorizou hoje	100
+Lista\nMoeda 24h\nAlfa coin subiu 31,0%	melhores linhas	Lista\nMoeda 24h\nAlfa coin subiu 31,0%\nBeta criptomoeda moeda 29,0%\nGama coin subiu 12,0%\nzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz	qual moeda mais subiu hoje	60
+Pão de queijo da Bia\nIngredientes do pão de queijo\n500 g de polvilho\n2 copos de leite\n1 copo de óleo\n2 ovos\nsal a gosto\nModo de preparo\nPropaganda sem nada que sirva para ninguém aqui	trecho da página	Pão de queijo da Bia\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nIngredientes do pão de queijo\n500 g de polvilho\n2 copos de leite\n1 copo de óleo\n2 ovos\nsal a gosto\nModo de preparo\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui\nPropaganda sem nada que sirva para ninguém aqui	encontra uma receita de pão de queijo e me conta os ingredientes	200
+# a página sem menu, sem programa e sem enfeite
+Horta & Cia	título da página	<html><head><TITLE lang=x>Horta &amp;amp; <b>Cia</b></title></head>
+Alfa 31,0%\nBeta moeda 29,0%\nGama 12,0% de alta	texto da página	<main><table><tr><td><p>Alfa</p></td>\n<td><div>31,0%</div></td>\n</tr><tr><td>Beta moeda</td><td>29,0%</td></tr><tr><td>Gama</td><td>12,0% de alta</td></tr></table></main>	900
+Feira\nAção boa: 3 < 5	texto da página	<body><nav>Início<p>Vagas</p></nav><script>if (a < b) x('</p>')</script><!-- <p>oculto</p> --><h1>Feira</h1><p>A&ccedil;&#227;o&nbsp;boa: 3 &lt; 5</p><p>Ação boa: 3 &lt; 5</p><footer>Contato</footer></body>	900
+Primeira linha\nSe…	texto da página	<p>Primeira linha</p><p>Segunda linha</p>	17

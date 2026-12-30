@@ -233,7 +233,8 @@ fn spot(t: &Thing) -> Option<Spot> {
         (.., Some(true)) => Some("aberto"),
         _ => None,
     };
-    Some(Spot { kind: kind.to_owned(), name: name.clone(), value, secret, off: t.off, mark: mark.map(str::to_owned), place: area(t.place) })
+    let url = t.value.clone().filter(|v| kind == "link" && v.starts_with("http")).unwrap_or_default();
+    Some(Spot { kind: kind.to_owned(), name: name.clone(), value, secret, off: t.off, mark: mark.map(str::to_owned), url, place: area(t.place) })
 }
 
 /// The field where a browser has the address of the page.
