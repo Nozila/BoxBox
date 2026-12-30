@@ -20,5 +20,15 @@ namespace BoxBox
             foreach (string s in new string[] { "javascript:alert(1)", " JavaScript: alert(1)", "data:text/html,oi", "file:///C:/Users", "nubank.com.br", "https://lojalua.com.br/a", "exemplo.com/jogo.exe" }) Check("digitado na barra, vale a mesma trava de abrir: " + s, judge(s, 0) == "No"); foreach (string s in new string[] { "javascript:alert(1)", "data:text/html,oi", "file:///C:/Users" }) Check("e com o cursor já nela: " + s, judge(s, -1) == "No");
             Check("o que é busca, endereço comum ou texto de uma página segue", judge("bolo de milho", 0) == "Go" && judge("exemplo.com/horta", 0) == "Go" && judge("chrome://downloads", 0) == "Go" && judge("Data: 12/03", -1) == "Go" && judge("nubank.com.br", 1) == "Go" && judge("javascript: aula 2", 1) == "Go");
         }
+        /// The words of a setting of Windows in a request that is about something else.
+        static void Setting6_()
+        {
+            Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); try
+            {
+                Table("ajuste do Windows só quando é ele que vai mudar", new string[] { "liga a luz noturna|nightlight", "por favor, desliga o wifi|network-wifi", "você pode ligar o bluetooth|bluetooth", "quero trocar meu papel de parede para uma foto azul|personalization-background", "conecta o bluetooth no fone|bluetooth", "deixa a luz noturna do windows ligada|nightlight", "abre as fotos e ativa o modo avião|network-airplanemode", "muda a cor da barra de tarefas|taskbar", "ativa a área de transferência|clipboard", "turn on the night light|nightlight",
+                    "responde para a Ana que o wifi está desligado|não", "manda para o Leo: liga o wifi|não", "escreve que o bluetooth não liga|não", "muda o papel de parede da conversa com a Ana|não", "ativa o não perturbe no grupo da família|não", "coloca o link na área de transferência|não", "coloca essa foto de papel de parede|não", "muda o nome da rede wifi|não", "cria um texto sobre papel de parede e coloca o título Lua|não" }, delegate(string s) { Step p = Direct.Panel(s, null); return p == null ? "não" : p.Target.Replace("ms-settings:", ""); });
+            }
+            finally { Apps.Source = had; Apps.Forget(); }
+        }
     }
 }

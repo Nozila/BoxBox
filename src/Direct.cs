@@ -34,12 +34,19 @@ namespace BoxBox
 
         /// Things that have a screen of their own in Windows and a name that means nothing else.
         static readonly string[] Plain_ = { "bluetooth", "wifi", "wi-fi", "wi fi", "papel de parede", "luz noturna", "night light", "nao perturbe", "nao incomodar", "modo aviao", "barra de tarefas", "tela de bloqueio", "windows update", "area de transferencia", "aplicativos padrao", "programas padrao" };
+        const string Turns_ = @"(?:lig|deslig|ativ|desativ|configur|ajust)(?:a|e|ue|ar)|turn|set", Sets_ = Turns_ + @"|(?:mud|troc|troqu|coloc|coloqu|conect|desconect|escond|mostr)(?:a|e|ue|ar)|bot[ae]|botar|poe|por|ponha|tir[ae]|tirar|deix[ae]|deixar|change";
+        /// Is it the setting that is to be changed, and here? The order comes first and the name is what it is about: "responde que o wifi está desligado", "muda o papel de parede da conversa" and "coloca o link na área de transferência" only have the words.
+        static bool Its(string t, string name)
+        {
+            Match m = Regex.Match(t, @"(?:^\W*|\b(?:e|favor|pode|poderia|consegue|voce|quero|queria|preciso|agora|box|please|you),? )(?:me )?(?:" + (name == "area de transferencia" ? Turns_ : Sets_) + @") (?:(?:o|os|a|as|um|uma|outro|outra|meu|minha|esse|essa|este|esta|no|na|em|modo|cor|cores|de|do|da|on|off|the|my|pra|para|mim) ){0,5}" + Regex.Escape(name) + @"\b(.*)$"); if (!m.Success) return false;
+            return !Regex.IsMatch(m.Groups[1].Value, @"^ (?:d[aeo]s?|dess[ea]|dest[ea]|n[ao]s?|ness[ea]|nest[ea]|of|in) (?!(?:(?:meu|minha|the|my) )?(?:windows|pc|computador|notebook|note|laptop|maquina|sistema|computer|area de trabalho|desktop|fones?|headset|caixa|caixinha|mouse|teclado|controle)\b)");
+        }
         /// "liga a luz noturna": the screen of Windows that has it, before looking for it in whatever is open. null when what is in front already speaks of it, when the request names a program or another device, or when it is about finding something and not about setting it.
         internal static Step Panel(string request, Sight now)
         {
-            if (!Method.On("direto")) return null; string t = Talk.Plain(request ?? ""), found = null, name = null; if (!Regex.IsMatch(t, @"\b(?:lig|deslig|ativ|desativ|mud|troc|troqu|coloc|coloqu|configur|ajust|conect|desconect|escond|mostr)(?:a|e|ue|ar|r|ad[oa])\b|\b(?:bot[ae]|poe|ponha|tir[ae]|deix[ae]|turn|set|change)\b") || Regex.IsMatch(t, @"\b(?:procur\w*|pesquis\w*|busc\w*|busque|ach[ae]|baix\w*|download|sites?|google|internet|celular|telefone|tv|televisao|carro|iphone|android|tablet|roteador|jogo|video)\b|https?:")) return null;
+            if (!Method.On("direto")) return null; string t = Talk.Plain(request ?? ""), found = null, name = null; if (Regex.IsMatch(t, @"\b(?:procur\w*|pesquis\w*|busc\w*|busque|ach[ae]|baix\w*|download|sites?|google|internet|celular|telefone|tv|televisao|carro|iphone|android|tablet|roteador|jogo|video)\b|https?:")) return null;
             foreach (string p in Plain_) if (Regex.IsMatch(t, @"\b" + Regex.Escape(p) + @"\b")) { string to = Apps.Panel("configuracoes de " + p); if (to == null) continue; if (found != null && found != to) return null; found = to; name = p; } if (found == null || Apps.Named(request).Count > 0) return null;
-            if (now != null && now.Shut == null) { List<string> w = Talk.Words(name); Predicate<string> says = delegate(string x) { List<string> has = Talk.Words(Talk.Plain(x ?? "")); return w.TrueForAll(delegate(string y) { return y == "de" || has.Contains(y); }); }; if (says(now.Title) || now.Spots.Exists(delegate(Spot x) { return says(x.Name); })) return null; } return new Step("abrir", found, null);
+            if (!Its(t, name)) return null; if (now != null && now.Shut == null) { List<string> w = Talk.Words(name); Predicate<string> says = delegate(string x) { List<string> has = Talk.Words(Talk.Plain(x ?? "")); return w.TrueForAll(delegate(string y) { return y == "de" || has.Contains(y); }); }; if (says(now.Title) || now.Spots.Exists(delegate(Spot x) { return says(x.Name); })) return null; } return new Step("abrir", found, null);
         }
 
         // ---- how each site searches, learned from the address it went to
