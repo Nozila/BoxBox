@@ -615,6 +615,11 @@ const EN = {
   "O Box Box escolhe pela rede.": "Box Box chooses by the network.",
   "Letras sempre limpas. Se a rede apertar, a imagem anda mais devagar.": "Letters always clean. If the network gets tight, the picture moves more slowly.",
   "Menos atraso em rede ruim. A imagem fica mais simples enquanto se move.": "Less delay on a poor network. The picture gets simpler while it moves.",
+  "Só olhar": "Just watch",
+  "Ver e dar zoom, sem mexer em nada": "See and zoom, without touching anything",
+  "Só olhando. Nada do que você toca mexe no computador.": "Just watching. Nothing you touch moves the computer.",
+  "Você voltou a usar o mouse e o teclado.": "You are back to using the mouse and the keyboard.",
+  "Só olhando. Deslize para mover a imagem, pinça para o zoom.": "Just watching. Slide to move the picture, pinch to zoom.",
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';
