@@ -110,5 +110,10 @@ namespace BoxBox
         {
             int most = Film.Longest; string f = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid() + ".mp4"); try { Film.Longest = 2; Film.Make(Deck.Parse("# Um\n## Dois\nx\n## Três\ny"), f, null, null, null); string cut = Film.Lacks(), again = Film.Lacks(); System.IO.File.Delete(f); Film.Longest = most; Film.Make(Deck.Parse("# Um"), f, null, null, null); Check("vídeo que passou do limite conta quantos slides ficaram de fora:" + cut, cut.Contains(": 2.") && again == "" && Film.Lacks() == ""); } finally { Film.Longest = most; try { System.IO.File.Delete(f); } catch (System.IO.IOException) { } }
         }
+        /// The recogniser of voice is there and does not open.
+        static void Pieces7_()
+        {
+            Func<short[], string> hear = Own.Hear; Func<long> room = Own.Room; try { Own.Room = delegate { return -1; }; Own.Hear = delegate { throw new EntryPointNotFoundException("x"); }; Check("reconhecedor com defeito vira aviso, e não fecha o programa ao gravar a própria voz", (Own.Keep(Talk_(Own.Hertz, 8, 5000, 20), "a", new string[] { "a" }, true) ?? "").StartsWith("O reconhecimento de voz não abriu")); } finally { Own.Hear = hear; Own.Room = room; }
+        }
     }
 }
