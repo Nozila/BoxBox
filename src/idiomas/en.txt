@@ -847,7 +847,6 @@ Alisa as bordas da imagem inteira.	Smooths the edges of the whole image.
 Alta qualidade	High quality
 Alto	High
 Alto desempenho	High performance
-Amarelo	Yellow
 Ampliar	Enlarge
 Anexar	Attach
 Anexar arquivo ou imagem	Attach a file or picture
@@ -922,7 +921,6 @@ Arquivo criado: 	File created:
 Arrastando 	Dragging 
 Arrastar “	Drag “
 Arraste a foto para dentro do álbum	Drag the photo into the album
-As cores mudam com a paleta, em Ajustes. No overlay você pode escolher outras.	Colors change with the palette, in Settings. You can pick others for the overlay.
 As cores se misturam devagar, sem repetir um padrão.	Colors blend slowly, without repeating a pattern.
 As dicas aparecem na tela enquanto você conversa.	Tips appear on the screen while you talk.
 As lojas não responderam agora. Tente daqui a pouco.	The stores did not answer right now. Try again in a while.
@@ -1039,7 +1037,6 @@ Chamando o carteiro…	Calling the relay…
 Chamar	Calling
 Chamar agora	Call it now
 Chamar o agente	Call the agent
-Champanhe	Champagne
 Chave	Key
 Chave apagada.	Key deleted.
 Chave da IA	AI key
@@ -1119,7 +1116,6 @@ Começou. O andamento aparece na tela; não diga que terminou.	Started. Progress
 Como a NVIDIA: 	Like NVIDIA: 
 Como está o PC?	How is the PC?
 Como no rádio da corrida: curto, preciso, primeiro o que importa.	Like the race radio: short, precise, what matters first.
-Como o Box Box aparece na barra de tarefas	How Box Box looks on the taskbar
 Como um amigo: leve, com humor e gíria na medida.	Like a friend: light, with humor and slang in the right measure.
 Compactados	Archives
 Comparado	Compared
@@ -1182,12 +1178,10 @@ Copiar o convite	Copy the invitation
 Copiar o resultado	Copy the result
 Cor 	Color 
 Cor da placa	Card color
-Cor do FPS e do gráfico	FPS and chart color
 Cor do processador	Processor color
 Cor do programa	Program color
 Cor do texto	Text color
 Cor fixa	Solid color
-Cores	Colors
 Cores e brilho	Colors and brightness
 Cores e efeitos por zona	Colors and effects by zone
 Corrigir as horas de jogo	Correct the playtime
@@ -1410,7 +1404,6 @@ Escolha quem pensa	Choose who thinks
 Escolha uma pasta, não o disco inteiro.	Choose a folder, not the whole disk.
 Escolher a IA	Choose the AI
 Escolher a imagem de 	Choose the image for 
-Escolher as cores	Choose the colors
 Escolher o programa	Choose the program
 Escolher o programa do jogo	Choose the game's program
 Escolher o servidor	Choose the server
@@ -1604,7 +1597,6 @@ Fechando o Box Box	Closing Box Box
 Fechar	Close
 Fechar 	Close 
 Fechar a janela. O Box Box continua na barra de tarefas.	Close the window. Box Box stays on the taskbar.
-Fechar a legenda	Close the legend
 Fechar mesmo?	Really close it?
 Fechar o mercado	Finish shopping
 Fechar programas antes de jogar deve ajudar.	Closing programs before playing should help.
@@ -1660,7 +1652,6 @@ Gastos	Expenses
 Gastos do mês	Expenses this month
 Gastos do mês: 	Spending this month: 
 Gatilho criado: aviso quando ouvir 	Trigger created: I'll tell you when I hear 
-Gelo	Ice
 Geral	General
 Geração de quadros	Frame generation
 Gravando 	Recording 
@@ -1838,8 +1829,6 @@ Ligue na tomada para ter potência cheia.	Plug it in for full power.
 Ligue o carregador original direto na tomada.	Plug the original charger straight into the wall.
 Ligue o carregador para fazer o teste.	Plug in the charger to run the test.
 Ligue o microfone para ensinar.	Turn on the microphone to teach it.
-Lilás	Lilac
-Lima	Lime
 Limita	Limited by
 Limite	Limit
 Limite de 	Limit of 
@@ -1921,7 +1910,6 @@ Mensagem direta com um bot no servidor da sua equipe.	Direct message with a bot 
 Mensagem direta com um bot só seu.	Direct message with a bot that is only yours.
 Mensagem enviada para Rafael Lima.	Message sent to Rafael Lima.
 Mensagem para o Box Box	Message to Box Box
-Menta	Mint
 Mercado	Groceries
 Mercado aberto. Vá dizendo o que pega, assim: arroz 5 quilos 25 reais. Eu somo e aviso o que rende mais.	Market open. Tell me what you pick up, like this: rice 5 kilos 25 reais. I add it up and tell you what gives you more for your money.
 Mercado fechado, sem nada anotado.	Shopping finished, with nothing noted.
@@ -2720,7 +2708,6 @@ Planejando	Planning
 Planilha 	Sheet 
 Planilhas	Spreadsheets
 Plano de energia	Power plan
-Pneu	Tire
 Pode causar travadas.	It can cause stutter.
 Pode falar.	Go ahead.
 Pode falar. Anoto por 30 segundos.	Go ahead. I take notes for 30 seconds.
@@ -3586,7 +3573,6 @@ você	you
 À noite	At night
 Álbum	Album
 Área de trabalho	Desktop
-É a cor que você escolheu em Personalizar.	This is the color you picked in Personalize.
 É a mais alta que a tela aceita nesta resolução.	This is the highest the screen supports at this resolution.
 É a sua melhor média entre 	It is your best average among 
 É bem mais do que seria coincidência.	That is far more than coincidence would explain.
@@ -7222,8 +7208,6 @@ Me lembra de pausar em 40 minutos	Remind me to take a break in 40 minutes
 Nada pendente.	Nothing pending.
 Vai até 	Until 
 Versão e idioma	Version and language
-As cores e a forma do assistente, aqui e na barra de tarefas.	The colours and the shape of the assistant, here and on the taskbar.
-Do seu jeito	Your way
 Onde ficam os seus dados, e quando o Box Box usa a internet.	Where your data is kept, and when Box Box uses the internet.
 Só neste computador	Only on this computer
 A volta de um minuto pelo programa, e como apoiar.	The one-minute lap through the program, and how to support it.
@@ -8341,3 +8325,6 @@ Dormindo	Sleeping
 Engasgo no jogo	Stutter in the game
 Contente	Happy
 Ouvindo	Listening
+O amarelo do Box Box.	The yellow of Box Box.
+No overlay, as cores do processador e da placa podem ser outras.	In the overlay, the processor and graphics card colors can be different.
+Nas telas, sobre o jogo e na faixa do pneu.	On the pages, over the game and on the band of the tire.

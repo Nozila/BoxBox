@@ -398,7 +398,7 @@ namespace BoxBox
         }
     }
 
-    /// The program's own icon, drawn in the shape and colors that the user chose: near the clock, on the window and on the shortcuts.
+    /// The program's own icon, drawn by the same code as the face: near the clock, on the window and on the shortcuts.
     /// The picture inside the program file itself is fixed, made by tools\icone.ps1.
     static class Icons
     {
@@ -414,12 +414,12 @@ namespace BoxBox
             List<byte[]> all = new List<byte[]>(); foreach (int n in sizes) using (System.Drawing.Bitmap b = Draw(n, shape, palette)) using (MemoryStream m = new MemoryStream()) { b.Save(m, System.Drawing.Imaging.ImageFormat.Png); all.Add(m.ToArray()); }
             using (MemoryStream m = new MemoryStream()) using (BinaryWriter w = new BinaryWriter(m)) { w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)sizes.Length); int at = 6 + 16 * sizes.Length; for (int i = 0; i < sizes.Length; i++) { w.Write((byte)sizes[i]); w.Write((byte)sizes[i]); w.Write((ushort)0); w.Write((ushort)1); w.Write((ushort)32); w.Write((uint)all[i].Length); w.Write((uint)at); at += all[i].Length; } foreach (byte[] b in all) w.Write(b); w.Flush(); return m.ToArray(); }
         }
-        static string Name(string shape, string palette) { return "boxbox-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-" + shape + "-" + palette + ".ico"; }
+        static string Name() { return "boxbox-" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "-caixas.ico"; } // the last word changes when the drawing does
         /// Explorer remembers the picture of a program by its place on the disk and keeps showing the old one after a change. A picture in a
         /// file with a new name has no memory to fight, so the shortcuts point to it. Only shortcuts to this very program are touched.
         public static void Fresh(string folder, string shape, string palette)
         {
-            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, Name(shape, palette)); if (File.Exists(made)) return;
+            string exe = Assembly.GetExecutingAssembly().Location, made = Path.Combine(folder, Name()); if (File.Exists(made)) return;
             Thread t = new Thread(delegate()
             {
                 try
