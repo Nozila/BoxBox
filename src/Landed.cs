@@ -77,7 +77,21 @@ namespace BoxBox
         /// "Sopa em vez de macarrão", and the button only takes away, with another one beside it that changes one thing for another. That one, or null.
         internal static string Swap(string request, string label, IEnumerable<string> others)
         {
+            if (Regex.IsMatch(Talk.Plain(label ?? "").Trim(), @"^(?:inserir|adicionar|incluir|criar|nov[oa]|insert|add|create|new)\b") && Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:som(?:e|ir) com|acab(?:a|e|ar) com|tir(?:a|e|ar)|remov(?:a|e|er)|apag(?:a|ue|ar)|exclu(?:a|i|ir)|elimin(?:a|e|ar)|get rid of|remove|delete)\b") && !Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:p[oô]e|ponha|bot(?:a|e)|coloc(?:a|que|ar)|inclu\w+|insir\w+|inser\w+|adicion\w+|cri(?:a|e|ar)|nov[oa]s?|add|insert|create|new|put)\b")) { List<string> want = Talk.Words(request); foreach (string o in others) { List<string> w = Talk.Words(o ?? ""); if (w.Count > 1 && Regex.IsMatch(w[0], "^(?:tirar|remover|apagar|excluir|eliminar|deletar|remove|delete|erase)$") && w.Exists(delegate(string x) { return x != w[0] && x.Length > 3 && want.Contains(x); })) return o; } return null; }
             if (!Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:em vez d[eoa]s?|no lugar d[eoa]s?|instead of|rather than|(?:troc|substitu|replac)\w* .+ (?:por|pel[oa]|with|by))\b") || !Regex.IsMatch(Talk.Plain(label ?? "").Trim(), @"^(?:tirar|remover|apagar|excluir|deletar|remove|delete|erase)\b")) return null; foreach (string o in others) if (Regex.IsMatch(Talk.Plain(o ?? "").Trim(), @"^(?:trocar|mudar|substituir|alterar|change|replace|swap)\b")) return o; return null;
+        }
+        static readonly Regex Kept_ = new Regex(@"\b(?:aplicad|salv[ao]|enviad|guardad|gravad|concluid|atualizad|applied|saved|sent|updated)\w*\b");
+        /// "Acaba com essa vibração": "Aplicar" was pressed and a new line says "Alterações aplicadas: vibração desligada". That line, or null when it says that it failed, or that it went the other way.
+        internal static string Applied(string request, string pressed, ICollection<string> was, string screen)
+        {
+            if (pressed == null || was == null || Runner.Asks(request) || Wits.Then(request) != null || !Regex.IsMatch(Talk.Plain(pressed).Trim(), @"^(?:aplicar|salvar|confirmar|concluir|guardar|gravar|enviar|ok|apply|save|confirm|done|send)\b")) return null; List<string> ask = Talk.Words(Wanted(request)).FindAll(delegate(string w) { return w.Length > 4; }); int way = Wits.Toward(request);
+            foreach (string line in Rows(screen)) { string p = Talk.Plain(line); if (was.Contains(line) || !Kept_.IsMatch(p) || Regex.IsMatch(p, @"\b(?:nao|sem|erro|falh\w+|not|error|failed)\b") || way > 0 && Regex.IsMatch(p, @"\b(?:deslig|desativ)\w+|\boff\b") || way < 0 && Regex.IsMatch(p, @"\b(?:ligad|ativad)\w*|\bon\b")) continue; if (Talk.Words(line).Exists(delegate(string w) { return w.Length > 4 && !Kept_.IsMatch(w) && ask.Exists(delegate(string a) { return Wits.Twin_(a, w); }); })) return line; } return null;
+        }
+        /// "Quem vai cantar o solo?", with "Regência: Ana" and "Solo: Helena": the line that has the very name of what was asked. Only one can have it.
+        internal static string Role(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""); if (!Regex.IsMatch(t, @"^\W*(?:e )?(?:quem|who)\b") || Regex.IsMatch(t, @"\b(?:nao|not|mais|menos|most|least)\b")) return null; List<string> ask = Talk.Words(t); string one = null; int rows = 0;
+            foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (\p{L}[\p{L} ]{2,30}): (\p{Lu}[\p{L} ]{1,40})\s*$")) { rows++; List<string> l = Talk.Words(m.Groups[1].Value).FindAll(delegate(string w) { return !Small.IsMatch(w); }); if (l.Count == 0 || !l.TrueForAll(delegate(string w) { return ask.Contains(w); })) continue; if (one != null) return null; one = m.Groups[1].Value + ": " + m.Groups[2].Value.Trim(); } return rows < 2 ? null : one;
         }
         /// "Tira a falta da Helena", and the line still says "Helena, falta justificada": what had to go is there, beside the name. That line, or null.
         internal static string Still(string request, string screen)
@@ -99,7 +113,16 @@ namespace BoxBox
         /// "Vai ter intérprete na palestra de abertura?", and the list has "Palestra de abertura, 09:00": the answer is inside. The only one that says two words of the question, and that was not opened yet.
         internal static Spot Inside(string request, Sight seen, Predicate<string> past)
         {
-            if (seen == null || seen.Shut != null || !Runner.Asks(request)) return null; List<string> ask = Talk.Words(request ?? "").FindAll(delegate(string w) { return w.Length > 3; }); Spot best = null; int most = 1; bool tie = false;
+            return seen == null || seen.Shut != null || !Runner.Asks(request) ? null : Named_(request, seen, past);
+        }
+        /// "Encerra a votação da fachada", in front of a list with "Cor da fachada, aberta" and with no button that does it: it is inside that line. The line, or null.
+        internal static string Entry(string request, Sight seen, Predicate<string> past)
+        {
+            if (seen == null || seen.Shut != null || Runner.Asks(request)) return null; List<string> all = Talk.Words(request ?? ""); if (seen.Spots.Exists(delegate(Spot x) { if (x.Off || x.Kind != "botão" && x.Kind != "menu") return false; List<string> w = Talk.Words(x.Name ?? ""); return w.Count > 0 && w[0].Length > 3 && all.Exists(delegate(string a) { return a.Length > 3 && a.Substring(0, 4) == w[0].Substring(0, 4); }); })) return null; Spot s = Named_(request, seen, past); return s == null ? null : s.Name;
+        }
+        static Spot Named_(string request, Sight seen, Predicate<string> past)
+        {
+            List<string> ask = Talk.Words(request ?? "").FindAll(delegate(string w) { return w.Length > 3; }); Spot best = null; int most = 1; bool tie = false;
             foreach (Spot x in seen.Spots) { if (x.Off || string.IsNullOrEmpty(x.Name) || x.Kind != "item" && x.Kind != "link" && x.Kind != "aba" || past(x.Name)) continue; HashSet<string> same = new HashSet<string>(); foreach (string w in Talk.Words(x.Name)) if (w.Length > 3 && ask.Exists(delegate(string a) { return Wits.Twin_(a, w); })) same.Add(w); if (same.Count < 2 || same.Count < most) continue; tie = same.Count == most && best != null; most = same.Count; best = x; } return tie ? null : best;
         }
         static readonly Regex Day = new Regex(@"(?<![\d/])(\d{1,2})/(\d{1,2})(?:/(\d{4}))?(?![\d/])");
