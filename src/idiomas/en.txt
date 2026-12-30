@@ -10418,7 +10418,7 @@ Em partes	In parts
 Visto	Seen
 Foi por nada	It was nothing
 Pôr de volta para ver	Put back to review
-Ver ao vivo	Watch live
+Ver ao vivo	Live
 Sai da fila, e o próximo aparece.	It leaves the queue, and the next one shows up.
 Sem vigiar	Not watching
 As outras, agora	The others, now
