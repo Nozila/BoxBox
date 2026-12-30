@@ -80,16 +80,25 @@ namespace BoxBox
         }
 
         // ---- driver
-        DriverNews news; bool asking;
+        DriverNews news; bool asking, newsRead; string newsAt;
+        /// Once a day by itself, when the page of the card is open. The last answer is shown meanwhile.
+        void NewsAlone_()
+        {
+            if (example) return; DateTime now = DateTime.Now; if (!newsRead) { newsRead = true; Unasked.Turn t = Unasked.Get(Folder, "nvidia"); if (news == null && (news = DriverNews.Back(Unasked.Last(t, now))) != null) newsAt = t.Had; } if (!asking && Alone_("nvidia", 24)) AskNews(true);
+        }
+        void AskNews(bool alone)
+        {
+            asking = true; string at = Folder; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n; try { n = DriverNews.Ask(DriverNews.Chip()); } catch (Exception) { n = new DriverNews { Problem = Lang.T("A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.") }; } if (n.Problem == null) Unasked.Got(at, "nvidia", n.Kept, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; if (n.Problem == null || !alone || news == null) { news = n; newsAt = n.Problem == null ? Store.Stamp(DateTime.Now) : null; } DriverText(); })); });
+        }
         void DriverText()
         {
-            DateTime since = DateTime.MinValue; string mine = example ? "621.47" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
-            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + Dated_(news.Date)) + (news.Size == null ? "" : ", " + news.Size) + "." : Lang.T("É o mais novo para esta placa.") + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
-            DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
+            DateTime since = DateTime.MinValue; string mine = example ? "621.47" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; if (!noNvidia) NewsAlone_(); Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
+            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? !example && Unasked.On(Folder) ? Lang.T("Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.") : Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + Dated_(news.Date)) + (news.Size == null ? "" : ", " + news.Size) + "." + Checked_(newsAt, DateTime.Now) : Lang.T("É o mais novo para esta placa.") + Checked_(newsAt, DateTime.Now) + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
+            DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; DateTime at = Store.Time(newsAt); bool fresh = !newer && news != null && news.Problem == null && at > DateTime.MinValue && (DateTime.Now - at).TotalHours < 24; b.Visibility = If(!asking && !fresh); b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
         }
         void DriverClick()
         {
-            if (news != null && news.Problem == null && news.Page != null && (string)Get<Button>("DriverGo").Content == Lang.T("Abrir na NVIDIA")) { try { System.Diagnostics.Process.Start(news.Page); } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu o navegador.")); } return; } asking = true; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n; try { n = DriverNews.Ask(DriverNews.Chip()); } catch (Exception) { n = new DriverNews { Problem = Lang.T("A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.") }; } Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; news = n; DriverText(); })); });
+            if (news != null && news.Problem == null && news.Page != null && (string)Get<Button>("DriverGo").Content == Lang.T("Abrir na NVIDIA")) { try { System.Diagnostics.Process.Start(news.Page); } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu o navegador.")); } return; } if (!asking && !example) AskNews(false);
         }
 
         void WirePages()
