@@ -69,7 +69,7 @@ namespace BoxBox
         void Search()
         {
             if (example || searching) return; searching = searched = true; Say("GamesBlankNote", Lang.T("Procurando nos discos.")); List<string> added = new List<string>(config.Games), refused = new List<string>(config.Refused);
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; bool lost = false, bare = false; try { l = Installed.All(added, refused); } catch (Exception) { lost = true; l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { bare = true; own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; searchLost = lost; ownedLost = bare; if (!lost || onDisk.Count == 0) onDisk = l; if (!bare || titles.Count == 0) Shelve(own, no); Say("GamesBlankNote", lost ? Lang.T("A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.") : l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; bool lost = false, bare = false; try { l = Installed.All(added, refused); } catch (Exception) { lost = true; l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { bare = true; own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; searchedAt = DateTime.Now; Get<Button>("SearchGames").Visibility = If(lost); searchLost = lost; ownedLost = bare; if (!lost || onDisk.Count == 0) onDisk = l; if (!bare || titles.Count == 0) Shelve(own, no); Say("GamesBlankNote", lost ? Lang.T("A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.") : l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
         }
         /// How to start a game: by its store when it has one, otherwise by its own program. null when its disk is away.
         string Starter(string key, GameInfo g)
@@ -138,6 +138,9 @@ namespace BoxBox
             troubles = bad;
         }
         internal bool faked; string troubleFile; string[] troubles = new string[0];
+        /// It was on the screen and the person moved on: that is having seen it. A window hidden by a new error does not count, or its report would go away unseen.
+        bool troubleRead;
+        void TroubleLeft_() { if (troubleRead && Window.IsVisible) { troubleRead = false; Seen(); } }
         void Seen()
         {
             if (example) return; try { string crash = Path.Combine(Folder, "erro-da-janela.txt"); if (File.Exists(crash)) { string old = Path.Combine(Folder, "erro-da-janela-visto.txt"); File.Copy(crash, old, true); File.Delete(crash); } else foreach (string b in troubles) { File.Copy(b, b + "-visto", true); File.Delete(b); } } catch (IOException) { } catch (UnauthorizedAccessException) { } Trouble();
@@ -145,7 +148,7 @@ namespace BoxBox
         void WireBlanks()
         {
             WireHours();            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
-            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
+            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Window.Closing += delegate { if (page == "now") TroubleLeft_(); }; Blanks(); Trouble();
         }
         /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.
         public static Window Oops(string error, Action again)
