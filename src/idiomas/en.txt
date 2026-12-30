@@ -10024,3 +10024,4 @@ Desliga ao abrir	Off when it opens
 Tela parada ou bloqueada	Idle or locked
 Nos dois ao mesmo tempo	On both at once
 Só no computador	Only on the computer
+O pedido fala deste, e não do outro.	The request is about this one, not the other.
