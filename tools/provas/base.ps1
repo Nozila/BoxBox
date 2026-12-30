@@ -17,7 +17,8 @@ public static class Mao {
   public static void Roda(int x, int y, int d) { SetCursorPos(x, y); Thread.Sleep(60); mouse_event(0x800, 0, 0, d, IntPtr.Zero); Thread.Sleep(200); }
   [StructLayout(LayoutKind.Sequential)] struct P { public int X, Y; } [DllImport("user32")] static extern IntPtr WindowFromPoint(P p); [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out int p); [DllImport("user32")] static extern bool IsIconic(IntPtr h); [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int n);
   public static int Dono(int x, int y) { P p; p.X = x; p.Y = y; int id; GetWindowThreadProcessId(WindowFromPoint(p), out id); return id; }
-  public static bool Frente(IntPtr h) { if (GetForegroundWindow() == h) return true; if (IsIconic(h)) ShowWindow(h, 9); Tecla(0x12, 0, 0); SetForegroundWindow(h); Tecla(0x12, 0, 2); Thread.Sleep(250); return GetForegroundWindow() == h; }
+  public static bool Frente(IntPtr h) { if (IsIconic(h)) ShowWindow(h, 9); Tecla(0x12, 0, 0); SetForegroundWindow(h); Tecla(0x12, 0, 2); SetWindowPos(h, IntPtr.Zero, 0, 0, 0, 0, 3); Thread.Sleep(250); return GetForegroundWindow() == h; }
+  [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr depois, int x, int y, int w, int a, uint f);
   delegate uint Aviso(IntPtr c, uint t, IntPtr s); [StructLayout(LayoutKind.Sequential)] struct Q { public Aviso C; public IntPtr X; } [DllImport("powrprof")] static extern uint PowerSettingRegisterNotification(ref Guid g, uint f, ref Q p, out IntPtr h); static Aviso ouve; static IntPtr alca; static volatile int tela = -1; [DllImport("user32")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   /// 1 acesa, 0 apagada, 2 escurecida, -1 o Windows não disse
   public static int Acesa() { if (ouve == null) { ouve = delegate(IntPtr c, uint t, IntPtr s) { if (s != IntPtr.Zero) tela = Marshal.ReadInt32(s, 20); return 0; }; Q p = new Q(); p.C = ouve; Guid g = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47"); PowerSettingRegisterNotification(ref g, 2, ref p, out alca); Thread.Sleep(300); } return tela; }
@@ -47,12 +48,12 @@ function Foto-Rapida($nome) { $script:rapida++; $b = [Windows.Forms.Screen]::Pri
 function Foto($nome) { [Mao]::Longe(); $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $b.Size); $g.Dispose(); $i.Save("$SAIDA\$nome.jpg", [Drawing.Imaging.ImageFormat]::Jpeg); $i.Dispose(); Guarda "$nome.txt" ((@(Ve | ForEach-Object { "$($_.Tipo)`t$($_.Nome)" }) | Select-Object -Unique) -join "`r`n") }
 
 # ---- o programa
-function Abre($pagina) { Start-Process "$CASA\BoxBox.exe" -ArgumentList $(if ($pagina) { "--page=$pagina" } else { '--page=talk' }) -WorkingDirectory $CASA; if (-not (Espera { @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' }).Count } 40)) { throw 'a janela do Box Box não abriu em 40 s' }; Start-Sleep 3; if (Acha '^Agora não$' 'Button') { [void](Clica '^Agora não$' 'Button'); Start-Sleep 1 } } # a volta de boas-vindas aparece uma vez em cada pasta nova
+function Abre($pagina) { Start-Process "$CASA\BoxBox.exe" -ArgumentList $(if ($pagina) { "--page=$pagina" } else { '--page=talk' }) -WorkingDirectory $CASA; if (-not (Espera { @(Janelas | Where-Object { $_.Current.Name -eq 'Box Box' }).Count } 40)) { throw 'a janela do Box Box não abriu em 40 s' }; Start-Sleep 3; if ($script:nova) { [void](Espera { Acha '^Agora não$' 'Button' } 15); $script:nova = $false; Start-Sleep 1 }; if (Acha '^Agora não$' 'Button') { [void](Clica '^Agora não$' 'Button'); Start-Sleep 1 } } # a volta de boas-vindas aparece uma vez em cada pasta nova
 function Vai($pagina) { Start-Process "$CASA\BoxBox.exe" -ArgumentList "--page=$pagina" -WorkingDirectory $CASA; Start-Sleep -Milliseconds 1500 }
 function Fecha { if (Get-Process BoxBox -ErrorAction SilentlyContinue) { Start-Process "$CASA\BoxBox.exe" -ArgumentList '--quit' -Wait; [void](Espera { -not (Get-Process BoxBox -ErrorAction SilentlyContinue) } 20); Get-Process BoxBox -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 } }
 function Casa-Nova($ia, $config) {
   Fecha; Remove-Item $CASA -Recurse -Force -ErrorAction SilentlyContinue; New-Item $CASA -ItemType Directory | Out-Null; Copy-Item "$RAIZ\BoxBox.exe" $CASA; $c = @{ Language = 'pt'; Agent = @{ Eyes = $true } }; if ($config) { foreach ($k in $config.Keys) { $c[$k] = $config[$k] } }; [IO.File]::WriteAllText("$CASA\boxbox.json", ($c | ConvertTo-Json -Depth 6), $utf)
-  if ($ia) { [IO.File]::WriteAllText("$CASA\ia.json", ($ia | ConvertTo-Json -Depth 6), $utf) }
+  $script:nova = $true; if ($ia) { [IO.File]::WriteAllText("$CASA\ia.json", ($ia | ConvertTo-Json -Depth 6), $utf) }
 }
 $DEMENTIRA = @{ Use = 'other'; Address = "$SERVE/v1/"; Models = @{ other = 'roteiro' } }
 function Roteiro($o, $em = $SERVE) { [void](Invoke-RestMethod "$em/roteiro" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes(($o | ConvertTo-Json -Depth 8))) -ContentType 'application/json') }
@@ -77,6 +78,10 @@ function Tela-Dita { (@(Ve | ForEach-Object Nome) | Select-Object -Unique) -join
 $ALVO = "$RAIZ\alvo-das-provas"
 function Quadro { Get-Process Quadro -ErrorAction SilentlyContinue | Stop-Process -Force; if (-not (Test-Path "$ALVO\Quadro.exe")) { New-Item $ALVO -ItemType Directory -Force | Out-Null; Add-Type -Path "$AQUI\Quadro.cs" -OutputAssembly "$ALVO\Quadro.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms, System.Drawing }; Remove-Item "$ALVO\quadro.txt" -ErrorAction SilentlyContinue; Start-Process "$ALVO\Quadro.exe"; if (-not (Espera { Feito 'abriu' } 15)) { throw 'o quadro não abriu' }; Start-Sleep 1 }
 function Feito($rx) { @((Le-Arquivo "$ALVO\quadro.txt") -split "`r`n" | Where-Object { $_ -match $rx }) }
+# A resposta de quem confere: só diz que está cumprido quando o que foi feito já aparece na lista de passos ou na tela.
+function Cumprido($se, $prova, $estado) { @{ campo = 'cumprido'; se = $se; valor = @{ prova = $prova; pediu = $estado; mostra = $estado; estado = $estado; cumprido = $true } } }
+# A última fala de cada lado na conversa aberta, e não o resumo que a lista ao lado mostra.
+function Aberta { (@(Ve | Where-Object { $_.R.X -gt 960 -and $_.R.Y -gt 200 -or $_.Nome -match '^Box Box: ' } | ForEach-Object Nome) | Select-Object -Unique) -join "`n" }
 function Agente { @(Pedidos | Where-Object { $_.tipo -eq 'agente' }) }
 function Sem-Quadro { Get-Process Quadro -ErrorAction SilentlyContinue | Stop-Process -Force }
 
@@ -86,7 +91,7 @@ function Confere($oque, $ok, $vi) { $s = $(if ($ok) { 'ok    ' } else { 'FALHA '
 function Anota($s) { Diz "      nota: $s"; [void]$script:item.Linhas.Add("nota  $s") }
 function Prova($n, $nome, [scriptblock]$faz, [switch]$Segue) { # Segue: continua na mesma pasta do item de antes
   $so = $(if ($env:SO_ESTES) { $env:SO_ESTES } elseif ("$env:MENSAGEM" -match '\[só ([\d ]+)\]') { $matches[1] }); if ($so -and ($so.Trim() -split '[ ,]+') -notcontains "$n") { return }; if ($env:PARTE -and ($env:PARTE -split ' ') -notcontains "$n") { return }
-  $script:item = @{ N = $n; Nome = $nome; Bom = $true; Linhas = (New-Object Collections.ArrayList) }; Diz "== $n. $nome"; Get-Process mspaint, notepad -ErrorAction SilentlyContinue | Stop-Process -Force; $antes = @(Pedidos).Count; if (-not $Segue) { Sem-Quadro; Casa-Nova $DEMENTIRA; Roteiro @{}; Abre 'talk' }
+  $script:item = @{ N = $n; Nome = $nome; Bom = $true; Linhas = (New-Object Collections.ArrayList) }; Diz "== $n. $nome"; Get-Process mspaint, notepad, SystemPropertiesPerformance -ErrorAction SilentlyContinue | Stop-Process -Force; $antes = @(Pedidos).Count; if (-not $Segue) { Sem-Quadro; Casa-Nova $DEMENTIRA; Roteiro @{}; Abre 'talk' }
   try { & $faz } catch { Confere "a prova foi até o fim" $false "$($_.Exception.Message) linha $($_.InvocationInfo.ScriptLineNumber)"; try { Foto "$n-parou" } catch { } }
   try { Guarda "$n-ia.json" ((@(Pedidos) | Select-Object -Skip $antes) | ConvertTo-Json -Depth 8) } catch { }
   foreach ($e in @(Get-ChildItem $CASA -Filter 'erro*.txt' -ErrorAction SilentlyContinue)) { Confere 'sem erro escrito pelo programa' $false $e.Name; Move-Item $e.FullName "$SAIDA\$n-$($e.Name)" -Force }

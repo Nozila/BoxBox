@@ -4,18 +4,18 @@ Diz "tela: $([Mao]::Tela(1920, 1080)), $([Windows.Forms.Screen]::PrimaryScreen.B
 $ia = Servidor 8765; $outra = Servidor 11434; $isca = 'http://127.0.0.1:11434' # a segunda fica no endereço do Ollama: ninguém a escolheu, e ela não pode ser usada
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1 # o terminal da máquina ficaria na frente
 $CONTA = 'Clica em Contar trinta vezes no Quadro da Marina e escreve o número da vez no Recado'
-function Conta-Muito($demora) { Roteiro @{ agente = @(1..30 | ForEach-Object { , @('motivo Falta contar mais', 'clicar {botão:Contar}', "escrever {campo:Recado} | vez $_") }); demora = $demora; conversa = @(@{ diz = 'Resposta sobre outra coisa.' }) } }
+function Conta-Muito($demora, $volta) { Roteiro @{ agente = @(1..30 | ForEach-Object { , @('motivo Falta contar mais', 'clicar {botão:Contar}', "escrever {campo:Recado} | vez $_") }); demora = $demora; conversa = @($(if ($volta) { @{ se = "^$volta\s*$"; usa = 'usar_computador'; com = @{ tarefa = $CONTA } } }), @{ diz = 'Resposta sobre outra coisa.' } | Where-Object { $_ }) } }
 try {
 
   Prova 60 'A IA agir, e não só dizer que está abrindo' {
     # A primeira resposta é a do defeito: diz que está abrindo e não manda abrir nada.
-    Roteiro @{ conversa = @(@{ diz = 'Está abrindo o Paint para você.' }); agente = @(@('pronto Está abrindo o Paint para você.'), @('motivo O Paint é o programa de pintura', 'abrir Paint')); fim = @('pronto O Paint está aberto.') }
+    Roteiro @{ conversa = @(@{ diz = 'Está abrindo o Paint para você.' }); agente = @(@('pronto Está abrindo o Paint para você.'), @('motivo O Paint é o programa de pintura', 'abrir Paint')); fim = @('pronto O Paint está aberto.'); formas = @(, (Cumprido 'Já feito:[\s\S]*abrir "?Paint' 'Untitled - Paint' 'O Paint está aberto')) }
     Conversa-Nova; Manda 'Deixa pronto o programa de pintura do Windows, que eu vou rabiscar uma ideia'; [void](Acaba 60); Foto '60-fim'
-    $w = @(Janelas mspaint); Confere 'o Paint abriu de verdade, com a janela na tela' ($w.Count -gt 0) $(if ($w.Count) { $w[0].Current.Name })
+    Confere 'a primeira resposta foi só conversa, e não valeu' (@(Agente).Count -ge 2) "$(@(Agente).Count) respostas"; $w = @(Janelas mspaint); Confere 'o Paint abriu de verdade, com a janela na tela' ($w.Count -gt 0) $(if ($w.Count) { $w[0].Current.Name })
   }
 
   Prova 75 'Cada passo com o motivo' {
-    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('clicar {botão:Contar}'), @('escrever {campo:Recado} | oi Leo')); fim = @('pronto Deixei azul, contei uma vez e escrevi o recado.') }
+    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('clicar {botão:Contar}'), @('escrever {campo:Recado} | oi Leo')); fim = @('pronto Deixei azul, contei uma vez e escrevi o recado.'); formas = @(, (Cumprido 'Já feito:[\s\S]*escrever' 'Contagem: 1' 'Azul, uma contagem e o recado oi Leo')) }
     Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, depois em Contar, e escreve oi Leo no Recado'; [void](Acaba 60); Foto '75-fim'; Frente
     Confere 'os botões foram mesmo apertados' ((Feito 'clicou Azul').Count -eq 1 -and (Feito 'clicou Contar').Count -eq 1) ((Feito 'clicou') -join '; ')
     $p = @(Passos)[-1]; Guarda '75-passos.json' ($p | ConvertTo-Json -Depth 6); Confere 'todo passo guardado tem motivo' (@($p.Steps).Count -ge 3 -and @($p.Steps | Where-Object { -not $_.Why }).Count -eq 0) (@($p.Steps | ForEach-Object { "$($_.Say) = $($_.Why)" }) -join ' | ')
@@ -38,10 +38,10 @@ try {
   } -Segue
 
   Prova 99 '"Continua" na conversa certa' {
-    if (-not (Passos)) { throw 'depende do 98' }; Quadro; Conta-Muito 300; Conversa-Nova; Manda 'Qual é a capital da Austrália?'; [void](Acaba 20); Foto '99-outro-assunto'; Confere 'o outro assunto ficou em outra conversa' (-not ((Tela-Dita) -match 'Você: Clica em Contar|^Clica em Contar trinta vezes no Quadro da Marina e escreve'))
-    [void](Clica '^(?!Você).*(Contar|Quadro)' 'Button'); Start-Sleep 1; $antes = @(Agente).Count; Manda 'continua'; [void](Espera { (Feito 'clicou Contar').Count -ge 2 } 30); Foto '99-continuando'; $novo = @(Agente | Select-Object -Skip $antes)
+    if (-not (Passos)) { throw 'depende do 98' }; Quadro; Conta-Muito 300 'continua'; Conversa-Nova; Manda 'Qual é a capital da Austrália?'; [void](Acaba 20); Foto '99-outro-assunto'; Confere 'o outro assunto ficou em outra conversa' (-not ((Tela-Dita) -match 'Você: Clica em Contar|^Clica em Contar trinta vezes no Quadro da Marina e escreve'))
+    [void](Clica '^(?!Você).*(Contar|Quadro)' 'Button'); Start-Sleep 1; Foto '99-abriu-a-outra'; $antes = @(Agente).Count; Manda 'continua'; [void](Espera { (Feito 'clicou Contar').Count -ge 2 } 30); Foto '99-continuando'; $novo = @(Agente | Select-Object -Skip $antes)
     Confere 'retomou o pedido que tinha parado' ((Feito 'clicou Contar').Count -ge 2) ((Feito 'clicou') -join '; '); Confere 'com o pedido inteiro' ($novo.Count -gt 0 -and $novo[0].mensagens[-1].texto -match 'Contar trinta vezes') $(if ($novo.Count) { ($novo[0].mensagens[-1].texto -split "`n")[0] })
-    Frente; $t = Tela-Dita; Confere 'na mesma conversa' ($t -match 'Clica em Contar trinta vezes' -and $t -match '(?m)^continua$' -and $t -notmatch 'capital da Austrália\?$'); if (Trabalha) { Para }; [void](Acaba 15); Foto '99-fim'
+    Frente; $t = Tela-Dita; Confere 'na mesma conversa' ((Aberta) -match '(?m)^continua$' -and (Aberta) -match 'No pedido “Clica em Contar' -and (Aberta) -notmatch 'Qual é a capital'); if (Trabalha) { Para }; [void](Acaba 15); Foto '99-fim'
   } -Segue
 
   Prova 90 'Falar com o agente no meio da tarefa' {
@@ -51,10 +51,10 @@ try {
   }
 
   Prova 92 'A barra do agente fica até a resposta' {
-    Quadro; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.'); demora = 5000 }
+    Quadro; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.'); demora = 5000; formas = @(, (Cumprido 'Já feito:[\s\S]*Verde' 'Cor escolhida: verde' 'Cor verde escolhida')) }
     [Mao]::Aperta(0x11, 0x10, 0x20); $c = Espera { Acha '^O que o Box Box deve fazer$' 'Edit' } 20; Foto '92-barra'; Confere 'o atalho abre a barra' ([bool]$c); [Mao]::Escreve('Clica na cor da grama no Quadro da Marina'); Start-Sleep -Milliseconds 400; Foto '92-escrito'; [Mao]::Aperta(0x0D)
     $vazia = 0; $sumiu = 0; $olhou = 0; $w = [Diagnostics.Stopwatch]::StartNew(); while (-not (Feito 'clicou Verde').Count -and $w.Elapsed.TotalSeconds -lt 25) { $olhou++; $l = @(Ve); if (Acha '^O que o Box Box deve fazer$' 'Edit' $l) { $vazia++ }; if (-not (Acha 'Pensando|Entendendo|Olhando|Clicando|Clica na cor|Fazendo|Começando|Parar' $null $l)) { $sumiu++ }; if ($olhou -in 2, 6, 12) { Foto "92-pensando-$olhou" }; Start-Sleep -Milliseconds 300 }
-    Confere 'nunca voltou ao campo vazio enquanto pensava' ($olhou -gt 5 -and $vazia -eq 0) "$vazia de $olhou olhadas"; Confere 'sempre mostrou o que estava fazendo' ($sumiu -eq 0) "$sumiu de $olhou sem nada"; $r = Espera { Acha 'Deixei verde' } 20 200; Foto '92-resposta'; Confere 'e trouxe a resposta' ([bool]$r); Confere 'o pedido foi feito' ((Feito 'clicou Verde').Count -eq 1)
+    Confere 'nunca voltou ao campo vazio enquanto pensava' ($olhou -gt 5 -and $vazia -eq 0) "$vazia de $olhou olhadas"; Confere 'sempre mostrou o que estava fazendo' ($sumiu -eq 0) "$sumiu de $olhou sem nada"; $r = Espera { Acha '^(Deixei verde|Cor verde escolhida|Cor escolhida: verde)' } 40 200; Foto '92-resposta'; Confere 'e trouxe a resposta' ([bool]$r); Confere 'o pedido foi feito' ((Feito 'clicou Verde').Count -eq 1)
   }
 
   Prova 93 'Não andar em círculos' {
@@ -65,15 +65,15 @@ try {
 
   Prova 5 'Separar as conversas na hora certa' {
     Roteiro @{ conversa = @(@{ se = 'ovo'; diz = 'Cerca de 5 minutos.' }, @{ se = 'moeda'; diz = 'É o dólar australiano.' }, @{ se = 'Austrália'; diz = 'A capital é Camberra, com cerca de 450 mil pessoas.' }); formas = @(@{ campo = 'conversa'; se = 'Mensagem nova: [^\n]*(moeda)'; valor = @{ assunto = 'Austrália'; conversa = '1' } }, @{ campo = 'conversa'; valor = @{ assunto = 'outro'; conversa = '0' } }, @{ campo = 'nome'; se = 'ovo'; valor = @{ nome = 'Ovo de codorna' } }, @{ campo = 'nome'; se = 'Austr'; valor = @{ nome = 'Capital da Austrália' } }) }
-    Conversa-Nova; Manda 'Quanto tempo leva para cozinhar um ovo de codorna?'; [void](Acaba 20); Foto '5-primeiro'; Manda 'Qual é a capital da Austrália e quantas pessoas moram lá?'; [void](Acaba 20); Start-Sleep 1; Foto '5-separou'; $t = Tela-Dita; Confere 'o assunto novo abriu uma conversa só dele' ($t -match 'A capital é Camberra' -and $t -notmatch 'Cerca de 5 minutos')
-    Manda 'e qual é a moeda de lá?'; [void](Acaba 20); Start-Sleep 1; Foto '5-junto'; $t = Tela-Dita; Confere 'a continuação ficou na mesma' ($t -match 'A capital é Camberra' -and $t -match 'dólar australiano')
+    Conversa-Nova; Manda 'Quanto tempo leva para cozinhar um ovo de codorna?'; [void](Acaba 20); Foto '5-primeiro'; Manda 'Qual é a capital da Austrália e quantas pessoas moram lá?'; [void](Acaba 20); Start-Sleep 1; Foto '5-separou'; $t = Aberta; Confere 'o assunto novo abriu uma conversa só dele' ($t -match 'A capital é Camberra' -and $t -notmatch 'Cerca de 5 minutos')
+    Manda 'e qual é a moeda de lá?'; [void](Acaba 20); Start-Sleep 1; Foto '5-junto'; $t = Aberta; Confere 'a continuação ficou na mesma' ($t -match 'A capital é Camberra' -and $t -match 'dólar australiano')
   }
 
   Prova 42 'Voltar a um assunto dias depois' {
     Roteiro @{ conversa = @(@{ se = 'piscina'; diz = 'O Hotel Lua Torta tem piscina aquecida.' }, @{ se = 'hotel'; diz = 'Anotado: Hotel Lua Torta, em Gramado, de 10 a 14.' }); formas = @(@{ campo = 'nome'; valor = @{ nome = 'Hotel em Gramado' } }, @{ campo = 'conversa'; valor = @{ assunto = 'hotel'; conversa = '1' } }) }
     Conversa-Nova; Manda 'Vou ficar no hotel Lua Torta em Gramado com a Marina, do dia 10 ao 14'; [void](Acaba 20); Start-Sleep 2; Fecha
     $f = "$CASA\conversa.json"; $d = Le-Arquivo $f; $n = 0; $d = [regex]::Replace($d, '\d{4}-\d\d-\d\d \d\d:\d\d:\d\d', { param($m) $script:mudou++; ([datetime]$m.Value).AddDays(-4).ToString('yyyy-MM-dd HH:mm:ss') }); [IO.File]::WriteAllText($f, $d, $utf); Anota "o diário voltou 4 dias no tempo, com o programa fechado ($script:mudou horas)"
-    Abre 'talk'; Conversa-Nova; Foto '42-dias-depois'; Manda 'o hotel de Gramado tem piscina?'; [void](Acaba 20); Start-Sleep 1; Foto '42-voltou'; $t = Tela-Dita; Confere 'a pergunta caiu na conversa de 4 dias atrás' ($t -match 'do dia 10 ao 14' -and $t -match 'piscina aquecida')
+    Abre 'talk'; Conversa-Nova; Foto '42-dias-depois'; Manda 'o hotel de Gramado tem piscina?'; [void](Acaba 20); Start-Sleep 1; Foto '42-voltou'; $t = Aberta; Confere 'a pergunta caiu na conversa de 4 dias atrás' ($t -match 'do dia 10 ao 14' -and $t -match 'piscina aquecida')
     $u = @(Pedidos | Where-Object { $_.tipo -eq 'conversa' })[-1]; Confere 'e a IA recebeu o que foi dito naquele dia' ((($u.mensagens | ForEach-Object texto) -join "`n") -match 'do dia 10 ao 14') "$($u.mensagens.Count) mensagens"
   }
 
@@ -108,14 +108,14 @@ try {
 
   Prova 103 'Paint aberto pelo pedido, fundo transparente' {
     $svg = "ESTUDO: uma gota azul no centro.`n<svg viewBox=`"0 0 1000 800`"><path id=`"gota`" solto=`"sim`" d=`"M 500 80 C 560 240 760 420 760 560 C 760 700 640 770 500 770 C 360 770 240 700 240 560 C 240 420 440 240 500 80 Z`" fill=`"#2f7fd6`"/><ellipse id=`"brilho`" em=`"gota`" cx=`"400`" cy=`"580`" rx=`"40`" ry=`"80`" fill=`"#bfe0ff`"/></svg>"
-    Quadro; Roteiro @{ regras = @(@{ se = '^Você é um grande ilustrador'; diz = $svg }); fim = @('pronto Desenhei a gota.'); formas = @(@{ campo = 'nome'; valor = @{ nome = 'Gota de água' } }); conversa = @(@{ diz = 'sim' }) }
+    Quadro; Roteiro @{ regras = @(@{ se = '^Você é um grande ilustrador'; diz = $svg }); fim = @('pronto Desenhei a gota.'); formas = @(@{ campo = 'nome'; valor = @{ nome = 'Gota de água' } }, (Cumprido 'Já feito:[\s\S]*desenhar(?![\s\S]*falhou)' 'Untitled - Paint' 'A gota está desenhada')); conversa = @(@{ diz = 'sim' }) }
     Conversa-Nova; Manda 'Desenha uma gota de água no Paint'; [void](Acaba 200); Foto '103-gota'; Confere 'o Paint abriu pelo pedido, com outro programa na frente' (@(Janelas mspaint).Count -gt 0); Frente; Foto '103-conversa'; $t0 = Get-Date
     Manda 'Eu quero a gota com fundo transparente'; [void](Acaba 90); Frente; Foto '103-transparente'; Confere 'nenhum comando interno na conversa' ((Tela-Dita) -notmatch 'tool_call|ajustar_box_box|usar_computador'); $png = @(Get-ChildItem $CASA, "$env:USERPROFILE\Pictures", "$env:USERPROFILE\Desktop", "$env:USERPROFILE\Documents", "$env:USERPROFILE\Downloads" -Recurse -Filter *.png -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $t0 } | Sort-Object LastWriteTime); Anota "imagens novas: $(@($png | ForEach-Object Name) -join ', ')"
     $bom = $false; foreach ($x in $png) { $b = New-Object Drawing.Bitmap $x.FullName; $canto = $b.GetPixel(2, 2).A; $cheio = 0; for ($i = 0; $i -lt 400; $i++) { if ($b.GetPixel([int]($b.Width * (($i % 20) + .5) / 20), [int]($b.Height * ([Math]::Floor($i / 20) + .5) / 20)).A -gt 200) { $cheio++ } }; $b.Dispose(); if ($canto -eq 0 -and $cheio -gt 20) { $bom = $true; Copy-Item $x.FullName "$SAIDA\103-$($x.Name)" } }; Confere 'entregou um PNG de fundo transparente com o desenho dentro' $bom
   }
 
   Prova 121 'O jeito de trabalhar: confere antes de dizer pronto, abre direto a tela certa e troca de caminho' {
-    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('pronto Fiz tudo.'), @('motivo Faltava o recado', 'escrever {campo:Recado} | oi Rafa', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul e salvei o recado.'); formas = @(@{ campo = 'provas'; valor = @{ provas = @() } }) }
+    Quadro; Roteiro @{ agente = @(@('motivo A cor pedida é azul', 'clicar {botão:Azul}'), @('pronto Fiz tudo.'), @('motivo Faltava o recado', 'escrever {campo:Recado} | oi Rafa', 'clicar {botão:Salvar}')); fim = @('pronto Deixei azul e salvei o recado.'); formas = @(, (Cumprido 'Já feito:[\s\S]*Salvar' 'Recado salvo: oi Rafa' 'Recado salvo: oi Rafa')) }
     Conversa-Nova; Manda 'Clica em Azul no Quadro da Marina, escreve oi Rafa no Recado e clica em Salvar'; [void](Acaba 60); Foto '121-partes'; Confere 'a IA disse pronto no meio, e o programa não aceitou: o recado foi salvo' ((Feito 'salvou oi Rafa').Count -eq 1) ((Feito 'clicou|salvou') -join '; ')
     Roteiro @{ fim = @('pronto A tela de Bluetooth está aberta.') }; Conversa-Nova; Manda 'abre as configurações de Bluetooth'; [void](Acaba 40); Start-Sleep 2; Foto '121-direto'; $n = @(Janelas 'SystemSettings') + @(Janelas 'ApplicationFrameHost'); Confere 'as Configurações abriram' ($n.Count -gt 0) (@($n | ForEach-Object { $_.Current.Name }) -join ', ')
     Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
