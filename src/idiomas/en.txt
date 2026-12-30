@@ -1798,7 +1798,6 @@ Leva alguns segundos.	Takes a few seconds.
 Leva uns 6 minutos, na tomada e sem jogo. Confere a placa no original, procura, confirma o valor e mede se valeu.	Takes about 6 minutes, plugged in and with no game open. It checks the card at stock, searches, confirms the value and measures whether it was worth it.
 Leve e entende imagens.	Light, and understands images.
 Leve, feito para usar ferramentas.	Light, made to use tools.
-Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pede permissão uma vez.	Allows the FPS counter, heat sharing and undervolt. Windows asks for permission once.
 Liberando…	Allowing…
 Liberar	Allow
 Liberar espaço	Free up space
@@ -2239,7 +2238,6 @@ O Box Box ainda está aberto. Feche pelo ícone perto do relógio e tente de nov
 O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.	Box Box lowers the value after each crash. If it happens again, leave the card at stock.
 O Box Box continua cuidando dos jogos e do teclado. Para fechar de vez, use o ícone perto do relógio.	Box Box is still looking after your games and keyboard. To close it completely, use the icon near the clock.
 O Box Box lê os registros do Windows e guarda tela azul, tela preta, driver que cai, disco que some e jogo que fecha.	Box Box reads the Windows logs and records blue screens, black screens, driver crashes, drives that disappear and games that close.
-O Box Box mudou de versão. Um toque atualiza o contador de FPS e os ajustes da placa. O Windows pede permissão uma vez.	Box Box was updated. One click updates the FPS counter and the card settings. Windows asks for permission once.
 O Discord não deixa o bot escrever para você. Deixe o bot em um servidor seu e aceite mensagens dele.	Discord doesn't let the bot message you. Keep the bot in one of your servers and accept messages from it.
 O Discord não reconheceu essa chave. Gere outra em Bot, Reset Token.	Discord didn't recognize this key. Generate another one in Bot, Reset Token.
 O Discord não respondeu. Continuo tentando.	Discord didn't answer. I'll keep trying.
@@ -9466,3 +9464,26 @@ faltam §amount	left:
 Falta: §missing	Missing: 
 Em §at	At 
 Jogar §do	Play 
+Falta um último Liberar	One last Allow is needed
+Dá para desligar em Ajustes.	You can turn this off in Settings.
+Libera o contador de FPS, a divisão de calor e o undervolt. O Windows pergunta uma vez. Daí em diante essa parte se atualiza sozinha, pela página oficial no GitHub.	Allows the FPS counter, heat sharing and undervolt. Windows asks once. From then on this part updates itself from the official page on GitHub.
+A parte com permissão daqui ainda não sabe se atualizar. Depois deste toque ela busca as versões novas sozinha, na página oficial no GitHub, e o Windows não pergunta de novo.	The part that needs permission can't update itself yet. After this click it gets new versions by itself from the official page on GitHub, and Windows won't ask again.
+Você desligou em Ajustes a atualização sozinha desta parte. Por isso o Windows pergunta de novo quando ela muda.	You turned off automatic updates for this part in Settings, so Windows asks again when it changes.
+Ela não conseguiu se atualizar sozinha: 	It couldn't update itself: 
+Um toque resolve, e o Windows pergunta uma vez.	One click fixes it, and Windows asks once.
+Parte com permissão sozinha	Automatic updates for the part that needs permission
+O contador de FPS e os ajustes da placa ficam em uma parte à parte. Ela se atualiza pela página oficial no GitHub, sem jogo aberto. Desligada, o Windows volta a perguntar a cada mudança.	The FPS counter and graphics card settings run in a separate part. It updates from the official page on GitHub, with no game open. When this is off, Windows asks again at each change.
+há dias não consigo falar com o GitHub.	I haven't been able to reach GitHub for days.
+o GitHub mandou para um endereço que não é dele.	GitHub pointed to an address that isn't its own.
+o arquivo veio maior do que devia.	the file was larger than it should be.
+o arquivo baixado não é igual ao publicado.	the downloaded file doesn't match the published one.
+o arquivo mudou depois de conferido.	the file changed after it was checked.
+a assinatura da versão nova não confere.	the new version's signature doesn't match.
+o arquivo publicado não é a versão que ele diz ser.	the published file isn't the version it says it is.
+a versão nova não respondeu neste computador, e voltei para a anterior.	the new version didn't respond on this computer, so I went back to the previous one.
+outro programa segurou o arquivo, talvez o antivírus.	another program held the file, maybe the antivirus.
+o Windows não deixou gravar.	Windows didn't allow writing the file.
+Versão instalada: 	Installed version: 
+Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update itself yet. One last Allow fixes that.
+Última troca sozinha: da 	Last automatic update: from 
+A mais nova não entrou: 	The newest one didn't go in: 

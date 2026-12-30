@@ -220,7 +220,7 @@ namespace BoxBox
         /// whole: also what is heavy (Repose.Whole). The cable is seen every time.
         void Rounds(bool whole)
         {
-            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); if (!renewTold) { renewTold = true; string told = Renew.Told(Path.GetDirectoryName(file)); if (told != null) Tell(told); } if (!whole) return; Renew_(); House_(); Stroll_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
+            if (quitting) return; bool on = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; if (plugged == null || plugged != on) { plugged = on; config = link.Read(); if (Preset.Plug(config, on)) Mine(); } Tone(config.Working()); if (!renewTold) { renewTold = true; string told = Renew.Told(Path.GetDirectoryName(file)); if (told != null) Tell(told); } if (!whole) return; Renew_(); Part_(); House_(); Stroll_(); if (!monitor.InGame) ThreadPool.QueueUserWorkItem(delegate { try { if (Depot.Waiting) Depot.Finish(); } catch (Exception) { } }); /* what came with Steam open is handed over after it closes */ if (!config.DriverWatch || monitor.InGame || (DateTime.Now - lookedDriver).TotalHours < 6) return; lookedDriver = DateTime.Now; string stamp = Path.Combine(Path.GetDirectoryName(file), "driver-visto.txt"); ThreadPool.QueueUserWorkItem(delegate
             {
                 try { string seen = File.Exists(stamp) ? File.ReadAllText(stamp) : ""; if (File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalDays < 7) return; DateTime since; string mine = Changes.Driver(out since); if (mine == null) return; string chip = DriverNews.Chip(); DriverNews n = DriverNews.Ask(chip); if (n.Problem != null) return; DriverCase why = n.Version == seen ? null : DriverCase.Of(mine, since, n, Path.GetDirectoryName(file), chip, DateTime.Now); bool worth = why != null && why.Worth; Store.Write(stamp, worth ? n.Version : seen); if (worth) /* a version with nothing for this person is not news */ ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o driver ") + n.Version + Lang.T(" da NVIDIA. Você usa o ") + mine + ". " + why.Text + Lang.T(" Veja em Computador, Desempenho.")); }, null); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             });
@@ -230,6 +230,13 @@ namespace BoxBox
         {
             if (!CardLib.Any || quitting) return; bool open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } if (!CardLib.Settled(DateTime.UtcNow) || !CardLib.Free(monitor.Held, open, Reach.Busy || Speech.Busy || Chore.Busy || tuner.Active || Haul.Busy, knock.Shown, Sensors.IdleSeconds())) return;
             try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--reopen quiet") { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { }
+        }
+        DateTime knocked;
+        /// The part with permission is older than this program: it is told to look for the published one. It takes no order about which, and here nobody waits for the answer.
+        void Part_()
+        {
+            string home = Path.GetDirectoryName(file), part = Setup.New; if (monitor.Held || (DateTime.UtcNow - knocked).TotalMinutes < 61 || !Setup.Current || !Steward.Knows(part)) return; double use = link.Stats.GpuUse; bool others = Presence_.Crowd() && (use < 0 || use >= Parting.Light); /* the game of another user is not seen from here */
+            if (!Steward.Worth(true, Steward.On(home), Renew.Mine, Install.Number(Setup.Helper), false, others)) return; knocked = DateTime.UtcNow; ThreadPool.QueueUserWorkItem(delegate { try { if (!Handover.Game(home)) Setup.RunTask(Steward.Task); } catch (System.ComponentModel.Win32Exception) { } catch (IOException) { } });
         }
         volatile bool renewing; bool renewTold;
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
@@ -474,6 +481,7 @@ namespace BoxBox
         static int Go(string[] args)
         {
             string mode = args.Length > 0 ? args[0] : ""; if (Array.IndexOf(new string[] { "--test", "--shot", "--probe", "--slides", "--painel", "--prepare", "--gpu" }, mode) >= 0) Lang.Use(Environment.GetEnvironmentVariable("BOXBOX_TESTE_IDIOMA") == "en" ? "en" : "pt"); // the tests are written in Portuguese, and so is what the helper answers
+            if (mode == Steward.Mode) { try { return Steward.Run(); } catch (Exception) { return 4; } } if (mode == Steward.Alive) { try { return Steward.Live(); } catch (Exception) { return 4; } } // before anything that reads what is the person's
             if (mode == "--test" && args.Length >= 2) return RunTests(args[1], args.Length > 2 ? int.Parse(args[2]) : 0);
             if (mode == "--shot" && args.Length == 4) return RunShot(args[1], args[2], args[3]);
             if (mode == "--probe" && args.Length == 2) return Probe(args[1]);
