@@ -34,6 +34,16 @@ namespace BoxBox
             }
             finally { Wipe(dir); }
         }
+        /// Two chips in one computer, and two games with the same file name.
+        static void Blamed5_()
+        {
+            Func<string, string[]> look = Crash.Look; try
+            {
+                Crash.Look = delegate(string p) { return p.StartsWith("igd") ? new string[] { "Display", "32.0.101.1", "2026-01-01", "Intel Corporation" } : new string[4]; }; DateTime t = new DateTime(2026, 12, 20, 20, 30, 0); Crash.Shelf_ s = new Crash.Shelf_(); s.Now.Add(new Swap_ { Class = "Display", Maker = "NVIDIA", Version = "32.0.15.9649", Date = "2026-05-05" }); s.Now.Add(new Swap_ { Class = "Display", Maker = "Intel Corporation", Version = "32.0.101.1", Date = "2026-01-01" });
+                s.All.Add(new Crash_ { Time = Store.Stamp(t.AddHours(-2)), Exe = "Lua.exe", Module = "igd10um64.dll", Package = "igd.inf_amd64_a", Life = 4, From = "windows", Game = "Lua Torta" }); Dictionary<string, List<Slot>> trail = new Dictionary<string, List<Slot>>(); List<Clue> l = Crash.Clues(s, trail, null, t); Check("queda dentro do driver da Intel não culpa o da NVIDIA: " + (l.Count == 0 ? "" : l[0].Text), l.Count == 1 && l[0].Go == Crash.Page("Intel") && l[0].Text.Contains("32.0.101.1") && !l[0].Text.Contains("596.49"));
+            }
+            finally { Crash.Look = look; }
+        }
         /// The file of a store that stops answering in the middle, as when the store is writing in it.
         static void CutBase_()
         {
