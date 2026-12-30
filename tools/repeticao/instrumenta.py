@@ -1,6 +1,6 @@
 # Puts Tracer around the rules, only in the copy that is built for the replay: which ones had something to say in each request, and how it goes without each one.
 import re, sys
-for name in ['Landed', 'Wits', 'Sequel', 'Native']:
+for name in ['Landed', 'Truly', 'Wits', 'Sequel', 'Native']:
     p = 'src/%s.cs' % name; s = open(p, encoding='utf-8', newline='').read(); out, at, cls = [], 0, name
     for m in re.finditer(r'(?m)^( *)(?:internal static|static internal) class (\w+)|^( *)((?:internal |public )?static )(string|bool\??) (\w+)\(([^()]*)\)(?=\s*\{)', s):
         if m.group(2): cls = m.group(2); continue

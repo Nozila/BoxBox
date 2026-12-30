@@ -14,12 +14,18 @@ namespace BoxBox
         {
             string t = Talk.Plain(s ?? ""); t = Regex.Replace(t, @"(?<=\d) ?h\b(?!\d)", " hora"); t = Regex.Replace(t, @"(?<=\d) ?min\b", " minuto"); List<string> l = new List<string>(); foreach (Match m in Token_.Matches(Landed.Halves(t))) l.Add(Landed.Number_(m.Value)); return l;
         }
-        internal static bool Like(string a, string b) { return Wits.Twin_(a, b) || a.Length > 3 && b.Length > 3 && !char.IsDigit(a[0]) && a.TrimEnd('s').TrimEnd('a', 'o', 'e') == b.TrimEnd('s').TrimEnd('a', 'o', 'e'); }
+        static string Stem_(string w) { return Regex.Replace(w, "(?:ao|oes|aes|aos)$|(?<=[aeou])(?:l|is)$", ""); }
+        /// What the person wants, without the part that is only about what is not wanted: "um dia antes, 10 minutos não adianta" is one day.
+        internal static string Want(string request)
+        {
+            string[] all = Regex.Split(Talk.Plain(request ?? ""), @"(?<=[,.;:!])\s|\b(?:mas|porem|but)\b"); List<string> l = new List<string>(); foreach (string c in all) if (!Regex.IsMatch(c, @"\b(?:nao|nem|not|don't|no)\b")) l.Add(c); return Landed.Wanted(l.Count == 0 || string.Join("", l.ToArray()).Trim().Length < 4 ? request : string.Join(" ", l.ToArray()));
+        }
+        internal static bool Like(string a, string b) { return Wits.Twin_(a, b) || a.Length > 4 && b.Length > 4 && a != Stem_(a) && Stem_(a).Length > 3 && Stem_(a) == Stem_(b) || a.Length > 3 && b.Length > 3 && !char.IsDigit(a[0]) && a.TrimEnd('s').TrimEnd('a', 'o', 'e') == b.TrimEnd('s').TrimEnd('a', 'o', 'e'); }
         static List<string> Core(List<string> l) { return l.FindAll(delegate(string w) { return !Dull_.IsMatch(w) && (w.Length > 2 || char.IsDigit(w[0])); }); }
         /// Each number that is wanted, with the word after it: "1 dia". A number with a comma needs no word.
         static List<string> Values(string request)
         {
-            List<string> w = Said(Landed.Wanted(request)), l = new List<string>(); for (int i = 0; i < w.Count; i++) { if (!char.IsDigit(w[i][0])) continue; if (Regex.IsMatch(w[i], @"^\d+,\d+$")) l.Add(w[i]); else if (i + 1 < w.Count && (w[i] != "1" || Regex.IsMatch(w[i + 1], "^(?:segundo|minuto|hora|dia|semana|mes|ano|litro|quilo|metro|grau|day|hour|minute|week|month|year)")) /* "um aviso" is only an article */ && w[i + 1].Length > 2 && !Dull_.IsMatch(w[i + 1]) && !char.IsDigit(w[i + 1][0])) l.Add(w[i] + " " + w[i + 1]); } return l;
+            List<string> w = Said(Want(request)), l = new List<string>(); for (int i = 0; i < w.Count; i++) { if (!char.IsDigit(w[i][0])) continue; if (Regex.IsMatch(w[i], @"^\d+,\d+$")) l.Add(w[i]); else if (i + 1 < w.Count && (w[i] != "1" || Regex.IsMatch(w[i + 1], "^(?:segundo|minuto|hora|dia|semana|mes|ano|litro|quilo|metro|grau|day|hour|minute|week|month|year)")) /* "um aviso" is only an article */ && w[i + 1].Length > 2 && !Dull_.IsMatch(w[i + 1]) && !char.IsDigit(w[i + 1][0])) l.Add(w[i] + " " + w[i + 1]); } return l;
         }
         static bool Holds(string text, string value)
         {
@@ -29,7 +35,7 @@ namespace BoxBox
         /// "Um dia antes", with "10 minutos antes" chosen and "1 dia antes" beside it: the choice that has the value of the request and nothing that the request does not say. Its name, or null when it is chosen already or more than one has it.
         internal static string Due(string request, Sight seen, Predicate<string> past)
         {
-            if (seen == null || seen.Shut != null || Runner.Asks(request) || Wits.Asked(request)) return null; List<string> want = Values(request); if (want.Count == 0) return null; List<string> ask = Said(Landed.Wanted(request)); string one = null; foreach (Spot x in seen.Spots)
+            if (seen == null || seen.Shut != null || Runner.Asks(request) || Wits.Asked(request)) return null; List<string> want = Values(request); if (want.Count == 0) return null; List<string> ask = Said(Want(request)); string one = null; foreach (Spot x in seen.Spots)
             {
                 if (x.Off || string.IsNullOrEmpty(x.Name) || x.Kind != "opção" && x.Kind != "caixa" || !want.Exists(delegate(string v) { return Holds(x.Name, v); }) || !Core(Said(x.Name)).TrueForAll(delegate(string w) { return ask.Exists(delegate(string a) { return Like(a, w); }); })) continue; if (Chosen(x) || one != null) return null; one = x.Name;
             }
@@ -38,7 +44,7 @@ namespace BoxBox
         /// "Aviso: 1 dia antes" came to the screen, and "Aviso: 10 minutos antes" was there: the line that has the value of the request and speaks of the same thing. That line, or null.
         internal static string Valued(string request, ICollection<string> was, Sight seen)
         {
-            if (seen == null || seen.Shut != null || was == null || Runner.Asks(request) || Wits.Asked(request) || Wits.Then(request) != null) return null; List<string> want = Values(request); if (want.Count != 1 || seen.Spots.Exists(delegate(Spot x) { return !x.Off && x.Kind == "botão" && Regex.IsMatch(Talk.Plain(x.Name ?? "").Trim(), "^(?:salvar|gravar|guardar|aplicar|confirmar|ok|enviar|save|apply|confirm|send)\\b"); })) return null; List<string> ask = Said(Landed.Wanted(request));
+            if (seen == null || seen.Shut != null || was == null || Runner.Asks(request) || Wits.Asked(request) || Wits.Then(request) != null) return null; List<string> want = Values(request); if (want.Count != 1 || seen.Spots.Exists(delegate(Spot x) { return !x.Off && x.Kind == "botão" && Regex.IsMatch(Talk.Plain(x.Name ?? "").Trim(), "^(?:salvar|gravar|guardar|aplicar|confirmar|ok|enviar|save|apply|confirm|send)\\b"); })) return null; List<string> ask = Said(Want(request));
             foreach (Spot x in seen.Spots) { if (x.Kind == "campo" || x.Kind == "opção" || x.Kind == "caixa") continue; Match m = Regex.Match(x.Name ?? "", @"^([^:]{3,40}): (.{1,30})$"); if (!m.Success || was.Contains(x.Name) || !Holds(m.Groups[2].Value, want[0]) || Regex.IsMatch(Talk.Plain(x.Name), @"\b(?:nao|falta\w*|ainda|pendente|not|yet)\b") || !Core(Said(m.Groups[1].Value)).Exists(delegate(string w) { return ask.Exists(delegate(string a) { return Like(a, w); }); })) continue; return x.Name; } return null;
         }
         /// The program never takes away anything by its own idea: that a button has a word of the request is not enough when it erases and the request does not.
@@ -49,11 +55,16 @@ namespace BoxBox
         /// The one button that says almost only what the request says, with two of its things at least: there is nothing to look at before pressing it. Never one that sends, pays or erases.
         internal static string Clear(string request, Sight seen, Predicate<string> past)
         {
-            if (seen == null || seen.Shut != null || Runner.Asks(request) || Wits.Asked(request)) return null; List<string> ask = Core(Said(Landed.Wanted(request))); string best = null; int most = 1; bool tie = false; foreach (Spot x in seen.Spots)
+            if (seen == null || seen.Shut != null || Runner.Asks(request) || Wits.Asked(request)) return null; List<string> ask = Core(Said(Want(request))); string best = null; int most = 1; bool tie = false; foreach (Spot x in seen.Spots)
             {
                 if (x.Off || string.IsNullOrEmpty(x.Name) || x.Kind != "botão" && x.Kind != "menu" && x.Kind != "opção" && x.Kind != "caixa" && x.Kind != "item") continue; List<string> own = Core(Said(x.Name)); int same = own.FindAll(delegate(string w) { return ask.Exists(delegate(string a) { return Like(a, w); }); }).Count; if (same < most || same < 2) continue; if (same == most && best != null) { tie = true; continue; } most = same; tie = false; best = same * 3 >= own.Count * 2 && !Chosen(x) && x.Kind != "item" ? x.Name : null; if (best == null) tie = true;
             }
             return best == null || tie || past(best) || Harms(request, best) || Regex.IsMatch(Talk.Plain(best), Guard.Risky) || Wits.Opposes(request, best) != null ? null : best;
+        }
+        /// The door that starts with the verb of the request, said in the same way or in another. When there is more than one, "some com a linha dessa tabela" takes away the line: the table only says where it is. sole: with no other word of the request in it, only when it is the only one.
+        internal static string Verb(string request, Sight seen, Predicate<string> past, bool sole)
+        {
+            if (seen == null || seen.Shut != null || Runner.Asks(request) || Wits.Asked(request)) return null; string want = Want(request); List<string> doors = Wits.Doors(seen, past); foreach (Spot x in seen.Spots) if (!x.Off && (x.Kind == "botão" || x.Kind == "menu") && !string.IsNullOrEmpty(x.Name) && Regex.IsMatch(Talk.Plain(x.Name).Trim(), "^(?:" + Undo_ + ")") && !doors.Contains(x.Name) && !past(x.Name)) doors.Add(x.Name); List<string> kin = doors.FindAll(delegate(string d) { return Landed.Meant(want, new List<string> { d }) != null; }); if (kin.Count == 0) return null; List<string> what = Core(Said(Regex.Replace(want, @"\b[nd](?:ess|est|aquel)[aei]s? [a-z]+", " "))), own = kin.FindAll(delegate(string d) { List<string> w = Core(Said(d)); return w.Count > 1 && w.GetRange(1, w.Count - 1).Exists(delegate(string o) { return what.Exists(delegate(string a) { return Like(a, o); }); }); }); return own.Count == 1 ? own[0] : own.Count == 0 && sole && kin.Count == 1 && Core(Said(kin[0])).Count == 1 ? kin[0] : null;
         }
         /// Everything else here was tried: the only door that is left. null while there is more than one, or when it could do harm.
         internal static string Remaining(string request, Sight seen, Predicate<string> past)
@@ -95,6 +106,50 @@ namespace BoxBox
         internal static string Newer(string request, string screen)
         {
             string t = Talk.Plain(request ?? ""); if (!Regex.IsMatch(t, @"\b(?:quando|que (?:dia|data|horas?)|qual (?:e )?(?:o |a )?(?:nov[oa] )?(?:dia|data|horario|hora)|onde|when|what (?:day|date|time)|where)\b") || !Regex.IsMatch(t, Moved_) || Regex.IsMatch(t, @"\b(?:era|antes|antig\w+|was|before)\b")) return null; bool where = Regex.IsMatch(t, @"\b(?:onde|where)\b"); string one = null; bool old = false; foreach (string[] p in Pairs(screen)) { if (Regex.IsMatch(p[1], Old_)) { old = true; continue; } if (!Regex.IsMatch(p[1], @"^(?:nov[oa]|new|remarcad\w+|adiad\w+|agora|now)\b") || !where && !Regex.IsMatch(p[2], @"\d")) continue; if (one != null) return null; one = p[0]; } return one == null || !old && !Regex.IsMatch(Talk.Plain(one), "^nov|^new|^remarc|^adiad") ? null : one + ".";
+        }
+        const string No_ = @"\b(?:nao|sem|proibid\w+|interditad\w+|fechad\w+|indisponive\w+|esgotad\w+|negad\w+|bloquead\w+|suspens\w+|cancelad\w+|not|no|closed|forbidden|unavailable)\b", Yes_ = @"\b(?:sim|liberad\w+|permitid\w+|abert\w+|disponive\w+|aceit\w+|inclus\w+|incluid\w+|gratis|livres?|yes|open|allowed|available|included|free)\b";
+        /// "Caminhão passa na ponte?", with "Caminhões: proibido"; "aceita vale?", with "Aceita: dinheiro, vale" and "Não aceita: cheque"; "tem tomada?", with "Tomadas: 8". The only line that decides it, with the yes or the no in front. null when two do, or when the question itself is turned around.
+        internal static string Allowed(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""); if (!Wits.Closed(request) || Regex.IsMatch(t, No_) || Regex.IsMatch(t, @"\b(?:so|somente|apenas|only|todos|todas|all|depois|antes|ate|\d+)\b")) return null; List<string> ask = Core(Said(Regex.Replace(t, @"\b[nd](?:ess|est|aquel)[aei]s? [a-z]+", " "))); string one = null; bool yes = false; foreach (Match r in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (.+?)(?:\s*\[[^\]]*\])*\s*$"))
+            {
+                string row = r.Groups[1].Value.TrimEnd('.'), p = Talk.Plain(row); bool is_; Match l = Regex.Match(p, @"^(?:([a-z]+) )?(so |somente |apenas |only )?(nao |not )?(aceit|cobr|inclu|serv|atend|permit|receb|entreg|oferec|tem|accept|cover|serve|allow)[a-z]*:? (.+)$"), k = Regex.Match(p, @"^([^:]{3,40}): (.+)$"); if (l.Success)
+                {
+                    if (!Regex.IsMatch(t, @"\b" + l.Groups[4].Value) && !(l.Groups[4].Value == "aceit" && Regex.IsMatch(t, @"\bpag(?:ar|a|o|amento)\b"))) continue; List<string> verb = ask.FindAll(delegate(string w) { return !Regex.IsMatch(w, "^(?:" + l.Groups[4].Value + "|pag|dar?$|pode|poss|aqui)"); }); List<List<string>> parts = new List<List<string>>(); foreach (string part in Regex.Split(l.Groups[5].Value, @",| e | ou | and | or |;")) parts.Add(Core(Said(part)).FindAll(delegate(string w) { return !char.IsDigit(w[0]); })); bool has = parts.Exists(delegate(List<string> x) { return x.Count > 0 && Like(x[0], x[0]) && x.FindAll(delegate(string w) { return verb.Exists(delegate(string a) { return Like(a, w); }); }).Count == Math.Min(x.Count, x.Count > 2 ? 1 : x.Count) && verb.Exists(delegate(string a) { return Like(a, x[0]); }); }); if (!has && !l.Groups[2].Success) continue; if (!has && verb.Count == 0) continue; is_ = has != l.Groups[3].Success;
+                }
+                else if (k.Success)
+                {
+                    List<string> name = Core(Said(k.Groups[1].Value)); if (name.Count == 0 || !name.TrueForAll(delegate(string w) { return ask.Exists(delegate(string a) { return Like(a, w); }); })) continue; bool no = Regex.IsMatch(k.Groups[2].Value, No_), ok = Regex.IsMatch(k.Groups[2].Value, Yes_); Match n = Regex.Match(k.Groups[2].Value, @"^(\d{1,5})\b(?![.,:/]\d)"); if (no && ok && !Regex.IsMatch(k.Groups[2].Value, "^(?:nao|not)\\b")) return null; if (no) is_ = false; else if (ok) is_ = true; else if (n.Success && Regex.IsMatch(t, @"\b(?:tem|ha|existe\w*|is there|are there)\b") && !Regex.IsMatch(t, @"\b(?:tem|ha) [a-z]+ (?:com|de|sem|que)\b") && !Regex.IsMatch(k.Groups[2].Value, @"\b(?:quebrad\w+|desligad\w+|ocupad\w+|broken|busy)\b")) is_ = int.Parse(n.Groups[1].Value) > 0; else continue;
+                }
+                else continue; if (one != null) return null; one = row; yes = is_;
+            }
+            return one == null ? null : (yes ? Lang.T("Sim") : Lang.T("Não")) + ". " + one + ".";
+        }
+        /// "Quem canta o solo?", "que horas é o embarque?", "quanto é a multa?": the only line whose name is wholly in the question, when what it says is of the kind that was asked for: a name, a time or a day, an amount.
+        internal static string Labelled(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""); Match q = Regex.Match(t, @"^\W*(?:(?:e|a|ate|as|pra|para|de|com) )?(quem|who|que horas?|quando|que dia|what time|when|quanto (?:e|custa|ta|esta|sai|fica)|how much is)\b"); if (!q.Success || Regex.IsMatch(t, @"\b(?:nao|not|mais|menos|most|least|depois|antes|apos|falta\w*|sobr\w+|before|after|until|total|junt\w+)\b") || Regex.IsMatch(t, Moved_)) return null; string k = q.Groups[1].Value; bool who = Regex.IsMatch(k, "^(?:quem|who)$"), day = Regex.IsMatch(k, "^(?:quando|que dia|when)$"), cost = Regex.IsMatch(k, "^(?:quanto|how much)"); List<string> ask = Core(Said(t)); string one = null; int rows = 0; foreach (string[] p in Pairs(screen))
+            {
+                string v = p[2]; bool fits = who ? Regex.IsMatch(v, @"^\p{Lu}[\p{L} ]{1,40}$") : cost ? Regex.IsMatch(v, @"^(?:R\$|US\$|€|\$) ?\d[\d.,]*$") : Regex.IsMatch(v, @"^\d{1,2}:\d{2}\b") || day && Regex.IsMatch(v, @"^\d{1,2}/\d{1,2}\b"); if (!fits) continue; rows++; List<string> l = Core(Said(p[1])); if (l.Count == 0 || !l.TrueForAll(delegate(string w) { return ask.Exists(delegate(string a) { return Like(a, w); }); })) continue; if (one != null) return null; one = p[0];
+            }
+            return rows < 2 ? null : one;
+        }
+        static readonly string[] Months_ = { "janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro" };
+        const string Now_ = @"\b(?:hoje|agora|atual(?:mente)?|(?:este|esse|neste|nesse) (?:mes|ano)|now|today|current|this (?:month|year))\b", Then_ = @"\b(?:antes|inicio|comeco|inicial|primeir[oa]|ontem|passad[oa]|anterior|before|start|initial|last|previous|yesterday|(?:em|in|no fim de) (?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro))\b", Have_ = @"\b(?:voce tem|tenho|seu saldo|saldo|seus|suas|juntad\w+|juntou|ja|you have|your|so far)\b";
+        /// What is between two amounts of the same kind, when the question asks how much it went up or down, how much is missing, or how much is saved. Which two: the only ones there are, or the one of now and the one of before, or what the person has and the thing that was named. The program does the sum; in any doubt it says null.
+        internal static string Gap(string request, string screen)
+        {
+            string t = Talk.Plain(request ?? ""); if (!Regex.IsMatch(t, @"\b(?:quant[oa]s?|how (?:much|many|long))\b") || Regex.IsMatch(t, @"%|\bpor ?cento\b|\bporcentagem\b|\b(?:nao|not)\b")) return null; Match turn = Regex.Match(t, @"\b(?:(subi\w*|cresce\w*|aument\w*|engord\w*|encarec\w*|avanc\w*|ganhou|grew|gained|rose|increased)|(baix\w*|caiu|cairam|diminu\w*|emagrec\w*|perde\w*|lost|dropped|fell))\b"); bool lack = Regex.IsMatch(t, @"\b(?:falta\w*|juntar|ainda (?:preciso|tenho que)|preciso ainda|(?:more|still) .*need|until)\b"), save = Regex.IsMatch(t, @"\b(?:economiz\w+|poup\w+|desconto|diferenca|a mais|a menos|mais (?:caro|cara|barato|barata)|save|difference)\b"); if ((turn.Success ? 1 : 0) + (lack ? 1 : 0) + (save ? 1 : 0) != 1) return null;
+            List<string> rows = new List<string>(), unit = new List<string>(), show = new List<string>(); List<decimal> v = new List<decimal>(); foreach (Match r in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (.+?)(?:\s*\[[^\]]*\])*\s*$"))
+            {
+                string row = r.Groups[1].Value; Match c = Regex.Match(row, @"^[^:]{2,30}: (\d{1,2}):(\d{2})$"); if (c.Success) { rows.Add(Talk.Plain(row)); unit.Add("clock"); show.Add(""); v.Add(int.Parse(c.Groups[1].Value) * 60 + int.Parse(c.Groups[2].Value)); continue; } MatchCollection n = Regex.Matches(row, @"(R\$|US\$|€|\$) ?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?"); if (n.Count == 0) n = Regex.Matches(row, @"(?<![\d.,:/])()(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?(?![\d:/%]|[.,]\d) (\p{L}+)"); if (n.Count != 1) continue; string u = n[0].Groups[1].Value != "" ? n[0].Groups[1].Value : Talk.Plain(n[0].Groups[4].Value); if (u.Length > 1 && Dull_.IsMatch(u)) continue; if (Regex.IsMatch(Talk.Plain(row), @"\b(?:cada|por mes|mensal|each|per)\b|\d ?x\b")) return null; rows.Add(Talk.Plain(row)); unit.Add(u); show.Add(n[0].Groups[1].Value != "" ? "" : n[0].Groups[4].Value); v.Add(decimal.Parse(n[0].Groups[2].Value.Replace(".", "") + "." + (n[0].Groups[3].Success ? n[0].Groups[3].Value : "0"), System.Globalization.CultureInfo.InvariantCulture));
+            }
+            Func<string, string, bool> one_ = delegate(string a, string b) { return a == b || Wits.Twin_(a, b); }; string kind = null; for (int i = 0; i < unit.Count; i++) for (int j = i + 1; j < unit.Count; j++) if (one_(unit[i], unit[j])) { if (kind != null && !one_(kind, unit[i])) return null; kind = unit[i]; } if (kind == null) return null; List<string> ask = Core(Said(t)); Match thing = Regex.Match(t, @"\bquant[oa]s ([a-z]{4,})"); if (kind.Length > 2 && kind != "clock" && thing.Success && !Regex.IsMatch(thing.Groups[1].Value, "^(?:ainda|mais|falta)") && !Like(thing.Groups[1].Value, kind)) return null;
+            List<int> l = new List<int>(); for (int i = 0; i < unit.Count; i++) if (one_(unit[i], kind)) l.Add(i); int a_ = -1, b_ = -1; Func<string, int> only = delegate(string of) { List<int> x = l.FindAll(delegate(int i) { return Regex.IsMatch(rows[i], of); }); return x.Count == 1 ? x[0] : -1; }; Func<int, int> named = delegate(int but) { List<int> x = l.FindAll(delegate(int i) { return i != but && Core(Said(rows[i])).Exists(delegate(string w) { return !one_(w, kind) && !char.IsDigit(w[0]) && ask.Exists(delegate(string q) { return Like(q, w); }); }); }); return x.Count == 1 ? x[0] : -1; };
+            if (turn.Success) { a_ = only(Now_); if (a_ < 0) return null; int month = Array.FindIndex(Months_, delegate(string m) { return rows[a_].StartsWith(m, StringComparison.Ordinal); }); b_ = month >= 0 && l.Count > 2 ? only("^" + Months_[(month + 11) % 12] + @"\b") : l.Count == 2 ? l[0] == a_ ? l[1] : l[0] : only(Then_); if (b_ < 0 || b_ == a_) return null; if (turn.Groups[2].Success) { int x = a_; a_ = b_; b_ = x; } }
+            else if (lack) { b_ = only(kind == "clock" ? Now_ : Have_); if (b_ < 0) return null; a_ = named(b_); if (a_ < 0) return null; }
+            else { if (l.Count != 2) return null; a_ = v[l[0]] > v[l[1]] ? l[0] : l[1]; b_ = a_ == l[0] ? l[1] : l[0]; }
+            decimal d = v[a_] - v[b_]; if (d <= 0) return null; return kind == "clock" ? Abacus.Lasts_(d) + "." : show[a_] == "" ? kind + " " + d.ToString("N2", Lang.Culture) + "." : d.ToString("0.##", Lang.Culture) + " " + show[a_] + ".";
         }
         /// The answer is of a line that tells what was planned, or what it was before, and the question did not ask for that. That line, or null.
         internal static string Stray(string request, string says, string screen)
