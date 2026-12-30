@@ -299,3 +299,17 @@ settings:areas:w=900:h=620
 settings:areas:vazio pt
 settings:areas:lendo pt
 settings:areas:falha pt
+now:semplaca pt
+tasks
+tasks:empty pt
+settings:general
+settings:agent
+settings:areas
+games
+games:bfsel:x=tune:s1100
+memory:x=pc
+memory:x=pc:lendo pt
+memory:x=pc:falha pt
+memory:x=learn:lendo pt
+memory:x=learn:x2 pt
+memory:x=learn:w=900:h=620
