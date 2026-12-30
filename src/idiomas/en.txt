@@ -38,10 +38,10 @@
  FPS, com 1% mais lentos em 	 FPS, with 1% low at 
  FPS, e a meta de 	 FPS, and the target of 
  FPS, na sua meta	 FPS, at your target
- FPS, se o processador e a placa derem conta. Isso só aparece soltando.	 FPS, if the processor and card can handle it. That only shows once the limit is gone.
+ FPS, se o processador e a placa derem conta. Isso só aparece soltando.	 FPS, if the processor and card can handle it. You'll only find out once the limit is gone.
  FPS. O processador só dá para saber soltando o limite.	 FPS. The processor can only be judged by removing the limit.
  Falta a chave do Google Gemini, em Voz e IA.	 The Google Gemini key is missing, in Voice and AI.
- Falta liberar a parte com permissão, em Início.	 You still need to allow the part with permission, on Live.
+ Falta liberar a parte com permissão, em Início.	 You still need to allow the part that needs permission, on Live.
  Falta ligar o microfone, em Ajustes, Voz e IA.	 The microphone still needs to be turned on, in Settings, Voice and AI.
  Ficou de fora: 	 Left out: 
  Fora o jogo, quem mais ocupa: 	 Besides the game, what uses the most: 
@@ -63,7 +63,7 @@
  Hoje: 	 Today: 
  Hz nesta resolução. Hoje os quadros acima de 	 Hz at this resolution. Right now frames above 
  Hz. O limite também pode estar no painel da placa de vídeo.	 Hz. The limit may also be in the graphics card's control panel.
- Há folga de temperatura.	 There is temperature headroom.
+ Há folga de temperatura.	 There's temperature headroom.
  Já a placa está quente,	 The graphics card is hot though,
  Já o 1% mais lento 	 The 1% low 
  Já são 	 That's already 
@@ -110,7 +110,7 @@
  Próximo aviso: 	 Next reminder: 
  Quem mais ocupa: 	 Using the most: 
  Quer um timer de 	 Want a timer for 
- Repita no mesmo trecho para confirmar.	 Repeat it on the same stretch to confirm.
+ Repita no mesmo trecho para confirmar.	 Repeat it on the same section to confirm.
  Restam só 	 Only 
  Risquei 	 I crossed out 
  Roda pelo processador, mais devagar.	 Runs on the processor, slower.
@@ -124,8 +124,8 @@
  Veja no site do serviço o que ele faz com esse conteúdo.	 Check the service website for what it does with this content.
  Visto 	 Seen 
  Você não disse quando, então escolhi amanhã cedo.	 You didn't say when, so I picked tomorrow morning.
- Volto a sugerir com 30 dias sem queda.	 I will suggest it again after 30 days without a crash.
- Volto a sugerir depois de 	 I will suggest it again after 
+ Volto a sugerir com 30 dias sem queda.	 I'll suggest it again after 30 days without a crash.
+ Volto a sugerir depois de 	 I'll suggest it again after 
  Várias foram em sequência: contando assim, são 	 Several came in a row: counted that way, there were 
  W agora	 W now
  W antes, 	 W before, 
@@ -173,7 +173,7 @@
  da força que já mostrou neste computador. Ajustes que só pesam na placa, como resolução e reflexos, podem subir quase sem mexer no FPS.	 of the most power it has shown on this computer. Settings that only weigh on the card, such as resolution and reflections, can go up almost without touching FPS.
  da lista de compras.	 from the shopping list.
  da placa de vídeo	 from the graphics card
- da última partida assim, numa tela de 	 of the last session like that, on a screen of 
+ da última partida assim, numa tela de 	 of the last session at that setting, on a screen of 
  das 	 of the 
  de 	 of 
  de 3).	 of 3).
@@ -199,7 +199,7 @@
  do tempo e a placa em 	 of the time and the card in 
  do tempo e não passou disso.	 of the time and did not go past it.
  do tempo e o processador em 	 of the time and the processor in 
- do tempo em que ela é o limite.	 of the time when it is the limit.
+ do tempo em que ela é o limite.	 of the time when it's the limit.
  do tempo, com média de 	 of the time, averaging 
  do tempo, em 	 of the time, in 
  do tempo.	 of the time.
@@ -247,7 +247,7 @@
  foi alcançada em 	 was reached in 
  guardado no driver e conferido.	 saved in the driver and checked.
  h de jogo dos últimos 45 dias. 	 h of play in the last 45 days. 
- h de jogo sem falha com ele.	 h of play without a failure with it.
+ h de jogo sem falha com ele.	 h of play with it and no crashes.
  h de jogo sem queda.	 h of play without a crash.
  h em 	 h in 
  horas	 hours
@@ -414,7 +414,7 @@
 % mais barato.	% cheaper.
 %, a tela vai a 	%, the screen goes up to 
 %, cancelar	%, cancel
-%, e é ele que você sente como travada.	%, and that is what you feel as stutter.
+%, e é ele que você sente como travada.	%, and that's what you feel as stutter.
 %, placa a 	%, GPU at 
 (a IA escolhida não vê imagens)\n	(the chosen AI does not see images)\n
 (a IA escolhida não vê imagens; isto é só o texto escrito nela)\n	(the chosen AI doesn't see images; this is only the text written in it)\n
@@ -501,7 +501,7 @@
 , undervolt de +	, undervolt of +
 , usada 	, used 
 , usada 1 vez	, used once
-, use um valor negativo para todos os núcleos, de 5 em 5.	, use a negative value for all cores, 5 at a time.
+, use um valor negativo para todos os núcleos, de 5 em 5.	, use a negative value on all cores, 5 at a time.
 , venceu 	, was due 
 , visto 	, seen 
 , você ensinou	, learned from you
@@ -526,7 +526,7 @@
 . Escolha outro atalho em Jogos, Overlay.	. Choose another shortcut in Games, Overlay.
 . Escrevo dicas na tela quando o cliente falar de preço, prazo ou dúvida.	. I'll put tips on the screen when the customer brings up price, timing or doubts.
 . Este é o seu Box Box. Escreva como se falasse comigo no computador: peça um lembrete, pergunte como está a placa de vídeo ou o que tem para hoje. Só respondo a você.	. This is your Box Box. Write as if you were talking to me on the computer: ask for a reminder, how the graphics card is doing or what's on for today. I only answer you.
-. Está dentro do sobe e desce normal do jogo, então pode ser só acaso.	. This is within the game's normal variation, so it may be just chance.
+. Está dentro do sobe e desce normal do jogo, então pode ser só acaso.	. This is within the game's normal variation, so it may just be chance.
 . Eu separaria assim: 	. I would sort them like this: 
 . Fica para a próxima	. Moved to next time
 . Ficaram 	. Completed: 
@@ -537,7 +537,7 @@
 . Nada do que ouço sai do computador como áudio.	. Nothing I hear leaves the computer as audio.
 . Nada mudou nos seus programas. Tente de novo.	. Nothing changed in your programs. Try again.
 . Nada é apagado e dá para voltar atrás. Para fazer, diga “pode organizar”.	. Nothing is deleted and it can be undone. To do it, say “you can organize”.
-. Neste modelo eu ainda não testei os comandos.	. I have not tested the commands on this model yet.
+. Neste modelo eu ainda não testei os comandos.	. I haven't tested the commands on this model yet.
 . No jogo, peça “	. In the game, ask “
 . O Box Box só mede por fora.	. Box Box only measures from outside the game.
 . O Google cobra 	. Google charges 
@@ -560,7 +560,7 @@
 . Se a hora estiver errada, diga a certa.	. If the time is wrong, say the right one.
 . Se o acesso controlado a pastas estiver ligado, libere o Box Box nele.	. If controlled folder access is on, allow Box Box in it.
 . Sem uma IA eu mostro só o original.	. Without an AI I only show the original.
-. São jogos diferentes, então a comparação não diz muito.	. These are different games, so the comparison does not say much.
+. São jogos diferentes, então a comparação não diz muito.	. These are different games, so the comparison doesn't say much.
 . Toca se o computador estiver ligado.	. It goes off if the computer is on.
 . Toca às 	. It goes off at 
 . Todas vieram do caminho entre o Windows, o driver e a placa.	. All of them came from the path between Windows, the driver and the card.
@@ -625,7 +625,7 @@ A IA está lenta, tento de novo logo	The AI is slow, I'll try again soon
 A IA que você configurou	The AI you set up
 A Microsoft não aceitou esses dados. Confira o App ID, o Tenant ID e o segredo.	Microsoft did not accept this data. Check the App ID, the Tenant ID and the secret.
 A NVIDIA não tem recomendação para esta resolução.	NVIDIA has no recommendation for this resolution.
-A NVIDIA respondeu de um jeito que não entendi.	NVIDIA answered in a way I did not understand.
+A NVIDIA respondeu de um jeito que não entendi.	I couldn't understand NVIDIA's answer.
 A OpenAI	OpenAI
 A barra aparece no mesmo instante, e ele fica na memória mesmo parado.	The bar appears instantly, but it stays in memory even when idle.
 A biblioteca demorou demais para baixar. Veja a internet e tente de novo.	The library took too long to download. Check the internet and try again.
@@ -668,7 +668,7 @@ A memória de vídeo fica quase cheia	Video memory gets almost full
 A memória do jogo foi corrompida.	The game's memory was corrupted.
 A meta de 	The target of 
 A média foi 	The average was 
-A parte com permissão não respondeu. Libere os controles de novo.	The part with permission did not answer. Allow the controls again.
+A parte com permissão não respondeu. Libere os controles de novo.	The part that needs permission didn't answer. Allow the controls again.
 A parte com permissão, em Arquivos de Programas. O Windows pergunta uma vez.	The part that needs permission, in Program Files. Windows asks once.
 A permissão não foi dada, então nada mudou.	Permission wasn't given, so nothing changed.
 A placa caiu 	The card crashed 
@@ -691,8 +691,8 @@ A placa está mais perto do limite	The graphics card is closer to its limit
 A placa está mais quente que o normal	The card is hotter than normal
 A placa está sobrando e já baixou o próprio clock para 	The card has room to spare and already lowered its own clock to 
 A placa está sobrando. 	The card has room to spare. 
-A placa falhou em +	The card failed at +
-A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria.	The card failed at stock, with no tuning at all. That is a problem with the driver, the power or the card itself. Undervolt would only make it worse.
+A placa falhou em +	The card crashed at +
+A placa falhou no original, sem ajuste nenhum. Isso é problema de driver, energia ou da própria placa. Undervolt só pioraria.	The card crashed at stock, with no tuning at all. That's a problem with the driver, the power or the card itself. Undervolting would only make it worse.
 A placa fica em até 	The card stays at up to 
 A placa ficou 	The card spent 
 A placa parou de responder e o Windows reiniciou o driver. Por isso a tela pisca ou apaga, e o jogo costuma fechar.	The card stopped responding and Windows restarted the driver. That's why the screen flickers or goes dark, and the game usually closes.
@@ -811,7 +811,7 @@ Ainda não peguei	Not claimed yet
 Ainda não peguei: 	Not claimed yet: 
 Ainda não posso ouvir por aqui. Ligue “Entender mensagens de voz” em Ajustes, Conexões, ou escreva.	I can't listen here yet. Turn on “Understand voice messages” in Settings, Connections, or write.
 Ainda não sei fazer “	I can't do “
-Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo.	I cannot look up this card's driver yet. The NVIDIA website shows the newest one.
+Ainda não sei procurar o driver desta placa. O site da NVIDIA mostra o mais novo.	I can't look up this card's driver yet. The NVIDIA website shows the latest one.
 Ainda não tenho tempo de jogo de 	I don't have playtime yet for 
 Ainda não testei o Box Box neste computador (	I have not tested Box Box on this computer yet (
 Ainda pode ser sorte: preciso de 	It may still be luck: I need 
@@ -909,7 +909,7 @@ Aprendi que segurar a placa não ajuda aqui, então deixo ela livre.	I learned t
 Aprendi, 	I learned it, 
 Aprendizado	Learning
 Aprendo enquanto você joga, com temperatura, potência e ventoinhas. Ainda não tenho jogo suficiente para me avaliar.	I learn while you play, from temperature, power and fans. There is not enough play yet to grade myself.
-Aqui eu não controlo as ventoinhas. O caminho é 	I do not control the fans here. The way is 
+Aqui eu não controlo as ventoinhas. O caminho é 	I don't control the fans here. For that, use 
 Aqui o Windows não obedeceu ao termostato, então o ThrottleStop faz esse papel.	Windows didn't obey the thermostat here, so ThrottleStop does this job.
 Aqui, cada 100 MHz do processador vale 	Here, every 100 MHz of processor is worth 
 Aqui: 	Here: 
@@ -1007,7 +1007,7 @@ Cada um com a data e se deu certo.	Each one with its date and whether it worked.
 Cada um ocupa um pouco de RAM desde que você liga o computador.	Each one takes a little RAM from the moment you turn on the computer.
 Cadastrar produto	Add product
 Cadastre primeiro o que você vende, em Ajustes, Voz e IA. Eu uso o preço e os diferenciais para dar as dicas.	First add what you sell, in Settings, Voice and AI. I use the price and the strong points to give you tips.
-Calculando a referência no original	Working out the reference at stock
+Calculando a referência no original	Finding the baseline at stock
 Calcular quanto vale o clock do processador	Work out what the processor clock is worth
 Calmo	Calm
 Calor: processador 	Heat: processor 
@@ -1085,10 +1085,10 @@ Com esta escolha, perguntas, memórias e documentos ficam no seu computador. Só
 Com folga	Has headroom
 Com o Tailscale ligado no celular, aponte a câmera para o código.	With Tailscale on on your phone, point the camera at the code.
 Com o computador desligado	When the computer is off
-Com o jogo aberto, toque em Gravar teste	With the game open, tap Record test
+Com o jogo aberto, toque em Gravar teste	With the game open, press Record test
 Com o mouse do jogo na tela, passe perto do painel e puxe o círculo que aparece no canto dele.	With the game's mouse on the screen, move near the panel and pull the circle that appears at its corner.
 Com o negociador ligado, ele escreve dicas na tela enquanto você conversa com o cliente. Precisa do microfone e da chave.	With the negotiator on, it puts tips on the screen while you talk to the customer. Needs the microphone and the key.
-Com quedas sem explicação, mexer em voltagem ou clock confunde a causa. Resolva isso antes, um passo de cada vez.	With unexplained crashes, changing voltage or clock blurs the cause. Fix this first, one step at a time.
+Com quedas sem explicação, mexer em voltagem ou clock confunde a causa. Resolva isso antes, um passo de cada vez.	With unexplained crashes, changing voltage or clock hides the cause. Fix this first, one step at a time.
 Com teste próprio, que para no primeiro erro.	With its own test, which stops at the first error.
 Com um jogo aberto, a placa fica com o jogo.	With a game open, the card is left to the game.
 Com um jogo aberto, eu acompanho calor, memória, energia e limites de FPS ao mesmo tempo. Cada problema aparece aqui na hora.	With a game open, I watch heat, memory, power and FPS limits all at once. Any problem shows up here right away.
@@ -1138,7 +1138,7 @@ Conectou, mas não oferece nenhuma ferramenta.	It connected, but offers no tools
 Conexão	Connection
 Conexões	Connections
 Confere sozinho o que parece notícia, no máximo 10 vezes por hora.	Checks by itself what sounds like news, at most 10 times per hour.
-Conferi o arquivo depois de gravar e ele não ficou como devia. Voltei tudo ao que era.	I checked the file after saving and it was not as it should be. I put everything back.
+Conferi o arquivo depois de gravar e ele não ficou como devia. Voltei tudo ao que era.	I checked the file after saving and it wasn't right. I put everything back.
 Conferido	Checked
 Conferindo a placa no original	Checking the card at stock
 Conferindo o computador	Checking the computer
@@ -1225,12 +1225,12 @@ De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade
 De quem é este combinado?	Whose commitment is this?
 Deixa eu ver.	Let me see.
 Deixa o chão nítido ao longe. Custa pouco.	Keeps the ground sharp in the distance. Costs little.
-Deixa o processador enxergar a memória de vídeo inteira. Nem toda BIOS tem a opção.	Lets the processor see the whole video memory. Not every BIOS has the option.
+Deixa o processador enxergar a memória de vídeo inteira. Nem toda BIOS tem a opção.	Lets the processor access all of the video memory. Not every BIOS has the option.
 Deixar sempre aberto	Keep it always open
 Deixe como está. O teste já parou antes do ponto em que esta placa erra.	Leave it as is. The test already stopped before the point where this card fails.
 Deixe ligado para abrir junto com o Windows e ele já estará de prontidão quando um jogo abrir. Clique com o botão direito no ícone perto do relógio para os atalhos.	Leave it set to open with Windows and it'll be ready when a game opens. Right-click the icon near the clock for shortcuts.
 Dentro dos jogos	In games
-Depende de uma temperatura confiável, e aqui o Windows não garante uma.	Depends on a reliable temperature, and Windows does not guarantee one here.
+Depende de uma temperatura confiável, e aqui o Windows não garante uma.	Depends on a reliable temperature, and Windows doesn't guarantee one here.
 Depois de uma conversa, ele guarda o que vale lembrar. Aparece em Agente e você apaga quando quiser.	After a conversation, it saves what's worth remembering. It shows up in Agent and you can delete it anytime.
 Depois de uma partida, digo aqui qual destes foi:	After a session, I tell you here which of these it was:
 Descansando enquanto ele está na bateria.	Resting while on battery.
@@ -1276,7 +1276,7 @@ Diferença de verdade	A real difference
 Diga ou escreva o que pega: arroz 5 quilos 25 reais.	Say or write what you pick up: rice 5 kilos 25 dollars.
 Diga “	Say “
 Digitação	Typing
-Digo se o ganho passa do sobe e desce normal ou se foi acaso.	I tell you whether the gain exceeds the normal ups and downs or was just chance.
+Digo se o ganho passa do sobe e desce normal ou se foi acaso.	I tell you whether the gain beats the normal ups and downs or was just chance.
 Diminui a fila de quadros. Com Reflex no jogo, não precisa.	Shortens the frame queue. Not needed if the game has Reflex.
 Dinheiro e combinados	Money and commitments
 Direto no seu computador	Right on your computer
@@ -1302,7 +1302,7 @@ Dá para mudar aqui	Can be changed here
 Dê mais calor ao processador em Desempenho, Divisão de calor, e libere as saídas de ar.	Give the processor more heat room in Performance, Heat sharing, and clear the vents.
 Dólar a R$ 5,48	Dollar at R$ 5.48
 Dúvidas comuns e como responder	Common questions and how to answer them
-E ela não está trabalhando mais	And it is not working harder
+E ela não está trabalhando mais	And it isn't working harder
 E mais 	And 
 E-mail	Email
 Economia	Power saving
@@ -1504,7 +1504,7 @@ Este computador não informa a rotação das ventoinhas.	This computer doesn't r
 Este computador não tem bateria.	This computer has no battery.
 Este driver não informa	This driver doesn't report it
 Este jogo	This game
-Este jogo guarda os ajustes de um jeito que ainda não sei ler com certeza, e prefiro não adivinhar. Já leio Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone e os jogos feitos em Unreal.	This game stores its settings in a way I cannot read with certainty yet, and I would rather not guess. I already read Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone and games made in Unreal.
+Este jogo guarda os ajustes de um jeito que ainda não sei ler com certeza, e prefiro não adivinhar. Já leio Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone e os jogos feitos em Unreal.	This game stores its settings in a way I can't read reliably yet, and I'd rather not guess. I already read Battlefield 6, Overwatch, Cyberpunk 2077, Red Dead Redemption 2, Counter-Strike 2, Days Gone and games made in Unreal.
 Este jogo não informa os quadros do jeito que o contador instalado lê. Em Início, atualize a parte com permissão.	This game does not report frames the way the installed counter reads them. On Live, update the part with permission.
 Este passo não fala em tempo. Diga, por exemplo: timer de 10 minutos.	This step does not mention a time. Say, for example: 10 minute timer.
 Este programa não descreve os botões para o Windows. Em Ajustes, Agente, você pode deixar eu olhar a imagem dele.	This program does not describe its buttons to Windows. In Settings, Agent, you can let me look at its image.
@@ -1600,9 +1600,9 @@ Fechar mesmo?	Really close it?
 Fechar o mercado	Finish shopping
 Fechar programas antes de jogar deve ajudar.	Closing programs before playing should help.
 Fechar um destes ajuda o jogo: 	Closing one of these would help the game: 
-Feche navegador e lançadores antes de jogar. Se continuar curto, mais memória resolve.	Close the browser and launchers before playing. If it is still short, more memory solves it.
+Feche navegador e lançadores antes de jogar. Se continuar curto, mais memória resolve.	Close the browser and launchers before playing. If that's still not enough, more memory solves it.
 Feche o jogo para fazer o teste.	Close the game to run the test.
-Feche o jogo primeiro. Ele grava o arquivo de novo ao sair e desfaria a mudança.	Close the game first. It writes the file again when it exits and would undo the change.
+Feche o jogo primeiro. Ele grava o arquivo de novo ao sair e desfaria a mudança.	Close the game first. It rewrites the file when it exits and would undo the change.
 Feche o navegador e outros programas.	Close the browser and other programs.
 Feche o que não estiver usando. A lista do que mais ocupa está em Diagnóstico.	Close what you're not using. Diagnostics lists what uses the most.
 Feche: 	Close: 
@@ -1838,7 +1838,7 @@ Limite de consultas na internet	Internet query limit
 Limite de consultas por dia	Daily query limit
 Limite de potência da placa Intel	Intel card power limit
 Limpar	Clear
-Limpar as saídas de ar e ver a pasta térmica	Clean the air vents and check the thermal paste
+Limpar as saídas de ar e ver a pasta térmica	Clean the vents and check the thermal paste
 Limpar conversa	Clear conversation
 Linha	Row
 Lista com três monitores à venda hoje, com o preço de cada um	List of three monitors on sale today, with the price of each
@@ -1899,10 +1899,10 @@ Memória de vídeo	Video memory
 Memória de vídeo cheia	Video memory full
 Memória de vídeo quase cheia	Video memory almost full
 Memória de vídeo, máximo	Video memory, peak
-Memória no limite não trava: ela corrige erros em silêncio e o FPS cai. Por isso se mede.	Memory at its limit does not freeze: it corrects errors silently and FPS drops. That is why you measure.
+Memória no limite não trava: ela corrige erros em silêncio e o FPS cai. Por isso se mede.	Memory at its limit doesn't freeze: it corrects errors silently and FPS drops. That's why you measure.
 Menor preço que você aceita	Lowest price you accept
 Menos de um minuto de jogo.	Under a minute of play.
-Menos engasgos nos trechos em que ela acaba. A média de FPS quase não muda.	Fewer stutters where it runs out. Average FPS barely changes.
+Menos engasgos nos trechos em que ela acaba. A média de FPS quase não muda.	Fewer stutters where memory runs out. Average FPS barely changes.
 Menos pontos para a placa, que segurou 	Fewer pixels for the card, which held back 
 Mensagem direta com um app só seu, em um espaço onde você possa instalar apps.	Direct message with an app that is only yours, in a workspace where you can install apps.
 Mensagem direta com um bot no servidor da sua equipe.	Direct message with a bot on your team's server.
@@ -1922,7 +1922,7 @@ Metas	Goals
 Metas precisam de uma inteligência artificial. Escolha uma em Ajustes, Voz e IA: tem opção gratuita e opção que roda no seu computador.	Goals need an artificial intelligence. Choose one in Settings, Voice and AI: there is a free option and one that runs on your computer.
 Meu nome	My name
 Meu painel	My panel
-Mexer na BIOS. Anote o que estava antes.	Changing the BIOS. Write down what it was before.
+Mexer na BIOS. Anote o que estava antes.	It means changing the BIOS. Write down what it was before.
 Mexer na tela a pedido do celular	Use the screen when asked from the phone
 Meça antes e depois	Measure before and after
 Microfone	Microphone
@@ -1971,8 +1971,8 @@ Mostrar outro código	Show another code
 Mostrar só os que cabem na placa	Show only the ones that fit on the card
 Motor: 	Engine: 
 Muda configurações do Windows.	Changes Windows settings.
-Muda muito de placa para placa. Se o benchmark disser que a diferença é acaso, não vale o risco.	Varies a lot from card to card. If the benchmark says the difference is chance, it is not worth the risk.
-Muda por jogo, e em alguns piora. Meça antes e depois.	Varies by game, and in some it gets worse. Measure before and after.
+Muda muito de placa para placa. Se o benchmark disser que a diferença é acaso, não vale o risco.	Varies a lot from card to card. If the benchmark says the difference is chance, it's not worth the risk.
+Muda por jogo, e em alguns piora. Meça antes e depois.	Varies by game, and some get worse. Measure before and after.
 Muda um ajuste do computador	Changes a computer setting
 Mudando a carga de repente	Changing the load suddenly
 Mudar	Change
@@ -2072,7 +2072,7 @@ No Mattermost, em Integrações, Contas de bot, crie um bot. Um administrador pr
 No Slack, abra o app Box Box, em Apps, e mande este código em Mensagens.	In Slack, open the Box Box app, under Apps, and send this code in Messages.
 No Teams, abra o Box Box e mande este código.	In Teams, open Box Box and send this code.
 No Telegram, abra o BotFather e mande /newbot. Ele pergunta um nome e um usuário para o seu bot.	In Telegram, open BotFather and send /newbot. It asks for a name and a username for your bot.
-No ThrottleStop, em FIVR, olhe se aparece Locked. Em muitos notebooks a BIOS bloqueia, e aí não há caminho por programa. Se estiver livre, comece em −30 mV e desça de 10 em 10.	In ThrottleStop, under FIVR, check whether it says Locked. On many laptops the BIOS blocks it, and then no program can do it. If it is free, start at −30 mV and go down 10 at a time.
+No ThrottleStop, em FIVR, olhe se aparece Locked. Em muitos notebooks a BIOS bloqueia, e aí não há caminho por programa. Se estiver livre, comece em −30 mV e desça de 10 em 10.	In ThrottleStop, under FIVR, check whether it says Locked. On many laptops the BIOS blocks it, and then no program can do it. If it's unlocked, start at −30 mV and go down 10 at a time.
 No Windows	In Windows
 No Zulip, em Configurações pessoais, Bots, crie um bot do tipo genérico.	In Zulip, under Personal settings, Bots, create a generic bot.
 No Zulip, mande este código em mensagem direta para o bot.	In Zulip, send this code by direct message to the bot.
@@ -2152,31 +2152,31 @@ Não consegui confirmar: nenhuma agência checou isso, e a busca do Google só f
 Não consegui cumprir a meta inteira: 	I couldn't complete the whole goal: 
 Não consegui entender esta tela. Tente dizer de outro jeito o que você quer fazer.	I could not understand this screen. Try saying in another way what you want to do.
 Não consegui enviar pelo servidor 	I could not send through the server 
-Não consegui falar com a NVIDIA. Confira a internet e tente de novo.	I could not reach NVIDIA. Check the internet and try again.
+Não consegui falar com a NVIDIA. Confira a internet e tente de novo.	I couldn't reach NVIDIA. Check the internet and try again.
 Não consegui falar com o serviço. Veja o endereço e a internet.	I could not reach the service. Check the address and the internet.
 Não consegui fazer isso.	I couldn't do that.
 Não consegui gravar a escolha.	I couldn't save the choice.
 Não consegui gravar a lista do desfazer, então não movi nada.	I could not save the undo list, so I moved nothing.
 Não consegui gravar em Downloads.	I couldn't save in Downloads.
-Não consegui gravar o arquivo do jogo: 	I could not save the game's file: 
+Não consegui gravar o arquivo do jogo: 	I couldn't save the game's file: 
 Não consegui gravar o motor: 	I couldn't save the engine: 
 Não consegui gravar. Tente de novo.	I couldn't save. Try again.
 Não consegui gravar. Veja se o disco está cheio ou se a pasta do Box Box permite gravar.	I couldn't save. Check whether the disk is full or whether the Box Box folder can be written to.
 Não consegui gravar: 	I couldn't save: 
 Não consegui guardar a chave.	I couldn't save the key.
-Não consegui guardar os valores originais, então não mudei nada.	I could not save the original values, so I changed nothing.
+Não consegui guardar os valores originais, então não mudei nada.	I couldn't save the original values, so I didn't change anything.
 Não consegui ler a saída de som.	I could not read the sound output.
 Não consegui ler as falhas do Windows: 	I could not read the Windows failures: 
-Não consegui ler os ajustes do driver.	I could not read the driver settings.
-Não consegui ler os registros agora. Tente de novo em instantes.	I could not read the records right now. Try again in a moment.
+Não consegui ler os ajustes do driver.	I couldn't read the driver settings.
+Não consegui ler os registros agora. Tente de novo em instantes.	I couldn't read the records right now. Try again in a moment.
 Não consegui montar esse aviso. Descreva de outro jeito.	I could not build this alert. Describe it another way.
 Não consegui perguntar ao Windows o que está tocando.	I could not ask Windows what is playing.
 Não consegui salvar a partida.	I could not save the session.
 Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida.	I couldn't save the settings. Check whether the disk is full or the Box Box folder is protected.
-Não consegui salvar o teste.	I could not save the test.
+Não consegui salvar o teste.	I couldn't save the test.
 Não consegui separar os ingredientes do preparo. Escreva "Ingredientes" e "Modo de preparo" antes de cada parte.	I couldn't tell the ingredients from the steps. Write "Ingredientes" and "Modo de preparo" before each part.
 Não consegui trazer a janela para a frente.	I couldn't bring the window to the front.
-Não consegui usar a placa para o teste.	I could not use the card for the test.
+Não consegui usar a placa para o teste.	I couldn't use the card for the test.
 Não coube na memória agora. Feche programas pesados ou escolha um modelo menor.	It doesn't fit in memory right now. Close heavy programs or choose a smaller model.
 Não deu certo	It didn't work
 Não deu certo (	It didn't work (
@@ -2184,7 +2184,7 @@ Não deu para cumprir tudo	Couldn't complete everything
 Não dá neste computador	Not possible on this computer
 Não encontrei a biblioteca do notebook (	I could not find the laptop library (
 Não encontrei a saída de som.	I could not find the sound output.
-Não encontrei este jogo no disco agora. Conecte o disco dele ou abra o jogo uma vez.	I could not find this game on disk right now. Connect its drive or open the game once.
+Não encontrei este jogo no disco agora. Conecte o disco dele ou abra o jogo uma vez.	I couldn't find this game on disk right now. Connect its drive or open the game once.
 Não encontrei um microfone, ou o Windows não deixou usar.	I could not find a microphone, or Windows did not allow using it.
 Não encontrei um microfone. Confira em Som, no Windows.	I could not find a microphone. Check Sound, in Windows.
 Não encontrei um teclado compatível neste computador.	I couldn't find a compatible keyboard on this computer.
@@ -2203,7 +2203,7 @@ Não há nada que tenha tocado para adiar.	Nothing has gone off, so there's noth
 Não há nada solto para organizar em 	There is nothing loose to organize in 
 Não há nenhum lançamento para apagar.	There's no entry to delete.
 Não há timer correndo.	No timer running.
-Não leio o arquivo deste jogo, então mude por dentro dele.	I cannot read this game's file, so change it inside the game.
+Não leio o arquivo deste jogo, então mude por dentro dele.	I can't read this game's file, so change it inside the game.
 Não mexe na placa neste jogo.	Leaves the graphics card alone in this game.
 Não ouvi nada nos últimos 2 minutos.	I didn't hear anything in the last 2 minutes.
 Não ouvi nada para anotar.	I heard nothing to note.
@@ -2284,11 +2284,11 @@ O Windows não deixou abrir o Node.js: 	Windows did not allow opening Node.js:
 O Windows não deixou abrir o agente.	Windows didn't let me open the agent.
 O Windows não deixou abrir o arquivo da conversa.	Windows didn't let me open the conversation file.
 O Windows não deixou abrir: 	Windows didn't let me open: 
-O Windows não deixou gravar em 	Windows did not allow saving in 
+O Windows não deixou gravar em 	Windows didn't let me save to 
 O Windows não deixou gravar na pasta do Box Box.	Windows did not allow saving in the Box Box folder.
 O Windows não deixou gravar nessa pasta.	Windows didn't let me save to this folder.
 O Windows não deixou gravar o motor na pasta do Box Box.	Windows didn't let me save the engine to the Box Box folder.
-O Windows não deixou mudar o driver sem permissão de administrador. Nada mudou.	Windows did not allow changing the driver without administrator permission. Nothing changed.
+O Windows não deixou mudar o driver sem permissão de administrador. Nada mudou.	Windows didn't let me change the driver without administrator permission. Nothing changed.
 O Windows não deixou: essa janela foi aberta como administrador.	Windows did not allow it: this window was opened as administrator.
 O Windows não está gravando seus jogos sem você pedir.	Windows is not recording your games without being asked.
 O Windows não está informando os quadros deste jogo. O resto continua medido.	Windows is not reporting this game's frames. Everything else is still measured.
@@ -2316,10 +2316,10 @@ O Zulip não reconheceu o e-mail ou a chave do bot.	Zulip did not recognize the 
 O agendador de vídeo do Windows encontrou um erro.	The Windows video scheduler found an error.
 O agente está desligado neste computador.	The agent is turned off on this computer.
 O agente já está fazendo outra coisa.	The agent is already busy with something else.
-O ajuste passou, mas não baixou o consumo de verdade. A placa fica no original.	The setting passed, but it did not really lower power use. The card stays at stock.
+O ajuste passou, mas não baixou o consumo de verdade. A placa fica no original.	The setting passed, but it didn't really lower power use. The card stays at stock.
 O arquivo ainda está em uso. Tente de novo em alguns segundos.	The file is still in use. Try again in a few seconds.
 O arquivo do jogo está em 	The game's file is at 
-O arquivo do jogo está marcado como somente leitura, então não mexi nele.	The game's file is marked as read-only, so I did not touch it.
+O arquivo do jogo está marcado como somente leitura, então não mexi nele.	The game's file is marked as read-only, so I didn't touch it.
 O arquivo do site mudou. Não vou usar um que não conferi.	The file on the website changed. I will not use one I have not checked.
 O arquivo está danificado.	The file is damaged.
 O arquivo está em uso por outro programa.	The file is in use by another program.
@@ -2351,7 +2351,7 @@ O dia todo	All day
 O disco 	Drive 
 O disco F: parou de responder	Drive F: stopped responding
 O do Windows.	The one in Windows.
-O do próprio notebook, e muda sozinho com o jogo.	The laptop's own, and it changes by itself with the game.
+O do próprio notebook, e muda sozinho com o jogo.	The laptop's own, which changes with the game by itself.
 O dono desse modelo só libera para quem tem conta no site dele.	The owner of this model only gives access to people with an account on its website.
 O download parou no meio. O que já veio está guardado: é só continuar.	The download stopped partway. What already arrived is saved: just continue.
 O download parou no meio. Tente de novo.	The download stopped midway. Try again.
@@ -2395,7 +2395,7 @@ O limite está no driver da NVIDIA, mais abaixo nesta página.	The limit is in t
 O mais leve. Responde rápido até sem placa de vídeo, mas erra mais.	The lightest. Answers fast even without a graphics card, but makes more mistakes.
 O melhor resultado já medido neste computador.	The best result ever measured on this computer.
 O mercado já está aberto. Total até agora: 	The market is already open. Total so far: 
-O mesmo clock com menos watts, ou mais clock com os mesmos. Quanto, só medindo: cada placa é diferente. No FPS, aparece nos 	The same clock with fewer watts, or more clock with the same. How much, only measuring tells: every card is different. In FPS, it shows in the 
+O mesmo clock com menos watts, ou mais clock com os mesmos. Quanto, só medindo: cada placa é diferente. No FPS, aparece nos 	The same clock with fewer watts, or more clock with the same watts. Only measuring tells how much: every card is different. In FPS, it shows in the 
 O mesmo, para a placa de vídeo.	The same, for the graphics card.
 O mesmo, por mensagem direta de um bot só seu.	The same, by direct message from a bot that is only yours.
 O microfone está ligado agora.	The microphone is on right now.
@@ -2510,14 +2510,14 @@ O tempo de cada quadro aparece aqui.	The time of each frame shows up here.
 O terminal está desligado. Você liga em Ajustes, Agente, e mesmo assim eu mostro cada comando antes.	The terminal is off. You turn it on in Settings, Agent, and even then I show each command first.
 O terminal foi desligado em Ajustes.	The terminal was turned off in Settings.
 O termostato acima já faz esse papel. Só ligue se preferir o ThrottleStop.	The thermostat above already does this. Only turn it on if you prefer ThrottleStop.
-O teste durou pouco e não foi salvo.	The test was too short and was not saved.
+O teste durou pouco e não foi salvo.	The test was too short and wasn't saved.
 O teste parou: 	The test stopped: 
 O timer acabou.	The timer ended.
 O undervolt	The undervolt
 O undervolt do Box Box	Box Box's undervolt
 O valor do segredo	The secret value
-O valor escolhido falhou nas mudanças rápidas de carga. A placa fica no original.	The chosen value failed in the fast load changes. The card stays at stock.
-O valor escolhido não passou na confirmação. A placa fica no original.	The chosen value did not pass the confirmation. The card stays at stock.
+O valor escolhido falhou nas mudanças rápidas de carga. A placa fica no original.	The chosen value failed during fast load changes. The card stays at stock.
+O valor escolhido não passou na confirmação. A placa fica no original.	The chosen value didn't pass confirmation. The card stays at stock.
 O áudio que você mandar vai para o Google virar texto.	The audio you send goes to Google to be turned into text.
 O último passo de uma compra ou pagamento é seu.	The last step of a purchase or payment is yours.
 O último passo de uma compra ou pagamento é seu. Deixei tudo pronto até aqui.	The last step of a purchase or payment is yours. I left everything ready up to that point.
@@ -2562,7 +2562,7 @@ Os avisos vão para 	Alerts go to
 Os dois estão equilibrados	Both are balanced
 Os engasgos vêm junto com a memória de vídeo cheia	Stutters come along with full video memory
 Os engasgos vêm junto com pouca RAM	Stutters come along with low RAM
-Os mesmos do aplicativo da NVIDIA.	The same ones as in the NVIDIA app.
+Os mesmos do aplicativo da NVIDIA.	The same ones as in the NVIDIA App.
 Os modelos do ChatGPT, cobrados por uso.	The ChatGPT models, charged by usage.
 Os modelos vêm da conta de quem fez, e cada arquivo é conferido pela impressão digital publicada antes de ser usado. O motor que roda eles é o llama.cpp, de código aberto. Depois de 5 minutos sem uso, ele fecha e devolve a memória.	Models come from their makers' accounts, and each file is checked against the published fingerprint before use. The engine that runs them is llama.cpp, open source. After 5 minutes without use, it closes and frees up the memory.
 Os números voltaram para a barra de tarefas.	The numbers are back on the taskbar.
@@ -2651,7 +2651,7 @@ Partidas, conversa e ajustes continuam. 	Sessions, conversation and settings sta
 Partidas, conversa, ajustes e versões anteriores ficam na pasta, para o caso de você voltar.	Sessions, conversation, settings and previous versions stay in the folder, in case you come back.
 Passa por todas as cores sem parar.	Goes through all colors without stopping.
 Passa só pelas cores que você escolher.	Goes only through the colors you choose.
-Passando do ponto vem tela azul ou travamento. Salve tudo antes e teste por algumas horas.	Going too far brings blue screens or freezes. Save everything first and test for a few hours.
+Passando do ponto vem tela azul ou travamento. Salve tudo antes e teste por algumas horas.	Going too far causes blue screens or freezes. Save everything first and test for a few hours.
 Passo 	Step 
 Passou 	Went over by 
 Passou de 	It went over 
@@ -2667,7 +2667,7 @@ Pelo Element ou outro app, com uma conta só para o Box Box. Em sala sem criptog
 Pelo Teams eu entendo só texto.	On Teams I only understand text.
 Pensando	Thinking
 Pensando…	Thinking…
-Pequeno aqui: quem segura os seus jogos não é o processador.	Small here: the processor is not what holds your games back.
+Pequeno aqui: quem segura os seus jogos não é o processador.	Small gain here: the processor isn't what holds your games back.
 Perdi a conexão com a inteligência artificial. Tente de novo.	I lost the connection with the artificial intelligence. Try again.
 Perdida: o computador estava desligado	Missed: the computer was off
 Perguntando para a NVIDIA.	Asking NVIDIA.
@@ -2924,15 +2924,15 @@ Se ele não atende sempre, diga o nome três vezes e ele aprende.	If it doesn't 
 Se ele vive na tomada, parar em 80% poupa a bateria. Volta a carregar 10 pontos abaixo.	If it's always plugged in, stopping at 80% spares the battery. It charges again 10 points below that.
 Se está tudo bem, não precisa ter pressa.	If everything is fine, there is no rush.
 Se não foi você tirando o cabo, troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante.	If it was not you unplugging it, change the cable, use another USB port directly on the computer and back up whatever is important.
-Se o computador não ligar com o perfil, a BIOS volta sozinha ou pelo reset dela.	If the computer does not start with the profile, the BIOS goes back by itself or through its reset.
+Se o computador não ligar com o perfil, a BIOS volta sozinha ou pelo reset dela.	If the computer doesn't start with the profile, the BIOS goes back on its own or through its reset.
 Se o jogo tem limite de FPS ou V-Sync, isso é normal.	If the game has an FPS limit or V-Sync, this is normal.
-Se passar do ponto, o jogo fecha ou a tela pisca. Voltagem menor não desgasta a peça.	If it goes too far, the game closes or the screen flickers. Lower voltage does not wear the part out.
+Se passar do ponto, o jogo fecha ou a tela pisca. Voltagem menor não desgasta a peça.	If it goes too far, the game closes or the screen flickers. Lower voltage doesn't wear the part out.
 Se pedir um código, digite este. Ele vale por 15 minutos.	If it asks for a code, type this one. It lasts 15 minutes.
 Se preferir, assine este tópico à mão. Quem souber o nome dele lê os avisos, então não mostre a ninguém.	If you prefer, subscribe to this topic by hand. Anyone who knows its name can read the alerts, so don't show it to anyone.
 Segue o volume do que está tocando no computador.	Follows the volume of what is playing on the computer.
 Segura a placa mais cedo para dar calor ao processador. Pode tirar um pouco da placa.	Holds the graphics card back earlier to give the processor more heat room. May cost the card a little.
 Segura o jogo	Holding the game back
-Segura o jogo mesmo quando ele não tem essa opção.	Holds the game back even when it has no such option.
+Segura o jogo mesmo quando ele não tem essa opção.	Caps the game's FPS even when it has no such option.
 Segurando agora em até 	Now holding at up to 
 Segurar a placa não ajuda em 	Holding the card back doesn't help in 
 Sem atalho	No shortcut
@@ -2994,7 +2994,7 @@ Somando os tamanhos…	Adding up the sizes…
 Sopra uma dica quando o cliente fala de preço ou diz que vai pensar.	Gives you a tip when the customer talks about price or says they will think about it.
 Steam, navegadores e parecidos gastam menos CPU. O jogo e a chamada de voz ficam de fora.	Steam, browsers and the like use less CPU. The game and the voice call are left out.
 Sua agenda	Your calendar
-Sua placa não aceitou o ajuste. Ela fica no original.	Your card did not accept the setting. It stays at stock.
+Sua placa não aceitou o ajuste. Ela fica no original.	Your card didn't accept the setting. It stays at stock.
 Sua última partida: 	Your last session: 
 Suas notas:	Your notes:
 Suas receitas:	Your recipes:
@@ -3009,7 +3009,7 @@ Só FPS	FPS only
 Só a base ligada	Only the base is on
 Só a quantidade, nunca o que você perguntou. Fica neste computador por 90 dias. O preço só aparece quando o serviço informa.	Only how much, never what you asked. It stays on this computer for 90 days. The price only appears when the service reports it.
 Só achei avaliações de dois deles	I only found reviews for two of them
-Só aparece se ela estiver batendo no limite de potência. O benchmark responde.	Only shows if it is hitting the power limit. The benchmark answers that.
+Só aparece se ela estiver batendo no limite de potência. O benchmark responde.	Only shows up if it's hitting the power limit. The benchmark answers that.
 Só até 	Only until 
 Só avisos, da sua conta para ela mesma.	Alerts only, from your account to itself.
 Só avisos, sem criar conta. Precisa do app ntfy no celular.	Alerts only, no account needed. Requires the ntfy app on the phone.
@@ -3025,8 +3025,8 @@ Só muda jogos com ray tracing e esse recurso.	Only changes games with ray traci
 Só nas contas dos fabricantes no Hugging Face: Alibaba, Google, Mistral, IBM, Microsoft, NVIDIA, Liquid AI e Hugging Face.	Only in the makers' accounts on Hugging Face: Alibaba, Google, Mistral, IBM, Microsoft, NVIDIA, Liquid AI and Hugging Face.
 Só neste computador, ocupa 	Only on this computer, uses 
 Só neste jogo	Only in this game
-Só o barulho.	Only the noise.
-Só o custo da peça.	Only the cost of the part.
+Só o barulho.	Just the noise.
+Só o custo da peça.	Just the cost of the part.
 Só o que a BIOS oferecer.	Only what the BIOS offers.
 Só quando algo muda, como calor alto ou um limite segurando o FPS.	Only when something changes, such as high heat or a limit holding FPS back.
 Só sei o que foi dito quando o microfone está ligado. Fica em Ajustes, Voz e IA.	I only know what's said while the microphone is on. It's in Settings, Voice and AI.
@@ -3094,7 +3094,7 @@ Teto de temperatura do processador	Processor temperature cap
 Teve alguma queda?	Were there any crashes?
 Texto grande demais para a memória compartilhada.	Text too large for the shared memory.
 Texturas um nível abaixo aliviam.	Textures one level lower help.
-ThrottleStop, se a BIOS não bloquear.	ThrottleStop, if the BIOS does not block it.
+ThrottleStop, se a BIOS não bloquear.	ThrottleStop, if the BIOS doesn't block it.
 Timer cancelado.	Timer canceled.
 Timer de 	Timer for 
 Tipo de queda	Kind of crash
@@ -3107,7 +3107,7 @@ Tirar o valor e reiniciar.	Remove the value and restart.
 Tirei 	I removed 
 Tirei os números da barra de tarefas.	I took the numbers off the taskbar.
 Todas as pistas que ela aceita estão em uso.	All supported lanes are in use.
-Todas. A que mais segura os seus jogos aparece nos conselhos, quando houver partidas medidas.	All of them. The one that holds your games back the most appears in the advice, once there are measured sessions.
+Todas. A que mais segura os seus jogos aparece nos conselhos, quando houver partidas medidas.	All of them. The one that holds your games back the most shows up in the advice, once there are measured sessions.
 Todos os jogos	All games
 Todos os núcleos	All cores
 Todos os números	All the numbers
@@ -3273,7 +3273,7 @@ Voltando os arquivos…	Putting the files back…
 Voltar	Back
 Voltar a avisar	Alert me again
 Voltar a avisar: 	Alert me again: 
-Voltar a opção no jogo.	Set the option back in the game.
+Voltar a opção no jogo.	Change the option back in the game.
 Voltar a perguntar em todas	Ask again for all of them
 Voltar ao original	Back to the original
 Voltar ao padrão	Back to default
@@ -3295,7 +3295,7 @@ Voltou para a tomada	Back on mains power
 Volume da voz	Voice volume
 Vou criar: 	I'll create: 
 Vou mostrando na tela. É você quem clica.	I'll show you on the screen. You do the clicking.
-Vou olhar as suas partidas e as peças.	I will look at your sessions and parts.
+Vou olhar as suas partidas e as peças.	I'll look at your sessions and parts.
 Voz do Gemini	Gemini voice
 Voz e IA	Voice and AI
 Voz real	Real voice
@@ -3321,7 +3321,7 @@ Watts não informados	Watts not reported
 \nPara: 	\nFor: 
 \nResponda por aqui.	\nAnswer here.
 \nResponda sim ou não.	\nAnswer yes or no.
-\n\nO passo a passo, o risco e como desfazer estão em Computador, Conselhos. Eu não aplico nada disso sozinho.	\n\nThe steps, the risk and how to undo are in Computer, Advice. I do not apply any of this by myself.
+\n\nO passo a passo, o risco e como desfazer estão em Computador, Conselhos. Eu não aplico nada disso sozinho.	\n\nThe steps, the risk and how to undo them are in Computer, Advice. I don't apply any of this on my own.
 \n\nO que dá para mudar neste computador:	\n\nWhat can be changed on this computer:
 a cada 	every 
 a documentação oficial do Windows e da Microsoft	the official Windows and Microsoft documentation
@@ -3761,11 +3761,11 @@ Sua caixa de entrada	Your inbox
 . Nenhum não lido.	. None unread.
 . Não lidos: 	. Unread: 
 Nome do perfil	Profile name
-Já são 8. Apague um para guardar outro.	That's 8 already. Delete one to save another.
+Já são 8. Apague um para guardar outro.	You already have 8. Delete one to save another.
 Silêncio, Ranqueada…	Silent, Ranked…
 Não mudar nada	Change nothing
 Perfis	Profiles
-Guardar o jeito de agora	Save how it is now
+Guardar o jeito de agora	Save current setup
 Energia, ventoinhas, placa de vídeo, overlay e luz do teclado, tudo junto.	Power, fans, graphics card, overlay and keyboard light, all together.
 Ao sair da tomada	When unplugged
 Na volta, tudo fica como estava.	Once plugged in again, everything goes back.
@@ -3780,7 +3780,7 @@ Aplica o tom das 19h às 6h.	Applies the tone from 7 PM to 6 AM.
 Som e sem fio	Sound and wireless
 O que a tecla pede	What the key asks for
 Abre o Discord, volume em 20…	Open Discord, volume at 20…
-Escreva um pedido e escolha a tecla. Ele roda como se você tivesse falado.	Write a request and choose the key. It runs as if you had said it.
+Escreva um pedido e escolha a tecla. Ele roda como se você tivesse falado.	Write a request and choose the key. It runs as if you'd said it.
 Suas teclas	Your keys
 Arrumar a pontuação com a IA	Fix the punctuation with AI
 Escreve tudo no fim, já com vírgulas e pontos. O texto vai para a IA que você escolheu.	Writes everything at the end, with commas and periods in place. The text goes to the AI you chose.
@@ -3796,17 +3796,17 @@ Carga máxima em todos os núcleos. Faltam 	Full load on every core. Remaining:
 Feche o jogo para testar.	Close the game to test.
 Um minuto de carga máxima, para ver quanto clock a refrigeração aguenta.	One minute of full load, to see how much clock the cooling can hold.
 Perguntando ao Windows…	Asking Windows…
-O Windows não informou os discos.	Windows did not report the disks.
+O Windows não informou os discos.	Windows didn't report the disks.
 Saudável	Healthy
 Com defeito	Failing
 Sem informação	No information
 Planilhas das partidas	Match spreadsheets
 Uma leitura a cada 5 segundos, guardada só aqui.	One reading every 5 seconds, kept only here.
 Abrir pasta	Open folder
-Nenhum perfil ainda. Deixe tudo do seu jeito e dê um nome.	No profile yet. Set everything your way and give it a name.
+Nenhum perfil ainda. Deixe tudo do seu jeito e dê um nome.	No profiles yet. Set everything your way and give it a name.
 Apagar o perfil 	Delete the profile 
 Apagar a tecla de 	Delete the key for 
-Sobe o clock da memória. Riscos ou cores erradas no jogo querem dizer que passou do ponto.	Raises the memory clock. Specks or wrong colors in the game mean it went too far.
+Sobe o clock da memória. Riscos ou cores erradas no jogo querem dizer que passou do ponto.	Raises the memory clock. Specks or wrong colors in the game mean you went too far.
 Original	Original
 Limite de energia	Power limit
 Menos watts, menos calor e um pouco menos de FPS.	Fewer watts, less heat and slightly lower FPS.
@@ -3815,7 +3815,7 @@ Avisar quando sair driver novo	Tell me when a new driver is out
 Pergunta para a NVIDIA uma vez por semana. Não baixa nem instala nada.	Asks NVIDIA once a week. Downloads and installs nothing.
 O driver cria quadros no meio, em jogos sem geração própria.	The driver creates in-between frames in games without their own frame generation.
 Resizable BAR	Resizable BAR
-O processador alcança toda a memória da placa. Ajuda em alguns jogos e atrapalha em outros.	Lets the processor reach all of the card's memory. Helps some games and hurts others.
+O processador alcança toda a memória da placa. Ajuda em alguns jogos e atrapalha em outros.	Lets the processor access all of the card's memory. Helps some games and hurts others.
 Ditando. Fale, e aperte a tecla de novo para parar.	Dictating. Speak, and press the key again to stop.
 Arrumando a pontuação…	Fixing the punctuation…
 O Windows não abriu o microfone.	Windows did not open the microphone.
@@ -3925,7 +3925,7 @@ Nenhum em uso	None in use
 Pode fazer.	Go ahead.
 Não.	No.
 Em Desempenho, Ajuste fino, suba	In Performance, Fine tuning, raise
-Você sobe em Desempenho, Ajuste fino. Volta ao original se a placa cair.	You raise it in Performance, Fine tuning. It goes back to the original if the card crashes.
+Você sobe em Desempenho, Ajuste fino. Volta ao original se a placa cair.	You can raise it in Performance, Fine tuning. It goes back to the original if the card crashes.
 Vídeo e foto do jogo	Game video and pictures
 Gravar e parar	Record and stop
 Usa o gravador do Windows. Os atalhos só existem com jogo aberto.	Uses the Windows recorder. The shortcuts only exist with a game open.
@@ -4161,7 +4161,7 @@ Sem assunto	No subject
 Nada com “	Nothing with “
 Cada assunto vira uma conversa aqui. Quando você volta a ele, mesmo dias depois, continua na mesma.	Each subject gets its own conversation here. When you come back to it, even days later, it continues in the same one.
 Espera a sua resposta	Waiting for your answer
-Parou no meio	Stopped halfway
+Parou no meio	Stopped partway
 Ainda não sei nada de você	I don't know anything about you yet
 Sei 1 coisa de você	I know 1 thing about you
 Sei 	I know 
@@ -4238,8 +4238,8 @@ Estava ligado, ou tinha acabado de desligar, em 	It was on, or had just been swi
 Por acaso isso quase não acontece: menos de 1 chance em 	By chance that almost never happens: less than 1 in 
 Ainda pode ser coincidência.	It may still be a coincidence.
 Aprendendo como este processador esquenta: 	Learning how this processor heats up: 
-Aprendi como este processador esquenta e estou testando um jeito mais calmo de segurar a temperatura.	I learned how this processor heats up and I am testing a calmer way to hold the temperature.
-Ajustado para este processador: as trocas de limite foram de 	Tuned for this processor: the changes of the limit went from 
+Aprendi como este processador esquenta e estou testando um jeito mais calmo de segurar a temperatura.	I learned how this processor heats up and I'm testing a calmer way to hold the temperature.
+Ajustado para este processador: as trocas de limite foram de 	Tuned for this processor: limit changes went from 
  por minuto, com média de 	 a minute, averaging 
 Testei outro jeito de segurar a temperatura e ele não foi melhor aqui, então voltei ao anterior.	I tested another way to hold the temperature and it was no better here, so I went back to the previous one.
 Principal suspeito: 	Main suspect: 
@@ -4475,8 +4475,8 @@ Não achei nada sobre isso.	I found nothing about it.
 Pesquisei “	I searched for “
 Seguindo a cor do teclado: 	Following the keyboard colour: 
 O Logitech G HUB está aberto e é ele que manda na luz. Feche o G HUB para o Box Box assumir.	Logitech G HUB is open and controls the lights. Close G HUB so Box Box can take over.
-Um aparelho com luz foi encontrado, mas não respondeu.	A device with lights was found, but it did not answer.
-Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor por Bluetooth, só pelo cabo ou pelo receptor.	No device that accepts colours was found. Some keyboards do not accept colours over Bluetooth, only through the cable or the receiver.
+Um aparelho com luz foi encontrado, mas não respondeu.	A device with lights was found, but it didn't answer.
+Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor por Bluetooth, só pelo cabo ou pelo receptor.	No device that accepts colors was found. Some keyboards don't accept colors over Bluetooth, only through the cable or the receiver.
 aparelho com luz	device with lights
 Mouse e teclado na mesma cor	Mouse and keyboard in the same colour
 Aparelhos com luz da Logitech e os que aceitam a luz dinâmica do Windows seguem a cor deste teclado. Nada é gravado neles.	Logitech devices with lights, and those that accept Windows dynamic lighting, follow the colour of this keyboard. Nothing is saved on them.
@@ -4591,20 +4591,20 @@ Mistura	Blend
 Padrão de captação	Pickup pattern
 não tem	not present
 não respondeu	no answer
-O microfone não confirmou a mudança. O valor volta ao que ele disser.	The microphone did not confirm the change. The value goes back to whatever it reports.
+O microfone não confirmou a mudança. O valor volta ao que ele disser.	The microphone didn't confirm the change. The value goes back to whatever it reports.
 O Logitech G HUB está aberto	Logitech G HUB is open
 É ele que manda no mouse agora. Feche o G HUB, também perto do relógio, e o Box Box assume.	It controls the mouse right now. Close G HUB, also near the clock, and Box Box takes over.
 Nenhum mouse da Logitech encontrado	No Logitech mouse found
 Ligue o receptor ou o cabo na USB. Por Bluetooth o mouse ainda não aparece aqui.	Plug the receiver or the cable into USB. Over Bluetooth the mouse does not show up here yet.
 O mouse está dormindo ou desligado	The mouse is asleep or switched off
-O receptor respondeu, o mouse não. Mexa nele ou confira a chave embaixo.	The receiver is there, but the mouse did not answer. Move it or check the switch underneath.
-O Box Box perto do relógio não respondeu	The Box Box near the clock did not answer
-É ele que conversa com o mouse. Feche o Box Box por lá e abra de novo.	It is the part that talks to the mouse. Close Box Box from there and open it again.
+O receptor respondeu, o mouse não. Mexa nele ou confira a chave embaixo.	The receiver is there, but the mouse didn't answer. Move it or check the switch underneath.
+O Box Box perto do relógio não respondeu	The Box Box near the clock didn't answer
+É ele que conversa com o mouse. Feche o Box Box por lá e abra de novo.	That's the part that talks to the mouse. Close Box Box from there and open it again.
 Procurando o mouse	Looking for the mouse
 Carregando	Charging
 No cabo	Plugged in
 Carga completa	Fully charged
-O mouse não informa a bateria	The mouse does not report its battery
+O mouse não informa a bateria	The mouse doesn't report its battery
 . A porcentagem volta fora do cabo	. The percentage returns once unplugged
 Informado pelo mouse	Reported by the mouse
 Estimado pela tensão, 	Estimated from the voltage, 
@@ -4623,7 +4623,7 @@ Sensibilidade em DPI	Sensitivity in DPI
 Este mouse tem 	This mouse has 
  valores. Uso o mais perto do que você escrever.	 values. The closest to what you type is used.
  DPI, em passos de 	 DPI, in steps of 
-Quantas vezes por segundo o mouse avisa onde está. Mais alta responde melhor e gasta mais bateria.	How many times a second the mouse says where it is. Higher responds better and uses more battery.
+Quantas vezes por segundo o mouse avisa onde está. Mais alta responde melhor e gasta mais bateria.	How many times a second the mouse reports its position. Higher responds better and uses more battery.
 Desfazer as escolhas	Undo the choices
 Sensibilidade, taxa e botões voltam ao que o mouse tinha.	Sensitivity, rate and buttons go back to what the mouse had.
 Avisar com pouca bateria	Warn when the battery is low
@@ -4637,7 +4637,7 @@ Avançar	Forward
 Nada	Nothing
 Nada é gravado no mouse. Macros, teclas do teclado em botões e a edição dos perfis só existem na memória dele, por isso ficam de fora.	Nothing is saved on the mouse. Macros, keyboard keys on buttons and profile editing only exist in its memory, so they are left out.
 Botões do mouse	Mouse buttons
-Algum botão precisa continuar sendo o clique esquerdo, e outro o direito. Passe o clique para outro botão antes.	One button has to remain the left click, and another the right click. Move the click to another button first.
+Algum botão precisa continuar sendo o clique esquerdo, e outro o direito. Passe o clique para outro botão antes.	One button has to stay as the left click, and another as the right click. Move the click to another button first.
 Botão 	Button 
 De fábrica: 	Factory: 
 Mostrar os outros 	Show the other 
@@ -4645,10 +4645,10 @@ Nível do microfone	Microphone level
 Volume de entrada	Input volume
 O mesmo do Windows, para qualquer programa.	The same one Windows uses, for every program.
 Mudo no Windows	Mute in Windows
-Nenhum programa recebe som enquanto estiver ligado.	No program receives sound while this is on.
+Nenhum programa recebe som enquanto estiver ligado.	No program gets sound while this is on.
 Mudo no Windows.	Muted in Windows.
 Chegando som agora.	Sound is coming in now.
-Sem som agora. O medidor só anda quando outro programa usa o microfone: o Box Box não liga ele para medir.	No sound right now. The meter only moves when another program is using the microphone: Box Box does not turn it on to measure.
+Sem som agora. O medidor só anda quando outro programa usa o microfone: o Box Box não liga ele para medir.	No sound right now. The meter only moves when another program is using the microphone: Box Box doesn't turn it on to measure.
 Ligue um microfone na USB ou na entrada de áudio. Ele aparece aqui sozinho.	Plug a microphone into USB or the audio jack. It shows up here by itself.
 Nenhum microfone ligado	No microphone plugged in
 Procurando o microfone	Looking for the microphone
@@ -4667,9 +4667,9 @@ Do fone ligado no próprio microfone.	For headphones plugged into the microphone
 Ouvir a própria voz	Hear your own voice
 No fone do microfone: 0% é só a sua voz, 100% é só o computador.	In the microphone's headphones: 0% is only your voice, 100% is only the computer.
 Ler	Read
-O microfone não respondeu.	The microphone did not answer.
+O microfone não respondeu.	The microphone didn't answer.
 Conferir o microfone	Check the microphone
-Só lê: mostra o que ele respondeu e copia o texto. Não liga o microfone nem muda nada.	Read only: shows what it answered and copies the text. It does not turn the microphone on or change anything.
+Só lê: mostra o que ele respondeu e copia o texto. Não liga o microfone nem muda nada.	Read only: shows what it answered and copies the text. It doesn't turn the microphone on or change anything.
 Valem na hora, como girar o botão do aparelho. A cor das luzes e os efeitos de voz do G HUB ficam de fora: os efeitos rodam dentro do G HUB, e a cor de uma das luzes é a que avisa que está mudo.	They apply at once, like turning the knob on the device. The colour of the lights and the voice effects of G HUB are left out: the effects run inside G HUB, and the colour of one of the lights is what tells you it is muted.
 Padrão de captação, ganho, fone e mudo do aparelho aparecem aqui quando um Blue Yeti X estiver ligado na USB.	Pickup pattern, gain, headphones and the device's own mute show up here when a Blue Yeti X is plugged into USB.
 Controles do Blue Yeti X	Blue Yeti X controls
@@ -4700,7 +4700,7 @@ O ouvido ainda estava abrindo. Fale de novo: agora ele abre mais rápido.	The ea
 O microfone funcionou, mas não ouvi ninguém falar.	The microphone worked, but I did not hear anybody speak.
 Esta janela é de outro assistente (	This window belongs to another assistant (
 ). Só mexo nela quando o pedido diz o nome dele.	). I only touch it when the request says its name.
- Quem trabalhou foi a reserva: 	 The spare one did the work: 
+ Quem trabalhou foi a reserva: 	 The backup one did the work: 
 Parando…	Stopping…
 Mandei parar, mas o agente ainda não confirmou. Use o botão Parar na tela.	I told it to stop, but the agent hasn't confirmed yet. Use the Stop button on the screen.
 Não tem nada rodando agora.	Nothing is running now.
@@ -5121,13 +5121,13 @@ calor em 	heat for
 energia em 	power for 
 O que segura o processador	What holds the processor back
 Clock garantido	Guaranteed clock
-Descanso leve	Light rest
-Descanso profundo	Deep rest
+Descanso leve	Light sleep
+Descanso profundo	Deep sleep
 Núcleos guardados	Parked cores
-O que o Windows garante hoje, comparado com o melhor que cada núcleo já garantiu neste computador.	What Windows guarantees now, compared with the best each core has guaranteed on this computer.
-Parte do tempo em que os núcleos tinham o que fazer.	Share of the time in which the cores had something to do.
-Estados C1 e C2: volta ao trabalho na hora.	States C1 and C2: back to work at once.
-Estado C3: gasta o mínimo. Mais disso, menos calor parado.	State C3: spends the least. More of it, less heat when idle.
+O que o Windows garante hoje, comparado com o melhor que cada núcleo já garantiu neste computador.	What Windows guarantees now, compared with the best each core has had guaranteed on this computer.
+Parte do tempo em que os núcleos tinham o que fazer.	Share of the time the cores had something to do.
+Estados C1 e C2: volta ao trabalho na hora.	States C1 and C2: back to work right away.
+Estado C3: gasta o mínimo. Mais disso, menos calor parado.	State C3: uses the least power. The more of it, the less heat when idle.
 Núcleos que o Windows deixou de lado para poupar energia.	Cores Windows set aside to save energy.
 Na última partida medida, 	In the last measured match, 
 Agressivo	Aggressive
@@ -5144,32 +5144,32 @@ preferência 	preference
 de 	from 
 % a 	% to 
 % de desempenho	% of performance
-O Windows não informou os valores deste plano.	Windows did not report the values of this plan.
-Como está	As it is
+O Windows não informou os valores deste plano.	Windows didn't report the values of this plan.
+Como está	Unchanged
 Pronto para jogar	Ready to play
 Do meu jeito	My way
 Lendo o plano de energia do Windows.	Reading the Windows power plan.
 No Windows agora: 	In Windows now: 
 Preferência de energia	Energy preference
-0 pede clock na hora. 100 poupa energia.	0 asks for clock at once. 100 saves energy.
-O clock acima do básico, quando há calor e energia sobrando.	The clock above the base one, when there is heat and power to spare.
+0 pede clock na hora. 100 poupa energia.	0 goes for clock right away. 100 saves energy.
+O clock acima do básico, quando há calor e energia sobrando.	The clock above the base one, when there's heat and power to spare.
 Núcleos sempre acordados	Cores always awake
 100% não deixa o Windows guardar nenhum núcleo.	100% stops Windows from parking any core.
 Mínimo	Minimum
 Mais alto esquenta parado e raramente dá FPS.	Higher runs hotter when idle and rarely gives FPS.
-Abaixo de 100% o turbo costuma parar.	Below 100% turbo usually stops.
+Abaixo de 100% o turbo costuma parar.	Below 100%, turbo usually stops.
 Parado: ligue o Modo Jogo, acima, para isto valer.	On hold: turn on Game Mode, above, for this to apply.
 Isto deixa o processador mais fraco nos jogos. O FPS pode cair.	This makes the processor weaker in games. FPS may drop.
 Processador nos jogos	Processor in games
 Vale para	Applies to
-Entra quando o jogo abre e volta ao que era quando fecha, ou no próximo início se o computador cair.	Starts when the game opens and goes back when it closes, or at the next start if the computer goes down.
+Entra quando o jogo abre e volta ao que era quando fecha, ou no próximo início se o computador cair.	Starts when the game opens and goes back when it closes, or at the next startup if the computer crashes.
 Ainda sem comparação. Preciso de 3 partidas de 10 minutos com isto e 3 sem, no mesmo jogo.	No comparison yet. I need 3 matches of 10 minutes with this and 3 without, in the same game.
 : nenhuma diferença clara de FPS.	: no clear difference in FPS.
 % de FPS com isto.	% FPS with this.
 O Windows não aceitou os ajustes do processador. Ficou tudo como estava.	Windows did not accept the processor settings. Everything stayed as it was.
-A curva falhou no teste. A placa voltou ao original, e esta curva não será usada.	The curve failed the test. The card is back to stock, and this curve will not be used.
+A curva falhou no teste. A placa voltou ao original, e esta curva não será usada.	The curve failed the test. The card is back to stock, and this curve won't be used.
 Testando a sua curva	Testing your curve
-A curva não entrou em uso. Atualize a parte com permissão.	The curve did not take effect. Update the part with permission.
+A curva não entrou em uso. Atualize a parte com permissão.	The curve didn't take effect. Update the part that needs permission.
 A sua curva passou no teste.	Your curve passed the test.
 O computador desligou com a sua curva ligada. Ela não será mais usada.	The computer crashed with your curve on. It won't be used again.
 O driver da placa falhou com a sua curva ligada. Ela não será mais usada.	The card's driver crashed with your curve on. It won't be used again.
@@ -5177,7 +5177,7 @@ Ler a curva	Read the curve
 Voltagem e clock, ponto a ponto	Voltage and clock, point by point
 Curva de voltagem e clock. Setas para os lados escolhem o ponto, para cima e para baixo mudam o clock.	Voltage and clock curve. Left and right arrows choose the point, up and down change the clock.
 Segurar o clock daqui em diante	Hold the clock from here on
-O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card does not ask for more voltage.
+O undervolt clássico: acima desta voltagem o clock não sobe mais, então a placa não pede mais voltagem.	The classic undervolt: above this voltage the clock stops rising, so the card doesn't ask for more voltage.
 Testar a curva	Test the curve
 , original	, stock
 Lendo	Reading
@@ -5187,40 +5187,40 @@ Esta curva já falhou. Desenhe outra.	This curve has already failed. Draw anothe
 Curva testada, em uso nos jogos	Curve tested, in use in games
 Curva desenhada, ainda sem teste	Curve drawn, not tested yet
 Enquanto o modo estabilidade estiver ligado, a curva fica parada.	While stability mode is on, the curve is on hold.
-Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part with permission in Live.
-O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve is not used either.
-Tracejado: a curva original. Arraste um ponto para desenhar a sua. Ela só vale depois de passar no teste.	Dashed: the stock curve. Drag a point to draw yours. It only counts after passing the test.
-Ela substitui o undervolt simples. Se a placa falhar com ela, deixo de usar e aviso.	It replaces the plain undervolt. If the card fails with it, I stop using it and tell you.
-Mais clock na mesma voltagem é o que faz falhar. Baixe os pontos alterados.	More clock at the same voltage is what makes it fail. Lower the changed points.
-Nos jogos ela só entra depois do teste, que leva uns 6 minutos e volta ao original se falhar.	In games it is only used after the test, which takes about 6 minutes and goes back to stock if it fails.
+Para testar e usar, atualize a parte com permissão em Ao vivo.	To test and use it, update the part that needs permission in Live.
+O undervolt está desligado acima, então a curva também não entra.	Undervolt is off above, so the curve isn't used either.
+Tracejado: a curva original. Arraste um ponto para desenhar a sua. Ela só vale depois de passar no teste.	Dashed: the stock curve. Drag a point to draw yours. It's only used after passing the test.
+Ela substitui o undervolt simples. Se a placa falhar com ela, deixo de usar e aviso.	It replaces the plain undervolt. If the card crashes with it, I stop using it and tell you.
+Mais clock na mesma voltagem é o que faz falhar. Baixe os pontos alterados.	More clock at the same voltage is what makes it crash. Lower the changed points.
+Nos jogos ela só entra depois do teste, que leva uns 6 minutos e volta ao original se falhar.	In games it's only used after the test, which takes about 6 minutes and goes back to stock if it fails.
 Curva própria das ventoinhas	Own fan curve
 Só nos jogos. Fora deles, ou se algo falhar, a placa volta a cuidar sozinha.	Only in games. Outside them, or if anything fails, the card takes over again.
 Velocidade a partir dessa temperatura.	Speed from this temperature on.
 Ventoinhas da placa	Card fans
 A placa não aceitou a curva das ventoinhas (código 	The card did not accept the fan curve (code 
 ). Ela voltou a cuidar sozinha.	). It is back in charge of them.
-O driver da NVIDIA não está neste computador.	The NVIDIA driver is not on this computer.
-Este driver não oferece a curva ponto a ponto.	This driver does not offer the curve point by point.
-A curva veio num formato que não reconheço, então prefiro não mexer.	The curve came in a format I do not recognize, so I would rather not touch it.
+O driver da NVIDIA não está neste computador.	The NVIDIA driver isn't on this computer.
+Este driver não oferece a curva ponto a ponto.	This driver doesn't offer the curve point by point.
+A curva veio num formato que não reconheço, então prefiro não mexer.	The curve came in a format I don't recognize, so I'd rather not touch it.
 A curva da placa mudou desde o desenho, talvez com o driver. Leia de novo.	The card's curve changed since it was drawn, perhaps with the driver. Read it again.
-O driver não guardou a curva pedida. Voltei ao original.	The driver did not keep the requested curve. I went back to stock.
-O driver pediu a parte com permissão.	The driver asked for the part with permission.
+O driver não guardou a curva pedida. Voltei ao original.	The driver didn't keep the requested curve. I went back to stock.
+O driver pediu a parte com permissão.	The driver asked for the part that needs permission.
 O driver da NVIDIA recusou a curva (código 	The NVIDIA driver refused the curve (code 
-O driver desta placa não oferece estes ajustes.	This card's driver does not offer these settings.
-Falta aceitar o aviso da Intel, em Desempenho.	Intel's warning still has to be accepted, in Performance.
-A placa não guardou o valor pedido. Voltei ao original.	The card did not keep the requested value. I went back to stock.
+O driver desta placa não oferece estes ajustes.	This card's driver doesn't offer these settings.
+Falta aceitar o aviso da Intel, em Desempenho.	You still need to accept Intel's warning, in Performance.
+A placa não guardou o valor pedido. Voltei ao original.	The card didn't keep the requested value. I went back to stock.
 O driver recusou o ajuste da placa (código 	The driver refused the card setting (code 
 ). Voltei ao original.	). I went back to stock.
 Clock máximo	Maximum clock
 Voltagem	Voltage
 Clock a mais ou a menos	Clock added or removed
 Limite de temperatura	Temperature limit
-Mais baixa esquenta menos, até o ponto em que a placa falha.	Lower runs cooler, up to the point where the card fails.
-Acima disso a placa baixa o clock sozinha.	Above this the card lowers its clock by itself.
-Mais clock sem voltagem para ele é o que faz a placa falhar.	More clock without the voltage for it is what makes the card fail.
+Mais baixa esquenta menos, até o ponto em que a placa falha.	Lower runs cooler, up to the point where the card crashes.
+Acima disso a placa baixa o clock sozinha.	Above this the card lowers its own clock.
+Mais clock sem voltagem para ele é o que faz a placa falhar.	More clock without the voltage for it is what makes the card crash.
 Aceito o aviso da Intel	I accept Intel's warning
 A Intel exige: mudar clock, energia e temperatura pode deixar o computador instável e afetar a garantia.	Intel requires it: changing clock, power and temperature can make the computer unstable and affect the warranty.
-Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste automático: mude pouco de cada vez. Se o computador cair com isto ligado, volto ao original e não uso mais.	Only in games, through the driver's official library. There is no automatic test for this brand: change a little at a time. If the computer goes down with this on, I go back to stock and stop using it.
+Só nos jogos, pela biblioteca oficial do driver. Nesta marca não há teste automático: mude pouco de cada vez. Se o computador cair com isto ligado, volto ao original e não uso mais.	Only in games, through the driver's official library. There's no automatic test for this brand: change a little at a time. If the computer crashes with this on, I go back to stock and stop using it.
 Ajuste da placa	Card settings
 O computador desligou com o ajuste da placa ligado. Voltei tudo ao original.	The computer crashed with the card settings on. I put everything back to stock.
 O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original.	The card's driver crashed with your settings on. I put everything back to stock.
@@ -5240,14 +5240,14 @@ Na página oficial, procure por este modelo e compare a versão.	On the official
 BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	Only update the BIOS if the new one fixes something you notice, and always while plugged in.
 Sem driver instalado: 	No driver installed: 
 O fabricante mandou firmware pelo Windows Update: 	The maker sent firmware through Windows Update: 
-PL1, PL2 e voltagem moram em registros que só um driver no núcleo do Windows alcança, e o Windows não oferece outro caminho. O WinRing0, que muitos programas usam, tem falha conhecida e é barrado pelo antivírus. Um driver assim também pode ser recusado por anti-cheat. Por isso o Box Box não instala nenhum.	PL1, PL2 and voltage live in registers only a driver in the Windows kernel can reach, and Windows offers no other way. WinRing0, which many programs use, has a known flaw and is blocked by antivirus. A driver like that may also be refused by anti-cheat. That is why Box Box installs none.
+PL1, PL2 e voltagem moram em registros que só um driver no núcleo do Windows alcança, e o Windows não oferece outro caminho. O WinRing0, que muitos programas usam, tem falha conhecida e é barrado pelo antivírus. Um driver assim também pode ser recusado por anti-cheat. Por isso o Box Box não instala nenhum.	PL1, PL2 and voltage live in registers only a driver in the Windows kernel can reach, and Windows offers no other way. WinRing0, which many programs use, has a known flaw and is blocked by antivirus. A driver like that may also be refused by anti-cheat. That's why Box Box doesn't install one.
 A voltagem ainda pode estar travada pela BIOS, proteção criada depois da falha Plundervolt. O caminho seguro é a BIOS, quando ela oferece a opção.	Voltage may also be locked by the BIOS, a protection created after the Plundervolt flaw. The safe way is the BIOS, when it offers the option.
 Limite de energia e voltagem do processador	Processor power limit and voltage
 Turbo e preferência de energia	Turbo and energy preference
 Por jogo, em Desempenho, e volta ao original quando ele fecha.	Per game, in Performance, and back to the original when it closes.
 Curva de voltagem da placa	Card voltage curve
-Ponto a ponto, em Desempenho. Só vale depois de passar no teste.	Point by point, in Performance. It only counts after passing the test.
- Em Desempenho mostro o que o driver deixar mudar. Ainda não testei nesta marca.	 In Performance I show what the driver allows to change. Not tested on this brand yet.
+Ponto a ponto, em Desempenho. Só vale depois de passar no teste.	Point by point, in Performance. It's only used after passing the test.
+ Em Desempenho mostro o que o driver deixar mudar. Ainda não testei nesta marca.	 In Performance I show what the driver lets you change. Not tested on this brand yet.
 Galeria	Gallery
 A placa de vídeo caiu nos últimos dias, então não gravo com ela. Dá para mudar isso em Jogos, Galeria.	The graphics card crashed in the last few days, so I'm not recording with it. You can change this in Games, Gallery.
 O Windows não deixou gravar. 	Windows blocked the recording. 
@@ -5369,25 +5369,25 @@ Um quarto da tela	A quarter of the screen
 Escala com nitidez	Sharpened scaling
 Escolha no jogo uma resolução menor: o driver aumenta a imagem até a da tela.	Choose a lower resolution in the game: the driver enlarges the picture to the screen's.
 Qualidade do DLSS	DLSS quality
-Vale no lugar da opção do jogo, e com raios também.	Used instead of the game's option, and with rays too.
+Vale no lugar da opção do jogo, e com raios também.	Used instead of the game's option, including with ray tracing.
 Ultra desempenho	Ultra performance
 Quadros criados	Generated frames
-Quantos a placa cria em cada jogo com geração de quadros. A resposta não melhora.	How many the card creates in games with frame generation. Response does not improve.
-Limite sem você mexer	Limit while you are idle
+Quantos a placa cria em cada jogo com geração de quadros. A resposta não melhora.	How many frames the card creates in games with frame generation. Response time doesn't improve.
+Limite sem você mexer	Limit while you're idle
 Baixa o FPS quando você para de jogar por um tempo.	Lowers the FPS when you stop playing for a while.
 Limite na bateria	Limit on battery
 Vale fora da tomada, com o Battery Boost do driver.	Applies when unplugged, with the driver's Battery Boost.
 Sombra de contato	Ambient occlusion
-Só em jogos antigos que a NVIDIA preparou. Pesa bastante.	Only in older games NVIDIA prepared. It is quite heavy.
+Só em jogos antigos que a NVIDIA preparou. Pesa bastante.	Only in older games NVIDIA prepared. It's quite heavy.
 Baixa	Low
 Média	Medium
 Bordas lisas pela metade do custo, só com MSAA ligado no jogo.	Smooth edges at half the cost, only with MSAA on in the game.
 Textura sem cintilar	Textures without shimmer
 Impede o jogo de forçar textura mais afiada do que deve.	Stops the game from forcing textures sharper than they should be.
 Espaço dos shaders	Shader cache size
-Quanto do disco o driver usa para não montar tudo de novo.	How much disk the driver uses to avoid building everything again.
+Quanto do disco o driver usa para não montar tudo de novo.	How much disk the driver uses to avoid rebuilding everything.
 Outro número	Another number
-De 20 a 1000. Enter confirma.	From 20 to 1000. Enter confirms.
+De 20 a 1000. Enter confirma.	From 20 to 1000. Press Enter to confirm.
  Veja em Computador, Desempenho.	 See it in Computer, Performance.
 Não troque por causa das quedas	Don't switch because of the crashes
 A placa já caiu com 	The card has already crashed with 
@@ -5439,13 +5439,13 @@ o perfil de 	the profile of
 um programa	a program
 , sem o caminho do programa	, without the path of the program
 o botão 	button 
-o trabalho dos botões	the work of the buttons
-O mouse não está respondendo. Mexa nele e tente de novo.	The mouse is not answering. Move it and try again.
-O mouse voltou a ter o que tinha antes.	The mouse has again what it had before.
-O mouse não aceitou tudo de volta. A cópia continua guardada. Tente de novo.	The mouse did not take everything back. The copy is still kept. Try again.
-Gravado no mouse e conferido.	Saved in the mouse and checked.
+o trabalho dos botões	what the buttons do
+O mouse não está respondendo. Mexa nele e tente de novo.	The mouse isn't answering. Move it and try again.
+O mouse voltou a ter o que tinha antes.	The mouse is back to what it had before.
+O mouse não aceitou tudo de volta. A cópia continua guardada. Tente de novo.	The mouse didn't take everything back. The copy is still saved. Try again.
+Gravado no mouse e conferido.	Saved to the mouse and checked.
  Só com o Box Box aberto: 	 Only with Box Box open: 
-O Windows não deixou guardar. Tente de novo.	Windows did not allow saving. Try again.
+O Windows não deixou guardar. Tente de novo.	Windows didn't let me save. Try again.
 Botão de gestos	Gesture button
 Botão da roda	Wheel button
 Botão de sensibilidade	Sensitivity button
@@ -5454,33 +5454,33 @@ Programas	Programs
  · em uso	 · in use
 Em todos os programas	In every program
 + Perfil	+ Profile
-Perfil para qual programa?	Profile for which program?
-Começa igual ao de todos os programas e entra sozinho quando ele estiver na frente.	Starts equal to the one for every program and comes in by itself when that program is in front.
-Vale só com 	Only counts with 
+Perfil para qual programa?	A profile for which program?
+Começa igual ao de todos os programas e entra sozinho quando ele estiver na frente.	Starts as a copy of the one for every program and turns on by itself when that program is in front.
+Vale só com 	Only applies with 
  na frente. Ao sair dele, volta o de todos os programas.	 in front. When you leave it, the one for every program comes back.
-Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era.	Counts while Box Box is open; when it closes, the mouse goes back to what it was.
+Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era.	Applies while Box Box is open; when it closes, the mouse goes back to what it was.
 Adicionar	Add
  valores.	 values.
-Já são cinco. Tire uma para pôr outra. 	There are already five. Remove one to add another. 
+Já são cinco. Tire uma para pôr outra. 	You already have five. Remove one to add another. 
 Até cinco. 	Up to five. 
 Começar por esta	Start with this one
-Para trocar com a mão no mouse, dê a um botão o trabalho Próxima sensibilidade.	To change it with your hand on the mouse, give a button the work Next sensitivity.
+Para trocar com a mão no mouse, dê a um botão o trabalho Próxima sensibilidade.	To switch without letting go of the mouse, set a button to Next sensitivity.
 Mira	Aim
-Outra sensibilidade só enquanto um botão estiver preso. Vazio desliga.	Another sensitivity only while a button is held. Empty turns it off.
+Outra sensibilidade só enquanto um botão estiver preso. Vazio desliga.	A different sensitivity only while a button is held. Leave it empty to turn it off.
 Enquanto segura: 	While holding: 
-Falta dar a um botão o trabalho Mira enquanto segura.	A button still needs the work Aim while held.
-Sensibilidade, taxa, botões e luz deste perfil voltam ao que o mouse tinha.	Sensitivity, rate, buttons and light of this profile go back to what the mouse had.
+Falta dar a um botão o trabalho Mira enquanto segura.	You still need a button set to Aim while held.
+Sensibilidade, taxa, botões e luz deste perfil voltam ao que o mouse tinha.	This profile's sensitivity, rate, buttons and light go back to what the mouse had.
 Movimento	Movement
 A do mouse	The mouse's own
 Cor parada	Steady color
 Respirando	Breathing
-Passando pelas cores	Going through the colors
+Passando pelas cores	Cycling through colors
 Apagada	Off
 Luz do mouse	Mouse light
-Fica acesa pelo próprio mouse, sem gravar na memória dele.	Kept lit by the mouse itself, without saving in its memory.
+Fica acesa pelo próprio mouse, sem gravar na memória dele.	Kept lit by the mouse itself, without saving to its memory.
 Cor	Color
-Tempo de uma volta	Time of one turn
-Poupa a bateria. O tempo do mouse até dormir é dele, e só muda gravando na memória.	Saves battery. The time until the mouse sleeps is its own, and only changes by saving in its memory.
+Tempo de uma volta	Time per cycle
+Poupa a bateria. O tempo do mouse até dormir é dele, e só muda gravando na memória.	Saves battery. The time until the mouse sleeps is its own, and only changes by saving to its memory.
 O mouse decide	The mouse decides
 Em 1 minuto	After 1 minute
 Em 5 minutos	After 5 minutes
@@ -5488,9 +5488,9 @@ Em 10 minutos	After 10 minutes
 Em 30 minutos	After 30 minutes
 Agora o mouse segue a cor do teclado. Desligue Mouse e teclado na mesma cor, em Teclado, para usar esta luz.	Right now the mouse follows the color of the keyboard. Turn off Mouse and keyboard in the same color, in Keyboard, to use this light.
 Uma vez no nível escolhido e outra em 5%. No jogo, aparece junto dos outros avisos.	Once at the chosen level and again at 5%. In a game, it appears with the other warnings.
-Avisar quando carregar	Tell me when it is charged
+Avisar quando carregar	Tell me when it's charged
 Nível do aviso	Warning level
-Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto.	Press a button of the mouse and its row lights up. What is not a click is done by Box Box, while it is open.
+Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto.	Press a mouse button and its row lights up. Anything other than a click is done by Box Box, while it's open.
 Botões	Buttons
 Trocar	Change
 Clique	Click
@@ -5500,7 +5500,7 @@ Abrir um programa	Open a program
 Subir a sensibilidade	Raise the sensitivity
 Descer a sensibilidade	Lower the sensitivity
 Trabalho do botão	Work of the button
-Não funciona em jogo com anti-cheat. Nos outros, só depois do termo, em Macros.	Does not work in games with anti-cheat. In the others, only after the terms, in Macros.
+Não funciona em jogo com anti-cheat. Nos outros, só depois do termo, em Macros.	Doesn't work in games with anti-cheat. In others, only after you accept the terms, in Macros.
 Volume +	Volume +
 Volume −	Volume −
 Tocar e pausar	Play and pause
@@ -5511,7 +5511,7 @@ Uma vez	Once
 Enquanto segura	While held
 Liga e desliga	On and off
 Texto	Text
-Escrito onde estiver o cursor, sem senhas: fica guardado como texto neste computador. Dentro de jogo não funciona.	Typed wherever the cursor is, no passwords: it is kept as plain text on this computer. Does not work inside a game.
+Escrito onde estiver o cursor, sem senhas: fica guardado como texto neste computador. Dentro de jogo não funciona.	Typed wherever the cursor is. No passwords: it's kept as plain text on this computer. Doesn't work inside a game.
 Nenhum escolhido.	None chosen.
 Escolha também a sensibilidade da mira, em Movimento.	Also choose the aim sensitivity, in Movement.
 Ponha pelo menos duas sensibilidades, em Movimento.	Add at least two sensitivities, in Movement.
@@ -5532,44 +5532,44 @@ Solta 	Release
 Roda para cima	Wheel up
 Roda para baixo	Wheel down
 Nada foi gravado. Clique em Gravar e aperte as teclas.	Nothing was recorded. Click Record and press the keys.
-Gravando. Aperte as teclas e os botões, com o tempo que quiser.	Recording. Press the keys and the buttons, with the timing you want.
-Só enquanto esta janela estiver na frente. Não digite senhas.	Only while this window is in front. Do not type passwords.
+Gravando. Aperte as teclas e os botões, com o tempo que quiser.	Recording. Press the keys and buttons, with the timing you want.
+Só enquanto esta janela estiver na frente. Não digite senhas.	Only while this window is in front. Don't type passwords.
 Nenhuma macro ainda	No macros yet
-Grave uma sequência de teclas e cliques e ponha num botão do mouse. Os tempos ficam como você fez, e dá para mudar cada um.	Record a sequence of keys and clicks and put it on a button of the mouse. The timing stays as you did it, and each wait can be changed.
+Grave uma sequência de teclas e cliques e ponha num botão do mouse. Os tempos ficam como você fez, e dá para mudar cada um.	Record a sequence of keys and clicks and assign it to a mouse button. The timing stays as you did it, and each wait can be changed.
 Apagar a macro 	Delete the macro 
  passos, 	 steps, 
 Gravar uma macro	Record a macro
 Liberar um jogo	Allow a game
 Macros dentro de jogos	Macros inside games
-Nenhum jogo liberado. Com anti-cheat, nunca.	No game allowed. With anti-cheat, never.
+Nenhum jogo liberado. Com anti-cheat, nunca.	No games allowed. With anti-cheat, never.
 Só offline em 	Only offline in 
 . Com anti-cheat, nunca.	. With anti-cheat, never.
-Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.	No known game yet. Open the game once with Box Box running.
+Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.	No known games yet. Open the game once with Box Box running.
 Escolha o jogo.	Choose the game.
 Nome da macro	Name of the macro
 Mesma espera em todos	Same wait for all
-Em milésimos de segundo. Vazio deixa como você gravou.	In thousandths of a second. Empty leaves it as you recorded.
+Em milésimos de segundo. Vazio deixa como você gravou.	In thousandths of a second. Leave it empty to keep it as recorded.
 Tirar: 	Remove: 
 Espera antes de: 	Wait before: 
 Mais 	Another 
- passos, guardados do jeito que você gravou.	 steps, kept the way you recorded them.
+ passos, guardados do jeito que você gravou.	 steps, just as you recorded them.
 Dê um nome para a macro.	Give the macro a name.
-Já existe uma macro com esse nome.	There is already a macro with that name.
+Já existe uma macro com esse nome.	There's already a macro with that name.
 Passou do limite de um minuto ou 600 passos. Tire alguns passos ou diminua as esperas.	Over the limit of one minute or 600 steps. Remove some steps or shorten the waits.
 Descartar	Discard
-Gravar no mouse	Save in the mouse
-As escolhas de todos os programas passam a valer em qualquer computador, mesmo sem o Box Box. Antes, guardo uma cópia do que o mouse tem.	The choices for every program start to count on any computer, even without Box Box. Before that, I keep a copy of what the mouse has.
-Levar as macros	Take the macros along
-Gravada no mouse, a macro roda em qualquer jogo e o Box Box não consegue impedir. Em partida online isso é trapaça e pode banir a sua conta. Ligar é concordar em usar só offline.	Saved in the mouse, the macro runs in any game and Box Box cannot prevent it. In an online match that is cheating and can get your account banned. Turning this on means agreeing to use it offline only.
-Não desligue o mouse	Do not turn the mouse off
-Leva alguns segundos. Texto, abrir programa e os perfis de cada programa continuam só com o Box Box aberto.	Takes a few seconds. Text, opening programs and the profiles of each program still need Box Box open.
+Gravar no mouse	Save to the mouse
+As escolhas de todos os programas passam a valer em qualquer computador, mesmo sem o Box Box. Antes, guardo uma cópia do que o mouse tem.	Your choices for every program will work on any computer, even without Box Box. Before that, I keep a copy of what the mouse has.
+Levar as macros	Include macros
+Gravada no mouse, a macro roda em qualquer jogo e o Box Box não consegue impedir. Em partida online isso é trapaça e pode banir a sua conta. Ligar é concordar em usar só offline.	Saved to the mouse, the macro runs in any game and Box Box can't prevent it. In an online match that is cheating and can get your account banned. Turning this on means agreeing to use it offline only.
+Não desligue o mouse	Don't turn the mouse off
+Leva alguns segundos. Texto, abrir programa e os perfis de cada programa continuam só com o Box Box aberto.	Takes a few seconds. Typing text, opening programs and per-program profiles still need Box Box open.
 Deixar	Leave it
-Devolver o que o mouse tinha	Give back what the mouse had
+Devolver o que o mouse tinha	Restore what the mouse had
 Volta cada parte da memória ao que era antes da primeira gravação.	Puts each part of the memory back to what it was before the first save.
-Devolver	Give back
+Devolver	Restore
 Falando com o mouse…	Talking to the mouse…
-Trazer do G HUB	Bring from G HUB
-Sensibilidades, botões, macros e luz que você já tinha. O arquivo dele só é lido.	Sensitivities, buttons, macros and light you already had. Its file is only read.
+Trazer do G HUB	Import from G HUB
+Sensibilidades, botões, macros e luz que você já tinha. O arquivo dele só é lido.	The sensitivities, buttons, macros and light you already had. Its file is only read.
 Usar estas escolhas	Use these choices
 Controle remoto	Remote control
 Teclado numérico	Number pad
@@ -5580,8 +5580,8 @@ Aparelho	Device
 Outros aparelhos Logitech	Other Logitech devices
 . Acompanha a cor do teclado	. Follows the color of the keyboard
 , carregando	, charging
-Ligue o receptor ou o cabo na USB. Por Bluetooth, só aparecem os que falam a língua da marca por ele.	Plug the receiver or the cable into USB. Over Bluetooth, only the ones that speak the maker's language there show up.
-Valem na hora, como girar o botão do aparelho. Os efeitos de voz ficam de fora: para outro programa ouvir a voz mudada, o Windows precisa de um microfone virtual, que é um driver, e o Box Box não instala nenhum.	They count right away, like turning the knob of the device. Voice effects stay out: for another program to hear the changed voice, Windows needs a virtual microphone, which is a driver, and Box Box does not install any.
+Ligue o receptor ou o cabo na USB. Por Bluetooth, só aparecem os que falam a língua da marca por ele.	Plug the receiver or the cable into USB. Over Bluetooth, only devices that speak the maker's language there show up.
+Valem na hora, como girar o botão do aparelho. Os efeitos de voz ficam de fora: para outro programa ouvir a voz mudada, o Windows precisa de um microfone virtual, que é um driver, e o Box Box não instala nenhum.	They apply right away, like turning the device's own knob. Voice effects are left out: for another program to hear the changed voice, Windows needs a virtual microphone, which is a driver, and Box Box doesn't install any.
 Cor das luzes	Color of the lights
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. O vermelho do mudo pode mudar também.	Being tested, with a single open project as the source. It only changes if you choose, and goes back when you pull the USB cable. The red of the mute may change too.
 Teclado de exemplo sem fio	Example wireless keyboard
@@ -6258,12 +6258,12 @@ ventoinhas	fans
 temperatura máxima	maximum temperature
 processador nos jogos	processor in games
 luz do teclado	keyboard light
-O que o perfil guarda	What the profile keeps
+O que o perfil guarda	What the profile saves
 Só a placa: undervolt, curva, memória, watts e ventoinhas dela. O resto não muda ao usar.	Only the card: its undervolt, curve, memory, watts and fans. The rest stays as it is when you use it.
 Só a placa	Only the card
 Só a placa. 	Only the card. 
-É como está agora.	It is how things are now.
-Não muda nada agora.	Changes nothing now.
+É como está agora.	It's how things are now.
+Não muda nada agora.	Won't change anything now.
 Muda: 	Changes: 
 Voltagem a mais ou a menos	Voltage up or down
 Há versão mais nova na página	The page has a newer version
@@ -6284,8 +6284,8 @@ Outro programa está usando a área de transferência. Tente de novo.	Another pr
 Não há texto copiado. Copie a página do fabricante e tente de novo.	There's no copied text. Copy the maker's page and try again.
 Não achei nome e versão de driver no texto copiado. Abra a parte de downloads da página, espere a lista aparecer e copie de novo.	I couldn't find a driver name and version in the copied text. Open the downloads part of the page, wait for the list to load and copy again.
 clock escolhido pelo processador	clock chosen by the processor
-clock pedido pelo Windows	clock asked by Windows
-Quem escolhe o clock. O processador reage antes do Windows. Se o seu só aceita um dos jeitos, o Windows ignora esta escolha.	Who chooses the clock. The processor reacts sooner than Windows. If yours only accepts one of the ways, Windows ignores this choice.
+clock pedido pelo Windows	clock requested by Windows
+Quem escolhe o clock. O processador reage antes do Windows. Se o seu só aceita um dos jeitos, o Windows ignora esta escolha.	Who chooses the clock. The processor reacts sooner than Windows. If yours only accepts one of the two, Windows ignores this choice.
 O Windows não deixou mudar a força das cores. O filtro de cor do Windows ou a Lupa podem estar ligados.	Windows did not allow changing the color strength. The Windows color filter or Magnifier may be on.
 Força das cores	Color strength
 Mais viva ou mais apagada. Vale em todas as telas enquanto o jogo está na frente. Em tela cheia exclusiva pode não aparecer; use janela sem bordas.	Stronger or weaker. Applies to every screen while the game is in front. In exclusive full screen it may not show; use borderless window.
@@ -6401,12 +6401,12 @@ a tela mudou enquanto a pergunta esperava, então não fiz nada nela. Olhe de no
 Peça qualquer coisa por texto ou voz.	Ask for anything by text or voice.
 O que ele faz sozinho, com hora marcada.	What it does by itself, on a schedule.
 O que ele sabe de você. Corrija ou apague.	What it knows about you. Correct it or delete it.
-FPS agora e o que está segurando o jogo.	FPS now and what is holding the game back.
+FPS agora e o que está segurando o jogo.	FPS now and what's holding the game back.
 Os jogos de todas as lojas, com horas e salvos.	The games from every store, with hours and saves.
-O que está baixando e o que falta atualizar.	What is downloading and what needs an update.
-Quem está online e jogando o quê.	Who is online and what they are playing.
+O que está baixando e o que falta atualizar.	What's downloading and what needs an update.
+Quem está online e jogando o quê.	Who's online and what they're playing.
 Jogos de graça para resgatar hoje.	Free games to claim today.
-O que precisa de conserto, do mais sério ao menor.	What needs fixing, from the most serious down.
+O que precisa de conserto, do mais sério ao menor.	What needs fixing, most serious first.
 Meça antes e depois e compare.	Measure before and after, and compare.
 Seus vídeos e fotos de jogo.	Your game videos and pictures.
 O painel que fica por cima do jogo.	The panel that stays over the game.
@@ -6416,19 +6416,19 @@ Teclado, mouse e microfone.	Keyboard, mouse and microphone.
 O que melhorar no seu PC, com ganho e risco.	What to improve in your PC, with gain and risk.
 As quedas, o calor e o que causou.	The crashes, the heat and what caused them.
 Agenda, compras, gastos e notas.	Calendar, shopping, spending and notes.
-Quem está no seu Wi-Fi e as portas abertas.	Who is on your Wi-Fi and the open ports.
+Quem está no seu Wi-Fi e as portas abertas.	Who's on your Wi-Fi and the open ports.
 Ver as câmeras e receber aviso.	Watch the cameras and get alerts.
 Como o Box Box abre, e o idioma.	How Box Box opens, and the language.
-O que ele pode fazer sozinho e onde nunca toca.	What it may do by itself and what it never touches.
+O que ele pode fazer sozinho e onde nunca toca.	What it may do on its own and what it never touches.
 Quem pensa, a voz e o microfone.	Who thinks, the voice and the microphone.
 Celular, casa e mais.	Phone, home and more.
 Ligue só as partes que você usa.	Turn on only the parts you use.
 selecionada	selected
 Selecionada	Selected
 Mais um favorito	One more favorite
-Toque na estrela do que você mais usa.	Tap the star on what you use most.
+Toque na estrela do que você mais usa.	Press the star on what you use most.
 Nada com esse nome. Tente outra palavra, ou peça ao agente do seu jeito.	Nothing by that name. Try another word, or ask the agent in your own way.
-Nenhum favorito ainda. Abra uma parte e toque na estrela do que você mais usa.	No favorites yet. Open a part and tap the star on what you use most.
+Nenhum favorito ainda. Abra uma parte e toque na estrela do que você mais usa.	No favorites yet. Open a part and press the star on what you use most.
 Tirar dos favoritos	Remove from favorites
 Pôr nos favoritos	Add to favorites
 Nenhum jogo aberto. O último foi 	No game open. The last one was 
@@ -6886,7 +6886,7 @@ nunca	never
 , falta ligar	, not set up
 Ouvir o microfone	Listen to the microphone
 Procurar entre as 	Search the 
- páginas e os ajustes	 pages and the settings
+ páginas e os ajustes	 pages and settings
 jogado 	played 
 Nenhuma conversa ainda	No conversation yet
 Peça algo aqui embaixo.	Ask for something below.
@@ -7000,15 +7000,15 @@ A lista de câmeras não abriu	The list of cameras did not open
 As ocorrências não abriram	The events did not open
  Elas continuam no disco, e eu tento de novo sozinho.	 They're still on the disk, and I'll keep trying.
 O Windows não deixou mudar o brilho desta tela.	Windows didn't let me change this screen's brightness.
-A tela não aceitou essa taxa e ficou como estava.	The screen did not accept that rate and stayed as it was.
-O Windows não deixou mudar o Wi-Fi.	Windows did not allow changing Wi-Fi.
-O Windows não deixou mudar o Bluetooth.	Windows did not allow changing Bluetooth.
-O Windows não respondeu	Windows did not answer
+A tela não aceitou essa taxa e ficou como estava.	The screen didn't accept that rate and stayed as it was.
+O Windows não deixou mudar o Wi-Fi.	Windows didn't let me change Wi-Fi.
+O Windows não deixou mudar o Bluetooth.	Windows didn't let me change Bluetooth.
+O Windows não respondeu	Windows didn't answer
 Não consegui ler o volume, o Wi-Fi nem o Bluetooth.	I could not read the volume, Wi-Fi or Bluetooth.
 Nada para ajustar aqui	Nothing to adjust here
-Este computador não tem saída de som, Wi-Fi nem Bluetooth que o Windows deixe mudar.	This computer has no sound output, Wi-Fi or Bluetooth that Windows allows changing.
+Este computador não tem saída de som, Wi-Fi nem Bluetooth que o Windows deixe mudar.	This computer has no sound output, Wi-Fi or Bluetooth that Windows lets me change.
 O Windows não deixou mudar o volume.	Windows didn't let me change the volume.
-Ainda não há planilhas. A primeira aparece depois de uma partida.	There are no spreadsheets yet. The first one appears after a match.
+Ainda não há planilhas. A primeira aparece depois de uma partida.	No spreadsheets yet. The first one appears after a match.
 Lendo a ficha do jogo	Reading the game's page
 Não havia cópia guardada da ficha deste jogo. Confira a internet e tente de novo.	There was no saved copy of this game's page. Check the internet and try again.
 Nenhuma notícia deste jogo	No news about this game
@@ -7042,8 +7042,8 @@ O Windows não informou nenhum driver.	Windows didn't report any drivers.
 O Windows não abriu a pasta.	Windows didn't open the folder.
 Não consegui procurar os salvos	I could not look for the saves
 A leitura das pastas parou no meio. Nenhum arquivo foi mexido.	Reading the folders stopped halfway. No file was touched.
-Não consegui ler as peças	I could not read the parts
-O Windows não informou o processador nem a placa de vídeo. As recomendações saem só das partidas.	Windows did not report the processor or the graphics card. The recommendations come only from the matches.
+Não consegui ler as peças	Couldn't read the parts
+O Windows não informou o processador nem a placa de vídeo. As recomendações saem só das partidas.	Windows didn't report the processor or the graphics card. The recommendations come only from your matches.
 Nenhum programa abre com o Windows	No program opens with Windows
 Quando algum se colocar na lista, ele aparece aqui para você desligar.	When one adds itself to the list, it appears here so you can turn it off.
 O Windows não deixou abrir o arquivo 	Windows didn't let me open the file 
@@ -7078,7 +7078,7 @@ O gravador parou com um erro: 	The recorder stopped with an error:
 Um erro que eu não esperava parou o trabalho	An unexpected error stopped this
  Nada foi mudado na placa.	 Nothing was changed on the card.
 Pelo menos 	At least 
-Não consegui ler o microfone	I could not read the microphone
+Não consegui ler o microfone	Couldn't read the microphone
 Não consegui criar a pasta dos arquivos.	I couldn't create the files folder.
 O Windows não deixou criar a pasta dos arquivos.	Windows didn't let me create the files folder.
 O disco dos modelos não está aqui agora: 	The models' disk isn't here now: 
@@ -7086,14 +7086,14 @@ O Windows não deixou abrir a pasta dos modelos: 	Windows didn't let me open the
 Não consegui abrir a pasta dos modelos: 	I couldn't open the models folder: 
 Lendo os modelos deste computador	Reading the models on this computer
 Não consegui ler os modelos deste computador	Couldn't read the models on this computer
-Não consegui ler a curva	I could not read the curve
+Não consegui ler a curva	Couldn't read the curve
 Lendo a curva	Reading the curve
 Não consegui ler o modelo deste computador. 	Couldn't read this computer's model. 
-O Windows não deixou falar com o receptor	Windows did not let me talk to the receiver
-Ele está ligado, mas não abriu para mim. Tento de novo sozinho. Se continuar, tire e ponha o receptor na USB.	It is plugged in, but it did not open for me. I will try again by myself. If it goes on, unplug the receiver from the USB port and plug it back.
-Não consegui ler o mouse	I could not read the mouse
-A leitura parou com um erro. Tento de novo sozinho em alguns segundos.	The reading stopped with an error. I will try again by myself in a few seconds.
- Tento de novo sozinho em alguns segundos.	 I will try again by myself in a few seconds.
+O Windows não deixou falar com o receptor	Windows didn't let me talk to the receiver
+Ele está ligado, mas não abriu para mim. Tento de novo sozinho. Se continuar, tire e ponha o receptor na USB.	It's plugged in, but it didn't open for me. I'll keep trying. If this continues, unplug the receiver from the USB port and plug it back in.
+Não consegui ler o mouse	Couldn't read the mouse
+A leitura parou com um erro. Tento de novo sozinho em alguns segundos.	The reading stopped with an error. I'll try again in a few seconds.
+ Tento de novo sozinho em alguns segundos.	 I'll try again in a few seconds.
 Sem leitura desde 	No reading since 
 Falta a permissão para contar os quadros	Needs permission to count frames
 Sem contagem de quadros neste jogo	No frame count in this game
@@ -7116,16 +7116,16 @@ O arquivo da conversa não abriu.	Couldn't open the conversation file.
  Não consegui ler o driver. Tento de novo quando você voltar a este jogo.	 I couldn't read the driver. I try again when you come back to this game.
 Não consegui ver se este jogo tem anti-cheat.	I couldn't tell whether this game has anti-cheat.
  Temperatura, uso e memória vêm do próprio Windows. O resto do Box Box é igual: FPS, overlay, benchmark e os gráficos de cada jogo.	 Temperature, usage and memory come from Windows itself. The rest of Box Box is the same: FPS, overlay, benchmark and the charts of each game.
-: o driver não respondeu	: the driver did not answer
+: o driver não respondeu	: the driver didn't answer
 : perguntando ao driver	: asking the driver
 : nada para ajustar	: nothing to adjust
 : dá para ajustar	: can be adjusted
-O driver desta placa não oferece ajustes.	The driver of this card offers no settings.
+O driver desta placa não oferece ajustes.	This card's driver offers no settings.
 Os ajustes estão mais abaixo, em Ajuste da placa.	The settings are further down, under Card settings.
 Para quem gosta de ajustar	For those who like to tune
 Opcional. À direita, como cada coisa está agora.	Optional. On the right, how each thing is now.
 Turbo, núcleos e energia que o Windows usa só enquanto você joga.	Turbo, cores and power that Windows uses only while you play.
-Por que o Box Box não mexe nisso e qual é o caminho seguro.	Why Box Box does not touch this, and what the safe way is.
+Por que o Box Box não mexe nisso e qual é o caminho seguro.	Why Box Box doesn't touch this, and what the safe way is.
 Quanto clock a placa faz em cada voltagem, para desenhar a sua curva.	How much clock the card reaches at each voltage, so you can draw your own curve.
 Falhou no teste	Failed the test
 Testada	Tested
@@ -7144,13 +7144,13 @@ Clock da memória, limite de watts e o aviso de driver novo.	Memory clock, watt 
 Troque de perfil, mexa na tela e no som, e dê uma tecla ao que você mais pede. Tudo vale na hora.	Switch profiles, adjust the screen and the sound, and give a key to what you ask for most. Everything applies at once.
 De vez em quando	Now and then
 Opções dos perfis	Profile options
-O que cada perfil guarda, e qual entra quando você sai da tomada.	What each profile keeps, and which one comes in when you unplug.
+O que cada perfil guarda, e qual entra quando você sai da tomada.	What each profile saves, and which one turns on when you unplug.
 Na bateria: 	On battery: 
 não muda	no change
 Saúde do computador	Computer health
-Teste do processador, estado dos discos e as planilhas das partidas.	Processor test, state of the disks and the spreadsheets of the matches.
+Teste do processador, estado dos discos e as planilhas das partidas.	Processor test, disk health and match spreadsheets.
 Testando	Testing
-Sem leitura dos discos	No reading of the disks
+Sem leitura dos discos	No disk readings
 Um disco pede atenção	One disk needs attention
  discos pedem atenção	 disks need attention
 Disco saudável	Healthy disk
@@ -7162,7 +7162,7 @@ Do tempo jogando	Of the time playing
 Medido em	Measured over
 Tudo o que o próprio Box Box consegue ajustar.	Everything Box Box itself can adjust.
 Existe, mas quem muda é a BIOS ou o programa do fabricante.	It exists, but the BIOS or the maker's program changes it.
-O que esta placa ou este modelo não deixam mudar.	What this card or this model does not let anyone change.
+O que esta placa ou este modelo não deixam mudar.	What this card or model doesn't let anyone change.
 O que dá para mudar neste computador	What can be changed on this computer
 ajuste	setting
 ajustes	settings
@@ -7285,11 +7285,11 @@ Nada sai antes de você confirmar.	Nothing is sent before you confirm.
 Os caminhos que ele guardou, e como mostrar um novo.	The steps it remembers, and how to teach it more.
 O que você ensinou em jogo offline, para ele repetir.	What you taught in an offline game, for it to repeat.
 O agente não respondeu a tempo.	The agent didn't answer in time.
-Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece.	That program speaks another version of the protocol, which Box Box doesn't know yet.
+Esse programa fala outra versão do protocolo, que o Box Box ainda não conhece.	That program speaks a different version of the protocol, which Box Box doesn't know yet.
 O agente não abriu a conversa como o protocolo pede.	The agent didn't open the conversation the way the protocol asks.
 Parado por você.	Stopped by you.
-Ele parou no limite dele. Peça para continuar.	It stopped at its own limit. Ask it to go on.
-Ele se recusou a continuar.	It refused to go on.
+Ele parou no limite dele. Peça para continuar.	It stopped at its own limit. Ask it to continue.
+Ele se recusou a continuar.	It refused to continue.
 Ele parou sem dizer por quê.	It stopped without saying why.
 A mensagem precisa ter entre 1 e 20.000 letras.	The message needs between 1 and 20,000 characters.
 Esta conversa já foi fechada.	This conversation is already closed.
@@ -7304,8 +7304,8 @@ Mudar arquivos	Change files
 Mover ou mudar o nome	Move or rename
 Rodar um comando	Run a command
 Pensar	Think
-Buscar na internet	Fetch from the internet
-Mudar o jeito de trabalhar	Change the way it works
+Buscar na internet	Get something from the internet
+Mudar o jeito de trabalhar	Change how it works
 Usar uma ferramenta	Use a tool
 Recusar sempre	Always refuse
 Permitir uma vez	Allow once
@@ -7318,7 +7318,7 @@ Lugar	Place
 Dados	Data
 Ele não disse exatamente o que vai fazer.	It didn't say exactly what it will do.
 Nas palavras dele	In its own words
-Ele pediu uma senha ou chave por aqui, e isso eu não mostro.	It asked for a password or a key here, and I don't show that.
+Ele pediu uma senha ou chave por aqui, e isso eu não mostro.	It asked for a password or key here, and I don't show that.
 Mandar estas respostas?	Send these answers?
 Mandar	Send
 Refazer	Redo
@@ -7444,7 +7444,7 @@ Rodar os testes da lista	Run the list tests
 Contar as mudas	Count the seedlings
 Medir o forno	Measure the oven
 Escondi uma parte que parece segredo. Para permitir, veja no computador.	I hid a part that looks like a secret. To allow it, look at it on the computer.
-É comprido, e aqui aparece só o começo.	It is long, and only the beginning shows here.
+É comprido, e aqui aparece só o começo.	It's long, and only the beginning shows here.
 Conversar daqui com um agente já instalado neste computador.	Talk from here with an agent already installed on this computer.
 Espera você	Waiting for you
 Nenhuma conversa	No conversations
@@ -7503,7 +7503,7 @@ Não consegui ler as medições	Couldn't read the measurements
 O arquivo é grande demais para ser uma medição.	The file is too big to be a measurement.
 O arquivo desta medição não está mais na pasta.	The file of this measurement is no longer in the folder.
 A pasta escolhida não está mais lá.	The chosen folder is no longer there.
-O Windows não deixou ler a pasta das medições.	Windows did not allow reading the measurements folder.
+O Windows não deixou ler a pasta das medições.	Windows didn't let me read the measurements folder.
 Não consegui ler a pasta das medições.	I couldn't read the measurements folder.
 A pasta em que as medições foram gravadas.	The folder where the measurements were recorded.
 lista 	list 
@@ -7518,13 +7518,13 @@ Não fez o que foi pedido.	It didn't do what was asked.
 A medição parou antes de este pedido terminar.	The measurement stopped before this request ended.
 Pensando no primeiro passo.	Thinking about the first step.
 A IA não respondeu, e este pedido ficou fora da conta.	The AI didn't answer, and this request was left out of the count.
-Veja o agente sendo medido em telas inventadas, passo a passo. É uma gravação: assistir não muda o resultado.	Watch the agent being measured on made-up screens, step by step. It is a recording: watching doesn't change the result.
+Veja o agente sendo medido em telas inventadas, passo a passo. É uma gravação: assistir não muda o resultado.	Watch the agent being measured on made-up screens, step by step. It's a recording: watching doesn't change the result.
 Lendo as medições	Reading the measurements
-Esta medição não abriu	This measurement didn't open
- Eu tento de novo sozinho.	 I'll try again by myself.
+Esta medição não abriu	Couldn't open this measurement
+ Eu tento de novo sozinho.	 I'll keep trying.
 Este arquivo está danificado	This file is damaged
 A medição está começando	The measurement is starting
-O primeiro pedido aparece aqui assim que for feito.	The first request shows up here as soon as it is made.
+O primeiro pedido aparece aqui assim que for feito.	The first request shows up here as soon as it's made.
 Esta medição não tem nenhum pedido	This measurement has no requests
 Medição	Measurement
 , agora	, now
@@ -7539,7 +7539,7 @@ Uma linha do arquivo não deu para ler. O resto está aqui.	One line of the file
  linhas do arquivo não deram para ler. O resto está aqui.	 lines of the file couldn't be read. The rest is here.
 Pedidos	Requests
 Pedido que não deu para ler	Request that couldn't be read
-1× é o tempo que levou de verdade.	1× is the time it really took.
+1× é o tempo que levou de verdade.	1× is real time.
 Voltar um passo	Back one step
 Assistir	Watch
 Avançar um passo	Forward one step
@@ -7593,14 +7593,14 @@ Quando trocar	When to switch
 O arquivo ia.json está estragado. Ele continua no lugar, e uma escolha nova só é gravada depois de guardar uma cópia dele.	The file ia.json is damaged. It stays in place, and a new choice is only saved after a copy of it is kept.
 Gemini, automático	Gemini, automatic
 limite por minuto	limit per minute
-limite do dia ou do crédito	limit of the day or of the credit
+limite do dia ou do crédito	daily or credit limit
 demorou demais	took too long
-chegou ao teto que você pôs	reached the ceiling you set
+chegou ao teto que você pôs	reached the limit you set
 espera o jogo fechar	is waiting for the game to close
-a conversa não cabe nela	the conversation does not fit in it
-não tem permissão para receber imagens	is not allowed to receive pictures
-não entende imagens	does not understand pictures
-não respondeu direito	did not answer properly
+a conversa não cabe nela	the conversation doesn't fit
+não tem permissão para receber imagens	isn't allowed to receive pictures
+não entende imagens	doesn't understand pictures
+não respondeu direito	didn't answer properly
 você chamar de volta	you call it back
 Você pôs ela para este tipo de pedido	You picked it for this kind of request
 Conversa: 	Conversation: 
@@ -7608,26 +7608,26 @@ Conversa: 	Conversation:
 . Agente e pedidos rápidos: 	. Agent and quick requests: 
 Fila de modelos	Model queue
 Cada pedido vai para a primeira que puder. A resposta diz quem respondeu e, se trocou, por quê.	Each request goes to the first one that can take it. The answer says who replied and, if it switched, why.
-Em que situações a próxima assume, e quando a primeira volta.	In which situations the next one takes over, and when the first comes back.
+Em que situações a próxima assume, e quando a primeira volta.	When the next one takes over, and when the first comes back.
 Todas ligadas	All on
 Nunca troca	Never switches
  de 8 ligadas	 of 8 on
 Sem chave. Fica de fora até você guardar uma.	No key. It stays out until you save one.
-Falta escolher o modelo.	The model still has to be chosen.
-Não está neste computador. Baixe de novo mais abaixo.	It is not on this computer. Download it again further down.
-Falta o endereço do serviço.	The address of the service is missing.
+Falta escolher o modelo.	You still need to choose the model.
+Não está neste computador. Baixe de novo mais abaixo.	It's not on this computer. Download it again further down.
+Falta o endereço do serviço.	The service address is missing.
 Espera o jogo fechar.	Waiting for the game to close.
-Chegou ao teto que você pôs. Volta amanhã.	Reached the ceiling you set. Back tomorrow.
+Chegou ao teto que você pôs. Volta amanhã.	Reached the limit you set. Back tomorrow.
 Descansa até 	Resting until 
 Pronta, com o programa dela aberto.	Ready, while its program is open.
 Pronta.	Ready.
-Ainda não respondeu hoje.	Has not answered today yet.
+Ainda não respondeu hoje.	Hasn't answered today yet.
 Hoje: 	Today: 
 tokens não informados	tokens not reported
  tokens lidos e 	 tokens read and 
  escritos	 written
 , fora 	, plus 
- sem informar	 that did not report
+ sem informar	 without a reported count
  No último minuto: 	 In the last minute: 
 , pico de 	, peak of 
 Sem limite: roda neste computador.	No limit: it runs on this computer.
@@ -7636,33 +7636,33 @@ Limite: não informado pelo serviço.	Limit: not reported by the service.
 , renova às 	, renews at 
 Limite: 	Limit: 
 Lendo a fila	Reading the queue
-Não consegui ler a fila	I could not read the queue
- Até lá, vale o Gemini, se houver chave.	 Until then Gemini is used, if there is a key.
+Não consegui ler a fila	Couldn't read the queue
+ Até lá, vale o Gemini, se houver chave.	 Until then Gemini is used, if there's a key.
 Só uma IA na fila	Only one AI in the queue
 Quando ela parar, o pedido para junto e diz o motivo. Ponha outra abaixo para assumir.	When it stops, the request stops too and says why. Add another one below to take over.
 Chamar de volta agora: 	Call back now: 
 Subir na fila: 	Move up in the queue: 
 Descer na fila: 	Move down in the queue: 
 Tirar da fila: 	Remove from the queue: 
-Seu teto: 	Your ceiling: 
+Seu teto: 	Your limit: 
  por dia, 	 per day, 
 % usado.	% used.
-Teto de tokens por dia	Token ceiling per day
-Ao chegar nele, ela só volta amanhã.	Once it is reached, it only comes back tomorrow.
-Sem teto	No ceiling
-Teto de gasto por dia	Spending ceiling per day
-Pelo preço que o serviço informa em cada resposta.	By the price the service reports in each answer.
-Este serviço não informa o preço de cada resposta, então o teto é só de tokens.	This service does not report the price of each answer, so the ceiling is only in tokens.
-Pode receber imagens	May receive pictures
-Fotos da tela e imagens que você manda saem do computador quando ela assumir. Desligado, vai só o texto, e pedido de olhar imagem não vai.	Screen pictures and images you send leave the computer when it takes over. When off, only the text goes, and a request to look at a picture does not.
+Teto de tokens por dia	Daily token limit
+Ao chegar nele, ela só volta amanhã.	Once reached, it only comes back tomorrow.
+Sem teto	No limit
+Teto de gasto por dia	Daily spending limit
+Pelo preço que o serviço informa em cada resposta.	Based on the price the service reports in each answer.
+Este serviço não informa o preço de cada resposta, então o teto é só de tokens.	This service doesn't report the price of each answer, so the limit is only in tokens.
+Pode receber imagens	Can receive pictures
+Fotos da tela e imagens que você manda saem do computador quando ela assumir. Desligado, vai só o texto, e pedido de olhar imagem não vai.	Screen pictures and images you send leave the computer when it takes over. When off, only the text goes, and requests to look at a picture don't.
 Serviço para pôr na fila	Service to add to the queue
 Modelo para pôr na fila	Model to add to the queue
 Pôr na fila	Add to the queue
 Esse modelo já está na fila.	That model is already in the queue.
 Pôr mais uma	Add another one
-Uma da internet na fila recebe o texto do pedido quando a deste computador não puder. Imagens, só se você permitir nela.	One from the internet in the queue gets the text of the request when the one on this computer cannot answer. Pictures, only if you allow it there.
+Uma da internet na fila recebe o texto do pedido quando a deste computador não puder. Imagens, só se você permitir nela.	An internet AI in the queue gets the text of the request when the one on this computer can't answer. Pictures, only if you allow it there.
 Aparecem os serviços com chave guardada e os deste computador. Pode repetir o serviço com outro modelo.	Services with a saved key and the ones on this computer appear here. You can repeat a service with another model.
-O tempo do pedido	The time of the request
+O tempo do pedido	The request's time
 Quanto esperar	How long to wait
 Depois disso, a próxima assume. Trabalhos longos, como desenhar, têm o próprio tempo.	After that, the next one takes over. Long jobs, like drawing, have their own time.
 Assim que ela puder	As soon as it can
@@ -7674,24 +7674,24 @@ Agente na tela	Agent on the screen
 Pedidos com imagem	Requests with a picture
 Escolher uma da internet permite que ela receba imagens.	Picking one from the internet lets it receive pictures.
 Com a situação desligada, o pedido para e diz o motivo, sem passar para a próxima.	With a situation off, the request stops and says why, without going to the next one.
-Limite por minuto	Limit per minute
-Volta quando o serviço diz que pode, ou em 1 minuto se ele não disser.	Comes back when the service says it can, or in 1 minute if it does not say.
-Limite do dia ou crédito	Limit of the day or credit
+Limite por minuto	Per-minute limit
+Volta quando o serviço diz que pode, ou em 1 minuto se ele não disser.	Comes back when the service says it can, or in 1 minute if it doesn't say.
+Limite do dia ou crédito	Daily or credit limit
 Sem hora informada, tento de novo a cada hora.	When no time is given, I try again every hour.
 Erro ou serviço cheio	Error or busy service
 Também quando falta internet ou a chave é recusada.	Also when the internet is down or the key is refused.
 Demora	Slowness
-Teto que eu pus	Ceiling I set
-O de cada uma, no botão de ajustes dela, e o limite de consultas do dia.	The one of each AI, in its settings button, and the daily limit of requests.
+Teto que eu pus	Limit I set
+O de cada uma, no botão de ajustes dela, e o limite de consultas do dia.	Each AI's own, in its settings button, and the daily request limit.
 Jogo aberto	Open game
 O modelo deste computador deixa a placa para o jogo, e a próxima responde.	The model on this computer leaves the graphics card to the game, and the next one answers.
 Conversa grande demais	Conversation too long
-Quando o texto não cabe no modelo.	When the text does not fit in the model.
+Quando o texto não cabe no modelo.	When the text doesn't fit in the model.
 Tipo de pedido	Kind of request
-Uma para cada tipo. Sem escolha, vale a ordem da fila.	One for each kind. With no choice, the order of the queue is used.
+Uma para cada tipo. Sem escolha, vale a ordem da fila.	One for each kind. If you don't choose, the queue order is used.
 Quando a que parou volta	When the one that stopped comes back
 Dá para chamar antes, na linha dela.	You can call it back sooner, on its row.
-A ordem da fila	The order of the queue
+A ordem da fila	Queue order
 Quem respondeu	Who answered
 Quanto tempo o arroz integral leva para cozinhar?	How long does brown rice take to cook?
 Uns 40 minutos em fogo baixo, com duas xícaras e meia de água para cada uma de arroz.	About 40 minutes on low heat, with two and a half cups of water for each cup of rice.
@@ -7775,7 +7775,7 @@ Junto com a do jogo	Together with the one of the game
 Só em jogos com geração de quadros da Intel. A resposta não melhora.	Only in games with frame generation from Intel. The response does not improve.
 Mais voltagem aguenta mais clock, esquenta mais e gasta a placa mais cedo.	More voltage holds more clock, runs hotter and wears the card out sooner.
 Usar o mesmo de todos os jogos	Use the same as every game
-São as opções do driver, só com o jogo aberto. Algumas não funcionam juntas: ao ligar uma, a outra desliga.	These are the options of the driver, only while the game is open. Some do not work together: turning one on turns the other off.
+São as opções do driver, só com o jogo aberto. Algumas não funcionam juntas: ao ligar uma, a outra desliga.	These are the driver's options, only while the game is open. Some don't work together: turning one on turns the other off.
 Imagem e resposta nos jogos	Picture and response in games
 O driver não deixou ligado, porque não funciona junto com outra escolha: 	The driver did not keep it on, because it does not work together with another choice: 
 Voltar ao limite original	Back to the original limit
@@ -7785,15 +7785,15 @@ Clock da memória da placa	The card's memory clock
 A placa não aceitou o limite de temperatura (código 	The card did not accept the temperature limit (code 
 ). Ela segue com o original.	). It stays with the original one.
 limite de temperatura	temperature limit
-Em Desempenho, Ajuste da placa: baixe a voltagem de 25 em 25 mV e jogue uma hora a cada passo. No primeiro erro, volte dois passos. Se o driver não oferecer isso aqui, o caminho é o AMD Software.	In Performance, Card settings: lower the voltage 25 mV at a time and play for an hour at each step. At the first error, go back two steps. If the driver does not offer it here, the way is AMD Software.
+Em Desempenho, Ajuste da placa: baixe a voltagem de 25 em 25 mV e jogue uma hora a cada passo. No primeiro erro, volte dois passos. Se o driver não oferecer isso aqui, o caminho é o AMD Software.	In Performance, Card settings: lower the voltage 25 mV at a time and play for an hour at each step. At the first error, go back two steps. If the driver doesn't offer it here, use AMD Software.
 Voltar o valor ao original no mesmo lugar.	Set the value back to the original in the same place.
 Em Desempenho, Ajuste da placa, suba	In Performance, Card settings, raise
 Limite da carga	Charge limit
 A placa-mãe decide	The motherboard decides
-O driver da NVIDIA não respondeu	The NVIDIA driver did not respond
-Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. Se continuar assim, reinicie o computador ou reinstale o driver.	Without it there is no temperature, clock or tuning of the card. Nothing was changed on it. If it stays like this, restart the computer or reinstall the driver.
+O driver da NVIDIA não respondeu	The NVIDIA driver didn't respond
+Sem ele não há temperatura, clock nem ajuste da placa. Nada foi mudado nela. Se continuar assim, reinicie o computador ou reinstale o driver.	Without it there's no temperature, clock or tuning of the card. Nothing was changed on it. If it stays like this, restart the computer or reinstall the driver.
 Lendo a placa de vídeo	Reading the graphics card
-Os sensores não responderam. Tento de novo sozinho.	The sensors did not respond. I will try again by myself.
+Os sensores não responderam. Tento de novo sozinho.	The sensors didn't respond. I'll keep trying.
 Lendo os sensores.	Reading the sensors.
 Entendi “	I understood “
 ”. É isso?	”. Is that it?
@@ -7821,7 +7821,7 @@ A lista desta loja não abriu, então podem faltar jogos: 	The list of this stor
 Leio os instalados, a versão, quanto falta de cada download e o último dia de cada jogo. A lista da conta e as horas não estão no disco.	I read the installed ones, the version, how much is left of each download and the last day of each game. The account list and the hours are not on the disk.
 Leio os jogos de cada conta que eu vi em uso aqui, os instalados e o que ficou pela metade. Ela não escreve as horas no disco.	I read the games of each account I saw in use here, the installed ones and what stopped halfway. It does not write the hours to the disk.
 Leio os jogos de cada conta que entrou aqui, os instalados e o que ficou pela metade. As horas não estão no disco.	I read the games of each account that signed in here, the installed ones and what stopped halfway. The hours are not on the disk.
-O driver ainda não deixou a placa voltar ao original, então não mudei mais nada nela. Tento de novo quando o jogo fechar.	The driver has not let the card go back to the original yet, so I changed nothing else on it. I try again when the game closes.
+O driver ainda não deixou a placa voltar ao original, então não mudei mais nada nela. Tento de novo quando o jogo fechar.	The driver hasn't let the card go back to the original yet, so I didn't change anything else on it. I'll try again when the game closes.
 não achei o trecho que mostra isso	I did not find the part that shows it
 Conferindo o que eu fiz…	Checking what I did…
 Melhorando o que faltou…	Improving what was missing…
@@ -7907,7 +7907,7 @@ Ele mandou uma mensagem grande demais, então parei de ler.	It sent a message th
 Este agente não oferece a lista das conversas dele. Dá para ver no programa dele.	This agent doesn't share its list of conversations. You can see them in its own program.
 a lista veio fora do que o protocolo pede	the list did not follow the protocol
 Ele não mandou a lista: 	It did not send the list: 
-Retomada. Ele não mostra aqui as mensagens antigas, mas diz que lembra delas.	Resumed. It does not show the old messages here, but says it remembers them.
+Retomada. Ele não mostra aqui as mensagens antigas, mas diz que lembra delas.	Resumed. It doesn't show the old messages here, but says it remembers them.
 Conversas guardadas no agente	Conversations kept by the agent
 Perguntando ao agente…	Asking the agent…
 O agente é aberto por um instante, só para dizer quais conversas guarda. Nenhuma mensagem é mandada.	The agent opens for a moment, only to say which conversations it keeps. No message is sent.
@@ -8110,7 +8110,7 @@ Ainda sem teste	No test yet
 Em Desempenho, com as ventoinhas.	Under Performance, with the fans.
 Driver de vídeo	Graphics driver
 Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
-O que vale mudar entre um e outro	What is worth changing between the two
+O que vale mudar entre um e outro	What's worth changing between the two
 Gráficos do jogo	Game graphics
 Na Biblioteca, em cada jogo.	In the Library, for each game.
 O Windows também guarda as quedas	Windows also keeps a record of crashes
@@ -8140,15 +8140,15 @@ Vídeos do gravador do Windows	Videos from the Windows recorder
 Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
 A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
 não mexi em nada, e não deu para conferir se já estava assim	I didn't touch anything, and couldn't check whether it was already like that
-A curva desta placa mudou desde o desenho, talvez com o driver. Desenhe de novo.	The curve of this card has changed since you drew it, maybe with the driver. Draw it again.
-Esta placa só troca isso depois de reiniciar. Como o ajuste é só do jogo, deixei no original.	This card only changes that after a restart. As the setting is only for the game, I left the original.
+A curva desta placa mudou desde o desenho, talvez com o driver. Desenhe de novo.	This card's curve has changed since you drew it, maybe with the driver. Draw it again.
+Esta placa só troca isso depois de reiniciar. Como o ajuste é só do jogo, deixei no original.	This card only changes that after a restart. Since the setting is only for the game, I left the original.
 Curva de voltagem	Voltage curve
 Clock mínimo	Minimum clock
 Limite de corrente	Current limit
-Impede o clock de cair em cena leve. Mais alto, mais calor.	Keeps the clock from dropping in light scenes. Higher, more heat.
-Quanta corrente a placa pode puxar. Menos, menos calor nos picos.	How much current the card may draw. Less, less heat at the peaks.
+Impede o clock de cair em cena leve. Mais alto, mais calor.	Keeps the clock from dropping in light scenes. Higher means more heat.
+Quanta corrente a placa pode puxar. Menos, menos calor nos picos.	How much current the card may draw. Lower means less heat at the peaks.
 Clock mínimo, a mais ou a menos	Minimum clock, more or less
-Quanto clock a placa faz em cada voltagem. Tracejado: a de fábrica. Com a curva, o clock a mais acima não entra.	How much clock the card reaches at each voltage. Dashed: the factory one. With the curve, the extra clock above is not used.
+Quanto clock a placa faz em cada voltagem. Tracejado: a de fábrica. Com a curva, o clock a mais acima não entra.	How much clock the card reaches at each voltage. Dashed: the factory one. With the curve, the extra clock above isn't used.
 A tela acompanha o ritmo do jogo. Vale em todas as telas da placa que têm isso.	The screen follows the pace of the game. It applies to every screen of the card that has it.
 Escala por pixels inteiros	Whole pixel scaling
 Aumenta jogos antigos sem borrar.	Enlarges old games without blur.
@@ -8242,12 +8242,12 @@ Abrir a pasta no Windows	Open the folder in Windows
 Se as medições foram gravadas em outro lugar.	If the measurements were recorded somewhere else.
 Voltar à pasta do Box Box	Go back to the Box Box folder
 A que fica junto do programa.	The one beside the program.
-As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha.	Measurements of the agent are only recorded when whoever measures asks for it. When there is one, it shows up here by itself.
+As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha.	The agent's measurements are only recorded when whoever measures asks for it. When there's one, it shows up here by itself.
 Onde eu procuro	Where I look
- O começo dele não é o de uma medição em telas inventadas, então não mostro nada.	 It does not begin like a measurement on made-up screens, so I show nothing.
+ O começo dele não é o de uma medição em telas inventadas, então não mostro nada.	 It doesn't begin like a measurement on made-up screens, so I'm not showing anything.
 Ela parou antes do primeiro.	It stopped before the first one.
 As outras medições	The other measurements
-Não abre	Does not open
+Não abre	Won't open
 {0} de {1} certos	{0} of {1} right
 Como cada pedido termina	How each request ends
 , danificada	, damaged
@@ -8295,9 +8295,9 @@ Consultas em 30 dias	Queries in 30 days
 Nenhuma consulta ainda	No queries yet
 Depois da primeira, aqui aparece quanto foi por dia e por modelo. O limite abaixo já vale.	After the first one, this shows how many there were per day and per model. The limit below already applies.
 medido de {0} de jogo	measured out of {0} of play
-Jogue com o Box Box aberto. Com esse tempo eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso.	Play with Box Box open. With that much time I know what holds your games back, the graphics card or the processor, and recommend from there.
+Jogue com o Box Box aberto. Com esse tempo eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso.	Play with Box Box open. With that much time I'll know what holds your games back, the graphics card or the processor, and recommend from there.
 Ver no Windows	See in Windows
-Não consegui ler o volume, o Wi-Fi nem o Bluetooth. No Windows eles continuam mudando.	I could not read the volume, Wi-Fi or Bluetooth. They can still be changed in Windows.
+Não consegui ler o volume, o Wi-Fi nem o Bluetooth. No Windows eles continuam mudando.	I couldn't read volume, Wi-Fi or Bluetooth. They can still be changed in Windows.
 Vendo o que aconteceu…	Looking at what happened…
 Meta “	Goal “
 A meta “	The goal “
@@ -8377,8 +8377,8 @@ Acertar a cor	Match the color
 No mudo, o vermelho dele continua. A cor de antes volta ao tirar o cabo da USB.	When muted, its red stays. The earlier color comes back when the USB cable is unplugged.
 Guarda a cor na memória dele, então só muda quando ela para. No arco-íris, usa o efeito dele mesmo.	It keeps the color in its own memory, so it only changes when the color stops moving. For the rainbow, it uses its own effect.
 Mesma cor em tudo	Same color on everything
-Força da luz	Light strength
-Abaixe se este aparelho brilha mais que os outros.	Lower it if this device shines more than the others.
+Força da luz	Brightness
+Abaixe se este aparelho brilha mais que os outros.	Lower it if this device is brighter than the others.
 Tom	Tone
 Para a esquerda fica mais frio, para a direita mais quente.	Left is colder, right is warmer.
 Luz da mesa	Desk light
@@ -8388,11 +8388,11 @@ Nenhum aparelho escolhido para seguir a cor.	No device chosen to follow the colo
 Na mesma cor: 	In the same color: 
  A Iluminação Dinâmica do Windows também está ligada e disputa a cor. Desligue em Configurações, Personalização.	 Windows Dynamic Lighting is also on and competes for the color. Turn it off in Settings, Personalization.
 Toque num aparelho para ajustar. No mouse, toque direto no botão que quer mudar.	Press a device to adjust it. On the mouse, press the very button you want to change.
-A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo.	The mouse battery is almost empty, and switching off halfway would damage its memory. Plug in the cable and save again.
+A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e grave de novo.	The mouse battery is almost empty, and switching off partway would damage its memory. Plug in the cable and save again.
 Sensibilidade por tela	Sensitivity per screen
-Muda sozinha quando o ponteiro passa para a outra tela. Vazio usa a de cima.	Changes by itself when the pointer moves to the other screen. Empty uses the one above.
+Muda sozinha quando o ponteiro passa para a outra tela. Vazio usa a de cima.	Changes by itself when the pointer moves to the other screen. Leave it empty to use the one above.
 Curva da respiração	Breathing curve
-Como a luz sobe e desce em cada volta.	How the light rises and falls in each turn.
+Como a luz sobe e desce em cada volta.	How the light rises and falls in each cycle.
 Redonda	Round
 Liga e apaga	On and off
 Reta	Straight
@@ -8400,8 +8400,8 @@ Sobe e corta	Rise and cut
 Barbatana	Shark fin
 Começa devagar	Slow start
 Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.	Right now the mouse follows the other devices. To use this light, take it out of Same color on everything, just above.
-Os dois cliques e o botão da segunda camada fazem o mesmo nas duas.	The two clicks and the button of the second layer do the same in both.
-O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.	What each button does while the one of the second layer is held. A button with nothing here does the usual.
+Os dois cliques e o botão da segunda camada fazem o mesmo nas duas.	The two clicks and the second layer button do the same in both.
+O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.	What each button does while the second layer button is held. A button with nothing here does the usual.
 O mesmo da primeira	Same as the first
 Segunda camada	Second layer
 . Dura mais 	. Lasts another 
@@ -8429,16 +8429,16 @@ Sem animações	No animations
  Se ela é da assinatura, escolha o OpenCode Go.	 If it's part of the subscription, choose OpenCode Go.
  Se ela não é da assinatura, escolha o OpenCode Zen.	 If it isn't part of the subscription, choose OpenCode Zen.
 a chave foi recusada	the key was refused
-o modelo saiu do serviço	the model left the service
+o modelo saiu do serviço	the service no longer has the model
 a sua conta não tem acesso a este modelo	your account has no access to this model
-o serviço não aceitou este pedido	the service did not take this request
+o serviço não aceitou este pedido	the service didn't take this request
 O serviço recusou a chave. Escolha ele em Quem pensa e guarde outra.	The service refused the key. Choose it in Who thinks and save another.
-Este modelo saiu do serviço. Troque por outro no botão ao lado.	This model left the service. Replace it with the button beside it.
-A sua conta não tem acesso a este modelo. Troque por outro no botão ao lado, ou veja o plano no site dele.	Your account has no access to this model. Replace it with the button beside it, or check the plan on its site.
+Este modelo saiu do serviço. Troque por outro no botão ao lado.	The service no longer has this model. Replace it with the button beside it.
+A sua conta não tem acesso a este modelo. Troque por outro no botão ao lado, ou veja o plano no site dele.	Your account has no access to this model. Replace it with the button beside it, or check your plan on its site.
 Trocar o modelo: 	Replace the model: 
-Escolha o modelo que entra no lugar de 	Choose the model that takes the place of 
-. O teto e as permissões ficam.	. The ceiling and the permissions stay.
-Também sem internet, com a chave recusada ou com o modelo fora do catálogo.	Also without internet, with the key refused or with the model gone from the catalog.
+Escolha o modelo que entra no lugar de 	Choose the model to take the place of 
+. O teto e as permissões ficam.	. The limit and permissions stay.
+Também sem internet, com a chave recusada ou com o modelo fora do catálogo.	Also without internet, if the key is refused or if the model is gone from the catalog.
 usar programas olhando a tela	using programs by looking at the screen
 pedidos com pressa: pensa antes de cada passo	urgent requests: it thinks before each step
  pedidos no nosso teste, em telas de exemplo	 requests in our test, on example screens
@@ -8470,7 +8470,7 @@ Boa para quem já assina. É feita para agentes de programação: confira nas re
 Boa para quem já tem modelos nele. Nem tão boa durante um jogo: o Box Box não consegue tirar ele da placa.	Good if you already have models in it. Not as good during a game: Box Box can't unload it from the card.
 Boa para um serviço seu ou da sua empresa. O Box Box não conhece os limites nem o preço dele.	Good for your own service or your company's. Box Box doesn't know its limits or price.
 Usando o computador, a ordem automática terminou 85 de 100 pedidos no nosso teste, em telas de exemplo, e em 2 disse que terminou sem ter terminado.	Using the computer, the automatic order finished 85 of 100 requests in our test, on example screens, and in 2 it said it was finished when it wasn't.
-Para que serve, teto e permissões: 	What it is for, ceiling and permissions: 
+Para que serve, teto e permissões: 	What it's for, limit and permissions: 
  não fala este protocolo sozinho. O programa que se escolhe aqui é o 	 doesn't speak this protocol by itself. The program to choose here is 
 , do projeto do protocolo.	, from the protocol's own project.
 Está aqui, mas para conversar com ele por esta tela falta o 	It's here, but to talk to it from this screen you still need 
@@ -8512,7 +8512,7 @@ Do seu jeito	Your way
 As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha. Se já existe em outra pasta, mostre onde.	Measurements of the agent are only recorded when whoever measures asks for it. When there is one, it shows up here by itself. If it is already in another folder, show me where.
 O começo dele não é o de uma medição em telas inventadas, então não mostro nada. Escolha outra ao lado.	It doesn't begin like a measurement on made-up screens, so I show nothing. Choose another one at the side.
 Ela parou antes do primeiro. Escolha outra ao lado.	It stopped before the first one. Choose another one at the side.
-Teto e permissões: 	Ceiling and permissions: 
+Teto e permissões: 	Limit and permissions: 
 Segui com a cópia de antes, ou com um novo onde não havia cópia, e guardei o danificado: 	I went on with the earlier copy, or with a new one where there was no copy, and kept the damaged one: 
 O disco está cheio. Libere espaço e tente de novo. Nada mudou.	The disk is full. Free some space and try again. Nothing changed.
 Ficou 1 item que não é do Box Box em 	1 item that isn't from Box Box stayed in 
@@ -8583,10 +8583,10 @@ Abrindo pela Steam…	Opening through Steam…
  na conta 	 on account 
 Procurando este jogo na loja dele.	Looking this game up in its store.
 Não achei o registro deste jogo na loja dele. Remova por ela mesma.	I couldn't find this game's entry in its store. Remove it from there.
-O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.	The graphics driver was changed while Box Box was open. Close this window: it reopens by itself, and the curve comes back.
+O driver da placa foi trocado com o Box Box aberto. Feche esta janela: ele reabre sozinho, e a curva volta.	The graphics driver was changed while Box Box was open. Close this window: it reopens on its own, and the curve comes back.
 Fazendo agora	Doing it now
 Não consegui guardar este e-mail para esperar o seu sim, então ele não vai sair. O disco pode estar cheio. Peça de novo.	I could not keep this e-mail to wait for your yes, so it will not be sent. The disk may be full. Ask again.
-A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e volte ao original de novo. A cópia continua guardada.	The mouse battery is almost empty, and switching off halfway would damage its memory. Plug in the cable and go back to the original again. The copy is still kept.
+A bateria do mouse está no fim, e ele desligar no meio estragaria a memória. Ligue o cabo e volte ao original de novo. A cópia continua guardada.	The mouse battery is almost empty, and switching off partway would damage its memory. Plug in the cable and restore the original again. The copy is still saved.
 driver de vídeo	video driver
 Foi em 	It was on 
  vezes nos últimos 7 dias, a última em 	 times in the last 7 days, the last one on 
@@ -8653,8 +8653,8 @@ Leitura da placa e partidas medidas	Card readings and measured matches
 Taxa da tela e partidas medidas	Screen rate and measured matches
 O texto já estava na busca, e faltava confirmar.	The text was already in the search box, and it only had to be confirmed.
 Teste do ajuste e partidas com ele	Test of the setting and matches with it
-O driver da placa foi trocado com o Box Box aberto. Ele reabre sozinho em uma hora calma, e os seus ajustes voltam com ele.	The graphics driver was changed with Box Box open. It opens again by itself at a quiet time, and your settings come back with it.
-O driver da placa foi trocado com o Box Box aberto. Feche esta janela e abra de novo.	The graphics driver was changed with Box Box open. Close this window and open it again.
+O driver da placa foi trocado com o Box Box aberto. Ele reabre sozinho em uma hora calma, e os seus ajustes voltam com ele.	The graphics driver was changed while Box Box was open. It reopens on its own at a quiet time, and your settings come back with it.
+O driver da placa foi trocado com o Box Box aberto. Feche esta janela e abra de novo.	The graphics driver was changed while Box Box was open. Close this window and open it again.
 A Steam ainda está abrindo na conta 	Steam is still opening as 
  As falas, só em texto, vão pela internet para a IA que você escolheu e, já traduzidas, para o Gemini, que faz a voz. O vídeo fica aqui.	 The lines, only as text, go over the internet to the AI you chose and, once translated, to Gemini, which makes the voice. The video stays here.
  As falas traduzidas, só em texto, vão pela internet para o Gemini, que faz a voz. O vídeo fica aqui.	 The translated lines, only as text, go over the internet to Gemini, which makes the voice. The video stays here.
