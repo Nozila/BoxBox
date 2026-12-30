@@ -75,7 +75,10 @@ impl Book {
         let cannot = |e: std::io::Error| format!("Não consegui guardar a conversa: {e}");
         let folder = self.file.parent().unwrap_or(Path::new("."));
         create_dir_all(folder).map_err(cannot)?;
-        let _turn = turn::take("BoxBox.Diary", &store::beside(&self.file, ".caderno"), TURN).map_err(|_| "Outro programa está mexendo na conversa e não soltou. Tente de novo daqui a pouco.".to_owned())?;
+        let _turn = turn::take("BoxBox.Diary", &store::beside(&self.file, ".caderno"), TURN).map_err(|e| match e.kind() {
+            ErrorKind::WouldBlock => "Outro programa está mexendo na conversa e não soltou. Tente de novo daqui a pouco.".to_owned(),
+            _ => cannot(e),
+        })?;
         let mut d = self.read()?;
         let had = d.sizes();
         let got = change(&mut d);

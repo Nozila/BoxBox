@@ -13,7 +13,7 @@ use boxbox_agente::reflex::Home;
 use boxbox_agente::voice::acts;
 use boxbox_guarda::text::plain;
 use boxbox_sistema::{signal, turn};
-use std::io::{BufRead, IsTerminal, Write};
+use std::io::{BufRead, ErrorKind, IsTerminal, Write};
 use std::time::{Duration, Instant};
 
 const LOST: &str = "Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial ligada, eu respondo perguntas livres: veja boxbox-linha ia.";
@@ -174,7 +174,7 @@ fn prompt() {
 }
 
 fn watched(book: &Book) -> bool {
-    turn::take(WATCH, &book.beside("avisa"), Duration::ZERO).is_err()
+    turn::take(WATCH, &book.beside("avisa"), Duration::ZERO).is_err_and(|e| e.kind() == ErrorKind::WouldBlock)
 }
 
 /// Tells what has come due. In the middle of a conversation the line of the person is given back.
@@ -193,7 +193,14 @@ fn ring(bell: &mut Bell, stop: &Stop, talking: bool) {
 
 /// Stays on only to tell what was marked, until it is told to stop.
 pub fn watch(book: &Book) -> Result<String, String> {
-    let _mine = turn::take(WATCH, &book.beside("avisa"), Duration::ZERO).map_err(|_| "Os avisos já estão ligados em outra janela.".to_owned())?;
+    let file = book.beside("avisa");
+    if let Some(folder) = file.parent() {
+        std::fs::create_dir_all(folder).map_err(|e| format!("Não consegui abrir a pasta da conversa: {e}"))?;
+    }
+    let _mine = turn::take(WATCH, &file, Duration::ZERO).map_err(|e| match e.kind() {
+        ErrorKind::WouldBlock => "Os avisos já estão ligados em outra janela.".to_owned(),
+        _ => format!("Não consegui ligar os avisos: {e}"),
+    })?;
     let stop = Stop::default();
     let mut console = Console::new(&stop);
     let mut bell = Bell::new(book.clone());
