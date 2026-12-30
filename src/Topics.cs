@@ -13,6 +13,13 @@ namespace BoxBox
         public const string Day = "dia", New = "nova", Home = "inicio"; const int Most = 200, Words = 60;
         public static string Title(Diary d, string id) { if (id == null || id == Day) return Lang.T("Perguntas rápidas"); Topic t = Get(d, id); return t == null ? Lang.T("Conversa") : t.Name; }
         public static Topic Get(Diary d, string id) { return d.Topics.Find(delegate(Topic t) { return t.Id == id; }); }
+        /// The conversation a sentence is in now: it may have been taken to another one after it was said. null when there is no such sentence.
+        internal static string Of(Diary d, Line asked)
+        {
+            if (asked == null) return null; Line l = d.Talk.FindLast(delegate(Line x) { return x.Mine && x.Time == asked.Time && x.Text == asked.Text; }); string id = (l ?? asked).Topic ?? Day; return id != Day && Get(d, id) == null ? Day : id;
+        }
+        /// A work never ends in a conversation it did not begin in: what is said of it while it goes on stays with it. null when the sentence is not about it, or nothing is being done.
+        static string Working(Diary d, string text, DateTime now) { return d.Doing == null || Math.Abs((now - Store.Time(d.Doing.Time)).TotalHours) > 12 || !Amid.Holds(text, Amid.State()) ? null : Of(d, d.Doing); }
         /// Where the last thing the user said is.
         public static string Now(Diary d) { for (int i = d.Talk.Count - 1; i >= 0; i--) if (d.Talk[i].Mine) return d.Talk[i].Topic ?? Day; return Day; }
 
@@ -34,7 +41,7 @@ namespace BoxBox
         /// What the words alone do not settle stays marked, and the AI reads the conversations and decides before the answer.
         public static string Place(Diary d, string text, DateTime now, bool quick)
         {
-            string into = d.Into, p = Talk.Plain(text ?? "").Trim(); d.Into = null; d.Unsure = false; if (into != null || quick) d.Aloud = false; List<string> says = Recall.Stems(text ?? ""); bool goes = Regex.IsMatch(p, Joins) || says.Count == 0, own = !goes && Alone(p, says.Count), acts = Reflex.Acts(text ?? "");
+            { string work = Working(d, text, now); if (work != null) { d.Into = null; d.Unsure = d.Aloud = false; return work; } } string into = d.Into, p = Talk.Plain(text ?? "").Trim(); d.Into = null; d.Unsure = false; if (into != null || quick) d.Aloud = false; List<string> says = Recall.Stems(text ?? ""); bool goes = Regex.IsMatch(p, Joins) || says.Count == 0, own = !goes && Alone(p, says.Count), acts = Reflex.Acts(text ?? "");
             if (into != null && into != New && (into == Day || Get(d, into) != null))
             {
                 { Line heard = d.Talk.Count == 0 ? null : d.Talk[d.Talk.Count - 1]; string there = heard == null || heard.Mine ? into : heard.Topic ?? Day; if (there != into && there != Day && Get(d, there) != null && !acts && !own && (goes || says.Count < 2) && (now - Store.Time(heard.Time)).TotalMinutes < 3) return there; } /* a short answer goes to who has just spoken, and not to the conversation that stayed on the screen */ Topic open = Get(d, into); if (quick || goes || open == null || open.Count == 0 || d.Setup.Mates.Exists(delegate(Mate m) { return m.Topic == into; })) return into; int c = Common(says, open.About); d.Unsure = !Strong(c, says); if (c > 0 || !acts && !(own && Ai.Ready)) return into; Topic apart = Make(d, text, now); apart.Doubt = into; d.Unsure = true; return apart.Id;
@@ -85,7 +92,7 @@ namespace BoxBox
         /// Two that are the same thing become one.
         public static void Merge(Diary d, string from, string to)
         {
-            Topic a = Get(d, from), b = Get(d, to); if (from == to || a == null || to != Day && b == null) return; foreach (Line l in d.Talk) if (l.Topic == from) l.Topic = to; if (d.Craft != null && d.Craft.Topic == from) d.Craft.Topic = to; if (b != null) { b.Count += a.Count; foreach (string s in a.About) if (!b.About.Contains(s) && b.About.Count < Words) b.About.Add(s); if (string.CompareOrdinal(a.Time, b.Time) > 0) b.Time = a.Time; if (b.Deed == null || a.Deed != null && string.CompareOrdinal(a.Deed.Time, b.Deed.Time) > 0) b.Deed = a.Deed; } d.Topics.Remove(a); d.Dirty = true;
+            Topic a = Get(d, from), b = Get(d, to); if (from == to || a == null || to != Day && b == null) return; foreach (Line l in d.Talk) if (l.Topic == from) l.Topic = to; if (d.Craft != null && d.Craft.Topic == from) d.Craft.Topic = to; if (d.Doing != null && d.Doing.Topic == from) d.Doing.Topic = to; if (b != null) { b.Count += a.Count; foreach (string s in a.About) if (!b.About.Contains(s) && b.About.Count < Words) b.About.Add(s); if (string.CompareOrdinal(a.Time, b.Time) > 0) b.Time = a.Time; if (b.Deed == null || a.Deed != null && string.CompareOrdinal(a.Deed.Time, b.Deed.Time) > 0) b.Deed = a.Deed; } d.Topics.Remove(a); d.Dirty = true;
         }
         /// Reads what is being said next to the conversations there are, also the ones of other days, and puts it where it belongs. Before the answer, so that the answer knows what was said and done there.
         /// true when it moved. Without an answer from the AI, it stays where the words put it.

@@ -40,7 +40,7 @@ namespace BoxBox
         /// Stops what is being thought about: what was written here is cut at once, what came by voice is cut by who listens.
         void Hush_()
         {
-            if (pending != null) { Tether t = mulled; mulled = null; pending = null; if (t != null) t.Cut(); if (page == "day") dayReply = Lang.T("Parei."); Keep(delegate(Diary d) { d.Heard(false, Lang.T("Parei."), Moment_); }); return; } Musing m = Heed; if (m == null || !m.Live) return; m.Stop(); if (mullBox != null) Mulled_();
+            if (pending != null) { Tether t = mulled; mulled = null; pending = null; if (t != null) t.Cut(); if (page == "day") dayReply = Lang.T("Parei."); Keep(delegate(Diary d) { d.Under(pendingOf, Lang.T("Parei."), Moment_, null); }); return; } Musing m = Heed; if (m == null || !m.Live) return; m.Stop(); if (mullBox != null) Mulled_();
         }
         /// What the place that says "Ouvindo" has to say while it thinks. null: nothing is being thought about.
         string Heeding_() { Musing m = Heed; if (m == null || !m.Live) return null; string s = Musing.Tell(m.State, m.Seconds, null); return m.Stopping ? Lang.T("Parando…") : m.State == Musing.Answering ? s + Lang.T(". Diga “") + S_.Wake + Lang.T(" para” para interromper.") : s + ": “" + Spot.Short(Which.Cover(m.Asked), 70) + "”"; }
