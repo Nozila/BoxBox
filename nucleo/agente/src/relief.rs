@@ -94,6 +94,8 @@ pub struct Choice {
     pub address: String,
     /// The one of this computer works also with a game open.
     pub in_game: bool,
+    /// Who draws, once the person has said it. When it is the same that thinks, the whole line does.
+    draws: Option<Place>,
 }
 
 fn whole(text: &str) -> Option<Json> {
@@ -132,13 +134,32 @@ impl Choice {
             let of = |name: &str| j.get(name).and_then(Json::number).unwrap_or(0.0).max(0.0);
             Bound { tokens: of("Tokens") as u64, cost: of("Cost"), eyes: j.flag("Eyes") == Some(true) }
         };
+        let draws = Some(all.text("Draws")).filter(|d| makers::get(d).is_some());
+        // It has the model that was chosen for its service, or the one it has in the line.
+        let draws = draws.map(|d| Place { model: model(&d).or_else(|| seats.iter().find(|p| p.maker == d)?.model.clone()), maker: d });
         Some(Choice {
+            draws,
             seats,
             bounds: map(all.get("Bounds")).into_iter().map(|(k, j)| (k, bound(&j))).collect(),
             rules: Swap::read(all.get("Rules")),
             address: all.text("Address"),
             in_game: all.flag("InGame") == Some(true),
         })
+    }
+
+    /// Who draws, when it is not the one that thinks: only who can work now. `Artist.Who` of src/Artist.cs.
+    pub fn drawer(&self, able: &dyn Fn(&Place) -> bool) -> Option<&Place> {
+        self.draws.as_ref().filter(|d| d.maker != self.seats[0].maker && able(d))
+    }
+
+    /// The one of this computer knows what things are made of and draws them badly. With the key of a big one it is worth asking, once.
+    pub fn offers(&self, able: &dyn Fn(&Place) -> bool) -> bool {
+        self.draws.is_none() && self.seats[0].maker == OWN && able(&Place::new(GEMINI, None))
+    }
+
+    /// Only this one, and nobody in its place: the person said yes to this one.
+    pub fn only(self, place: Place) -> Choice {
+        Choice { seats: vec![place], ..self }
     }
 
     pub fn bound(&self, key: &str) -> Bound {
@@ -187,6 +208,20 @@ pub fn line_up(file: &str, seats: &[Place]) -> Option<String> {
     all.put("Models", Json::Map(models));
     all.put("Next", Json::List(next.iter().map(one).collect()));
     all.put("Spare", text(next.first().map(|p| p.maker.as_str())));
+    Some(all.write())
+}
+
+/// Who draws from here on. None: the same that thinks.
+pub fn draw_with(file: &str, place: Option<&Place>) -> Option<String> {
+    let mut all = whole(file)?;
+    let first = Choice::read(file)?.seats.swap_remove(0);
+    let place = place.unwrap_or(&first);
+    if let Some(m) = place.model.as_ref().filter(|_| place.maker != first.maker) {
+        let mut models = Json::Map(map(all.get("Models")));
+        models.put(&place.maker, Json::Text(m.clone()));
+        all.put("Models", models);
+    }
+    all.put("Draws", Json::Text(place.maker.clone()));
     Some(all.write())
 }
 

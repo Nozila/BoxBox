@@ -9601,3 +9601,4 @@ Em {0} de jogo aqui	In {0} played here
 No pico	At its peak
 Minhas receitas	My recipes
 Paguei 120 de internet	Paid 120 for internet
+Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar com segurança. Por enquanto ela é só para ver.	With this NVIDIA driver I can read the curve, but I haven't confirmed how to change it safely yet. For now it's view only.

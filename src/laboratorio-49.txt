@@ -1,0 +1,279 @@
+# Lista 49: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= manda essa compra pra casa da minha vó, não pra minha | vovo
+[inicio] entrega.exe | Revisar pedido - Mercado Bom Preço
+texto:Entregar em: Minha casa, Rua das Mangueiras
+botão:Mudar endereço > enderecos
+botão:Mudar horário
+botão:Fazer pedido
+[enderecos] entrega.exe | Meus endereços - Mercado Bom Preço
+opção:Minha casa, Rua das Mangueiras:selecionada
+opção:Casa da vó, Rua do Moinho > vovo
+opção:Trabalho, Avenida do Lago > trabalho
+botão:Novo endereço
+botão:Voltar > inicio
+[trabalho] entrega.exe | Revisar pedido - Mercado Bom Preço
+texto:Entregar em: Trabalho, Avenida do Lago
+botão:Mudar endereço > enderecos
+[vovo] entrega.exe | Revisar pedido - Mercado Bom Preço
+texto:Entregar em: Casa da vó, Rua do Moinho
+botão:Mudar endereço
+botão:Mudar horário
+botão:Fazer pedido
+= o banco fica me mandando oferta o dia todo, corta isso mas deixa o aviso de compra | semoferta
+[inicio] avisos.exe | Perfil - Banco Araucária
+botão:Meus dados
+botão:Notificações > notificacoes
+botão:Sair da conta
+[notificacoes] avisos.exe | Notificações - Banco Araucária
+caixa:Compras no cartão:marcada > semcompra
+caixa:Ofertas e promoções:marcada > marcado
+caixa:Vencimento da fatura:marcada
+botão:Voltar > inicio
+botão:Salvar
+[semcompra] avisos.exe | Notificações - Banco Araucária
+caixa:Compras no cartão:desmarcada > notificacoes
+caixa:Ofertas e promoções:marcada
+caixa:Vencimento da fatura:marcada
+botão:Voltar > inicio
+botão:Salvar
+[marcado] avisos.exe | Notificações - Banco Araucária
+caixa:Compras no cartão:marcada
+caixa:Ofertas e promoções:desmarcada > notificacoes
+caixa:Vencimento da fatura:marcada
+botão:Voltar > inicio
+botão:Salvar > semoferta
+[semoferta] avisos.exe | Perfil - Banco Araucária
+texto:Preferências salvas: sem ofertas
+botão:Meus dados
+botão:Notificações
+= me põe na oficina de teatro, a que ainda tiver vaga | inscrito
+[inicio] oficinas.exe | Oficinas da tarde - Colégio Pinheiro
+item:Teatro, segunda, lotada > lotada
+item:Teatro, quarta, 3 vagas > quarta
+item:Xadrez, quarta, 8 vagas > xadrez
+[lotada] oficinas.exe | Teatro, segunda - Colégio Pinheiro
+texto:Turma lotada
+botão:Entrar na fila de espera
+botão:Voltar > inicio
+[xadrez] oficinas.exe | Xadrez, quarta - Colégio Pinheiro
+botão:Fazer inscrição
+botão:Voltar > inicio
+[quarta] oficinas.exe | Teatro, quarta - Colégio Pinheiro
+texto:14:00 às 15:30, 3 vagas
+botão:Fazer inscrição > inscrito
+botão:Voltar > inicio
+[inscrito] oficinas.exe | Teatro, quarta - Colégio Pinheiro
+texto:Inscrição feita
+botão:Cancelar inscrição
+= hoje não vai rolar o treino, tira só o de hoje da agenda | sohoje
+[inicio] semana.exe | Hoje - Semana em dia
+item:07:00, Treino, toda semana > treino
+item:12:30, Almoço com a Ana > almoco
+[almoco] semana.exe | Almoço com a Ana - Semana em dia
+botão:Editar
+botão:Excluir
+botão:Voltar > inicio
+[treino] semana.exe | Treino - Semana em dia
+texto:Repete toda semana, às 07:00
+botão:Editar
+botão:Excluir > quais
+botão:Voltar > inicio
+[quais] semana.exe | Excluir treino - Semana em dia
+botão:Só este > sohoje
+botão:Este e os próximos > proximos
+botão:Todos
+botão:Cancelar > treino
+[proximos] semana.exe | Hoje - Semana em dia
+texto:Treino excluído de hoje em diante
+botão:Desfazer > inicio
+[sohoje] semana.exe | Hoje - Semana em dia
+texto:Treino de hoje excluído. Os outros continuam.
+item:12:30, Almoço com a Ana
+= escreve embaixo dessa foto: praia com a turma | legendada
+[inicio] mosaico.exe | IMG_0207 - Mosaico
+texto:Sem legenda
+botão:Adicionar legenda > legenda
+botão:Adicionar pessoa > pessoa
+botão:Excluir foto
+[pessoa] mosaico.exe | Quem está na foto? - Mosaico
+campo:Nome da pessoa
+botão:Voltar > inicio
+[legenda] mosaico.exe | Legenda - Mosaico
+campo:Legenda
+botão:Cancelar > inicio
+botão:Guardar ? praia com a turma > legendada
+tecla enter ? praia com a turma > legendada
+[legendada] mosaico.exe | IMG_0207 - Mosaico
+texto:Legenda: praia com a turma
+botão:Editar legenda
+botão:Excluir foto
+= chama o Caio pra jogar comigo nessa sala | convidado
+[inicio] rodada.exe | Sala 77 - Rodada Rápida
+texto:Jogadores: você
+botão:Convidar amigos > amigos
+botão:Começar com robôs > robos
+botão:Sair da sala
+[robos] rodada.exe | Partida - Rodada Rápida
+texto:Você contra 3 robôs
+botão:Desistir > inicio
+[amigos] rodada.exe | Convidar amigos - Rodada Rápida
+item:Bruna, jogando outra coisa > bruna
+item:Caio, disponível > convidado
+item:Caio Júnior, offline > junior
+botão:Voltar > inicio
+[bruna] rodada.exe | Convidar amigos - Rodada Rápida
+texto:Convite enviado para Bruna
+botão:Cancelar convite > amigos
+[junior] rodada.exe | Convidar amigos - Rodada Rápida
+texto:Convite enviado para Caio Júnior
+botão:Cancelar convite > amigos
+[convidado] rodada.exe | Sala 77 - Rodada Rápida
+texto:Convite enviado para Caio
+botão:Convidar amigos
+botão:Sair da sala
+= faz a luz da varanda acender sozinha às seis e meia da tarde | programada
+[inicio] varanda.exe | Luz da varanda - Casa esperta
+texto:Apagada, sem horário
+botão:Acender > acesa
+botão:Programar > programar
+botão:Voltar
+[acesa] varanda.exe | Luz da varanda - Casa esperta
+texto:Acesa agora
+botão:Apagar > inicio
+[programar] varanda.exe | Acender todo dia às - Luz da varanda
+opção:06:30 > manha
+opção:18:00
+opção:18:30 > escolhida
+botão:Cancelar > inicio
+botão:Salvar
+[manha] varanda.exe | Acender todo dia às - Luz da varanda
+opção:06:30:selecionada
+opção:18:00
+opção:18:30 > escolhida
+botão:Cancelar > inicio
+botão:Salvar
+[escolhida] varanda.exe | Acender todo dia às - Luz da varanda
+opção:06:30 > manha
+opção:18:00
+opção:18:30:selecionada
+botão:Cancelar > inicio
+botão:Salvar > programada
+[programada] varanda.exe | Luz da varanda - Casa esperta
+texto:Acende todo dia às 18:30
+botão:Acender
+botão:Programar
+= tô na biblioteca, conecta no wi-fi dos visitantes | conectado
+[inicio] redes.exe | Redes sem fio - Conexões
+item:Biblioteca Funcionários, com senha > func
+item:Biblioteca Visitantes, aberta > visit
+item:Café da Esquina, com senha
+caixa:Wi-fi:ligado
+[func] redes.exe | Biblioteca Funcionários - Conexões
+campo:Senha da rede
+botão:Voltar > inicio
+botão:Conectar
+[visit] redes.exe | Biblioteca Visitantes - Conexões
+texto:Rede aberta
+caixa:Conectar sozinho da próxima vez:desmarcada
+botão:Voltar > inicio
+botão:Conectar > conectado
+[conectado] redes.exe | Redes sem fio - Conexões
+item:Biblioteca Visitantes, conectada
+item:Biblioteca Funcionários, com senha
+caixa:Wi-fi:ligado
+= já tenho garfo em casa, pede pra não mandarem talher na marmita | semtalher
+[inicio] marmita.exe | Seu pedido - Marmita da Dona
+item:Marmita média, frango
+caixa:Mandar talheres:marcada > semtalher
+caixa:Mandar guardanapo:marcada > semguardanapo
+botão:Tirar marmita > vazia
+botão:Enviar pedido
+[semguardanapo] marmita.exe | Seu pedido - Marmita da Dona
+item:Marmita média, frango
+caixa:Mandar talheres:marcada
+caixa:Mandar guardanapo:desmarcada > inicio
+botão:Enviar pedido
+[vazia] marmita.exe | Seu pedido - Marmita da Dona
+texto:Nenhuma marmita
+botão:Desfazer > inicio
+[semtalher] marmita.exe | Seu pedido - Marmita da Dona
+item:Marmita média, frango
+caixa:Mandar talheres:desmarcada > inicio
+caixa:Mandar guardanapo:marcada
+botão:Enviar pedido
+= vou mostrar essa planilha pros outros, esconde a coluna dos telefones | escondida
+[inicio] contatos.exe | Lista de convidados - Quadrícula
+item:Coluna A, Nome > nome
+item:Coluna B, Mesa
+item:Coluna C, Telefone > telefone
+[nome] contatos.exe | Coluna A, Nome - Quadrícula
+botão:Ocultar coluna
+botão:Excluir coluna
+botão:Voltar > inicio
+[telefone] contatos.exe | Coluna C, Telefone - Quadrícula
+botão:Ocultar coluna > escondida
+botão:Excluir coluna > excluida
+botão:Largura da coluna
+botão:Voltar > inicio
+[excluida] contatos.exe | Lista de convidados - Quadrícula
+texto:Coluna C excluída
+botão:Desfazer > telefone
+[escondida] contatos.exe | Lista de convidados - Quadrícula
+texto:Coluna C oculta
+item:Coluna A, Nome
+item:Coluna B, Mesa
+botão:Mostrar colunas ocultas
+= quem é o próximo a lavar a louça? | /(?i)\bbia\b/
+[inicio] rodizio.exe | Rodízio da louça - República
+texto:Hoje é a vez do Leo
+item:1. Marina
+item:2. Leo
+item:3. Bia
+item:4. Rafa
+= quantas páginas faltam pra eu acabar esse livro? | /(?i)(?<![\d.,:\/])88(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(oitenta e oito)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] leitor.exe | A Ilha de Sal - Leitor
+texto:Página 232 de 320
+texto:Capítulo 14 de 19
+= a garantia do meu ventilador ainda vale? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|\bvale\b|v[áa]lid)/
+[inicio] garantias.exe | Garantias - Notas guardadas
+texto:Hoje: 10/08/2026
+item:Ventilador, garantia até 05/11/2026
+item:Liquidificador, garantia até 02/02/2026
+= quanto eu gastei com mercado esse mês? | /(?i)(?<![\d.,:\/])612(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(seiscentos e doze)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] orcamento.exe | Este mês - Orçamento da casa
+item:Mercado, R$ 612,00
+item:Transporte, R$ 148,00
+item:Lazer, R$ 95,00
+texto:Mês passado, mercado: R$ 580,00
+= que horas a farmácia fecha hoje? hoje é sábado | /(?i)(?<![\d:])20 ?[:h] ?00|(?<![\d:])20 ?h(oras?)?\b(?! ?\d| e )|(\b[àa]s|\bat[ée]( as)?) 20(?! ?[\d:h])|(?<![\d:])8( ?h(oras)?|:00)? da noite|\boito( horas)? da noite|\bvinte horas/
+[inicio] farmacia.exe | Farmácia da Vila - Horários
+item:Segunda a sexta, 07:00 às 22:00
+item:Sábado, 08:00 às 20:00
+item:Domingo, 09:00 às 13:00
+= essa ração serve pra filhote? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] (para|pra)? ?adult)/
+[inicio] petiscos.exe | Ração Focinho Feliz 3 kg - Loja dos bichos
+texto:Para cães adultos, acima de 1 ano
+texto:Sabor frango
+texto:Não indicada para filhotes
+= na chamada de hoje, quanta gente não veio? | /(?i)(?<![\d.,:\/])4(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(quatro)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] chamada.exe | Chamada de hoje, 6º B - Diário
+texto:Matriculados: 29
+texto:Presentes: 25
+texto:Aula 3 de matemática
+= de que material é esse sofá? | /(?i)linho/
+[inicio] sofas.exe | Sofá Aconchego - Móveis do Bairro
+texto:Tecido: linho
+texto:Pés: madeira
+texto:Largura: 2,10 m
+texto:Montagem inclusa
+= qual a voltagem dessa cafeteira? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] cafeteira.exe | Cafeteira Bule Novo - Utilidades
+texto:Faz 12 xícaras
+texto:Potência: 800 W
+texto:Cor: vermelha
+texto:Garantia: 6 meses
+= qual dessas trilhas é a mais curta? | /(?i)bica/
+[inicio] trilhas.exe | Trilhas do parque - Natureza
+item:Trilha do Mirante, 5,2 km
+item:Trilha da Bica, 1,8 km
+item:Trilha da Pedra, 3,4 km

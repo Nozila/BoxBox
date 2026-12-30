@@ -44,6 +44,24 @@ pub fn proper(what: &str) -> bool {
     !rx!(r"\b(?:nu|nua|nus|nuas|nude\w*|naked|pelad\w*|sem roupa|sem blusa|sem camisa|porno\w*|porn\w*|sex\w*|erotic\w*|hentai|nsfw|penis|vagina|vulva|topless|seios?|peitos? de fora|bunda|orgia|estupr\w*|lingerie)\b").hit(&plain(what))
 }
 
+/// What is asked to be drawn: "abre o paint e desenha uma gota de água" gives "uma gota de água". "cria uma imagem de um gato" is something
+/// else, a file ready to use. `Sketch.Wanted` of src/Sketch.cs.
+pub fn asked(request: &str) -> Option<String> {
+    let mut r = request.to_owned();
+    if rx!(r"\b(?:paint|canvas|krita|gimp)\b").hit(&plain(request)) {
+        // In a program for drawing, "faz um carro" is to draw it.
+        r = rx!(r"(?i)\b(?:fa[zç]a?|fazer|cri[ae]|criar|make)\s+(?:(?:pra mim|para mim|a[ií]|l[aá]|nele)\s+)?(?=(?:um|uma|uns|umas|a|an)\s+(?!(?:nov[oa]\s+)?(?:desenho|rabisco|pasta|arquivo|documento|c[oó]pia|print|backup|texto|v[ií]deo|folder|file|copy|teste|new)\b))").swap(&r, "desenha ");
+    }
+    let make = rx!(r"(?i)\b(?:fa[zç]a?|fazer|cri[ae]|criar)((?:\s+(?:pra mim|para mim|ai|aí|la|lá|nele|nela|me))*)\s+(?:um|uma)\s+(?:desenho|rabisco)\s+(?:(?:de|do|da)\s+)?");
+    if let Some((at, who)) = make.caps(&r).and_then(|m| Some((m.get(0)?.start()..m.get(0)?.end(), group(&m, 1).to_owned()))) {
+        r.replace_range(at, &format!("desenha{who} "));
+    }
+    let what = rx!(r"(?i)\b(?:desenh(?:a|e|ar)|rabisc(?:a|ar)|rabisque|draw|sketch)\b(?:\s+(?:ai|aí|pra mim|para mim|me|nele|nela|la|lá))*\s+(.{3,120})$").caps(&r).map(|m| group(&m, 1).to_owned())?;
+    let first = rx!(r"(?i)\s+(?:e depois|e entao|e então|depois|e (?:salv|mand|envi|escrev|abr|fech|pint|color)\w*|and then|then)\b|[.;\n]|,\s*(?:e|mas)\b").split(&what)[0].trim_matches([' ', ',', '.', '!']).to_owned();
+    let s = rx!(r"(?i)\s+(?:n[oa]s?|in|on)\s+(?:the\s+)?(?:espa[cç]o|tela|paint|canvas|quadro|folha|meio|centro|screen)\b.*$").swap(&first, "").trim().to_owned();
+    (s.chars().count() >= 3 && !rx!(r"^(?:n[oa]s? |isso|isto|algo$|it$|that$)").hit(&plain(&s))).then_some(s)
+}
+
 /// A drawing that is ready.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Drawing {

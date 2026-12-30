@@ -1,6 +1,6 @@
-//! Reading a PNG: the portals of Linux give the picture of the window as one. Only what they write is read, that is 8 bits by
-//! color, or the 16 of some screens of a Mac, and lines from top to bottom. It comes from outside, so nothing in it is believed: no size, length or distance is used
-//! before it was measured. PNG (RFC 2083), zlib (RFC 1950) and deflate (RFC 1951).
+//! Reading a PNG, of every kind there is: the portals of Linux give the picture of the window as one, and the person may bring one from
+//! anywhere. It comes from outside, so nothing in it is believed: no size, length or distance is used before it was measured. PNG
+//! (RFC 2083), zlib (RFC 1950) and deflate (RFC 1951).
 use super::{adler, Picture, SIGN};
 
 /// The longest side and the most points of a picture that is opened: more than two screens of 8K.
@@ -8,16 +8,23 @@ const LONGEST: usize = 16_384;
 const MOST: usize = 1 << 26;
 
 impl Picture {
-    /// None when it is not a PNG, is broken, or is of a kind that no portal writes. What is transparent is over white.
+    /// None when it is not a PNG or is broken. What is transparent is over white.
     pub fn read(b: &[u8]) -> Option<Picture> {
+        Picture::seen(b).map(|(p, _)| p)
+    }
+
+    /// The same, and whether something in it was transparent.
+    pub fn seen(b: &[u8]) -> Option<(Picture, bool)> {
         let mut at = b.starts_with(&SIGN).then_some(SIGN.len())?;
-        let (mut head, mut packed) = (None, Vec::new());
+        let (mut head, mut packed, mut colors, mut clear) = (None, Vec::new(), None, &[][..]);
         loop {
             let size = big(b, at)?;
             let (name, data) = (b.get(at + 4..at + 8)?, b.get(at + 8..(at + 8).checked_add(size)?)?);
             match name {
                 b"IHDR" if head.is_none() && size == 13 => head = Some(data),
                 b"IDAT" => packed.extend_from_slice(data),
+                b"PLTE" => colors = Some(data),
+                b"tRNS" => clear = data,
                 b"IEND" => break,
                 _ => {}
             }
@@ -25,31 +32,96 @@ impl Picture {
         }
         let head = head?;
         let (wide, high) = (big(head, 0)?, big(head, 4)?);
-        // How many bytes a point has, and each color of it. Of two, the first is the one that counts.
-        let (deep, each) = match head[8..13] {
-            [8, 2, 0, 0, 0] => (3, 1),
-            [8, 6, 0, 0, 0] => (4, 1),
-            [16, 2, 0, 0, 0] => (6, 2),
-            [16, 6, 0, 0, 0] => (8, 2),
-            _ => return None,
-        };
+        let form = Form::new(head[8..13].try_into().ok()?, colors, clear)?;
         if wide == 0 || high == 0 || wide > LONGEST || high > LONGEST || wide * high > MOST {
             return None;
         }
-        let line = wide * deep;
-        let mut raw = unzip(&packed, (line + 1) * high)?;
-        let mut rgb = Vec::with_capacity(wide * high * 3);
-        let mut above = vec![0; line];
-        for row in raw.chunks_exact_mut(line + 1) {
-            let (filter, row) = row.split_first_mut()?;
-            plain(*filter, row, &above, deep)?;
-            for point in row.chunks_exact(deep) {
-                let much = point.get(3 * each).map_or(255, |a| u32::from(*a));
-                rgb.extend(point[..3 * each].iter().step_by(each).map(|c| ((u32::from(*c) * much + 255 * (255 - much)) / 255) as u8));
+        // Whole, or in seven pieces that fill the picture little by little: where each begins, and how far its points are.
+        const WHOLE: [[usize; 4]; 1] = [[0, 0, 1, 1]];
+        const PIECES: [[usize; 4]; 7] = [[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]];
+        let sizes = |[x, y, right, down]: [usize; 4]| (wide.saturating_sub(x).div_ceil(right), high.saturating_sub(y).div_ceil(down));
+        let pieces = || if head[12] == 1 { PIECES.iter() } else { WHOLE.iter() }.filter(|p| sizes(**p).0 > 0 && sizes(**p).1 > 0);
+        let line = |across: usize| (across * form.bits).div_ceil(8);
+        let mut raw = unzip(&packed, pieces().map(|p| sizes(*p)).map(|(across, down)| (line(across) + 1) * down).sum())?;
+        let (mut rgb, mut rest, mut through) = (vec![0; wide * high * 3], &mut raw[..], false);
+        for p in pieces() {
+            let ([x, y, right, down], (across, _)) = (*p, sizes(*p));
+            let mut above = vec![0; line(across)];
+            for v in (y..high).step_by(down) {
+                let (row, next) = rest.split_at_mut(line(across) + 1);
+                rest = next;
+                let (filter, row) = row.split_first_mut()?;
+                plain(*filter, row, &above, form.bits.div_ceil(8))?;
+                for (i, u) in (x..wide).step_by(right).enumerate() {
+                    let at = (v * wide + u) * 3;
+                    let (color, much) = form.point(row, i)?;
+                    through |= much < 255;
+                    // What is transparent is over white.
+                    let over = color.map(|c| ((u32::from(c) * much + 255 * (255 - much)) / 255) as u8);
+                    rgb[at..at + 3].copy_from_slice(&over);
+                }
+                above.copy_from_slice(row);
             }
-            above.copy_from_slice(row);
         }
-        Some(Picture { wide, high, rgb })
+        Some((Picture { wide, high, rgb }, through))
+    }
+}
+
+/// How the points are written.
+struct Form<'a> {
+    /// Of each color, and of the whole point.
+    deep: usize,
+    bits: usize,
+    gray: bool,
+    alpha: bool,
+    /// The colors that have a number, and how much each one covers.
+    colors: Option<&'a [u8]>,
+    clear: &'a [u8],
+}
+
+impl Form<'_> {
+    fn new<'a>(head: [u8; 5], colors: Option<&'a [u8]>, clear: &'a [u8]) -> Option<Form<'a>> {
+        let deep = usize::from(head[0]);
+        let good = match head[1] {
+            0 => matches!(deep, 1 | 2 | 4 | 8 | 16),
+            3 => matches!(deep, 1 | 2 | 4 | 8) && colors.is_some_and(|c| !c.is_empty() && c.len().is_multiple_of(3)),
+            2 | 4 | 6 => matches!(deep, 8 | 16),
+            _ => false,
+        };
+        if !good || head[2] != 0 || head[3] != 0 || head[4] > 1 {
+            return None;
+        }
+        let (gray, alpha) = (matches!(head[1], 0 | 4), matches!(head[1], 4 | 6));
+        let many = if head[1] == 3 { 1 } else { usize::from(alpha) + if gray { 1 } else { 3 } };
+        Some(Form { deep, bits: deep * many, gray, alpha, colors: colors.filter(|_| head[1] == 3), clear })
+    }
+
+    /// One of the numbers of a line, as it is written.
+    fn number(&self, row: &[u8], i: usize) -> Option<u16> {
+        Some(match self.deep {
+            16 => u16::from_be_bytes([*row.get(2 * i)?, *row.get(2 * i + 1)?]),
+            8 => u16::from(*row.get(i)?),
+            d => u16::from(row.get(i * d / 8)? >> (8 - d - i * d % 8)) & ((1 << d) - 1),
+        })
+    }
+
+    /// The color of a point, and how much it covers, up to 255.
+    fn point(&self, row: &[u8], i: usize) -> Option<([u8; 3], u32)> {
+        if let Some(l) = self.colors {
+            let n = usize::from(self.number(row, i)?);
+            let c = l.get(3 * n..3 * n + 3)?;
+            return Some(([c[0], c[1], c[2]], self.clear.get(n).map_or(255, |a| u32::from(*a))));
+        }
+        let (many, each) = (self.bits / self.deep, if self.gray { 1 } else { 3 });
+        let mut n = [0; 4];
+        for (k, n) in n.iter_mut().enumerate().take(many) {
+            *n = self.number(row, i * many + k)?;
+        }
+        let byte = |v: u16| if self.deep == 16 { (v >> 8) as u8 } else { (u32::from(v) * 255 / ((1 << self.deep) - 1)) as u8 };
+        // One color of them all may stand for nothing.
+        let none = !self.alpha && self.clear.len() >= 2 * each && (0..each).all(|k| u16::from_be_bytes([self.clear[2 * k], self.clear[2 * k + 1]]) == n[k]);
+        let much = if self.alpha { u32::from(byte(n[each])) } else if none { 0 } else { 255 };
+        Some((if self.gray { [byte(n[0]); 3] } else { [byte(n[0]), byte(n[1]), byte(n[2])] }, much))
     }
 }
 
@@ -329,6 +401,65 @@ mod tests {
         assert_eq!(p, Some(Picture { wide: 2, high: 2, rgb: vec![200, 100, 50, 255, 255, 255, 1, 2, 3, 2, 3, 4] }));
         let p = Picture::read(&super::super::file(1, 1, [16, 2], super::super::pack::zip(&[0, 7, 1, 8, 2, 9, 3])));
         assert_eq!(p, Some(Picture { wide: 1, high: 1, rgb: vec![7, 8, 9] }));
+    }
+
+    /// The way each kind is written: its bits, and in how many pieces.
+    fn written(wide: usize, high: usize, form: [u8; 5], more: &[(&[u8; 4], &[u8])], bits: usize, dot: impl Fn(usize, usize) -> usize) -> Vec<u8> {
+        let pieces: &[[usize; 4]] = if form[4] == 1 { &[[0, 0, 8, 8], [4, 0, 8, 8], [0, 4, 4, 8], [2, 0, 4, 4], [0, 2, 2, 4], [1, 0, 2, 2], [0, 1, 1, 2]] } else { &[[0, 0, 1, 1]] };
+        let mut raw = Vec::new();
+        for [x, y, right, down] in pieces {
+            for v in (*y..high).step_by(*down).filter(|_| *x < wide) {
+                let (mut had, mut many) = (0u64, 0);
+                raw.push(0);
+                for u in (*x..wide).step_by(*right) {
+                    (had, many) = (had << bits | dot(u, v) as u64, many + bits);
+                    while many >= 8 {
+                        many -= 8;
+                        raw.push((had >> many) as u8);
+                    }
+                }
+                if many > 0 {
+                    raw.push((had << (8 - many)) as u8);
+                }
+            }
+        }
+        let mut b = SIGN.to_vec();
+        let head = [&(wide as u32).to_be_bytes()[..], &(high as u32).to_be_bytes(), &form].concat();
+        let packed = super::super::pack::zip(&raw);
+        for (name, data) in [(b"IHDR", &head[..])].into_iter().chain(more.iter().copied()).chain([(b"IDAT", &packed[..]), (b"IEND", &[])]) {
+            b.extend((data.len() as u32).to_be_bytes());
+            b.extend(name);
+            b.extend(data);
+            b.extend([0; 4]);
+        }
+        b
+    }
+
+    #[test]
+    fn reads_every_kind_there_is() {
+        let dot = |x: usize, y: usize| (x * 5 + y * 3) % 4;
+        for (wide, high) in [(1, 1), (3, 2), (13, 11)] {
+            let all = |c: &dyn Fn(usize) -> [u8; 3]| Some(Picture { wide, high, rgb: (0..wide * high).flat_map(|i| c(dot(i % wide, i / wide))).collect() });
+            for pieces in [0, 1] {
+                // Few colors with a number each, the second one half there.
+                let colors: [(&[u8; 4], &[u8]); 2] = [(b"PLTE", &[200, 0, 0, 0, 100, 0, 0, 0, 50, 9, 9, 9]), (b"tRNS", &[255, 51])];
+                let four = [[200, 0, 0], [204, 224, 204], [0, 0, 50], [9, 9, 9]];
+                for bits in [2, 4, 8] {
+                    assert_eq!(Picture::read(&written(wide, high, [bits, 3, 0, 0, pieces], &colors, usize::from(bits), dot)), all(&|n| four[n]), "{wide} {pieces} {bits}");
+                }
+                // Grays, one of them standing for nothing.
+                let clear: [(&[u8; 4], &[u8]); 1] = [(b"tRNS", &[0, 2])];
+                assert_eq!(Picture::read(&written(wide, high, [2, 0, 0, 0, pieces], &clear, 2, dot)), all(&|n| [[0; 3], [85; 3], [255; 3], [255; 3]][n]));
+                assert_eq!(Picture::read(&written(wide, high, [1, 0, 0, 0, pieces], &[], 1, |x, y| dot(x, y) % 2)), all(&|n| [(n % 2 * 255) as u8; 3]));
+                assert_eq!(Picture::read(&written(wide, high, [8, 4, 0, 0, pieces], &[], 16, |x, y| dot(x, y) << 8 | 255)), all(&|n| [n as u8; 3]));
+                assert_eq!(Picture::read(&written(wide, high, [16, 0, 0, 0, pieces], &[], 16, |x, y| dot(x, y) << 8 | 9)), all(&|n| [n as u8; 3]));
+            }
+        }
+        // A color without a number, and kinds that do not exist.
+        assert_eq!(Picture::read(&written(1, 1, [8, 3, 0, 0, 0], &[(b"PLTE", &[1, 2, 3])], 8, |_, _| 1)), None);
+        for form in [[8, 3, 0, 0, 0], [4, 2, 0, 0, 0], [8, 5, 0, 0, 0], [8, 2, 1, 0, 0], [8, 2, 0, 0, 2]] {
+            assert_eq!(Picture::read(&written(1, 1, form, &[], 24, |_, _| 0)), None, "{form:?}");
+        }
     }
 
     #[test]

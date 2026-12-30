@@ -1,0 +1,294 @@
+# Lista 47: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= o banco colocou o mercado como lazer, arruma pra alimentação | certa
+[inicio] extrato.exe | Gastos de março - Banco Jatobá
+item:Mercado da Praça, R$ 84,00, lazer > mercado
+item:Cinema Luz, R$ 30,00, lazer > cinema
+item:Farmácia, R$ 22,00, saúde
+[cinema] extrato.exe | Cinema Luz - Banco Jatobá
+texto:Categoria: lazer
+botão:Mudar categoria
+botão:Voltar > inicio
+[mercado] extrato.exe | Mercado da Praça - Banco Jatobá
+texto:Categoria: lazer
+botão:Mudar categoria > categorias
+botão:Não reconheço este gasto
+botão:Voltar > inicio
+[categorias] extrato.exe | Mudar categoria - Banco Jatobá
+opção:Alimentação > certa
+opção:Casa > casa
+opção:Lazer:selecionada
+opção:Saúde
+tecla esc > mercado
+[casa] extrato.exe | Mercado da Praça - Banco Jatobá
+texto:Categoria: casa
+botão:Mudar categoria > categorias
+[certa] extrato.exe | Mercado da Praça - Banco Jatobá
+texto:Categoria: alimentação
+botão:Mudar categoria
+botão:Voltar
+= não aguento mais essa gente gritando no jogo, corta só a voz dos outros | semvoz
+[inicio] audiojogo.exe | Som - Ilha dos Dragões
+caixa:Música:marcada > semmusica
+caixa:Efeitos:marcada
+caixa:Voz dos jogadores:marcada > semvoz
+botão:Tirar todo o som > mudo
+botão:Voltar ao jogo
+[semmusica] audiojogo.exe | Som - Ilha dos Dragões
+caixa:Música:desmarcada > inicio
+caixa:Efeitos:marcada
+caixa:Voz dos jogadores:marcada
+botão:Voltar ao jogo
+[mudo] audiojogo.exe | Som - Ilha dos Dragões
+texto:Tudo sem som
+botão:Voltar o som > inicio
+[semvoz] audiojogo.exe | Som - Ilha dos Dragões
+caixa:Música:marcada
+caixa:Efeitos:marcada
+caixa:Voz dos jogadores:desmarcada > inicio
+botão:Voltar ao jogo
+= não vou conseguir ir até a clínica, muda minha consulta pra chamada de vídeo | video
+[inicio] clinica.exe | Minha consulta - Clínica Aroeira
+texto:Terça, 14:00, presencial
+botão:Mudar horário > horarios
+botão:Mudar tipo de consulta > tipo
+botão:Desmarcar consulta
+[horarios] clinica.exe | Mudar horário - Clínica Aroeira
+item:Terça, 16:00
+item:Quarta, 14:00
+botão:Voltar > inicio
+[tipo] clinica.exe | Tipo de consulta - Clínica Aroeira
+opção:Presencial:selecionada
+opção:Por telefone > telefone
+opção:Por vídeo > marcado
+botão:Voltar > inicio
+botão:Salvar
+[telefone] clinica.exe | Tipo de consulta - Clínica Aroeira
+opção:Presencial > tipo
+opção:Por telefone:selecionada
+opção:Por vídeo > marcado
+botão:Voltar > inicio
+botão:Salvar
+[marcado] clinica.exe | Tipo de consulta - Clínica Aroeira
+opção:Presencial > tipo
+opção:Por telefone > telefone
+opção:Por vídeo:selecionada
+botão:Voltar > inicio
+botão:Salvar > video
+[video] clinica.exe | Minha consulta - Clínica Aroeira
+texto:Terça, 14:00, por vídeo
+botão:Mudar horário
+botão:Mudar tipo de consulta
+= não como carne, vê se tem comida vegetariana pra pôr no meu voo de volta | vegetal
+[inicio] voos.exe | Minhas viagens - Asa Leve
+item:Ida, Campinas para Recife, 3 de julho > ida
+item:Volta, Recife para Campinas, 12 de julho > volta
+[ida] voos.exe | Ida, 3 de julho - Asa Leve
+botão:Refeição
+botão:Bagagem
+botão:Voltar > inicio
+[volta] voos.exe | Volta, 12 de julho - Asa Leve
+texto:Refeição comum
+botão:Refeição > refeicao
+botão:Bagagem
+botão:Cancelar voo
+botão:Voltar > inicio
+[refeicao] voos.exe | Refeição da volta - Asa Leve
+opção:Comum:selecionada
+opção:Sem glúten > gluten
+opção:Vegetariana > vegetal
+botão:Voltar > volta
+[gluten] voos.exe | Volta, 12 de julho - Asa Leve
+texto:Refeição sem glúten
+botão:Refeição > refeicao
+[vegetal] voos.exe | Volta, 12 de julho - Asa Leve
+texto:Refeição vegetariana
+botão:Refeição
+botão:Bagagem
+botão:Cancelar voo
+= tô sem óculos, aumenta as letras do computador pra 125% | l125
+[inicio] tamanho.exe | Tela - Painel de ajustes
+botão:Tamanho das letras: 100% > letras
+botão:Resolução > resolucao
+botão:Luz noturna
+[resolucao] tamanho.exe | Resolução - Painel de ajustes
+opção:1920 x 1080:selecionada
+opção:1280 x 720
+botão:Voltar > inicio
+[letras] tamanho.exe | Tamanho das letras - Painel de ajustes
+opção:100%:selecionada
+opção:125% > marcado
+opção:150% > grande
+botão:Voltar > inicio
+botão:Aplicar
+[grande] tamanho.exe | Tamanho das letras - Painel de ajustes
+opção:100% > letras
+opção:125% > marcado
+opção:150%:selecionada
+botão:Voltar > inicio
+botão:Aplicar
+[marcado] tamanho.exe | Tamanho das letras - Painel de ajustes
+opção:100% > letras
+opção:125%:selecionada
+opção:150% > grande
+botão:Voltar > inicio
+botão:Aplicar > l125
+[l125] tamanho.exe | Tela - Painel de ajustes
+botão:Tamanho das letras: 125%
+botão:Resolução
+botão:Luz noturna
+= viciei nessa música, deixa só ela repetindo | uma
+[inicio] radiola.exe | Chuva de Papel - Radiola
+texto:Tocando a lista Domingo, 4 de 20
+botão:Ordem aleatória
+botão:Repetir: desligado > lista
+botão:Próxima
+[lista] radiola.exe | Chuva de Papel - Radiola
+texto:Tocando a lista Domingo, 4 de 20
+botão:Ordem aleatória
+botão:Repetir: a lista toda > uma
+botão:Próxima
+[uma] radiola.exe | Chuva de Papel - Radiola
+texto:Tocando a lista Domingo, 4 de 20
+botão:Ordem aleatória
+botão:Repetir: só esta música > inicio
+botão:Próxima
+= tá um calorão, baixa o ar pra 21 graus | g21
+[inicio] climatiza.exe | Ar do quarto - Climatizador
+texto:Ligado, 23 graus
+botão:Mais frio > g22
+botão:Mais quente > g24
+botão:Desligar
+[g24] climatiza.exe | Ar do quarto - Climatizador
+texto:Ligado, 24 graus
+botão:Mais frio > inicio
+botão:Mais quente
+botão:Desligar
+[g22] climatiza.exe | Ar do quarto - Climatizador
+texto:Ligado, 22 graus
+botão:Mais frio > g21
+botão:Mais quente > inicio
+botão:Desligar
+[g21] climatiza.exe | Ar do quarto - Climatizador
+texto:Ligado, 21 graus
+botão:Mais frio > g20
+botão:Mais quente > g22
+botão:Desligar
+[g20] climatiza.exe | Ar do quarto - Climatizador
+texto:Ligado, 20 graus
+botão:Mais frio
+botão:Mais quente > g21
+botão:Desligar
+= usa meu cupom SOL15 nessa compra, mas não fecha ainda | desconto
+[inicio] sacola.exe | Sacola - Loja da Praia
+item:Chapéu de palha, R$ 60,00
+botão:Tenho um cupom > cupom
+botão:Tenho um vale-presente > vale
+botão:Pagar agora
+[vale] sacola.exe | Vale-presente - Loja da Praia
+campo:Número do vale
+botão:Voltar > inicio
+botão:Usar vale
+[cupom] sacola.exe | Cupom - Loja da Praia
+campo:Código do cupom
+botão:Voltar > inicio
+botão:Aplicar cupom ? sol15 > desconto
+tecla enter ? sol15 > desconto
+[desconto] sacola.exe | Sacola - Loja da Praia
+item:Chapéu de palha, R$ 60,00
+texto:Cupom SOL15: menos R$ 9,00
+botão:Tirar cupom
+botão:Pagar agora
+= baixa o boletim do segundo bimestre da Helena | baixado
+[inicio] secretaria.exe | Helena, 5º ano - Secretaria
+botão:Boletins > boletins
+botão:Frequência
+botão:Rematrícula
+[boletins] secretaria.exe | Boletins da Helena - Secretaria
+item:1º bimestre > b1
+item:2º bimestre > b2
+item:3º bimestre, ainda não saiu
+botão:Voltar > inicio
+[b1] secretaria.exe | Boletim, 1º bimestre - Secretaria
+botão:Baixar
+botão:Voltar > boletins
+[b2] secretaria.exe | Boletim, 2º bimestre - Secretaria
+botão:Baixar > baixado
+botão:Contestar nota
+botão:Voltar > boletins
+[baixado] secretaria.exe | Boletim, 2º bimestre - Secretaria
+texto:boletim-2-bimestre.pdf baixado
+botão:Voltar
+= põe a média das notas nessa célula, não a soma | media
+[inicio] calculo.exe | Notas da turma - Cálculo
+texto:Célula B12 vazia, abaixo de 10 notas
+botão:Inserir função > funcoes
+botão:Inserir gráfico
+botão:Limpar coluna
+[funcoes] calculo.exe | Inserir função - Cálculo
+opção:Soma > soma
+opção:Média > media
+opção:Máximo
+opção:Contar
+tecla esc > inicio
+[soma] calculo.exe | Notas da turma - Cálculo
+texto:Célula B12: soma, 72
+botão:Inserir função > funcoes
+botão:Desfazer > inicio
+[media] calculo.exe | Notas da turma - Cálculo
+texto:Célula B12: média, 7,2
+botão:Inserir função
+botão:Desfazer
+= faltam quantos minutos pro intervalo? | /(?i)(?<![\d.,:\/])12(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(doze)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] sinal.exe | Horário da escola - Sinal
+texto:Agora: 09:38
+texto:Intervalo: 09:50
+texto:Saída: 12:00
+= qual o nome da médica que vai me atender? | /(?i)\bhelena\b/
+[inicio] consulta.exe | Consulta de amanhã - Posto de saúde
+texto:Paciente: Rafa
+texto:Médica: doutora Helena
+texto:Enfermeira: Bruna
+texto:Sala 4
+= tem elevador nesse prédio que tão alugando? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] (tem )?escada|sem elevador)/
+[inicio] aluguel.exe | Apartamento de 2 quartos - Aluga Fácil
+texto:3º andar, acesso só por escada
+texto:Uma vaga de garagem
+texto:Aceita animais
+= quanto eu economizo se pagar o curso à vista? | /(?i)(?<![\d.,:\/])60(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(sessenta)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] cursinho.exe | Curso de fotografia - Matrícula
+texto:À vista: R$ 540,00
+texto:Em 6 parcelas: R$ 600,00 no total
+texto:Começa em 3 de agosto
+= qual jogo ocupa mais espaço no meu computador? | /(?i)reino/
+[inicio] discos.exe | Jogos instalados - Disco
+item:Corrida Neon, 38 GB
+item:Reino Gelado, 91 GB
+item:Fazenda Feliz, 6 GB
+item:Futebol de Rua, 45 GB
+= que dia sai a próxima coleta de lixo reciclável? | /(?i)(?<!\d)0?22\s*(\/|de)\s*(0?9(?!\d)|setembro)|\bdia 0?22\b(?!\s*(\/|de\s))/
+[inicio] coleta.exe | Coleta na sua rua - Prefeitura
+texto:Hoje: 17/09
+item:Reciclável, última em 08/09
+item:Reciclável, próxima em 22/09
+item:Entulho, próxima em 25/09
+= o cachorro já comeu hoje de noite? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|j[áa] comeu|\bcomeu\b|servid)/
+[inicio] racao.exe | Comedouro do Bolota - Hoje
+item:Manhã, 07:00, comeu
+item:Noite, 19:00, comeu
+texto:Ração no pote: 40%
+= quantos megas tá dando minha internet pra baixar? | /(?i)(?<![\d.,:\/])287(,0+)?(?!\d|[.,:\/]\d)/
+[inicio] velocimetro.exe | Teste de velocidade - Medidor
+texto:Baixar: 287 mega
+texto:Enviar: 143 mega
+texto:Plano contratado: 300 mega
+= quanto custa o ingresso desse show? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa/
+[inicio] shows.exe | Banda Maré Alta - Shows na cidade
+texto:Sábado, 21:00
+texto:Praça de Eventos
+texto:Classificação: 12 anos
+texto:Vendas abrem na sexta
+= quantas pessoas vão no churrasco contando comigo? | /(?i)(?<![\d.,:\/])8(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(oito)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] churras.exe | Churrasco de sábado - Turma
+texto:Confirmados além de você: 7
+texto:Não vão: 2
+texto:Sem resposta: 4
