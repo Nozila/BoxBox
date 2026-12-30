@@ -124,3 +124,36 @@ fn with_nobody_next_it_stops_and_says_why() {
     assert!(!end.good && end.says.starts_with(GAME) && end.says.contains("1 passo"), "{end:?}");
     assert_eq!(screen.done, ["clicar Quintal"]);
 }
+
+/// It says yes to whatever is not doing something once more.
+#[derive(Default)]
+struct Once(Vec<String>);
+
+impl Person for Once {
+    fn shows(&mut self, _: &str) {}
+    fn allows(&mut self, question: &str) -> bool {
+        self.0.push(question.to_owned());
+        !question.starts_with("Eu já")
+    }
+    fn answers(&mut self, _: &str) -> Option<String> {
+        None
+    }
+}
+
+#[test]
+fn an_ai_that_insists_does_not_publish_twice() {
+    let wall = |more: &[(&str, &str)]| window("Mural", &[&[("botão", "Publicar")], more, &[("texto", "a"), ("texto", "b"), ("texto", "c")]].concat());
+    let screen = || Fake::new(vec![wall(&[]), wall(&[("texto", "Seu recado está no mural")])]).on(0, "clicar Publicar", 1);
+    let (day, first) = (Moment::new(2026, 12, 29, 9, 30).expect("a day"), Writer::new(&["clicar 1 \"Publicar\""], 9));
+    let (mut wall, mut person, mut pace) = (screen(), Once::default(), Still::default());
+    let mut agent = Agent::new("resolve o recado do mural pra mim", day, &mut wall, Some(&first), &mut person, &mut pace);
+    let end = agent.run();
+    let trail = agent.left();
+    assert_eq!(wall.done.iter().filter(|d| *d == "clicar Publicar").count(), 1, "{end:?} {:?}", wall.done);
+    // The next time the same is asked, it already knows, and asks before the first one.
+    let (mut wall, mut person, mut pace) = (screen(), Once::default(), Still::default());
+    let mut agent = Agent::new("resolve o recado do mural pra mim", day, &mut wall, Some(&first), &mut person, &mut pace);
+    agent.tried = trail;
+    agent.run();
+    assert!(wall.done.is_empty() && person.0.iter().any(|q| q.contains("na tentativa anterior deste pedido")), "{:?} {:?}", wall.done, person.0);
+}

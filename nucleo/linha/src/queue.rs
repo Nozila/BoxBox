@@ -48,6 +48,11 @@ impl<'a> Queue<'a> {
         Relief { choice: &self.choice, wire: self, ledger: self.tab }
     }
 
+    /// Who may be used now, for whoever still has to choose.
+    pub fn works(&self, place: &Place) -> bool {
+        self.able(place)
+    }
+
     /// The first is the one of Box Box in this computer.
     pub fn at_home(&self) -> bool {
         self.choice.seats[0].maker == OWN
