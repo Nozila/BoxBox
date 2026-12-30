@@ -1,16 +1,17 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
 machine
-machine:w=900:h=620
 machine:falha pt
-hud
-hud:o2 pt
-hud:o4 pt
-hud:w=900:h=620 en
-reels:gravador:s400
+hud pt
+games:bfsel pt
+games:bfsel:mudo pt
+reels pt
+reels:gravador pt
 settings:assist pt
-settings:assist:s500 pt
-settings:assist:voice:s500
-settings:assist:s700:w=900:h=620
-settings:assist:open:s500 pt
-machine:s1300:open pt
+settings:assist:voice
+settings:assist:voice:s500 en
+settings:assist:falha pt
+settings:assist:lendo pt
+settings:assist:light:s500 pt
+tasks
+tasks:empty pt
