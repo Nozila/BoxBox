@@ -1,7 +1,7 @@
 name: nucleo
 on:
   push:
-    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-rust-12, frente-rust-13, frente-rust-14, frente-wayland, idiomas, main]
+    branches: [rust-etapa-2, rust-etapa-3, rust-laco, frente-rust-4, frente-rust-5, frente-rust-6, frente-rust-7, frente-rust-8, frente-rust-9, frente-rust-10, frente-rust-11, frente-rust-12, frente-rust-13, frente-rust-14, frente-rust-15, frente-wayland, idiomas, main]
     paths: ['nucleo/**', 'src/idiomas/en.txt', 'src/painel/**', 'carteiro/pagina/**', 'TERCEIROS.md', '.github/workflows/rust.yml']
 permissions:
   contents: read
@@ -131,6 +131,20 @@ jobs:
           $mine = [regex]::Matches($text, '(?m)^(ok    |FALHA )(responde igual ao n|as travas respondem igual|e procuram as mesmas)[^\n]*(\n  [^\n]*)*'); $mine | ForEach-Object { $_.Value }; $all | Where-Object { $_ -match "^FALHA" }
           if (-not $common.StartsWith('ok')) { exit 1 }
           if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
+      # A branch like these may change the C# too, and nobody else proves it before it is merged.
+      - name: As provas do C# que não são do núcleo
+        if: runner.os == 'Windows' && startsWith(github.ref_name, 'frente-')
+        shell: powershell
+        working-directory: .
+        run: |
+          $bad = 0; $run = @{}
+          foreach ($n in 1, 4, 6) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
+          foreach ($n in 1, 4, 6) {
+            $p = $run[$n]; $p.WaitForExit()
+            if (Test-Path "relatorio-$n.txt") { $all = Get-Content "relatorio-$n.txt" -Encoding UTF8; $all | Select-Object -Last 1; $all | Where-Object { $_ -match '^FALHA' } } else { "parte ${n} caiu"; $bad++ }
+            if ($p.ExitCode) { $bad++ }
+          }
+          if ($bad) { exit 1 }
   # Only kept with this run, for who wants to try it: nothing is released or published.
   pacotes:
     strategy:

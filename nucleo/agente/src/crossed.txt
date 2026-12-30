@@ -12,6 +12,7 @@
 (esta página é uma imagem, e eu não li)	(this page is a picture, and I didn't read it)
 (ninguém no teclado para responder)	(nobody at the keyboard to answer)
 (sem texto)	(no text)
+, {} de {} pontos	, {} of {} points
 ? Isso pode gastar {}. Confira na tela.	? This may cost {}. Check it on the screen.
 ? Não vi um total aqui, então confira se isso já cobra.	? I couldn't see a total here, so check whether this charges you right away.
 A IA deste computador	The AI of this computer
@@ -33,7 +34,10 @@ A janela está coberta por outra.	The window is covered by another one.
 A janela mudou enquanto eu lia. Tente de novo.	The window changed while I was reading. Try again.
 A opção já estava escolhida, e faltava salvar.	The option was already chosen, it just had to be saved.
 A página respondeu com erro {}.	The page returned an error {}.
+A página veio vazia.	The page came back empty.
+A página {} mudou desde a última vez que olhei.	The page {} changed since the last time I looked.
 A receita vai até o passo {}.	The recipe goes up to step {}.
+A resposta veio incompleta	The answer was cut short
 A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
 A tela não parou de mudar, e eu não consegui ler.	The screen kept changing, and I couldn't read it.
 Abri a busca, mas não consegui ler os resultados no navegador. Veja se ele está mostrando algum aviso e peça de novo.	I opened the search, but couldn't read the results in the browser. See if it's showing a notice and ask again.
@@ -41,10 +45,13 @@ Abrindo os sites	Opening the sites
 Abrindo {}	Opening {}
 Abrir {} e mandar para lá: {}?	Open {} and send there: {}?
 Achei sites, mas nenhum me deixou ler a página. A busca ficou aberta no navegador.	I found sites, but none let me read the page. The search is still open in the browser.
+Ainda não apareceu	It hasn't appeared yet
 Ainda não leio esse tipo de arquivo. {}	I don't read that kind of file yet. {}
 Ainda não tem um desenho para mudar. Peça um primeiro, como boxbox-linha desenha um gato, ou diga o arquivo da imagem depois do pedido.	There is no drawing to change yet. Ask for one first, like boxbox-linha draw a cat, or give the picture file after the request.
 Apagar o que está selecionado?	Delete what's selected?
+Apaguei a meta: {}.	I deleted the goal: {}.
 Apaguei a receita {}.	I deleted the recipe {}.
+Apaguei a tarefa: {}.	I deleted the task: {}.
 Aparelhos desligados: {}. O convite de antes também não vale mais.	Devices disconnected: {}. The previous invite is no longer good either.
 Apertando {}	Pressing {}
 Apertar {}	Press {}
@@ -56,7 +63,7 @@ As IAs que pensam, em ordem: quando uma para, a próxima continua.\n\n  boxbox-l
 Banco, pagamento, aposta e tela de login ficam só com você. Eu não leio nem mexo.	Banks, payments, bets and sign-in screens are yours alone. I don't read or touch them.
 Bateria: {}	Battery: {}
 Botão direito em {}	Right-clicking {}
-Box Box na linha de comando.\n\n  boxbox-linha faz <pedido>              cumpre o pedido, perguntando aqui antes do que importa\n  boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada\n  boxbox-linha plano <pedido>            o mesmo\n  boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi\n                                         dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos\n  boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos\n  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou. No Linux e no Mac, avisa ligar faz\n                                         isso abrir sozinho com o computador, e avisa desligar tira\n  boxbox-linha desenha <pedido> [arquivo.png]\n                                         faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do\n                                         mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou\n                                         desenha desfaz. A imagem pode ser PNG ou JPEG\n  boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente\n  boxbox-linha le <arquivo>              o que está escrito nele: texto, Word, Excel, PowerPoint ou PDF (até 30 páginas)\n  boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora\n  boxbox-linha ia                        as IAs que pensam, a ordem delas, o uso e os limites. ia ajuda mostra o resto\n  boxbox-linha painel [endereço]         mostra o computador no celular, só para ver\n  boxbox-linha --versao                  a versão dele\n\nEnquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.\nTerminais, senhas e bancos ele não lê e não usa.\n\nA conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela.\n  BOXBOX_PASTA           outra pasta para ela\n\nO que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:\n  BOXBOX_MOTOR_PORTA     a porta dela\n  BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma\n  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um. O mage-4b trabalha olhando a janela a cada passo\n  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela\n  BOXBOX_MOTOR_COM_JOGO  sim, para ela trabalhar também com um jogo aberto. Sem isso, ela espera o jogo fechar\n  BOXBOX_RESERVA_PORTA   outra IA deste computador, que continua a tarefa quando um jogo abre. Escolha uma que não use a\n                         placa de vídeo. _CHAVE, _MODELO e _VE valem como nas de cima	Box Box in the command line.\n\n  boxbox-linha do <request>              does the request, asking here before what matters\n  boxbox-linha do --plan-only <request>  only says what it would do, without touching anything\n  boxbox-linha plan <request>            the same\n  boxbox-linha chat [sentence]           answers and remembers: reminders, shopping, expenses, notes, calendar, sums and what was\n                                         said. Without a sentence, it stays talking. chat help shows examples\n  boxbox-linha language [pt|en|system]   the language of the conversation, of the notices and of these commands\n  boxbox-linha notify                    stays open and tells you on time what you marked. On Linux and Mac, notify on makes\n                                         that open by itself with the computer, and notify off undoes it\n  boxbox-linha draw <request> [file.png]\n                                         makes the drawing in a picture, without opening any program. Then ask for the change\n                                         the same way (draw paint the house blue), draw remove the background or\n                                         draw undo. The picture can be PNG or JPEG\n  boxbox-linha screen [seconds]          waits (5 seconds, if you don't say) and reads the window in front\n  boxbox-linha read <file>               what is written in it: text, Word, Excel, PowerPoint or PDF (up to 30 pages)\n  boxbox-linha computer                  processor, graphics card, memory, disk, fans and battery now\n  boxbox-linha ai                        the AIs that think, their order, the use and the limits. ai help shows the rest\n  boxbox-linha panel [address]           shows the computer on the phone, only to look\n  boxbox-linha --version                 its version\n\nWhile it works, write stop and press Enter, or press Ctrl+C, and it stops. Only y or yes is a yes.\nTerminals, passwords and banks it does not read and does not use.\n\nThe conversation stays on this computer, in conversa.json. On Windows it is the same file of the Box Box with a window.\n  BOXBOX_PASTA           another folder for it\n\nWhat has no ready path uses the AI that runs on this computer, at 127.0.0.1:\n  BOXBOX_MOTOR_PORTA     its port\n  BOXBOX_MOTOR_CHAVE     the key, if it asks for one\n  BOXBOX_MOTOR_MODELO    the name of the model, if it has more than one. mage-4b works by looking at the window at each step\n  BOXBOX_MOTOR_VE        yes, if the model understands pictures: only then it gets the one of the window\n  BOXBOX_MOTOR_COM_JOGO  yes, for it to work also with a game open. Without this, it waits for the game to close\n  BOXBOX_RESERVA_PORTA   another AI of this computer, that goes on with the task when a game opens. Choose one that does not\n                         use the graphics card. _CHAVE, _MODELO and _VE work as the ones above
+Box Box na linha de comando.\n\n  boxbox-linha faz <pedido>              cumpre o pedido, perguntando aqui antes do que importa\n  boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada\n  boxbox-linha plano <pedido>            o mesmo\n  boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi\n                                         dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos\n  boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos\n  boxbox-linha avisa                     fica aberto, avisa na hora o que você marcou e faz as suas tarefas. No Linux e no\n                                         Mac, avisa ligar faz isso abrir sozinho com o computador, e avisa desligar tira\n  boxbox-linha desenha <pedido> [arquivo.png]\n                                         faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do\n                                         mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou\n                                         desenha desfaz. A imagem pode ser PNG ou JPEG\n  boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente\n  boxbox-linha le <arquivo>              o que está escrito nele: texto, Word, Excel, PowerPoint ou PDF (até 30 páginas)\n  boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora\n  boxbox-linha ia                        as IAs que pensam, a ordem delas, o uso e os limites. ia ajuda mostra o resto\n  boxbox-linha painel [endereço]         mostra o computador no celular, só para ver\n  boxbox-linha --versao                  a versão dele\n\nEnquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.\nTerminais, senhas e bancos ele não lê e não usa.\n\nA conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela.\n  BOXBOX_PASTA           outra pasta para ela\n\nO que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:\n  BOXBOX_MOTOR_PORTA     a porta dela\n  BOXBOX_MOTOR_CHAVE     a chave, se ela pedir uma\n  BOXBOX_MOTOR_MODELO    o nome do modelo, se ela tiver mais de um. O mage-4b trabalha olhando a janela a cada passo\n  BOXBOX_MOTOR_VE        sim, se o modelo entende imagens: só então ele recebe a da janela\n  BOXBOX_MOTOR_COM_JOGO  sim, para ela trabalhar também com um jogo aberto. Sem isso, ela espera o jogo fechar\n  BOXBOX_RESERVA_PORTA   outra IA deste computador, que continua a tarefa quando um jogo abre. Escolha uma que não use a\n                         placa de vídeo. _CHAVE, _MODELO e _VE valem como nas de cima	Box Box in the command line.\n\n  boxbox-linha do <request>              does the request, asking here before what matters\n  boxbox-linha do --plan-only <request>  only says what it would do, without touching anything\n  boxbox-linha plan <request>            the same\n  boxbox-linha chat [sentence]           answers and remembers: reminders, shopping, expenses, notes, calendar, sums and what was\n                                         said. Without a sentence, it stays talking. chat help shows examples\n  boxbox-linha language [pt|en|system]   the language of the conversation, of the notices and of these commands\n  boxbox-linha notify                    stays open, tells you on time what you marked and does your tasks. On Linux and Mac,\n                                         notify on makes that open by itself with the computer, and notify off undoes it\n  boxbox-linha draw <request> [file.png]\n                                         makes the drawing in a picture, without opening any program. Then ask for the change\n                                         the same way (draw paint the house blue), draw remove the background or\n                                         draw undo. The picture can be PNG or JPEG\n  boxbox-linha screen [seconds]          waits (5 seconds, if you don't say) and reads the window in front\n  boxbox-linha read <file>               what is written in it: text, Word, Excel, PowerPoint or PDF (up to 30 pages)\n  boxbox-linha computer                  processor, graphics card, memory, disk, fans and battery now\n  boxbox-linha ai                        the AIs that think, their order, the use and the limits. ai help shows the rest\n  boxbox-linha panel [address]           shows the computer on the phone, only to look\n  boxbox-linha --version                 its version\n\nWhile it works, write stop and press Enter, or press Ctrl+C, and it stops. Only y or yes is a yes.\nTerminals, passwords and banks it does not read and does not use.\n\nThe conversation stays on this computer, in conversa.json. On Windows it is the same file of the Box Box with a window.\n  BOXBOX_PASTA           another folder for it\n\nWhat has no ready path uses the AI that runs on this computer, at 127.0.0.1:\n  BOXBOX_MOTOR_PORTA     its port\n  BOXBOX_MOTOR_CHAVE     the key, if it asks for one\n  BOXBOX_MOTOR_MODELO    the name of the model, if it has more than one. mage-4b works by looking at the window at each step\n  BOXBOX_MOTOR_VE        yes, if the model understands pictures: only then it gets the one of the window\n  BOXBOX_MOTOR_COM_JOGO  yes, for it to work also with a game open. Without this, it waits for the game to close\n  BOXBOX_RESERVA_PORTA   another AI of this computer, that goes on with the task when a game opens. Choose one that does not\n                         use the graphics card. _CHAVE, _MODELO and _VE work as the ones above
 Chave de {} guardada.	Key of {} saved.
 Chave de {} tirada.	Key of {} removed.
 Cheguei ao limite de consultas à IA que você pôs para hoje.	I reached the limit of AI requests that you set for today.
@@ -69,13 +76,17 @@ Clicar em “{}” em {}{}	Click “{}” in {}{}
 Clicar em “{}”?	Click “{}”?
 Cole a chave de {} e aperte Enter. Ela não aparece.	Paste the key of {} and press Enter. It won't show.
 Com a IA deste computador, o desenho com cor saiu irreconhecível. Com uma IA maior, pela internet, sai bem melhor.	With the AI of this computer, the drawing in color came out unrecognizable. With a bigger AI, over the internet, it comes out much better.
+Combinado: §task{}. A próxima é {}.	All set: {}. The next one is {}.
 Comecei, e ainda está em andamento: {}.	I started it, and it's still running: {}.
 Comparando: {}	Comparing: {}
 Conferindo se dá para reconhecer	Checking whether it's recognizable
+Continuando de onde parou.	Continuing from where it stopped.
 Dar dois cliques em {}	Double-click {}
+De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	For which city? Say “I live in Austin” and ask again, or write the city: every day at 8 am tell me the weather in Austin.
 De um programa para outro, eu só arrasto o que sai de uma pasta.	From one program to another, I only drag things out of a folder.
 Desenhando a parte nova	Drawing the new part
 Desenhar {}	Draw {}
+Desisti de “{}” desta vez: {}.	I gave up on “{}” this time: {}.
 Diga o que eu devo desenhar.	Tell me what to draw.
 Direto no seu computador	Right on your computer
 Disco da sua pasta: {}	Disk of your folder: {}
@@ -85,6 +96,7 @@ Enter aqui pode enviar a mensagem. Envio?	Enter here may send the message. Shoul
 Escrevendo em {}	Writing in {}
 Escrever “{}”	Type “{}”
 Escrever “{}” em {}	Type “{}” in {}
+Esperando o jogo fechar	Waiting for the game to close
 Esperando {}	Waiting for {}
 Esperar aparecer {}	Wait for {}
 Essa chave não parece ser de {}. Confira se copiou a certa.	That key doesn't look like one of {}. Check that you copied the right one.
@@ -92,6 +104,8 @@ Essa imagem não diz o que é. Clico?	That picture doesn't say what it is. Shoul
 Essa janela demorou demais para dizer o que tem nela.	That window took too long to say what is in it.
 Essa janela foi aberta como administrador, e o Windows não deixa o Box Box mexer nela. Não cliquei nem escrevi nada ali. Abra o programa do jeito comum, ou faça essa parte você.	This window was opened as administrator, and Windows doesn't let Box Box touch it. I didn't click or type anything there. Open the program normally, or do this part yourself.
 Essa janela não mostra a imagem dela.	That window doesn't show its picture.
+Essa meta já foi cumprida.	This goal was already completed.
+Essa meta já não está andando.	This goal is no longer running.
 Essa receita foi apagada.	This recipe was deleted.
 Esse atalho é só seu.	Only you can use that shortcut.
 Esse botão não diz para que serve. Clico?	That button doesn't say what it does. Should I click?
@@ -103,6 +117,7 @@ Esse endereço não faz sentido.	That address doesn't make sense.
 Esse endereço não serve: precisa de https, ou ser deste computador ou da rede da casa.	That address won't do: it needs https, or to be of this computer or of the home network.
 Esse endereço não é uma página de texto.	That address isn't a text page.
 Esse era o último passo. Diga "terminei a receita" para encerrar.	That was the last step. Say "I finished the recipe" to end.
+Esse horário já passou. Diga outro, e eu faço nele.	That time has already passed. Give me another one and I'll do it then.
 Esse lugar está fora dos monitores.	That place is outside the monitors.
 Esse não é um endereço. Ele é parecido com meu-pc.minha-rede.ts.net:8443, e quem dá é o Tailscale.	That is not an address. It looks like my-pc.my-network.ts.net:8443, and Tailscale is who gives it.
 Esse tipo de desenho eu não faço.	That kind of drawing I don't do.
@@ -117,12 +132,16 @@ Este sistema não tem o curl, e é ele que busca páginas.	This system doesn't h
 Estou sem a imagem da janela: {}. Sigo pelos nomes do que há na tela.	I don't have the picture of the window: {}. I'll go by the names of what is on the screen.
 Estudando como desenhar {}	Studying how to draw {}
 Está em {}.	It is at {}.
+Está na hora de “{}”. Faço quando o jogo fechar.	It's time for “{}”. I'll do it when the game closes.
 Eu gravo o desenho em PNG. Diga um nome que termine em .png.	I save the drawing as PNG. Give a name that ends in .png.
 Eu já cliquei em “{}”	I already clicked “{}”
 Eu já enviei este texto	I already sent this text
 Falta a chave de {}. Para pôr: boxbox-linha ia chave {}	The key of {} is missing. To add it: boxbox-linha ai key {}
 Falta escolher o modelo de {}.	The model of {} still has to be chosen.
 Falta o modelo: {}/modelo.	The model is missing: {}/model.
+Falta uma prova do que foi dito	There's no proof of what was said
+Fazendo agora	Doing it now
+Fazer o quê, {}? Escreva tudo junto: todo dia às 8h me diz o tempo.	Do what, {}? Write it all together: every day at 8 am tell me the weather.
 Fiquei sem a sua resposta e parei. Responda aqui e eu continuo.	I didn't get your answer, so I stopped. Answer here and I'll continue.
 Fiz {} passos e ainda não terminei. Diga o que falta e eu continuo.	I did {} steps and I'm not done yet. Tell me what's missing and I'll continue.
 Foi assim que você me ensinou.	This is how you taught me.
@@ -133,6 +152,7 @@ Guardado: quem pensa também desenha.	Saved: the one that thinks also draws.
 Guardado: {} está sem teto.	Saved: {} has no ceiling.
 Guardado: {} faz os desenhos. {}.	Saved: {} makes the drawings. {}.
 Guardado: {} para ao chegar a {} tokens no dia.	Saved: {} stops at {} tokens in a day.
+Guardei como a página está agora	I saved the page as it is now
 Guardei {}: {}{}. Diga "cozinhar {}" para começar.	I saved {}: {}{}. Say "cook {}" to start.
 Indo para {}	Going to {}
 Ir para a janela {}	Go to the window {}
@@ -149,6 +169,7 @@ Isso parece outro desenho, e {} fica como está. Diga outro nome de arquivo, ou 
 Isso parece um número de cartão. É você quem digita.	That looks like a card number. It's for you to type.
 Isso pode gastar {}. Confira na tela.	This may cost {}. Check it on the screen.
 Isso é o desenho inteiro. Se quer a folha em branco, peça uma folha nova.	That's the whole drawing. If you want a blank sheet, ask for a new one.
+Juntando o resultado	Putting the result together
 Já existe um arquivo em {}, e eu não escrevo por cima.	There is already a file at {}, and I don't write over it.
 Leio texto, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) e PDF.	I read text, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and PDF.
 Lendo {}	Reading {}
@@ -162,12 +183,15 @@ Limite de consultas por dia à internet: {}	Limit of internet requests a day: {}
 Mas não consegui guardar tudo para a próxima mudança: {}	But I couldn't keep everything for the next change: {}
 Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes.	But I looked at the result without knowing the request and couldn't tell what it was: it didn't come out well. Tell me what to change and I'll work on it, or ask again with more detail.
 Memória: {}	Memory: {}
+Meta cumprida: {}.	Goal completed: {}.
 Mexer assim no que já está desenhado pede uma IA maior do que a deste computador. Não mexi em nada.	Changing what is already drawn like that needs a bigger AI than the one of this computer. I didn't touch anything.
 Montando o plano	Putting the plan together
 Nada sai deste computador	Nothing leaves this computer
 Nenhum programa aberto se descreve para o sistema. Veja se a acessibilidade está ligada nos ajustes.	No open program describes itself to the system. Check that accessibility is on in the settings.
 Nenhuma IA da sua fila pode receber esta imagem.	No AI in your line may receive this picture.
 Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA, ou veja boxbox-linha ia.	No AI is on: I only do what has a ready path. Give its port in BOXBOX_MOTOR_PORTA, or see boxbox-linha ai.
+Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	No goals yet. Say, for example: goal: compare three monitors up to 1,500.
+Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	No scheduled tasks. Say, for example: every day at 8 am tell me the weather.
 Neste sistema eu ainda não sei ler a tela.	I can't read the screen on this system yet.
 No lugar de {}: {}	In place of {}: {}
 Não achei a sua pasta de dados.	I couldn't find your data folder.
@@ -196,6 +220,7 @@ Não consegui avançar daqui	I couldn't go on from here
 Não consegui avançar daqui: {}	I couldn't go on from here: {}
 Não consegui confirmar na tela que ficou pronto: {}.	I couldn't confirm on the screen that it's done: {}.
 Não consegui criar o convite: {}	I couldn't make the invite: {}
+Não consegui cumprir a meta inteira: {}. Ficaram {} de {} pontos.	I couldn't complete the whole goal: {}. Completed: {} of {} points.
 Não consegui desenhar isso. Não mexi em nada.	I couldn't draw that. I didn't change anything.
 Não consegui entender este PDF.	I couldn't understand this PDF.
 Não consegui esconder o que é digitado neste terminal, então não vou pedir a chave aqui.	I couldn't hide what is typed in this terminal, so I won't ask for the key here.
@@ -216,17 +241,22 @@ Não consegui ler ou guardar a lista de aparelhos: quem entrar agora precisa de 
 Não consegui montar o plano agora. Não fiz nada.	I couldn't put the plan together just now. I didn't do anything.
 Não consegui tirar a chave.	I couldn't remove the key.
 Não consegui trazer a janela para a frente.	I couldn't bring the window to the front.
+Não consegui “{}”: {}	I couldn't “{}”: {}
+Não deu para cumprir tudo	Couldn't complete everything
 Não encontrei a janela da frente. Ela pode ser particular, como um terminal, ou não se descrever para o sistema.	I didn't find the window in front. It may be private, like a terminal, or may not describe itself to the system.
 Não encontrei a janela da frente. Ela pode ser particular, como um terminal, ou não se descrever para o sistema. Abertas: {}.	I didn't find the window in front. It may be private, like a terminal, or may not describe itself to the system. Open ones: {}.
 Não entendi em que parte do desenho mexer. Diga o nome dela.	I couldn't tell which part of the drawing to change. Tell me its name.
 Não entendi para onde levar.	I couldn't tell where to move it.
 Não entendi. Enter cria outro convite, esquecer desliga todos os aparelhos, parar fecha.	I didn't get that. Enter makes another invite, forget disconnects every device, stop closes it.
+Não fiz	Not done
 Não fiz nada disso. Para eu fazer, peça: “{}”.	I did none of this. For me to do it, ask: “{}”.
 Não recebi uma chave que sirva.	I didn't get a key that works.
 Não sei dizer o que este passo faz: {}. Faço?	I can't tell what this step does: {}. Shall I?
 Não sei em qual campo escrever. Diga o número ou o nome dele.	I don't know which field to write in. Tell me its number or name.
 Não sei o que há nas pontas desse traço. Seguro e arrasto?	I don't know what is at the ends of that stroke. Should I hold and drag?
 Não sei o que há nesse ponto da tela. Clico?	I don't know what's at that point on the screen. Should I click?
+Não tenho essa meta.	I don't have this goal.
+Não tenho essa tarefa.	I don't have this task.
 Não tenho guardado como essa folha era antes, então não mexi em nada.	I don't have how this sheet looked before, so I didn't change anything.
 Não vi um total aqui, então confira se isso já cobra.	I couldn't see a total here, so check whether this charges you right away.
 O Mac ainda não deixou eu ler a tela. Libere em Ajustes do Sistema, Privacidade e Segurança, Acessibilidade, e tente de novo.	The Mac hasn't let me read the screen yet. Allow it in System Settings, Privacy & Security, Accessibility, and try again.
@@ -247,6 +277,7 @@ O mouse não chegou ao lugar certo no outro monitor, então devolvi o que eu est
 O mouse não chegou ao lugar certo, então não arrastei nada.	The mouse didn't reach the right place, so I didn't drag anything.
 O painel está aberto na porta {}. Por enquanto ele só mostra: nada muda no computador pelo celular.	The panel is open on port {}. For now it only shows: nothing on the computer changes from the phone.
 O painel não abriu: {}	The panel didn't open: {}
+O pedido fala deste, e não do outro.	The request is about this one, not the other.
 O pedido fala disto, e eu ainda não tinha clicado.	The request mentions this, and I hadn't clicked it yet.
 O programa embaralhou as letras do que eu escrevi. Confira esse texto.	The program scrambled the letters of what I wrote. Check that text.
 O programa quer saber qual conta usar. Qual delas eu escolho?	The program wants to know which account to use. Which one should I pick?
@@ -262,6 +293,8 @@ O sistema vai perguntar em qual janela o Box Box pode usar o mouse. Escolha “{
 O sistema vai perguntar se o Box Box pode apertar teclas. Responda na janela dele.	The system will ask if Box Box may press keys. Answer in its window.
 O teto é um número de tokens.	The ceiling is a number of tokens.
 O texto já estava na busca, e faltava confirmar.	The text was already in the search box and only needed to be confirmed.
+O {} caiu para {}. Você pediu para avisar em {}.	The {} dropped to {}. You asked me to tell you at {}.
+O {} chegou a {}. Você pediu para avisar em {}.	The {} reached {}. You asked me to tell you at {}.
 O último passo de uma compra ou pagamento é seu.	The last step of a purchase or payment is yours.
 O último passo de uma compra é seu.	The last step of a purchase is yours.
 Olhando a imagem da janela	Looking at the picture of the window
@@ -281,19 +314,25 @@ Para isso eu preciso de uma inteligência artificial. Escolha em Ajustes, Voz e 
 Para isso eu preciso mandar essa imagem para a IA da internet. Posso?	For that I need to send this picture to the AI on the internet. May I?
 Para montar esse plano eu preciso de uma inteligência artificial ligada. Não fiz nada.	To put this plan together I need an artificial intelligence turned on. I didn't do anything.
 Para voltar, peça desfaz.	To go back, ask for undo.
+Parada por você	Stopped by you
 Parei depois de {} passos, para não ficar rodando sem fim.	I stopped after {} steps, so it wouldn't run forever.
 Parei no meio do texto.	I stopped in the middle of the text.
 Parei. Nada mais vai ser feito.	I stopped. Nothing else will be done.
 Parei. Não mexi em nada.	I stopped. I didn't touch anything.
+Parou no meio: o programa fechou	Stopped partway: Box Box closed
 Passar o mouse não mostrou nada, então abri o item.	Hovering showed nothing, so I opened the item.
 Passo {} de {}. {}	Step {} of {}. {}
+Pausei a tarefa “{}” depois de {} tentativas: {}	I paused the task “{}” after {} attempts: {}
+Pausei: {}.	Paused: {}.
 Pensando no que pesquisar	Thinking about what to search for
 Pensando…	Thinking…
+Perdida: o Box Box não estava rodando nessa hora	Missed: Box Box wasn't running then
 Pesquisando como fazer	Looking up how to do it
 Pesquisando {}	Searching for {}
 Placa de vídeo	Graphics card
 Placa de vídeo {}: {}	Graphics card {}: {}
 Placa de vídeo: {}	Graphics card: {}
+Planejar a meta	Plan the goal
 Ponha na frente a janela que eu devo ler. Leio em {} s.	Bring to the front the window I should read. I'll read it in {} s.
 Processador: {}	Processor: {}
 Pronto, adaptei um caminho que eu já sabia.	Done, I adapted a way I already knew.
@@ -316,11 +355,13 @@ Segurar e arrastar nesta pasta pode mover arquivos. Faço?	Holding and dragging 
 Segurar e arrastar passa por “{}”. Faço?	Holding and dragging goes over “{}”. Shall I?
 Segurar o clique e arrastar	Hold the click and drag
 Segurar o clique e arrastar: {}	Hold the click and drag: {}
+Sem mudança	No change
 Sem ver a tela: {}	Without seeing the screen: {}
 Senha é você quem digita. Escreva e me peça para continuar.	Passwords are for you to type. Type it and ask me to go on.
 Senha, documento e cartão é você quem digita. Escreva e me peça para continuar.	Passwords, documents and cards are for you to type. Type it in and ask me to continue.
 Separando as peças de {}	Working out the parts of {}
 Suas receitas:	Your recipes:
+Suas tarefas:	Your tasks:
 Só o que você pedir para desenhar e o próprio desenho vão para o serviço dele	Only what you ask to be drawn and the drawing itself go to its service
 Só seguro uma tecla ou um atalho por vez.	I can only hold one key or one shortcut at a time.
 Tem mais de uma coisa com esse nome no desenho: {} ({}). Diga qual: a da esquerda, a da direita, a maior, ou todas.	There is more than one thing with that name in the drawing: {} ({}). Say which one: the one on the left, the one on the right, the biggest, or all of them.
@@ -349,12 +390,17 @@ Você está usando o mouse ou o teclado, então eu não mexi. Peça de novo quan
 Você pediu para eu não mexer em {}.	You asked me not to touch {}.
 Você preferiu não mandar a imagem.	You chose not to send the picture.
 Você pôs ela para este tipo de pedido	You picked it for this kind of request
+Voltou a valer, {}.	It's active again, {}.
 [s = sim, Enter = não, parar = para tudo]	[y = yes, Enter = no, stop = stops everything]
 \n(li {} das {} páginas)	\n(I read {} of the {} pages)
 \nConvite: {}\n{}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha.	\nInvite: {}\n{}\nGood for 15 minutes and three devices. Enter makes another one, forget disconnects every device, stop closes it.
 \nDiga "cozinhar" e o nome.	\nSay "cook" and its name.
+\nO que deu certo:\n	\nWhat worked:
 \n\nIsso é o que cada página diz hoje. Confira antes de passar seus dados, e desconfie de quem cobra para dar algo de graça.	\n\nThis is what each page says today. Check before giving your details, and be wary of anyone who charges to give something for free.
 a barra de rolagem desta janela não aceita ser movida pela acessibilidade	the scroll bar of this window can't be moved through accessibility
+a cada {} dias{}	every {} days{}
+a cada {} horas	every {} hours
+a cada {} minutos	every {} minutes
 a chave foi recusada	the key was refused
 a conversa não cabe nela	the conversation doesn't fit
 a imagem veio pela metade	only half of the picture came
@@ -408,6 +454,8 @@ cliquei em {}	clicked {}
 comparei {}: {}	I compared {}: {}
 copiou algo que não é texto	it copied something that is not text
 custo não informado	cost not reported
+de hora em hora	every hour
+de segunda a sexta	Monday to Friday
 de um programa para outro, eu só arrasto o que sai de uma pasta. Não fiz nada	from one program to another, I only drag what comes out of a folder. I did nothing
 demorou demais	took too long
 demorou demais para responder	took too long to answer
@@ -460,6 +508,7 @@ neste sistema eu só seguro setas, espaço, enter, shift e ctrl: as letras mudam
 ninguém respondeu à janela de permissão do sistema	nobody answered the system's permission window
 no Wayland nenhum programa sabe onde as janelas dos outros estão, então eu só arrasto dentro da mesma janela. Não fiz nada	on Wayland no program knows where the windows of others are, so I only drag inside the same window. I did nothing
 no Wayland o mouse só vai aonde o sistema deixar, e eu não peço essa permissão só para olhar. Não passei o mouse ali	on Wayland the mouse only goes where the system allows, and I don't ask for that permission just to look. I didn't move the mouse there
+nos fins de semana	on weekends
 não abri: a janela da frente, “{}”, já trata disso. Procure nela primeiro	I didn't open it: the window in front, “{}”, is already about that. Look there first
 não achei nada, ou a sua IA não pesquisa; siga pelo que você sabe	I found nothing, or your AI doesn't search
 não achei o D-Bus desta sessão	I didn't find the D-Bus of this session
@@ -530,6 +579,9 @@ parei antes da permissão do sistema	I stopped before the system's permission
 pedi para abrir {}, mas nenhuma janela apareceu para eu ler	I asked to open {}, but no window showed up for me to read
 ponto {}	point {}
 português do Brasil	English
+quando abre	when it opens
+quando chega um arquivo	when a file arrives
+quando fecha	when it closes
 rolar {}	scroll {}
 segurar o clique e arrastar pela imagem eu ainda não sei neste sistema	I can't hold and drag by the picture on this system yet
 segurar uma tecla eu ainda não sei neste sistema	I can't hold a key on this system yet
@@ -538,7 +590,9 @@ tecla {}	key {}
 tem outra janela na frente desse ponto, então {}	there is another window in front of that point, so {}
 tem outra janela na frente desse ponto. Não fiz nada	there is another window in front of that point. I did nothing
 tempo em horas	time in hours
+todo dia	every day
 tokens não informados	tokens not reported
+uma vez, {}	once, {}
 ventoinha a {} rpm	fan at {} rpm
 ventoinha a {}%	fan at {}%
 ver a imagem de uma janela eu ainda não sei neste sistema	I can't see the picture of a window on this system yet
@@ -575,6 +629,7 @@ você já mudou “{}”: estava {} e agora está {}. Clicar de novo desfaz. Se 
 {} volta a ser usada.	{} is used again.
 {}% em uso	{}% in use
 {}, descansa até {}	{}, resting until {}
+{}. Fica para a próxima	{}. Moved to next time
 {}. O último problema: {}	{}. The last problem: {}
 {}. Parecidos nesta tela: {}	{}. Similar ones on this screen: {}
 {}. Quem respondeu: {}.	{}. Who answered: {}.
@@ -583,6 +638,7 @@ você já mudou “{}”: estava {} e agora está {}. Clicar de novo desfaz. Se 
 Área de trabalho	Desktop
 “{}” ainda dá para clicar, e não é o resultado	“{}” can still be clicked, and is not the result
 “{}” ainda está do lado contrário ao pedido	“{}” is still the opposite of what was asked
+“{}” apareceu em {}.	“{}” appeared on {}.
 “{}” continua na tela	“{}” is still on the screen
 “{}” deixa de fazer o que foi pedido	“{}” stops doing what was asked
 “{}” está na tela, mas indisponível agora.	“{}” is on the screen, but not available right now.

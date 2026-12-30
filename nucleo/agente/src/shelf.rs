@@ -20,6 +20,8 @@ pub const FOLDERS: [(&str, &str, &str); 6] = [
 ];
 /// How the program with the window knows that a question is about files.
 pub const PLUG: &str = "arquivos-mexer";
+/// A task that works on the screen alone, asked here: the program with the window does not know this one.
+const TASKS: &str = "tarefas-linha";
 /// How long a question waits for its answer.
 const WAITS: i64 = 600;
 /// Said at the end of what can be undone, and looked for in it.
@@ -103,7 +105,8 @@ pub fn wanted(request: &str, d: &Diary, now: Moment) -> bool {
 
 /// Puts a question to wait. There is only one at a time.
 pub fn waits(d: &mut Diary, tool: &str, data: &Json, ask: &str, now: Moment) {
-    d.put("Wish", map([("Plug", text(PLUG)), ("Tool", text(tool)), ("Data", Json::Text(data.write())), ("Time", Json::Text(now.stamp())), ("Ask", text(ask))]));
+    let plug = if tool == crate::tasks::TOOL { TASKS } else { PLUG };
+    d.put("Wish", map([("Plug", text(plug)), ("Tool", text(tool)), ("Data", Json::Text(data.write())), ("Time", Json::Text(now.stamp())), ("Ask", text(ask))]));
 }
 
 /// The answer to what was waiting.
@@ -136,7 +139,7 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     }
     const LATE: &str = "Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.";
     // Of something that this one does not know how to do: it stays there, for who asked.
-    if !no && said(&wish, "Plug") != PLUG {
+    if !no && ![PLUG, TASKS].contains(&said(&wish, "Plug")) {
         return Some(Reply::Says(t("Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.")));
     }
     // Something else was said since: that yes may have been for it.

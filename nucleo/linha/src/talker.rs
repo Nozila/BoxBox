@@ -2,7 +2,8 @@
 //! asks for something on the screen goes to the agent, and the rest to the AI, that has the tools of [`boxbox_agente::kit`].
 use crate::bell::{show, Bell, Notice};
 use crate::book::Book;
-use crate::console::{shown, Console, Heard};
+use crate::console::{aside, shown, Console, Heard};
+use crate::crew::{Crew, Work};
 use crate::errands::Errands;
 use crate::drawer::Drawer;
 use crate::home;
@@ -16,12 +17,17 @@ use boxbox_agente::clock::{when, Moment};
 use boxbox_agente::cook;
 use boxbox_agente::craft::{self, Change, Craft};
 use boxbox_agente::diary::{Diary, How};
+use boxbox_agente::facts::{self, Sought};
 use boxbox_agente::gifts;
+use boxbox_agente::goals::{self, Goal};
 use boxbox_agente::json::Json;
 use boxbox_agente::kit::{fetch, Found, House, Kit};
 use boxbox_agente::mind::trim;
 use boxbox_agente::reflex::Home;
 use boxbox_agente::shelf::{self, Files, Reply};
+use boxbox_agente::talk::lower;
+use boxbox_agente::proof;
+use boxbox_agente::tasks::{self, Able, Did};
 use boxbox_agente::voice::acts;
 use boxbox_guarda::text::plain;
 use boxbox_sistema::{signal, turn};
@@ -29,6 +35,7 @@ use std::io::{BufRead, ErrorKind, IsTerminal, Write};
 use std::time::{Duration, Instant};
 
 const LOST: &str = "Isso eu ainda não sei responder. Escreva \"ajuda\" para ver o que eu entendo. Com uma inteligência artificial ligada, eu respondo perguntas livres: veja boxbox-linha ia.";
+const NO_CITY: &str = "De qual cidade? Diga “clima em Campinas” ou “moro em Campinas” para eu não perguntar mais.";
 const EMPTY: &str = "Oi. O que você precisa?";
 /// Held by the one that stays on to tell what was marked.
 const WATCH: &str = "BoxBox.Avisa";
@@ -53,6 +60,10 @@ pub struct Talker<'a> {
     pub drawer: Option<Drawer>,
     /// Pressed by "parar" and by Ctrl+C, also while the AI thinks.
     pub stop: Stop,
+    /// Whether there is an AI to do what has no rule.
+    pub minded: &'a dyn Fn() -> bool,
+    /// Who does the tasks while the conversation is open.
+    pub work: Work,
 }
 
 /// What there is to say, or what has to be done first.
@@ -69,6 +80,7 @@ enum Ruled {
     Files(Files),
     Goes(Json),
     Gifts,
+    Seeks(Sought),
     /// The address of a recipe, or a text that has one.
     Cook,
 }
@@ -80,6 +92,18 @@ fn cited(pages: &[(String, String)]) -> String {
     if l.is_empty() { String::new() } else { "\n".to_owned() + &t("\nFontes: ") + &l.join(", ") }
 }
 
+/// It is of files, or of the stores, and does not need the screen.
+fn quiet(what: &str) -> bool {
+    shelf::asked(what, &mut Diary::default(), home::now()).is_some() || gifts::asked(what)
+}
+
+/// Work on the screen.
+pub fn screen(what: &str) -> bool {
+    let turned = if en() { english::turn(what) } else { None };
+    let text = turned.as_deref().unwrap_or(what);
+    !quiet(text) && !paper(text) && (orders(text) || en() && english::acts(what))
+}
+
 fn orders(what: &str) -> bool {
     acts(what, &Home { windows: cfg!(windows), ..Home::default() })
 }
@@ -88,7 +112,7 @@ impl Talker<'_> {
     /// Writes in the diary. When the disk does not let it, that is said, and the conversation goes on without it.
     fn keep(&self, change: impl FnOnce(&mut Diary)) {
         if let Err(why) = self.book.edit(change) {
-            eprintln!("{}", shown(&tr!("Esta parte da conversa não ficou guardada. {}", why)));
+            aside(&tr!("Esta parte da conversa não ficou guardada. {}", why));
         }
     }
 
@@ -114,18 +138,26 @@ impl Talker<'_> {
         // "every day at 8 remind me to stretch": what comes after the time is still in English.
         let does = |s: &str| orders(s) || en() && (english::acts(s) || english::turn(s).is_some());
         let acts = orders(text) || en() && english::acts(&what);
+        let able = Able { acts: &|s| !quiet(s) && orders(s), lacks: &|s, d| self.lacks(s, d, now) };
         let quick = || How { quick: true, ..How::default() };
         let by_rule = self.book.edit(|d| {
             let ruled = match shelf::answered(text, d, now) {
+                Some(Reply::Goes(wish)) if shelf::order(&wish).0 == tasks::TOOL => Ruled::Says(tasks::agreed(d, &shelf::data(&wish), now)),
                 Some(Reply::Goes(wish)) => Ruled::Goes(wish),
                 Some(Reply::Says(says)) => Ruled::Says(says),
-                None => match beyond(text, now, &does).map(t) {
+                None => match goals::answer(text, d, now, self.minded).or_else(|| self.task(text, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
                     Some(says) => Ruled::Says(says),
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
                         None if gifts::asked(text) => Ruled::Gifts,
                         None if cook::brought(&what) => Ruled::Cook,
-                        None => Ruled::Says(rules(text, d, now, &|| self.book.old())?),
+                        None => match rules(text, d, now, &|| self.book.old()) {
+                            Some(says) => Ruled::Says(says),
+                            None => match facts::asked(text, d.city()).filter(|_| !acts)? {
+                                Sought::Sky(at, _) if at.is_empty() => Ruled::Says(t(NO_CITY)),
+                                sought => Ruled::Seeks(sought),
+                            },
+                        },
                     },
                 },
             };
@@ -135,7 +167,7 @@ impl Talker<'_> {
             }
             Some(ruled)
         });
-        let house = Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, search: self.search, drawer: self.drawer.as_ref() };
+        let house = self.house(now);
         // The files are touched with the diary closed: it can take long, and others write in it.
         let done = match by_rule {
             Ok(Some(Ruled::Says(says))) => return Turn::Says(says),
@@ -144,6 +176,10 @@ impl Talker<'_> {
             Ok(Some(Ruled::Gifts)) => {
                 house.step(&t("Perguntando às lojas…"));
                 Some(house.gifts())
+            }
+            Ok(Some(Ruled::Seeks(sought))) => {
+                house.step(&t(if matches!(sought, Sought::Sky(..)) { "Olhando o tempo…" } else { "Vendo a cotação…" }));
+                Some(house.seeks(&sought).unwrap_or_else(|why| why))
             }
             Ok(Some(Ruled::Cook)) => {
                 house.step(&t("Pegando a receita…"));
@@ -196,12 +232,84 @@ impl Talker<'_> {
         Turn::Says(says + &cited(&kit.pages))
     }
 
+    /// What was asked about the tasks. The question about one that works on the screen waits in the diary for the yes.
+    fn task(&self, text: &str, d: &mut Diary, now: Moment, able: &Able) -> Option<String> {
+        Some(match tasks::answer(text, d, now, able)? {
+            tasks::Reply::Says(says) => says,
+            tasks::Reply::Asks(data, ask) => {
+                shelf::waits(d, tasks::TOOL, &data, &ask, now);
+                ask
+            }
+        })
+    }
+
+    /// Why this cannot be done with nobody here, before it is promised.
+    fn lacks(&self, what: &str, d: &Diary, now: Moment) -> Option<String> {
+        let turned = if en() { english::turn(what) } else { None };
+        let text = turned.as_deref().unwrap_or(what);
+        let ruled = quiet(text) || cook::brought(what) || facts::asked(text, d.city()).is_some() || rules(text, &mut Diary::default(), now, &Vec::new).is_some();
+        (!ruled && !(self.minded)()).then(|| tr!("Ainda não sei fazer “{}” sem uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.", lower(what)))
+    }
+
+    /// A task whose time has come, with nobody to answer: what would need a yes is not done.
+    pub fn alone(&self, todo: &str, now: Moment, does: &dyn Fn(&str) -> Did) -> Did {
+        let turned = if en() { english::turn(todo) } else { None };
+        let text = turned.as_deref().unwrap_or(todo);
+        if proof::tells(text) {
+            return Did::Broke(t("Só você pode me dizer isso."));
+        }
+        if screen(todo) {
+            return does(text);
+        }
+        let house = self.house(now);
+        let d = self.book.read().unwrap_or_default();
+        if let Some(files) = shelf::asked(text, &mut d.clone(), now) {
+            return Did::Says(house.files(&files));
+        }
+        if gifts::asked(text) {
+            return Did::Says(house.gifts());
+        }
+        if cook::brought(todo) {
+            return fetch(&house, Some(self.think), todo, now).map_or_else(Did::Broke, Did::Says);
+        }
+        match self.book.edit(|d| rules(text, d, now, &|| self.book.old())) {
+            Ok(Some(says)) => return Did::Says(says),
+            Ok(None) => {}
+            Err(why) => return Did::Later(why),
+        }
+        match facts::asked(text, d.city()) {
+            Some(Sought::Sky(at, _)) if at.is_empty() => return Did::Broke(t(NO_CITY)),
+            Some(sought) => return house.seeks(&sought).map_or_else(Did::Later, Did::Says),
+            None => {}
+        }
+        let (system, user) = asked(todo, &d, now, cfg!(windows));
+        let system = if en() { english::system(&system) } else { system };
+        let mut kit = Kit::new(todo, now, &house, cfg!(windows)).alone();
+        match kit.work(&system, &user, self.think) {
+            None => Did::Broke(t("Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.")),
+            Some(Err(why)) => Did::Later(why),
+            Some(Ok(says)) => match &kit.hand {
+                Some(request) => does(request),
+                None => Did::Says(says + &cited(&kit.pages)),
+            },
+        }
+    }
+
+    /// One turn of a goal, in the background.
+    pub fn turns(&self, g: &mut Goal, now: Moment) -> bool {
+        g.turn(now, &self.house(now), self.think, cfg!(windows))
+    }
+
+    fn house(&self, now: Moment) -> Errands<'_> {
+        Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, search: self.search, drawer: self.drawer.as_ref() }
+    }
+
     /// The last work done again with a point of the person, and what is said of it.
     fn crafted(&self, c: &Craft, change: &Change) -> (String, Option<Craft>) {
         if let Some(why) = craft::refused(c, change) {
             return (why, None);
         }
-        let step = |s: &str| eprintln!("{}", shown(s));
+        let step = |s: &str| aside(s);
         let Some(new) = c.again(change, self.think, &step).filter(|_| !self.stop.pressed()) else { return (t("Não consegui refazer agora. O trabalho ficou como estava."), None) };
         let says = if new.work == c.work {
             t("Tirei o critério. O trabalho já servia como estava.")
@@ -238,15 +346,18 @@ impl Talker<'_> {
     pub fn once(&self, said: &str, does: Does) -> String {
         let had = self.marked();
         let says = self.answer(said, does, None);
-        let more = self.marked() > had;
-        if more && !watched(&self.book) {
+        let has = self.marked();
+        if has.1 > had.1 && !watched(&self.book) {
+            eprintln!("{}", t(if cfg!(windows) { "Para eu fazer na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa" } else { "Para eu fazer na hora, deixe aberto: boxbox-linha avisa. Para abrir sozinho com o computador: boxbox-linha avisa ligar" }));
+        } else if has.0 > had.0 && !watched(&self.book) {
             eprintln!("{}", t(if cfg!(windows) { "Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa" } else { "Para tocar na hora, deixe aberto: boxbox-linha avisa" }));
         }
         says
     }
 
-    fn marked(&self) -> usize {
-        self.book.read().map_or(0, |d| d.ringing())
+    /// What rings, and what is done.
+    fn marked(&self) -> (usize, usize) {
+        self.book.read().map_or((0, 0), |d| (d.ringing(), tasks::waiting(&d) + goals::waiting(&d)))
     }
 
     /// Until the person leaves. What was marked rings here too.
@@ -258,12 +369,12 @@ impl Talker<'_> {
             return String::new();
         }
         let mut console = Console::new(&self.stop);
-        let mut bell = Bell::new(self.book.clone());
+        let (mut bell, crew) = (Bell::doing(self.book.clone()), Crew::new(&self.book, self.work));
         println!("{}\n{}", self.book.read().map_or(t(EMPTY), |d| hello(&d)), t("Escreva sair para terminar."));
         loop {
             prompt();
             let line = loop {
-                ring(&mut bell, &self.stop, true);
+                ring(&mut bell, &crew, &self.stop, true);
                 match console.heard(BEAT) {
                     Heard::Line(l) => break l,
                     Heard::Nothing if signal::asked() => return t("Até mais."),
@@ -301,10 +412,18 @@ fn watched(book: &Book) -> bool {
     turn::take(WATCH, &book.beside("avisa"), Duration::ZERO).is_err_and(|e| e.kind() == ErrorKind::WouldBlock)
 }
 
+/// What has come due, with the tasks sent to who does them.
+fn looks(bell: &mut Bell, crew: &Crew) -> Vec<Notice> {
+    let mut l = bell.look(home::now());
+    crew.takes(bell.due());
+    l.extend(crew.told());
+    l
+}
+
 /// Tells what has come due. In the middle of a conversation the line of the person is given back.
-fn ring(bell: &mut Bell, stop: &Stop, talking: bool) {
+fn ring(bell: &mut Bell, crew: &Crew, stop: &Stop, talking: bool) {
     let now = home::now();
-    let l = bell.look(now);
+    let l = looks(bell, crew);
     for Notice { says, loud } in &l {
         println!("{}[{}] {}{}", if talking { "\r" } else { "" }, now.hour(), shown(says), if *loud { "\u{7}" } else { "" });
         let _ = std::io::stdout().flush();
@@ -317,12 +436,13 @@ fn ring(bell: &mut Bell, stop: &Stop, talking: bool) {
 
 /// The same, opened by the system with the computer: nothing is written, and it goes on while the person has this turned on. One that the
 /// system could not show, because its screen was still opening, is tried again.
-pub fn watch_alone(book: &Book) -> Result<String, String> {
+pub fn watch_alone(book: &Book, work: Work) -> Result<String, String> {
     let Ok(_mine) = turn::take(WATCH, &book.beside("avisa"), Duration::from_secs(5)) else { return Ok(String::new()) };
-    let (stop, mut bell, mut left) = (Stop::default(), Bell::new(book.clone()), Vec::<(String, Instant)>::new());
+    let (stop, mut bell, mut left) = (Stop::default(), Bell::doing(book.clone()), Vec::<(String, Instant)>::new());
+    let crew = Crew::new(book, work);
     let mut looked = Instant::now();
     while !signal::asked() {
-        left.extend(bell.look(home::now()).into_iter().map(|n| (n.says, Instant::now())));
+        left.extend(looks(&mut bell, &crew).into_iter().map(|n| (n.says, Instant::now())));
         left.retain(|(says, since)| !show(says, &stop) && since.elapsed() < AGAIN);
         std::thread::sleep(if left.is_empty() { BEAT } else { Duration::from_secs(5) });
         if looked.elapsed() > Duration::from_secs(2) {
@@ -336,7 +456,7 @@ pub fn watch_alone(book: &Book) -> Result<String, String> {
 }
 
 /// Stays on only to tell what was marked, until it is told to stop.
-pub fn watch(book: &Book) -> Result<String, String> {
+pub fn watch(book: &Book, work: Work) -> Result<String, String> {
     let file = book.beside("avisa");
     if let Some(folder) = file.parent() {
         std::fs::create_dir_all(folder).map_err(|e| tr!("Não consegui abrir a pasta da conversa: {}", e))?;
@@ -347,11 +467,11 @@ pub fn watch(book: &Book) -> Result<String, String> {
     })?;
     let stop = Stop::default();
     let mut console = Console::new(&stop);
-    let mut bell = Bell::new(book.clone());
+    let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(book, work));
     println!("{}", t("De olho no que você marcou. Deixe esta janela aberta; parar ou Ctrl+C desliga."));
     let mut told = None;
     loop {
-        ring(&mut bell, &stop, false);
+        ring(&mut bell, &crew, &stop, false);
         if told != Some(bell.next()) {
             told = Some(bell.next());
             println!("{}", bell.next().map_or_else(|| t("Nada marcado por enquanto."), |at| tr!("O próximo é {}.", when(at, home::now()))));
@@ -372,6 +492,8 @@ pub fn watch(book: &Book) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const NONE: Work = Work { does: |_, _, _| Did::Later(String::new()), acts: screen, turns: |_, _, _| false, get: |_, _| Err(String::new()) };
     use boxbox_agente::chat::NOTHING;
     use std::cell::RefCell;
 
@@ -384,7 +506,7 @@ mod tests {
             told.borrow_mut().push((system.to_owned(), user.to_owned()));
             gives.borrow().clone()
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: None, stop: Stop::default() };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: None, stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let says = |what: &str, at: i64| match t.hear(what, day.plus(at)) {
             Turn::Says(s) => s,
@@ -406,9 +528,22 @@ mod tests {
         // What is for the screen, and what is for later.
         assert_eq!(says("abre o navegador", 100), "faz: abre o navegador");
         let asked = told.borrow().len();
-        for later in ["todo dia às 8h me lembra de regar", "me avisa quando o dólar passar de 6", "abre o navegador amanhã às 8h", "toda segunda abre o navegador", "de hora em hora abre o site da loja", "todo dia às 7h30, pesquisa notícias"] {
-            assert!(says(later, 110).contains("por aqui"), "{later}");
+        for (later, begins) in [
+            ("todo dia às 8h me lembra de regar", "Combinado: todo dia às 8:00."),
+            ("me avisa quando o dólar passar de 6", "Fico de olho a cada 15 minutos"),
+            ("me avisa quando a bateria chegar a 20%", "Ficar de olho nisso eu ainda não faço por aqui"),
+            ("abre o navegador amanhã às 8h", "Posso fazer isto sozinho, sem perguntar na hora?\n• Abre o navegador, uma vez, amanhã às 8:00"),
+            ("toda segunda abre o navegador", "Posso fazer isto sozinho, sem perguntar na hora?\n• Abre o navegador, toda segunda às 9:00"),
+            ("todo dia às 7h30 resume as notícias do time", "Ainda não sei fazer “resume as notícias do time” sem uma inteligência artificial."),
+            ("todo dia às 8h me diz o tempo", "De qual cidade?"),
+            ("de hora em hora abre o site da loja", "Posso fazer isto sozinho"),
+        ] {
+            let got = says(later, 110);
+            assert!(got.starts_with(begins), "{later}: {got}");
         }
+        // Only the last one was agreed.
+        assert!(says("pode fazer", 112).starts_with("Combinado: de hora em hora"));
+        assert_eq!(says("minhas tarefas", 113).lines().count(), 4);
         assert_eq!(says("lembra que eu corro todo dia", 115), "Guardei: eu corro todo dia.");
         assert_eq!(told.borrow().len(), asked);
         assert_eq!(t.book.read().expect("a diary").ringing(), 0);
@@ -442,7 +577,7 @@ mod tests {
             "cheio" => Err(Some("O serviço Google Gemini não atendeu: limite por minuto.".to_owned())),
             _ => Err(None),
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &|| "Processador: 5% em uso".to_owned(), get: &get, search: &search, drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();
@@ -525,7 +660,7 @@ mod tests {
             asked.borrow_mut().push(format!("{system}\n{user}"));
             says.borrow_mut().pop().map(Ok)
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), stop: Stop::default() };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("sem internet".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), |_, _| false)), stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&str]| {
             *says.borrow_mut() = answers.iter().rev().map(|s| (*s).to_owned()).collect();
@@ -581,7 +716,7 @@ mod tests {
             told.borrow_mut().push(system.to_owned());
             Some(Ok(says.borrow_mut().pop().unwrap_or("Sure.").to_owned()))
         };
-        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default() };
+        let t = Talker { book: Book::at(&folder), think: &think, computer: &String::new, get: &|_| Err("no".to_owned()), search: &|_| Err(None), drawer: Some(Drawer::at(&folder, &folder.join("arquivos.json"), bin)), stop: Stop::default(), minded: &|| false, work: NONE };
         let day = Moment::new(2026, 12, 30, 9, 12).expect("a day");
         let talk = |what: &str, at: i64, answers: &[&'static str]| {
             *says.borrow_mut() = answers.iter().rev().copied().collect();
@@ -593,9 +728,11 @@ mod tests {
         assert_eq!(talk("Remind me to call Ana tomorrow at 9 am", 0, &[]), "I'll remind you tomorrow at 9:00 AM: call Ana.");
         assert!(t.book.read().is_ok_and(|d| d.write().contains("\"Remind me to call Ana tomorrow at 9 am\"")), "what is kept is what was written");
         assert_eq!((talk("open steam", 5, &[]), talk("open steam and show my friends list", 9, &[])), ("does: abre steam".to_owned(), "does: open steam and show my friends list".to_owned()));
-        for later in ["every day at 8 am remind me to stretch", "let me know when the dollar goes above 6"] {
-            assert!(talk(later, 20, &[]).contains("app with windows"), "{later}");
+        for (later, begins) in [("every day at 8 am remind me to stretch", "All set: every day at 8:00"), ("let me know when the dollar goes above 6", "I'll keep an eye on it"), ("tomorrow at 8 am open YouTube", "Can I do this by myself")] {
+            let got = talk(later, 20, &[]);
+            assert!(got.starts_with(begins), "{later}: {got}");
         }
+        assert!(talk("go ahead", 22, &[]).starts_with("Okay, just once: tomorrow at 8:00"));
         assert_eq!(talk("why is the sky blue?", 30, &["The air scatters blue light."]), "The air scatters blue light.");
         assert!(told.borrow().last().is_some_and(|s| s.contains("the user speaks English") && s.contains("Fale inglês")));
         // It did not do it, and it is not told as if it had.

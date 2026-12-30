@@ -7,7 +7,7 @@ use crate::checks::{about, agrees, asked, asks, borrowed, choosing, confirmed, c
 use crate::clock::Moment;
 use crate::detour::{self, Detour};
 use crate::direct::{self, Shops};
-use crate::done::{going, offers, settle, twisted, Case, Judged};
+use crate::done::{foreign, going, offers, settle, twisted, Case, Judged};
 use crate::focus;
 use crate::form::Form;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
@@ -27,6 +27,7 @@ use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
 use crate::preview;
 use crate::prompts::{here, FORM, LINES, PLAN, STRAIGHT};
 use crate::proofs::{bare, hollow, payload};
+use crate::rather::{dictated, keeps, marked, rather, scored, shifted, ticked};
 use crate::routine::{self, Routine};
 use crate::runner::{here as here_of, accounts, Boxes, alike, behind, circle, clean, copied, copies, fetches, half, mixed, motive, rows, same, top, touches, unreal};
 use crate::rx::rx;
@@ -1276,7 +1277,7 @@ impl<'a> Agent<'a> {
             self.glance()?;
             fresh = t.known.insert(mark(&self.look.sight));
         }
-        if asking && fresh && open_window(&self.look.sight) && (!self.done.is_empty() || self.named() || touches(&self.request, &self.look.sight)) {
+        if asking && fresh && open_window(&self.look.sight) && (!self.done.is_empty() || self.named() || touches(&self.request, &self.look.sight) || t.small && landed::sure(&self.request, &list(&self.look.sight, 6000), self.day).is_some()) {
             if let Some(answer) = self.read(mind, t)? {
                 return Ok(Some(good(answer)));
             }
@@ -1520,6 +1521,8 @@ impl<'a> Agent<'a> {
         }
         landed::turned(request, &t.lines, screen).or_else(|| {
             let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen)).or_else(|| landed::echo(request, &last.target, &t.lines, screen)).or_else(|| landed::many(request, &last.target, &t.lines, screen));
+            let start = self.start.as_deref().unwrap_or("");
+            let ends = || ends().or_else(|| if self.done.len() == 1 { scored(request, &last.target, start, screen) } else { None }).or_else(|| shifted(request, start, screen));
             if last.verb == "clicar" { ends() } else { None }
         })
     }
@@ -1695,10 +1698,13 @@ impl<'a> Agent<'a> {
         let clicked = self.clicked();
         let past = |n: &str| clicked.contains(&whole(n));
         let sure = if t.small && !page.shut && t.stuck > 0 && !page.typed { untried(&t.places, &page.seen, &self.request, &past).or_else(|| landed::entry(&self.request, &page.seen, &past)) } else { None };
-        let sure = sure.filter(|s| self.peeked.insert(format!("volta {s}")));
+        let last = self.done.last().filter(|s| t.small && !page.shut && t.did_last > 0 && !page.typed && s.verb == "clicar").map(|s| s.target.clone());
+        let kept = last.and_then(|l| keeps(&self.request, &l, &page.seen, &past).or_else(|| ticked(&self.request, &l, &page.seen, &past)));
+        let keep = kept.is_some();
+        let sure = kept.or(sure).filter(|s| self.peeked.insert(format!("volta {s}")));
         let (lines, fault) = match &sure {
             Some(name) => {
-                self.person.because("O pedido fala disto, e eu ainda não tinha clicado.");
+                self.person.because(if keep { "A opção já estava escolhida, e faltava salvar." } else { "O pedido fala disto, e eu ainda não tinha clicado." });
                 (vec![click(name).to_string()], None)
             }
             None => match self.ask(mind, t, page, user, &past) {
@@ -1937,7 +1943,7 @@ impl<'a> Agent<'a> {
         }
         let Some(mut s) = Line::parse(raw) else { return Ok(Next::Skip) };
         if s.verb == "escrever" {
-            s.text = s.text.map(|t| bare(&self.request, &payload(&self.request, &t)));
+            s.text = s.text.map(|t| dictated(&self.request, &bare(&self.request, &payload(&self.request, &t))));
         }
         match s.verb.as_str() {
             "pronto" => return self.ready(mind, t, page, s, a),
@@ -2080,6 +2086,9 @@ impl<'a> Agent<'a> {
             if let Some(right) = right.or_else(|| turn(&request, &text, &whole)).or_else(|| settle(&request, &text, &whole, &|s| yes_no(mind, &request, s))) {
                 text = right;
             }
+        }
+        if asking && foreign(&request, &text, &page.text) && t.doubts.insert("língua".to_owned()) {
+            return Ok(self.wait(t, format!("quis responder “{}” -> a pessoa perguntou em português: diga a mesma resposta em português", short(&text, 90))));
         }
         if t.small && landed::offtopic(&request, &format!("{text} {whole}"), &whole) && t.doubts.insert(format!("assunto {}", mark(&page.seen))) {
             return Ok(self.wait(t, format!("quis responder “{}” -> isso é de outro assunto, e esta tela não fala do que a pessoa perguntou: volte e abra outra parte", short(&text, 90))));
@@ -2238,6 +2247,16 @@ impl<'a> Agent<'a> {
             if let Some(keep) = unsaved(&self.request, &last.target, seen, &past) {
                 self.person.because("A opção já estava escolhida, e faltava salvar.");
                 return click(&keep);
+            }
+        }
+        if verb == "clicar" {
+            let other = meant(seen, &s).and_then(|x| rather(&self.request, &x.name, seen));
+            // The right one is chosen already: what is missing is to keep it, and not to choose again.
+            let had = other.as_ref().is_some_and(|o| seen.spots.iter().any(|x| x.kind == "opção" && x.name == *o && marked(x)));
+            let other = if had { other.and_then(|o| unsaved(&self.request, &o, seen, &past)) } else { other };
+            if let Some(other) = other.filter(|o| had || self.peeked.insert(format!("opção {}{o}", seen.title))) {
+                self.person.because("O pedido fala deste, e não do outro.");
+                return click(&other);
             }
         }
         if verb == "clicar" && last.verb == "clicar" {

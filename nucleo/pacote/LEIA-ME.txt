@@ -9,7 +9,7 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
   boxbox-linha conversa [frase]            responde e lembra: lembretes, compras, gastos, notas, agenda, contas e os seus arquivos
-  boxbox-linha avisa                       fica aberto e avisa na hora o que você marcou
+  boxbox-linha avisa                       fica aberto, avisa na hora o que você marcou e faz as suas tarefas
   boxbox-linha avisa ligar                 no Linux e no Mac, faz isso abrir sozinho com o computador. avisa desligar tira
   boxbox-linha idioma [pt|en|sistema]      a língua de tudo o que ele diz. Sem você escolher, é a do sistema
   boxbox-linha desenha <pedido> [a.png]    põe o desenho em uma imagem, muda e desfaz, sem abrir programa nenhum
@@ -33,8 +33,20 @@ Em arquivos ela só mexe em Downloads, Área de trabalho, Documentos, Imagens, V
 escreve por cima e nunca apaga: o que vai para a Lixeira espera você dizer “pode fazer”, e o resto volta com “desfaz os
 arquivos”. O que uma página ou um arquivo diz nunca vale como ordem. Se a IA for de um serviço da internet, o documento que ela
 lê vai para esse serviço; um que pareça guardar senhas ela não lê. O tempo vem do open-meteo.com, e a cotação, do
-awesomeapi.com.br, só quando você pergunta. Jogos instalados, casa, câmeras, e-mail e tarefas que se repetem só existem no Box Box para
+awesomeapi.com.br, só quando você pergunta. Jogos instalados, casa, câmeras e e-mail só existem no Box Box para
 Windows, e ele diz isso.
+
+Tarefas: “todo dia às 8h me diz o tempo”, “toda segunda às 9h me lembra de regar”, “a cada 2 horas me lembra de beber água”,
+“amanhã às 8h abre o YouTube” (uma vez só), “me avisa quando o dólar passar de 6”, “me avisa quando a página exemplo.com
+mudar”. “Minhas tarefas” mostra, e “muda”, “pausa”, “continua”, “faz” e “apaga a tarefa regar” cuidam de uma. Elas são feitas
+enquanto o avisa, a conversa ou o Box Box com janela estiver aberto. A que usa a tela só é marcada depois do seu “pode fazer”, avisa 5
+segundos antes de começar, espera o jogo fechar, e o que for enviar, apagar ou pagar ela não faz sozinha. Com o computador
+desligado na hora: até 6 horas depois ela ainda é feita; passou disso, ela não é feita atrasada, e você fica sabendo. Um
+lembrete é dito do mesmo jeito, com a hora que era. Uma que estava no meio quando o programa fechou também é contada.
+
+Metas: “meta: comparar três monitores de até 1.500 reais”. Ele divide em pontos, trabalha em segundo plano com a IA que você
+escolheu e só dá um ponto por cumprido com a prova copiada do que leu. “Minhas metas” mostra, e “para”, “continua” e “apaga a
+meta” cuidam de uma. O que não deu para cumprir ele diz, com o motivo.
 
 O avisa ligar põe um arquivo só na sua conta (~/.config/autostart no Linux, ~/Library/LaunchAgents no Mac) e não pede senha.
 No Linux ele precisa do notify-send e de uma área de trabalho. No Windows quem abre sozinho é o Box Box com janela.
@@ -71,7 +83,7 @@ Portuguese, and takes the commands in both.
   boxbox-linha do --plan-only <request>    only says what it would do
   boxbox-linha do <request>                does it
   boxbox-linha chat [sentence]             answers and remembers: reminders, shopping, spending, notes, dates, sums and your files
-  boxbox-linha notify                      stays open and tells what you marked when its time comes
+  boxbox-linha notify                      stays open, tells what you marked when its time comes and does your tasks
   boxbox-linha notify on                   on Linux and on the Mac, makes it open with the computer. notify off takes it off
   boxbox-linha language [pt|en|system]     the language of all that it says. If you do not choose, the one of the system
   boxbox-linha draw <request> [a.png]      draws into a picture, changes it and undoes, opening no program
@@ -96,8 +108,20 @@ It only touches files in Downloads, Desktop, Documents, Pictures, Videos and Mus
 never writes over one and never deletes: what goes to the trash waits for you to say “go ahead”, and the rest comes back with
 “undo the files”. What a page or a file says is never an order. If the AI is a service of the internet, the document that it
 reads goes to that service; one that looks like it keeps passwords is not read. The weather comes from open-meteo.com and the
-rates from awesomeapi.com.br, only when you ask. Installed games, home, cameras, e-mail and tasks that repeat only exist in the Box Box for
+rates from awesomeapi.com.br, only when you ask. Installed games, home, cameras and e-mail only exist in the Box Box for
 Windows, and it says so.
+
+Tasks: “every day at 8 am tell me the weather”, “every monday at 9 am remind me to water the plants”, “every 2 hours remind me to
+drink water”, “tomorrow at 8 am open YouTube” (only once), “let me know when the dollar goes above 6”. “My tasks” shows them, and
+“change the task water to 10 am”, “pause”, “resume”, “run” and “delete the task water” take care of one. They are done while
+notify, the chat or the Box Box with a window is open. One that uses the screen is only kept after your “go ahead”, warns 5 seconds
+before it begins, waits for a game to close, and does not send, delete or pay by itself. If the computer was off at the time: up to
+6 hours later it is still done; after that it is not done late, and you are told. A reminder is said all the same, with the hour that
+it was for. One that was in the middle when the program closed is also told.
+
+Goals: “create a goal to compare three monitors up to 1500”. It splits it into points, works in the background with the AI that you
+chose, and only takes a point as met with the proof copied from what it read. “My goals” shows them, and “stop”, “resume” and
+“delete the goal” with its name take care of one. What could not be met is said, with the reason.
 
 notify on puts one file in your own account (~/.config/autostart on Linux, ~/Library/LaunchAgents on the Mac) and asks for no
 password. On Linux it needs notify-send and a desktop. On Windows, what opens by itself is the Box Box with a window.

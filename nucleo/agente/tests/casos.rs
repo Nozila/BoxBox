@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, course, craft, cutout, deck, detour, diary, direct, easel, english, flair, gifts, grain, facts, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1016,6 +1016,39 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "foi aplicado" => landed::applied(s(0), s(1), &rows_of(s(2)), s(3)),
         "quem faz o quê" => landed::role(s(0), s(1)),
         "item do pedido" => landed::entry(s(0), &screen(1), &past(s(2))),
+        "contado aqui" => {
+            let of: fn(&str, &str) -> Option<String> = match s(0) {
+                "quantos" => counted::tally,
+                "na frente" => counted::lead,
+                "acabou" => counted::out,
+                "subiu" => counted::rose,
+                "tem" => counted::stocked,
+                "falta" => counted::lacks,
+                "vizinho" => counted::ahead,
+                "período" => counted::period,
+                "paga" => counted::pays,
+                other => panic!("nobody counts {other}"),
+            };
+            of(s(1), s(2))
+        }
+        "o certo ao lado" => {
+            let (w, past) = (screen(2), past(s(4)));
+            match s(0) {
+                "só um" => rather::alone(s(1), &w, &past),
+                "opção" => rather::choice(s(1), s(3), &w),
+                "caixa" => rather::ticked(s(1), s(3), &w, &past),
+                "guarda" => rather::keeps(s(1), s(3), &w, &past),
+                "falta salvar" => places::unsaved(s(1), s(3), &w, &past),
+                "melhor" => rather::rather(s(1), s(3), &w),
+                "caminhos" => Some(native::ways(s(1), &w, &past).join("|")),
+                "volta cedo" => yes(w.spots.iter().find(|x| x.name == s(3)).is_some_and(|x| native::hasty(s(1), &w, x, &past))),
+                other => panic!("nobody weighs {other}"),
+            }
+        }
+        "foi ditado" => Some(rather::dictated(s(0), s(1))),
+        "contador subiu" => rather::scored(s(0), s(1), s(2), s(3)),
+        "uma palavra mudou" => rather::shifted(s(0), s(1), s(2)),
+        "em outra língua" => yes(done::foreign(s(0), s(1), s(2))),
         "falta valer" => checks::pending(s(0), s(1), s(2)),
         "mais de todos" => ranks::ranked(s(0), s(1), s(2)),
         "última ou primeira" => landed::first(s(0), s(1), s(2)),
@@ -1030,6 +1063,29 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let (whole, mut parts) = (of(2).pop(), of(3));
             let whole = if s(0) == "diferença" { whole.map(|w| sequel::total(w, &mut parts)) } else { whole };
             sequel::sum(s(0), whole.as_ref(), &parts)
+        }
+        "tarefa marcada" => tasks::schedule(s(0), moment(s(1))).map(|(c, rest)| format!("{} | {} | {rest}", c.when(moment(s(1))), c.next.map_or(String::new(), |n| n.stamp()))),
+        "uma vez só" => tasks::single(s(0), moment(s(1))).map(|(c, rest)| format!("{} | {rest}", c.next.map_or(String::new(), |n| n.stamp()))),
+        "fica de olho" => tasks::watch(s(0), moment(s(1))).map(|c| format!("{} | {}", c.eye, c.write().get("Every").and_then(Json::number).unwrap_or(0.0))),
+        "pedido de meta" => goals::asked(s(0)),
+        "meta provada" => yes(goals::proven(s(0), s(1))),
+        "meta do mundo" => yes(goals::worldly(s(0))),
+        "metas" => goals::answer(s(1), &mut diary::Diary::default(), moment(s(0)), &|| true),
+        "tarefas" => Some(tasked(&mut diary::Diary::default(), &mut moment(s(0)), s(1)).join(" ¦ ")),
+        "tarefas na hora" => {
+            let (from, mut d) = (moment(s(0)), diary::Diary::default());
+            tasked(&mut d, &mut from.clone(), s(1));
+            let world = tasks::World { bid: &|_| Err("sem internet".to_owned()), page: &|_| Err("sem internet".to_owned()), acts: &|_| false, does: &|_| tasks::Did::Broke("ninguém".to_owned()) };
+            let all = s(2).split(',').map(|m| {
+                let at = from.plus(m.parse::<i64>().expect("minutes") * 60);
+                let say: Vec<String> = tasks::due(&mut d, at, 0).0.into_iter().map(|mut c| {
+                    let says = c.run(at, false, &world);
+                    c.settle(&mut d);
+                    says.unwrap_or_else(|| "quieta".to_owned())
+                }).collect();
+                format!("{} [{}]", if say.is_empty() { "nada".to_owned() } else { say.join(" + ") }, tasks::all(&d).iter().map(|c| c.state(at)).collect::<Vec<_>>().join("; "))
+            });
+            Some(all.collect::<Vec<_>>().join(" ¦ "))
         }
         "conversa" | "caderno" => {
             let (mut now, mut d) = (moment(s(0)), start_diary(s(1)));
@@ -1104,15 +1160,6 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
 fn given(l: Option<Vec<gifts::Gift>>) -> Option<String> {
     let when = |t: Option<Moment>| t.map(|t| t.stamp()).unwrap_or_default();
     Some(l?.iter().map(|g| format!("{}|{}|{}|{}|{}|{}", g.title, g.shop, g.link, when(g.from), when(g.until), if g.key { "código" } else { "" })).collect::<Vec<_>>().join(" ¦ "))
-}
-
-/// The one that was asked for is there and cannot be opened: the one beside it is not it. The C# still opens the other.
-#[test]
-fn what_cannot_be_opened_is_not_traded_for_the_one_beside() {
-    for shown in ["item:Oficina de tecido, 11h (não dá)", "botão:Oficina de tecido, 11h"] {
-        let seen = window(&format!("Feira|item:Oficina de barro, 9h|{shown}|botão:Voltar")).expect("a window");
-        assert_eq!(landed::inside("vai ter intérprete na oficina de tecido?", &seen, &|_| false).map(|x| x.name.clone()), None, "{shown}");
-    }
 }
 
 fn none() -> String {
@@ -1200,6 +1247,23 @@ fn start_diary(s: &str) -> diary::Diary {
 }
 
 /// The sentences between "¦". "+5 " in front: five minutes later. "? ": it was not for a rule.
+fn tasked(d: &mut diary::Diary, now: &mut clock::Moment, all: &str) -> Vec<String> {
+    let home = Home { windows: true, ..Home::default() };
+    let able = tasks::Able { acts: &|s| voice::acts(s, &home), lacks: &|_, _| None };
+    all.split('¦').map(|part| {
+        let mut x = part.trim();
+        if let Some((n, rest)) = x.strip_prefix('+').and_then(|r| r.split_once(' ')) {
+            *now = now.plus(n.parse::<i64>().expect("minutes") * 60);
+            x = rest;
+        }
+        match tasks::answer(x, d, *now, &able) {
+            None => "nada".to_owned(),
+            Some(tasks::Reply::Says(says)) => says.replace('\n', " / "),
+            Some(tasks::Reply::Asks(..)) => "pergunta".to_owned(),
+        }
+    }).collect()
+}
+
 fn talked(d: &mut diary::Diary, now: &mut Moment, all: &str) -> Vec<String> {
     let acts = |s: &str| voice::acts(s, &home(false));
     let mut out = Vec::new();

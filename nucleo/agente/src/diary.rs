@@ -111,6 +111,11 @@ impl Diary {
         self.all.list_mut(name)
     }
 
+    /// Where the person lives, "" when that was not said.
+    pub fn city(&self) -> &str {
+        self.field("City").and_then(Json::str).unwrap_or("")
+    }
+
     pub(crate) fn field(&self, name: &str) -> Option<&Json> {
         self.all.get(name)
     }

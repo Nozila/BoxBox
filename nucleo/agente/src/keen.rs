@@ -115,7 +115,12 @@ fn thing(word: &str) -> bool {
 
 /// The same word, its plural, or one that starts like it. `Wits.Twin_`.
 pub(crate) fn twin(a: &str, b: &str) -> bool {
-    a == b || a.strip_suffix('s') == Some(b) || b.strip_suffix('s') == Some(a) || units(a) > 4 && units(b) > 4 && prefix(a, 5) == prefix(b, 5)
+    a == b || a.strip_suffix('s') == Some(b) || b.strip_suffix('s') == Some(a) || nasal(a, b) || nasal(b, a) || units(a) > 4 && units(b) > 4 && prefix(a, 5) == prefix(b, 5)
+}
+
+/// "Som" and "sons".
+fn nasal(one: &str, many: &str) -> bool {
+    one.strip_suffix('m').is_some_and(|r| units(r) > 1 && many.strip_suffix("ns") == Some(r))
 }
 
 /// Everything these words speak of is in what was pressed or is written there. One word that is nowhere, "a foto tremida", and it
