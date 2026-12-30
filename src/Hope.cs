@@ -9,7 +9,7 @@ namespace BoxBox
     internal static class Hope
     {
         const string Filler = @"^(?:janela|tela|menu|botao|campo|aba|lista|pagina|caixa|opcao|opcoes|item|texto|mensagem|aviso|dialogo|programa|aplicativo|abrir|abre|aberto|aberta|abrindo|aparecer|aparece|mostrar|mostra|ver|com|que|uma|uns|dos|das|seu|sua|para|por|nos|nas|pelo|pela|the|and|with|window|screen|page|button|field|tab|list|dialog|open|opened|shows?|nova|novo|new|algum|alguma|resultado|nada|vazio|nenhum\w*)$";
-        const string Note = "(esperava ver “";
+        internal const string Note = "(esperava ver “";
         /// "espero Salvar como" is not a step: it is what should show up because of the steps. null when the line is something else.
         internal static string Line(string raw) { Match m = Regex.Match((raw ?? "").Trim(), @"^[-*•`\s]*espero\b\s*(?:ver\b)?\s*:?\s*(\S.*)$", RegexOptions.IgnoreCase); return m.Success ? Clean(m.Groups[1].Value) : null; }
         /// The same, from the form that a small AI fills. null when it left it out.
