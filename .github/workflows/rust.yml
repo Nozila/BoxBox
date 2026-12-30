@@ -32,7 +32,7 @@ jobs:
         timeout-minutes: 20
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth x11-xserver-utils openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
           sudo apt-get install -y -q --no-install-recommends --download-only xdg-desktop-portal
       - name: A tela de verdade do Linux, em um monitor de mentira
         if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
@@ -41,8 +41,11 @@ jobs:
           export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_SESSION_TYPE=x11 GTK_THEME=Adwaita
           unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
+            xrandr --setmonitor esquerda 640/169x800/211+0+0 screen; xrandr --setmonitor direita 640/169x800/211+640+0 none; xrandr --listmonitors
             openbox & sleep 1
-            cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture'
+            cargo test --locked -p boxbox-linha --lib -- --ignored --nocapture the_monitors_of_the_real_screen || bad=1
+            cargo test --locked -p boxbox-linha --test tela_de_verdade -- --ignored --test-threads=1 --nocapture || bad=1
+            exit "${bad:-0}"'
       # The machines of GitHub already let bash and osascript read, use and picture the windows.
       - name: A tela de verdade do Mac
         if: ${{ !cancelled() && matrix.os == 'macos-latest' }}
