@@ -16,7 +16,7 @@ namespace BoxBox
     /// Long, and nothing, with its wait, goes past Most: a longer number asked for by a page is cut here. Distances: Near for words, Step for a card, Far for a page.
     public static partial class Glide
     {
-        internal const int Touch = 90, Quick = 160, Calm = 240, Long = 320, Most = 440, Gap = 24; internal const double Near = 6, Step = 14, Far = 24;
+        internal const int Touch = 90, Quick = 160, Calm = 240, Long = 320, Most = 440, Panel = 200 /* the menu, from the click to all of it in place */, Gap = 24; internal const double Near = 6, Step = 14, Far = 24;
         /// Pictures for documentation and tests are taken with everything already in its place.
         public static bool Still;
         /// A game is open: the window says so when it reads the numbers.
