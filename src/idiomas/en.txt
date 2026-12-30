@@ -9837,4 +9837,84 @@ Jogo medido	Play measured
 Meu erro	My error
 O que ainda não tem resposta	What has no answer yet
 O que os registros mostram	What the records show
-Sem prever	Without predicting
+Sem prever	No forecast
+Aberração cromática	Chromatic aberration
+Alcance da luz indireta	Indirect light range
+Alcance das sombras	Shadow distance
+Aumento de escala	Upscaling
+Bordas escurecidas	Vignette
+Desfoque ao mirar	Aiming blur
+Desfoque de movimento	Motion blur
+Detalhe a distância	Detail at a distance
+Detalhe da geometria	Geometry detail
+Detalhe das sombras	Shadow detail
+Detalhe dos modelos	Model detail
+Detalhe dos objetos	Object detail
+Detalhe dos rostos	Face detail
+Distorção da lente	Lens distortion
+Distância da grama	Grass distance
+Distância da vegetação	Foliage distance
+Distância de visão	View distance
+Escala dinâmica	Dynamic scale
+Espelhos	Mirrors
+Filtro das sombras	Shadow filter
+Física da água	Water physics
+Geometria	Geometry
+Granulado	Film grain
+Iluminação	Lighting
+Iluminação global	Global illumination
+Luz na pele	Light on skin
+Luz volumétrica	Volumetric light
+Luzes e sombras locais	Local lights and shadows
+Marcas nas superfícies	Surface marks
+Materiais	Materials
+NVIDIA Reflex	NVIDIA Reflex
+Nuvens	Clouds
+Nuvens e névoa	Clouds and fog
+Névoa	Fog
+Névoa e fumaça	Fog and smoke
+Objetos de alta fidelidade	High-fidelity objects
+Oclusão de ambiente	Ambient occlusion
+Oclusão e luz indireta	Occlusion and indirect light
+Oclusão em resolução cheia	Full-resolution occlusion
+Partículas	Particles
+Path tracing	Path tracing
+Pelos	Fur
+Precisão das cores	Color precision
+Profundidade de campo	Depth of field
+Pós-processamento	Post-processing
+Qualidade geral	Overall quality
+Quantidade de pessoas	Crowd density
+Ray tracing	Ray tracing
+Reflexos	Reflections
+Reflexos da lente	Lens flare
+Reflexos da água	Water reflections
+Reflexos dinâmicos	Dynamic reflections
+Reflexos locais	Local reflections
+Reflexos na tela	Screen-space reflections
+Refração	Refraction
+Refração da água	Water refraction
+Relevo das superfícies	Surface relief
+Resolução das sombras	Shadow resolution
+Resolução dinâmica	Dynamic resolution
+Sombras	Shadows
+Sombras da grama	Grass shadows
+Sombras de contato	Contact shadows
+Sombras distantes	Distant shadows
+Sombras do sol	Sun shadows
+Sombras locais	Local shadows
+Sombras suaves	Soft shadows
+Suavização MSAA	MSAA smoothing
+Suavização TAA	TAA smoothing
+Terreno	Terrain
+Tesselação	Tessellation
+Tesselação das árvores	Tree tessellation
+Texturas	Textures
+Vegetação	Foliage
+Volumetria	Volumetrics
+Volumetria em resolução cheia	Full-resolution volumetrics
+Água	Water
+Árvores	Trees
+Nada para mudar aqui	Nothing to change here
+ajuste vale a pena	setting is worth changing
+ajustes valem a pena	settings are worth changing
