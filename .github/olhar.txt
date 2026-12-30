@@ -453,6 +453,12 @@ day:w=1920:h=1040 pt
 bench pt
 machine pt
 
+# escolhas em aberto
+advice:jeito-advice=b:h=1700:x2 pt
+cams:jeito-cams=b:h=1300:x2 pt
+settings:areas:jeito-areas=b:h=2000:x2 pt
+cloak:h=1500:x2 pt
+
 # capa
 capa:recado:fazendo:avisa
 capa pt
@@ -476,7 +482,6 @@ cloak:light:h=1500 pt
 cloak:preta:h=1000 pt
 cloak:descanso:open:camera:depois:h=2400
 cloak:descanso:h=1500 pt
-cloak:x2:h=1500 pt
 cloak:descanso:mede:senha:h=1500 pt
 cloak:vazio:open:h=2000 pt
 cloak:falha:open:h=2000 pt
@@ -556,7 +561,6 @@ advice:falha:x2 pt
 advice:lendo:x2 pt
 advice:muitos:h=1700:x2 pt
 advice:jeito-advice=b:x2
-advice:jeito-advice=b:h=1700:x2 pt
 advice:jeito-advice=b:light:h=1700:x2 pt
 advice:jeito-advice=b:w=900:h=1700:x2 pt
 advice:jeito-advice=b:w=900:h=620:x2 pt
@@ -677,33 +681,29 @@ net:vazio:s520:x2
 
 # rede, câmeras e hoje
 cams:foco=evento:h=1200:x2
+cams:light:h=1200 pt
+cams:foco=nova:h=1400 pt
 cams:h=1200:x2 pt
-cams:foco=caminho:h=1200 pt
+cams:foco=caminho:h=1200:x2 pt
+cams:foco=busca:h=1400 pt
 cams:foco=vistos:h=1200 pt
 cams:foco=nada:h=1200 pt
+cams:foco=quieto:h=1200 pt
 cams:foco=fora:h=1200 pt
+cams:foco=arrumar:h=1400 pt
+cams:foco=semplanta:h=1200 pt
 cams:foco=ajuste:h=1700 pt
 cams:foco=grande:h=1200 pt
 cams:foco=evento:light:h=1200 pt
-cams:foco=evento:w=900:h=1700 pt
-cams:foco=evento:w=1920:h=1040 pt
-cams:muitos:h=1700 pt
+cams:foco=evento:w=900:h=1900 pt
+cams:foco=evento:w=1920:h=1200 pt
+cams:w=1920:h=1040 pt
+cams:muitos:h=1700:x2 pt
 cams:muitos:foco=evento:h=1700 pt
+cams:muitos:foco=evento:w=1920:h=1700 pt
+cams:lendo:h=1200 pt
 cams:falha:h=1200 pt
 cams:vazio:h=1200 pt
-cams:jeito-cams=b:foco=caminho:h=1400:x2
-cams:jeito-cams=b:h=1400:x2 pt
-cams:jeito-cams=b:foco=busca:h=1500 pt
-cams:jeito-cams=b:foco=arrumar:h=1400 pt
-cams:jeito-cams=b:foco=semplanta:h=1400 pt
-cams:jeito-cams=b:foco=quieto:h=1200 pt
-cams:jeito-cams=b:foco=fora:h=1200 pt
-cams:jeito-cams=b:foco=caminho:light:h=1400 pt
-cams:jeito-cams=b:foco=caminho:w=900:h=1900 pt
-cams:jeito-cams=b:foco=caminho:w=1920:h=1400 pt
-cams:jeito-cams=b:muitos:h=1700 pt
-cams:jeito-cams=b:muitos:foco=evento:h=1700 pt
-cams:jeito-cams=b:falha:h=1200 pt
 net:h=1700:x2
 net:aba=2:foco=canal:h=1700:x2 pt
 net:foco=normal:h=1500:x2 pt
