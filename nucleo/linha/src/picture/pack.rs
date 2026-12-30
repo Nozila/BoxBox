@@ -78,7 +78,7 @@ impl Bits {
 }
 
 /// Packed as zlib does. What does not become smaller, like noise, goes as it is.
-pub(super) fn zip(raw: &[u8]) -> Vec<u8> {
+pub(crate) fn zip(raw: &[u8]) -> Vec<u8> {
     let mut out = Bits { b: vec![0x78, 0x01], had: 0, many: 0 };
     // One block, the last one, with the known names.
     out.put(0b011, 3);

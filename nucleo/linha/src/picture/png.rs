@@ -171,6 +171,20 @@ pub(super) fn unzip(b: &[u8], size: usize) -> Option<Vec<u8>> {
     }
     let mut bits = Bits { b, at: 2, had: 0, many: 0 };
     let mut out = Vec::with_capacity(size);
+    unpack(&mut bits, &mut out, size)?;
+    let sum = big(b, bits.at)?;
+    (out.len() == size && adler(&out) as usize == sum).then_some(out)
+}
+
+/// The same when nobody told how many bytes there are: up to `most` of them, and what came before the place where it is broken.
+pub(crate) fn loose(b: &[u8], most: usize) -> Vec<u8> {
+    let mut out = Vec::new();
+    let _ = unpack(&mut Bits { b, at: 2, had: 0, many: 0 }, &mut out, most);
+    out
+}
+
+fn unpack(bits: &mut Bits, out: &mut Vec<u8>, size: usize) -> Option<()> {
+    let b = bits.b;
     loop {
         let last = bits.take(1)? == 1;
         match bits.take(2)? {
@@ -188,20 +202,18 @@ pub(super) fn unzip(b: &[u8], size: usize) -> Option<Vec<u8>> {
             1 => {
                 let long = |i: u16| match i { 0..=143 => 8, 144..=255 => 9, 256..=279 => 7, _ => 8 };
                 let all: Vec<u8> = (0..288).map(long).collect();
-                block(&mut bits, &mut out, size, &Names::new(&all)?, &Names::new(&[5; 30])?)?;
+                block(bits, out, size, &Names::new(&all)?, &Names::new(&[5; 30])?)?;
             }
             2 => {
-                let (letters, places) = names(&mut bits)?;
-                block(&mut bits, &mut out, size, &letters, &places)?;
+                let (letters, places) = names(bits)?;
+                block(bits, out, size, &letters, &places)?;
             }
             _ => return None,
         }
         if last {
-            break;
+            return Some(());
         }
     }
-    let sum = big(b, bits.at)?;
-    (out.len() == size && adler(&out) as usize == sum).then_some(out)
 }
 
 /// The names that a block brings with it, that are themselves written with other names.

@@ -15,6 +15,7 @@ use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
 use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
+use boxbox_linha::pdf;
 use boxbox_linha::playing::Games;
 use boxbox_linha::screen::Reader;
 use boxbox_linha::web::Web;
@@ -28,6 +29,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
+  boxbox-linha le <arquivo.pdf>          o que está escrito nele, até 30 páginas
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
   boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
   boxbox-linha --versao                  a versão dele
@@ -165,6 +167,22 @@ fn does(request: &str, only_plan: bool) -> End {
     end
 }
 
+/// What a file says. It is only read here, and nothing of it leaves the computer.
+fn reads(file: &str) -> End {
+    let size = match std::fs::metadata(file) {
+        Ok(m) if m.is_file() => m.len(),
+        Ok(_) => return no("Isso não é um arquivo."),
+        Err(e) => return no(&format!("Não consegui abrir esse arquivo: {e}")),
+    };
+    if size > pdf::BIGGEST {
+        return no("O arquivo é grande demais: passa de 40 MB.");
+    }
+    match std::fs::read(file).map_err(|e| format!("Não consegui ler esse arquivo: {e}")).and_then(|b| pdf::read(&b)) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
+}
+
 fn screen(seconds: u64) -> End {
     if seconds > 0 {
         eprintln!("Ponha na frente a janela que eu devo ler. Leio em {seconds} s.");
@@ -283,6 +301,7 @@ fn main() -> ExitCode {
     let end = match args.split_first() {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
+        Some((what, rest)) if what == "le" && !rest.is_empty() => reads(&rest.join(" ")),
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
         Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),

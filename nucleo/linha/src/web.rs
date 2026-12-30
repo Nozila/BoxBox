@@ -200,7 +200,7 @@ fn charset(said: &str) -> Option<String> {
 }
 
 /// A letter of the old western pages: the ones of Latin 1, and the marks that Windows put where it has nothing.
-fn western(b: u8) -> char {
+pub(crate) fn western(b: u8) -> char {
     const MARKS: [char; 32] = [
         '€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8D}', 'Ž', '\u{8F}', '\u{90}', '‘', '’', '“', '”', '•', '–',
         '—', '˜', '™', 'š', '›', 'œ', '\u{9D}', 'ž', 'Ÿ',
