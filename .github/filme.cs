@@ -24,7 +24,7 @@ public static class Filme
     public static string Prepara()
     {
         SetProcessDPIAware(); Mode m = new Mode(), best = new Mode(); for (int i = 0; ; i++) { m.Size = (short)Marshal.SizeOf(typeof(Mode)); if (!EnumDisplaySettingsW(null, i, ref m)) break; if (m.Bits == 32 && m.W <= 1920 && m.H <= 1080 && (long)m.W * m.H >= (long)best.W * best.H) best = m; }
-        int r = best.W == 0 ? -9 : ChangeDisplaySettingsW(ref best, 0); Set(0x1043, 0, new IntPtr(1), 3); int on; Get(0x1042, 0, out on, 0); SetCursorPos(2, 2); IntPtr box = FindWindowW("#32770", "System Properties"); if (box != IntPtr.Zero) PostMessageW(box, 0x10, IntPtr.Zero, IntPtr.Zero); /* a notice of the borrowed computer itself */ Thread.Sleep(1500);
+        int r = best.W == 0 ? -9 : ChangeDisplaySettingsW(ref best, 0); Set(0x1043, 0, new IntPtr(1), 3); int on; Get(0x1042, 0, out on, 0); SetCursorPos(2, 2); for (int i = 0; i < 8; i++) { foreach (string t in new string[] { "System Properties", "Performance Options" }) { IntPtr box = FindWindowW("#32770", t); if (box != IntPtr.Zero) PostMessageW(box, 0x10, IntPtr.Zero, IntPtr.Zero); } Thread.Sleep(250); } /* notices of the borrowed computer itself, one behind the other */ Thread.Sleep(1500);
         return "tela " + GetSystemMetrics(0) + " x " + GetSystemMetrics(1) + " a " + best.Hz + " Hz (" + r + "), animações do Windows " + (on != 0 ? "ligadas" : "desligadas");
     }
     /// marks: the file where the program tells when it did each thing, or null to count from the start of the program.
