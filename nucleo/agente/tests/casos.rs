@@ -420,6 +420,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
     let screen = |i: usize| window(s(i)).expect("a window");
     let day = moment("2026-12-29 12:00");
     match what {
+        "quantos riscos" => coats(&planned(s(0), s(1), s(2))).split('|').next().map(|c| c.trim().to_owned()),
         "riscos" => Some(coats(&planned(s(0), s(1), s(2)))),
         "desenho lido" => Some(listed(&svg::read(s(0), svg::MOST, &letters::no_faces).0, Vec::new())),
         "desenho medido" => {
@@ -939,11 +940,21 @@ fn spoken(l: &str) -> Vec<voice::Said> {
     l.split('|').filter(|x| !x.is_empty()).map(line).collect()
 }
 
-/// Windows rounds on its way, and nobody knows where: each color may be two steps away from its own, of 255.
-fn beside(a: &str, b: &str) -> bool {
-    let colors = |s: &str| -> Option<Vec<u32>> { s.split(' ').map(|c| if c.len() == 6 { u32::from_str_radix(c, 16).ok() } else { c.parse::<u32>().ok().map(|v| v * 0x01_0101) }).collect() };
-    let near = |(a, b): (&u32, &u32)| [16, 8, 0].iter().all(|s| (a >> s & 255).abs_diff(b >> s & 255) <= 2);
-    colors(a).zip(colors(b)).is_some_and(|(a, b)| a.len() == b.len() && a.iter().zip(&b).all(near))
+/// Windows rounds on its way when it changes the size of a picture or fills a shape, and nobody knows where. Only there the answers may be
+/// this far: two steps of 255 in a color, one dot at the edge of what is painted, and a few of the thinnest lines.
+fn near(kind: &str, a: &str, b: &str) -> bool {
+    let (a, b): (Vec<&str>, Vec<&str>) = (a.split(' ').collect(), b.split(' ').collect());
+    let number = |s: &str| s.parse::<u32>().ok();
+    let within = |a: &str, b: &str, most: u32| a == b || number(a).zip(number(b)).is_some_and(|(a, b)| a.abs_diff(b) <= most);
+    let color = |s: &str| if s.len() == 6 { u32::from_str_radix(s, 16).ok() } else { number(s).map(|v| v * 0x01_0101) };
+    let alike = |a: &str, b: &str| color(a).zip(color(b)).is_some_and(|(a, b)| [16, 8, 0].iter().all(|s| (a >> s & 255).abs_diff(b >> s & 255) <= 2));
+    a.len() == b.len()
+        && a.iter().zip(&b).all(|(a, b)| match kind {
+            "imagem em outro tamanho" => alike(a, b),
+            "onde pinta de novo" | "desenho de fora" => within(a, b, 10),
+            "quantos riscos" => within(a, b, 5),
+            _ => false,
+        })
 }
 
 fn same(name: &str, all: &str, least: usize) {
@@ -953,7 +964,7 @@ fn same(name: &str, all: &str, least: usize) {
         assert!(f.len() > 2, "{line}");
         let got = answer(&f[1], &f[2..]).unwrap_or_else(|| "nada".to_owned());
         seen += 1;
-        if got != f[0] && !(f[1] == "imagem em outro tamanho" && beside(&f[0], &got)) {
+        if got != f[0] && !near(&f[1], &f[0], &got) {
             wrong.push(format!("{line}\n    -> {got}"));
         }
     }

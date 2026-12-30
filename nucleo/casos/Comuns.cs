@@ -121,6 +121,7 @@ namespace BoxBox
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
                     }
+                case "quantos riscos": return Coats_(Planned_(a(0), a(1), a(2))).Split('|')[0].Trim();
                 case "riscos": return Coats_(Planned_(a(0), a(1), a(2)));
                 case "desenho lido": { SizeF z; return Listed_(Artist.Read(a(0), out z), new List<string>()); }
                 case "desenho medido": { SizeF z; List<string> notes = new List<string>(); List<Artist.Shape> l = Measured_(a(0), a(1), notes, out z); return Listed_(l, notes); }
