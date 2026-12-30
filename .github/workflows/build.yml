@@ -25,6 +25,9 @@ jobs:
             if ($p.ExitCode) { $bad++ }
           }
           if ($bad) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 1 }
+      - uses: actions/upload-artifact@v7 # before the pictures, so that a failure can be read at once
+        if: always()
+        with: { name: relatorios, path: 'relatorio-*.txt', retention-days: 3, if-no-files-found: ignore }
       - name: Tudo no mesmo processo
         shell: powershell
         run: |
