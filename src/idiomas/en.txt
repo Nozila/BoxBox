@@ -10122,11 +10122,6 @@ Até a internet	To the internet
 Ida e volta até o outro lado, na mediana. É o que se sente em jogo e chamada.	There and back to the other side, median. It is what you feel in games and calls.
 Até o roteador	To the router
 Ida e volta dentro de casa. Alto aqui é Wi-Fi ou cabo, e não o provedor.	There and back inside the house. High here means Wi-Fi or cable, not the provider.
-Perdidos em 5 min	Lost in 5 min
-Perdidos em 24 h	Lost in 24 h
-Perguntas que ficaram sem resposta.	Questions that got no answer.
-Oscilação	Jitter
-Quanto uma resposta difere da anterior, na média. É o que picota chamada e jogo.	How much one answer differs from the one before, on average. It is what makes calls and games choppy.
 Nomes (DNS)	Names (DNS)
 Quanto o servidor de nomes leva para dizer onde fica um site.	How long the name server takes to say where a site is.
 Tempo de resposta até o roteador e até a internet	Response time to the router and to the internet
@@ -10135,23 +10130,19 @@ Roteador, 	Router,
 Internet, procurando quem responda	Internet, looking for someone who answers
 Internet: ninguém lá fora responde a este teste	Internet: nobody out there answers this test
 Internet, medida até o DNS em uso, 	Internet, measured to the DNS in use, 
-Internet, medida até a primeira máquina do provedor, 	Internet, measured to the provider's first machine, 
 Medindo…	Measuring…
 Parado às 	Paused at 
 Medido às 	Measured at 
 Há {0} min	{0} min ago
-Nenhuma queda nas {0} vezes que olhei desde ontem.	No drops in the {0} times I looked since yesterday.
 1 queda	1 drop
  quedas	 drops
 nem o roteador respondeu	not even the router answered
 só a internet	only the internet
 Copiar para o provedor	Copy for the provider
-Quedas medidas neste computador nas últimas 24 horas:	Drops measured on this computer in the last 24 hours:
 o roteador respondeu e a internet não	the router answered and the internet did not
 Hora da medida	Time of the measurement
 Sinal do Wi-Fi	Wi-Fi signal
 Cabo	Cable
-Canal 	Channel 
 A velocidade que a placa e o roteador combinaram agora. A da internet é outra, e quase sempre menor.	The speed the card and the router agreed on now. The internet's is another, and almost always lower.
 Quanto mais perto de −30, mais forte. Abaixo de −70 a conexão começa a falhar.	The closer to −30, the stronger. Below −70 the connection starts to fail.
 Força do sinal	Signal strength
@@ -10230,23 +10221,6 @@ Ainda não medi este	Not measured yet
 Não responde a esse tipo de pergunta, ou está dormindo. 	It does not answer this kind of question, or it is asleep. 
 Primeira vez 	First time 
 , última 	, last 
-Medindo o tráfego…	Measuring the traffic…
-1 programa conectado	1 program connected
- programas conectados	 programs connected
-Aparelhos ainda não vistos	Devices not seen yet
-UPnP sem resposta	UPnP does not answer
-1 porta aberta para fora	1 port open to the outside
- portas abertas para fora	 ports open to the outside
-Endereço não informado	Address not given
-Nomes (DNS) em 	Names (DNS) in 
-Sem resposta agora	No answer right now
-Roteador sem resposta	Router does not answer
-Conectada há 	Connected for 
-Responde agora	Answers now
-Tempo até o roteador	Time to the router
-Tempo até a internet	Time to the internet
-Sem quem responda	Nobody answers
-% perdidos	% lost
 , oscila 	, jitter 
 Placa de exemplo	Example card
 sem resposta	no answer
@@ -10270,7 +10244,6 @@ Comandos à distância	Remote commands
 Acertar o relógio	Setting the clock
 Steam em casa	Steam at home
 Aparelhos inteligentes	Smart devices
-Pôr no lugar principal	Put in the main place
 O que você pediu	What you asked for
 Não era o que você pediu	Not what you asked for
 Ajustar o aviso de 	Adjust the alert of 
@@ -10284,14 +10257,6 @@ Guarda foto e vídeo	Keeps photo and video
  e avisa só aqui.	 and alerts only here.
  e manda a foto ao celular.	 and sends the photo to the phone.
  e avisa no celular, sem foto.	 and alerts on the phone, without the photo.
-Voltar ao vivo	Back to live
-Ocorrência anterior	Previous event
-Ocorrência seguinte	Next event
-Ajustar aviso	Adjust alert
-O dia de 	The day of 
-Nada se mexeu nas últimas 24 horas. O que acontecer aparece aqui, na hora certa.	Nothing moved in the last 24 hours. What happens shows up here, at its hour.
-Ligue o aviso para a foto do que acontecer aparecer aqui.	Turn the alert on so the photo of what happens shows up here.
- ocorrências	 events
 Não sabe o endereço?	Don't know the address?
 Câmeras na sua rede	Cameras on your network
 Na última olhada nenhuma câmera respondeu. Ligue a câmera e procure de novo.	In the last look no camera answered. Turn the camera on and search again.
@@ -10336,9 +10301,7 @@ Sinal forte	Strong signal
 Sinal médio	Medium signal
 Sinal fraco, a conexão falha	Weak signal, the connection fails
 Canal	Channel
-Velocidade combinada	Agreed speed
 Pacotes com defeito	Broken packets
-O canal {0} está mais livre: ouço {1} nele, contra {2} no seu.	Channel {0} is freer: I hear {1} on it, against {2} on yours.
 Entre os que todo roteador pode usar, nenhum está bem mais livre: não vale trocar.	Among the ones every router can use, none is much freer: not worth changing.
 Conto quantas redes ouço em cada canal e com que força. Os de 52 a 144 ficam de fora: neles um radar pode derrubar o Wi-Fi.	I count how many networks I hear on each channel and how loud. The ones from 52 to 144 are left out: there, a radar can drop the Wi-Fi.
 Sem medida	Not measured
@@ -10431,3 +10394,69 @@ Perdidos	Lost
 Quedas por dia	Drops per day
 Aparelho novo: 	New device: 
 {0} aparelhos novos: 	{0} new devices: 
+O canal {0} está mais livre. 	Channel {0} is freer. 
+A internet responde em {0}, pouco acima dos {1} de sempre. A diferença é pequena demais para se sentir.	The internet answers in {0}, slightly above the usual {1}. The difference is too small to feel.
+No {0} a rede vizinha mais forte chega a {1} dBm; no {2}, a {3}.	On {0} the loudest neighbor arrives at {1} dBm; on {2}, at {3}.
+Internet, até a primeira máquina do provedor, 	Internet, to the provider's first machine, 
+A comparação começa depois de um dia de medida.	The comparison starts after a day of measuring.
+Para ver	To review
+Para ver desse dia	To review from that day
+ sem imagem	 with no picture
+Tudo visto	All seen
+Nada espera por você. O que acontecer entra aqui, com o que você pediu primeiro.	Nothing waits for you. What happens shows up here, with what you asked for first.
+Marcar tudo como visto	Mark all as seen
+Já vistos	Already seen
+ avisa demais	 warns too much
+Na semana, {0} de {1} avisos dela foram por nada, pela sua resposta.	This week, {0} of its {1} alerts were for nothing, by your answers.
+Diminuir a sensibilidade	Lower the sensitivity
+Dizer o que importa	Say what matters
+Ajustar o aviso	Adjust the alert
+, durou 	, lasted 
+Agora, no mesmo lugar	Now, in the same place
+Por onde passou	Where it passed
+Em partes	In parts
+Visto	Seen
+Foi por nada	It was nothing
+Pôr de volta para ver	Put back to review
+Ver ao vivo	Watch live
+Sai da fila, e o próximo aparece.	It leaves the queue, and the next one shows up.
+Sem vigiar	Not watching
+As outras, agora	The others, now
+Procurar no que as câmeras viram	Search what the cameras saw
+Pessoas	People
+pessoa	person
+Veículos	Vehicles
+veículo	vehicle
+Animais	Animals
+animal	animal
+Procurar, como “pessoa com caixa” ou “portão”	Search, like “person with a box” or “gate”
+Nada com essas palavras. Só acho pelo assunto o que a IA descreveu; o resto, pela câmera e pela hora.	Nothing with those words. By subject I only find what the AI described; the rest, by camera and time.
+{0} resultado em {1} dias guardados	{0} result in {1} kept days
+{0} resultados em {1} dias guardados	{0} results in {1} kept days
+Escolher a imagem da planta	Choose the picture of the plan
+Esse arquivo não abriu como imagem.	That file did not open as a picture.
+Arrumar a planta	Arrange the plan
+Planta da casa	House plan
+Arraste cada câmera para o lugar dela. Toque em uma para virar para onde ela olha.	Drag each camera to its place. Tap one to turn it to where it looks.
+Ainda não sei onde cada câmera fica. Toque em Arrumar e arraste.	I don't know yet where each camera is. Tap Arrange and drag.
+sem imagem	no picture
+ para ver	 to review
+Arraste para mudar de lugar	Drag to move it
+Sem imagem agora	No picture now
+Ver o que espera nela	See what waits in it
+Virar para a esquerda	Turn left
+Virar para a direita	Turn right
+Usar uma imagem da planta	Use a picture of the plan
+Trocar a imagem	Change the picture
+Tirar a imagem	Remove the picture
+Pode ser uma foto de um desenho à mão. Ela fica só neste computador.	It can be a photo of a hand drawing. It stays only on this computer.
+Agora em todas	Now in all of them
+1 acontecimento para ver	1 event to review
+ acontecimentos para ver	 events to review
+, em todas	, in all of them
+Voltar para agora	Back to now
+. Passou por 	. Passed by 
+Nada se mexeu aqui	Nothing moved here
+Não estava vigiando	It was not watching
+A foto já foi apagada	The photo was already deleted
+Quarto	Bedroom

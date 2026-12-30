@@ -1,22 +1,43 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: a282e5d
-net:x2
-net:h=1700:x2 pt
-net:aba=1:foco=programas:h=1700:x2 pt
+net:h=1700:x2
 net:aba=2:foco=canal:h=1700:x2 pt
 net:foco=dia:h=1700 pt
-net:foco=semana:h=1700:x2 pt
-net:foco=wifi:h=1000:x2 pt
-net:foco=provedor:h=1000 pt
-net:light:h=1700 pt
-net:w=900:h=620 pt
-net:w=900:h=2300 pt
-net:w=1920:h=1040 pt
-net:vazio:h=1500 pt
-net:vazio:aba=2:h=1500 pt
 net:lendo:h=1500 pt
 net:falha:h=1500 pt
 net:muitos:h=2100 pt
 net:foco=semrede:h=1500 pt
 net:foco=cabo:h=1200 pt
 net:foco=permissao:h=1200 pt
+net:foco=provedor:h=1000 pt
+net:w=900:h=620 pt
+net:w=900:h=1700 pt
+cams:jeito=a:foco=evento:h=1200:x2
+cams:jeito=a:h=1200:x2 pt
+cams:jeito=a:foco=caminho:h=1200 pt
+cams:jeito=a:foco=vistos:h=1200 pt
+cams:jeito=a:foco=nada:h=1200 pt
+cams:jeito=a:foco=fora:h=1200 pt
+cams:jeito=a:foco=ajuste:h=1700 pt
+cams:jeito=a:foco=grande:h=1200 pt
+cams:jeito=a:foco=evento:light:h=1200 pt
+cams:jeito=a:foco=evento:w=900:h=1700 pt
+cams:jeito=a:foco=evento:w=1920:h=1040 pt
+cams:jeito=a:muitos:h=1700 pt
+cams:jeito=a:muitos:foco=evento:h=1700 pt
+cams:jeito=a:falha:h=1200 pt
+cams:jeito=a:vazio:h=1200 pt
+cams:jeito=b:foco=caminho:h=1400:x2
+cams:jeito=b:h=1400:x2 pt
+cams:jeito=b:foco=busca:h=1500 pt
+cams:jeito=b:foco=arrumar:h=1400 pt
+cams:jeito=b:foco=semplanta:h=1400 pt
+cams:jeito=b:foco=quieto:h=1200 pt
+cams:jeito=b:foco=fora:h=1200 pt
+cams:jeito=b:foco=caminho:light:h=1400 pt
+cams:jeito=b:foco=caminho:w=900:h=1900 pt
+cams:jeito=b:foco=caminho:w=1920:h=1040 pt
+cams:jeito=b:muitos:h=1700 pt
+cams:jeito=b:muitos:foco=evento:h=1700 pt
+cams:jeito=b:falha:h=1200 pt
+day:x2

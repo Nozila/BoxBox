@@ -12,7 +12,7 @@ namespace BoxBox
     /// What a busy line does to the answers. Extra: how many milliseconds more than with it at rest.
     sealed class Burden { public double Extra, Rate; public DateTime At; }
     /// The channel in use against the best one of the same band.
-    sealed class Lane_ { public int Own, Best, OwnRivals, BestRivals; public bool Move; }
+    sealed class Lane_ { public int Own, Best, OwnRivals, BestRivals, OwnLoud, BestLoud; /* the loudest of the others, in dBm */ public bool Move; }
 
     /// The conclusions of the network, made only of what was measured. Nothing here knows any brand, plan or price: the measure of each network is itself.
     static class Doctor_
@@ -51,15 +51,15 @@ namespace BoxBox
         }
 
         /// How crowded a place of the air is. Who is loud and in the very same place counts whole; in 5 GHz, who is in the same block of 80 MHz counts half.
-        static double Crowd(List<Radio_> l, int channel, bool low, out int rivals)
+        static double Crowd(List<Radio_> l, int channel, bool low, out int rivals, out int loud)
         {
-            double sum = 0; rivals = 0; foreach (Radio_ r in l) { if (r.Mine || r.Mhz < 3000 != low || r.Mhz >= 5925) continue; double over = low ? Math.Max(0, 1 - Math.Abs(r.Channel - channel) / 5.0) : r.Channel == channel ? 1 : Block(r.Channel) == Block(channel) ? .5 : 0; if (over <= 0) continue; rivals++; sum += over * Math.Max(0, Math.Min(1.2, (r.Rssi + 95) / 50.0)); } return sum;
+            double sum = 0; rivals = 0; loud = -100; foreach (Radio_ r in l) { if (r.Mine || r.Mhz < 3000 != low || r.Mhz >= 5925) continue; double over = low ? Math.Max(0, 1 - Math.Abs(r.Channel - channel) / 5.0) : r.Channel == channel ? 1 : Block(r.Channel) == Block(channel) ? .5 : 0; if (over <= 0) continue; rivals++; loud = Math.Max(loud, r.Rssi); sum += over * Math.Max(0, Math.Min(1.2, (r.Rssi + 95) / 50.0)); } return sum;
         }
         static int Block(int c) { return c < 149 ? (c - 36) / 16 : 100 + (c - 149) / 16; }
         /// Only the channels every router may use: from 52 to 144 a radar makes it leave, and the Wi-Fi drops. null in 6 GHz, which is still empty, and when ours is not among them.
         internal static Lane_ Lane(List<Radio_> l)
         {
-            Radio_ own = l == null ? null : l.Find(delegate(Radio_ r) { return r.Mine; }); if (own == null || own.Mhz >= 5925) return null; bool low = own.Mhz < 3000; int n; Lane_ r_ = new Lane_ { Own = own.Channel, Best = own.Channel }; double mine = Crowd(l, own.Channel, low, out n), best = mine; r_.OwnRivals = r_.BestRivals = n; foreach (int c in low ? new int[] { 1, 6, 11 } : new int[] { 36, 40, 44, 48, 149, 153, 157, 161 }) { double v = Crowd(l, c, low, out n); if (v < best - .001) { best = v; r_.Best = c; r_.BestRivals = n; } } r_.Move = mine - best >= .35; if (!r_.Move) { r_.Best = r_.Own; r_.BestRivals = r_.OwnRivals; } return r_;
+            Radio_ own = l == null ? null : l.Find(delegate(Radio_ r) { return r.Mine; }); if (own == null || own.Mhz >= 5925) return null; bool low = own.Mhz < 3000; int n, loud; Lane_ r_ = new Lane_ { Own = own.Channel, Best = own.Channel }; double mine = Crowd(l, own.Channel, low, out n, out loud), best = mine; r_.OwnRivals = r_.BestRivals = n; r_.OwnLoud = r_.BestLoud = loud; foreach (int c in low ? new int[] { 1, 6, 11 } : new int[] { 36, 40, 44, 48, 149, 153, 157, 161 }) { double v = Crowd(l, c, low, out n, out loud); if (v < best - .001) { best = v; r_.Best = c; r_.BestRivals = n; r_.BestLoud = loud; } } r_.Move = mine - best >= .35; if (!r_.Move) { r_.Best = r_.Own; r_.BestRivals = r_.OwnRivals; } return r_;
         }
     }
 }
