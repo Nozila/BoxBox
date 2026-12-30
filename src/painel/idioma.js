@@ -163,6 +163,8 @@ const EN = {
   " de ": " of ",
   "Ver o resultado": "See the result",
   "Faz sozinho": "Done by itself",
+  "Paradas": "Stopped",
+  "Feitas": "Finished",
   "Já sei fazer": "I already know how",
   " passo": " step",
   " passos": " steps",
