@@ -10690,4 +10690,7 @@ placa a 	graphics card at
 E mais {0} partidas na conta	And {0} more sessions counted
 queda em 30 dias	crash in 30 days
 quedas em 30 dias	crashes in 30 days
-em que ajuda	where it helps
+em que pode agir	where it can act
+Marcado: {0} a 82 °C ou mais.	Marked: {0} at 82 °C or more.
+Todos os conselhos	All tips
+Não abriu agora	Did not open now
