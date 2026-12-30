@@ -57,7 +57,7 @@ namespace BoxBox
         }
 
         // ---- the page
-        static string TrialName_(Rerun r) { return r.When.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture) + (r.List_ == "" ? "" : ", " + r.List_.Replace("laboratorio-", Lang.T("lista "))); }
+        static string TrialName_(Rerun r) { return r.When.ToString(Lang.F("dd/MM HH:mm"), Lang.Culture) + (r.List_ == "" ? "" : ", " + r.List_.Replace("laboratorio-exemplo", Lang.T("lista de exemplo")).Replace("laboratorio-", Lang.T("lista "))); }
         static string Verdict_(string s) { return s == "certo" ? Lang.T("Certo") : s == "falso" ? Lang.T("Pronto falso") : s == "errado" || s == "quase" ? Lang.T("Errado") : s == "agora" ? Lang.T("Acontecendo agora") : s == "parado" ? Lang.T("Parou no meio") : Lang.T("Não contou"); }
         static string VerdictSign_(string s) { return s == "certo" ? "\uE73E" : s == "falso" ? "\uE7BA" : s == "errado" || s == "quase" ? "\uE711" : s == "agora" ? "\uE768" : s == "parado" ? "\uE71A" : "\uE738"; }
         static string VerdictInk_(string s) { return s == "certo" ? "Good" : s == "falso" ? "Bad" : s == "errado" || s == "quase" ? "Hot" : "SoftText"; }
