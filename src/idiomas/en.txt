@@ -2474,7 +2474,7 @@ O que tem de bom	What's good about it
 O que tenho hoje?	What do I have today?
 O que vai para 	What goes to 
 O que vale quando o jogo pede uma taxa menor.	What applies when the game asks for a lower rate.
-O que você deixar marcado aqui ele faz sozinho, com o Box Box perto do relógio.	What you schedule here gets done on its own, as long as Box Box is near the clock.
+O que você deixar marcado aqui eu faço sozinho, enquanto estiver perto do relógio.	What you schedule here I do on my own, as long as I'm near the clock.
 O que você pedir a ela vai para esse endereço.	What you ask it goes to that address.
 O que você precisa?	What do you need?
 O que você quer que eu faça?	What do you want me to do?
@@ -2814,7 +2814,7 @@ Quando o programa não descreve o que tem na tela, e a cada passo enquanto eu gu
 Quando quiser, peça outro código.	Whenever you want, ask for another code.
 Quando um jogo abre	When a game opens
 Quando um pedido dá certo com a inteligência artificial, eu guardo o caminho. Na próxima vez, repito sem ela, em segundos.	When a request works with artificial intelligence, I remember the steps. Next time I repeat them without AI, in seconds.
-Quando um pedido na tela dá certo, ele guarda o caminho. Depois repete em segundos, sem gastar IA, e adapta para pedidos parecidos.	When a request on the screen works, it saves the steps. Later it repeats them in seconds, without using AI, and adapts them to similar requests.
+Quando um pedido na tela dá certo, eu guardo o caminho. Depois repito em segundos, sem gastar IA, e adapto para pedidos parecidos.	When a request on the screen works, I save the steps. Later I repeat them in seconds, without using AI, and adapt them to similar requests.
 Quando um problema acabar, ele fica nesta lista com o antes e o depois.	When a problem ends, it stays in this list with the before and after.
 Quanto deu a farmácia? Põe numa planilha	How much was the pharmacy? Put it in a spreadsheet
 Quanto está o dólar?	How much is the dollar?
@@ -7249,9 +7249,9 @@ Continuar de onde parou	Continue from where it stopped
 Continua	Continue
 Responder	Answer
 Pedir de novo	Ask again
-Peça e ele faz sozinho	Ask and it does it for you
+Peça e eu faço sozinho	Ask and I do it on my own
 Trabalhos longos, em segundo plano. Cada ponto é conferido antes de terminar.	Long jobs, in the background. Each point is checked before it finishes.
-Os caminhos que ele guardou e repete em segundos, sem gastar IA.	Routines it saved and replays in seconds, without using AI.
+Os caminhos que eu guardei e repito em segundos, sem gastar IA.	The steps I saved and repeat in seconds, without using AI.
 Nada ainda	Nothing yet
 tarefa	task
 tarefas	tasks
@@ -7266,8 +7266,8 @@ Apagar o teclado	Keyboard off
 Abrir um site	Open a site
 Nada marcado ainda	Nothing scheduled yet
 Peça ao lado, do seu jeito: todo dia às 8h me diz o tempo.	Ask here, your way: every day at 8 tell me the weather.
-Faça uma vez, em qualquer programa, e ele repete quando você pedir.	Do it once, in any program, and it repeats when you ask.
-O que ele já sabe fazer	What it already knows how to do
+Faça uma vez, em qualquer programa, e eu repito quando você pedir.	Do it once, in any program, and I repeat it when you ask.
+O que eu já sei fazer	What I already know how to do
 Organizar arquivos	Organize files
 Repete	Repeats
 Conte e ele lembra	Tell it and it remembers
@@ -8873,7 +8873,7 @@ Mandei 1 cópia	I moved 1 copy
 . Deixei as que já mudaram ou ficaram sem o original.	. I left the ones that changed since or whose original is gone.
 “desfaz os arquivos”	“undo the files”
 Não consegui gravar a lista do desfazer, então não mexi em nada.	I couldn't save the undo list, so I didn't touch anything.
-Ele separa os arquivos soltos por tipo ou por mês, na hora. Nunca apaga, nunca escreve por cima e desfaz tudo, mesmo depois de reiniciar.	Sorts loose files by type or month, right away. It never deletes or overwrites anything, and can undo it all, even after a restart.
+Eu separo os arquivos soltos por tipo ou por mês, na hora. Nunca apago, nunca escrevo por cima e desfaço tudo, mesmo depois de reiniciar.	I sort loose files by type or month, right away. I never delete or overwrite anything, and can undo it all, even after a restart.
 quando você chegar: 	when you arrive: 
 quando você voltar ao computador	when you're back at the computer
 quando um jogo abrir	when a game opens
@@ -9770,6 +9770,6 @@ Só escrevo	I only write
 Só pelo botão	Only by the button
 Voz do Windows	Windows voice
 Se a primeira parar, a próxima assume e a resposta diz por quê.	If the first one stops, the next takes over and the answer says why.
- o que a resposta precisa.	 what the answer needs.
+ o que a resposta precisa.	 is only what the answer needs.
 A sua pergunta, as mensagens recentes e, conforme o pedido, memórias, notas, gastos, agenda, o estado do computador ou um documento que você peça para ler. Áudio do microfone nunca vai.	Your question, the recent messages and, depending on the request, memories, notes, expenses, calendar, the state of the computer or a document you ask me to read. Microphone audio is never sent.
-Só vai para 	Only sent to 
+Só vai para 	What goes to 

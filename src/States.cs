@@ -65,11 +65,6 @@ namespace BoxBox
         }
         /// Two columns where the right one has nothing to say: the left one takes the whole width, and no hole stays beside it.
         static void Whole_(FrameworkElement left, bool whole) { Grid g = left.Parent as Grid; if (g != null) Grid.SetColumnSpan(left, whole ? Math.Max(1, g.ColumnDefinitions.Count) : 1); }
-        /// The card of what comes next leaves when nothing could be read, and the one to write in takes its place.
-        static void Alone_(FrameworkElement next, bool alone)
-        {
-            Border b = next.Parent as Border; Grid g = b == null ? null : b.Parent as Grid; if (g == null) return; b.Visibility = If(!alone); foreach (UIElement e in g.Children) if (e != b) { Grid.SetColumn(e, alone ? 0 : 2); Grid.SetColumnSpan(e, alone ? 3 : 1); }
-        }
         string keptFile, keptBy = ""; int keptAt; bool keeping;
         /// Who has the file that did not open, said when Windows knows. It is asked away from the window, again every ten seconds, and told is called when the answer is another one.
         string Keeper_(string file, Action told)
