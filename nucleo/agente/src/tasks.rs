@@ -124,7 +124,7 @@ pub struct World<'a> {
 
 const DAYNAME: &str = "(?:domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:-feira| feira)?s?";
 static WHEN: LazyLock<Rx> = LazyLock::new(|| {
-    Rx::new(&format!(r"(?:^|(?<= ))(?:tod[oa]s? (?:os |as )?(?:dias? (?:uteis|util|de semana)|dias? \d{{1,2}}(?: do mes)?|dias?|manhas?|tardes?|noites?|horas?|{DAYNAME}(?:(?: ,)? (?:e |e toda |e todo )?{DAYNAME})*)|diariamente|de segunda a (?:sexta|sabado)|(?:nos |aos )?(?:dias uteis|dias de semana|fins de semana|fim de semana)|de hora em hora|a cada (?:\d+ |uma? |duas |dois |tres |quatro |cinco |seis |dez |quinze |vinte |trinta |meia )?(?:minutos?|horas?|hora|dias?)) "))
+    Rx::new(&format!(r"(?:^|(?<= ))(?:tod[oa]s? (?:os |as )?(?:dias? (?:uteis|util|de semana)|dias? \d{{1,2}}(?: do mes)?|dias?(?: (?:de|a|pela) (?:manha|tarde|noite))?|manhas?|tardes?|noites?|horas?|{DAYNAME}(?:(?: ,)? (?:e |e toda |e todo )?{DAYNAME})*)|diariamente|de segunda a (?:sexta|sabado)|(?:nos |aos |todos os |todo )(?:dias uteis|dias de semana|fins de semana|fim de semana)|de hora em hora|a cada (?:\d+ |uma? |duas |dois |tres |quatro |cinco |seis |dez |quinze |vinte |trinta |meia )?(?:minutos?|horas?|hora|dias?)) "))
 });
 const WEEK: [&str; 7] = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 const POLITE: &str = r"(?i)^(?:eu quero que (?:voc[eê] )?|quero que (?:voc[eê] )?|preciso que (?:voc[eê] )?|voc[eê] |por favor,? )";
@@ -649,7 +649,7 @@ pub fn watch(text: &str, now: Moment) -> Option<Chore> {
     let u = u.get(0)?;
     let site = u.as_str().trim_end_matches('.');
     let rest = format!("{}{}", &text[..u.start()], &text[u.end()..]);
-    let quoted = rx!("[\"“]([^\"”]{2,80})[\"”]").caps(text).map(|m| group(&m, 1).to_owned());
+    let quoted = rx!(r#"["“]([^"”]{2,80})["”]"#).caps(text).map(|m| group(&m, 1).to_owned());
     let shown = || rx!(r"(?i)(?:aparecer|tiver|aparecerem|disser|mostrar)\s+(?:a palavra |o texto |escrito )?(.{2,60}?)(?:\s+(?:em|no|na|nesse|nessa|n[oa] p[aá]gina|n[oa] site)\s*)?$").caps(&rest).map(|m| group(&m, 1).trim().to_owned());
     let sought = quoted.or_else(shown);
     if sought.is_none() && !rx!(" (?:mudar|mude|mudanca|mudancas|atualizar|alterar|novidade|novidades|olho|vigia|vigie|monitora|monitore) ").hit(&all) {
@@ -761,7 +761,7 @@ fn asks(rest: &str, all: &str, able: &Able) -> bool {
     let l = words(rest);
     let told = l.first().is_some_and(|f| is_in(f, "eu ele ela a o os as eles elas nos tem fico vou estou tenho acordo trabalho jogo corro gasto e foi era"));
     !told
-        && !all.trim_end().ends_with('?')
+        && (reminder(rest).is_some() || !all.trim_end().ends_with('?'))
         && (reminder(rest).is_some() || (able.acts)(rest) || rx!("^(?:me |abr|toc|lig|deslig|apag|grav|resum|verific|confer|ve |veja|olh|busc|pesquis|procur|mostr|diz|diga|fal|cont|traz|traga|faz|faca|organiz|limp|como|quanto|quantos|qual|quais|o que|previsao|clima|tempo|cotacao|modo|ventoinha|noticias|envi|mand|coloc|poe|bot)").hit(&plain(rest)))
 }
 
@@ -847,16 +847,25 @@ pub fn told_to_ai(d: &Diary, now: Moment) -> String {
     if l.is_empty() { t("Nenhuma tarefa agendada.") } else { l }
 }
 
+/// Where the new hour begins to be said: after the last "para".
+fn name_end(about: &str) -> usize {
+    rx!(r"(?i)\b(?:para|pra|pras|pro)\b").all(about).last().and_then(|m| m.get(0)).map_or(0, |m| m.start())
+}
+
 /// The new hour of one that is there: "para as 9h", "para toda segunda às 10h", "para amanhã às 8h".
 fn moved(d: &mut Diary, about: &str, now: Moment) -> String {
     let blank = |l: &[Word]| l.iter().rposition(|w| !is_in(&w.n, "para pra pro as a o de do da no na")).map_or(0, |i| i + 1);
+    let mut dated = false;
     let (mut to, name) = if let Some((c, rest)) = schedule(about, now) {
         let l = read(&rest);
         (Some(c), join(&l, 0, blank(&l)))
     } else {
         let mut l = read(about);
         let (at, timed) = take(&mut l, now);
-        let to = at.filter(|_| timed).map(|at| Chore { once: Some(at), at: at.seconds_of_day() / 60, ..Chore::default() });
+        // "As 7" for something of every day is that hour, and not the next seven that comes.
+        let said = clock::time(&read(about)).map_or(0, |h| h.hour * 60 + h.minute);
+        let to = at.filter(|_| timed).map(|at| Chore { once: Some(at), at: said, ..Chore::default() });
+        dated = rx!(r"\b(?:hoje|amanha|depois|dia|em|daqui|domingo|segunda|terca|quarta|quinta|sexta|sabado)\b").hit(&plain(&about[name_end(about)..]));
         (to, join(&l, 0, blank(&l)))
     };
     let mut c = match same(d, &name) {
@@ -871,6 +880,8 @@ fn moved(d: &mut Diary, about: &str, now: Moment) -> String {
         // Only the hour was given, and the days stay as they were.
         (Some(_), None) if !c.often() => c.at = to.at,
         (Some(_), None) => return t("Essa tarefa se repete no mesmo dia. Diga de quanto em quanto tempo, por exemplo: a cada 2 horas."),
+        // Only the hour: the day stays as it was.
+        (Some(_), Some(had)) if !dated && had.midnight().plus(to.at * 60) > now => (c.at, c.once) = (to.at, Some(had.midnight().plus(to.at * 60))),
         (Some(at), Some(_)) if at <= now => return t("Esse horário já passou. Diga outro, e eu faço nele."),
         _ => (c.once, c.days, c.of, c.at, c.every) = (to.once, to.days, to.of, to.at, to.every),
     }
@@ -1105,6 +1116,12 @@ mod tests {
         let now = day(10, 0);
         says(&mut d, "toda segunda às 9h me lembra de pagar o aluguel", now);
         assert_eq!(says(&mut d, "muda a tarefa aluguel para as 14h30", now), "Mudei: me lembra de pagar o aluguel, toda segunda às 14:30. A próxima é segunda às 14:30.");
+        assert!(says(&mut d, "muda a tarefa aluguel para as 7h30", now).contains("toda segunda às 7:30"));
+        says(&mut d, "amanhã às 8h abre o YouTube", now);
+        assert!(says(&mut d, "muda a tarefa youtube para as 9h", now).contains("uma vez, amanhã às 9:00"));
+        assert!(says(&mut d, "muda a tarefa youtube para sexta às 10h", now).contains("uma vez, sexta às 10:00"));
+        assert!(says(&mut d, "apaga a tarefa youtube", now).starts_with("Apaguei"));
+        assert!(schedule("pesquisa hotéis para o fim de semana", now).is_none() && schedule("responde em 3 dias úteis", now).is_none());
         assert!(says(&mut d, "muda a tarefa do aluguel para todo dia 5 às 10h", now).contains("todo dia 5 às 10:00"));
         assert!(says(&mut d, "muda a tarefa aluguel", now).starts_with("Para quando?"));
         assert_eq!(says(&mut d, "muda a tarefa zebra para as 9h", now), "Não tenho essa tarefa.");

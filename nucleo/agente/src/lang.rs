@@ -129,7 +129,7 @@ mod tests {
     fn every_text_has_its_english_and_it_is_the_one_of_the_program_with_the_window() {
         let (theirs, own) = (read(include_str!("../../../src/idiomas/en.txt")), pairs());
         let mut all = others();
-        for s in [include_str!("tasks.rs"), include_str!("facts.rs"), include_str!("../../linha/src/crew.rs"), include_str!("chat.rs"), include_str!("clock.rs"), include_str!("diary.rs"), include_str!("cells.rs"), include_str!("cook.rs"), include_str!("craft.rs"), include_str!("gifts.rs"), include_str!("kit.rs"), include_str!("past.rs"), include_str!("prints.rs"), include_str!("shelf.rs"), include_str!("sums.rs"), include_str!("talk.rs"), include_str!("../../linha/src/drawer.rs"), include_str!("../../linha/src/errands.rs"), include_str!("../../linha/src/talker.rs"), include_str!("../../linha/src/book.rs"), include_str!("../../linha/src/home.rs"), include_str!("../../linha/src/starts.rs")] {
+        for s in [include_str!("goals.rs"), include_str!("tasks.rs"), include_str!("facts.rs"), include_str!("../../linha/src/crew.rs"), include_str!("chat.rs"), include_str!("clock.rs"), include_str!("diary.rs"), include_str!("cells.rs"), include_str!("cook.rs"), include_str!("craft.rs"), include_str!("gifts.rs"), include_str!("kit.rs"), include_str!("past.rs"), include_str!("prints.rs"), include_str!("shelf.rs"), include_str!("sums.rs"), include_str!("talk.rs"), include_str!("../../linha/src/drawer.rs"), include_str!("../../linha/src/errands.rs"), include_str!("../../linha/src/talker.rs"), include_str!("../../linha/src/book.rs"), include_str!("../../linha/src/home.rs"), include_str!("../../linha/src/starts.rs")] {
             all.extend(texts(s));
         }
         assert!(all.len() > 200, "{}", all.len());

@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
+use boxbox_agente::{agent, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gifts, goals, grain, hope, inquiry, keen, kit, landed, lang, letters, lists, method, mind, money, native, near, page, papers, parts, photo, preview, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -1067,6 +1067,10 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "tarefa marcada" => tasks::schedule(s(0), moment(s(1))).map(|(c, rest)| format!("{} | {} | {rest}", c.when(moment(s(1))), c.next.map_or(String::new(), |n| n.stamp()))),
         "uma vez só" => tasks::single(s(0), moment(s(1))).map(|(c, rest)| format!("{} | {rest}", c.next.map_or(String::new(), |n| n.stamp()))),
         "fica de olho" => tasks::watch(s(0), moment(s(1))).map(|c| format!("{} | {}", c.eye, c.write().get("Every").and_then(Json::number).unwrap_or(0.0))),
+        "pedido de meta" => goals::asked(s(0)),
+        "meta provada" => yes(goals::proven(s(0), s(1))),
+        "meta do mundo" => yes(goals::worldly(s(0))),
+        "metas" => goals::answer(s(1), &mut diary::Diary::default(), moment(s(0)), &|| true),
         "tarefas" => Some(tasked(&mut diary::Diary::default(), &mut moment(s(0)), s(1)).join(" ¦ ")),
         "tarefas na hora" => {
             let (from, mut d) = (moment(s(0)), diary::Diary::default());

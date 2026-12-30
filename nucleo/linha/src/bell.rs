@@ -1,12 +1,13 @@
 //! What was marked, told when its time comes. The clock is looked at every time and never counted: after the computer slept, what
 //! passed is told at once, with the hour it was for.
 use crate::book::Book;
-use crate::crew::idle;
+use crate::crew::{idle, rests};
 use crate::screen::tool;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::chat::summary;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Rung;
+use boxbox_agente::goals::{self, Goal};
 use boxbox_agente::tasks::{self, Chore};
 use std::collections::HashSet;
 use std::path::Path;
@@ -25,7 +26,7 @@ pub struct Bell {
     trouble: Option<String>,
     /// The tasks too, and the ones whose time has come. Without who does them, they are not even taken.
     does: bool,
-    due: Vec<Chore>,
+    due: (Vec<Chore>, Vec<Goal>),
     /// When it last looked for one that was cut in the middle.
     woke: Option<Moment>,
 }
@@ -40,7 +41,7 @@ pub struct Notice {
 
 impl Bell {
     pub fn new(book: Book) -> Bell {
-        Bell { book, grace: GRACE, rung: HashSet::new(), seen: None, next: None, trouble: None, does: false, due: Vec::new(), woke: None }
+        Bell { book, grace: GRACE, rung: HashSet::new(), seen: None, next: None, trouble: None, does: false, due: (Vec::new(), Vec::new()), woke: None }
     }
 
     /// The same, for who also does the tasks.
@@ -48,8 +49,8 @@ impl Bell {
         Bell { does: true, ..Bell::new(book) }
     }
 
-    /// The tasks whose time has come since the last time.
-    pub fn due(&mut self) -> Vec<Chore> {
+    /// The tasks and the goals whose time has come since the last time.
+    pub fn due(&mut self) -> (Vec<Chore>, Vec<Goal>) {
         std::mem::take(&mut self.due)
     }
 
@@ -58,8 +59,12 @@ impl Bell {
         if !self.does || self.woke.is_some_and(|w| (now.seconds() - w.seconds()).abs() < 60) {
             return Vec::new();
         }
+        let (first, alone) = (self.woke.is_none(), !cfg!(windows));
         self.woke = Some(now);
-        let alone = !cfg!(windows);
+        if self.book.mark().is_some() && first && alone && self.book.read().is_ok_and(|d| goals::left(&d, now).is_some_and(|s| s > 0)) && rests(&self.book) {
+            // A goal belongs for a while to who took it, and that one is gone.
+            let _ = self.book.edit(|d| goals::wake(d, now));
+        }
         if self.book.mark().is_none() || !self.book.read().is_ok_and(|d| tasks::cut(&d, now, alone)) || !idle(&self.book) {
             return Vec::new();
         }
@@ -92,9 +97,10 @@ impl Bell {
                 return d.left(now);
             }
             let (l, lost) = tasks::due(d, now, grace);
-            due.extend(l);
+            due.0.extend(l);
+            due.1.extend(goals::due(d, now, grace));
             told.extend(lost.into_iter().map(|says| Notice { says, loud }));
-            [d.left(now), tasks::left(d, now)].into_iter().flatten().min()
+            [d.left(now), tasks::left(d, now), goals::left(d, now)].into_iter().flatten().min()
         });
         match left {
             Ok(left) => {

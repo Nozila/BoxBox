@@ -12,6 +12,7 @@
 (esta página é uma imagem, e eu não li)	(this page is a picture, and I didn't read it)
 (ninguém no teclado para responder)	(nobody at the keyboard to answer)
 (sem texto)	(no text)
+, {} de {} pontos	, {} of {} points
 ? Isso pode gastar {}. Confira na tela.	? This may cost {}. Check it on the screen.
 ? Não vi um total aqui, então confira se isso já cobra.	? I couldn't see a total here, so check whether this charges you right away.
 A IA deste computador	The AI of this computer
@@ -36,6 +37,7 @@ A página respondeu com erro {}.	The page returned an error {}.
 A página veio vazia.	The page came back empty.
 A página {} mudou desde a última vez que olhei.	The page {} changed since the last time I looked.
 A receita vai até o passo {}.	The recipe goes up to step {}.
+A resposta veio incompleta	The answer was cut short
 A tela está bloqueada, e assim eu não vejo nem mexo em nada. Desbloqueie o computador e me peça de novo.	The screen is locked, so I can't see or touch anything. Unlock the computer and ask me again.
 A tela não parou de mudar, e eu não consegui ler.	The screen kept changing, and I couldn't read it.
 Abri a busca, mas não consegui ler os resultados no navegador. Veja se ele está mostrando algum aviso e peça de novo.	I opened the search, but couldn't read the results in the browser. See if it's showing a notice and ask again.
@@ -47,6 +49,7 @@ Ainda não apareceu	It hasn't appeared yet
 Ainda não leio esse tipo de arquivo. {}	I don't read that kind of file yet. {}
 Ainda não tem um desenho para mudar. Peça um primeiro, como boxbox-linha desenha um gato, ou diga o arquivo da imagem depois do pedido.	There is no drawing to change yet. Ask for one first, like boxbox-linha draw a cat, or give the picture file after the request.
 Apagar o que está selecionado?	Delete what's selected?
+Apaguei a meta: {}.	I deleted the goal: {}.
 Apaguei a receita {}.	I deleted the recipe {}.
 Apaguei a tarefa: {}.	I deleted the task: {}.
 Aparelhos desligados: {}. O convite de antes também não vale mais.	Devices disconnected: {}. The previous invite is no longer good either.
@@ -77,6 +80,7 @@ Combinado: §task{}. A próxima é {}.	All set: {}. The next one is {}.
 Comecei, e ainda está em andamento: {}.	I started it, and it's still running: {}.
 Comparando: {}	Comparing: {}
 Conferindo se dá para reconhecer	Checking whether it's recognizable
+Continuando de onde parou.	Continuing from where it stopped.
 Dar dois cliques em {}	Double-click {}
 De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	For which city? Say “I live in Austin” and ask again, or write the city: every day at 8 am tell me the weather in Austin.
 De um programa para outro, eu só arrasto o que sai de uma pasta.	From one program to another, I only drag things out of a folder.
@@ -100,6 +104,8 @@ Essa imagem não diz o que é. Clico?	That picture doesn't say what it is. Shoul
 Essa janela demorou demais para dizer o que tem nela.	That window took too long to say what is in it.
 Essa janela foi aberta como administrador, e o Windows não deixa o Box Box mexer nela. Não cliquei nem escrevi nada ali. Abra o programa do jeito comum, ou faça essa parte você.	This window was opened as administrator, and Windows doesn't let Box Box touch it. I didn't click or type anything there. Open the program normally, or do this part yourself.
 Essa janela não mostra a imagem dela.	That window doesn't show its picture.
+Essa meta já foi cumprida.	This goal was already completed.
+Essa meta já não está andando.	This goal is no longer running.
 Essa receita foi apagada.	This recipe was deleted.
 Esse atalho é só seu.	Only you can use that shortcut.
 Esse botão não diz para que serve. Clico?	That button doesn't say what it does. Should I click?
@@ -133,6 +139,7 @@ Eu já enviei este texto	I already sent this text
 Falta a chave de {}. Para pôr: boxbox-linha ia chave {}	The key of {} is missing. To add it: boxbox-linha ai key {}
 Falta escolher o modelo de {}.	The model of {} still has to be chosen.
 Falta o modelo: {}/modelo.	The model is missing: {}/model.
+Falta uma prova do que foi dito	There's no proof of what was said
 Fazendo agora	Doing it now
 Fazer o quê, {}? Escreva tudo junto: todo dia às 8h me diz o tempo.	Do what, {}? Write it all together: every day at 8 am tell me the weather.
 Fiquei sem a sua resposta e parei. Responda aqui e eu continuo.	I didn't get your answer, so I stopped. Answer here and I'll continue.
@@ -162,6 +169,7 @@ Isso parece outro desenho, e {} fica como está. Diga outro nome de arquivo, ou 
 Isso parece um número de cartão. É você quem digita.	That looks like a card number. It's for you to type.
 Isso pode gastar {}. Confira na tela.	This may cost {}. Check it on the screen.
 Isso é o desenho inteiro. Se quer a folha em branco, peça uma folha nova.	That's the whole drawing. If you want a blank sheet, ask for a new one.
+Juntando o resultado	Putting the result together
 Já existe um arquivo em {}, e eu não escrevo por cima.	There is already a file at {}, and I don't write over it.
 Leio texto, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) e PDF.	I read text, Word (.docx), Excel (.xlsx), PowerPoint (.pptx) and PDF.
 Lendo {}	Reading {}
@@ -175,12 +183,14 @@ Limite de consultas por dia à internet: {}	Limit of internet requests a day: {}
 Mas não consegui guardar tudo para a próxima mudança: {}	But I couldn't keep everything for the next change: {}
 Mas olhei o resultado sem saber o pedido e não reconheci o que era: não ficou bom. Diga o que mudar que eu mexo nele, ou peça de novo com mais detalhes.	But I looked at the result without knowing the request and couldn't tell what it was: it didn't come out well. Tell me what to change and I'll work on it, or ask again with more detail.
 Memória: {}	Memory: {}
+Meta cumprida: {}.	Goal completed: {}.
 Mexer assim no que já está desenhado pede uma IA maior do que a deste computador. Não mexi em nada.	Changing what is already drawn like that needs a bigger AI than the one of this computer. I didn't touch anything.
 Montando o plano	Putting the plan together
 Nada sai deste computador	Nothing leaves this computer
 Nenhum programa aberto se descreve para o sistema. Veja se a acessibilidade está ligada nos ajustes.	No open program describes itself to the system. Check that accessibility is on in the settings.
 Nenhuma IA da sua fila pode receber esta imagem.	No AI in your line may receive this picture.
 Nenhuma IA ligada: só faço o que tem caminho pronto. Diga a porta dela em BOXBOX_MOTOR_PORTA, ou veja boxbox-linha ia.	No AI is on: I only do what has a ready path. Give its port in BOXBOX_MOTOR_PORTA, or see boxbox-linha ai.
+Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	No goals yet. Say, for example: goal: compare three monitors up to 1,500.
 Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	No scheduled tasks. Say, for example: every day at 8 am tell me the weather.
 Neste sistema eu ainda não sei ler a tela.	I can't read the screen on this system yet.
 No lugar de {}: {}	In place of {}: {}
@@ -210,6 +220,7 @@ Não consegui avançar daqui	I couldn't go on from here
 Não consegui avançar daqui: {}	I couldn't go on from here: {}
 Não consegui confirmar na tela que ficou pronto: {}.	I couldn't confirm on the screen that it's done: {}.
 Não consegui criar o convite: {}	I couldn't make the invite: {}
+Não consegui cumprir a meta inteira: {}. Ficaram {} de {} pontos.	I couldn't complete the whole goal: {}. Completed: {} of {} points.
 Não consegui desenhar isso. Não mexi em nada.	I couldn't draw that. I didn't change anything.
 Não consegui entender este PDF.	I couldn't understand this PDF.
 Não consegui esconder o que é digitado neste terminal, então não vou pedir a chave aqui.	I couldn't hide what is typed in this terminal, so I won't ask for the key here.
@@ -231,6 +242,7 @@ Não consegui montar o plano agora. Não fiz nada.	I couldn't put the plan toget
 Não consegui tirar a chave.	I couldn't remove the key.
 Não consegui trazer a janela para a frente.	I couldn't bring the window to the front.
 Não consegui “{}”: {}	I couldn't “{}”: {}
+Não deu para cumprir tudo	Couldn't complete everything
 Não encontrei a janela da frente. Ela pode ser particular, como um terminal, ou não se descrever para o sistema.	I didn't find the window in front. It may be private, like a terminal, or may not describe itself to the system.
 Não encontrei a janela da frente. Ela pode ser particular, como um terminal, ou não se descrever para o sistema. Abertas: {}.	I didn't find the window in front. It may be private, like a terminal, or may not describe itself to the system. Open ones: {}.
 Não entendi em que parte do desenho mexer. Diga o nome dela.	I couldn't tell which part of the drawing to change. Tell me its name.
@@ -243,6 +255,7 @@ Não sei dizer o que este passo faz: {}. Faço?	I can't tell what this step does
 Não sei em qual campo escrever. Diga o número ou o nome dele.	I don't know which field to write in. Tell me its number or name.
 Não sei o que há nas pontas desse traço. Seguro e arrasto?	I don't know what is at the ends of that stroke. Should I hold and drag?
 Não sei o que há nesse ponto da tela. Clico?	I don't know what's at that point on the screen. Should I click?
+Não tenho essa meta.	I don't have this goal.
 Não tenho essa tarefa.	I don't have this task.
 Não tenho guardado como essa folha era antes, então não mexi em nada.	I don't have how this sheet looked before, so I didn't change anything.
 Não vi um total aqui, então confira se isso já cobra.	I couldn't see a total here, so check whether this charges you right away.
@@ -301,6 +314,7 @@ Para isso eu preciso de uma inteligência artificial. Escolha em Ajustes, Voz e 
 Para isso eu preciso mandar essa imagem para a IA da internet. Posso?	For that I need to send this picture to the AI on the internet. May I?
 Para montar esse plano eu preciso de uma inteligência artificial ligada. Não fiz nada.	To put this plan together I need an artificial intelligence turned on. I didn't do anything.
 Para voltar, peça desfaz.	To go back, ask for undo.
+Parada por você	Stopped by you
 Parei depois de {} passos, para não ficar rodando sem fim.	I stopped after {} steps, so it wouldn't run forever.
 Parei no meio do texto.	I stopped in the middle of the text.
 Parei. Nada mais vai ser feito.	I stopped. Nothing else will be done.
@@ -318,6 +332,7 @@ Pesquisando {}	Searching for {}
 Placa de vídeo	Graphics card
 Placa de vídeo {}: {}	Graphics card {}: {}
 Placa de vídeo: {}	Graphics card: {}
+Planejar a meta	Plan the goal
 Ponha na frente a janela que eu devo ler. Leio em {} s.	Bring to the front the window I should read. I'll read it in {} s.
 Processador: {}	Processor: {}
 Pronto, adaptei um caminho que eu já sabia.	Done, I adapted a way I already knew.
@@ -380,6 +395,7 @@ Voltou a valer, {}.	It's active again, {}.
 \n(li {} das {} páginas)	\n(I read {} of the {} pages)
 \nConvite: {}\n{}\nVale por 15 minutos e três aparelhos. Enter cria outro, esquecer desliga todos os aparelhos, parar fecha.	\nInvite: {}\n{}\nGood for 15 minutes and three devices. Enter makes another one, forget disconnects every device, stop closes it.
 \nDiga "cozinhar" e o nome.	\nSay "cook" and its name.
+\nO que deu certo:\n	\nWhat worked:
 \n\nIsso é o que cada página diz hoje. Confira antes de passar seus dados, e desconfie de quem cobra para dar algo de graça.	\n\nThis is what each page says today. Check before giving your details, and be wary of anyone who charges to give something for free.
 a barra de rolagem desta janela não aceita ser movida pela acessibilidade	the scroll bar of this window can't be moved through accessibility
 a cada {} dias{}	every {} days{}

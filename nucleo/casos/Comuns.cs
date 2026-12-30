@@ -249,6 +249,10 @@ namespace BoxBox
                 case "tarefa marcada": { DateTime now = DateTime.Parse(a(1), CultureInfo.InvariantCulture); string rest; Chore c = Chore.Schedule(a(0), now, out rest); return c == null ? null : c.When + " | " + c.Next + " | " + rest; }
                 case "uma vez só": { DateTime now = DateTime.Parse(a(1), CultureInfo.InvariantCulture); string rest; Chore c = Chore.Single(a(0), now, out rest); return c == null ? null : c.Once + " | " + rest; }
                 case "fica de olho": { Chore c = Chore.Watch(a(0), DateTime.Parse(a(1), CultureInfo.InvariantCulture)); return c == null ? null : c.Eye + " | " + c.Every; }
+                case "pedido de meta": return Goal.Asked(a(0));
+                case "meta provada": return Goal.Proven(a(0), a(1)) ? "sim" : "não";
+                case "meta do mundo": return Goal.Worldly(a(0)) ? "sim" : "não";
+                case "metas": { Around r = new Around(); r.Now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Reply y = Goal.Answer(a(1), " " + string.Join(" ", Talk.Words(a(1)).ToArray()) + " ", new Diary(), r); return y == null ? null : y.Text; }
                 case "tarefas": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); return string.Join(" ¦ ", Tasked_(new Diary(), ref now, a(1)).ToArray()); }
                 case "tarefas na hora":
                     {

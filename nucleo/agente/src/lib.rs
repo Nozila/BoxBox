@@ -34,6 +34,7 @@ pub mod flair;
 pub mod focus;
 pub mod form;
 pub mod gifts;
+pub mod goals;
 pub mod grain;
 pub mod hands;
 pub mod hope;

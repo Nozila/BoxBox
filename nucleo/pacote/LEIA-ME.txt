@@ -44,6 +44,10 @@ segundos antes de começar, espera o jogo fechar, e o que for enviar, apagar ou 
 desligado na hora: até 6 horas depois ela ainda é feita; passou disso, ela não é feita atrasada, e você fica sabendo. Um
 lembrete é dito do mesmo jeito, com a hora que era. Uma que estava no meio quando o programa fechou também é contada.
 
+Metas: “meta: comparar três monitores de até 1.500 reais”. Ele divide em pontos, trabalha em segundo plano com a IA que você
+escolheu e só dá um ponto por cumprido com a prova copiada do que leu. “Minhas metas” mostra, e “para”, “continua” e “apaga a
+meta” cuidam de uma. O que não deu para cumprir ele diz, com o motivo.
+
 O avisa ligar põe um arquivo só na sua conta (~/.config/autostart no Linux, ~/Library/LaunchAgents no Mac) e não pede senha.
 No Linux ele precisa do notify-send e de uma área de trabalho. No Windows quem abre sozinho é o Box Box com janela.
 
@@ -114,6 +118,10 @@ notify, the chat or the Box Box with a window is open. One that uses the screen 
 before it begins, waits for a game to close, and does not send, delete or pay by itself. If the computer was off at the time: up to
 6 hours later it is still done; after that it is not done late, and you are told. A reminder is said all the same, with the hour that
 it was for. One that was in the middle when the program closed is also told.
+
+Goals: “create a goal to compare three monitors up to 1500”. It splits it into points, works in the background with the AI that you
+chose, and only takes a point as met with the proof copied from what it read. “My goals” shows them, and “stop”, “resume” and
+“delete the goal” with its name take care of one. What could not be met is said, with the reason.
 
 notify on puts one file in your own account (~/.config/autostart on Linux, ~/Library/LaunchAgents on the Mac) and asks for no
 password. On Linux it needs notify-send and a desktop. On Windows, what opens by itself is the Box Box with a window.

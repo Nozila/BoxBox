@@ -515,7 +515,7 @@ fn talk(book: Book, said: &str) -> End {
 }
 
 /// How a task is done when its time comes.
-const WORK: Work = Work { does: task, acts: screen_work, get: errands::get };
+const WORK: Work = Work { does: task, acts: screen_work, turns: |book, g, stop| talker(book.clone(), stop, |t| t.turns(g, home::now())), get: errands::get };
 
 /// In the thread of the tasks, with nobody to answer.
 fn task(book: &Book, todo: &str, stop: &Stop) -> Did {

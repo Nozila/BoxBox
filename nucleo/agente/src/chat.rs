@@ -69,6 +69,7 @@ const HELP: &str = "Alguns exemplos do que eu entendo aqui:
 • Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes
 • Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X
 • Sozinho, na hora: todo dia às 8h me diz o tempo, amanhã às 8h abre o YouTube, me avisa quando o dólar passar de 6, minhas tarefas
+• Trabalho longo: meta: comparar três monitores de até 1.500 reais, minhas metas
 • Compras: põe café na lista, tira o café, lista de compras
 • Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340
 • Combinados: fiquei de mandar X sexta, meus combinados, cumpri X

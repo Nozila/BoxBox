@@ -1263,102 +1263,130 @@ nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina d
 nada	está dentro	vai ter intérprete na oficina de tecido?	Feira|item:Oficina de barro, 9h|botão:Oficina de tecido, 11h|botão:Voltar	
 aceita a da marina, 	o que se quer	aceita a da Marina, a da Bruna eu não quero
  , poe tomate	o que se quer	de cebola não gosto, põe tomate
-?	pergunta	acha a farmácia mais perto e liga a rota
-?	pergunta	acha a farmácia mais perto
-?	pergunta	acha a farmácia mais perto e me diz o nome
+não	pergunta	acha a farmácia mais perto e liga a rota
+sim	pergunta	acha a farmácia mais perto
+sim	pergunta	acha a farmácia mais perto e me diz o nome
 # As tarefas: quando são, o que se responde, e o que acontece na hora.
-?	tarefa marcada	todo dia às 8h me lembra de alongar	2026-12-30 10:00
-?	tarefa marcada	todo dia às 22:30 me lembra de fechar a janela	2026-12-30 10:00
-?	tarefa marcada	toda segunda às 9h me lembra de pagar o aluguel	2026-12-30 10:00
-?	tarefa marcada	toda segunda e quinta às 7h me lembra da corrida	2026-12-30 10:00
-?	tarefa marcada	toda terça, quinta e sábado às 6h30 me lembra do treino	2026-12-30 10:00
-?	tarefa marcada	todos os dias úteis às 18h me lembra de sair	2026-12-30 10:00
-?	tarefa marcada	nos fins de semana me lembra de regar	2026-12-30 10:00
-?	tarefa marcada	de segunda a sexta às 7 me diz o tempo	2026-12-30 10:00
-?	tarefa marcada	de segunda a sábado às 12h me lembra do almoço	2026-12-30 10:00
-?	tarefa marcada	todo dia 5 às 10h me lembra do aluguel	2026-12-30 10:00
-?	tarefa marcada	todo dia 31 às 10h me lembra do fechamento	2026-12-30 10:00
-?	tarefa marcada	todo dia 40 me lembra	2026-12-30 10:00
-?	tarefa marcada	de hora em hora me lembra de beber água	2026-12-30 10:00
-?	tarefa marcada	a cada 2 horas me lembra de levantar	2026-12-30 10:00
-?	tarefa marcada	a cada 20 minutos me lembra de piscar	2026-12-30 10:00
-?	tarefa marcada	a cada meia hora me lembra de olhar longe	2026-12-30 10:00
-?	tarefa marcada	a cada 2 minutos me lembra de respirar	2026-12-30 10:00
-?	tarefa marcada	a cada 3 dias às 20h me lembra de regar	2026-12-30 10:00
-?	tarefa marcada	a cada dia me diz o tempo	2026-12-30 10:00
-?	tarefa marcada	toda manhã me diz o tempo	2026-12-30 10:00
-?	tarefa marcada	toda tarde me lembra do café	2026-12-30 10:00
-?	tarefa marcada	toda noite me lembra do remédio	2026-12-30 10:00
-?	tarefa marcada	me lembra de tomar remédio todo dia às 21h	2026-12-30 10:00
-?	tarefa marcada	diariamente às 6h me diz o tempo	2026-12-30 10:00
-?	tarefa marcada	toda hora me lembra de olhar a postura	2026-12-30 10:00
-?	tarefa marcada	toda quarta às 10h me lembra da reunião	2026-12-30 10:00
-?	tarefa marcada	toda quarta às 9h59 me lembra da reunião	2026-12-30 10:00
-?	tarefa marcada	me lembra de regar amanhã às 8h	2026-12-30 10:00
-?	tarefa marcada	todo mundo saiu	2026-12-30 10:00
-?	tarefa marcada	a cada 200 anos me lembra	2026-12-30 10:00
-?	tarefa marcada	todo dia às 8 da noite me lembra do jantar	2026-12-30 10:00
-?	tarefa marcada	toda sexta-feira às 17h me lembra de salvar	2026-12-30 10:00
-?	tarefa marcada	todos os sábados às 9h organiza os downloads	2026-12-30 10:00
+todo dia às 8:00 | 2026-12-31 08:00:00 | me lembra de alongar	tarefa marcada	todo dia às 8h me lembra de alongar	2026-12-30 10:00
+todo dia às 22:30 | 2026-12-30 22:30:00 | me lembra de fechar a janela	tarefa marcada	todo dia às 22:30 me lembra de fechar a janela	2026-12-30 10:00
+toda segunda às 9:00 | 2027-01-04 09:00:00 | me lembra de pagar o aluguel	tarefa marcada	toda segunda às 9h me lembra de pagar o aluguel	2026-12-30 10:00
+toda segunda e quinta às 7:00 | 2026-12-31 07:00:00 | me lembra da corrida	tarefa marcada	toda segunda e quinta às 7h me lembra da corrida	2026-12-30 10:00
+toda terça, quinta e sábado às 6:30 | 2026-12-31 06:30:00 | me lembra do treino	tarefa marcada	toda terça, quinta e sábado às 6h30 me lembra do treino	2026-12-30 10:00
+de segunda a sexta às 18:00 | 2026-12-30 18:00:00 | me lembra de sair	tarefa marcada	todos os dias úteis às 18h me lembra de sair	2026-12-30 10:00
+nos fins de semana às 9:00 | 2027-01-02 09:00:00 | me lembra de regar	tarefa marcada	nos fins de semana me lembra de regar	2026-12-30 10:00
+de segunda a sexta às 7:00 | 2026-12-31 07:00:00 | me diz o tempo	tarefa marcada	de segunda a sexta às 7 me diz o tempo	2026-12-30 10:00
+toda segunda, terça, quarta, quinta, sexta e sábado às 12:00 | 2026-12-30 12:00:00 | me lembra do almoço	tarefa marcada	de segunda a sábado às 12h me lembra do almoço	2026-12-30 10:00
+todo dia 5 às 10:00 | 2027-01-05 10:00:00 | me lembra do aluguel	tarefa marcada	todo dia 5 às 10h me lembra do aluguel	2026-12-30 10:00
+todo dia 31 às 10:00 | 2026-12-31 10:00:00 | me lembra do fechamento	tarefa marcada	todo dia 31 às 10h me lembra do fechamento	2026-12-30 10:00
+nada	tarefa marcada	todo dia 40 me lembra	2026-12-30 10:00
+de hora em hora | 2026-12-30 11:00:00 | me lembra de beber água	tarefa marcada	de hora em hora me lembra de beber água	2026-12-30 10:00
+a cada 2 horas | 2026-12-30 12:00:00 | me lembra de levantar	tarefa marcada	a cada 2 horas me lembra de levantar	2026-12-30 10:00
+a cada 20 minutos | 2026-12-30 10:20:00 | me lembra de piscar	tarefa marcada	a cada 20 minutos me lembra de piscar	2026-12-30 10:00
+a cada 30 minutos | 2026-12-30 10:30:00 | me lembra de olhar longe	tarefa marcada	a cada meia hora me lembra de olhar longe	2026-12-30 10:00
+a cada 5 minutos | 2026-12-30 10:05:00 | me lembra de respirar	tarefa marcada	a cada 2 minutos me lembra de respirar	2026-12-30 10:00
+a cada 3 dias às 20:00 | 2026-12-30 20:00:00 | me lembra de regar	tarefa marcada	a cada 3 dias às 20h me lembra de regar	2026-12-30 10:00
+todo dia às 9:00 | 2026-12-31 09:00:00 | me diz o tempo	tarefa marcada	a cada dia me diz o tempo	2026-12-30 10:00
+todo dia às 8:00 | 2026-12-31 08:00:00 | me diz o tempo	tarefa marcada	toda manhã me diz o tempo	2026-12-30 10:00
+todo dia às 14:00 | 2026-12-30 14:00:00 | me lembra do café	tarefa marcada	toda tarde me lembra do café	2026-12-30 10:00
+todo dia às 20:00 | 2026-12-30 20:00:00 | me lembra do remédio	tarefa marcada	toda noite me lembra do remédio	2026-12-30 10:00
+todo dia às 21:00 | 2026-12-30 21:00:00 | me lembra de tomar remédio	tarefa marcada	me lembra de tomar remédio todo dia às 21h	2026-12-30 10:00
+todo dia às 6:00 | 2026-12-31 06:00:00 | me diz o tempo	tarefa marcada	diariamente às 6h me diz o tempo	2026-12-30 10:00
+de hora em hora | 2026-12-30 11:00:00 | me lembra de olhar a postura	tarefa marcada	toda hora me lembra de olhar a postura	2026-12-30 10:00
+toda quarta às 10:00 | 2027-01-06 10:00:00 | me lembra da reunião	tarefa marcada	toda quarta às 10h me lembra da reunião	2026-12-30 10:00
+toda quarta às 9:59 | 2027-01-06 09:59:00 | me lembra da reunião	tarefa marcada	toda quarta às 9h59 me lembra da reunião	2026-12-30 10:00
+nada	tarefa marcada	me lembra de regar amanhã às 8h	2026-12-30 10:00
+nada	tarefa marcada	todo mundo saiu	2026-12-30 10:00
+nada	tarefa marcada	a cada 200 anos me lembra	2026-12-30 10:00
+todo dia às 20:00 | 2026-12-30 20:00:00 | me lembra do jantar	tarefa marcada	todo dia às 8 da noite me lembra do jantar	2026-12-30 10:00
+toda sexta às 17:00 | 2027-01-01 17:00:00 | me lembra de salvar	tarefa marcada	toda sexta-feira às 17h me lembra de salvar	2026-12-30 10:00
+todo sábado às 9:00 | 2027-01-02 09:00:00 | organiza os downloads	tarefa marcada	todos os sábados às 9h organiza os downloads	2026-12-30 10:00
 ?	tarefa marcada	todo dia de manhã me lembra do café	2026-12-30 10:00
-?	uma vez só	amanhã às 8h abre o YouTube	2026-12-30 10:00
-?	uma vez só	às 23h desliga a luz	2026-12-30 10:00
-?	uma vez só	desliga a luz às 23h	2026-12-30 10:00
-?	uma vez só	daqui a 10 minutos pausa a música	2026-12-30 10:00
-?	uma vez só	abre o bloco de notas às 15h30	2026-12-30 10:00
-?	uma vez só	às 9h abre o Spotify	2026-12-30 10:00
-?	uma vez só	amanhã às 8h me lembra de regar	2026-12-30 10:00
-?	uma vez só	abre a planilha das 8h	2026-12-30 10:00
-?	uma vez só	sexta às 18h toca música	2026-12-30 10:00
-?	uma vez só	me acorda às 7	2026-12-30 10:00
-?	uma vez só	alarme às 7	2026-12-30 10:00
-?	uma vez só	amanhã às 8h	2026-12-30 10:00
-?	uma vez só	qual o tempo amanhã às 8h?	2026-12-30 10:00
-?	uma vez só	marca reunião amanhã às 8h	2026-12-30 10:00
-?	uma vez só	abre o site de passagens e pesquisa voo amanhã às 8h	2026-12-30 10:00
-?	uma vez só	amanhã às 8h eu quero que você abra o YouTube	2026-12-30 10:00
-?	uma vez só	em 5 minutos fecha o navegador	2026-12-30 10:00
-?	uma vez só	hoje às 22h desliga o computador	2026-12-30 10:00
-?	uma vez só	todo dia às 8h abre o YouTube	2026-12-30 10:00
-?	uma vez só	amanhã às 8h, abre o YouTube e toca lo-fi	2026-12-30 10:00
-?	uma vez só	coloca o vídeo para as 8h	2026-12-30 10:00
-?	uma vez só	às 8h da noite apaga a tela	2026-12-30 10:00
-?	fica de olho	me avisa quando o dólar passar de 6	2026-12-30 10:00
-?	fica de olho	me avisa quando o dólar cair abaixo de 5,20	2026-12-30 10:00
-?	fica de olho	me avisa se o bitcoin chegar a 500 mil	2026-12-30 10:00
-?	fica de olho	avisa quando o euro subir para 6,50	2026-12-30 10:00
-?	fica de olho	me avisa quando a página exemplo.com mudar	2026-12-30 10:00
-?	fica de olho	fica de olho em https://loja.exemplo.com/fone	2026-12-30 10:00
-?	fica de olho	me avisa quando aparecer "em estoque" em loja.exemplo.com	2026-12-30 10:00
-?	fica de olho	me avisa quando exemplo.com mostrar esgotado	2026-12-30 10:00
-?	fica de olho	me avisa quando a libra baixar de 7	2026-12-30 10:00
-?	fica de olho	me avisa quando o dólar	2026-12-30 10:00
-?	fica de olho	me avisa quando chegar em casa	2026-12-30 10:00
-?	fica de olho	vigia a página exemplo.com/vagas	2026-12-30 10:00
-?	fica de olho	o dólar passou de 6	2026-12-30 10:00
-?	fica de olho	me avisa quando o bitcoin passar de 1.200.000,50	2026-12-30 10:00
-?	fica de olho	me avisa se loja.exemplo.com tiver a palavra promoção no site	2026-12-30 10:00
-?	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de alongar ¦ toda segunda às 9h me lembra de pagar o aluguel ¦ minhas tarefas ¦ pausa a tarefa alongar ¦ minhas tarefas ¦ continua a tarefa alongar ¦ apaga a tarefa aluguel ¦ minhas tarefas ¦ apaga a tarefa zebra
-?	tarefas	2026-12-30 10:00	minhas tarefas
-?	tarefas	2026-12-30 10:00	quais são as minhas tarefas
-?	tarefas	2026-12-30 10:00	tarefas agendadas
-?	tarefas	2026-12-30 10:00	todo dia às 8h
-?	tarefas	2026-12-30 10:00	todo dia eu corro às 8h
-?	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de correr?
+?	tarefa marcada	todo dia à noite me lembra do remédio	2026-12-30 10:00
+?	tarefa marcada	todo fim de semana me lembra de regar	2026-12-30 10:00
+?	tarefa marcada	no fim de semana me lembra de regar	2026-12-30 10:00
+?	tarefa marcada	cria um documento com o roteiro do fim de semana	2026-12-30 10:00
+?	tarefa marcada	responde em 3 dias úteis	2026-12-30 10:00
+2026-12-31 08:00:00 | abre o YouTube	uma vez só	amanhã às 8h abre o YouTube	2026-12-30 10:00
+2026-12-30 23:00:00 | desliga a luz	uma vez só	às 23h desliga a luz	2026-12-30 10:00
+2026-12-30 23:00:00 | desliga a luz	uma vez só	desliga a luz às 23h	2026-12-30 10:00
+2026-12-30 10:10:00 | pausa a música	uma vez só	daqui a 10 minutos pausa a música	2026-12-30 10:00
+2026-12-30 15:30:00 | abre o bloco de notas	uma vez só	abre o bloco de notas às 15h30	2026-12-30 10:00
+2026-12-30 21:00:00 | abre o Spotify	uma vez só	às 9h abre o Spotify	2026-12-30 10:00
+nada	uma vez só	amanhã às 8h me lembra de regar	2026-12-30 10:00
+nada	uma vez só	abre a planilha das 8h	2026-12-30 10:00
+2027-01-01 18:00:00 | toca música	uma vez só	sexta às 18h toca música	2026-12-30 10:00
+nada	uma vez só	me acorda às 7	2026-12-30 10:00
+nada	uma vez só	alarme às 7	2026-12-30 10:00
+nada	uma vez só	amanhã às 8h	2026-12-30 10:00
+nada	uma vez só	qual o tempo amanhã às 8h?	2026-12-30 10:00
+nada	uma vez só	marca reunião amanhã às 8h	2026-12-30 10:00
+nada	uma vez só	abre o site de passagens e pesquisa voo amanhã às 8h	2026-12-30 10:00
+2026-12-31 08:00:00 | abra o YouTube	uma vez só	amanhã às 8h eu quero que você abra o YouTube	2026-12-30 10:00
+2026-12-30 10:05:00 | fecha o navegador	uma vez só	em 5 minutos fecha o navegador	2026-12-30 10:00
+2026-12-30 22:00:00 | desliga o computador	uma vez só	hoje às 22h desliga o computador	2026-12-30 10:00
+nada	uma vez só	todo dia às 8h abre o YouTube	2026-12-30 10:00
+2026-12-31 08:00:00 | abre o YouTube e toca lo-fi	uma vez só	amanhã às 8h, abre o YouTube e toca lo-fi	2026-12-30 10:00
+nada	uma vez só	coloca o vídeo para as 8h	2026-12-30 10:00
+2026-12-30 20:00:00 | apaga a tela	uma vez só	às 8h da noite apaga a tela	2026-12-30 10:00
+rate|USD|over|6 | 15	fica de olho	me avisa quando o dólar passar de 6	2026-12-30 10:00
+rate|USD|under|5.20 | 15	fica de olho	me avisa quando o dólar cair abaixo de 5,20	2026-12-30 10:00
+rate|BTC|over|500000 | 15	fica de olho	me avisa se o bitcoin chegar a 500 mil	2026-12-30 10:00
+rate|EUR|over|6.50 | 15	fica de olho	avisa quando o euro subir para 6,50	2026-12-30 10:00
+page|exemplo.com| | 30	fica de olho	me avisa quando a página exemplo.com mudar	2026-12-30 10:00
+page|https://loja.exemplo.com/fone| | 30	fica de olho	fica de olho em https://loja.exemplo.com/fone	2026-12-30 10:00
+page|loja.exemplo.com|em estoque | 30	fica de olho	me avisa quando aparecer "em estoque" em loja.exemplo.com	2026-12-30 10:00
+page|exemplo.com|esgotado | 30	fica de olho	me avisa quando exemplo.com mostrar esgotado	2026-12-30 10:00
+rate|GBP|under|7 | 15	fica de olho	me avisa quando a libra baixar de 7	2026-12-30 10:00
+nada	fica de olho	me avisa quando o dólar	2026-12-30 10:00
+nada	fica de olho	me avisa quando chegar em casa	2026-12-30 10:00
+page|exemplo.com/vagas| | 30	fica de olho	vigia a página exemplo.com/vagas	2026-12-30 10:00
+nada	fica de olho	o dólar passou de 6	2026-12-30 10:00
+rate|BTC|over|1200000.50 | 15	fica de olho	me avisa quando o bitcoin passar de 1.200.000,50	2026-12-30 10:00
+page|loja.exemplo.com|promoção | 30	fica de olho	me avisa se loja.exemplo.com tiver a palavra promoção no site	2026-12-30 10:00
+Combinado: todo dia às 8:00. A próxima é amanhã às 8:00. ¦ Combinado: toda segunda às 9:00. A próxima é segunda às 9:00. ¦ Suas tarefas: / • Me lembra de alongar, todo dia às 8:00 / • Me lembra de pagar o aluguel, toda segunda às 9:00 ¦ Pausei: me lembra de alongar. ¦ Suas tarefas: / • Me lembra de alongar, parada / • Me lembra de pagar o aluguel, toda segunda às 9:00 ¦ Voltou a valer, todo dia às 8:00. ¦ Apaguei a tarefa: me lembra de pagar o aluguel. ¦ Suas tarefas: / • Me lembra de alongar, todo dia às 8:00 ¦ Não tenho essa tarefa.	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de alongar ¦ toda segunda às 9h me lembra de pagar o aluguel ¦ minhas tarefas ¦ pausa a tarefa alongar ¦ minhas tarefas ¦ continua a tarefa alongar ¦ apaga a tarefa aluguel ¦ minhas tarefas ¦ apaga a tarefa zebra
+Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	tarefas	2026-12-30 10:00	minhas tarefas
+Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	tarefas	2026-12-30 10:00	quais são as minhas tarefas
+Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	tarefas	2026-12-30 10:00	tarefas agendadas
+Fazer o quê, todo dia às 8:00? Escreva tudo junto: todo dia às 8h me diz o tempo.	tarefas	2026-12-30 10:00	todo dia às 8h
+nada	tarefas	2026-12-30 10:00	todo dia eu corro às 8h
+Combinado: todo dia às 8:00. A próxima é amanhã às 8:00.	tarefas	2026-12-30 10:00	todo dia às 8h me lembra de correr?
 ?	tarefas	2026-12-30 10:00	lembra que eu corro todo dia às 8h
-?	tarefas	2026-12-30 10:00	anota comprar pão todo dia
-?	tarefas	2026-12-30 10:00	me avisa quando o dólar passar de 6 ¦ minhas tarefas ¦ para a vigia do dólar ¦ minhas tarefas
-?	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo
-?	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo em Campinas ¦ minhas tarefas
-?	tarefas	2026-12-30 10:00	a cada 2 horas me lembra de beber água ¦ +30 minhas tarefas ¦ o que você está vigiando
-?	tarefas	2026-12-30 10:00	quero que você me lembre de regar todo dia às 7h
-?	tarefas	2026-12-30 10:00	gastei 40 todo dia
-?	tarefas	2026-12-30 10:00	toda sexta às 17h me lembra de salvar ¦ desliga a tarefa salvar ¦ liga a tarefa salvar
-?	tarefas	2026-12-30 10:00	apaga a tarefa
-?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	30,60,61,1500,1501
-?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	65,1510
-?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	1000,1000,1500
+nada	tarefas	2026-12-30 10:00	anota comprar pão todo dia
+De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo
+Combinado: todo dia às 8:00. A próxima é amanhã às 8:00. ¦ Suas tarefas: / • Me diz o tempo em Campinas, todo dia às 8:00	tarefas	2026-12-30 10:00	todo dia às 8h me diz o tempo em Campinas ¦ minhas tarefas
+Combinado: a cada 2 horas. A próxima é hoje às 12:00. ¦ Suas tarefas: / • Me lembra de beber água, a cada 2 horas ¦ Suas tarefas: / • Me lembra de beber água, a cada 2 horas	tarefas	2026-12-30 10:00	a cada 2 horas me lembra de beber água ¦ +30 minhas tarefas ¦ o que você está vigiando
+Combinado: todo dia às 7:00. A próxima é amanhã às 7:00.	tarefas	2026-12-30 10:00	quero que você me lembre de regar todo dia às 7h
+nada	tarefas	2026-12-30 10:00	gastei 40 todo dia
+Combinado: toda sexta às 17:00. A próxima é sexta às 17:00. ¦ Pausei: me lembra de salvar. ¦ Voltou a valer, toda sexta às 17:00.	tarefas	2026-12-30 10:00	toda sexta às 17h me lembra de salvar ¦ desliga a tarefa salvar ¦ liga a tarefa salvar
+nada	tarefas	2026-12-30 10:00	apaga a tarefa
+nada [hoje às 11:00] ¦ Alongar. [amanhã às 11:00] ¦ nada [amanhã às 11:00] ¦ Alongar. [amanhã às 11:00] ¦ nada [amanhã às 11:00]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	30,60,61,1500,1501
+Alongar. Era hoje às 11:00. [amanhã às 11:00] ¦ Alongar. Era hoje às 11:00. [amanhã às 11:00]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	65,1510
+Alongar. Era ontem às 11:00. [hoje às 11:00] ¦ nada [hoje às 11:00] ¦ Alongar. [amanhã às 11:00]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar	1000,1000,1500
 ?	tarefas na hora	2026-12-30 10:00	a cada 30 minutos me lembra de piscar	30,60,200,229,230
-?	tarefas na hora	2026-12-30 10:00	toda quinta às 9h me lembra do lixo ¦ todo dia às 11h me lembra de regar	60,1380,1440,1500,11460
-?	tarefas na hora	2026-12-30 10:00	todo dia 31 às 10h me lembra do fechamento	1440,1441,46000
-?	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar ¦ pausa a tarefa alongar	60,1500
+Regar. [amanhã às 9:00; amanhã às 11:00] ¦ Lixo. [07/01 às 9:00; hoje às 11:00] ¦ nada [07/01 às 9:00; hoje às 11:00] ¦ Regar. [07/01 às 9:00; amanhã às 11:00] ¦ Lixo. + Regar. Era 01/01 às 11:00. [14/01 às 9:00; hoje às 11:00]	tarefas na hora	2026-12-30 10:00	toda quinta às 9h me lembra do lixo ¦ todo dia às 11h me lembra de regar	60,1380,1440,1500,11460
+Fechamento. [31/01 às 10:00] ¦ nada [31/01 às 10:00] ¦ nada [hoje às 10:00]	tarefas na hora	2026-12-30 10:00	todo dia 31 às 10h me lembra do fechamento	1440,1441,46000
+nada [Parada] ¦ nada [Parada]	tarefas na hora	2026-12-30 10:00	todo dia às 11h me lembra de alongar ¦ pausa a tarefa alongar	60,1500
+?	pedido de meta	meta: comparar três monitores
+?	pedido de meta	cria uma meta de ler dez livros
+?	pedido de meta	pesquisa notebooks até 4 mil e só para quando achar um com 144 Hz
+?	pedido de meta	minha meta é economizar 500 reais
+?	pedido de meta	ele só para quando cansa de jogar bola
+?	pedido de meta	oi
+?	pedido de meta	Meta : arrumar as fotos da viagem
+?	pedido de meta	procura uma receita de bolo e não desiste até achar uma sem leite
+?	pedido de meta	meta: ler
+?	meta provada	R$ 1.389,00 à vista	Monitor X: r$ 1.389,00 à vista hoje
+?	meta provada	R$ 1.399,00 à vista	Monitor X: R$ 1.389,00 à vista
+?	meta provada	ok	ok
+?	meta provada	o total é de 42 reais	Somando tudo, O TOTAL é de 42 reais.
+?	meta provada	umapalavrasocomprida	umapalavrasocomprida
+?	meta do mundo	Preço do monitor em três lojas
+?	meta do mundo	Data de lançamento do jogo
+?	meta do mundo	Somar as despesas de janeiro
+?	meta do mundo	Texto de convite para a festa
+?	meta do mundo	Quem ganhou a copa
+?	meta do mundo	Lista de links úteis
+?	metas	2026-12-30 10:00	minhas metas
+?	metas	2026-12-30 10:00	para a meta
+?	metas	2026-12-30 10:00	continua a meta de somar
+?	metas	2026-12-30 10:00	apaga a meta de somar as contas

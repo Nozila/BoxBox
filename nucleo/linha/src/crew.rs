@@ -8,18 +8,22 @@ use crate::playing::Games;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::diary::How;
 use boxbox_agente::facts::{bid, rate_at, NO_RATE};
+use boxbox_agente::goals::Goal;
 use boxbox_agente::lang::{t, within};
 use boxbox_agente::page;
 use boxbox_agente::talk::lower;
 use boxbox_agente::tasks::{Chore, Did, World};
 use boxbox_agente::tr;
-use boxbox_sistema::turn;
+use boxbox_sistema::turn::{self, Turn};
+use std::io::ErrorKind;
+use std::path::Path;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 /// Held while one is being done, so that two programs never use the screen at once, and whoever opens knows that nobody was cut.
 const DOING: &str = "BoxBox.Tarefas";
+const PURSUING: &str = "BoxBox.Metas";
 /// From the notice that the screen is going to be used to the first click.
 const WARNS: Duration = Duration::from_secs(5);
 
@@ -29,15 +33,17 @@ pub struct Work {
     pub does: fn(&Book, &str, &Stop) -> Did,
     /// Whether it is work on the screen.
     pub acts: fn(&str) -> bool,
+    /// One turn of a goal. True when there is more to do right now.
+    pub turns: fn(&Book, &mut Goal, &Stop) -> bool,
     /// A text of the internet.
     pub get: fn(&str, &Stop) -> Result<String, String>,
 }
 
 pub struct Crew {
-    to: Option<Sender<Chore>>,
+    to: Option<(Sender<Chore>, Sender<Goal>)>,
     from: Receiver<Notice>,
     stop: Stop,
-    own: Option<JoinHandle<()>>,
+    own: Vec<JoinHandle<()>>,
 }
 
 /// Nobody is doing one now, here or in another terminal.
@@ -45,40 +51,60 @@ pub fn idle(book: &Book) -> bool {
     turn::take(DOING, &book.beside("tarefas"), Duration::ZERO).is_ok()
 }
 
-impl Crew {
-    pub fn new(book: Book, work: Work) -> Crew {
-        let ((to, todo), (tells, from), stop) = (channel::<Chore>(), channel(), Stop::default());
-        let own = thread::spawn({
-            let stop = stop.clone();
-            move || {
-                hushed(|| {
-                    within(home::english(book.folder()), || {
-                        while let Ok(first) = todo.recv() {
-                            // Another one may be in the middle of a long task. What waits here is not lost.
-                            let _held = loop {
-                                match turn::take(DOING, &book.beside("tarefas"), Duration::from_secs(1)) {
-                                    Ok(held) => break Some(held),
-                                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock && !stop.pressed() => {}
-                                    Err(_) => break None,
-                                }
-                            };
-                            let mut next = Some(first);
-                            while let Some(c) = next.filter(|_| !stop.pressed()) {
-                                one(&book, c, work, &stop, &tells);
-                                next = todo.try_recv().ok();
-                            }
-                        }
-                    });
-                });
-            }
+/// The same, for the goals.
+pub fn rests(book: &Book) -> bool {
+    turn::take(PURSUING, &book.beside("metas"), Duration::ZERO).is_ok()
+}
+
+/// Its turn, waited for as long as it takes: another one may be in the middle of a long one. None when it was told to stop.
+fn held(name: &str, beside: &Path, stop: &Stop) -> Option<Turn> {
+    loop {
+        match turn::take(name, beside, Duration::from_secs(1)) {
+            Ok(held) => return Some(held),
+            Err(e) if e.kind() == ErrorKind::WouldBlock && !stop.pressed() => {}
+            Err(_) => return None,
+        }
+    }
+}
+
+/// A thread that takes what comes, one after the other, in the language of the person and saying nothing beside.
+fn hand<T: Send + 'static>(book: &Book, stop: &Stop, (name, beside): (&'static str, &'static str), todo: Receiver<T>, each: impl Fn(&Book, T, &Stop) + Send + 'static) -> JoinHandle<()> {
+    let (book, stop) = (book.clone(), stop.clone());
+    thread::spawn(move || {
+        hushed(|| {
+            within(home::english(book.folder()), || {
+                while let Ok(first) = todo.recv() {
+                    let _held = held(name, &book.beside(beside), &stop);
+                    let mut next = Some(first);
+                    while let Some(c) = next.filter(|_| !stop.pressed()) {
+                        each(&book, c, &stop);
+                        next = todo.try_recv().ok();
+                    }
+                }
+            });
         });
-        Crew { to: Some(to), from, stop, own: Some(own) }
+    })
+}
+
+impl Crew {
+    pub fn new(book: &Book, work: Work) -> Crew {
+        let ((to, todo), (more, far), (tells, from), stop) = (channel(), channel(), channel(), Stop::default());
+        let also = tells.clone();
+        let own = vec![
+            hand(book, &stop, (DOING, "tarefas"), todo, move |book, c, stop| one(book, c, work, stop, &tells)),
+            // Apart, because one can take half an hour, and a task has its hour.
+            hand(book, &stop, (PURSUING, "metas"), far, move |book, g, stop| pursue(book, g, work, stop, &also)),
+        ];
+        Crew { to: Some((to, more)), from, stop, own }
     }
 
-    pub fn takes(&self, l: Vec<Chore>) {
-        if let Some(to) = &self.to {
+    pub fn takes(&self, (l, goals): (Vec<Chore>, Vec<Goal>)) {
+        if let Some((to, more)) = &self.to {
             for c in l {
                 let _ = to.send(c);
+            }
+            for g in goals {
+                let _ = more.send(g);
             }
         }
     }
@@ -94,7 +120,38 @@ impl Drop for Crew {
     fn drop(&mut self) {
         self.stop.press();
         self.to = None;
-        let _ = self.own.take().map(JoinHandle::join);
+        for own in self.own.drain(..) {
+            let _ = own.join();
+        }
+    }
+}
+
+/// Works on a goal, one turn after the other, writing each one down: closing the program loses at most the turn that was going.
+fn pursue(book: &Book, mut g: Goal, work: Work, stop: &Stop, tells: &Sender<Notice>) {
+    loop {
+        let more = (work.turns)(book, &mut g, stop);
+        // Stopped by the program that closes, and not by the person: the turn is not counted, and the next to open goes on.
+        if stop.pressed() {
+            return;
+        }
+        let now = home::now();
+        if more {
+            g.hold(now);
+        }
+        let kept = book.edit(|d| {
+            let mine = g.settle(d);
+            if mine && !g.going() {
+                d.heard(false, &g.told(), now, &How { apart: true, ..How::default() });
+            }
+            (mine, d.mode() != "quiet" && !d.asleep(now))
+        });
+        let Ok((true, loud)) = kept else { return };
+        if !g.going() {
+            let _ = tells.send(Notice { says: g.told(), loud });
+        }
+        if !more {
+            return;
+        }
     }
 }
 
@@ -141,6 +198,9 @@ mod tests {
     fn ready(name: &str) -> Book {
         let folder = std::env::temp_dir().join(format!("boxbox-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&folder);
+        // The system of who runs this may be in any language.
+        std::fs::create_dir_all(&folder).expect("a folder");
+        home::keep_tongue(&folder, "pt").expect("written");
         let (book, now) = (Book::at(&folder), home::now());
         let able = Able { acts: &acts, lacks: &|_, _| None };
         book.edit(|d| {
@@ -166,11 +226,11 @@ mod tests {
     #[test]
     fn a_task_is_done_and_told_once() {
         let book = ready("turma");
-        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts, get: |_, _| Err("sem internet".to_owned()) };
+        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts, turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()) };
         {
-            let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(book.clone(), work));
+            let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
             assert_eq!(hears(&mut bell, &crew, 2), ["Hora da tarefa: abre o YouTube. Vou usar a tela.", "Fiz “abre o YouTube”: Pronto, Abre o YouTube."]);
-            assert!(bell.look(home::now()).is_empty() && bell.due().is_empty() && idle(&book));
+            assert!(bell.look(home::now()).is_empty() && bell.due().0.is_empty() && idle(&book));
         }
         assert!(book.read().expect("read").write().contains("Pronto, Abre o YouTube."));
         // One that only tells takes no task away from who does them.
@@ -191,10 +251,11 @@ mod tests {
                 Did::Acted("Não devia dizer.".to_owned())
             },
             acts,
+            turns: |_, _, _| false,
             get: |_, _| Err(String::new()),
         };
         {
-            let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(book.clone(), work));
+            let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
             assert_eq!(hears(&mut bell, &crew, 1).len(), 1);
             assert!(!idle(&book));
         }

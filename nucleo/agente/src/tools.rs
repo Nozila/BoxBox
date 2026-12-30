@@ -23,6 +23,8 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("anotar", "Guarda uma nota.", &[("texto", true, "a nota")]),
     ("procurar_guardado", "Procura em notas, memórias e conversas antigas.", &[("termo", true, "palavras do que procurar"), ("dias", false, "quantos dias para trás, padrão 90")]),
     ("agendar_tarefa", "Agenda algo para o Box Box fazer sozinho, repetido ou uma vez só, ou vigia uma cotação ou página.", &[("frase", true, "uma frase completa, como: todo dia às 8h me diz o tempo, ou: amanhã às 8h abre o YouTube, ou: toda segunda às 9h me lembra de pagar o aluguel, ou: me avisa quando o dólar passar de 6, ou: me avisa quando a página exemplo.com mudar")]),
+    ("criar_meta", "Cria uma meta: um trabalho longo que o Box Box faz em segundo plano, conferindo cada ponto antes de dizer que acabou. Use quando o pedido precisar de muitas etapas ou a pessoa disser que só pode parar quando estiver pronto.", &[("meta", true, "o que precisa existir no fim, completo")]),
+    ("dividir_em_partes", "Faz de 2 a 4 partes de um pedido grande, cada uma por si, e devolve o resultado de cada uma. Use só quando uma parte não depende da outra, como pesquisar três produtos.", &[("partes", true, "uma por linha, cada uma completa e compreensível sozinha")]),
     ("tarefas_agendadas", "Lista as tarefas agendadas, com a próxima vez e o último resultado.", &[]),
     ("arquivos", "Procura arquivos pelo nome, mostra o que ocupa espaço ou organiza uma pasta na hora. Nada é apagado e dá para desfazer.", &[("acao", true, "procurar, espaco ou organizar"), ("nome", false, "palavras do nome do arquivo"), ("pasta", false, "downloads, área de trabalho, documentos, imagens, vídeos ou músicas"), ("por", false, "tipo ou mes")]),
     ("mexer_em_arquivos", "Move, copia, muda o nome ou manda para a Lixeira arquivos que a pessoa citou. Mover, copiar e renomear acontece na hora e dá para desfazer; para a Lixeira ela vê a lista e decide.", &[("acao", true, "mover, copiar, renomear ou lixeira"), ("nomes", true, "nome ou caminho de cada arquivo, separados por |"), ("para", false, "a pasta de destino, como Documentos/Notas, ou o nome novo")]),
@@ -54,8 +56,6 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
     ("rede_e_cameras", "o que é da rede de casa e das câmeras"),
     ("ler_emails", "ler e-mail"),
     ("escrever_email", "mandar e-mail"),
-    ("criar_meta", "o trabalho longo em segundo plano"),
-    ("dividir_em_partes", "dividir um pedido em partes"),
     ("terminal", "rodar comandos"),
     ("ajustar_box_box", "mudar os ajustes do Box Box"),
 ];
@@ -66,15 +66,27 @@ fn known(name: &str) -> bool {
 
 /// How the tools are told to the AI. `careful`: with the one that says first what makes a work good.
 pub fn listed(windows: bool, careful: bool) -> String {
+    told(windows, |name| careful || name != craft::TOOL)
+}
+
+/// The same for one part of a request: what is of the whole request is not there.
+pub fn listed_for_a_part(windows: bool) -> String {
+    told(windows, |name| !WHOLE.contains(&name))
+}
+
+/// What only the whole request can do.
+pub const WHOLE: [&str; 7] = [craft::TOOL, "criar_meta", "dividir_em_partes", "agendar_tarefa", "usar_computador", "mexer_em_arquivos", "editar_planilha"];
+
+fn told(windows: bool, has: impl Fn(&str) -> bool) -> String {
     let mut s = "Para usar ferramentas, responda só com as chamadas, uma por linha, sem mais nada, assim:\nanotar {\"texto\": \"comprar pilhas\"}\nO que elas devolverem chega a você, e só então você responde à pessoa. O campo com * não pode faltar.".to_owned();
-    for (name, what, fields) in TABLE.iter().filter(|t| careful || t.0 != craft::TOOL) {
+    for (name, what, fields) in TABLE.iter().filter(|t| has(t.0)) {
         s += &format!("\n- {name}: {what}");
         for (i, (field, must, about)) in fields.iter().enumerate() {
             s += &format!("{} {field}{}: {about}", if i == 0 { " Campos:" } else { ";" }, if *must { "*" } else { "" });
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, metas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.

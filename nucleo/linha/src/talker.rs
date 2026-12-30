@@ -19,6 +19,7 @@ use boxbox_agente::craft::{self, Change, Craft};
 use boxbox_agente::diary::{Diary, How};
 use boxbox_agente::facts::{self, Sought};
 use boxbox_agente::gifts;
+use boxbox_agente::goals::{self, Goal};
 use boxbox_agente::json::Json;
 use boxbox_agente::kit::{fetch, Found, House, Kit};
 use boxbox_agente::mind::trim;
@@ -144,7 +145,7 @@ impl Talker<'_> {
                 Some(Reply::Goes(wish)) if shelf::order(&wish).0 == tasks::TOOL => Ruled::Says(tasks::agreed(d, &shelf::data(&wish), now)),
                 Some(Reply::Goes(wish)) => Ruled::Goes(wish),
                 Some(Reply::Says(says)) => Ruled::Says(says),
-                None => match self.task(text, d, now, &able).or_else(|| beyond(text, now, &does).map(t)) {
+                None => match goals::answer(text, d, now, self.minded).or_else(|| self.task(text, d, now, &able)).or_else(|| beyond(text, now, &does).map(t)) {
                     Some(says) => Ruled::Says(says),
                     None => match shelf::asked(text, d, now) {
                         Some(files) => Ruled::Files(files),
@@ -294,6 +295,11 @@ impl Talker<'_> {
         }
     }
 
+    /// One turn of a goal, in the background.
+    pub fn turns(&self, g: &mut Goal, now: Moment) -> bool {
+        g.turn(now, &self.house(now), self.think, cfg!(windows))
+    }
+
     fn house(&self, now: Moment) -> Errands<'_> {
         Errands { book: &self.book, stop: &self.stop, now, computer: self.computer, get: self.get, search: self.search, drawer: self.drawer.as_ref() }
     }
@@ -351,7 +357,7 @@ impl Talker<'_> {
 
     /// What rings, and what is done.
     fn marked(&self) -> (usize, usize) {
-        self.book.read().map_or((0, 0), |d| (d.ringing(), tasks::waiting(&d)))
+        self.book.read().map_or((0, 0), |d| (d.ringing(), tasks::waiting(&d) + goals::waiting(&d)))
     }
 
     /// Until the person leaves. What was marked rings here too.
@@ -363,7 +369,7 @@ impl Talker<'_> {
             return String::new();
         }
         let mut console = Console::new(&self.stop);
-        let (mut bell, crew) = (Bell::doing(self.book.clone()), Crew::new(self.book.clone(), self.work));
+        let (mut bell, crew) = (Bell::doing(self.book.clone()), Crew::new(&self.book, self.work));
         println!("{}\n{}", self.book.read().map_or(t(EMPTY), |d| hello(&d)), t("Escreva sair para terminar."));
         loop {
             prompt();
@@ -433,7 +439,7 @@ fn ring(bell: &mut Bell, crew: &Crew, stop: &Stop, talking: bool) {
 pub fn watch_alone(book: &Book, work: Work) -> Result<String, String> {
     let Ok(_mine) = turn::take(WATCH, &book.beside("avisa"), Duration::from_secs(5)) else { return Ok(String::new()) };
     let (stop, mut bell, mut left) = (Stop::default(), Bell::doing(book.clone()), Vec::<(String, Instant)>::new());
-    let crew = Crew::new(book.clone(), work);
+    let crew = Crew::new(book, work);
     let mut looked = Instant::now();
     while !signal::asked() {
         left.extend(looks(&mut bell, &crew).into_iter().map(|n| (n.says, Instant::now())));
@@ -461,7 +467,7 @@ pub fn watch(book: &Book, work: Work) -> Result<String, String> {
     })?;
     let stop = Stop::default();
     let mut console = Console::new(&stop);
-    let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(book.clone(), work));
+    let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(book, work));
     println!("{}", t("De olho no que você marcou. Deixe esta janela aberta; parar ou Ctrl+C desliga."));
     let mut told = None;
     loop {
@@ -487,7 +493,7 @@ pub fn watch(book: &Book, work: Work) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    const NONE: Work = Work { does: |_, _, _| Did::Later(String::new()), acts: screen, get: |_, _| Err(String::new()) };
+    const NONE: Work = Work { does: |_, _, _| Did::Later(String::new()), acts: screen, turns: |_, _, _| false, get: |_, _| Err(String::new()) };
     use boxbox_agente::chat::NOTHING;
     use std::cell::RefCell;
 
