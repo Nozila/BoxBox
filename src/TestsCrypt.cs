@@ -80,6 +80,23 @@ namespace BoxBox
             finally { Gone_(dir); }
         }
 
+        /// The copy that opens in another computer: everything goes, with the keys, and nothing of it is readable without the password.
+        static void Taken_()
+        {
+            string dir = Folder_(), other = Folder_(); int rounds = Chest.Rounds; const string word = "a horta da Ana", secret = "AIzaInventada0123456789", pass = "couve e alface"; try
+            {
+                Chest.Rounds = 2000; Func<string, string, string> at = Path.Combine; Action<string, string> key = delegate(string f, string v) { File.WriteAllBytes(f, System.Security.Cryptography.ProtectedData.Protect(Encoding.UTF8.GetBytes(v), null, System.Security.Cryptography.DataProtectionScope.CurrentUser)); }; Func<string, string> read = delegate(string f) { return Encoding.UTF8.GetString(System.Security.Cryptography.ProtectedData.Unprotect(File.ReadAllBytes(f), null, System.Security.Cryptography.DataProtectionScope.CurrentUser)); };
+                Store.Write(at(dir, Diary.Name), "{\"Talk\":[{\"Text\":\"" + word + "\",\"Mine\":true}]}"); Store.Write(at(dir, "casa.json"), "{\"Nome\":\"" + word + "\"}"); File.WriteAllText(at(dir, "partidas.json"), "[]"); Past.Add(dir, new List<Line> { new Line { Text = word + " antiga", Mine = true } }); key(at(dir, "chave.dat"), secret); File.WriteAllBytes(at(dir, "canais.dat"), new byte[] { 1, 2, 3 }); Directory.CreateDirectory(at(dir, "historico")); File.WriteAllText(at(dir, @"historico\a.csv"), "1;2");
+                string box = at(other, "copia.boxbox"), ready; List<string> left; DateTime when; Check("senha curta não faz cópia", Copies.Pack(dir, box, "123", out left) != null && !File.Exists(box)); string bad = Copies.Pack(dir, box, pass, out left); Check("a cópia com senha é feita, e diz o que não abriu [" + bad + "]", bad == null && left.Count == 1 && left[0] == "canais.dat"); Check("e nada dela se lê sem a senha " + Bare_(other, word, secret, "conversa.json"), Bare_(other, word, secret, "conversa.json") == "");
+                File.WriteAllText(at(other, "nota.zip"), "isto não é uma cópia"); Check("senha errada não muda nada", Copies.Unpack(other, box, "couve e alfaces", out ready, out when) != null && ready == null && !Directory.Exists(at(other, "copias"))); Check("outro arquivo é recusado", Copies.Unpack(other, at(other, "nota.zip"), pass, out ready, out when).Contains("não é uma cópia"));
+                Store.Write(at(other, Diary.Name), "{\"Talk\":[{\"Text\":\"a de agora\",\"Mine\":true}]}"); key(at(other, "chave.dat"), "a chave de agora"); bad = Copies.Unpack(other, box, pass, out ready, out when); Check("com a senha, fica pronta e cifrada, e nada mudou ainda [" + bad + "]", bad == null && ready != null && Crypt.Closed(ready) && (DateTime.Now - when).TotalMinutes < 5 && Store.Text(at(other, Diary.Name)).Contains("a de agora") && read(at(other, "chave.dat")) == "a chave de agora");
+                bad = Copies.Load(other, ready); Check("depois do sim, tudo entra: conversa, casa, medidas e chave [" + bad + "]", bad == null && Store.Text(at(other, Diary.Name)).Contains(word) && Store.Text(at(other, "casa.json")).Contains(word) && Past.Load(other).Count == 1 && read(at(other, "chave.dat")) == secret && File.ReadAllText(at(other, @"historico\a.csv")) == "1;2" && !File.Exists(ready)); Check("e continua cifrado no disco " + Bare_(other, word, secret), Bare_(other, word, secret) == "" && Crypt.Closed(at(other, "casa.json")));
+                bad = Copies.Load(other, at(other, @"copias\antes-de-importar.zip")); Check("dá para voltar ao que era, com a chave [" + bad + "]", bad == null && Store.Text(at(other, Diary.Name)).Contains("a de agora") && read(at(other, "chave.dat")) == "a chave de agora");
+                string trick = at(other, "falsa.zip"); using (ZipArchive z = ZipFile.Open(trick, ZipArchiveMode.Create)) { using (StreamWriter w = new StreamWriter(z.CreateEntry("boxbox-dados.txt").Open())) w.Write("1"); using (StreamWriter w = new StreamWriter(z.CreateEntry("chaves/chave.dat").Open())) w.Write("plantada"); } Check("um zip comum não troca chaves", Copies.Check(trick) != null && Copies.Load(other, trick) != null && read(at(other, "chave.dat")) == "a chave de agora");
+            }
+            finally { Chest.Rounds = rounds; Gone_(dir); Gone_(other); }
+        }
+
         /// One invented secret of each kind goes through everything that writes, and no file may show it.
         static void Planted_()
         {

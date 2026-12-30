@@ -97,7 +97,7 @@ Dois limites: o que `npx` ou `uvx` baixam a cada vez não entra na impressão, s
 
 ## O que a cópia com senha vai resolver
 
-O que o Windows cifra não abre em outro computador nem depois de reinstalar o Windows. Uma troca da senha do Windows feita à força, por um administrador, também pode impedir a abertura. A peça que cria uma cópia fechada por uma senha sua já existe no código (PBKDF2 com SHA-256, 600 mil voltas, e AES-256 com HMAC), mas ainda não há tela para usá-la. Quem esquecer essa senha perde a cópia.
+O que o Windows cifra não abre em outro computador nem depois de reinstalar o Windows. Uma troca da senha do Windows feita à força, por um administrador, também pode impedir a abertura. Fazer, conferir, abrir e trocar por uma cópia fechada com uma senha sua já funciona no código (PBKDF2 com SHA-256, 600 mil voltas, e AES-256 com HMAC): ela leva as chaves, a conversa, a casa, as contas e as medidas, e não leva as fotos e os vídeos das câmeras. Ainda não há tela para usá-la. Quem esquecer essa senha perde a cópia.
 
 ---
 
@@ -198,4 +198,4 @@ Two limits: what `npx` or `uvx` download each time is not in the fingerprint, on
 
 ## What the copy with a password will solve
 
-What Windows encrypts does not open on another computer, nor after Windows is reinstalled. A Windows password reset forced by an administrator can also keep it from opening. The part that makes a copy closed with a password of yours is already in the code (PBKDF2 with SHA-256, 600 thousand rounds, and AES-256 with HMAC), but there is no screen for it yet. Whoever forgets that password loses the copy.
+What Windows encrypts does not open on another computer, nor after Windows is reinstalled. A Windows password reset forced by an administrator can also keep it from opening. Making, checking, opening and restoring a copy closed with a password of yours already works in the code (PBKDF2 with SHA-256, 600 thousand rounds, and AES-256 with HMAC): it takes the keys, the conversation, the home, the accounts and the measurements, and not the camera photos and videos. There is no screen for it yet. Whoever forgets that password loses the copy.
