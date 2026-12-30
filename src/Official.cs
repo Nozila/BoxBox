@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace BoxBox
 {
     /// Asks the maker of this computer which drivers it publishes for this very model, in the same lists its own program reads. Only ASUS and Lenovo answer a program without a key: Gigabyte and MSI refuse it, and Dell and HP publish packed files.
-    /// Nothing is downloaded or installed, and the model is the only thing that goes out, when the person asks to look.
+    /// Nothing is downloaded or installed, and the model is the only thing that goes out, when the person asks to look or, with that left on in the settings, once a day.
     static class Official
     {
         internal const string Lenovo = "https://download.lenovo.com/"; const int Most = 40;

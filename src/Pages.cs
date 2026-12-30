@@ -36,7 +36,7 @@ namespace BoxBox
         Test chosen, other; string shownTests, sure;
         void ShowTests()
         {
-            List<Test> all = book.Tests; ListBox list = Get<ListBox>("TestList"); string key = bookSeen + bookLost + all.Count + "|" + (all.Count > 0 ? all[0].File + all[0].When : ""); if (key == shownTests) return; bool fresh = shownTests != null; shownTests = key; if (fresh || chosen == null || !all.Contains(chosen)) chosen = all.Count > 0 ? all[0] : null; if (other != null && !all.Contains(other) || other == chosen) other = null; FillTests(); TestDetail();
+            if (shownBlank != BlankKey_(config)) TestBlank_(); /* another shortcut or another area was chosen since */ List<Test> all = book.Tests; ListBox list = Get<ListBox>("TestList"); string key = bookSeen + bookLost + all.Count + "|" + (all.Count > 0 ? all[0].File + all[0].When : ""); if (key == shownTests) return; bool fresh = shownTests != null; shownTests = key; if (fresh || chosen == null || !all.Contains(chosen)) chosen = all.Count > 0 ? all[0] : null; if (other != null && !all.Contains(other) || other == chosen) other = null; FillTests(); TestDetail();
         }
         void FillTests()
         {

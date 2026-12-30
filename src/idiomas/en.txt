@@ -8439,3 +8439,4 @@ Segunda camada	Second layer
 menos de 1 h de uso	less than 1 h of use
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
 Entendi	Got it
+A casa respondeu sem nenhum aparelho, então fiquei com a lista de antes. Se ela acabou de ligar, confira de novo daqui a pouco.	Your home answered with no devices, so I kept the previous list. If it has just started, check again in a little while.
