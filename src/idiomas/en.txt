@@ -8277,3 +8277,7 @@ Segunda camada	Second layer
 menos de 1 h de uso	less than 1 h of use
 Em teste, com um só projeto aberto como fonte. Só muda se você escolher, e volta ao que era ao tirar o cabo da USB. Para seguir os outros aparelhos, use Mesma cor em tudo.	In testing, with a single open project as the source. It only changes if you choose, and goes back when the USB cable is unplugged. To follow the other devices, use Same color on everything.
 Fora da lista, porque a Epic não diz se são jogos: 	Left out, because Epic does not say whether they are games: 
+Um programa pode ser jogo	One program may be a game
+ programas podem ser jogos	 programs may be games
+ é um jogo	 is a game
+Nenhum destes é jogo	None of these is a game
