@@ -99,7 +99,10 @@ namespace BoxBox
         internal static bool Whole(string request, string what) { string r = (request ?? "").TrimEnd(' ', '.', '!'); int at = r.LastIndexOf(what, StringComparison.Ordinal); return at >= 0 && Regex.IsMatch(r.Substring(at + what.Length), @"^(?:" + Manner_ + @")*(?:\s+(?:n[oa]s?|in|on|com|usando)\s+(?:o\s+|a\s+|the\s+)?(?:espa[cç]o|tela|paint|canvas|quadro|folha|meio|centro|screen|cores|cor|sombras?)(?:\s+(?:em branco|branca|do paint|da tela|aberto|aberta|e (?:cor|cores|sombras?)))?)*(?:" + Manner_ + @")*(?:,?\s*(?:por favor|pfv?|please))?$", RegexOptions.IgnoreCase); }
         /// Replaced by the tests.
         internal static Func<string, string> Think = delegate(string what) { return Ai.Text(Ai.Smart, System_, "Desenhe: " + what, Form, 1200, 45000); };
-        internal const string Blank = "nada apareceu na tela: a ferramenta escolhida não risca", Flood = "em vez de riscar, a ferramenta mudou a área toda";
+        internal const string Blank = "nada apareceu na tela: a ferramenta escolhida não risca", Flood = "em vez de riscar, a ferramenta mudou a área toda", Dot = "esse traço começa e termina no mesmo lugar, e isso é um clique, e não um risco: dê pontos afastados";
+        /// It goes nowhere.
+        internal static bool Still(List<Point> l) { return l.TrueForAll(delegate(Point p) { return Math.Abs(p.X - l[0].X) < 8 && Math.Abs(p.Y - l[0].Y) < 8; }); }
+        internal static Rectangle Around(List<List<Point>> ink) { int l = int.MaxValue, t = l, r = int.MinValue, b = r; foreach (List<Point> k in ink) foreach (Point p in k) { l = Math.Min(l, p.X); t = Math.Min(t, p.Y); r = Math.Max(r, p.X); b = Math.Max(b, p.Y); } return Rectangle.FromLTRB(l - 24, t - 24, r + 24, b + 24); }
         /// The tool that draws freely, by the name programs give it. had: the ones already tried.
         internal static Spot Tool(Sight s, HashSet<string> had) { foreach (string kind in new string[] { Kit_.Pencil, Kit_.Brush, Kit_.Free }) { Spot p = s.Spots.Find(delegate(Spot x) { return Kit_.Button(x) && !had.Contains(x.Name) && Regex.IsMatch(Kit_.Name(x), kind); }); if (p != null) return p; } return null; }
         /// Did the line show up where the mouse went? hit: how much of the way has something new under it; spill: how much of the rest of the place changed too.

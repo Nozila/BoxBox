@@ -9595,3 +9595,5 @@ o número coberto você pergunta para mim	ask me for the covered number
 , com muitos detalhes	, with a lot of detail
 . Falta: 	. Time left: 
 poucos segundos	a few seconds
+O traço saiu só como um ponto.	The stroke came out only as a dot.
+Não consegui montar esse desenho, então não risquei nada.	I could not put this drawing together, so I did not draw anything.
