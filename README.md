@@ -221,6 +221,20 @@ Existe uma [versão leve](leve), com conversa, lembretes, listas, notas, as leit
 python3 leve/boxbox.py
 ```
 
+**O caminho para um Box Box inteiro nos três sistemas é em Rust**, e já dá para experimentar pelo terminal, no Windows, no Linux e no Mac com processador da Apple:
+
+- **Conversa com memória:** lembretes, compras, gastos, notas, agenda e contas. No Windows, usa o mesmo arquivo do programa com janela.
+- **Lembretes na hora**, enquanto o comando `avisa` estiver aberto.
+- **Pedidos no computador:** lê a janela da frente, usa os botões e campos dela e pergunta antes do que importa.
+- **Desenho e fotos em uma imagem**, com desfazer.
+
+Ele ainda não tem janela, voz, overlay nem ajustes, e só foi testado em computadores do GitHub. Não está nos lançamentos: é preciso compilar a pasta [nucleo](nucleo) com o Rust, e o [guia dele](nucleo/pacote/LEIA-ME.txt) lista os comandos.
+
+```sh
+cd nucleo
+cargo run --release -p boxbox-linha -- --help
+```
+
 ## Em quais computadores funciona
 
 | Recurso | G5 MF | Outro PC com NVIDIA | PC sem NVIDIA |
