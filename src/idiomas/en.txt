@@ -9993,5 +9993,8 @@ amigos	friends
 Último salvo	Last save
 Último teste	Last test
 Fica nesta versão	Stays on this version
-Horas de jogo por dia, sem nenhuma queda	Hours of play a day, with no crash
 O que é vigiado	What is watched
+Última partida	Last match
+O que as lojas estão dando agora.	What the stores are giving away now.
+Para ter o primeiro	To get your first one
+Horas de jogo por dia	Hours of play a day
