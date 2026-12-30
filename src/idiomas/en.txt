@@ -9585,3 +9585,26 @@ Não pedi a permissão. A variável 	I didn't ask for permission. The variable
 Não pedi a permissão. O arquivo 	I didn't ask for permission. The file 
 , na pasta do Box Box, não é meu e pode fazer outro programa entrar junto. Tire esse arquivo de lá e tente de novo.	, in the Box Box folder, isn't mine and can let another program in. Move that file out and try again.
 Algo na sua conta do Windows ou na pasta do Box Box tentaria entrar junto com a permissão, então não instalei nada.	Something in your Windows account or in the Box Box folder would have come in with the permission, so I installed nothing.
+{0} do tempo	{0} of the time
+Processador segurou	Processor held it
+Placa segurou	Card held it
+Processador, em média	Processor, on average
+Placa, em média	Card, on average
+É comum em jogo online com anti-cheat. O calor eu medi.	That's common in online games with anti-cheat. I did measure the heat.
+, em média	, on average
+. Pico de {0}°	. Peak {0}°
+Medidos, de {0} acompanhadas	Measured, out of {0} followed
+Medidas	Measured
+Uso da placa, em média	Card use, on average
+Memória de vídeo, no pico	Video memory, at its peak
+A placa passou de 95% de uso em {0} do tempo	The card went over 95% use {0} of the time
+Nesses momentos ela estava no máximo. Sem o FPS não dá para dizer quanto isso custou.	It was at its limit then. Without the FPS there is no telling how much it cost.
+ com leitura	 of readings
+Organiza meus Downloads	Sort my Downloads
+Me lembra de beber água às 15h	Remind me to drink water at 3 PM
+Começa a frase com “{0}”	Starts the sentence with “{0}”
+Para não esquecer	So you don't forget
+Para a casa	For the house
+Para o bolso	For your wallet
+Quanto gastei este mês?	How much did I spend this month?
+Conte do seu jeito	Say it your way

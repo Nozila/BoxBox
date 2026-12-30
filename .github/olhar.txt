@@ -1,15 +1,14 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 now
+now:mudo pt
 now:gta
-now:new
+now:new pt
 now:light pt
 now:falha pt
-now:gta:w=900:h=620 pt
 now:x2 pt
 now:gta:x2 pt
-machine
+machine pt
 machine:falha pt
-machine:light pt
 machine:s700:x2 pt
 machine:w=900:h=620 pt
 machine:w=1920:h=1040 pt
@@ -17,31 +16,27 @@ day
 day:agenda
 day:limpo
 day:new
+day:new:light pt
+day:new:w=900:h=620 pt
+day:new:w=1920:h=1040 pt
+day:limpo:x2 pt
 day:falha pt
 day:lendo pt
-day:light pt
-day:x2:agenda pt
-day:limpo:w=900:h=620 pt
-day:limpo:w=1920:h=1040 pt
+day:agenda:light pt
+day:agenda:x2 pt
 talk
 talk:varias
-talk:new
+talk:new pt
 talk:steps
 talk:doing pt
 talk:falha pt
-talk:lendo pt
 talk:light pt
-talk:x2:varias pt
+talk:varias:x2 pt
 talk:steps:x2 pt
 talk:varias:w=900:h=620 pt
 talk:varias:w=1920:h=1040 pt
-games:bfsel:mudo pt
+games:bfsel:mudo
 games:bfsel:mudo:graficos pt
+games:bfsel:mudo:x2 pt
 hud pt
-talk:larguras
-talk:steps:larguras pt
-day:agenda:larguras
-day:larguras pt
-now:gta:larguras pt
-machine:larguras
-games:bfsel:mudo:larguras pt
+now:larguras
