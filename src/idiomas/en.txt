@@ -8706,7 +8706,7 @@ Medições|*.csv;*.json	Measurements|*.csv;*.json
 Lendo o arquivo.	Reading the file.
 Aberto de 	Opened from 
 Tempo abaixo de 	Time below 
-Abrir medição de outro programa	Open a measurement from another program
+Abrir arquivo de medição	Open a measurement file
 CSV do PresentMon, do OCAT e do FrameView, ou o arquivo do CapFrameX	CSV from PresentMon, OCAT and FrameView, or the CapFrameX file
 Há um driver preparado para 	There is a driver prepared for 
 As notas da 	The notes of 
