@@ -5306,8 +5306,6 @@ O Windows não deixou ouvir.	Windows did not allow listening.
 O Windows não deixou usar o microfone. Veja em Configurações do Windows, Privacidade.	Windows did not allow the microphone. Check Windows Settings, Privacy.
 O aparelho de som mudou no meio da gravação, então o resto fica sem som.	The sound device changed during the recording, so the rest has no sound.
 Gravador	Recorder
-Usar o gravador do Box Box	Use the Box Box recorder
-Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Uma luz no canto mostra quando está gravando, e ela não sai no vídeo. Desligado, os atalhos usam o gravador do Windows.	Copies the screen through Windows itself, without entering the game, and only with the game in front. A light in the corner shows when it is recording, and it does not appear in the video. When off, the shortcuts use the Windows recorder.
 Repetição instantânea	Instant replay
 Com o jogo aberto, guarda sempre os últimos instantes e joga fora o que passou. Só vira vídeo quando você pede.	With the game open, it always keeps the last moments and throws away what is older. It only becomes a video when you ask.
 Duração da repetição	Replay length
@@ -7065,7 +7063,6 @@ Nenhum amigo nesta conta	No friends on this account
 A Steam respondeu, e a lista está vazia. Quando você adicionar alguém na Steam, aparece aqui.	Steam answered, and the list is empty. When you add someone on Steam, they appear here.
 O Windows não abriu a Steam.	Windows did not open Steam.
 A última verificação falhou	The last check failed
-Nenhuma das leituras do Windows respondeu.	None of the Windows readings answered.
 O que aparece aqui é da verificação anterior.	What you see here is from the previous check.
 Não consegui medir os programas	I could not measure the programs
 A medição parou no meio.	The measurement stopped halfway.
@@ -7558,15 +7555,12 @@ Pensando no primeiro passo.	Thinking about the first step.
 A IA não respondeu, e este pedido ficou fora da conta.	The AI didn't answer, and this request was left out of the count.
 Veja o agente sendo medido em telas inventadas, passo a passo. É uma gravação: assistir não muda o resultado.	Watch the agent being measured on made-up screens, step by step. It is a recording: watching doesn't change the result.
 Lendo as medições	Reading the measurements
-As medições do agente só são gravadas quando quem mede pede. Quando houver uma, ela aparece aqui sozinha. Se já existe em outra pasta, mostre onde.	Measurements of the agent are only recorded when whoever measures asks for it. When there is one, it shows up here by itself. If it is already in another folder, show me where.
 Esta medição não abriu	This measurement didn't open
  Eu tento de novo sozinho.	 I'll try again by myself.
 Este arquivo está danificado	This file is damaged
-O começo dele não é o de uma medição em telas inventadas, então não mostro nada. Escolha outra ao lado.	It doesn't begin like a measurement on made-up screens, so I show nothing. Choose another one at the side.
 A medição está começando	The measurement is starting
 O primeiro pedido aparece aqui assim que for feito.	The first request shows up here as soon as it is made.
 Esta medição não tem nenhum pedido	This measurement has no requests
-Ela parou antes do primeiro. Escolha outra ao lado.	It stopped before the first one. Choose another one at the side.
 Medição	Measurement
 , agora	, now
 Certos	Right
@@ -8210,3 +8204,14 @@ Gerenciador de Tarefas	Task Manager
 O que mais pesa neste momento.	What weighs the most right now.
 A medição parou no meio. O Gerenciador de Tarefas mostra o mesmo por enquanto.	The measurement stopped halfway. Task Manager shows the same for now.
 Abrir o Gerenciador de Tarefas	Open Task Manager
+Com o jogo aberto	With the game open
+Até {0} por minuto	Up to {0} per minute
+{0} de repetição	{0} of replay
+sem repetição	no replay
+Gravador ligado	Recorder on
+Gravador desligado	Recorder off
+Desligar o gravador	Turn the recorder off
+Copia a tela pelo próprio Windows, sem entrar no jogo, e só com o jogo na frente. Uma luz no canto mostra quando está gravando, e ela não sai no vídeo.	Copies the screen through Windows itself, without entering the game, and only with the game in front. A light in the corner shows when it is recording, and it does not appear in the video.
+Os atalhos usam o gravador do Windows. O do Box Box guarda os últimos instantes, grava só o som do jogo e deixa escolher a qualidade.	The shortcuts use the Windows recorder. The Box Box one keeps the last moments, records only the sound of the game and lets you choose the quality.
+Perguntando às lojas	Asking the stores
+Epic Games, Steam e a lista das outras lojas. Costuma levar alguns segundos.	Epic Games, Steam and the list of the other stores. It usually takes a few seconds.
