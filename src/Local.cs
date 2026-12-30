@@ -99,10 +99,10 @@ namespace BoxBox
         internal sealed class Pick { public Gguf G; public string Why; }
         internal const double Reads = 6; // word pieces a second: slower than that, the answer comes out slower than a person reads it
         /// calm: the AI works on the processor here. slow: the one in use, when it was measured in this computer. Nothing measured comes before the measure: among the ones that fit in the card, the one that finished most requests in the test; the size only decides between the ones nobody tested.
-        internal static Pick Advise(double video, double ram, long free, bool calm, Gguf slow)
+        internal static Pick Advise(double video, double ram, long free, bool calm, Gguf slow, Predicate<string> have = null)
         {
-            if (calm) video = 0; bool late = slow != null && slow.Speed > 0 && slow.Speed < Reads; Gguf b = null; foreach (Gguf g in Shelf_) if (Fit(g.Bytes, video, ram) == 0 && g.Bytes + Spare <= free && (!late || g.Bytes < slow.Bytes) && (b == null || Better(g, b))) b = g;
-            if (b == null) { b = Shelf_[0]; if (Fit(b.Bytes, video, ram) == 2 || b.Bytes + Spare > free || late && b.Bytes >= slow.Bytes) return null; }
+            if (calm) video = 0; bool late = slow != null && slow.Speed > 0 && slow.Speed < Reads; Gguf b = null; foreach (Gguf g in Shelf_) if (Fit(g.Bytes, video, ram) == 0 && (g.Bytes + Spare <= free || have != null && have(g.Id)) /* what is already here takes no more room */ && (!late || g.Bytes < slow.Bytes) && (b == null || Better(g, b))) b = g;
+            if (b == null) { b = Shelf_[0]; if (Fit(b.Bytes, video, ram) == 2 || b.Bytes + Spare > free && (have == null || !have(b.Id)) || late && b.Bytes >= slow.Bytes) return null; }
             string why = late ? Lang.T("A que está em uso escreveu a ") + slow.Speed.ToString("0.#", Lang.Culture) + Lang.T(" tokens por segundo aqui, mais devagar do que se lê; esta é mais leve.") : calm ? Lang.T("A IA está no processador deste computador, e esta é a mais leve.") : Fit(b.Bytes, video, ram) > 0 ? video < 1.5 ? Lang.T("Sem uma placa de vídeo para a IA, esta é a mais leve para o processador.") : Lang.T("Nenhuma cabe inteira nos ") + video.ToString("0.#", Lang.Culture) + Lang.T(" GB da sua placa, e esta é a mais leve.") : Lang.T("Cabe nos ") + video.ToString("0.#", Lang.Culture) + Lang.T(" GB da sua placa e ") + (Trials.ContainsKey(b.Id) ? Lang.T("foi a que melhor usou o computador no nosso teste, entre as que cabem.") : Lang.T("é a mais completa que cabe; ainda não foi testada usando o computador.")); return new Pick { G = b, Why = why };
         }
         /// As many finished, but fewer false endings, is better.

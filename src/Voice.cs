@@ -140,7 +140,7 @@ namespace BoxBox
         // ---- resting. With nobody speaking nor using the computer, the large model goes and a detector of voices stays at the door; the small one is only kept while it may be needed.
         internal static Func<ILookout> Watch = Keen.Lookout.Open; internal static Func<bool> Near = delegate { return Sensors.IdleSeconds() < 300; }; internal static int Nap = 6000, Spare = 600; // tenths of a second: without a voice until the large one may go, and with the large one working until the small one goes
         const double Same = 1.25; /* measured with noise from 0 to 700 and voices at full and at a quarter of the loudness: what is this close to the noise of the room never had a voice for the detector, and no beginning of a sentence came later */ const int Kept = 6; /* tenths not examined that are given back when the sound changes: more than the detector itself looks back */
-        ILookout door_; bool blind, dozing, shut; int flat, calm, spare, looks, away, tenths; readonly Queue<short[]> skipped = new Queue<short[]>(), unseen = new Queue<short[]>(), behind_ = new Queue<short[]>(); readonly Queue<short[][]> nap = new Queue<short[][]>();
+        ILookout door_; bool blind, dozing, shut; int flat, calm, spare, looks, away, tenths, mute; /* tenths of nothing at all, not even noise: the microphone is off in its own button */ internal static int Muted = 600; readonly Queue<short[]> skipped = new Queue<short[]>(), unseen = new Queue<short[]>(), behind_ = new Queue<short[]>(); readonly Queue<short[][]> nap = new Queue<short[][]>();
         internal bool Dozing { get { return dozing; } } internal bool Spared { get { return small == null; } }
         /// Opened again when it is needed: it takes a third of a second, and the sound waits in line.
         ILight rec { get { if (small == null) try { small = Small(tongue); } catch (InvalidOperationException) { small = new Nothing(); } return small; } }
@@ -154,10 +154,10 @@ namespace BoxBox
         /// Nobody has spoken for long and nobody is here: true when the large one went away.
         bool Doze(IFine k)
         {
-            calm = k.Talking ? 0 : calm + 1; if (calm < Nap || calm % 10 != 0 || !Apart || weighing || catching || Waiting > 0 || Near() || !Eye()) return false; Rest(); deep = false; whole.Clear(); skipped.Clear(); nap.Clear(); dozing = true; return true;
+            calm = k.Talking ? 0 : calm + 1; bool off = mute >= Muted; if (calm < Nap && !off || calm % 10 != 0 || !Apart || weighing || catching || Waiting > 0 || !off && Near() || !Eye()) return false; Rest(); deep = false; whole.Clear(); skipped.Clear(); nap.Clear(); dozing = true; return true;
         }
         /// While it rests: true when somebody spoke or came back, and what was said since a little before is given to who opens.
-        bool Rises(short[] b, short[] raw) { if (!Voice(raw) && !(++looks % 10 == 0 && Near())) { nap.Enqueue(new short[][] { (short[])b.Clone(), raw }); if (nap.Count > 8) nap.Dequeue(); return false; } dozing = false; calm = 0; return true; }
+        bool Rises(short[] b, short[] raw) { if (!Voice(raw) && !(++looks % 10 == 0 && mute < Muted && Near())) { nap.Enqueue(new short[][] { (short[])b.Clone(), raw }); if (nap.Count > 8) nap.Dequeue(); return false; } dozing = false; calm = 0; return true; }
         /// Replaced by the tests.
         internal static Func<string, ILight> Small = delegate(string l) { return new Vosk(l); }; internal static Func<string, Func<bool>, IFine> Fine = Keen.Suited; internal static Func<string, bool> Sharp = delegate(string l) { return !Rough && l == Parcel.Own && Keen.Here; };
         /// Throws InvalidOperationException when the pieces are not good.
@@ -173,7 +173,7 @@ namespace BoxBox
         void Next(short[] b) { if (b.Length > 0) One(b); else { Flush(); flushed.Set(); } }
         void One(short[] b)
         {
-            if (waiting && bad) Give(); short[] raw = (short[])b.Clone(); Audition n = Trace; n.Pieces++; if (++tenths % 10 == 0) Again.Tidy(Light != null && Light()); /* here, and not in the large one: with a game open or resting it is not there to do it */ if (Array.TrueForAll(b, delegate(short x) { return x >= -2 && x <= 2; })) n.Empty++; gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); flat = gate.Known && loud <= gate.Noise * Same ? flat + 1 : 0; n.Noise = gate.Noise; n.Noisy = gate.Noisy; if (loud > n.Top) n.Top = loud;
+            if (waiting && bad) Give(); short[] raw = (short[])b.Clone(); Audition n = Trace; n.Pieces++; if (++tenths % 10 == 0) Again.Tidy(Light != null && Light()); /* here, and not in the large one: with a game open or resting it is not there to do it */ if (Array.TrueForAll(b, delegate(short x) { return x >= -2 && x <= 2; })) { n.Empty++; mute++; } else mute = 0; gate.Clean(b); double loud = Gate.Loud(b); gate.Hear(loud); flat = gate.Known && loud <= gate.Noise * Same ? flat + 1 : 0; n.Noise = gate.Noise; n.Noisy = gate.Noisy; if (loud > n.Top) n.Top = loud;
             double over = Math.Max(0, loud - gate.Noise * 1.2); top = Math.Max(Math.Max(120, gate.Noise * .5), Math.Max(over, top * .99)); Level = over / top; /* against the loudest of the last seconds: a fixed scale left the bars still for whoever has a low microphone */
             if (bad || !Deep(b, raw)) Little(b, loud, raw); IFine k = keen; if (k != null && deep ? k.Talking : talking && !gate.Noisy && n.Pieces > 10 && loud > gate.Noise * 1.6) n.Voice++; n.Waiting = waiting;
         }
