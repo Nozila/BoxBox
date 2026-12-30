@@ -24,6 +24,8 @@ namespace BoxBox
         {
             string s = body == null ? null : Ai.Js().Serialize(body); Back b = Yard.Ask(new Uri("http://" + t.Ip + Port + path), method, s == null ? null : Encoding.UTF8.GetBytes(s), s == null ? null : "application/json", null, null, 1 << 20, 4000); if (b == null) throw Silent; if (b.Code == 401) throw new HomeTrouble(Lang.T("Esse aparelho tem senha. Controle ele pelo Home Assistant ou pelo aplicativo da marca.")); if (b.Code >= 300) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); try { return Ai.Js().DeserializeObject(b.Text); } catch (ArgumentException) { return null; } catch (InvalidOperationException) { return null; }
         }
+        /// A relay can be the button of a gate. What closes the house stays out, whatever plug it hangs from.
+        internal static bool Guards(Thing t) { string w = Way(t); return (w == "shelly" || w == "tasmota" || w == "kasa") && House.Guards("switch.", t.Title); } internal static string Shut { get { return Lang.T("Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho."); } }
         static int Number(object o) { try { return o == null ? 0 : (int)Math.Round(Convert.ToDouble(o, CultureInfo.InvariantCulture)); } catch (InvalidCastException) { return 0; } catch (FormatException) { return 0; } catch (OverflowException) { return 0; } }
         static int Part(object o, int of) { return Math.Max(1, Math.Min(100, (int)Math.Round(Number(o) * 100.0 / of))); }
 
@@ -46,7 +48,7 @@ namespace BoxBox
         /// bright: -1 leaves it as it is.
         internal static void Set(Thing t, string id, bool on, int bright)
         {
-            string w = Way(t), word = on ? "on" : "off"; if (w == null || !Regex.IsMatch(id ?? "", @"^(?:\d{1,4}|light|(?:switch|light):\d)$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (bright > 100) bright = 100; if (bright == 0) { on = false; word = "off"; bright = -1; }
+            string w = Way(t), word = on ? "on" : "off"; if (w == null || !Regex.IsMatch(id ?? "", @"^(?:\d{1,4}|light|(?:switch|light):\d)$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (Guards(t)) throw new HomeTrouble(Shut); if (bright > 100) bright = 100; if (bright == 0) { on = false; word = "off"; bright = -1; }
             if (w == "hue") { string key = Pockets.Get(Hue, t.Id); if (key == null) throw new HomeTrouble(Lang.T("Ligue a ponte Hue antes, em Rede de casa.")); Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 254 / 100); object[] r = Ai.List(Ask(t, "PUT", "/api/" + key + "/lights/" + id + "/state", s)); if (r.Length > 0 && Ai.Get(r[0], "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); }
             else if (w == "wled") { Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 255 / 100); Ask(t, "POST", "/json/state", s); }
             else if (w == "shelly") { Match m = Regex.Match(id, @"^(switch|light):(\d)$"); if (m.Success) Ask(t, "GET", "/rpc/" + (m.Groups[1].Value == "light" ? "Light" : "Switch") + ".Set?id=" + m.Groups[2].Value + "&on=" + (on ? "true" : "false") + (on && bright > 0 && m.Groups[1].Value == "light" ? "&brightness=" + bright : ""), null); else if (id == "light") Ask(t, "GET", "/light/0?turn=" + word + (on && bright > 0 ? "&brightness=" + bright : ""), null); else Ask(t, "GET", "/relay/" + id + "?turn=" + word, null); }
@@ -58,7 +60,7 @@ namespace BoxBox
         static object Bulb(Thing t, string what, params object[] with)
         {
             int port; if (!int.TryParse(t.Door("yeelight"), out port)) port = 55443; try { using (TcpClient c = new TcpClient()) using (Stream s = Line_.Dial(c, t.Ip, port, false, 4000)) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Ai.Map("id", 1, "method", what, "params", with)) + "\r\n"); s.Write(b, 0, b.Length); for (int n = 0; n < 6; n++) { StringBuilder l = new StringBuilder(); int x; while ((x = s.ReadByte()) != 10) { if (x < 0 || l.Length > 8192) throw Silent; l.Append((char)x); } object o = Ai.Js().DeserializeObject(l.ToString()); if (Number(Ai.Get(o, "id")) == 1) return o; } throw Silent; } }
-            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; }
+            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; } catch (SocketException) { throw Silent; }
         }
         /// The old plugs of TP-Link hide the text with each letter of the one before.
         internal static byte[] Hide(string text) { byte[] b = Encoding.UTF8.GetBytes(text), r = new byte[b.Length + 4]; r[0] = (byte)(b.Length >> 24); r[1] = (byte)(b.Length >> 16); r[2] = (byte)(b.Length >> 8); r[3] = (byte)b.Length; byte k = 171; for (int i = 0; i < b.Length; i++) r[4 + i] = k = (byte)(b[i] ^ k); return r; }
@@ -66,7 +68,7 @@ namespace BoxBox
         internal static object Kasa(Thing t, string what)
         {
             int port; if (!int.TryParse(t.Door("kasa"), out port)) port = 9999; try { using (TcpClient c = new TcpClient()) using (Stream s = Line_.Dial(c, t.Ip, port, false, 4000)) { byte[] b = Hide(what), h = new byte[4]; s.Write(b, 0, b.Length); int have = 0; while (have < 4) { int k = s.Read(h, have, 4 - have); if (k <= 0) throw Silent; have += k; } int n = h[0] << 24 | h[1] << 16 | h[2] << 8 | h[3]; if (n < 2 || n > 65536) throw Silent; byte[] all = new byte[n]; have = 0; while (have < n) { int k = s.Read(all, have, n - have); if (k <= 0) throw Silent; have += k; } return Ai.Js().DeserializeObject(Bare(all)); } }
-            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; }
+            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; } catch (SocketException) { throw Silent; }
         }
     }
 }

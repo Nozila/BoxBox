@@ -15,13 +15,13 @@ namespace BoxBox
         sealed class Said { public int Code; public Dictionary<string, string> Head = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); public string Body = ""; public string this[string k] { get { string v; return Head.TryGetValue(k, out v) ? v : null; } } }
         /// Where the video is and what the decoder needs to know before the first picture.
         internal sealed class Track { public string Control; public int Type = -1; public List<byte[]> Sets = new List<byte[]>(); public string Codec; public bool Mixed; /* pieces out of order, which nobody here puts back */ public bool Hevc { get { return Codec == "H265"; } } }
-        readonly TcpClient line = new TcpClient(); readonly Stream wire; readonly string user, pass, ip; int count; string ask, session;
+        readonly TcpClient line = new TcpClient(); readonly Stream wire; readonly string user, pass, ip; int count, ends; string ask, session; readonly Uri place; // ends: when what is being asked has to be over, 0 without an end
         Rtsp(Uri u, string user, string pass)
         {
-            if (!Yard.Home(u.DnsSafeHost) || u.Scheme != "rtsp") throw new CamTrouble(Lang.T("Esse endereço não é da sua rede.")); ip = u.DnsSafeHost; this.user = user; this.pass = pass; IAsyncResult r = line.BeginConnect(ip, u.Port > 0 ? u.Port : 554, null, null); if (!r.AsyncWaitHandle.WaitOne(5000)) { line.Close(); throw new CamTrouble(Lang.T("A câmera não respondeu.")); } line.EndConnect(r); line.ReceiveTimeout = line.SendTimeout = 10000; line.ReceiveBufferSize = 1 << 18; wire = new BufferedStream(line.GetStream(), 65536);
+            if (!Yard.Home(u.DnsSafeHost) || u.Scheme != "rtsp") throw new CamTrouble(Lang.T("Esse endereço não é da sua rede.")); ip = u.DnsSafeHost; place = u; this.user = user; this.pass = pass; IAsyncResult r = line.BeginConnect(ip, u.Port > 0 ? u.Port : 554, null, null); if (!r.AsyncWaitHandle.WaitOne(5000)) { line.Close(); throw new CamTrouble(Lang.T("A câmera não respondeu.")); } line.EndConnect(r); line.ReceiveTimeout = line.SendTimeout = 10000; line.ReceiveBufferSize = 1 << 18; wire = new BufferedStream(line.GetStream(), 65536);
         }
-        void Send(string method, string url, string more) { string proof = ask == null || string.IsNullOrEmpty(user) ? null : Yard.Proof(ask, user, pass, method, url); byte[] b = Encoding.UTF8.GetBytes(method + " " + url + " RTSP/1.0\r\nCSeq: " + ++count + "\r\nUser-Agent: BoxBox\r\n" + (session == null ? "" : "Session: " + session + "\r\n") + (proof == null ? "" : "Authorization: " + proof + "\r\n") + more + "\r\n"); NetworkStream s = line.GetStream(); s.Write(b, 0, b.Length); }
-        int Byte() { int x = wire.ReadByte(); if (x < 0) throw new IOException(); return x; }
+        void Send(string method, string url, string more) { string proof = ask == null || string.IsNullOrEmpty(user) ? null : Yard.Prove(place, ask, user, pass, method, url); byte[] b = Encoding.UTF8.GetBytes(method + " " + url + " RTSP/1.0\r\nCSeq: " + ++count + "\r\nUser-Agent: BoxBox\r\n" + (session == null ? "" : "Session: " + session + "\r\n") + (proof == null ? "" : "Authorization: " + proof + "\r\n") + more + "\r\n"); NetworkStream s = line.GetStream(); s.Write(b, 0, b.Length); }
+        int Byte() { if (ends != 0 && unchecked(Environment.TickCount - ends) > 0) throw new IOException(); /* one letter at a time, for ever, is not an answer */ int x = wire.ReadByte(); if (x < 0) throw new IOException(); return x; }
         byte[] Take(int n) { byte[] b = new byte[n]; int have = 0; while (have < n) { int k = wire.Read(b, have, n - have); if (k <= 0) throw new IOException(); have += k; } return b; }
         /// first: the letter already read.
         Said Hear(int first)
@@ -29,7 +29,8 @@ namespace BoxBox
             StringBuilder s = new StringBuilder(); s.Append((char)first); while (true) { s.Append((char)Byte()); int n = s.Length; if (n > 16384) throw new CamTrouble(Lang.T("A câmera mandou algo que não é vídeo.")); if (n >= 4 && s[n - 1] == '\n' && s[n - 2] == '\r' && s[n - 3] == '\n') break; }
             string[] l = s.ToString().Split(new string[] { "\r\n" }, StringSplitOptions.None); Said r = new Said(); Match m = Regex.Match(l[0], @"^RTSP/1\.\d (\d{3})"); if (m.Success) r.Code = int.Parse(m.Groups[1].Value); for (int i = 1; i < l.Length; i++) { int c = l[i].IndexOf(':'); if (c < 1) continue; string k = l[i].Substring(0, c).Trim(), v = l[i].Substring(c + 1).Trim(); r.Head[k] = r.Head.ContainsKey(k) ? r.Head[k] + ", " + v : v; } int size; if (int.TryParse(r["Content-Length"], out size) && size > 0) { if (size > 65536) throw new CamTrouble(Lang.T("A câmera mandou algo que não é vídeo.")); r.Body = Encoding.UTF8.GetString(Take(size)); } return r;
         }
-        Said Ask(string method, string url, string more)
+        Said Ask(string method, string url, string more) { ends = Environment.TickCount + 20000; if (ends == 0) ends = 1; try { return Ask_(method, url, more); } finally { ends = 0; } }
+        Said Ask_(string method, string url, string more)
         {
             for (int turn = 0; ; turn++)
             {
@@ -53,7 +54,7 @@ namespace BoxBox
         /// kind: told once, before anything is sent, which decoder will be needed. give: one whole picture, compressed, with its time in units of 100 nanoseconds. Only comes back when told to stop; anything wrong is thrown.
         internal static void Play(Uri u, string user, string pass, Func<bool> halt, Action<byte[], long> give, Action<string> kind = null)
         {
-            using (Rtsp r = new Rtsp(u, user, pass))
+            using (Rtsp r = new Rtsp(u, user, pass)) using (System.Threading.Timer end = new System.Threading.Timer(delegate { if (halt()) r.line.Close(); }, null, 1000, 1000)) /* a camera that went silent does not hold the line of who already left */ try
             {
                 string at; Track t = r.Describe(u, out at); if (kind != null) kind(t.Codec); Said s = r.Ask("SETUP", Place(at, t.Control, r.ip), "Transport: RTP/AVP/TCP;unicast;interleaved=0-1\r\n"); string[] id = (s["Session"] ?? "").Split(';'); r.session = Regex.IsMatch(id[0], @"^[\x21-\x7e]{1,200}$") ? id[0] : null; int rest = 60; if (id.Length > 1) { Match m = Regex.Match(id[1], @"timeout=(\d{1,4})"); if (m.Success) rest = int.Parse(m.Groups[1].Value); } rest = Math.Max(10, Math.Min(60, rest)) * 450; int lane = 0; Match i = Regex.Match(s["Transport"] ?? "", @"interleaved=(\d{1,3})"); if (i.Success) lane = int.Parse(i.Groups[1].Value);
                 r.Ask("PLAY", at, "Range: npt=0.000-\r\n"); Pieces_ p = new Pieces_(t, give); int beat = Environment.TickCount; try
@@ -66,6 +67,7 @@ namespace BoxBox
                 }
                 finally { try { r.Send("TEARDOWN", at, ""); } catch (IOException) { } catch (InvalidOperationException) { } catch (SocketException) { } }
             }
+            catch (IOException) { if (!halt()) throw; } catch (ObjectDisposedException) { if (!halt()) throw; }
         }
         public void Dispose() { line.Close(); }
 
@@ -123,7 +125,7 @@ namespace BoxBox
         }
         void Size() { Mf.IType t; if (p.T.GetOutputCurrentType(0, out t) != 0) return; try { long v; Guid k = Mf.Size; if (((Mf.IAttr)t).GetUINT64(ref k, out v) != 0) return; full = wide = (int)(v >> 32); lines = high = (int)v; byte[] b = new byte[16]; int n; k = Shown; if (((Mf.IAttr)t).GetBlob(ref k, b, 16, out n) == 0 && n == 16) { int w = BitConverter.ToInt32(b, 8), h = BitConverter.ToInt32(b, 12); if (w > 0 && w <= full && h > 0 && h <= lines) { wide = w; high = h; } } } finally { Mf.Free(t); } }
         /// due: whether the picture is going to be shown; the ones in between only keep the decoder going.
-        public void Feed(byte[] b, long at, Func<bool> due, Action<Shot_> give) { Mf.ISample s = Mf.Wrap(b, at, 333333); try { p.Feed(s, delegate(Mf.ISample o) { if (!due()) return; Size(); if (full < 2 || full > 8192 || lines > 8192) return; Shot_ x = Shot_.Nv12(Mf.Unwrap(o), full, lines, wide, high); if (x != null) give(x); }, 500); } catch (TapeTrouble) { if (!p.Unfit) throw; throw new CamTrouble(Lang.T("Esta câmera manda vídeo de 10 bits, que ainda não abro. No aplicativo dela, troque para 8 bits.")); } finally { Mf.Free(s); } }
+        public void Feed(byte[] b, long at, Func<bool> due, Action<Shot_> give) { Mf.ISample s = Mf.Wrap(b, at, 333333); try { p.Feed(s, delegate(Mf.ISample o) { if (!due()) return; Size(); if (full < 2 || full > 8192 || lines > 8192 || (long)full * lines > 16000000) return; Shot_ x = Shot_.Nv12(Mf.Unwrap(o), full, lines, wide, high); if (x != null) give(x); }, 500); } catch (TapeTrouble) { if (!p.Unfit) throw; throw new CamTrouble(Lang.T("Esta câmera manda vídeo de 10 bits, que ainda não abro. No aplicativo dela, troque para 8 bits.")); } finally { Mf.Free(s); } }
         public void Dispose() { p.Dispose(); }
     }
 }

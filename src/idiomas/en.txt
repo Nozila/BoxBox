@@ -8012,3 +8012,7 @@ Um instante	One moment
 Já estou no modo normal. Não mudei nada.	I'm already in normal mode. I didn't change anything.
 Já estou no modo discreto. Não mudei nada.	I'm already in quiet mode. I didn't change anything.
 Já estou no modo economia. Não mudei nada.	I'm already in saver mode. I didn't change anything.
+A casa respondeu algo grande demais.	The house answered with something too big.
+O roteador abriu sem hora para fechar e não me deixou fechar. Feche agora pelo painel dele.	The router opened it with no closing time and did not let me close it. Close it now in the router's own page.
+Portões, portas, fechaduras e alarmes ficam de fora do Box Box, por segurança. Use o aplicativo do aparelho.	Gates, doors, locks and alarms stay out of Box Box, for safety. Use the device's own app.
+O aparelho respondeu algo que eu não entendo.	The device answered something I do not understand.
