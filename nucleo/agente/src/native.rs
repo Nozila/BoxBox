@@ -1,20 +1,24 @@
 //! An AI trained to use a computer by looking at it: src/Native.cs. It is spoken to in the very form it was trained with, and
 //! what it answers becomes the same lines as any other. Who it may click for, what it has to ask and what counts as done stay
 //! with the agent. Nothing here talks to it: whoever calls does, with [`body`] and [`answer`].
-use crate::checks::{asks, closed, doors};
-use crate::done::twisted;
+use crate::checks::{asks, closed, doors, toward};
+use crate::done::{foreign, twisted};
 use crate::focus::few;
 use crate::json::{quoted, Json};
 use crate::keen::twin;
+use crate::landed::asked_for;
 use crate::mind::Fault;
+use crate::rather::alone;
 use crate::prompts::{NOTED, PICK};
 use crate::runner::plainly;
 use crate::rx::{escape, group, rx, Rx};
 use crate::sight::{get, list, mark, numbered, windows};
 use crate::talk::{distance, prefix};
 use boxbox_guarda::guard::{Area, Sight, Spot};
+use boxbox_guarda::patterns::RISKY;
 use boxbox_guarda::text::{plain, short, units, words};
 use std::collections::HashSet;
+use std::sync::LazyLock;
 
 /// The models that work this way.
 pub const TRAINED: [&str; 1] = ["mage-4b"];
@@ -98,6 +102,8 @@ pub struct Native {
     notes: Vec<String>,
     /// The field that was clicked last, and its number.
     field: Option<(String, usize)>,
+    /// What it wanted to do the last time.
+    went: String,
     /// Why the last click was not made, for the next time.
     doubt: Option<String>,
     /// The screens where it was already asked a closed question.
@@ -341,10 +347,60 @@ pub fn speaks(request: &str, says: &str, line: &str) -> bool {
 /// Asks one closed question with a form: what it is, what is asked and the fields. None when nobody answers.
 pub type Think<'a> = &'a dyn Fn(&str, &str, &str) -> Option<Json>;
 
+/// Where a click can lead: what opens something, and the boxes and options that are not already as the person wants. "Turn off the
+/// sound of the keys" is a box to be unchecked, and it was not among the choices. `Native.Ways`.
+pub fn ways(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool) -> Vec<String> {
+    static ASKED: LazyLock<Rx> = LazyLock::new(|| Rx::new(RISKY));
+    let (mut l, want) = (doors(w, past), toward(request));
+    let ends = rx!(r"\b(?:fech\w+|cort[ae]|cortar|encerr\w+|tranc\w+|bloque\w+|close|shut|cut|stop)\b").hit(&plain(request));
+    // "Fechar registro" closes the gas, and not the window.
+    let shuts = rx!(r"^(?:fechar|encerrar|close) (?!(?:(?:o|a|os|as|esta|este|the|this) )?(?:janela|programa|aplicativo|app|aba|abas|menu|painel|tela|aviso|tudo|sessao|conta|window|tab|tabs|panel|all|session)\b)[a-z]");
+    for x in w.spots.iter().filter(|x| !x.off) {
+        let (n, p) = (x.name.trim(), plain(x.name.trim()));
+        if l.len() >= 40 || l.iter().any(|had| had == n) || past(n) {
+            continue;
+        }
+        let kind = x.kind.as_str();
+        let fits = match kind {
+            "botão" | "menu" => ends && shuts.hit(&p) && !ASKED.hit(&p),
+            "opção" => (2..=60).contains(&units(n)) && !lit(x),
+            "caixa" => (2..=60).contains(&units(n)) && (want == 0 || x.mark.is_none() || lit(x) != (want > 0) || toward(n) < 0),
+            _ => false,
+        };
+        if fits {
+            l.push(n.to_owned());
+        }
+    }
+    l
+}
+
+fn lit(x: &Spot) -> bool {
+    x.mark.as_ref().is_some_and(|m| rx!("^(?:marcad|selecionad|ligad|abert)").hit(m))
+}
+
+/// It opened the right page and pressed "Voltar" at once, with something there that has the words of the request and was not tried.
+pub fn hasty(request: &str, w: &Sight, to: &Spot, past: &dyn Fn(&str) -> bool) -> bool {
+    if w.shut.is_some() || !rx!("^(?:voltar|back|inicio|home)$").hit(plain(&to.name).trim()) {
+        return false;
+    }
+    let (ask, head) = (asked_for(request), words(&plain(&w.title)));
+    let of = |l: &[String], x: &str| l.iter().any(|a| twin(a, x));
+    ways(request, w, past).iter().any(|n| *n != to.name && words(&plain(n)).iter().any(|x| of(&ask, x) && !of(&head, x)))
+}
+
+/// A click where nothing answers, on the same point as the one before, that did nothing. `Native.Dead`, without the picture.
+fn dead(request: &str, w: &Sight, lines: &str, before: &str, note: &str) -> bool {
+    let at = |s: &str| rx!(r"^ponto (?:duplo |direito )?(\d+) (\d+)").caps(s).and_then(|m| Some((group(&m, 1).parse::<i32>().ok()?, group(&m, 2).parse::<i32>().ok()?)));
+    let (Some(a), Some(b)) = (at(lines), at(before)) else { return false };
+    let doors = w.spots.iter().filter(|q| !q.off && !matches!(q.kind.as_str(), "texto" | "escrito" | "imagem")).count();
+    let draws = rx!(r"\b(?:desenh|pint|rabisc|preench|draw|paint|fill)\w*").hit(&plain(request));
+    doors > 1 && !draws && (a.0 - b.0).abs() < 40 && (a.1 - b.1).abs() < 40 && rx!("NOT carried out|nada mudou").hit(note)
+}
+
 /// Asked by number, it got half of them right; choosing among the names themselves, 16 of 20 (measured with Mage on 29 December
 /// 2026). `Native.Leads`.
 fn leads(request: &str, w: &Sight, past: &dyn Fn(&str) -> bool, think: Think) -> Option<String> {
-    let l = doors(w, past);
+    let l = ways(request, w, past);
     let flat: Vec<String> = l.iter().map(|n| rx!(r#"[\s,:/"\\]+"#).swap(n, " ").trim().to_owned()).collect();
     if l.len() < 2 {
         return None;
@@ -529,21 +585,25 @@ impl Native {
     /// and then goes on to click: it is asked for the answer. To a request, which thing on the screen leads there. Whatever comes from
     /// here goes through the same rules as any other step. `lines` is what it wanted; what comes back is what to do. `Native.Found`.
     pub fn found(&mut self, request: &str, w: &Sight, lines: Option<String>, note: &str, past: &dyn Fn(&str) -> bool, think: Think) -> Option<String> {
+        let went_before = std::mem::replace(&mut self.went, lines.clone().unwrap_or_default());
         let Some(act) = self.acts.last().filter(|_| w.shut.is_none()) else { return lines };
         let (ask, before) = (asks(request), self.acts.iter().rev().nth(1));
         let went = lines.as_deref().unwrap_or("");
         let clicks = rx!(r"^clicar (\d+)").caps(went).and_then(|m| group(&m, 1).parse().ok()).and_then(|id| get(w, id));
         let same = before == Some(act) && rx!("NOT carried out|nada mudou").hit(note);
-        let mut lost = idle(act) || roams(act) && !roams(&format!("press {}", plain(request))) || same || rests(request, went, before.map(String::as_str), note);
+        let mut lost = idle(act) || roams(act) && !roams(&format!("press {}", plain(request))) || same || dead(request, w, went, &went_before, note) || rests(request, went, before.map(String::as_str), note);
         // It said that it clicks only to wake the page, and a button was under that point: nobody asked for that button.
         let under = clicks.is_some_and(|at| at.kind != "campo" && !plain(act).contains(plain(&at.name).trim()));
         let calm = if idle(act) && under { None } else { lines.clone() };
         // No question is answered by marking a box.
         lost |= ask && clicks.is_some_and(|s| matches!(s.kind.as_str(), "caixa" | "opção"));
-        let end = went.starts_with("pronto");
-        let place = || format!("{}{}", if ask { "?".to_owned() } else { doors(w, past).join("|") }, mark(w));
+        // The answer is there, in the language that it was trained in.
+        let alien = ask && went.strip_prefix("pronto ").is_some_and(|says| foreign(request, says, &list(w, 4500)));
+        lost |= alien || !ask && clicks.is_some_and(|to| hasty(request, w, to, past));
+        let end = went.starts_with("pronto") && !alien;
+        let place = || format!("{}{}", if ask { "?".to_owned() } else { ways(request, w, past).join("|") }, mark(w));
         let better = if lost && !end && self.tried.insert(place()) {
-            if ask { self.answer(request, w, think) } else { leads(request, w, past, think).map(|door| format!("clicar \"{}\"", door.replace('"', ""))) }
+            if ask { self.answer(request, w, think) } else { alone(request, w, past).or_else(|| leads(request, w, past, think)).map(|door| format!("clicar \"{}\"", door.replace('"', ""))) }
         } else {
             None
         };
@@ -574,7 +634,7 @@ impl Native {
         let full = rx!(r"\s+").swap(&r.text("resposta"), " ").trim().to_owned();
         let says = rx!(r"^.{6,}?[.!?](?=\s|$)").caps(&full).map_or_else(|| full.clone(), |m| group(&m, 0).to_owned());
         let shown = || row.map_or_else(|| stands(&line, &full, &screen), |(_, real)| speaks(request, &full, &real));
-        (r.flag("achou") == Some(true) && !says.is_empty() && shown() && !twisted(&says)).then(|| format!("pronto {says}"))
+        (r.flag("achou") == Some(true) && !says.is_empty() && shown() && !twisted(&says) && !foreign(request, &says, &screen)).then(|| format!("pronto {says}"))
     }
 
     /// What it asks for in `reply`, as lines of the agent. `act` is the sentence in which it tells what it will do.

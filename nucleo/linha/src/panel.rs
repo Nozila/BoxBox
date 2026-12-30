@@ -3,10 +3,10 @@
 //! computer is refused, and what this program does not have yet is said as not had, and never as empty.
 pub mod door;
 pub mod http;
-pub mod sum;
 
 use crate::picture::base64;
 use boxbox_agente::json::{quoted, Json};
+use boxbox_agente::sum::sha256;
 use boxbox_sistema::machine::{memory, Card, Meter, Reading, Room};
 use door::{Door, Refused};
 use http::{Ask, Reply};
@@ -279,7 +279,7 @@ fn page(path: &str) -> Reply {
 /// Another one when any part of the page changes, so that the phone does not stay with the old.
 fn version() -> String {
     let all: String = PARTS.iter().map(|(_, _, text)| *text).chain([INDEX]).collect();
-    base64(&sum::sha256(all.as_bytes()))[..8].replace('+', "a").replace('/', "b")
+    base64(&sha256(all.as_bytes()))[..8].replace('+', "a").replace('/', "b")
 }
 
 /// The card that games use: the one with the most memory of its own.

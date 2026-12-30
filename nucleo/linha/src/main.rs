@@ -17,8 +17,10 @@ use boxbox_agente::native::{listed, WIDE};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
+use boxbox_agente::tasks::Did;
 use boxbox_linha::book::Book;
-use boxbox_linha::console::{shown, Console};
+use boxbox_linha::console::{aside, shown, Console};
+use boxbox_linha::crew::Work;
 use boxbox_linha::engine::Engine;
 use boxbox_linha::errands;
 use boxbox_linha::home;
@@ -33,7 +35,7 @@ use boxbox_linha::screen::Reader;
 use boxbox_linha::starts;
 use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
-use boxbox_linha::talker::{watch, watch_alone, Talker};
+use boxbox_linha::talker::{screen as screen_work, watch, watch_alone, Talker};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
@@ -50,8 +52,8 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
                                          dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
   boxbox-linha idioma [pt|en|sistema]    a língua da conversa e dos avisos
-  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou. No Linux e no Mac, avisa ligar faz
-                                         isso abrir sozinho com o computador, e avisa desligar tira
+  boxbox-linha avisa                     fica aberto, avisa na hora o que você marcou e faz as suas tarefas. No Linux e no
+                                         Mac, avisa ligar faz isso abrir sozinho com o computador, e avisa desligar tira
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
                                          mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
@@ -113,7 +115,7 @@ struct Nobody;
 
 impl Person for Nobody {
     fn shows(&mut self, what: &str) {
-        eprintln!("{}...", shown(&crossed(what)));
+        aside(&format!("{}...", crossed(what)));
     }
 
     fn allows(&mut self, _question: &str) -> bool {
@@ -127,7 +129,7 @@ impl Person for Nobody {
 
 /// Beside the answer, for the person to know.
 fn note(what: &str) {
-    eprintln!("{}", shown(&crossed(what)));
+    aside(&crossed(what));
 }
 
 fn no(why: &str) -> End {
@@ -157,21 +159,36 @@ fn reserve(stop: &Stop) -> Option<Engine> {
     named("BOXBOX_RESERVA", stop)
 }
 
+/// How a request is done.
+enum Way<'a> {
+    /// Only said how it would be.
+    Plan,
+    /// With whoever is in the terminal; one that is already open, in a conversation.
+    With(Option<&'a mut Console<std::io::Stderr>>),
+    /// By itself, with nobody to ask: what needs a yes is not done.
+    Alone(&'a Stop),
+}
+
 /// The same in the language of the person. The plans and the rules read Portuguese.
-fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stderr>>) -> End {
+fn does(request: &str, way: Way) -> End {
     let turned = if spoken() { english::turn(request) } else { None };
-    let end = works(turned.as_deref().unwrap_or(request), only_plan, with);
+    let end = works(turned.as_deref().unwrap_or(request), way);
     // What to ask for is what the person wrote, and not how it was understood.
     let says = turned.map_or_else(|| end.says.clone(), |t| end.says.replace(&format!("“{t}”"), &format!("“{request}”")));
     End { says: crossed(&says), ..end }
 }
 
-/// Does the request, or only says how it would be done. `with`: whoever is already in the terminal, in a conversation.
-fn works(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stderr>>) -> End {
-    let stop = with.as_ref().map_or_else(Stop::default, |c| c.stop());
+/// Does the request, or only says how it would be done.
+fn works(request: &str, way: Way) -> End {
+    let only_plan = matches!(way, Way::Plan);
+    let stop = match &way {
+        Way::With(Some(c)) => c.stop(),
+        Way::Alone(stop) => (*stop).clone(),
+        _ => Stop::default(),
+    };
     let file = home::file();
     let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
-        eprintln!("{why}");
+        aside(why);
         None
     });
     let (engine, reserve) = (engine(&stop, choice.as_ref().is_some_and(|c| c.in_game)), reserve(&stop));
@@ -211,19 +228,23 @@ fn works(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stde
         note(NO_MIND);
     }
     let (mut blank, mut acting, mut nobody, mut console);
-    let (screen, person): (&mut dyn Screen, &mut dyn Person) = if only_plan {
-        (blank, nobody) = (OrBlank(reader), Nobody);
-        (&mut blank, &mut nobody)
-    } else {
-        acting = reader.acting();
-        let person: &mut dyn Person = match with {
-            Some(c) => c,
-            None => {
-                console = Console::new(&stop);
-                &mut console
-            }
-        };
-        (&mut acting, person)
+    let (screen, person): (&mut dyn Screen, &mut dyn Person) = match way {
+        Way::Plan => {
+            (blank, nobody) = (OrBlank(reader), Nobody);
+            (&mut blank, &mut nobody)
+        }
+        Way::Alone(_) => {
+            (acting, nobody) = (reader.acting(), Nobody);
+            (&mut acting, &mut nobody)
+        }
+        Way::With(Some(c)) => {
+            acting = reader.acting();
+            (&mut acting, c)
+        }
+        Way::With(None) => {
+            (acting, console) = (reader.acting(), Console::new(&stop));
+            (&mut acting, &mut console)
+        }
     };
     let web = Web::here();
     let begun = home::now();
@@ -286,7 +307,7 @@ fn draws(said: &[String]) -> End {
     let (Some(file), Ok(here)) = (home::file(), std::env::current_dir()) else { return no("Não achei a sua pasta neste computador, e é nela que eu guardo o desenho para mudar depois.") };
     let stop = Stop::default();
     let choice = ias::choice(Some(&file)).unwrap_or_else(|why| {
-        eprintln!("{why}");
+        aside(why);
         None
     });
     let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
@@ -408,7 +429,7 @@ const LONG: usize = 3000;
 fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String>> {
     let file = home::file();
     let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
-        eprintln!("{why}");
+        aside(why);
         None
     });
     let engine = engine(stop, choice.as_ref().is_some_and(|c| c.in_game));
@@ -427,6 +448,15 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
     Some(said)
 }
 
+/// Whether there is any AI to ask.
+fn minded(stop: &Stop) -> bool {
+    let file = home::file();
+    let choice = ias::choice(file.as_deref()).ok().flatten();
+    let engine = engine(stop, choice.as_ref().is_some_and(|c| c.in_game));
+    let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
+    engine.is_some() || choice.is_some_and(|c| Queue::new(c, None, &ring, &tab, stop).ready())
+}
+
 /// Searches the internet with what the person has set up. Nothing in the error: no key here searches.
 fn seeks(question: &str, stop: &Stop) -> Found {
     let file = home::file();
@@ -435,7 +465,6 @@ fn seeks(question: &str, stop: &Stop) -> Found {
     Queue::new(choice, None, &ring, &tab, stop).search(&seeker(&today(home::now()), en()), question)
 }
 
-/// The conversation: one sentence, or until the person leaves.
 /// In the language of the person.
 fn within(book: &Book, what: impl FnOnce() -> End) -> End {
     lang::place(home::money(), home::month_first());
@@ -462,21 +491,40 @@ fn tongue(to: Option<&str>) -> End {
     End { good: true, ..no(says) }
 }
 
+/// The conversation: one sentence, or until the person leaves.
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
     within(&book.clone(), || talk(book, said))
 }
 
-fn talk(book: Book, said: &str) -> End {
-    let stop = Stop::default();
-    let think = |system: &str, user: &str| thinks(system, user, &stop);
-    let (state, get) = (|| computer().says, |url: &str| errands::get(url, &stop));
-    let search = |question: &str| seeks(question, &stop);
+/// Whoever talks, with what this computer has.
+fn talker<T>(book: Book, stop: &Stop, what: impl FnOnce(&Talker) -> T) -> T {
+    let think = |system: &str, user: &str| thinks(system, user, stop);
+    let (state, get) = (|| computer().says, |url: &str| errands::get(url, stop));
+    let search = |question: &str| seeks(question, stop);
+    let minded = || minded(stop);
     let drawer = errands::drawer(&book);
-    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, drawer, stop: stop.clone() };
-    let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
-    let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, drawer, stop: stop.clone(), minded: &minded, work: WORK };
+    what(&talker)
+}
+
+fn talk(book: Book, said: &str) -> End {
+    let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, Way::With(with)).says;
+    let says = talker(book, &Stop::default(), |t| if said.trim().is_empty() { t.stay(&mut act) } else { t.once(said, &mut act) });
     End { good: true, ..no(&says) }
+}
+
+/// How a task is done when its time comes.
+const WORK: Work = Work { does: task, acts: screen_work, turns: |book, g, stop| talker(book.clone(), stop, |t| t.turns(g, home::now())), get: errands::get };
+
+/// In the thread of the tasks, with nobody to answer.
+fn task(book: &Book, todo: &str, stop: &Stop) -> Did {
+    let act = |request: &str| {
+        // The work on the screen thinks in Portuguese, and what it says crosses before it gets here.
+        let end = lang::within(false, || does(request, Way::Alone(stop)));
+        if end.good { Did::Acted(end.says) } else { Did::Broke(end.says) }
+    };
+    talker(book.clone(), stop, |t| t.alone(todo, home::now(), &act))
 }
 
 /// Stays on to tell what was marked.
@@ -484,8 +532,8 @@ fn watches(how: &[String]) -> End {
     let folder = how.get(1).map(Path::new).filter(|p| p.is_absolute());
     let Some(book) = folder.map(Book::at).or_else(Book::here) else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
     let what = match how.first().map(String::as_str) {
-        None => watch,
-        Some(starts::ALONE) => watch_alone,
+        None => |b: &Book| watch(b, WORK),
+        Some(starts::ALONE) => |b: &Book| watch_alone(b, WORK),
         Some("ligar" | "liga" | "on") => starts::turn_on,
         Some("desligar" | "desliga" | "off") => |_: &Book| starts::turn_off(),
         Some(_) => return no("Use boxbox-linha avisa, avisa ligar ou avisa desligar."),
@@ -571,11 +619,11 @@ fn main() -> ExitCode {
             Err(why) => no(&why),
         },
         Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
-        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true, None),
+        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), Way::Plan),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
             let request = words.join(" ");
-            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&request, words.len() < rest.len(), None) }
+            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&request, if words.len() < rest.len() { Way::Plan } else { Way::With(None) }) }
         }
         Some((what, rest)) if what == "tela" && rest.len() < 2 => match rest.first().map_or(Ok(5), |s| s.parse::<u64>()) {
             Ok(seconds) => screen(seconds.min(60)),

@@ -1,3 +1,100 @@
+Cumprida	Completed
+Não deu para cumprir tudo	Couldn't complete everything
+Parada por você	Stopped by you
+Planejando	Planning
+Juntando o resultado	Putting the result together
+Trabalhando	Working
+A resposta veio incompleta	The answer was cut short
+Falta uma prova do que foi dito	There's no proof of what was said
+Planejar a meta	Plan the goal
+\nFontes: 	\nSources: 
+Meta cumprida: 	Goal completed: 
+Não consegui cumprir a meta inteira: 	I couldn't complete the whole goal: 
+. Ficaram 	. Completed: 
+ de 	 of 
+ pontos.	 points.
+\nO que deu certo:\n	\nWhat worked:
+Já são 	That makes 
+Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	No goals yet. Say, for example: goal: compare three monitors up to 1,500.
+ pontos	 points
+Não tenho essa meta.	I don't have this goal.
+Essa meta já não está andando.	This goal is no longer running.
+Essa meta já foi cumprida.	This goal was already completed.
+Continuando de onde parou.	Continuing from where it stopped.
+Apaguei a meta: 	I deleted the goal: 
+quando chega um arquivo	when a file arrives
+quando fecha	when it closes
+quando abre	when it opens
+uma vez, 	once, 
+de hora em hora	every hour
+a cada 	every 
+ horas	 hours
+ minutos	 minutes
+ às 	 at 
+ dias	 days
+todo dia	every day
+de segunda a sexta	Monday to Friday
+nos fins de semana	on weekends
+todo 	every 
+toda 	every 
+Fazendo agora	Doing it now
+Parada	Stopped
+Não fiz	Not done
+Falhou	Failed
+Feita	Done
+ a 	 at 
+O 	The 
+ chegou a 	 reached 
+. Você pediu para avisar em 	. You asked me to tell you at 
+ caiu para 	 dropped to 
+A página veio vazia.	The page came back empty.
+Apareceu	It appeared
+Ainda não apareceu	It hasn't appeared yet
+” apareceu em 	” appeared on 
+Guardei como a página está agora	I saved the page as it is now
+Sem mudança	No change
+Mudou	It changed
+A página 	The page 
+ mudou desde a última vez que olhei.	 changed since the last time I looked.
+ Era 	 It was 
+Esperando o jogo fechar	Waiting for the game to close
+Está na hora de “	It's time for “
+”. Faço quando o jogo fechar.	”. I'll do it when the game closes.
+Desisti de “	I gave up on “
+” desta vez: 	” this time: 
+. Fica para a próxima	. Moved to next time
+Não consegui “	I couldn't “
+Pausei a tarefa “	I paused the task “
+” depois de 	” after 
+ tentativas: 	 attempts: 
+dólar	dollar
+libra	pound
+Você já tem 	You already have 
+Não tenho essa tarefa.	I don't have this task.
+De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	For which city? Say “I live in Austin” and ask again, or write the city: every day at 8 am tell me the weather in Austin.
+Fico de olho 	I'll keep an eye on it 
+Combinado, uma vez só: 	Okay, just once: 
+Combinado: §task	All set: 
+. A próxima é 	. The next one is 
+Esse horário já passou. Diga outro, e eu faço nele.	That time has already passed. Give me another one and I'll do it then.
+Nenhuma tarefa agendada. Diga, por exemplo: todo dia às 8h me diz o tempo.	No scheduled tasks. Say, for example: every day at 8 am tell me the weather.
+Suas tarefas:	Your tasks:
+Apaguei a tarefa: 	I deleted the task: 
+Voltou a valer, 	It's active again, 
+Pausei: 	Paused: 
+Fazer o quê, 	Do what, 
+? Escreva tudo junto: todo dia às 8h me diz o tempo.	? Write it all together: every day at 8 am tell me the weather.
+Perdida: o Box Box não estava rodando nessa hora	Missed: Box Box wasn't running then
+Parou no meio: o programa fechou	Stopped partway: Box Box closed
+% de chance de chuva	% chance of rain
+, de 	, from 
+ amanhã: 	 tomorrow: 
+ agora: 	 now: 
+ °C, sensação de 	 °C, feels like 
+. Hoje: 	. Today: 
+ Amanhã: 	 Tomorrow: 
+O serviço de cotação não respondeu direito. Tente daqui a pouco.	The exchange rate service didn't answer properly. Try again in a little while.
+O serviço do tempo não respondeu direito.	The weather service didn't answer properly.
 Posso escrever na planilha 	Can I edit the spreadsheet 
 \n… e mais 	\n… and 
 \nPara fazer, diga “pode fazer”.	\nTo do it, say “go ahead”.
@@ -21,7 +118,6 @@ Não entendi o formato dessa planilha, então não mexi nela.	I couldn't make se
  Quer um timer de 	 Want a timer for 
 ? Diga "começa o timer".	? Say "start the timer".
 Passo 	Step 
- de 	 of 
 ingrediente	ingredient
 ingredientes	ingredients
  e 	 and 
@@ -101,6 +197,7 @@ Faltam §items	Still to go:
 Risquei 	I crossed off 
  já estava na lista.	 was already on the list.
 Coloquei 	I added 
+ na lista.§added	 to the list.
 hoje	today
 ontem	yesterday
 nesta semana	this week
@@ -173,7 +270,6 @@ Vai ser 	It will be
 É hoje.	It's today.
 Falta 1 dia	1 day left
 Faltam 	Time left: 
- dias	 days
 . Cai 	. It's on 
 num 	on a 
 numa 	on a 
@@ -188,18 +284,14 @@ Gastos do mês: 	Spending this month:
 Não fiz isso: nada foi marcado nem mudado. Peça de um jeito direto, com o quê e quando, por exemplo: me lembra às 19:50 de ver o limite. Escreva "ajuda" para ver o que eu sei fazer.	I didn't do that: nothing was scheduled or changed. Ask directly, with what and when, for example: remind me at 7:50 pm to check the limit. Write "help" to see what I can do.
 1 dia	1 day
 1 hora	1 hour
- horas	 hours
 1 minuto	1 minute
- minutos	 minutes
 1 segundo	1 second
  segundos	 seconds
 0 segundos	0 seconds
- às 	 at 
 Lembrar de quê? Escreva tudo junto: me lembra de pausar em 40 minutos.	Remind you of what? Write it all together: remind me to take a break in 40 minutes.
 Esse horário já passou. Diga outro.	That time has already passed. Tell me another one.
  Você não disse quando, então escolhi amanhã cedo.	 You didn't say when, so I picked tomorrow morning.
 Lembro você 	I'll remind you 
- Era 	 It was 
 Acabou o tempo do timer.	The timer is up.
 Acabou o tempo: 	Time is up: 
 Alarme das 	Alarm for 
@@ -231,6 +323,7 @@ Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.	Thi
  por parcela	 per installment
 Isso mesmo: 	That's right: 
 Na verdade, 	Actually, 
+Hora da tarefa: 	Task time: 
 Esse arquivo é do Windows ou está escondido. Eu não mexo.	That file belongs to Windows or is hidden. I leave it alone.
 Não achei o arquivo 	I couldn't find the file 
 Não achei nenhum arquivo com “	I couldn't find a file with “
@@ -297,9 +390,11 @@ Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente
  estão em uso ou o Windows não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use, or Windows blocked it. Close them and say “undo the files” again.
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou.	I didn't touch any: they're in use, they moved or Windows didn't allow it.
 Não achei a cidade 	I couldn't find the city 
-\nFontes: 	\nSources: 
 Perguntando às lojas…	Asking the stores…
+Olhando o tempo…	Checking the weather…
+Vendo a cotação…	Checking the rate…
 Pegando a receita…	Getting the recipe…
+Ainda não sei fazer “	I can't do “
 Não consegui refazer agora. O trabalho ficou como estava.	I couldn't do it again now. The work stayed as it was.
 Tirei o critério. O trabalho já servia como estava.	I removed the criterion. The work was already fine as it was.
 Até mais.	See you.
@@ -339,8 +434,6 @@ Boa tarde.	Good afternoon.
 Oi.	Hi.
 Buscando na web…	Searching the web…
 Lendo a página…	Reading the page…
-Olhando o tempo…	Checking the weather…
-Vendo a cotação…	Checking the rate…
 Olhando seus arquivos…	Looking at your files…
 Escrevendo o arquivo…	Writing the file…
 Pensando no que faz isso ficar bom…	Thinking about what makes this good…
@@ -348,17 +441,51 @@ Olhando o computador…	Checking the computer…
 Olhando a agenda…	Checking your calendar…
 Um instante…	One moment…
 # daqui para baixo, o que só esta versão diz
+Esperando: 	Waiting: 
+Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
+ metas andando. Espere uma terminar ou pare alguma.	 goals going. Wait for one to finish or stop one.
+Parei a meta. O que já foi feito continua guardado: diga continua a meta para voltar.	I stopped the goal. What was done is still saved: say resume the goal and its name to go on.
+Metas precisam de uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	Goals need an AI. To set one up, see boxbox-linha ai.
+Combinado. Vou dividir em pontos, trabalhar em segundo plano e conferir cada um antes de dizer que acabou. Para acompanhar, diga: minhas metas.	All right. I'll split it into points, work in the background and check each one before saying it's done. To follow it, say: my goals.
+quando acontecer	when it happens
+Não sei vigiar isso.	I can't watch that.
+Fiz “	I did “
+ tarefas. Apague alguma: diga apaga a tarefa e o nome dela.	 tasks. Delete one: say delete the task and its name.
+Posso fazer isto sozinho, sem perguntar na hora?\n• 	Can I do this by myself, without asking at the time?\n• 
+\nVou usar a tela deste computador. O que for enviar, apagar ou pagar, eu não faço sozinho. Se você estiver jogando, espero o jogo fechar.\nPara fazer, diga “pode fazer”.	\nI'll use the screen of this computer. Anything that sends, deletes or pays, I won't do by myself. If you are playing, I'll wait for the game to close.\nTo do it, say “go ahead”.
+ e aviso aqui. Para parar, diga: apaga a tarefa e o nome dela.	 and tell you here. To stop, say: delete the task and its name.
+. Para mudar a hora, diga: muda a tarefa, o nome dela e a hora nova.	. To change the time, say: change the task, its name, to 9 am.
+. Não fiz 	. Not done 
+, próxima 	, next 
+. Último resultado: 	. Last result: 
+Nenhuma tarefa agendada.	No scheduled tasks.
+Para quando? Diga, por exemplo: muda a tarefa e o nome dela para as 9h.	To when? Say, for example: change the task and its name to 9 am.
+Essa tarefa não tem hora: ela fica de olho e avisa. Para mudar, apague e peça de novo.	That task has no time: it keeps watch and tells you. To change it, delete it and ask again.
+Essa tarefa se repete no mesmo dia. Diga de quanto em quanto tempo, por exemplo: a cada 2 horas.	That task repeats within the day. Say how often, for example: every 2 hours.
+Mudei: 	Changed: 
+Essa tarefa é do programa com janela, e só ele faz.	That task belongs to the app with windows, and only it can do it.
+Essa tarefa está parada. Para voltar, diga: continua a tarefa 	That task is stopped. To bring it back, say: resume the task 
+Já vou fazer: 	Doing it now: 
+ A próxima é 	 The next one is 
+Não fiz “	I didn't do “
+: o computador ou os avisos estavam desligados.	: the computer or the alerts were off.
+ Para fazer agora, diga: faz a tarefa 	 To do it now, say: run the task 
+Parei no meio de “	I stopped in the middle of “
+, porque o programa fechou. Veja como ficou. Para fazer de novo, diga: faz a tarefa 	, because the program closed. Check how it was left. To do it again, say: run the task 
+ °C	 °C
+ °C, 	 °C, 
 Você ainda não tem receitas. Mande o endereço da página de uma.	You don't have any recipes yet. Send the address of the page of one.
 Não tenho essa receita.	I don't have that recipe.
 . Mande o endereço da página de uma, que eu guardo e leio passo a passo.	. Send the address of the page of one, and I'll save it and read it step by step.
 Isso não tem volta, então não apago tudo de uma vez por aqui. Escreva o que você sabe, e apague uma por uma: esquece que minha placa tem 6 GB.	That can't be undone, so I don't delete everything at once here. Type what do you know about me, and delete one at a time: forget that my card has 6 GB.
 \nA agenda de fora, que você ligou no programa com janela, eu não leio por aqui.	\nThe outside calendar you connected in the app with windows can't be read here.
 Esse horário já passou.	That time has already passed.
-Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Receitas: minhas receitas, cozinhar X, próximo, começa o timer\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Recipes: my recipes, cook X, next, start the timer\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha do
-O que se repete eu ainda não marco por aqui: isso fica no programa com janela, em Agente, Tarefas. Um lembrete de uma vez eu marco: me lembra às 19:50 de ver o limite.	I can't set things that repeat from here yet: that's in the app with windows, under Agent, Tasks. A one-time reminder I can set: remind me at 7:50 pm to check the limit.
-Ficar de olho em algo até acontecer eu ainda não faço por aqui: isso fica no programa com janela, em Agente, Tarefas. Com hora marcada eu aviso: me lembra às 19:50 de ver o limite.	I can't watch for something to happen from here yet: that's in the app with windows, under Agent, Tasks. At a set time I can remind you: remind me at 7:50 pm to check the limit.
-Parece um pedido para mais tarde, e fazer sozinho na hora marcada eu ainda não faço por aqui. Se é para agora, peça sem a hora.	This looks like a request for later, and I can't do things on my own at a set time from here yet. If it's for now, ask without the time.
+Alguns exemplos do que eu entendo aqui:\n• Tempo: timer de 10 minutos, me acorda às 7, me lembra de pausar em 40 minutos, meus lembretes\n• Anotar: anota X, minhas notas, lembra que X, o que você sabe, esquece que X\n• Sozinho, na hora: todo dia às 8h me diz o tempo, amanhã às 8h abre o YouTube, me avisa quando o dólar passar de 6, minhas tarefas\n• Trabalho longo: meta: comparar três monitores de até 1.500 reais, minhas metas\n• Compras: põe café na lista, tira o café, lista de compras\n• Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340\n• Combinados: fiquei de mandar X sexta, meus combinados, cumpri X\n• Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo\n• Receitas: minhas receitas, cozinhar X, próximo, começa o timer\n• Lembrar: o que a gente falou sobre X\n• Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos\n• Com uma inteligência artificial: perguntas livres\n• No computador: o mesmo pedido que você faria com boxbox-linha faz	Some examples of what I understand here:\n• Time: timer for 10 minutes, wake me up at 7, remind me to take a break in 40 minutes, my reminders\n• Notes: note X, my notes, remember that X, what do you know about me, forget about X\n• By itself, on time: every day at 8 am tell me the weather, tomorrow at 8 am open YouTube, let me know when the dollar goes above 6, my tasks\n• Long work: create a goal to compare three monitors up to 1500, my goals\n• Shopping: add coffee to the list, remove coffee from the list, shopping list\n• Money: I spent 40 on groceries, how much did I spend this month, my budget is 2000, 15% of 340\n• Commitments: I promised to send X on Friday, my commitments, I finished X\n• Calendar: schedule dentist on Tuesday at 3pm, my calendar tomorrow, my summary\n• Recipes: my recipes, cook X, next, start the timer\n• Remember: what did we talk about X\n• Files: organize my downloads, find the file contract, what takes up videos, undo the files\n• With an AI: any question\n• On the computer: the same request you would make with boxbox-linha do
+Não entendi de quanto em quanto tempo. Diga assim: toda segunda às 9h me lembra de regar, todo dia 5 às 10h me lembra do aluguel, ou a cada 2 horas me lembra de beber água.	I didn't get how often. Say it like this: every monday at 9 am remind me to water the plants, or every 2 hours remind me to drink water.
+Ficar de olho nisso eu ainda não faço por aqui: arquivos, programas, bateria e lugares ficam no programa com janela, em Agente, Tarefas. Aqui eu vigio uma cotação ou uma página: me avisa quando o dólar passar de 6, me avisa quando a página exemplo.com mudar.	I can't watch that here yet: files, programs, battery and places are in the app with windows, under Agent, Tasks. Here I watch a rate or a page: let me know when the dollar goes above 6, let me know when example.com changes.
+Parece um pedido para mais tarde, e não entendi o que fazer sozinho nessa hora. Diga a hora e o pedido, assim: amanhã às 8h abre o YouTube. Se é para agora, peça sem a hora.	That looks like a request for later, and I didn't get what to do by myself at that time. Say the time and the request, like this: tomorrow at 8 am open YouTube. If it is for now, ask without the time.
 Em outras lojas:	In other stores:
+Meta criada. Trabalho nela em segundo plano e aviso quando estiver conferida. Para acompanhar, diga: minhas metas.	Goal created. I'll work on it in the background and tell you when it is checked. To follow it, say: my goals.
 Lembrete marcado para 	Reminder set for 
  correndo.	 running.
 Alarme marcado para 	Alarm set for 
@@ -369,6 +496,8 @@ A IA não respondeu nada. Pergunte de novo.	The AI didn't answer anything. Ask a
 Em PDF eu ainda não escrevo as letras desse alfabeto. Em Word (docx) eu escrevo.	In PDF I don't write the letters of that alphabet yet. In Word (docx) I do.
 “pode fazer”	“go ahead”
 Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.	That question came from the app with windows. Answer it there, since that's what does it.
+. Vou usar a tela.	. I'll use the screen.
+Fiz a tarefa, e isso não ficou guardado. 	I did the task, and that was not saved. 
 Esse arquivo está escondido. Eu não mexo.	That file is hidden. I don't touch it.
 A última mudança foi feita por outra versão do Box Box, e é ela que desfaz.	The last change was made by another version of Box Box, and that is the one that undoes it.
 O sistema não deixou gravar em Documentos.	The system didn't allow saving to Documents.
@@ -380,7 +509,11 @@ O sistema não deixou mexer nessa planilha.	The system didn't let me touch that 
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou.	I didn't touch any of them: they're in use, have moved, or the system didn't allow it.
 Não achei as suas pastas neste computador.	I couldn't find your folders on this computer.
 Esta parte da conversa não ficou guardada. 	This part of the conversation wasn't saved. 
+” sem uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	” without an AI. To set one up, see boxbox-linha ai.
+Só você pode me dizer isso.	Only you can tell me that.
  O anterior continua lá.	 The previous one is still there.
+Para eu fazer na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa	For me to do it on time, the Box Box app must be open, or keep this running: boxbox-linha notify
+Para eu fazer na hora, deixe aberto: boxbox-linha avisa. Para abrir sozinho com o computador: boxbox-linha avisa ligar	For me to do it on time, keep this running: boxbox-linha notify. To have it open with the computer: boxbox-linha notify on
 Para tocar na hora, o Box Box com janela precisa estar aberto, ou deixe aberto: boxbox-linha avisa	For it to go off on time, the Box Box app must be open, or keep this running: boxbox-linha notify
 Para tocar na hora, deixe aberto: boxbox-linha avisa	For it to go off on time, keep this running: boxbox-linha notify
 Escreva sair para terminar.	Type exit to finish.
@@ -394,6 +527,7 @@ Nada marcado por enquanto.	Nothing scheduled for now.
 O próximo é 	The next one is 
 Avisos desligados.	Alerts are off.
 Isso eu ainda não sei responder. Escreva "ajuda" para ver o que eu entendo. Com uma inteligência artificial ligada, eu respondo perguntas livres: veja boxbox-linha ia.	I can't answer that yet. Type "help" to see what I understand. With an AI turned on, I answer any question: see boxbox-linha ai.
+De qual cidade? Diga “clima em Campinas” ou “moro em Campinas” para eu não perguntar mais.	Which city? Say “weather in Campinas” or “I live in Campinas” so I don't ask again.
 O arquivo da conversa está aqui e não abriu, então não mexi nele: 	The conversation file is here but didn't open, so I left it alone: 
 O arquivo da conversa está estragado, então não mexi nele: 	The conversation file is damaged, so I left it alone: 
 . Para começar outro, mude o nome desse	. To start a new one, rename that file
@@ -410,3 +544,4 @@ No Windows, quem avisa e abre sozinho é o Box Box com janela: ligue em Ajustes,
 Falta o notify-send, que mostra o aviso na tela. Ele vem no pacote libnotify-bin (Debian, Ubuntu) ou libnotify (Fedora, Arch). Instale e peça de novo. Não liguei nada.	notify-send is missing, and it's what shows the alert on the screen. It comes in the package libnotify-bin (Debian, Ubuntu) or libnotify (Fedora, Arch). Install it and ask again. I didn't turn anything on.
 O programa está numa pasta que o sistema apaga ou muda de lugar. Ponha ele numa pasta fixa e peça de novo. Não liguei nada.	The program is in a folder that the system deletes or moves. Put it in a permanent folder and ask again. I didn't turn anything on.
 Não achei a pasta do que abre com o computador. Não liguei nada.	I couldn't find the folder for what opens with the computer. I didn't turn anything on.
+Fazendo uma parte de cada vez…	Doing one part at a time…

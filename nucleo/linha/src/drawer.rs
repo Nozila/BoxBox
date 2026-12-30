@@ -1,7 +1,7 @@
 //! The files of the person: finds them, puts a folder in order, moves, copies, renames and sends to the trash, and brings back what was
 //! moved. `Drawer` and `Shift` of the C#. It only works in the six folders of the person, writes over nothing and erases nothing, and the
 //! list of where everything was goes to the disk before the first file does.
-use crate::panel::sum::sha256;
+use boxbox_agente::sum::sha256;
 use crate::picture::base64;
 use crate::{home, made, papers, store};
 use boxbox_agente::cells;

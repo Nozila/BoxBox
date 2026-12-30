@@ -13,7 +13,7 @@ struct Value {
 
 /// 1 when the question wants the highest, -1 for the lowest. None when it is neither, or both.
 fn side(ask: &str) -> Option<f64> {
-    let low = rx!(r"\bmais (?:cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?|vazi[oa]s?|ras[oa]s?|estreit[oa]s?|fri[oa]s?|pequen[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
+    let low = rx!(r"\bmais (?:em conta|cedo|barat[oa]s?|leves?|curt[oa]s?|perto|baix[oa]s?|vazi[oa]s?|ras[oa]s?|estreit[oa]s?|fri[oa]s?|pequen[oa]s?)\b|\bmenor(?:es)?\b|\b(?:earliest|cheapest|lightest|shortest|closest|smallest|lowest)\b").hit(ask);
     let high = rx!(r"\bmais (?:tarde|car[oa]s?|pesad[oa]s?|long[oea]s?|distantes?|alt[oa]s?|chei[oa]s?|fund[oa]s?|larg[oa]s?|quentes?|grandes?)\b|\bmaior(?:es)?\b|\b(?:latest|heaviest|longest|farthest|biggest|largest|highest)\b|\bmost expensive\b").hit(ask);
     (low != high).then_some(if high { 1.0 } else { -1.0 })
 }
@@ -67,7 +67,7 @@ fn suits(ask: &str, unit: &str) -> bool {
         "heat"
     } else if rx!(r"\b(?:pesad[oa]s?|leves?|heaviest|lightest)\b").hit(ask) {
         "weight"
-    } else if rx!(r"\b(?:barat[oa]s?|car[oa]s?|cheapest|expensive)\b").hit(ask) {
+    } else if rx!(r"\b(?:barat[oa]s?|em conta|car[oa]s?|cheapest|expensive)\b").hit(ask) {
         "money"
     } else if matches!(kind, "weight" | "heat") && rx!(r"\b(?:curt[oa]s?|perto|ras[oa]s?|estreit[oa]s?|long[oea]s?|distantes?|fund[oa]s?|larg[oa]s?|alt[oa]s?|shortest|longest|closest|farthest)\b").hit(ask) {
         "size"
@@ -106,7 +106,7 @@ pub fn ranked(request: &str, says: &str, screen: &str) -> Option<String> {
     if rows.len() < 2 || !named {
         return None;
     }
-    if rx!(r"\b(?:barat|car[oa]s?\b|cheap|expensive)").hit(&ask) {
+    if rx!(r"\b(?:barat|em conta\b|car[oa]s?\b|cheap|expensive)").hit(&ask) {
         for row in rows.iter_mut().filter(|r| r.iter().any(|v| v.unit == "$")) {
             row.retain(|v| v.unit == "$");
         }
