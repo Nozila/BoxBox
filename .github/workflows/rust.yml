@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: nucleo
@@ -26,12 +26,18 @@ jobs:
       - name: O laço nos pedidos do laboratório, com uma IA inventada
         run: cargo test --locked -p boxbox-agente --test laboratorio -- --nocapture --test-threads=1
       - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      # Apart from the tests: the mirror already took nine minutes to give 20 MB, and the time of the tests ended with it.
+      - name: O que a tela de mentira do Linux precisa
+        if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
+        timeout-minutes: 20
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
+          sudo apt-get install -y -q --no-install-recommends --download-only xdg-desktop-portal
       - name: A tela de verdade do Linux, em um monitor de mentira
         if: ${{ !cancelled() && matrix.os == 'ubuntu-latest' }}
         timeout-minutes: 10
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends xvfb xauth openbox dbus at-spi2-core python3-gi gir1.2-gtk-3.0
           export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_SESSION_TYPE=x11 GTK_THEME=Adwaita
           unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
           xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
