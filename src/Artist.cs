@@ -264,7 +264,7 @@ namespace BoxBox
         /// The whole work. looks: how many times it looks at it and tries to do better. say: what goes on, for the bar. The value is the reason when there is no picture.
         internal static Func<string, Size, int, Action<string>, Func<bool>, KeyValuePair<Bitmap, string>> Make = delegate(string what, Size to, int looks, Action<string> say, Func<bool> stop)
         {
-            Fresh = null; bool small = Who(Thinker.Now) == Motor.Id; /* it goes on writing numbers until it is told to stop */ Bitmap best = null; string svg = null, study = ""; List<Shape> kept = null; SizeF page = SizeF.Empty; List<string> notes = new List<string>(); KeyValuePair<Bitmap, string> none = new KeyValuePair<Bitmap, string>(null, null); what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); try
+            Fresh = null; bool small = Who(Thinker.Now) == Motor.Id; /* it goes on writing numbers until it is told to stop */ Bitmap best = null; string svg = null, study = ""; List<Shape> kept = null; SizeF page = SizeF.Empty; List<string> notes = new List<string>(); KeyValuePair<Bitmap, string> none = new KeyValuePair<Bitmap, string>(null, null); what = Spot.Short(Regex.Replace(what ?? "", @"\s+", " ").Trim(), 300); Veil.Asked = what; try
             {
                 if (small) // in steps that it can do: the pieces, then their outlines, and the program glues
                 {
