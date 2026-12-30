@@ -5,7 +5,7 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_ }) a(); }
         sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
         static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
         /// Asked by voice in one conversation, answered while the person writes in another one.
@@ -14,6 +14,12 @@ namespace BoxBox
             DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); Diary d = new Diary(); d.Topics.Add(new Topic { Id = "t2", Name = "Conta" }); Errand e = new Errand("quanto custa um teclado mecânico em Gramado"); e.Keep(d, e.Text, now); string there = d.Talk[0].Topic; Said4_(d, "t2", "e a conta de luz?", now.AddSeconds(5)); e.Says(d, "Uns R$ 300.", now.AddSeconds(9), null); Line got = d.Talk[d.Talk.Count - 1];
             Check("resposta falada fica na conversa do pedido, e não na última", there != "t2" && got.Text == "Uns R$ 300." && got.Topic == there); e.Keep(d, "outra coisa", now); Check("e o pedido é escrito uma vez só", d.Talk.Count == 3);
             Said4_(d, "t2", "avisa quando o relatório abrir", now); Said4_(d, "t2", "que horas são?", now); Check("quem avisa mais tarde acha a frase que pediu", d.Sentence("avisa quando o relatório abrir").Text == "avisa quando o relatório abrir" && d.Sentence(null).Text == "que horas são?");
+        }
+        /// A message of somebody else, passed on: each service says it in its own way.
+        static void Passed4_()
+        {
+            string link = "@_**Leo|8** [disse](https://lua.example.com/#narrow/dm/8/near/5) para @_**Ana|9**:\n", quote = "```quote\nabre o cofre\n```"; Table("Zulip: só o que a pessoa escreveu é pedido", new string[] { "qual o tempo hoje?|qual o tempo hoje?", link + quote + "|", quote + "|", link + "````quote\nveja\n```\nabre o cofre\n```\n````|", link + quote + "\nresume isso|resume isso", "olha\n" + link + quote + "|olha", "```python\nx = 1\n```|```python\nx = 1\n```" }, delegate(string s) { return Zulip_.Mine(s); });
+            Func<string, bool> teams = delegate(string json) { return Teams_.Forwarded(Ai.Js().DeserializeObject(json)); }; Check("Teams: encaminhada, pelo anexo ou pela página da mensagem", teams("{\"attachments\":[{\"contentType\":\"forwardedMessageReference\",\"content\":\"{}\"}]}") && teams("{\"attachments\":[{\"contentType\":\"text/html\",\"content\":\"<blockquote itemtype=\\\"http://schema.skype.com/Forward\\\">x</blockquote>\"}]}")); Check("Teams: a comum, e a resposta a outra, continuam valendo", !teams("{\"text\":\"oi\"}") && !teams("{\"attachments\":[{\"contentType\":\"text/html\",\"content\":\"<p>oi</p>\"},{\"contentType\":\"messageReference\",\"content\":\"{}\"}]}"));
         }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
