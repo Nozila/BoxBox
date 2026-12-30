@@ -1,0 +1,29 @@
+name: Repetição
+# O que as regras do agente fazem com respostas que o modelo já deu quando foi medido. Sem modelo e sem placa de vídeo: não substitui a medição, só diz em minutos se uma mudança ajuda também nas listas que ninguém olhou ao fazer.
+on:
+  push: { branches: [agente-erros] }
+permissions: { contents: read }
+concurrency: { group: repeticao, cancel-in-progress: true }
+jobs:
+  repetir:
+    strategy: { fail-fast: false, matrix: { metade: [{ n: feita, listas: '37 39,42 44,46 48' }, { n: conferida, listas: '29 30,31 32,33 36,38 41,43 45,47' }] } }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar com as regras marcadas
+        shell: powershell
+        run: |
+          python tools\repeticao\instrumenta.py
+          .\build.ps1
+      - name: Repetir
+        shell: powershell
+        env: { LISTAS: "${{ matrix.metade.listas }}", MENSAGEM: "${{ github.event.head_commit.message }}", BOXBOX_TESTE_GRAVADO: 'tools\repeticao\mage-4b.txt.gz', BOXBOX_TESTE_VEZES: '3', BOXBOX_TESTE_PASSOS: '1' }
+        run: |
+          if ($env:MENSAGEM -match '\[regras\]') { $env:BOXBOX_TESTE_UMA_A_UMA = '1' }
+          $i = 0; $run = foreach ($g in $env:LISTAS.Split(',')) { $i++; $env:BOXBOX_TESTE_LISTAS = $g.Replace(' ', ','); $p = Start-Process .\BoxBox.exe -ArgumentList '--test',"repeticao-$i.txt",23 -PassThru; $null = $p.Handle; $p }
+          foreach ($p in $run) { $p.WaitForExit(); "saiu com $($p.ExitCode)" }
+          python tools\repeticao\conta.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "repeticao-${{ matrix.metade.n }}", path: 'repeticao-*.txt', retention-days: 5, if-no-files-found: ignore }

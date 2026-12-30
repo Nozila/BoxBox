@@ -375,7 +375,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
         /// A program that only exists here: each screen says where each click leads.
         sealed class World : IHands
         {
-            public string Snap(Sight w, bool whole) { return null; } public string Request, Goal, At, First; public readonly Dictionary<string, Sight> Rooms = new Dictionary<string, Sight>(); public readonly Dictionary<string, string> Ways = new Dictionary<string, string>(); public int Acts; public Action<Step, Spot> Did = delegate { };
+            internal static bool Quick; /* the answers are kept already: nobody looks at the picture */ public string Snap(Sight w, bool whole) { return null; } public string Request, Goal, At, First; public readonly Dictionary<string, Sight> Rooms = new Dictionary<string, Sight>(); public readonly Dictionary<string, string> Ways = new Dictionary<string, string>(); public int Acts; public Action<Step, Spot> Did = delegate { };
             public static List<World> Load(string[] lines)
             {
                 List<World> all = new List<World>(); World w = null; Sight s = null; string room = null; foreach (string raw in lines)
@@ -392,7 +392,7 @@ while (($l = $r.ReadLine()) -ne $null) { $m = $l | ConvertFrom-Json; if ($m.id -
             public Sight Look() { Sight s = Rooms[At]; if (over == null) return s; Sight x = new Sight { App = s.App, Title = s.Title }; x.Spots.AddRange(s.Spots); x.Texts.AddRange(s.Texts); x.Spots.Add(new Spot { Id = x.Spots.Count + 1, Kind = over[0] == '+' ? "menu" : "texto", Name = over.Substring(1), X = 320, Y = 60, W = 160, H = 24 }); if (over[0] == '-') x.Texts.Add(over.Substring(1)); return x; } /// The pretend program drawn as a window, for the AIs that only know a screen by looking at it.
             public byte[] Picture(Sight w)
             {
-                if (!Native.Now) return null; w.Frame = new int[] { 0, 0, 1280, 720 }; using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(1920, 1080)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) using (System.Drawing.Font f = new System.Drawing.Font("Segoe UI", 15)) using (System.Drawing.Font bold = new System.Drawing.Font("Segoe UI", 16, System.Drawing.FontStyle.Bold)) using (MemoryStream m = new MemoryStream())
+                if (!Native.Now) return null; if (Quick) return new byte[] { 1 }; w.Frame = new int[] { 0, 0, 1280, 720 }; using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(1920, 1080)) using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b)) using (System.Drawing.Font f = new System.Drawing.Font("Segoe UI", 15)) using (System.Drawing.Font bold = new System.Drawing.Font("Segoe UI", 16, System.Drawing.FontStyle.Bold)) using (MemoryStream m = new MemoryStream())
                 {
                     g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias; g.Clear(System.Drawing.Color.FromArgb(214, 222, 232)); g.FillRectangle(System.Drawing.Brushes.White, 90, 0, 1740, 1010); g.DrawString(w.Title, bold, System.Drawing.Brushes.Black, 110, 6); using (System.Drawing.Pen line = new System.Drawing.Pen(System.Drawing.Color.Gray, 2)) foreach (Spot s in w.Spots)
                     {
