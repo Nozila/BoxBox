@@ -56,7 +56,7 @@ namespace BoxBox
         [ThreadStatic] static Check made; // the last one that was said, to put its numbers beside the words
         static void Screen(Action<string, string, string, string, string, string, string, string> put)
         {
-            int now = Watcher.Current(), best = Watcher.Fastest(); if (now <= 0) return; bool slow = best > now * 1.05; put("hz", Lang.T("Imagem"), slow ? "warn" : "good", Lang.T("Taxa da tela"), now + " Hz", slow ? Lang.T("A tela aceita ") + best + Lang.T(" Hz nesta resolução. Hoje os quadros acima de ") + now + Lang.T(" não aparecem.") : Lang.T("É a mais alta que a tela aceita nesta resolução."), slow ? Lang.T("Mudar no Windows") : null, "ms-settings:display-advanced");
+            int now = Watcher.Current(), best = Watcher.Fastest(); if (now <= 0) return; bool slow = best > now * 1.05; put("hz", Lang.T("Imagem"), slow ? "warn" : "good", Lang.T("Taxa da tela"), now + " Hz", slow ? Lang.T("A tela aceita ") + best + Lang.T(" Hz nesta resolução. Hoje os quadros acima de ") + now + Lang.T(" não aparecem.") : Lang.T("É a mais alta que a tela aceita nesta resolução."), slow ? Lang.T("Mudar no Windows") : null, "ms-settings:display-advanced"); made.Fill = best > 0 ? Math.Min(1, now / (double)best) : -1; made.Size = best;
         }
         static void Memory(Action<string, string, string, string, string, string, string, string> put)
         {
