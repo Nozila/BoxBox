@@ -6506,7 +6506,7 @@ O que responde: 	What it tells you:
 Para desfazer: 	To undo: 
 Por que este primeiro: 	Why this one first: 
 Comecei o teste	I started the test
-Já fiz isso, e caiu depois	I already did this, and it crashed again
+Já fiz isso, e caiu depois	Did this, and it crashed later
 Outro teste	Another test
 Esperando	Waiting
 Andamento do teste	Test progress
@@ -6822,7 +6822,7 @@ Ligue a repetição em Ajustar o gravador.	Turn on the replay in Set up the reco
 Vira vídeo o que acabou de acontecer.	Turns what just happened into a video.
 Guarda a imagem do jogo.	Saves a picture of the game.
 Por imagem	Per frame
-Do processador	Of the processor
+Do processador	CPU use
 Perdidas	Lost
 Quem comprime: 	Compressed by: 
 Lendo a pasta das gravações.	Reading the recordings folder.
@@ -9434,3 +9434,12 @@ O registro das vendas estragou numa queda. Voltei à cópia de antes e desliguei
 As suas preferências não abriram quando o Box Box começou. Agora abriram, e voltaram a valer.	Your settings couldn't be opened when Box Box started. They've opened now and are back in use.
 Outra parte do Box Box está mexendo em arquivos agora. Não mexi em nada; tente de novo quando ela terminar.	Another part of Box Box is moving files right now. I didn't touch anything; try again when it's done.
 Outro usuário do Windows está na tela. As luzes, as ventoinhas e a placa ficam com ele, e a escuta da voz está parada. Volto a cuidar de tudo quando você voltar.	Another Windows user is on screen. The lights, fans and graphics card are theirs for now, and voice listening is paused. I'll take care of everything again when you're back.
+Não sei se a mensagem das 	I don't know whether the message from 
+ chegou, e não mandei de novo sozinho.	 arrived, and I didn't resend it on my own.
+ Se ela não está aqui, responda “manda de novo”.	 If it isn't here, reply “send it again”.
+Não sei se chegou: a conexão caiu no meio. Veja lá antes de mandar de novo.	I don't know whether it arrived: the connection dropped halfway. Check there before sending it again.
+Abrir a Steam	Open Steam
+Ver a página da Steam	See the Steam page
+Não consegui mandar a mensagem das 	I couldn't send the message from 
+ Se ainda quiser, responda “manda de novo”.	 If you still want it, reply “send it again”.
+Enquanto outro usuário estava na tela: 	While another user was on screen: 

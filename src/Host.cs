@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("4.8.0.1")]
+[assembly: AssemblyVersion("4.9.0.0")]
 
 namespace BoxBox
 {
@@ -265,13 +265,14 @@ namespace BoxBox
         /// Two users of Windows may have this program open at the same time. Only the one of who is in front touches lights, fans and card.
         void Places_() { bool away = seat.Away; if (shut != seat.Shut) { shut = seat.Shut; engine.Locked(shut); } if (away) tuner.Cancel(); engine.Yielded = away; lamps.Yielded = away; monitor.Yielded = away; }
         /// Somebody is here again: what came due meanwhile is said now, and the phone is listened to now, and not when the clocks of before end.
-        void Back_(bool slept) { if (quitting) return; Ring(); mail.Back(slept); }
+        readonly Missed_ missed = new Missed_();
+        void Back_(bool slept) { if (quitting) return; string late = missed.Take(seat.Away); if (late != null) { Over(late, DateTime.Now); Tell(Short(late)); } Ring(); mail.Back(slept); }
         void Ring()
         {
             if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
                 if (!woke) { bool kept; string home = Path.GetDirectoryName(where); stopped = Midst.Stopped(home); if (File.Exists(where)) Diary.Edit(where, delegate(Diary d) { Chore.Wake(d, now, stopped != null); Goal.Wake(d, now, stopped); }, out kept); woke = true; Middle_(where); if (!Midst.Any(home)) stopped = null; Midst.Forget(home); } List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); Look_(where, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
-                if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
+                if (seat.Away) { missed.Add(say); if (news.Show != null) missed.Add(new string[] { news.Show }); } if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else if (!seat.Away) System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
             if (wait >= 0) { bell.Interval = (int)(Math.Min(60, Math.Max(.2, wait)) * 1000); bell.Start(); } // at most a minute, because a sleeping computer stops the count
@@ -414,7 +415,7 @@ namespace BoxBox
         void Leave_() { string folder = Path.GetDirectoryName(file); List<string> doing = Chore.Doing; if (Reach.Busy || doing.Count > 0 || Midst.Any(folder)) Midst.Leave(folder, doing); Quit(); }
         void Quit()
         {
-            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { } gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
+            if (quitting) return; quitting = true; IdleEnd_(); link.Closing = true; sentry.Dispose(); eyes.Dispose(); save.Stop(); Save(); quick.Dispose(); booth.Dispose(); glim.Dispose(); knock.Dispose(); easel.Dispose(); strip.Dispose(); overlay.Dispose(); tray.Visible = false; tray.Dispose(); keys.Dispose(); summon.Dispose(); tuner.Stop(); monitor.Dispose(); Handover after = monitor.After; if (after != null && after.Owes) try { using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Install.Self, "--after " + System.Diagnostics.Process.GetCurrentProcess().Id + " " + after.Pack()) { UseShellExecute = false })) { } } catch (System.ComponentModel.Win32Exception) { if (!after.Kept) after.Board(new Firmware()); } /* neither written down nor waited for: the notebook goes back now, and the card stays as it is */ gpu.Dispose(); engine.Dispose(); lamps.Dispose(); mice.Dispose(); ring.Dispose(); bell.Dispose(); mail.Dispose(); Application.ExitThread();
         }
     }
 
@@ -479,7 +480,7 @@ namespace BoxBox
             if (mode == "--slides" && args.Length == 3) return RunSlides(args[1], args[2]);
             if (mode == "--painel" && args.Length == 2) return Board.Export(Path.GetFullPath(args[1]));
             if (mode == "--prepare") { try { return Setup.Prepare(args.Length > 1 ? args[1] : null); } catch (Exception) { return 4; } }
-            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0); }
+            if (mode == "--gpu") return GpuHelper.Run(); if (mode == "--steam") return Valve.Run(args); if (mode == "--after") { int was; return Handover.Wait(Path.GetDirectoryName(Install.Self), args.Length > 1 && int.TryParse(args[1], out was) ? was : 0, args.Length > 2 ? args[2] : null); }
             if (mode == "--load" && args.Length == 2) { int wrong; using (GpuLink l = new GpuLink(args[1], false)) return Load.Run("NVIDIA", 262144, l, 0, out wrong); }
             if (mode == "--window") return RunWindow();
             if (mode == "--voice") return RunVoice(args.Length > 1 && args[1] == "once");

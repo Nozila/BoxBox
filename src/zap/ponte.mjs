@@ -43,7 +43,7 @@ export async function bridge({ lib, input, output, exit, wait = ms => new Promis
   const say = o => output.write(JSON.stringify(o) + '\n'), lines = createInterface({ input }), it = lines[Symbol.asyncIterator]();
   const first = JSON.parse((await it.next()).value), key = Buffer.from(first.key, 'base64'); if (key.length !== 32) throw new Error('key');
   const box = await drawer(first.dir, key, lib.BufferJSON), who = await account(box, lib), seen = new Set(await box.read('vistas') || []), kept = new Map(), quiet = { level: 'silent', child: () => quiet, trace() { }, debug() { }, info() { }, warn() { }, error() { }, fatal() { } };
-  let sock = null, open = false, over = false, bad = 0, version, drop = () => { };
+  let sock = null, open = false, over = false, bad = 0, version, drop = () => { }, heard = () => { };
   const me = () => [plain(who.creds.me?.id), plain(who.creds.me?.lid)].filter(Boolean), home = () => plain(who.creds.me?.id);
   const leave = async code => { if (over) return; over = true; try { sock?.end?.(undefined); } catch { } await box.calm(); exit(code); };
   function connect() {
@@ -53,13 +53,14 @@ export async function bridge({ lib, input, output, exit, wait = ms => new Promis
     s.ev.on('connection.update', async u => {
       if (s !== sock || over) return; if (u.qr) say({ qr: u.qr });
       if (u.connection === 'open') { bad = 0; open = true; await who.save(); say({ open: { to: home(), user: plain(who.creds.me?.lid) || home(), who: who.creds.me?.name || '' } }); }
-      if (u.connection !== 'close') return; open = false; const code = u.lastDisconnect?.error?.output?.statusCode;
+      if (u.connection !== 'close') return; open = false; drop(); const code = u.lastDisconnect?.error?.output?.statusCode;
       if (code === 401 || code === 403) { await box.empty(); say({ out: code }); return leave(0); }
       if (code === 440) { say({ down: 'replaced' }); return leave(0); }
       if (code === 515) return connect(); if (!who.creds.me && code === 408) { say({ late: 1 }); return leave(0); }
       if (code === 405 && !version) { const v = await lib.fetchLatestWaWebVersion(); if (v.isLatest) { version = v.version; return connect(); } }
       bad++; say({ down: String(code || '') }); await wait(Math.min(300, 2 ** Math.min(8, bad)) * 1000); if (s === sock) connect();
     });
+    s.ev.on('messages.update', l => { for (const u of l) if (u.update?.status >= 2) heard(u.key?.id); }); // 2: WhatsApp itself says that it has it
     s.ev.on('messages.upsert', async ({ messages }) => {
       for (const m of messages) { const l = letter(m, me(), lib); if (!l || seen.has(l.id)) continue; seen.add(l.id); while (seen.size > 300) seen.delete(seen.values().next().value); if (l.file) { kept.set(l.id, m); while (kept.size > 20) kept.delete(kept.keys().next().value); } say({ msg: l }); await box.write('vistas', [...seen]); }
     });
@@ -67,18 +68,19 @@ export async function bridge({ lib, input, output, exit, wait = ms => new Promis
   // The computer slept: the line that looks open is dead, and what was being sent through it would wait for ever. Before the phone reads the code there is no line to change, only a code on the screen.
   function back() { if (over || !who.creds.me) return; const old = sock; bad = 0; connect(); try { old?.end?.(undefined); } catch { } drop(); }
   lines.on('line', l => { let o; try { o = JSON.parse(l); } catch { return; } if (o?.do === 'back') back(); }); // apart from the queue below, which may be standing still because of that very line
-  const sent = p => Promise.race([p, new Promise((_, no) => { drop = () => no(new Error('offline')); })]);
+  // Once it was handed to the line and the line fell, nobody here knows whether it left. The same id sent again is said to show only once, but WhatsApp promises that nowhere, so Box Box is told the truth: in doubt.
+  const sent = async (p, id, most) => { let clock; try { await Promise.race([p, new Promise((yes, no) => { drop = () => no(new Error('doubt')); heard = x => { if (x === id) yes(); }; clock = setTimeout(drop, most); })]); } finally { clearTimeout(clock); drop = heard = () => { }; } };
   async function act(o) {
     if (o.do === 'back') return;
     if (o.do === 'typing') { if (open) await sock.sendPresenceUpdate('composing', home()).catch(() => { }); return; }
     if (o.do === 'out') { try { if (open) await sock.logout(); } catch { } await wait(300); over = true; await box.empty(); return exit(0); }
-    try {
+    let line = null; try {
       if (!open) throw new Error('offline'); const id = OURS + randomBytes(5).toString('hex').toUpperCase();
-      if (o.do === 'say') await sent(sock.sendMessage(home(), { text: o.text }, { messageId: id }));
-      else if (o.do === 'file') { const b = await readFile(o.path); if (b.length > MOST) throw new Error('big'); await sent(sock.sendMessage(home(), { document: b, fileName: o.name, mimetype: 'application/octet-stream' }, { messageId: id })); }
+      if (o.do === 'say') { line = sock; await sent(line.sendMessage(home(), { text: o.text }, { messageId: id }), id, 50000); }
+      else if (o.do === 'file') { const b = await readFile(o.path); if (b.length > MOST) throw new Error('big'); if (!open) throw new Error('offline'); line = sock; await sent(line.sendMessage(home(), { document: b, fileName: o.name, mimetype: 'application/octet-stream' }, { messageId: id }), id, 110000); }
       else if (o.do === 'get') { const m = kept.get(o.id); if (!m) throw new Error('gone'); const parts = []; let n = 0; for await (const d of await lib.downloadMediaMessage(m, 'stream', {}, { logger: quiet, reuploadRequest: sock.updateMediaMessage })) { n += d.length; if (n > MOST) throw new Error('big'); parts.push(d); } return say({ done: o.n, data: Buffer.concat(parts).toString('base64') }); }
       say({ done: o.n });
-    } catch (e) { say({ fail: o.n, why: ['offline', 'big', 'gone'].includes(e.message) ? e.message : 'refused' }); }
+    } catch (e) { say({ fail: o.n, why: ['offline', 'big', 'gone', 'doubt'].includes(e.message) ? e.message : line && (line !== sock || !open) ? 'doubt' : 'refused' }); }
   }
   connect(); for (; ;) { const l = await it.next(); if (l.done) break; let o; try { o = JSON.parse(l.value); } catch { continue; } if (o.do === 'say' || o.do === 'file') await act(o); else act(o); } await leave(0);
 }

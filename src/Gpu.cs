@@ -100,7 +100,7 @@ namespace BoxBox
     }
 
     /// Elevated side, started by the task. It lives only while a game or the stability test needs it and always
-    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: at once with no game, and with one when the card rests (Parting).
+    /// puts back what it changed before leaving. If the ordinary side goes silent, it leaves on its own: with the game closed and the card resting (Parting).
     static class GpuHelper
     {
         public static int Run()
@@ -112,7 +112,7 @@ namespace BoxBox
                 if (link[GpuLink.Game] != game) { game = link[GpuLink.Game]; if (game != 0 && frames == null) { frames = new Frames(); if (ring != null) frames.Each = ring.Push; if (!frames.Start()) { frames.Dispose(); frames = null; } } if (frames != null) frames.Follow(game); link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = 0; } if (frames != null) frames.Listen(link[GpuLink.WantLag] == 1);
                 if (frames != null && second.ElapsedMilliseconds >= 1000) { second.Restart(); double fps, low; frames.Read(out fps, out low); link[GpuLink.Fps] = (int)(fps * 10); link[GpuLink.Low] = (int)(low * 10); link[GpuLink.Worst] = (int)(frames.Worst() * 10); link[GpuLink.Stutters] = frames.Stutters; link[GpuLink.Lag] = (int)(Math.Max(0, frames.Waits.Now()) * 10); }
             };
-            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
+            try { GpuServe.Run(link, hand, chip, delegate(int id) { return id != 0 && ThrottleStop.PathOf(id) != null; }, Presence_.Crowd, listen, delegate { return clock.Elapsed.TotalSeconds; }, Thread.Sleep); }
             finally { hand.Free(); chip.Close(); if (frames != null) frames.Dispose(); if (ring != null) ring.Dispose(); link[GpuLink.CurveOn] = link[GpuLink.FanNow] = link[GpuLink.Offset] = link[GpuLink.Cap] = link[GpuLink.Fps] = link[GpuLink.Low] = link[GpuLink.Lag] = link[GpuLink.HelperBeat] = 0; link.Dispose(); }
             return 0;
         }
@@ -129,7 +129,7 @@ namespace BoxBox
         public static string Helper { get { return Old ? Before.Helper : Path.Combine(New, "BoxBox.exe"); } }
         static string FileVersion(string file) { try { return FileVersionInfo.GetVersionInfo(file).FileVersion; } catch (IOException) { return null; } }
         /// The oldest helper that still understands this program, and the oldest one that hands over every frame. Only a change in the helper itself asks the user for permission again.
-        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2), Warmer = new Version(4, 7), Quiet = new Version(4, 8, 0, 1); static bool known, every, both, fine, drawn, warmer, quiet; /* the installed helper orders only what is different, and does not take everything away in the middle of a game */ public static bool Gentle { get { return Current && quiet && !Old; } } public static bool Warms { get { return Current && warmer && !Old; } } /* the installed helper knows the temperature limit and the wait of a command */ /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
+        static readonly Version Least = new Version(3, 1), Frames = new Version(3, 2), Both = new Version(4, 1), Fine = new Version(4, 5), Drawn = new Version(4, 5, 2), Warmer = new Version(4, 7), Quiet = new Version(4, 9); static bool known, every, both, fine, drawn, warmer, quiet; /* the installed helper orders only what is different, and does not take everything away in the middle of a game */ public static bool Gentle { get { return Current && quiet && !Old; } } public static bool Warms { get { return Current && warmer && !Old; } } /* the installed helper knows the temperature limit and the wait of a command */ /* drawn: the installed helper knows the curve point by point and the fans */ public static bool Curves { get { return Current && drawn && !Old; } } /* the installed helper knows the memory and the energy limit */ public static bool Extras { get { return Current && fine && !Old; } } static Stopwatch looked;
         /// The installed helper also listens to the graphics kernel.
         public static bool Fresh { get { return Current && both && !Old; } }
         public static bool EveryFrame { get { return Current && every; } }

@@ -89,7 +89,7 @@ namespace BoxBox
         void People_(StackPanel to)
         {
             ReadSeats_(); if (steamSeats == null) { if (seatsLost || example && staged_ == "falha") Put_(to, State_("\uE783", Lang.T("Não consegui ler as contas"), Lang.T("Os arquivos da Steam neste computador não abriram agora."), Strong_(Lang.T("Tentar de novo"), delegate { seatsAsked = seatsLost = false; ReadSeats_(); Steam_(); }))); else { Put_(to, Ghost_(200, .2, .3, .8)); Put_(to, Ghost_(200, .2, .3, .8)); } return; }
-            if (steamSeats.Count == 0) { Put_(to, State_("\uE716", Lang.T("Nenhuma conta da Steam aqui"), Lang.T("Entre uma vez na Steam neste computador, e a conta aparece aqui."))); return; } foreach (Stash.Seat s in steamSeats) Put_(to, Person_(s));
+            if (steamSeats.Count == 0) { Put_(to, State_("\uE716", Lang.T("Nenhuma conta da Steam aqui"), Lang.T("Entre uma vez na Steam neste computador, e a conta aparece aqui."), Enter_())); return; } foreach (Stash.Seat s in steamSeats) Put_(to, Person_(s));
         }
         Border Person_(Stash.Seat x)
         {
