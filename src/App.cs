@@ -277,7 +277,7 @@ namespace BoxBox
         Border Rule() { Border b = new Border(); b.Style = (Style)Window.Resources["Rule"]; return b; }
         TextBlock Symbol(string glyph, string color) { TextBlock t = new TextBlock(); t.Style = (Style)Window.Resources["Glyph"]; t.FontSize = 18; t.Text = glyph; t.Width = 34; t.VerticalAlignment = VerticalAlignment.Top; t.Margin = new Thickness(0, 1, 0, 0); t.SetResourceReference(TextBlock.ForegroundProperty, color); return t; }
         /// How sure the program is of what it says.
-        FrameworkElement Tag(string text) { Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.Padding = new Thickness(9, 2, 9, 3); b.VerticalAlignment = VerticalAlignment.Top; b.SetResourceReference(Border.BackgroundProperty, "Fill"); TextBlock t = Small(text); t.FontSize = 12; b.Child = t; return b; }
+        FrameworkElement Tag(string text) { Border b = new Border(); b.CornerRadius = new CornerRadius(9); b.Padding = new Thickness(9, 2, 9, 3); b.VerticalAlignment = VerticalAlignment.Top; b.SetResourceReference(Border.BackgroundProperty, "Fill"); TextBlock t = Small(text); b.Child = t; return b; }
         void Row(StackPanel to, string glyph, string color, string title, string text, string right) { Row(to, glyph, color, title, text, right == null ? null : (FrameworkElement)Small(right)); }
         void Row(StackPanel to, string glyph, string color, string title, string text, FrameworkElement r)
         {
