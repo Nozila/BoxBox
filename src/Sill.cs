@@ -10,10 +10,11 @@ namespace BoxBox
     /// The two windows of the live screen, on a thread of their own that only exists while one of them does.
     sealed class Sill : ISill
     {
-        readonly Config config; readonly Wrist wrist; readonly object gate = new object(); Plate now;
+        readonly Config config; readonly Wrist wrist; readonly object gate = new object(), one = new object(); Plate now;
         public Sill(Config c, Wrist w) { config = c; wrist = w; }
         /// False when Windows did not let the window appear: then nobody gets in.
-        bool Open(Func<Plate> make)
+        bool Open(Func<Plate> make) { lock (one) return Open_(make); } /* two at once would leave one of them forgotten on the screen */
+        bool Open_(Func<Plate> make)
         {
             Hide(); Plate p = null; using (ManualResetEvent up = new ManualResetEvent(false)) { bool gone = false; object turn = new object(); Thread t = new Thread(delegate() { try { Plate mine = make(); mine.Shown += delegate { p = mine; lock (turn) if (!gone) up.Set(); }; Application.Run(mine); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } catch (ExternalException) { } catch (ArgumentException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start(); bool ok = up.WaitOne(5000); lock (turn) gone = true; if (!ok) { if (p != null) p.Done(); return false; } } lock (gate) now = p; return true;
         }

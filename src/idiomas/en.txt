@@ -7985,3 +7985,4 @@ Contar os sacos de farinha	Count the bags of flour
 Traduzir as etiquetas	Translate the labels
 Conferir as notas de compra	Check the purchase receipts
 Escolher o nome do bolo novo	Choose the name of the new cake
+ caiu. Espero a volta por 2 minutos	 dropped. I wait 2 minutes for it to return
