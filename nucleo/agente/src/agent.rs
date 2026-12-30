@@ -20,7 +20,7 @@ use crate::method::{self, ahead, busy, delivers, lean, searches};
 use crate::mind::{ask, door, empty, english, field, looks, proof, told, trim, yes_no, Fault, Mind, Query, FORM_SHAPE};
 use crate::native::{held, since, Native};
 use crate::near;
-use crate::news::{all, news};
+use crate::news::news;
 use crate::apps::named;
 use crate::parts;
 use crate::places::{altered, elsewhere, kept, unkept, unsaved, untried, Place};
@@ -1518,7 +1518,10 @@ impl<'a> Agent<'a> {
         if owed(request, &past, screen).or_else(|| pending(request, &past, screen)).or_else(|| unpicked(request, &past, screen)).is_some() {
             return None;
         }
-        landed::turned(request, &t.lines, screen).or_else(|| landed::redid(request, &last.target, &t.lines, screen).filter(|_| last.verb == "clicar"))
+        landed::turned(request, &t.lines, screen).or_else(|| {
+            let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen));
+            if last.verb == "clicar" { ends() } else { None }
+        })
     }
 
     /// It said that it was over together with the last steps. None when the screen does not show that.
@@ -1691,7 +1694,7 @@ impl<'a> Agent<'a> {
     fn answer(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, user: (&str, Option<&[u8]>)) -> Result<Option<End>, Halt> {
         let clicked = self.clicked();
         let past = |n: &str| clicked.contains(&whole(n));
-        let sure = if t.small && !page.shut && t.stuck > 0 && !page.typed { untried(&t.places, &page.seen, &self.request, &past) } else { None };
+        let sure = if t.small && !page.shut && t.stuck > 0 && !page.typed { untried(&t.places, &page.seen, &self.request, &past).or_else(|| landed::entry(&self.request, &page.seen, &past)) } else { None };
         let sure = sure.filter(|s| self.peeked.insert(format!("volta {s}")));
         let (lines, fault) = match &sure {
             Some(name) => {
@@ -2070,15 +2073,19 @@ impl<'a> Agent<'a> {
         }
         let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();
         // Which one is the last, and yes or no, are not left to the way it was said.
+        // With the kind of each line: the sums, the dates and the comparisons read it that way.
+        let whole = list(&page.seen, 9000);
         if t.small && asking && !text.is_empty() {
-            let whole = all(&page.seen);
             let right = top(&request, &text, &whole, self.day, self.month_first);
             if let Some(right) = right.or_else(|| turn(&request, &text, &whole)).or_else(|| settle(&request, &text, &whole, &|s| yes_no(mind, &request, s))) {
                 text = right;
             }
         }
+        if t.small && landed::offtopic(&request, &format!("{text} {whole}"), &whole) && t.doubts.insert(format!("assunto {}", mark(&page.seen))) {
+            return Ok(self.wait(t, format!("quis responder “{}” -> isso é de outro assunto, e esta tela não fala do que a pessoa perguntou: volte e abra outra parte", short(&text, 90))));
+        }
         if asking {
-            match reckon(mind, &request, &text, &all(&page.seen)) {
+            match reckon(mind, &request, &text, &whole) {
                 Some(Reckoned::Is(sum)) => {
                     a.end = Some(sum);
                     return Ok(Next::Leave);
@@ -2227,7 +2234,7 @@ impl<'a> Agent<'a> {
         let last = self.done.last().cloned().unwrap_or_default();
         let verb = s.verb.as_str();
         let away = verb == "tecla" && escapes(&s);
-        if t.did_last > 0 && !asking && (away || matches!(verb, "perguntar" | "passar" | "esperar")) {
+        if t.did_last > 0 && !asking && (away || matches!(verb, "pronto" | "perguntar" | "passar" | "esperar")) {
             if let Some(keep) = unsaved(&self.request, &last.target, seen, &past) {
                 self.person.because("A opção já estava escolhida, e faltava salvar.");
                 return click(&keep);
@@ -2344,7 +2351,10 @@ impl<'a> Agent<'a> {
             }
         }
         let presses = matches!(s.verb.as_str(), "clicar" | "duplo");
-        let bad = unreal(&mut s, &page.seen).or_else(|| self.turning(t, &s));
+        let keys: Vec<&str> = page.seen.spots.iter().filter(|x| !x.off && matches!(x.kind.as_str(), "botão" | "menu")).map(|x| x.name.as_str()).collect();
+        let right = landed::swap(&self.request, &s.target, &keys).filter(|_| s.verb == "clicar");
+        let right = right.map(|r| format!("isso não é o que foi pedido, e o botão certo está nesta mesma tela: use “{}”", short(r, 40)));
+        let bad = right.or_else(|| unreal(&mut s, &page.seen)).or_else(|| self.turning(t, &s));
         let bad = bad.or_else(|| if same { self.boxes.undo(&s, &page.seen) } else { None });
         let bad = bad.or_else(|| {
             let usable = page.seen.spots.iter().filter(|x| !x.off && !matches!(x.kind.as_str(), "texto" | "escrito"));

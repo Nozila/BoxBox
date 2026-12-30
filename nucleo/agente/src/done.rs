@@ -113,6 +113,9 @@ impl Case<'_> {
         if asked(request) || asks(request) {
             return None;
         }
+        if let Some(still) = landed::still(request, screen) {
+            return Some(not_yet(format!("“{}” continua na tela", short(&still, 60))));
+        }
         let held = owed(request, past, screen).or_else(|| pending(request, past, screen));
         if let Some(held) = held.or_else(|| unmarked(request, screen)).or_else(|| unpicked(request, past, screen)) {
             return Some(not_yet(format!("falta clicar em {held}")));

@@ -70,7 +70,7 @@ pub fn same_hour(request: &str, line: &str) -> bool {
 
 /// The time the request speaks of, the way a clock would show it: "das 6 e meia" is 06:30, or 18:30 when nothing says which.
 /// None without one.
-fn hour(request: &str) -> Option<Rx> {
+pub(crate) fn hour(request: &str) -> Option<Rx> {
     let at = rx!(r"(?i)\bd[aeo]s?\b(?=\s+(?:\d|\p{L}+\s+(?:e\b|horas?\b|da\b)))").swap(request, "às");
     let t = clock::time(&talk::read(&at))?;
     let (h, m) = (t.hour, t.minute);

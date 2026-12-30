@@ -21,7 +21,11 @@ pub fn unsaved(request: &str, last: &str, seen: &Sight, past: &dyn Fn(&str) -> b
         return None;
     }
     let all = ["salvar", "save", "aplicar", "apply", "concluir", "done", "ok"];
-    all.iter().filter_map(|n| button(seen, n)).find(|b| !past(&b.name)).map(|b| b.name.clone())
+    all.iter().filter_map(|n| button(seen, n)).find(|b| !past(&b.name)).map(|b| b.name.clone()).or_else(|| {
+        let own = rx!(r"^(?:usar|aplicar|definir|confirmar|escolher|ativar|trocar para|mudar para|use|apply|set|choose|confirm) (?:est[ea]s?|ess[ea]s?|this|these)(?: [\p{L}]+){0,2}$");
+        let one = seen.spots.iter().find(|s| s.kind == "botão" && !s.off && own.hit(&whole(&s.name)))?;
+        (!past(&one.name)).then(|| one.name.clone())
+    })
 }
 
 /// Something was changed in a window that keeps nothing until it is told to: with a way out ("Cancelar") and a way to keep it.

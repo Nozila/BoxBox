@@ -255,6 +255,17 @@ namespace BoxBox
                 case "de novo": return Landed.Again(a(0), a(1));
                 case "o que se quer": return Landed.Wanted(a(0));
                 case "está dentro": { List<string> past = new List<string>(a(2).Split('|')); Sight list = Window_(a(1), "app.exe"); foreach (Spot x in list.Spots) if (x.Name.EndsWith(" (não dá)")) { x.Off = true; x.Name = x.Name.Substring(0, x.Name.Length - 9); } Spot at = Landed.Inside(a(0), list, delegate(string n) { return past.Contains(n); }); return at == null ? null : at.Name; }
+                case "cabe gente": return Landed.Room(a(0), a(1));
+                case "soma do total": return Landed.Total(a(0), Wits.Figures_(a(1)));
+                case "outro assunto": return Landed.Offtopic(a(0), a(1), a(2)) ? "sim" : "não";
+                case "já venceu": return Landed.Stale(a(1), a(2), DateTime.ParseExact(a(0), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+                case "trocar ou tirar": return Landed.Swap(a(0), a(1), a(2).Split('|'));
+                case "ainda está lá": return Landed.Still(a(0), a(1));
+                case "foi aplicado": return Landed.Applied(a(0), a(1), Rows_(a(2)), a(3));
+                case "quem faz o quê": return Landed.Role(a(0), a(1));
+                case "item do pedido": { List<string> past = new List<string>(a(2).Split('|')); return Landed.Entry(a(0), Window_(a(1), "app.exe"), delegate(string n) { return past.Contains(n); }); }
+                case "falta valer": return Wits.Pending(a(0), a(1), a(2));
+                case "mais de todos": return Wits.Ranked(a(0), a(1), a(2));
                 case "última ou primeira": return Landed.First(a(0), a(1), a(2));
                 case "não fala disso": return Runner.Blank(a(0)) ? "sim" : "não";
                 case "troca de pessoa": { string who, line = Sequel.Without(a(0), a(1) == "" ? null : a(1), a(2), out who); return line == null ? null : line + " | " + who; }
