@@ -50,7 +50,7 @@ namespace BoxBox
         /// Somebody that was not here before: who it is, asked where it is seen.
         Border Guest_(Thing t, bool first)
         {
-            DockPanel d = new DockPanel(); Border p = Plate_(Lan.Glyph(t.Kind), 60, "Accent"); p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, 2, 18, 0); d.Children.Add(p); StackPanel s = new StackPanel(); TextBlock tag = Label_(Lang.T("Novo na rede"), 13); tag.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); if (!dark) tag.SetResourceReference(TextBlock.ForegroundProperty, "Text"); s.Children.Add(tag); TextBlock n = Large_(Called_(t), 24); n.TextWrapping = TextWrapping.Wrap; s.Children.Add(n); TextBlock why = Small((Called_(t) == t.Ip ? "" : t.Ip + ". ") + (t.Proof ?? "")); why.LineHeight = 19; why.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(why);
+            DockPanel d = new DockPanel(); Border p = Plate_(Lan.Glyph(t.Kind), 60, "Accent"); p.VerticalAlignment = VerticalAlignment.Top; p.Margin = new Thickness(0, 2, 18, 0); d.Children.Add(p); StackPanel s = new StackPanel(); TextBlock tag = Label_(Lang.T("Novo na rede"), 13); tag.SetResourceReference(TextBlock.ForegroundProperty, "Accent"); if (!dark) tag.SetResourceReference(TextBlock.ForegroundProperty, "Text"); s.Children.Add(tag); TextBlock n = Large_(Called_(t), 24); n.TextWrapping = TextWrapping.Wrap; s.Children.Add(n); TextBlock why = Small((Called_(t) == t.Ip ? "" : t.Ip + ". ") + (t.Proof == null ? "" : t.Proof + " ") + Lang.T("Se é de alguém da casa, dê um nome. Se ninguém conhece, troque a senha do Wi-Fi.")); why.LineHeight = 19; why.Margin = new Thickness(0, 2, 0, 0); s.Children.Add(why);
             FrameworkElement line = Nickname_(t, first, Act(Lang.T("Já conheço"), delegate { if (example) return; Saved_(Lan.Edit(delegate(Lan w) { Thing x = w.Find(t.Id); if (x != null) x.New = false; })); netFresh.Remove(t.Id); NetFill(); })); line.Margin = new Thickness(0, 14, 0, 0); s.Children.Add(line); d.Children.Add(s); return Slab_(d);
         }
         FrameworkElement Nickname_(Thing t, bool strong, Button more)
@@ -71,12 +71,18 @@ namespace BoxBox
                 for (int k = 0; k < 2 && i + k < l.Count; k++) if (openThing == l[i + k].Id) { Border b = new Border(); b.CornerRadius = new CornerRadius(14); b.Padding = new Thickness(18, 14, 18, 14); b.Margin = new Thickness(0, 4, 0, 10); b.SetResourceReference(Border.BackgroundProperty, "Fill"); b.Child = Detail_(l[i + k]); s.Children.Add(b); }
             }
         }
-        /// The cards that are not the list, each under the shorter column. What is open in the list does not count, so that nothing jumps when a device opens.
-        int[] netSides = new int[0];
-        void Share_(StackPanel left, StackPanel right, List<FrameworkElement> cards) // each one is measured where it was put: out of the page, nothing has a size
+        /// Which cards go to the right (1) and which to the left (0) so that both sides end as near to each other as they can. The first one is always at the right, seen at once.
+        internal static int[] Even_(double left, double right, double[] high)
         {
-            bool anew = openThing == null || netSides.Length != cards.Count; if (anew) netSides = new int[cards.Count]; double wide = Get<Grid>("NetGrid").ActualWidth; if (wide < 1) wide = Window.Width - 64; double[] part = { (wide - 14) * 1.35 / 2.35, (wide - 14) / 2.35 }, high = new double[2]; foreach (UIElement e in left.Children) { e.Measure(new Size(part[0], double.PositiveInfinity)); high[0] += e.DesiredSize.Height; }
-            for (int i = 0; i < cards.Count; i++) { if (anew) netSides[i] = high[1] <= high[0] + 1 ? 1 : 0; int at = netSides[i]; StackPanel to = at == 1 ? right : left; cards[i].Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); to.Children.Add(cards[i]); cards[i].Measure(new Size(part[at], double.PositiveInfinity)); high[at] += cards[i].DesiredSize.Height; }
+            int n = high.Length, best = 0; double least = double.MaxValue; if (n > 12) n = 12; for (int m = 0; m < 1 << n; m++) { if (n > 0 && (m & 1) == 0) continue; double a = left, b = right; for (int i = 0; i < n; i++) if ((m >> i & 1) == 1) b += high[i]; else a += high[i]; double off = Math.Abs(a - b); if (off < least - 1) { least = off; best = m; } } int[] at = new int[high.Length]; for (int i = 0; i < at.Length; i++) at[i] = i < n ? best >> i & 1 : i % 2; return at;
+        }
+        static double Tall_(StackPanel s, double wide) { double h = 0; foreach (UIElement e in s.Children) { e.Measure(new Size(wide, double.PositiveInfinity)); h += e.DesiredSize.Height; } return h; }
+        /// The cards that are not the list, spread under the two columns. What is open in the list does not count, so that nothing jumps when a device opens.
+        int[] netSides = new int[0];
+        void Share_(StackPanel left, StackPanel right, List<FrameworkElement> cards, double wide, ref int[] sides, bool keep)
+        {
+            if (wide < 1) wide = Window.Width - 64; if (!keep || sides.Length != cards.Count) { double a = Tall_(left, (wide - 14) * 1.35 / 2.35), b = Tall_(right, (wide - 14) / 2.35); double[] high = new double[cards.Count]; for (int i = 0; i < high.Length; i++) { right.Children.Add(cards[i]); cards[i].Measure(new Size((wide - 14) / 2.35, double.PositiveInfinity)); high[i] = cards[i].DesiredSize.Height + 14; right.Children.Remove(cards[i]); } /* each one is measured inside the page: out of it, nothing has a size */ sides = Even_(a, b, high); }
+            for (int i = 0; i < cards.Count; i++) { StackPanel to = sides[i] == 1 ? right : left; cards[i].Margin = new Thickness(0, to.Children.Count == 0 ? 0 : 14, 0, 0); to.Children.Add(cards[i]); }
         }
     }
 }

@@ -3,6 +3,9 @@ friends
 friends:parado
 friends:vazio pt
 friends:muitos pt
+friends:muitos:x2 pt
+friends:muitos:s700 pt
+friends:comum:x2 pt
 friends:semconta pt
 friends:conta pt
 friends:lendo pt
@@ -30,6 +33,8 @@ mind:w=900:h=620
 mind:x2 pt
 loads:steam:mercado
 loads:steam:mercado:s500 pt
+loads:steam:mercado:regra
+loads:steam:mercado:mais pt
 loads:steam:mercado:vazio pt
 loads:steam:mercado:falha pt
 loads:steam:mercado:lendo pt

@@ -9646,3 +9646,41 @@ Falta dizer	Not told yet
 Conte uma coisa sua e eu levo em conta nas respostas	Tell me something about you and I'll use it in my answers
 Ideias	Ideas
 Quanto dá para receber vendendo o que repete.	How much you can get from selling duplicates.
+Deixar a regra ligada	Leave the rule on
+A sua primeira leva deu certo. Quer que eu continue sozinho?	Your first batch went well. Want me to carry on by myself?
+Vendo pela mesma regra a cada duas horas, sem jogo aberto, e você desliga quando quiser. O contrato da Steam fala contra automatizar o mercado, e a decisão é sua.	I sell by the same rule every two hours, with no game open, and you can turn it off anytime. Steam's agreement is against automating the market, and it's your call.
+O que você tirou da leva vai para Nunca vender.	What you removed from the batch goes to Never sell.
+Ao vender, você aceita os termos do mercado da Steam.	By selling, you accept the Steam market terms.
+Vendo sozinho por esta regra	Selling by myself with this rule
+A regra da leva	The batch rule
+Você mudou a regra, então parei. Venda uma leva com ela e eu volto a oferecer.	You changed the rule, so I stopped. Sell one batch with it and I'll offer again.
+todos os jogos	all games
+1 jogo	1 game
+Vendo 	I sell 
+nada ainda	nothing yet
+só as repetidas	only duplicates
+sem guardar nenhuma	keeping none
+para sair na hora	to sell right away
+pela média da semana	at the weekly average
+pela menor oferta	at the lowest listing
+. Você recebe pelo menos 	. You get at least 
+ por item. Acima de 	 per item. Above 
+, pergunto antes. Até 	, I ask first. Up to 
+1 item por dia	1 item a day
+ itens por dia	 items a day
+De quais jogos	From which games
+O mínimo que você recebe por item	The least you get per item
+A partir de que valor eu pergunto	The amount from which I ask
+Quantos itens por dia, no máximo	How many items a day, at most
+item que nunca vendo	item I never sell
+itens que nunca vendo	items I never sell
+Se ninguém comprar, baixar o preço depois de	If no one buys, lower the price after
+Os caminhos que guardei e repito em segundos, sem gastar IA.	The paths I saved and repeat in seconds, without using AI.
+O atalho, o que faço por você e quem pensa por mim.	The shortcut, what I do for you and who thinks for me.
+O que eu posso guardar	What I may keep
+Depois de uma conversa, guardo o que vale para as próximas. Preciso de uma IA.	After a conversation, I keep what is useful for the next ones. I need an AI.
+O que eu aprendi a fazer	What I learned to do
+Como me chamar	How to call me
+Deve ser um celular ou notebook: os novos escondem a marca.	Probably a phone or laptop: new ones hide their brand.
+Se é de alguém da casa, dê um nome. Se ninguém conhece, troque a senha do Wi-Fi.	If it belongs to someone at home, name it. If no one knows it, change the Wi-Fi password.
+ de §jogos	 from 

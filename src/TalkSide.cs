@@ -120,8 +120,8 @@ namespace BoxBox
         void WireMindFine_()
         {
             StackPanel fine = Rack_(Get<StackPanel>("MindFine"), Lang.T("De vez em quando"), null); mindSkills = new StackPanel(); mindCall = new StackPanel();
-            Tuck_(fine, "learned", "\uE7BE", Lang.T("Os caminhos que ele guardou e repete em segundos, sem gastar IA."), delegate { return routines.Count == 0 ? Lang.T("Nada ainda") : Count(routines.Count, Lang.T("tarefa"), Lang.T("tarefas")); }, mindSkills);
-            Tuck_(fine, "call", "\uE99A", Lang.T("O atalho, o que ele faz por você e quem pensa por ele."), delegate { return config.Agent.Key == 0 ? null : Hud.Say(config.Agent.Key); }, mindCall);
+            Tuck_(fine, "learned", "\uE7BE", Lang.T("Os caminhos que guardei e repito em segundos, sem gastar IA."), delegate { return routines.Count == 0 ? Lang.T("Nada ainda") : Count(routines.Count, Lang.T("tarefa"), Lang.T("tarefas")); }, mindSkills);
+            Tuck_(fine, "call", "\uE99A", Lang.T("O atalho, o que faço por você e quem pensa por mim."), delegate { return config.Agent.Key == 0 ? null : Hud.Say(config.Agent.Key); }, mindCall);
         }
         StackPanel mindSkills, mindCall;
         Face mindFace; bool mindFaceDark;
@@ -142,7 +142,7 @@ namespace BoxBox
                 if (most < l.Count) { Button b = Chip(Lang.T("Mostrar todas"), delegate { mindAll = true; Mind_(); }); b.HorizontalAlignment = HorizontalAlignment.Left; b.Margin = new Thickness(0, 12, 0, 2); s.Children.Add(b); }
             });
             CheckBox learn = new CheckBox(), old = new CheckBox(); learn.IsChecked = S_.Remember; old.IsChecked = S_.Past; AutomationProperties.SetName(learn, Lang.T("Aprender sozinho nas conversas")); AutomationProperties.SetName(old, Lang.T("Guardar as conversas antigas")); learn.Click += delegate { bool v = learn.IsChecked == true; Set(delegate(Habits h) { h.Remember = v; }); }; old.Click += delegate { bool v = old.IsChecked == true; Set(delegate(Habits h) { h.Past = v; }); };
-            Part_(right, Lang.T("O que ele pode guardar"), null, delegate(StackPanel s) { s.Children.Add(Line(Lang.T("Aprender sozinho"), Lang.T("Depois de uma conversa, guarda o que vale para as próximas. Precisa de uma IA."), learn)); s.Children.Add(Rule()); s.Children.Add(Line(Lang.T("Guardar conversas antigas"), Lang.T("Para achar o que foi dito meses atrás."), old)); TextBlock here = Small(Lang.T("Fica só neste computador.")); here.Margin = new Thickness(0, 6, 0, 0); s.Children.Add(here); });
+            Part_(right, Lang.T("O que eu posso guardar"), null, delegate(StackPanel s) { s.Children.Add(Line(Lang.T("Aprender sozinho"), Lang.T("Depois de uma conversa, guardo o que vale para as próximas. Preciso de uma IA."), learn)); s.Children.Add(Rule()); s.Children.Add(Line(Lang.T("Guardar conversas antigas"), Lang.T("Para achar o que foi dito meses atrás."), old)); TextBlock here = Small(Lang.T("Fica só neste computador.")); here.Margin = new Thickness(0, 6, 0, 0); s.Children.Add(here); });
             Hearing_(right); if (!config.Has("day")) DayCards(right, Moment_, new List<string[]>()); mindSkills.Children.Clear(); Skills_(mindSkills); Call_(mindCall); Tucks_();
         }
         /// Who the person is, as the settings have it: the name, what is known (null: not told yet) and, when it is only how things come, a mark so that it is not counted.
