@@ -4,6 +4,7 @@
 use crate::checks::{asked, asks, single, then, toward};
 use crate::clock::Moment;
 use crate::counted::counted;
+use crate::gauge;
 use crate::keen::{twin, LIGHT};
 use crate::proofs;
 use crate::rx::{escape, group, rx, Rx};
@@ -299,10 +300,15 @@ pub fn sure(request: &str, screen: &str, now: Moment) -> Option<String> {
     room(request, screen)
         .or_else(|| stale(request, screen, now))
         .or_else(|| role(request, screen))
+        .or_else(|| gauge::at(request, screen))
         .or_else(|| dose(request, screen))
         .or_else(|| parts(request, screen))
         .or_else(|| grew(request, screen))
         .or_else(|| counted(request, screen))
+        .or_else(|| gauge::until(request, screen))
+        .or_else(|| gauge::saves(request, screen))
+        .or_else(|| gauge::heads(request, screen))
+        .or_else(|| gauge::unpriced(request, screen))
 }
 
 /// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. None when

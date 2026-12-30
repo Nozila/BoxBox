@@ -20,7 +20,7 @@ pub fn unsaved(request: &str, last: &str, seen: &Sight, past: &dyn Fn(&str) -> b
     if last.is_empty() || refuses.hit(&plain(request)) || !seen.spots.iter().any(chosen) {
         return None;
     }
-    let all = ["salvar", "save", "aplicar", "apply", "concluir", "done", "ok", "ativar", "activate", "confirmar", "confirm", "definir"];
+    let all = ["salvar", "save", "aplicar", "apply", "concluir", "done", "ok", "ativar", "activate", "confirmar", "confirm", "definir", "atualizar", "update"];
     all.iter().filter_map(|n| button(seen, n)).find(|b| !past(&b.name)).map(|b| b.name.clone()).or_else(|| {
         let own = rx!(r"^(?:usar|aplicar|definir|confirmar|escolher|ativar|trocar para|mudar para|use|apply|set|choose|confirm) (?:est[ea]s?|ess[ea]s?|this|these)(?: [\p{L}]+){0,2}$");
         let one = seen.spots.iter().find(|s| s.kind == "botão" && !s.off && own.hit(&whole(&s.name)))?;

@@ -10,6 +10,7 @@ use crate::direct::{self, Shops};
 use crate::done::{foreign, going, offers, settle, twisted, Case, Judged};
 use crate::focus;
 use crate::form::Form;
+use crate::gauge;
 use crate::hands::{goal, perform, touched, weigh_at, window_of, Did, Look, Lost, Rules, Screen};
 use crate::hope;
 use crate::inquiry::Net;
@@ -230,6 +231,8 @@ pub struct Agent<'a> {
 /// What is kept from one round of thinking to the next.
 #[derive(Default)]
 struct Thinking {
+    /// "Mais frio", while the number that was asked for is not there yet.
+    notch: Option<String>,
     small: bool,
     /// Something still has to be chosen, and on which screen.
     choice: Option<(String, String)>,
@@ -1298,7 +1301,14 @@ impl<'a> Agent<'a> {
             let now = &self.look.sight;
             t.choice = choosing(&self.request, last.as_ref(), t.before.as_ref(), Some(now)).map(|c| (c, mark(now)));
         }
-        if t.small && t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 && open_window(&self.look.sight) {
+        // A number that goes one by one is counted here, and "nearly there" is not there.
+        t.notch = if t.small && fresh && !typed && t.stuck == 0 && !asking { gauge::notch(&self.request, &self.look.sight) } else { None };
+        if t.small && t.did_last > 0 && !self.done.is_empty() && !typed && !asking {
+            if let Some(level) = gauge::level(&self.request, &self.look.sight) {
+                return Ok(Some(good(format!("{}.", upper(level.trim_end_matches('.'))))));
+            }
+        }
+        if t.small && t.notch.is_none() && t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 && open_window(&self.look.sight) {
             if let Some(end) = self.finished(mind, t)? {
                 return Ok(Some(end));
             }
@@ -1313,7 +1323,7 @@ impl<'a> Agent<'a> {
         // It did what was asked and did not notice.
         if open_window(&self.look.sight) {
             let screen = list(&self.look.sight, 9000);
-            if t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 {
+            if t.notch.is_none() && t.choice.is_none() && !typed && fresh && !asking && t.did_last > 0 {
                 if let Some(came) = self.landed(t, &screen) {
                     return Ok(Some(good(format!("{}.", upper(came.trim_end_matches('.'))))));
                 }
@@ -1323,7 +1333,7 @@ impl<'a> Agent<'a> {
         }
         let (claim, calm) = (t.claimed.take(), t.choice.is_none() && !typed && !asking);
         let end = match claim {
-            Some(claim) if calm && t.did_last > 0 => self.over(mind, t, &claim)?,
+            Some(claim) if calm && t.notch.is_none() && t.did_last > 0 => self.over(mind, t, &claim)?,
             None if calm && !t.small && t.stuck > 0 => self.arrived(mind, t)?,
             _ => None,
         };
@@ -1532,9 +1542,16 @@ impl<'a> Agent<'a> {
         landed::turned(request, &t.lines, screen).or_else(|| {
             let ends = || landed::redid(request, &last.target, &t.lines, screen).or_else(|| landed::applied(request, &last.target, &t.lines, screen)).or_else(|| landed::echo(request, &last.target, &t.lines, screen)).or_else(|| landed::many(request, &last.target, &t.lines, screen));
             let start = self.start.as_deref().unwrap_or("");
-            let ends = || ends().or_else(|| if self.done.len() == 1 { scored(request, &last.target, start, screen) } else { None }).or_else(|| shifted(request, start, screen));
+            let ends = || ends().or_else(|| if self.done.len() == 1 { scored(request, &last.target, start, screen) } else { None }).or_else(|| shifted(request, start, screen)).or_else(|| self.boxed());
             if last.verb == "clicar" { ends() } else { None }
         })
+    }
+
+    /// The box of the request was pressed, and is now as it was asked for.
+    fn boxed(&self) -> Option<String> {
+        let clicked = self.clicked();
+        let pressed: Vec<String> = self.done.iter().map(|s| s.target.clone()).collect();
+        gauge::boxed(&self.request, &pressed, &self.look.sight, &|n| clicked.contains(&whole(n)))
     }
 
     /// It said that it was over together with the last steps. None when the screen does not show that.
@@ -1712,9 +1729,12 @@ impl<'a> Agent<'a> {
         let kept = last.and_then(|l| keeps(&self.request, &l, &page.seen, &past).or_else(|| ticked(&self.request, &l, &page.seen, &past)));
         let keep = kept.is_some();
         let sure = kept.or(sure).filter(|s| self.peeked.insert(format!("volta {s}")));
+        let notch = t.notch.take().filter(|_| !page.shut);
+        let counts = notch.is_some();
+        let sure = notch.or(sure);
         let (lines, fault) = match &sure {
             Some(name) => {
-                self.person.because(if keep { "A opção já estava escolhida, e faltava salvar." } else { "O pedido fala disto, e eu ainda não tinha clicado." });
+                self.person.because(if counts { "Ainda não chegou no número pedido." } else if keep { "A opção já estava escolhida, e faltava salvar." } else { "O pedido fala disto, e eu ainda não tinha clicado." });
                 (vec![click(name).to_string()], None)
             }
             None => match self.ask(mind, t, page, user, &past) {
@@ -2257,6 +2277,10 @@ impl<'a> Agent<'a> {
             if let Some(keep) = unsaved(&self.request, &last.target, seen, &past) {
                 self.person.because("A opção já estava escolhida, e faltava salvar.");
                 return click(&keep);
+            }
+            if let Some(change) = gauge::unmoved(&self.request, seen, &past).filter(|_| verb == "pronto") {
+                self.person.because("O pedido fala disto, e eu ainda não tinha clicado.");
+                return click(&change);
             }
         }
         if verb == "clicar" {

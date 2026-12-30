@@ -118,6 +118,8 @@ pub struct World<'a> {
     pub bid: &'a dyn Fn(&str) -> Result<Decimal, String>,
     /// The text of a page.
     pub page: &'a dyn Fn(&str) -> Result<String, String>,
+    /// What came in the e-mail from somebody, after the last one that was seen.
+    pub mail: crate::post::Newer<'a>,
     /// Whether a sentence is work on the screen.
     pub acts: &'a dyn Fn(&str) -> bool,
     pub does: &'a dyn Fn(&str) -> Did,
@@ -283,9 +285,9 @@ impl Chore {
         moments::is(&self.eye)
     }
 
-    /// What it watches is only of the program with the window: letters, and where the person is.
+    /// What it watches is only of the program with the window: where the person is.
     pub fn beyond(&self) -> bool {
-        !self.eye.is_empty() && !moments::here(&self.eye) && !rx!(r"^(?:rate\|[A-Z]{3}\|(?:over|under)\|[\d.]+|page\|[^|]+\|[^|]*)$").hit(&self.eye)
+        !self.eye.is_empty() && !moments::here(&self.eye) && !rx!(r"^(?:rate\|[A-Z]{3}\|(?:over|under)\|[\d.]+|page\|[^|]+\|[^|]*|mail\|[^|]*\|)$").hit(&self.eye)
     }
 
     /// The last turn ended, and well.
@@ -458,6 +460,12 @@ impl Chore {
             }
             let says = if side == "over" { tr!("O {} chegou a {}. Você pediu para avisar em {}.", coin_name(coin), money(v), money(to)) } else { tr!("O {} caiu para {}. Você pediu para avisar em {}.", coin_name(coin), money(v), money(to)) };
             return Ok((Some(says), true));
+        }
+        if let ["mail", who, _] = p[..] {
+            let (last, says) = (world.mail)(who, self.seen.as_ref().and_then(|s| s.parse().ok()))?;
+            self.seen = Some(last.to_string());
+            self.result = t(if says.is_some() { "Chegou" } else { "Nada novo" });
+            return Ok((says, false));
         }
         let ["page", address, sought] = p[..] else { return Err(t("Não sei vigiar isso.")) };
         let text = rx!(r"\s+").swap(&(world.page)(address)?, " ").trim().to_owned();
@@ -708,7 +716,7 @@ pub fn single(text: &str, now: Moment) -> Option<(Chore, String)> {
 
 /// "Quando o jogo fechar, abre o YouTube", "me avisa quando a bateria chegar a 20%". None when it is about something else, or only tells
 /// something, like "quando o jogo fechar eu vou dormir".
-fn waited(text: &str, d: &Diary, able: &Able) -> Option<Result<Chore, String>> {
+fn waited(text: &str, d: &Diary, now: Moment, able: &Able) -> Option<Result<Chore, String>> {
     let (eye, then) = if let Some(e) = moments::eye(text) {
         e
     } else {
@@ -726,6 +734,13 @@ fn waited(text: &str, d: &Diary, able: &Able) -> Option<Result<Chore, String>> {
         return None;
     }
     let chore = || Chore { text: upper(text.trim().trim_end_matches('.')), then: then.clone(), one: !eye.starts_with("file|") && !eye.starts_with("app|") && !moments::always(text), eye: eye.clone(), ..Chore::default() };
+    if eye.starts_with("mail|") {
+        if !(able.mail)() {
+            return Some(Err(t(crate::post::OFF)));
+        }
+        let why = if then.is_empty() { None } else { stops(&then, d, able) };
+        return Some(why.map_or_else(|| Ok(Chore { every: 5, next: Some(now.plus(2)), one: false, ..chore() }), Err));
+    }
     if !moments::here(&eye) {
         return Some(Err(t(crate::chat::WATCHES)));
     }
@@ -786,6 +801,8 @@ pub struct Able<'a> {
     pub lacks: &'a dyn Fn(&str, &Diary) -> Option<String>,
     /// This computer has a battery.
     pub battery: &'a dyn Fn() -> bool,
+    /// The e-mail of the person can be read from here.
+    pub mail: &'a dyn Fn() -> bool,
 }
 
 fn same(d: &Diary, about: &str) -> Result<Chore, String> {
@@ -846,7 +863,7 @@ fn told(d: &mut Diary, c: Chore, now: Moment) -> String {
         return why;
     }
     let next = when(c.next.unwrap_or(now), now);
-    if c.eye.starts_with("file|") || c.eye.starts_with("app|") {
+    if c.eye.starts_with("file|") || c.eye.starts_with("app|") || c.eye.starts_with("mail|") {
         let what = if c.then.is_empty() { t("Aviso assim que acontecer.") } else { t("Assim que acontecer, eu faço: ") + &lower(&c.then) + "." };
         t("Combinado. ") + &what + &t(" Para parar, diga: apaga a tarefa e o nome dela.")
     } else if c.waits() {
@@ -994,7 +1011,7 @@ pub fn answer(text: &str, d: &mut Diary, now: Moment, able: &Able) -> Option<Rep
     if tells(&p) {
         return None;
     }
-    if let Some(c) = waited(text, d, able) {
+    if let Some(c) = waited(text, d, now, able) {
         return Some(c.map_or_else(Reply::Says, |c| kept(d, c, now, able)));
     }
     if let Some((c, rest)) = single(text, now) {
@@ -1167,7 +1184,7 @@ mod tests {
     }
 
     fn says(d: &mut Diary, what: &str, now: Moment) -> String {
-        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true };
+        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true, mail: &|| true };
         match answer(what, d, now, &able) {
             Some(Reply::Says(says)) => says,
             Some(Reply::Asks(data, ask)) => format!("? {ask}\n{}", agreed(d, &data, now)),
@@ -1176,7 +1193,7 @@ mod tests {
     }
 
     fn world(does: &dyn Fn(&str) -> Did, run: impl FnOnce(&World)) {
-        run(&World { bid: &|_| Ok(Decimal::new(612, 2)), page: &|_| Ok("Fone de ouvido Lua Torta, de volta ao estoque às 10:20".to_owned()), acts: &acts, does });
+        run(&World { bid: &|_| Ok(Decimal::new(612, 2)), page: &|_| Ok("Fone de ouvido Lua Torta, de volta ao estoque às 10:20".to_owned()), mail: &|_, _| Err(String::new()), acts: &acts, does });
     }
 
     /// What works on the screen alone is only kept after the yes, and says what it will not do.
@@ -1187,12 +1204,12 @@ mod tests {
         assert!(got.starts_with("? Posso fazer isto sozinho") && got.contains("• Abre o YouTube, uma vez, amanhã às 8:00") && got.contains("eu não faço sozinho") && got.contains("Combinado, uma vez só: amanhã às 8:00"), "{got}");
         assert_eq!(waiting(&d), 1);
         // The yes came after the hour.
-        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true };
+        let able = Able { acts: &acts, lacks: &|_, _| None, battery: &|| true, mail: &|| true };
         let Some(Reply::Asks(data, _)) = answer("às 11h abre o Spotify", &mut d, day(10, 0), &able) else { panic!("no question") };
         assert!(agreed(&mut d, &data, day(11, 1)).starts_with("Esse horário já passou") && waiting(&d) == 1);
         // A reminder touches nothing, and is kept at once.
         assert_eq!(says(&mut d, "todo dia às 8h me lembra de alongar", day(10, 0)), "Combinado: todo dia às 8:00. A próxima é amanhã às 8:00.");
-        assert_eq!(answer("todo dia às 8h resume as notícias", &mut d, day(10, 0), &Able { acts: &acts, lacks: &|s, _| Some(format!("falta {s}")), battery: &|| true }).map(|r| matches!(r, Reply::Says(s) if s == "falta resume as notícias")), Some(true));
+        assert_eq!(answer("todo dia às 8h resume as notícias", &mut d, day(10, 0), &Able { acts: &acts, lacks: &|s, _| Some(format!("falta {s}")), battery: &|| true, mail: &|| true }).map(|r| matches!(r, Reply::Says(s) if s == "falta resume as notícias")), Some(true));
         assert!(says(&mut d, "todo dia às 8h me diz o tempo", day(10, 0)).starts_with("De qual cidade?"));
     }
 
@@ -1329,11 +1346,11 @@ mod tests {
         assert_eq!(waiting(&d), 1);
         let later = now.plus(1805);
         let mut c = due(&mut d, later, 0).0.pop().expect("the page");
-        let page = |text: &'static str| World { bid: &|_| Err(String::new()), page: Box::leak(Box::new(move |_: &str| Ok(text.to_owned()))), acts: &acts, does: &|_| Did::Broke(String::new()) };
+        let page = |text: &'static str| World { bid: &|_| Err(String::new()), page: Box::leak(Box::new(move |_: &str| Ok(text.to_owned()))), mail: &|_, _| Err(String::new()), acts: &acts, does: &|_| Did::Broke(String::new()) };
         assert_eq!(c.run(later, false, &page("Fone de ouvido Lua Torta, de volta ao estoque às 10:50")), None);
         assert_eq!(c.run(later, false, &page("Fone de ouvido Lua Torta, esgotado")).as_deref(), Some("A página loja.exemplo.com mudou desde a última vez que olhei."));
         // The eyes of the program with the window are not taken here.
-        let mut other = Diary::read(r#"{"Chores":[{"Id":"0b","Text":"Me avisa quando chegar e-mail da Ana","On":true,"Eye":"mail|ana|"}]}"#).expect("a diary");
+        let mut other = Diary::read(r#"{"Chores":[{"Id":"0b","Text":"Quando eu chegar em casa me lembra do lixo","On":true,"Eye":"place|casa"}]}"#).expect("a diary");
         assert!(due(&mut other, now, 0).0.is_empty() && left(&other, now).is_none() && waiting(&other) == 0);
     }
 
@@ -1374,7 +1391,7 @@ mod tests {
             assert_eq!((left(&d, later), watched(&d).len()), (None, 2));
         });
         // Without a battery it would never happen.
-        let none = Able { acts: &acts, lacks: &|_, _| None, battery: &|| false };
+        let none = Able { acts: &acts, lacks: &|_, _| None, battery: &|| false, mail: &|| false };
         assert!(matches!(answer("me avisa quando a bateria encher", &mut d, now, &none), Some(Reply::Says(s)) if s.starts_with("Este computador não tem bateria")));
         // One after another.
         says(&mut d, "todo dia às 11h me lembra de alongar", now);

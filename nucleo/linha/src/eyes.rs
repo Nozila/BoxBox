@@ -211,7 +211,7 @@ mod tests {
         std::fs::write(root.join("nota.pdf"), "x").and_then(|()| std::fs::write(root.join("filme.mp4.crdownload"), "x")).expect("written");
         assert_eq!((arrived(&root, "pdf", 0), arrived(&root, "zip", 0), arrived(&root, "", world() + 60_000)), (vec!["nota.pdf".to_owned()], vec![], vec![]));
         let (book, (to, from)) = (Book::at(&root), channel());
-        let able = Able { acts: &|_| false, lacks: &|_, _| None, battery: &|| true };
+        let able = Able { acts: &|_| false, lacks: &|_, _| None, battery: &|| true, mail: &|| true };
         let says = book.edit(|d| tasks::answer("quando o jogo abrir, me lembra de beber água", d, home::now(), &able)).expect("written");
         assert!(matches!(says, Some(Reply::Says(s)) if s.starts_with("Combinado. Quando um jogo abrir")));
         let mut waits = tasks::watched(&book.read().expect("read"));
