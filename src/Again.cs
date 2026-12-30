@@ -61,22 +61,24 @@ namespace BoxBox
         }
         public void Dispose() { if (rec != IntPtr.Zero) SherpaOnnxDestroyOfflineRecognizer(rec); rec = IntPtr.Zero; }
 
+        /// The library reads ":", "#" and "@" as commands of its own, so a name with one of them stays out too.
         /// The names as the model writes them: in the pieces of its own list, the longest first. One that it has no pieces for stays out.
         internal static List<string> Hints(ICollection<string> names, string[] list)
         {
             HashSet<string> parts = new HashSet<string>(); foreach (string l in list) { int at = l.LastIndexOf(' '); if (at > 0) parts.Add(l.Substring(0, at)); } List<string> all = new List<string>(); foreach (string n in names)
             {
-                string left = "\u2581" + Regex.Replace(n.Trim(), @"\s+", "\u2581"); if (left.Length < 4 || left.Length > 26 || Regex.IsMatch(n, @"\d{3}|[()\[\]]")) continue; List<string> made = new List<string>(); while (left != "") { int k = Math.Min(16, left.Length); while (k > 0 && !parts.Contains(left.Substring(0, k))) k--; if (k == 0) break; made.Add(left.Substring(0, k)); left = left.Substring(k); } string one = string.Join(" ", made.ToArray()); if (left == "" && !all.Contains(one)) all.Add(one); if (all.Count >= 200) break;
+                string left = "\u2581" + Regex.Replace(n.Trim(), @"\s+", "\u2581"); if (left.Length < 4 || left.Length > 26 || Regex.IsMatch(n, @"\d{3}|[()\[\]:#@]")) continue; List<string> made = new List<string>(); while (left != "") { int k = Math.Min(16, left.Length); while (k > 0 && !parts.Contains(left.Substring(0, k))) k--; if (k == 0) break; made.Add(left.Substring(0, k)); left = left.Substring(k); } string one = string.Join(" ", made.ToArray()); if (left == "" && !all.Contains(one)) all.Add(one); if (all.Count >= 200) break;
             }
             return all;
         }
         static readonly string[] Russian = { "а|a", "б|b", "в|v", "г|g", "д|d", "е|e", "и|i", "й|i", "к|k", "л|l", "м|m", "н|n", "о|o", "п|p", "р|r", "с|s", "т|t", "у|u", "ф|f", "ч|tch", "ш|ch" };
         /// It knows 25 languages, and one short word said alone may come in the letters of another one: "Пара" is "para".
         internal static string Latin(string s) { if (!Regex.IsMatch(s ?? "", "[\u0400-\u04FF]")) return s ?? ""; s = s.ToLowerInvariant(); foreach (string r in Russian) s = s.Replace(r.Substring(0, 1), r.Substring(2)); return Regex.IsMatch(s, "[\u0370-\u04FF]") ? "" : Talk.Upper(s); }
+        internal static Func<string, bool> Mine; // does this begin with the name, and ask for something?
         /// Which of the two readings stands. The first was silent: only something that is clearly an order or an answer, because noise makes words too.
         internal static string Pick(string old, string fresh)
         {
-            fresh = Latin(fresh).Trim().TrimEnd('.', ' '); old = (old ?? "").Trim(); if (Regex.Replace(fresh, @"[^\p{L}\p{Nd}]", "") == "") return old; if (old == "") return Cues.Stop(fresh) || Reflex.Plan(fresh) != null || Regex.IsMatch(Talk.Plain(fresh).Trim(), "^(?:sim|nao|pode|isso|continua|yes|no)$") ? fresh : ""; Func<string, string> letters = delegate(string t) { return Regex.Replace(Talk.Plain(t), "[^a-z0-9]", ""); };
+            fresh = Latin(fresh).Trim().TrimEnd('.', ' '); old = (old ?? "").Trim(); if (Regex.Replace(fresh, @"[^\p{L}\p{Nd}]", "") == "") return old; if (old == "") return Cues.Stop(fresh) || Reflex.Plan(fresh) != null || Mine != null && Mine(fresh) || Regex.IsMatch(Talk.Plain(fresh).Trim(), "^(?:sim|nao|pode|isso|continua|yes|no)$") ? fresh : ""; Func<string, string> letters = delegate(string t) { return Regex.Replace(Talk.Plain(t), "[^a-z0-9]", ""); };
             bool more = Talk.Words(fresh).Count >= 3 && letters(fresh).Length >= letters(old).Length * 1.6; /* noise makes the first reading lose words, and not invent them */ return more || Sound.Alike(letters(old), letters(fresh)) >= .4 || Reflex.Acts(fresh) && !Reflex.Acts(old) ? fresh : old;
         }
 
