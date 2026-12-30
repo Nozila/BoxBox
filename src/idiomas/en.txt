@@ -8164,3 +8164,6 @@ Ventoinhas sempre no máximo	Fans always at maximum
 Ventoinhas pelo calor	Fans by heat
 Teto do processador em 	Processor ceiling at 
 Teto do processador desligado	Processor ceiling off
+Separando as peças de 	Working out the pieces of 
+Olhando cada parte de perto	Looking at each part up close
+Recortando a peça: 	Cutting out the piece: 
