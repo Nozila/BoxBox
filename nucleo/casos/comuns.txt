@@ -102,91 +102,91 @@ Planilha Gastos & mais\nDia | Item & nome | sim\n03/12/2026 | 03/12/2026 18:00 |
 Planilha 1\n1234,5 | 0,12 | -8,5 | 0,3 | 007 | 1234567,12345679 | | fim	lê o arquivo	xlsx	900	xl/worksheets/sheet1.xml	<worksheet><sheetData><row><c><v>1234.5</v></c><c><v>0.12</v></c><c><v>-8.5</v></c><c><v>0.30000000000000004</v></c><c t="str"><v>007</v></c><c><v>1234567.1234567891</v></c><c/><c t="str"><f>A1</f><v>fim</v></c></row></sheetData></worksheet>
 danificado	lê o arquivo	xlsx	900	xl/worksheets/sheet1.xml	<!DOCTYPE x [<!ENTITY a "aaaa">]><worksheet><row><c><v>&a;</v></c></row></worksheet>
 # o plano do desenho, risco por risco
-?	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
-?	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A		coberta
-?	riscos	640x160 C8674A;l 0 40 639 40 3 E4D0AC;l 0 80 639 80 3 E4D0AC;l 0 120 639 120 3 E4D0AC;l 160 0 160 159 3 E4D0AC;l 400 0 400 159 3 E4D0AC;c 300 80 30 2F6FD0
-?	riscos	640x120 7090B0;g;r 100 30 200 60 803020;c 450 60 35 F0E040;n;l 20 100 600 110 2 101010
-?	riscos	300x200 FF00FE;r 40 40 120 90 2F6FD0;c 90 80 20 FFFFFF	FF00FE
-?	riscos	64x32 FFFFFF
-?	balde	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
-?	balde	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 0 0 640 240 FFFFFF
-?	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
-?	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 210 100 30 60 FFFFFF
-?	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 0 0 640 240 FFFFFF
+640x240 23 73 | 3 86B64E 1; 5 86B64E 0 balde 1; 5 86B64E 2; 3 C8674A 1; 5 C8674A 0 balde 1; 5 C8674A 2; 3 FFD24A 1; 5 FFD24A 0 balde 1; 5 FFD24A 1; 12 6B4226 5; 3 6B4226 1; 5 6B4226 2; 6 5B3A4A 1; 2 FFFFFF 2; 2 FFFFFF 1 | 647900268	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
+640x240 49 97 | 3 FFFFFF 1; 32 FFFFFF 7; 12 FFFFFF 16; 3 86B64E 1; 5 86B64E 0 balde 1; 5 86B64E 2; 5 86B64E 2; 3 C8674A 1; 5 C8674A 0 balde 1; 5 C8674A 2; 3 FFD24A 1; 5 FFD24A 0 balde 1; 5 FFD24A 1; 12 6B4226 5; 3 6B4226 1; 5 6B4226 2; 6 5B3A4A 1; 2 FFFFFF 2; 2 FFFFFF 1 | 298160827	riscos	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A		coberta
+640x160 18 72 | 3 C8674A 2; 5 C8674A 0 balde 1; 5 C8674A 2; 3 2F6FD0 1; 5 2F6FD0 0 balde 1; 5 2F6FD0 1; 3 2F6FD0 8; 3 E4D0AC 2 | 1225352080	riscos	640x160 C8674A;l 0 40 639 40 3 E4D0AC;l 0 80 639 80 3 E4D0AC;l 0 120 639 120 3 E4D0AC;l 160 0 160 159 3 E4D0AC;l 400 0 400 159 3 E4D0AC;c 300 80 30 2F6FD0
+640x120 286 379 | 3 A3C3E3 2; 5 A3C3E3 0 balde 1; 5 A3C3E3 2; 3 8DADCD 5; 5 8DADCD 0 balde 1; 5 8DADCD 3; 3 8DADCD 26; 2 8DADCD 103; 2 8DADCD 2; 3 7696B6 4; 5 7696B6 0 balde 1; 5 7696B6 3; 3 7696B6 12; 2 7696B6 89; 32 803020 1; 12 803020 4; 3 803020 1; 5 803020 2; 3 F0E040 1; 5 F0E040 0 balde 1; 5 F0E040 1; 2 101010 1; 2 A3C3E3 3; 2 101010 10; 2 7696B6 3; 2 8DADCD 4 | 1043391929	riscos	640x120 7090B0;g;r 100 30 200 60 803020;c 450 60 35 F0E040;n;l 20 100 600 110 2 101010
+300x200 21 21 | 32 2F6FD0 2; 12 2F6FD0 6; 3 2F6FD0 1; 5 2F6FD0 2; 12 FFFFFF 2; 3 FFFFFF 1; 5 FFFFFF 7 | 1296768107	riscos	300x200 FF00FE;r 40 40 120 90 2F6FD0;c 90 80 20 FFFFFF	FF00FE
+640x320 0 0 |  | 2166136261	riscos	64x32 FFFFFF
+sim 1 0 2; sim 1 0 2; sim 1 0 2	balde	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
+não 1 2 2; não 1 2 2; não 1 2 2	balde	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 0 0 640 240 FFFFFF
+1000 | 	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A
+966 | 32 C8674A 5; 12 C8674A 10; 5 C8674A 8; 5 C8674A 2; 12 6B4226 5; 3 6B4226 1; 5 6B4226 2; 2 FFFFFF 2; 2 FFFFFF 1	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 210 100 30 60 FFFFFF
+0 | tudo	ficou igual	640x240 FFFFFF;r 0 160 640 80 86B64E;c 540 50 30 FFD24A;r 200 90 160 100 C8674A;r 250 130 40 60 6B4226;l 190 90 280 40 6 5B3A4A;l 280 40 370 90 6 5B3A4A	r 0 0 640 240 FFFFFF
 # o que mudar em um desenho que já está na folha
-?	mudar no desenho	deixa o gato azul
-?	mudar no desenho	Agora pinta o telhado de verde escuro, por favor
-?	mudar no desenho	muda a cor da porta para vermelho
-?	mudar no desenho	deixe as nuvens cor de rosa
-?	mudar no desenho	troca o verde pelo azul
-?	mudar no desenho	troca o que é vermelho por azul-claro
-?	mudar no desenho	leva o sol para o canto direito
-?	mudar no desenho	Coloca a Árvore do lado da casa
-?	mudar no desenho	sobe um pouco a lua
-?	mudar no desenho	abaixa a nuvem
-?	mudar no desenho	aproxima o cachorro da casa
-?	mudar no desenho	afasta o barco da ilha
-?	mudar no desenho	aumenta a cabeça
-?	mudar no desenho	aumenta o sol em 50%
-?	mudar no desenho	diminui a casa pela metade
-?	mudar no desenho	deixa os olhos menores
-?	mudar no desenho	deixa todas as estrelas bem maiores
-?	mudar no desenho	deixa o sol bem maior e tira a nuvem
-?	mudar no desenho	apaga o chapéu do gato
-?	mudar no desenho	põe um chapéu vermelho no gato
-?	mudar no desenho	coloca mais duas nuvens no céu
-?	mudar no desenho	adiciona três flores no canto inferior esquerdo
-?	mudar no desenho	deixa o céu um pouco mais escuro
-?	mudar no desenho	clareia bastante o mar
-?	mudar no desenho	coloca um laço nela
-?	mudar no desenho	põe a bola embaixo da mesa e deixa ela verde
-?	mudar no desenho	desfaz
-?	mudar no desenho	volta como estava antes
-?	mudar no desenho	make the car light blue
-?	mudar no desenho	put a hat on the cat
-?	mudar no desenho	remove the cloud
-?	mudar no desenho	enlarge the sun by 30 percent
-?	mudar no desenho	make the sun a bit bigger
-?	mudar no desenho	move the boat to the top left corner
-?	mudar no desenho	deixa o sol bem maior e vermelho
-?	mudar no desenho	deixa a casa azul e menor
-?	mudar no desenho	desenha um cachorro
-?	mudar no desenho	melhora esse desenho
-?	mudar no desenho	tira o fundo
-?	mudar no desenho	faz um carro
-?	mudar no desenho	aumenta o volume
-?	mudar no desenho	tira um print
-?	mudar no desenho	ok
-?	cor dita	vermelhas
-?	cor dita	amarelas
-?	cor dita	azul-claro
-?	cor dita	azul escuro
-?	cor dita	verde limão
-?	cor dita	cor de vinho
-?	cor dita	casa
-?	cor dita	#12AB34
-?	cor dita	123456
-?	cor dita	light green
-?	cor dita	marrons
-?	cor dita	azuis
-?	cor dita	lilás
-?	cor dita	cinza bem claro
-?	cor dita	preta
-?	números das peças	3, 7 e 7	9
-?	números das peças	São as peças 12 e 4.	10
-?	números das peças	nenhum	5
-?	números das peças	não sei	5
-?	números das peças	A casa tem telhado porta janela parede chão jardim cerca árvore muro portão caminho número 3 flores	9
-?	onde entra	4 cima 95	9
-?	onde entra	2, direita, 40%	9
-?	onde entra	12 meio 50	9
-?	onde entra	Solta 20	9
-?	onde entra	3 baixo 999	9
-?	onde entra	em cima	9
-?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 60 60 20 30 2F6FD0	30	2
-?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 0 0 3 3 00FF00;c 100 60 9 FF00FF	30	0
-?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 60 60 20 30 C8684B	30	2
-?	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A		30	2
+Dye [gato] [gato] - [-] 2F6FD0 - 1 1	mudar no desenho	deixa o gato azul
+Dye [telhado] [telhado] - [-] 2B653A - 1 1	mudar no desenho	Agora pinta o telhado de verde escuro, por favor
+Dye [porta] [porta] - [-] D8342B - 1 1	mudar no desenho	muda a cor da porta para vermelho
+Dye [nuvens] [nuvens] - [-] F08DB0 - 1 1	mudar no desenho	deixe as nuvens cor de rosa
+Swap [] [] - [-] 2F6FD0 3E9B4F 1 1	mudar no desenho	troca o verde pelo azul
+Swap [] [] - [-] 86ABE4 D8342B 1 1	mudar no desenho	troca o que é vermelho por azul-claro
+Move [sol] [sol] canto direito [-] - - 1 1	mudar no desenho	leva o sol para o canto direito
+Move [arvore] [Árvore] lado [casa] - - 1 1	mudar no desenho	Coloca a Árvore do lado da casa
+Move [lua] [lua] cima [-] - - 0.45 1	mudar no desenho	sobe um pouco a lua
+Move [nuvem] [nuvem] baixo [-] - - 1 1	mudar no desenho	abaixa a nuvem
+Move [cachorro] [cachorro] lado [casa] - - 1 1	mudar no desenho	aproxima o cachorro da casa
+Move [barco] [barco] longe [ilha] - - 1 1	mudar no desenho	afasta o barco da ilha
+Size [cabeca] [cabeça] - [-] - - 1.38 1	mudar no desenho	aumenta a cabeça
+Size [sol] [sol] - [-] - - 1.5 1	mudar no desenho	aumenta o sol em 50%
+Size [casa] [casa] - [-] - - 0.5 1	mudar no desenho	diminui a casa pela metade
+Size [olhos] [olhos] - [-] - - 0.7 1	mudar no desenho	deixa os olhos menores
+Size [estrelas] [estrelas] - [-] - - 1.8 1 todos	mudar no desenho	deixa todas as estrelas bem maiores
+Size [sol] [sol] - [-] - - 1.8 1 + Out [nuvem] [nuvem] - [-] - - 1 1	mudar no desenho	deixa o sol bem maior e tira a nuvem
+Out [chapeu do gato] [chapéu do gato] - [-] - - 1 1	mudar no desenho	apaga o chapéu do gato
+Put [chapeu vermelho] [chapéu vermelho] em [gato] - - 1 1 novo	mudar no desenho	põe um chapéu vermelho no gato
+Put [nuvens] [nuvens] ceu [-] - - 1 2 novo	mudar no desenho	coloca mais duas nuvens no céu
+Put [flores] [flores] canto esquerdo baixo [-] - - 1 3 novo	mudar no desenho	adiciona três flores no canto inferior esquerdo
+Tone [ceu] [céu] - [-] - - -0.18 1	mudar no desenho	deixa o céu um pouco mais escuro
+Tone [bastante o mar] [bastante o mar] - [-] - - 0.48 1	mudar no desenho	clareia bastante o mar
+Put [laco] [laço] em [ele] - - 1 1 novo	mudar no desenho	coloca um laço nela
+Move [bola] [bola] sob [mesa] - - 1 1 + Dye [bola] [bola] - [-] 3E9B4F - 1 1	mudar no desenho	põe a bola embaixo da mesa e deixa ela verde
+Back [] [] - [-] - - 1 1	mudar no desenho	desfaz
+Back [] [] - [-] - - 1 1	mudar no desenho	volta como estava antes
+Dye [car] [car] - [-] 86ABE4 - 1 1	mudar no desenho	make the car light blue
+Put [hat] [hat] em [cat] - - 1 1 novo	mudar no desenho	put a hat on the cat
+Out [cloud] [cloud] - [-] - - 1 1	mudar no desenho	remove the cloud
+Size [sun] [sun] - [-] - - 1.3 1	mudar no desenho	enlarge the sun by 30 percent
+Size [sun] [sun] - [-] - - 1.16 1	mudar no desenho	make the sun a bit bigger
+Move [boat] [boat] canto esquerdo cima [-] - - 1 1	mudar no desenho	move the boat to the top left corner
+Size [sol] [sol] - [-] - - 1.8 1 + Dye [sol] [sol] - [-] D8342B - 1 1	mudar no desenho	deixa o sol bem maior e vermelho
+Dye [casa] [casa] - [-] 2F6FD0 - 1 1 + Size [casa] [casa] - [-] - - 0.7 1	mudar no desenho	deixa a casa azul e menor
+nada	mudar no desenho	desenha um cachorro
+nada	mudar no desenho	melhora esse desenho
+nada	mudar no desenho	tira o fundo
+nada	mudar no desenho	faz um carro
+nada	mudar no desenho	aumenta o volume
+nada	mudar no desenho	tira um print
+nada	mudar no desenho	ok
+D8342B vermelho	cor dita	vermelhas
+F6CB2E amarelo	cor dita	amarelas
+86ABE4 azul	cor dita	azul-claro
+22498A azul	cor dita	azul escuro
+A8D435 amarelo	cor dita	verde limão
+7A1F36 vermelho	cor dita	cor de vinho
+nada	cor dita	casa
+12AB34 verde	cor dita	#12AB34
+123456 preto	cor dita	123456
+8FC599 verde	cor dita	light green
+7A4B2A marrom	cor dita	marrons
+2F6FD0 azul	cor dita	azuis
+B79AE0 roxo	cor dita	lilás
+BDBFC3 cinza	cor dita	cinza bem claro
+23232B preto	cor dita	preta
+[3 7]	números das peças	3, 7 e 7	9
+[4]	números das peças	São as peças 12 e 4.	10
+[]	números das peças	nenhum	5
+nada	números das peças	não sei	5
+nada	números das peças	A casa tem telhado porta janela parede chão jardim cerca árvore muro portão caminho número 3 flores	9
+4 cima 0.95	onde entra	4 cima 95	9
+2 direita 0.4	onde entra	2, direita, 40%	9
+nada	onde entra	12 meio 50	9
+0 solta 0.2	onde entra	Solta 20	9
+3 baixo 4	onde entra	3 baixo 999	9
+nada	onde entra	em cima	9
+54 54 32 42 FF00FF 3925236585	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 60 60 20 30 2F6FD0	30	2
+0 0 114 74 00FFFF 2880743028	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 0 0 3 3 00FF00;c 100 60 9 FF00FF	30	0
+nada	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A	r 60 60 20 30 C8684B	30	2
+nada	só o que muda	200x120 8CCBEE;r 0 80 200 40 86B64E;c 160 30 16 FFD24A;r 40 50 50 40 C8674A		30	2
 # nada fica por cima de letras, olhos e boca
 ?	não tapa	corpo||B07A46||0|pisa|380 480 620 480 620 740 380 740;cabeca|corpo|C08A56||0||670 360 657 425 620 480 565 517 500 530 435 517 380 480 343 425 330 360 343 295 380 240 435 203 500 190 565 203 620 240 657 295;olho|cabeca|FFFFFF||0||458 345 456 355 450 363 442 369 432 371 422 369 414 363 408 355 406 345 408 335 414 327 422 321 432 319 442 321 450 327 456 335;olho dois|cabeca|FFFFFF||0||594 345 592 355 586 363 578 369 568 371 558 369 550 363 544 355 542 345 544 335 550 327 558 321 568 319 578 321 586 327 592 335;pupila|olho|101018||0||442 345 441 349 439 352 436 354 432 355 428 354 425 352 423 349 422 345 423 341 425 338 428 336 432 335 436 336 439 338 441 341;boca|cabeca||6A2020|8||440 440 500 460 560 440;bone|cabeca|C6413A||0|7|360 380 380 260 500 210 620 260 640 380;bone aba|bone|8A2A26||0||560 350 710 350 710 380 560 380
 ?	não tapa	corpo||B07A46||0|pisa|380 480 620 480 620 740 380 740;cabeca|corpo|C08A56||0||670 360 657 425 620 480 565 517 500 530 435 517 380 480 343 425 330 360 343 295 380 240 435 203 500 190 565 203 620 240 657 295;olho|cabeca|FFFFFF||0||458 345 456 355 450 363 442 369 432 371 422 369 414 363 408 355 406 345 408 335 414 327 422 321 432 319 442 321 450 327 456 335;olho dois|cabeca|FFFFFF||0||594 345 592 355 586 363 578 369 568 371 558 369 550 363 544 355 542 345 544 335 550 327 558 321 568 319 578 321 586 327 592 335;pupila|olho|101018||0||442 345 441 349 439 352 436 354 432 355 428 354 425 352 423 349 422 345 423 341 425 338 428 336 432 335 436 336 439 338 441 341;boca|cabeca||6A2020|8||440 440 500 460 560 440;bone|corpo|C6413A||0|7|360 380 380 260 500 210 620 260 640 380;bone aba|bone|8A2A26||0||560 350 710 350 710 380 560 380
