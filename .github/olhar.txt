@@ -8,7 +8,7 @@ hud:jeito=a:o4:h=1900:x2
 hud:jeito=a:light:h=1900:x2 pt
 hud:jeito=a:w=900:h=620:x2 pt
 hud:jeito=a:w=900:h=2600:x2 pt
-hud:jeito=a:vazio:x2 pt
+hud:jeito=a:new:empty:x2 pt
 hud:jeito=a:gta:x2 pt
 hud:jeito=a:cores:x2 pt
 hud:jeito=a:avisos:x2 pt
@@ -44,7 +44,7 @@ hud:jeito=b:o4:h=1900:x2
 hud:jeito=b:light:h=1900:x2 pt
 hud:jeito=b:w=900:h=620:x2 pt
 hud:jeito=b:w=900:h=2600:x2 pt
-hud:jeito=b:vazio:x2 pt
+hud:jeito=b:new:empty:x2 pt
 hud:jeito=b:gta:x2 pt
 talk:jeito=b:x2
 talk:jeito=b:h=1300:x2 pt
