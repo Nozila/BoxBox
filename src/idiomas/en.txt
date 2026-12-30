@@ -4179,7 +4179,7 @@ O que lembrar	What to remember
 O que ele deve lembrar de você	What it should remember about you
 Procurar nas memórias	Search memories
 Abre a Steam e acha os jogos mais vendidos	Open Steam and find the best sellers
-Os três primeiros são Horta Miúda, Torre de Cinza II e Balatro.	The top three are Horta Miúda, Torre de Cinza II and Balatro.
+Os três primeiros são Horta Miúda, Torre de Cinza II e Lua Baixa.	The top three are Horta Miúda, Torre de Cinza II and Lua Baixa.
 Qual hotel em Gramado aceita crianças?	Which hotel in Gramado takes children?
 Achei quatro. O mais barato tem café da manhã e fica a 600 m do centro.	I found four. The cheapest one has breakfast and is 600 m from downtown.
 Traduz meu currículo para o inglês	Translate my résumé into English
@@ -10103,10 +10103,15 @@ O calor da placa é lido à parte e aparece ao lado.	The heat of the card is rea
 Combinado: §task	All set: 
 Outros botões, fora do desenho	Other buttons, not in the drawing
 Botões deste mouse	Buttons on this mouse
-Começadas aqui	Started here
+Conversas começadas aqui	Conversations started here
+Sem o jogo	Without it
+{0} livres em {1}	{0} free on {1}
+Entrega chave	Gives a key
+O Windows não informou os contadores do processador. Eles aparecem sozinhos quando ele responder. Se continuar assim, reinicie o computador.	Windows did not report the processor counters. They show up on their own when it answers. If it stays like this, restart the computer.
+Este computador ainda não informou as temperaturas. Energia e jogos se ajustam mesmo assim.	This computer has not reported its temperatures yet. Power and games can still be adjusted.
+Sem a temperatura do processador, este limite espera. Ele começa sozinho quando a leitura voltar.	Without the processor temperature, this limit waits. It starts on its own when the reading is back.
 Se uma estiver aberta em outro programa, feche lá antes de reabrir.	If one is open in another program, close it there before reopening it.
 As conversas anteriores que saíram desta tela.	Earlier conversations that left this screen.
-Guardadas no agente	Kept in the agent
 Conversas que você teve com ele em outro programa.	Conversations you had with it in another program.
 Jogado	Played
 Comparar e repetir	Compare and repeat
