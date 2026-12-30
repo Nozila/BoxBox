@@ -76,7 +76,7 @@ namespace BoxBox
         }
         /// It leaves without the window of another program: Windows removes it, and that takes a while.
         internal static bool Straight(Loads.Load x) { return x.Source == "Xbox" && Doors.Leaves(x.Folder) != null; }
-        internal static Func<Loads.Load, bool> Runs = delegate(Loads.Load x) { foreach (Process p in Process.GetProcesses()) using (p) try { if (p.SessionId > 0 && x.Folder != null && p.MainModule.FileName.StartsWith(x.Folder + "\\", StringComparison.OrdinalIgnoreCase)) return true; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } return false; };
+        internal static Func<Loads.Load, bool> Runs = delegate(Loads.Load x) { foreach (Process p in Process.GetProcesses()) using (p) try { string at = p.SessionId > 0 && x.Folder != null ? ThrottleStop.PathOf(p.Id) : null; /* only the name is asked: a game with protection against cheats does not let anyone look inside it */ if (at != null && at.StartsWith(x.Folder + "\\", StringComparison.OrdinalIgnoreCase)) return true; } catch (System.ComponentModel.Win32Exception) { } catch (InvalidOperationException) { } return false; };
         /// Removes one with the program of its own store, or with Windows for the ones of Xbox. Nothing is erased from here. null: it opened, or it left.
         public static string Leave(Loads.Load x)
         {
