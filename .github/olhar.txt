@@ -1,18 +1,22 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-games:bfsel:mudo pt
-settings:assist pt
-settings:assist:fila pt
+games:bfsel:mudo
+games:bfsel:mudo:quente pt
+games:bfsel
+games:bfsel:light pt
+reels
+reels:vazio pt
+reels:falha
+reels:falha:light pt
+settings:assist
+settings:assist:x2 pt
+settings:assist:voice
+settings:assist:falha pt
+settings:agent pt
 tasks
 tasks:x2 pt
-tasks:light pt
-tasks:s500 pt
-tasks:w=900:h=620
-tasks:w=1920:h=1040 pt
-tasks:empty
-tasks:empty:w=900:h=620 pt
+tasks:w=900:h=620 pt
+tasks:empty pt
 tasks:falha pt
-tasks:lendo pt
-tasks:new pt
-now:falha:larguras:somenu
-now:larguras:somenu
+friends:conta pt
+friends:conta:w=900:h=620 pt
