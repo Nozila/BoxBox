@@ -12,7 +12,7 @@ namespace BoxBox
     /// The lists that Dell and HP publish for their own programs: XML inside CAB files, one for each model. Only the code of the model goes out, no driver is downloaded, and nothing is installed: it shows what the maker has for this very model and opens the page of the maker.
     static class Packed
     {
-        internal const string Hp = "https://hpia.hpcloud.hp.com/ref/", Dell = "https://downloads.dell.com/"; const int Most = 48 << 20; const long Wide = 256L << 20;
+        internal const string Hp = "https://hpia.hpcloud.hp.com/ref/", Dell = "https://downloads.dell.com/"; const int Most = 48 << 20; const long Wide = 256L << 20, Room = 2 << 20; const int Names = 20000, Rows = 5000; // Wide: on the disk, while it is read; Room: the most that one piece of the list may take in memory
         /// "hp|8b41" (the board), "dell|0a5b" (the model) or null.
         internal static string Who(string maker, string sku, string board)
         {
@@ -40,11 +40,11 @@ namespace BoxBox
         {
             Listed = null; Note = Model = null; string code = who.Substring(who.IndexOf('|') + 1), brand = Brand(who), why = null; if (brand == "HP")
             {
-                foreach (string v in Releases(release, eleven)) { KeyValuePair<byte[], string> got = Bring(Hp + code + "/" + code + "_64_" + (eleven ? "11" : "10") + ".0." + v + ".cab"); why = got.Value; if (got.Key != null) { Listed = OfHp(Text(got.Key), mine); break; } if (why != "404") break; }
+                foreach (string v in Releases(release, eleven)) { KeyValuePair<byte[], string> got = Bring(Hp + code + "/" + code + "_64_" + (eleven ? "11" : "10") + ".0." + v + ".cab"); why = got.Value; if (got.Key != null) { Listed = Text(got.Key, delegate(Stream s) { return OfHp(s, mine); }); break; } if (why != "404") break; }
             }
             else
             {
-                KeyValuePair<byte[], string> all = Bring(Dell + "catalog/CatalogIndexPC.cab"); why = all.Value; if (all.Key != null) { string at = Place(Text(all.Key), code); if (at == null) why = "404"; else { KeyValuePair<byte[], string> one = Bring(Dell + at); why = one.Value; if (one.Key != null) Listed = OfDell(Text(one.Key), mine, code); } }
+                KeyValuePair<byte[], string> all = Bring(Dell + "catalog/CatalogIndexPC.cab"); why = all.Value; if (all.Key != null) { string at = Text(all.Key, delegate(Stream s) { return new string[] { Place(s, code) }; })[0]; if (at == null) why = "404"; else { KeyValuePair<byte[], string> one = Bring(Dell + at); why = one.Value; if (one.Key != null) Listed = Text(one.Key, delegate(Stream s) { return OfDell(s, mine, code); }); } }
             }
             if (Listed == null) Note = why == "404" ? Lang.T("Este modelo não está na lista que a ") + brand + Lang.T(" publica. Os de casa costumam ficar só na página dela.") : why == "rede" ? Lang.T("Não consegui falar com a ") + brand + Lang.T(". Confira a internet e tente de novo.") : Lang.T("O site da ") + brand + Lang.T(" recusou a consulta") + " (" + why + Lang.T("). A página dela continua valendo.");
         }
@@ -58,8 +58,8 @@ namespace BoxBox
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode, Pack = 4)] struct Inside { public IntPtr Name; public uint Size, Error; public ushort Date, Time, Marks; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Target; }
         delegate uint Told(IntPtr context, uint what, IntPtr a, IntPtr b);
         [DllImport("setupapi", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool SetupIterateCabinetW(string file, uint zero, Told told, IntPtr context);
-        /// The first XML file inside it. The name it has there is never used to write anything.
-        internal static byte[] Open(byte[] cab)
+        /// The first XML file inside it, read from the disk as it goes. The name it has there is never used to write anything. null when there is none.
+        internal static T Open<T>(byte[] cab, Func<Stream, T> read) where T : class
         {
             if (cab == null || cab.Length < 36 || cab[0] != 'M' || cab[1] != 'S' || cab[2] != 'C' || cab[3] != 'F') return null; string dir = Path.Combine(Path.GetTempPath(), "boxbox-lista-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir); try
             {
@@ -67,28 +67,58 @@ namespace BoxBox
                 {
                     if (what == 0x11) { int size = Marshal.OffsetOf(typeof(Inside), "Target").ToInt32(); string name = Marshal.PtrToStringUni(Marshal.ReadIntPtr(a)); if (taken || name == null || !name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) || (uint)Marshal.ReadInt32(a, IntPtr.Size) > Wide || to.Length > 258) return 2; /* skip */ taken = true; char[] t = (to + "\0").ToCharArray(); Marshal.Copy(t, 0, new IntPtr(a.ToInt64() + size), t.Length); return 1; } return what == 0x12 ? 2u : 0u; // another disk: there is none
                 };
-                bool ok = SetupIterateCabinetW(from, 0, told, IntPtr.Zero); GC.KeepAlive(told); return ok && taken && File.Exists(to) ? File.ReadAllBytes(to) : null;
+                bool ok = SetupIterateCabinetW(from, 0, told, IntPtr.Zero); GC.KeepAlive(told); if (!ok || !taken || !File.Exists(to)) return null; using (FileStream s = File.OpenRead(to)) return read(s);
             }
             finally { try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
-        static XmlDocument Text(byte[] cab) { byte[] x = Open(cab); if (x == null) throw new InvalidDataException(); return Read(new MemoryStream(x)); }
-        /// Without reaching for anything outside the file, whatever it asks for.
-        internal static XmlDocument Read(Stream s) { XmlReaderSettings o = new XmlReaderSettings(); o.DtdProcessing = DtdProcessing.Prohibit; o.XmlResolver = null; XmlDocument d = new XmlDocument(); d.XmlResolver = null; using (XmlReader r = XmlReader.Create(s, o)) d.Load(r); return d; }
+        static T Text<T>(byte[] cab, Func<Stream, T> read) where T : class { T x = Open(cab, read); if (x == null) throw new InvalidDataException(); return x; }
+        /// Lets through only so much between one piece and the next.
+        sealed class Meter : Stream
+        {
+            readonly Stream s; public long Left; public Meter(Stream s) { this.s = s; } public override int Read(byte[] b, int at, int n) { int got = s.Read(b, at, n); Left -= got; if (Left < 0) throw new InvalidDataException(); return got; }
+            public override bool CanRead { get { return true; } } public override bool CanSeek { get { return false; } } public override bool CanWrite { get { return false; } } public override long Length { get { throw new NotSupportedException(); } } public override long Position { get { throw new NotSupportedException(); } set { throw new NotSupportedException(); } } public override void Flush() { } public override long Seek(long o, SeekOrigin w) { throw new NotSupportedException(); } public override void SetLength(long v) { throw new NotSupportedException(); } public override void Write(byte[] b, int at, int n) { throw new NotSupportedException(); }
+        }
+        /// The names stay in memory until the end, so they have a limit too.
+        sealed class Few : NameTable
+        {
+            int n; void Count(string had) { if (had == null && ++n > Names) throw new InvalidDataException(); } public override string Add(string key) { Count(Get(key)); return base.Add(key); } public override string Add(char[] key, int start, int len) { Count(Get(key, start, len)); return base.Add(key, start, len); }
+        }
+        /// The pieces of the list with these paths under its root, one at a time: only the one being looked at is in memory, whatever the size of the file. Without reaching for anything outside it, whatever it asks for.
+        internal static IEnumerable<XmlElement> Each(Stream s, params string[] paths)
+        {
+            s.Position = 0; Meter m = new Meter(s); m.Left = Room; Few names = new Few(); XmlReaderSettings o = new XmlReaderSettings(); o.DtdProcessing = DtdProcessing.Prohibit; o.XmlResolver = null; o.NameTable = names; o.IgnoreComments = o.IgnoreWhitespace = o.IgnoreProcessingInstructions = true; List<string> at = new List<string>(); using (XmlReader r = XmlReader.Create(m, o))
+            {
+                r.MoveToContent(); bool more = r.Read(); while (more)
+                {
+                    m.Left = Room; if (r.NodeType != XmlNodeType.Element) { more = r.Read(); continue; } int deep = r.Depth - 1; if (at.Count > deep) at.RemoveRange(deep, at.Count - deep); at.Add(r.LocalName); string path = string.Join("/", at.ToArray());
+                    if (Array.IndexOf(paths, path) >= 0) { XmlDocument d = new XmlDocument(names); d.XmlResolver = null; XmlElement e = (XmlElement)d.ReadNode(r); yield return e; more = !r.EOF; } else if (Array.Exists(paths, delegate(string p) { return p.StartsWith(path + "/", StringComparison.Ordinal); })) more = r.Read(); else { m.Left = long.MaxValue; /* what is passed over is not kept */ r.Skip(); more = !r.EOF; }
+                }
+            }
+        }
         static List<XmlElement> Kids(XmlNode n, string name) { List<XmlElement> l = new List<XmlElement>(); if (n != null) foreach (XmlNode x in n.ChildNodes) if (x is XmlElement && x.LocalName == name) l.Add((XmlElement)x); return l; }
         static XmlElement Kid(XmlNode n, params string[] path) { XmlElement at = null; foreach (string p in path) { List<XmlElement> l = Kids(n, p); if (l.Count == 0) return null; n = at = l[0]; } return at; }
         static string Of(XmlNode n, params string[] path) { XmlElement e = Kid(n, path); return e == null ? "" : e.InnerText.Trim(); }
         static DateTime? Day(string s, string form) { DateTime t; return DateTime.TryParseExact(s ?? "", form, CultureInfo.InvariantCulture, DateTimeStyles.None, out t) && t.Year >= 2005 ? t : (DateTime?)null; }
 
         // ---- HP: the parts of the model, each with the driver of now and the package that brings it
-        internal static List<PageList.Item> OfHp(XmlDocument d, List<Drive_> mine)
+        sealed class Part_ { public string Version, Date; public int Long; public Version Top; public List<string> Packs = new List<string>(); }
+        /// Twice through the file: first which part is the one of each driver, and then only the packages those parts ask for.
+        internal static List<PageList.Item> OfHp(Stream s, List<Drive_> mine)
         {
-            List<PageList.Item> l = new List<PageList.Item>(); XmlElement root = d.DocumentElement; Model = Of(root, "SystemInfo", "System", "SystemFamily"); Model = Regex.Replace(Model, @"^\w+\s+", ""); Dictionary<string, XmlElement> packs = new Dictionary<string, XmlElement>(); foreach (XmlElement p in Kids(Kid(root, "Solutions"), "UpdateInfo")) packs[Of(p, "Id")] = p;
-            foreach (Drive_ one in mine)
+            List<PageList.Item> l = new List<PageList.Item>(); Part_[] best = new Part_[mine.Count]; HashSet<string> wanted = new HashSet<string>(); Model = ""; foreach (XmlElement x in Each(s, "SystemInfo", "Devices/Device"))
             {
-                XmlElement best = null; int long_ = 0; Version top = null; foreach (XmlElement x in Kids(Kid(root, "Devices"), "Device")) { string id = Of(x, "DeviceId"); Version v; if (!Official.Part(one.Device, id) && !Official.Part(id, one.Device) || Kid(x, "Solutions") == null || !Version.TryParse(Of(x, "DriverVersion"), out v)) continue; int fit = Math.Min(id.Length, (one.Device ?? "").Length); if (best == null || fit > long_ || fit == long_ && v > top) { best = x; long_ = fit; top = v; } } if (best == null) continue;
-                XmlElement pack = null; foreach (XmlElement u in Kids(Kid(best, "Solutions"), "UpdateInfo")) if (packs.TryGetValue(u.GetAttribute("IdRef"), out pack) && Of(pack, "Category").StartsWith("Driver")) break; else pack = null; if (pack == null) continue; PageList.Item i = new PageList.Item { Kind = one.Kind, Name = one.Name, Version = Of(best, "DriverVersion"), Date = Day(Of(best, "DriverDate"), "MM/dd/yyyy"), Mine = Drivers.Said(one), Page = Notes(pack) }; int? n = Compare(i.Version, one.Version); i.State = n == null ? "unknown" : n > 0 ? "newer" : n < 0 ? "older" : "same"; if (n > 0) Official.Offer(one, i.Version, i.Date); if (one.Name.StartsWith("NVIDIA") && one.Kind == "Vídeo") i.Version = Changes.Short(i.Version); l.Add(i);
+                if (x.LocalName == "SystemInfo") { Model = Regex.Replace(Of(x, "System", "SystemFamily"), @"^\w+\s+", ""); continue; } string id = Of(x, "DeviceId"), said = Of(x, "DriverVersion"); Version v; if (id == "" || Kid(x, "Solutions") == null || !Version.TryParse(said, out v)) continue;
+                for (int i = 0; i < best.Length; i++) { string own = mine[i].Device; if (own == null || !Official.Part(own, id) && !Official.Part(id, own)) continue; int fit = Math.Min(id.Length, (own ?? "").Length); if (best[i] != null && fit <= best[i].Long && (fit < best[i].Long || v <= best[i].Top)) continue; Part_ p = best[i] = new Part_ { Version = said, Date = Of(x, "DriverDate"), Long = fit, Top = v }; foreach (XmlElement u in Kids(Kid(x, "Solutions"), "UpdateInfo")) if (p.Packs.Count < 50) p.Packs.Add(u.GetAttribute("IdRef")); }
             }
-            string bios = Of(root, "SystemInfo", "System", "BiosVersion2"); foreach (XmlElement p in packs.Values) if (Of(p, "Category").StartsWith("BIOS") && Regex.IsMatch(Of(p, "Name"), @"\bBIOS\b")) { l.Insert(0, new PageList.Item { Kind = "BIOS", Name = Of(p, "Name"), Version = Of(p, "Version"), Date = Day(Of(p, "DateReleased"), "yyyy-MM-dd"), Mine = Bios(), Page = Notes(p) }); PageList.Item b = l[0]; b.State = FromBios(b.Version, b.Mine); break; } return Sorted(l);
+            foreach (Part_ p in best) if (p != null) wanted.UnionWith(p.Packs); Dictionary<string, string> page = new Dictionary<string, string>(); /* the ones that are drivers, with the page of the notes */ PageList.Item bios = null; foreach (XmlElement p in Each(s, "Solutions/UpdateInfo"))
+            {
+                string id = Of(p, "Id"), kind = Of(p, "Category"); if (wanted.Contains(id)) { if (kind.StartsWith("Driver")) page[id] = Notes(p); else page.Remove(id); } if (bios == null && kind.StartsWith("BIOS") && Regex.IsMatch(Of(p, "Name"), @"\bBIOS\b")) { bios = new PageList.Item { Kind = "BIOS", Name = Of(p, "Name"), Version = Of(p, "Version"), Date = Day(Of(p, "DateReleased"), "yyyy-MM-dd"), Mine = Bios(), Page = Notes(p) }; bios.State = FromBios(bios.Version, bios.Mine); }
+            }
+            if (bios != null) l.Add(bios); for (int k = 0; k < best.Length; k++)
+            {
+                Drive_ one = mine[k]; string pack = best[k] == null ? null : best[k].Packs.Find(page.ContainsKey); if (pack == null) continue; PageList.Item i = new PageList.Item { Kind = one.Kind, Name = one.Name, Version = best[k].Version, Date = Day(best[k].Date, "MM/dd/yyyy"), Mine = Drivers.Said(one), Page = page[pack] }; int? n = Compare(i.Version, one.Version); i.State = n == null ? "unknown" : n > 0 ? "newer" : n < 0 ? "older" : "same"; if (n > 0) Official.Offer(one, i.Version, i.Date); if (one.Name.StartsWith("NVIDIA") && one.Kind == "Vídeo") i.Version = Changes.Short(i.Version); l.Add(i);
+            }
+            return Sorted(l);
         }
         static string Bios() { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) return k == null ? "" : (k.GetValue("BIOSVersion") as string ?? "").Trim(); } catch (System.Security.SecurityException) { return ""; } catch (UnauthorizedAccessException) { return ""; } }
         /// HP writes "V70 Ver. 01.14.02" in the computer and "01.14.02" in the list; Dell writes "1.14.2" in both.
@@ -100,14 +130,15 @@ namespace BoxBox
 
         // ---- Dell: one index of models, and one list for each of them, with names instead of parts
         /// Where the list of this model is, from the index. Only a path of the same site is accepted.
-        internal static string Place(XmlDocument index, string code)
+        internal static string Place(Stream index, string code)
         {
-            foreach (XmlElement g in Kids(index.DocumentElement, "GroupManifest")) foreach (XmlElement b in Kids(Kid(g, "SupportedSystems"), "Brand")) foreach (XmlElement m in Kids(b, "Model")) { if (!m.GetAttribute("systemID").Equals(code, StringComparison.OrdinalIgnoreCase)) continue; XmlElement at = Kid(g, "ManifestInformation"); string p = at == null ? "" : at.GetAttribute("path").TrimStart('/'); if (Regex.IsMatch(p, @"^[\w./ -]+\.cab$", RegexOptions.IgnoreCase) && !p.Contains("..")) { Model = (Of(b, "Display") + " " + Of(m, "Display")).Trim(); return p.Replace(" ", "%20"); } } return null;
+            foreach (XmlElement g in Each(index, "GroupManifest")) foreach (XmlElement b in Kids(Kid(g, "SupportedSystems"), "Brand")) foreach (XmlElement m in Kids(b, "Model")) { if (!m.GetAttribute("systemID").Equals(code, StringComparison.OrdinalIgnoreCase)) continue; XmlElement at = Kid(g, "ManifestInformation"); string p = at == null ? "" : at.GetAttribute("path").TrimStart('/'); if (Regex.IsMatch(p, @"^[\w./ -]+\.cab$", RegexOptions.IgnoreCase) && !p.Contains("..")) { Model = (Of(b, "Display") + " " + Of(m, "Display")).Trim(); return p.Replace(" ", "%20"); } } return null;
         }
-        internal static List<PageList.Item> OfDell(XmlDocument d, List<Drive_> mine, string code)
+        internal static List<PageList.Item> OfDell(Stream s, List<Drive_> mine, string code)
         {
-            List<PageList.Item> page = new List<PageList.Item>(); foreach (XmlElement c in Kids(d.DocumentElement, "SoftwareComponent"))
+            List<PageList.Item> page = new List<PageList.Item>(); foreach (XmlElement c in Each(s, "SoftwareComponent"))
             {
+                if (page.Count >= Rows) throw new InvalidDataException();
                 XmlElement type = Kid(c, "ComponentType"); string t = type == null ? "" : type.GetAttribute("value").ToUpperInvariant(), name = Of(c, "Name", "Display"), version = Regex.Replace(c.GetAttribute("vendorVersion"), @"[,\s].*$", ""), of = Of(c, "Category", "Display"); if (t != "DRVR" && t != "BIOS" || name == "" || version == "") continue; bool fits = Kid(c, "SupportedSystems") == null; foreach (XmlElement b in Kids(Kid(c, "SupportedSystems"), "Brand")) foreach (XmlElement m in Kids(b, "Model")) fits |= m.GetAttribute("systemID").Equals(code, StringComparison.OrdinalIgnoreCase); if (!fits) continue;
                 string kind = t == "BIOS" ? "BIOS" : PageList.KindOf(of); if (kind == "") kind = PageList.KindOf(name); string stamp = c.GetAttribute("dateTime"); page.Add(new PageList.Item { Kind = kind, Name = Regex.Replace(name, @",\s*A\d\d$|,\s*[\d.]+,\s*A\d\d$", ""), Version = version, Date = Day(stamp.Length >= 10 ? stamp.Substring(0, 10) : "", "yyyy-MM-dd") ?? Day(c.GetAttribute("releaseDate"), "MMMM dd, yyyy") });
             }

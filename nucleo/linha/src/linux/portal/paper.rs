@@ -379,7 +379,7 @@ fn who_asks_to_stop_does_not_wait_for_the_question() {
 #[test]
 fn what_falls_in_the_middle_is_said() {
     let (mut p, _paper) = with(Says::Falls);
-    assert!(p.keys().is_err() && p.keys().is_err() && p.mouse("a", "").is_err() && p.shot().is_err());
+    assert!(p.keys().is_err() && p.keys().is_err() && p.mouse("a", "").is_err() && p.shot("a").is_err());
     // The person ends it while a key is down: nothing else is pressed, and it is not asked again.
     let (mut p, paper) = portal(Paper { closes_in: Some(2), ..Paper::default() }, &Stop::default());
     // The clipboard is the first of the two.
@@ -395,10 +395,10 @@ fn what_falls_in_the_middle_is_said() {
 fn what_this_desktop_lacks_is_not_asked_for() {
     let go = |paper: Paper| portal(paper, &Stop::default());
     let (mut p, paper) = go(Paper { lacks: vec![REMOTE, SHOT], ..Paper::default() });
-    assert!(matches!(p.keys(), Err(why) if why.contains("RemoteDesktop")) && matches!(p.shot(), Err(why) if why.contains("versão 3")));
+    assert!(matches!(p.keys(), Err(why) if why.contains("RemoteDesktop")) && matches!(p.shot("a"), Err(why) if why.contains("não tem o portal de imagens")));
     assert!(p.mouse("a", "").is_err() && see(&paper).did.is_empty());
     let (mut p, paper) = go(Paper { lacks: vec![CAST, CLIPBOARD], targets: 7, ..Paper::default() });
-    assert!(matches!(p.mouse("a", ""), Err(why) if why.contains("ScreenCast")) && p.shot().is_err() && see(&paper).did.is_empty());
+    assert!(matches!(p.mouse("a", ""), Err(why) if why.contains("ScreenCast")) && see(&paper).did.is_empty());
     assert_eq!((p.keys(), p.clips()), (Ok(true), None));
     assert!(!see(&paper).did.iter().any(|d| d == "RequestClipboard"));
     // The whole screen instead of a window is given back at once.

@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace BoxBox
 {
-    /// Moves, copies, renames and sends to the Recycle Bin the files the user names, without clicking around in Explorer. It only works in the user's own folders, says exactly what it will do, waits for the yes, writes over nothing, and what was moved goes back with one word.
+    /// Moves, copies, renames and sends to the Recycle Bin the files the user names, without clicking around in Explorer. It only works in the user's own folders, writes over nothing, and what was moved, copied or renamed goes back with one word, so it is done at once. The Recycle Bin waits for the yes.
     static class Shift
     {
         internal const string Id = "arquivos-mexer"; internal const int Most = 200;
@@ -29,6 +29,8 @@ namespace BoxBox
         {
             to = (to ?? "").Trim().Trim('"').Replace('/', '\\').TrimEnd('\\'); if (to == "") return null; try { if (Path.IsPathRooted(to)) return Inside(to) ? Path.GetFullPath(to) : null; int cut = to.IndexOf('\\'); string id = Drawer.Which(" " + string.Join(" ", Talk.Words(cut < 0 ? to : to.Substring(0, cut)).ToArray()) + " "); if (id == null) return null; string p = cut < 0 ? Drawer.Where(id) : Path.Combine(Drawer.Where(id), to.Substring(cut + 1)); return Inside(p) ? Path.GetFullPath(p) : null; } catch (ArgumentException) { return null; } catch (NotSupportedException) { return null; } catch (PathTooLongException) { return null; }
         }
+        /// The person asked for files to be put somewhere or called something else. What only the AI thought of is asked first.
+        internal static bool Meant(string said) { return Regex.IsMatch(Talk.Plain(said ?? ""), @"\b(?:mov(?:e|a|er|imenta\w*)|mud(?:a|e|ar)|renome\w*|copi(?:a|e|ar)|duplic\w*|organiz\w*|arrum\w*|separ(?:a|e|ar)|guard(?:a|e|ar)|coloc(?:a|ar)|coloque|bot(?:a|e|ar)|poe|ponha|pass(?:a|e|ar)|jog(?:a|ue|ar)|lev(?:a|e|ar)|junt(?:a|e|ar)|troc(?:a|ar)|troque|cham(?:e|ar)|tir(?:a|e|ar)|move|rename|copy|put|sort|tidy|organi[sz]e)\b"); }
         /// Reads the request of the AI. The order that waits for the yes, with the question; or only the reason why not.
         internal static Wish Order(string what, string names, string to, DateTime now, out string say)
         {
@@ -50,13 +52,14 @@ namespace BoxBox
         }
         /// After the yes. Everything is checked again, since minutes may have gone by.
         internal static Reply Go(Wish w, Diary d) { Reply r = new Reply(Lang.T("Mexendo nos arquivos…")); r.Later = delegate { return Do(w, DateTime.Now); }; return r; }
-        internal static string Do(Wish w, DateTime now)
+        internal static string Do(Wish w, DateTime now) { lock (Drawer.Turn) return Do_(w, now); }
+        static string Do_(Wish w, DateTime now)
         {
             object o = null; try { o = Ai.Js().DeserializeObject(w.Data); } catch (ArgumentException) { } string goal = Ai.Get(o, "destino") as string ?? "", op = w.Tool; List<string> files = new List<string>(); foreach (object x in Ai.List(Ai.Get(o, "arquivos"))) if (x is string) files.Add((string)x); if (files.Count == 0) return Lang.T("Não deu certo."); if ((op == "mover" || op == "copiar") && !Inside(goal)) return Lang.T("Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.");
-            bool back = op == "mover" || op == "renomear"; Moved m = new Moved { Time = Store.Stamp(now), What = op, Folder = "" }; List<string[]> plan = new List<string[]>(); HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase); foreach (string f in files) { if (Bad(f) != null) continue; string to = op == "lixeira" ? "" : op == "renomear" ? Path.Combine(Path.GetDirectoryName(f), goal) : Path.Combine(goal, Path.GetFileName(f)); if (op == "mover" && string.Equals(to, f, StringComparison.OrdinalIgnoreCase)) continue; if (op == "mover" || op == "copiar") { to = Free(to); for (int i = 2; !taken.Add(to); i++) to = Free(Path.Combine(goal, Path.GetFileNameWithoutExtension(f) + " (" + i + ")" + Path.GetExtension(f))); } plan.Add(new string[] { f, to }); }
-            List<Moved> all = null; if (back) { m.Files = plan; if (!Directory.Exists(goal) && op == "mover") m.Made.Add(goal); all = Drawer.Load(); all.Add(m); if (!Drawer.Save(all)) return Lang.T("Não consegui gravar a lista do desfazer, então não movi nada."); } List<string[]> went = new List<string[]>();
+            bool back = op == "mover" || op == "renomear" || op == "copiar"; Moved m = new Moved { Time = Store.Stamp(now), What = op, Folder = "" }; List<string[]> plan = new List<string[]>(); HashSet<string> taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase); foreach (string f in files) { if (Bad(f) != null) continue; string to = op == "lixeira" ? "" : op == "renomear" ? Path.Combine(Path.GetDirectoryName(f), goal) : Path.Combine(goal, Path.GetFileName(f)); if (op == "mover" && string.Equals(to, f, StringComparison.OrdinalIgnoreCase)) continue; if (op == "mover" || op == "copiar") { to = Free(to); for (int i = 2; !taken.Add(to); i++) to = Free(Path.Combine(goal, Path.GetFileNameWithoutExtension(f) + " (" + i + ")" + Path.GetExtension(f))); } plan.Add(new string[] { f, to }); }
+            List<Moved> all = null; if (back) { m.Files = plan; if (!Directory.Exists(goal) && op != "renomear") m.Made.Add(goal); all = Drawer.Load(); all.Add(m); if (!Drawer.Save(all)) return Lang.T("Não consegui gravar a lista do desfazer, então não mexi em nada."); } List<string[]> went = new List<string[]>();
             foreach (string[] f in plan) try { if (op == "lixeira") { if (Bin(f[0])) went.Add(f); continue; } Directory.CreateDirectory(Path.GetDirectoryName(f[1])); if (op == "copiar") File.Copy(f[0], f[1], false); else File.Move(f[0], f[1]); went.Add(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            if (back) { m.Files = went; Drawer.Save(all); } int not = files.Count - went.Count; if (went.Count == 0) return Lang.T("Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou."); string n = Drawer.Files(went.Count);
+            if (back) { m.Files = went; if (went.Count == 0) all.Remove(m); Drawer.Save(all); } int not = files.Count - went.Count; if (went.Count == 0) return Lang.T("Não mexi em nenhum: estão em uso, mudaram de lugar ou o Windows não deixou."); string n = Drawer.Files(went.Count);
             return (op == "mover" ? Lang.T("Movi ") + n + Lang.T(" para ") + goal : op == "copiar" ? Lang.T("Copiei ") + n + Lang.T(" para ") + goal : op == "renomear" ? Lang.T("O arquivo agora se chama ") + Path.GetFileName(went[0][1]) : Lang.T("Mandei ") + n + Lang.T(" para a Lixeira")) + "." + (not > 0 ? " " + Drawer.Files(not) + Lang.T(" ficaram de fora: em uso ou já não estavam lá.") : "") + (back ? Lang.T(" Para voltar, diga “desfaz os arquivos”.") : op == "lixeira" ? Lang.T(" Dá para restaurar por lá.") : "");
         }
     }

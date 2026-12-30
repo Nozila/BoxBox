@@ -332,18 +332,18 @@ namespace BoxBox
                 string s; try { Ai.Use(folder); a.Falls = Failures.Load(monitor.FailureFile); s = Brain.Brief(a); a.Edit(delegate(Diary d) { d.Told(s, DateTime.Now); }); } catch (Exception) { return; } ui.Post(delegate { if (quitting) return; Over(s, DateTime.Now); Away_(s); if (!monitor.InGame) Tell(Short(s)); if (aloud) Aloud(); }, null);
             });
         }
-        readonly System.Windows.Forms.Timer glance = new System.Windows.Forms.Timer(); readonly Watchman watchman = new Watchman(); List<Chore> waiting = new List<Chore>(); bool loud;
+        readonly System.Windows.Forms.Timer glance = new System.Windows.Forms.Timer(); Watchman watchman = new Watchman(); List<Chore> waiting = new List<Chore>(); bool loud;
         /// The tasks that wait for something to happen are looked at every 6 seconds, and only while there is one.
         void Look_(string where, bool aloud)
         {
-            loud = aloud; try { waiting = Diary.Load(where).Chores.FindAll(delegate(Chore c) { return c.On && c.Waits; }); } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } if (waiting.Count == 0) { glance.Stop(); return; } if (glance.Enabled) return; glance.Interval = 6000; glance.Tick -= Glance_; glance.Tick += Glance_; glance.Start(); Glance_(null, null);
+            loud = aloud; try { Diary d = Diary.Load(where); waiting = d.Chores.FindAll(delegate(Chore c) { return c.On && c.Waits; }); watchman.Sites = d.Sites; } catch (IOException) { return; } catch (UnauthorizedAccessException) { return; } if (waiting.Count == 0) { glance.Stop(); watchman = new Watchman(); return; } if (glance.Enabled) return; glance.Interval = 6000; glance.Tick -= Glance_; glance.Tick += Glance_; glance.Start(); Glance_(null, null);
         }
         int glancing; /* one look at a time, out of the way of the window, and more seldom during a game */
         void Glance_(object o, EventArgs e)
         {
-            if (quitting) return; int every = monitor.InGame ? 30000 : 6000; if (glance.Interval != every) glance.Interval = every; if (Interlocked.CompareExchange(ref glancing, 1, 0) != 0) return; List<Chore> list = waiting; ThreadPool.QueueUserWorkItem(delegate
+            if (quitting) return; int every = monitor.InGame ? 30000 : 6000; if (glance.Interval != every) glance.Interval = every; if (Interlocked.CompareExchange(ref glancing, 1, 0) != 0) return; List<Chore> list = waiting; Watchman w = watchman; w.Game = delegate { return monitor.InGame; }; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); ThreadPool.QueueUserWorkItem(delegate
             {
-                List<Chore> now = new List<Chore>(); try { foreach (Chore c in list) { string s = watchman.Look(c.Id, c.Eye, DateTime.UtcNow); if (s != null) { c.News = s; now.Add(c); } } } catch (Exception) { } finally { Interlocked.Exchange(ref glancing, 0); } if (now.Count > 0) ui.Post(delegate { if (!quitting) Work_(Path.Combine(Path.GetDirectoryName(file), Diary.Name), now, loud); }, null);
+                List<Chore> now = new List<Chore>(), moved = new List<Chore>(); try { w.Keep(list); foreach (Chore c in list) { string was = c.Seen, s = w.Look(c, DateTime.Now); if (c.Seen != was) moved.Add(c); if (s != null) { c.News = s; now.Add(c); } } bool ok; if (moved.Count > 0) Diary.Edit(where, delegate(Diary d) { foreach (Chore c in moved) { Chore x = d.Chores.Find(delegate(Chore y) { return y.Id == c.Id; }); if (x != null && x.On && x.Seen != c.Seen) { x.Seen = c.Seen; d.Dirty = true; } } }, out ok); } catch (Exception) { } finally { Interlocked.Exchange(ref glancing, 0); } if (now.Count > 0) ui.Post(delegate { if (!quitting) Work_(where, now, loud); }, null);
             });
         }
         /// Does the tasks whose time has come, one after the other, out of the way of the rest. What needs the screen goes to the agent.
@@ -533,7 +533,7 @@ namespace BoxBox
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self);
-            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave);
+            Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave); string at = Path.GetDirectoryName(Install.Self); ThreadPool.QueueUserWorkItem(delegate { Renew.Clocked(at); });
             Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
         }
     }

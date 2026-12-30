@@ -682,6 +682,15 @@ mod wayland {
         h.look("").expect("a window");
         assert_eq!(h.point((300, 20), Click::Right), Ok(()));
         assert_eq!(did(&paper), ["NotifyPointerMotionAbsolute 58 300 20", "NotifyPointerButton 273 1", "NotifyPointerButton 273 0"]);
+        // With the mouse lent it can also only stay over a thing. Nobody is asked for it just to look.
+        see(&paper).did.clear();
+        let save = at(&h.look("").expect("a window"), "Salvar");
+        assert_eq!(h.hover(save), Ok(()));
+        assert_eq!(did(&paper), ["NotifyPointerMotionAbsolute 58 49 100", "NotifyPointerMotionAbsolute 58 50 100"]);
+        let (mut h, paper) = there(&desk, Paper::default());
+        h.look("").expect("a window");
+        broken(h.hover(save), "só para olhar");
+        assert!(did(&paper).is_empty());
         // Another one was chosen, by its size.
         let (mut h, paper) = there(&desk, Paper { shares: (2, 500, 440), ..Paper::default() });
         h.look("").expect("a window");
@@ -745,9 +754,22 @@ mod wayland {
         assert_eq!(did(&paper), ["Screenshot target=8 interactive=false"]);
         // The whole screen came instead, or the portal only knows how to take that.
         broken(go(Paper { picture: photo(1920, 1080), ..Paper::default() }).0, "joguei fora");
-        let (r, asked) = go(Paper { targets: 7, ..Paper::default() });
-        broken(r, "versão 3");
-        assert!(asked.is_empty());
+        // The portal does not know how to take only that window: the person does, and only the size of it is believed.
+        let by_hand = |picture| go(Paper { targets: 7, picture, ..Paper::default() });
+        let (r, asked) = by_hand(photo(600, 440));
+        assert!(r.is_ok_and(|s| s.area.is_some()));
+        assert_eq!(asked, ["Screenshot interactive=true"]);
+        for other in [photo(1920, 1080), photo(560, 410)] {
+            broken(by_hand(other).0, "joguei fora");
+        }
+        let (mut h, paper) = there(&desk, Paper { targets: 7, picture: photo(600, 440), ..Paper::default() });
+        h.look("").expect("a window");
+        assert!((0..3).all(|_| h.shot("").is_ok()));
+        broken(h.shot(""), "pela sua mão");
+        assert_eq!(did(&paper).len(), 3);
+        desk.change(9, |t| t.size = Some((600, 440)));
+        broken(by_hand(photo(600, 440)).0, "joguei fora");
+        desk.change(9, |t| t.size = None);
         broken(go(Paper { says: Says::No, picture: photo(600, 440), ..Paper::default() }).0, "recusada");
 
         // Another window came to the front while the system was asking.

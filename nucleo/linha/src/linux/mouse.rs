@@ -217,12 +217,12 @@ impl Linux {
     /// The mouse stays over a thing, to read what it says about itself, until the next look.
     pub(super) fn over(&mut self, at: usize) -> Result<(), Lost> {
         let s = self.at(at)?;
-        if !self.keys {
-            return Err(Lost::Unable);
-        }
         self.still(&s)?;
         let bus = self.bus().map_err(Lost::Broken)?;
         let (x, y) = place(&*bus, &s.id).filter(|now| *now == s.place).and_then(|p| p.middle()).ok_or(Lost::Changed)?;
+        if !self.keys {
+            return self.over_there(&s.window, (x, y));
+        }
         let (_, was) = self.ready(&s.window, &[(x, y)], "não passei o mouse ali")?;
         let was = self.hover.map_or(was, |h| h.0);
         let screen = self.x()?;
@@ -255,7 +255,7 @@ impl Linux {
         }
         if !self.keys {
             // There a window does not know where the others are.
-            return if a.window == b.window { self.carry_there(&a, &b) } else { Err(cannot("neste sistema (Wayland) eu só sei arrastar dentro da mesma janela. Não fiz nada")) };
+            return if a.window == b.window { self.carry_there(&a, &b) } else { Err(cannot("no Wayland nenhum programa sabe onde as janelas dos outros estão, então eu só arrasto dentro da mesma janela. Não fiz nada")) };
         }
         self.x()?;
         if !self.raise(&a.window)? {
