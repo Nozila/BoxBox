@@ -13,5 +13,12 @@ namespace BoxBox
             Check("a frase mudou de ideia: o que abriu antes do fim se fecha", closes(3, "abre o Excel") == 1 && closes(3, "") == 1 && closes(3, "abre o Word e escreve oi") == 0); Check("o que abriu em uma frase antiga não é fechado pelo próximo pedido", closes(31, "que horas são") == 0 && closes(3000, "abre o Excel") == 0 && closes(-60, "abre o Excel") == 0);
             Listener l = new Listener(); Wake w = new Wake("Marvin", null); Diary d = new Diary(); l.Hear("marvin me lembra de", t, d, w); bool half = l.Halfway; l.Hear("comprar leite", t.AddSeconds(1), d, w); Check("sabe quando o pedido ainda espera o fim", half && !l.Halfway);
         }
+        /// The word "pesquisa" in the name of a field that is not a search.
+        static void Survey7_()
+        {
+            Func<string, string[], string> acts = delegate(string field, string[] others) { List<string> l = new List<string> { "campo:Barra de endereço e de pesquisa", "campo:" + field, "texto:a", "texto:b", "texto:c" }; l.AddRange(others); Screen_ h = new Screen_(); h.Now = Screen_.Of("chrome.exe", "Horta", l.ToArray()); return string.Join(";", Turns(h, "resolve isso nessa página", new string[] { "escrever 2 \"" + field + "\" | muito boa", "desisto Parei." }, null, null).ToArray()); }; Func<string, string> wrote = delegate(string f) { return "escrever " + f + "=muito boa"; };
+            string one = "Pesquisa de satisfação", two = "Pesquisar na horta"; string a = acts(one, new string[] { "campo:Nome", "botão:Enviar" }), b = acts(one, new string[] { "botão:Enviar" }), c = acts(two, new string[] { "campo:E-mail", "botão:Salvar" }); Check("formulário com botão de enviar ou salvar não leva Enter sozinho: " + a + " / " + b + " / " + c, a == wrote(one) && b == wrote(one) && c == wrote(two));
+            Check("busca de verdade continua sendo confirmada, também com a barra do navegador na tela", acts(two, new string[] { "botão:Fechar" }) == wrote(two) + ";tecla enter" && acts(two, new string[] { "campo:Cidade" }) == wrote(two) + ";tecla enter" && acts(two, new string[] { "botão:Enviar" }) == wrote(two) + ";tecla enter");
+        }
     }
 }
