@@ -3,13 +3,16 @@
 #![forbid(unsafe_code)]
 
 pub mod agent;
+pub mod album;
 pub mod anatomy;
 pub mod apps;
+pub mod artist;
 pub mod bill;
 pub mod canvas;
 pub mod carry;
 pub mod checks;
 pub mod clock;
+pub mod collage;
 pub mod course;
 pub mod detour;
 pub mod direct;

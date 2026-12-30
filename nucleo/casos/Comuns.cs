@@ -115,6 +115,14 @@ namespace BoxBox
                 case "palavras pedidas": { List<string> l = Grain.Wanted(a(0)); return l.Count == 0 ? null : string.Join("|", l.ToArray()); }
                 case "material": return Grain.Kind(a(0));
                 case "jeito do desenho": return Flair.Of(a(0));
+                case "imagem em outro tamanho":
+                    {
+                        string[] z = a(1).Split(' '); bool soft = z.Length > 2; using (Bitmap from = Drawing_(a(0))) using (Bitmap to = new Bitmap(int.Parse(z[0]), int.Parse(z[1]), System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+                        {
+                            using (Graphics g = Graphics.FromImage(to)) { g.Clear(Color.White); g.InterpolationMode = soft ? System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear : System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; if (!soft) g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality; g.DrawImage(from, new Rectangle(0, 0, to.Width, to.Height), new Rectangle(0, 0, from.Width, from.Height), GraphicsUnit.Pixel); }
+                            List<string> o = new List<string>(); int y = to.Height / 2; for (int x = 0; x < to.Width; x++) { Color c = to.GetPixel(x, y); o.Add(c.R == c.G && c.G == c.B ? c.R.ToString() : (c.ToArgb() & 0xFFFFFF).ToString("X6")); } return string.Join(" ", o.ToArray());
+                        }
+                    }
                 case "não tapa": return Lifted_(a(0), a(1), a(2));
                 case "está no ar": return Vista.Floats(a(0)) ? "sim" : "não";
                 case "mudar no desenho": { List<Retouch.Want> l = Retouch.Read(a(0)); return l == null ? null : string.Join(" + ", l.ConvertAll<string>(Wanted_).ToArray()); }

@@ -2,10 +2,11 @@
 //! a pair becomes one, what belongs together touches, what was hidden by its own order comes forward. The deciding half of
 //! src/Anatomy.cs, with its numbers; the measuring half is in shapes.rs.
 use crate::canvas::Canvas;
+use crate::easel::Dots;
 use crate::flair;
 use crate::grain;
-use crate::rx::rx;
-use crate::shapes::{alike, brightness, far, floats, mix, part, turned, Frame, Ink, Point, Shape, Sheet, Tone, WHITE};
+use crate::rx::{group, rx};
+use crate::shapes::{alike, brightness, far, floats, mix, off, part, turned, Frame, Ink, Point, Shape, Sheet, Tone, WHITE};
 use crate::veil;
 use crate::vista::{self, pair, whole};
 use boxbox_guarda::text::plain;
@@ -659,6 +660,80 @@ pub(crate) fn cast(l: &mut Sheet, sheet: Point, only: Option<&[usize]>) {
         }
         l.insert(at, o);
     }
+}
+
+// ---- over a drawing that is there
+
+/// The dots of the sheet that are not paper, seen from far, and its size then.
+fn inked(under: &Dots) -> (Vec<bool>, usize, usize) {
+    let k = (240.0 / under.wide.max(under.high) as f64).min(1.0);
+    let (w, h) = (((under.wide as f64 * k) as usize).max(4), ((under.high as f64 * k) as usize).max(4));
+    let small = under.soft(w, h);
+    let (mut many, mut paper, mut top) = (HashMap::<Ink, usize>::new(), 0, 0);
+    for (i, c) in small.rgb.iter().enumerate() {
+        let (x, y) = (i % w, i / w);
+        if x > 2 && y > 2 && x + 3 < w && y + 3 < h {
+            continue;
+        }
+        let n = many.entry(c & 0xF8_F8F8).or_default();
+        *n += 1;
+        if *n > top {
+            (top, paper) = (*n, *c);
+        }
+    }
+    (small.rgb.iter().map(|c| off(Some(*c), Some(paper)) > 48).collect(), w, h)
+}
+
+/// "Um chapéu no gato" touches the cat. "Um sol", "uma nuvem no céu", "uma flor do lado da casa" do not, however near they are: by the
+/// words, and never by the distance alone.
+pub fn touching(what: &str) -> bool {
+    let s = plain(what);
+    if floats(&rx!(r"\b(?:n[oa]s?|em|d[oa]s?|on|of)\s.*$").swap(&s, "")) || rx!(r"\b(?:do lado|ao lado|perto|longe|atras|em volta|ao redor|acima|voando|flutuando|solt[oa]|next to|beside|near|behind|around|flying|floating)\b").hit(&s) {
+        return false;
+    }
+    let on = rx!(r"\b(?:n[oa]s?|nel[ea]s?|em cima d\w+|sobre|on|onto)\b\s*(?:the\s+)?(\w+)?").caps(&s);
+    on.is_none_or(|m| !rx!("^(?:ceu|fundo|cantos?|folha|alto|topo|lado|ar|meio|centro|horizonte|chao|direita|esquerda|desenho|paisagem|sky|corner|background|air|ground|left|right)$").hit(group(&m, 1)))
+}
+
+/// What enters and stops just short of the drawing that is there is taken to it, all together: a hat does not float.
+pub(crate) fn lean(mut l: Vec<Shape>, under: &Dots, sheet: Point, touching: bool) -> Vec<Shape> {
+    // It told that it rests on what is there.
+    let said = l.iter().any(|s| s.on.as_deref() == Some("folha"));
+    if l.is_empty() || l.iter().any(|s| s.free) || !said && (!touching || l.iter().any(|s| floats(s.id.as_deref().unwrap_or("")))) {
+        return l;
+    }
+    let (on, w, h) = inked(under);
+    let (kx, ky, full) = (sheet.0 / w as f32, sheet.1 / h as f32, f64::from(sheet.0.max(sheet.1)));
+    let dots: Vec<Point> = (0..on.len()).filter(|i| on[*i]).map(|i| (((i % w) as f32 + 0.5) * kx, ((i / w) as f32 + 0.5) * ky)).collect();
+    let (mut best, mut go) = (f64::MAX, (0.0, 0.0));
+    for s in &l {
+        if dots.iter().any(|d| s.inside(*d)) {
+            return l;
+        }
+        for r in s.rim(60) {
+            for d in &dots {
+                let f = far(*d, r);
+                if f < best {
+                    (best, go) = (f, (d.0 - r.0, d.1 - r.1));
+                }
+            }
+        }
+    }
+    if best < 1.5 * f64::from(kx) || best > full * if said { 0.25 } else { 0.05 } {
+        return l;
+    }
+    let k = 1.0 + (full * if said { 0.03 } else { 0.012 } / best) as f32;
+    l.iter_mut().for_each(|s| s.bend(|p| (p.0 + go.0 * k, p.1 + go.1 * k)));
+    l
+}
+
+/// How much of the drawing that was there is under the new shapes, from 0 to 1.
+pub(crate) fn covered(l: &[Shape], under: &Dots, sheet: Point) -> f64 {
+    let (on, w, h) = inked(under);
+    let place = |i: usize| (((i % w) as f32 + 0.5) * sheet.0 / w as f32, ((i / w) as f32 + 0.5) * sheet.1 / h as f32);
+    let all: Vec<Point> = (0..on.len()).filter(|i| on[*i]).map(place).collect();
+    let hid = all.iter().filter(|p| l.iter().any(|s| s.inside(**p))).count();
+    if all.is_empty() { 0.0 } else { hid as f64 / all.len() as f64 }
 }
 
 #[cfg(test)]

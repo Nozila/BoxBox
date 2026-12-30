@@ -300,16 +300,7 @@ pub(crate) fn seen(l: &[Shape], wide: usize, high: usize, k: f32, zero: Point) -
     let big = k * MORE as f32;
     let mut c = Canvas::new(wide * MORE, high * MORE, WHITE, (big, big), (-zero.0 * big, -zero.1 * big));
     c.draw(l);
-    let dot = |i: usize| {
-        let (x, y) = (i % wide * MORE, i / wide * MORE);
-        let mut sum = [0; 3];
-        for d in 0..MORE * MORE {
-            let c = c.dots.rgb[(y + d / MORE) * wide * MORE + x + d % MORE];
-            sum = [sum[0] + (c >> 16 & 255), sum[1] + (c >> 8 & 255), sum[2] + (c & 255)];
-        }
-        sum.iter().fold(0, |c, s| (c << 8) | ((s + 4) / 9))
-    };
-    Dots { wide, high, rgb: (0..wide * high).map(dot).collect() }
+    c.dots.less(MORE)
 }
 
 /// From the lightest to the darkest, with the color itself in the middle. A shade is colder and not only darker; what is already almost

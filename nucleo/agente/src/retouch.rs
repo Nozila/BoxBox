@@ -1,8 +1,9 @@
 //! Changing a drawing that is already on the sheet: what was asked is understood here, without an AI, and only the dots that change are
-//! painted again. The first half of src/Retouch.cs, with its expressions; what changes the pieces of a drawing comes with them.
+//! painted again. The first half of src/Retouch.cs, with its expressions; the other one, that changes the pieces, is in
+//! redraw.rs.
 use crate::easel::{apart, off, Dots};
 use crate::rx::{group, rx, Captures, Rx};
-use crate::shapes::mix;
+use crate::shapes::{mix, Frame};
 use boxbox_guarda::text::plain;
 use std::sync::LazyLock;
 
@@ -160,7 +161,7 @@ fn force(s: &str) -> f32 {
 }
 
 /// The thing, without what is said around it.
-fn thing(s: &str) -> String {
+pub(crate) fn thing(s: &str) -> String {
     let s = rx!(r"^(?:(?:tod[oa]s?|os dois|as duas|both|all|um pouco|um pouquinho|pouco|a bit|a little|\d|dois|duas|tres|quatro|cinco|two|three|four|five|o|a|os|as|um|uma|uns|umas|the|an?|de|do|da|esse|essa|esses|essas|este|esta|this|that|tamanho d[oae]s?|cor d[oae]s?|size of|color of|mais)\s+)+").swap(s.trim_matches([' ', ',', '.', '!', '?', ':']), "");
     rx!(r"\s+(?:fica\w*|ser|seja\w*|to be|ficasse|dele|dela|deles|delas|um pouco|um pouquinho|bem|muito|bastante|mais|a bit|a little|much)+$").swap(&s, "").trim().to_owned()
 }
@@ -448,13 +449,38 @@ pub fn spot(said: &str, most: usize) -> Option<(Option<usize>, String, f32)> {
 
 // ---- from one version to the other, dot by dot
 
-/// What is painted again: the piece of the sheet, where it begins, and the color that stands for what must not be touched.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// What is painted again: the picture, where it goes on the sheet, from 0 to 1, and the color that stands for what must not be touched.
+/// Without that color nothing is left out.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Touch {
     pub picture: Dots,
-    pub x: usize,
-    pub y: usize,
-    pub key: u32,
+    pub at: Frame,
+    pub key: Option<u32>,
+}
+
+/// Where two sheets of the same size are different: each dot, and the rectangle around them (left, top, right, bottom).
+pub(crate) type Apart = (Vec<bool>, Option<[usize; 4]>);
+
+pub(crate) fn differs(a: &Dots, b: &Dots, least: i32) -> Apart {
+    let at: Vec<bool> = a.rgb.iter().zip(&b.rgb).map(|(a, b)| a != b && off(*a, *b) >= least).collect();
+    let around = (0..at.len()).filter(|i| at[*i]).map(|i| (i % a.wide, i / a.wide)).fold([usize::MAX, usize::MAX, 0, 0], |r, (x, y)| [r[0].min(x), r[1].min(y), r[2].max(x + 1), r[3].max(y + 1)]);
+    (at, (around[2] > 0).then_some(around))
+}
+
+/// The dots at the side of this one.
+pub(crate) fn beside(i: usize, w: usize, all: usize) -> impl Iterator<Item = usize> {
+    [(!i.is_multiple_of(w)).then(|| i - 1), (i % w < w - 1).then_some(i + 1), i.checked_sub(w), Some(i + w).filter(|u| *u < all)].into_iter().flatten()
+}
+
+pub(crate) fn wider(mut at: Vec<bool>, w: usize, by: usize) -> Vec<bool> {
+    for _ in 0..by {
+        let mut next = at.clone();
+        for i in (0..at.len()).filter(|i| at[*i]) {
+            beside(i, w, at.len()).for_each(|u| next[u] = true);
+        }
+        at = next;
+    }
+    at
 }
 
 /// Only the dots that change, in the color they are going to have, and a color that is in none of them where nothing is to be touched.
@@ -464,22 +490,9 @@ pub fn only(was: &Dots, now: &Dots, least: i32, grow: usize) -> Option<Touch> {
     if (was.wide, was.high) != (w, h) {
         return None;
     }
-    let mut at: Vec<bool> = was.rgb.iter().zip(&now.rgb).map(|(a, b)| a != b && off(*a, *b) >= least).collect();
-    let (mut x0, mut y0, mut x1, mut y1) = (w, h, 0, 0);
-    for i in (0..at.len()).filter(|i| at[*i]) {
-        (x0, y0, x1, y1) = (x0.min(i % w), y0.min(i / w), x1.max(i % w + 1), y1.max(i / w + 1));
-    }
-    if x1 == 0 {
-        return None;
-    }
-    for _ in 0..grow {
-        let mut next = at.clone();
-        for i in (0..at.len()).filter(|i| at[*i]) {
-            let beside = [(i % w > 0).then(|| i - 1), (i % w < w - 1).then_some(i + 1), i.checked_sub(w), Some(i + w).filter(|u| *u < at.len())];
-            beside.into_iter().flatten().for_each(|u| next[u] = true);
-        }
-        at = next;
-    }
+    let (at, around) = differs(was, now, least);
+    let [x0, y0, x1, y1] = around?;
+    let at = wider(at, w, grow);
     let (x0, y0, x1, y1) = (x0.saturating_sub(grow + 4), y0.saturating_sub(grow + 4), (x1 + grow + 4).min(w), (y1 + grow + 4).min(h));
     let inks: std::collections::HashSet<u32> = at.iter().zip(&now.rgb).filter(|(a, _)| **a).map(|(_, c)| c & 0xF8_F8F8).collect();
     let (mut key, mut far) = (0, -1);
@@ -490,5 +503,7 @@ pub fn only(was: &Dots, now: &Dots, least: i32, grow: usize) -> Option<Touch> {
         }
     }
     let rgb = (y0..y1).flat_map(|y| y * w + x0..y * w + x1).map(|i| if at[i] { now.rgb[i] } else { key }).collect();
-    Some(Touch { picture: Dots { wide: x1 - x0, high: y1 - y0, rgb }, x: x0, y: y0, key })
+    let part = |v: usize, of: usize| v as f32 / of as f32;
+    let at = Frame { x: part(x0, w), y: part(y0, h), w: part(x1 - x0, w), h: part(y1 - y0, h) };
+    Some(Touch { picture: Dots { wide: x1 - x0, high: y1 - y0, rgb }, at, key: Some(key) })
 }

@@ -399,6 +399,13 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "palavras pedidas" => Some(grain::wanted(s(0)).join("|")).filter(|w| !w.is_empty()),
         "material" => grain::kind(s(0)).map(str::to_owned),
         "jeito do desenho" => Some(flair::of(s(0)).to_owned()),
+        "imagem em outro tamanho" => {
+            let (d, z) = (drawing(s(0)), s(1).split(' ').collect::<Vec<_>>());
+            let (w, h) = (z[0].parse().expect("wide"), z[1].parse::<usize>().expect("high"));
+            let d = d.sized(w, h);
+            let dot = |c: &u32| if c >> 16 == c & 255 && c >> 8 & 255 == c & 255 { (c & 255).to_string() } else { format!("{c:06X}") };
+            Some(d.rgb[h / 2 * w..(h / 2 + 1) * w].iter().map(dot).collect::<Vec<_>>().join(" "))
+        }
         "não tapa" => Some(lifted(s(0), s(1), s(2))),
         "está no ar" => yes(shapes::floats(s(0))),
         "mudar no desenho" => retouch::read(s(0)).map(|l| l.iter().map(wanted).collect::<Vec<_>>().join(" + ")),
@@ -413,7 +420,8 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             }
             let t = retouch::only(&was, &now, s(2).parse().expect("a number"), s(3).parse().expect("a number"))?;
             let sum = t.picture.rgb.iter().fold(2_166_136_261_u32, |sum, c| (sum ^ c).wrapping_mul(16_777_619));
-            Some(format!("{} {} {} {} {:06X} {sum}", t.x, t.y, t.picture.wide, t.picture.high, t.key))
+            let dots = |v: f32, of: usize| (f64::from(v) * of as f64).round();
+            Some(format!("{} {} {} {} {:06X} {sum}", dots(t.at.x, was.wide), dots(t.at.y, was.high), t.picture.wide, t.picture.high, t.key.unwrap_or(0)))
         }
         "balde" => Some(pours(planned(s(0), "", ""), s(1))),
         "ficou igual" => {

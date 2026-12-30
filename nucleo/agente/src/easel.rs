@@ -138,6 +138,42 @@ impl Dots {
         Dots { wide, high, rgb }
     }
 
+    /// The same in another size with soft edges, to be looked at from far.
+    pub fn soft(&self, wide: usize, high: usize) -> Dots {
+        self.sized(wide, high)
+    }
+
+    /// Each n by n dots become one, the mean of them.
+    pub(crate) fn less(&self, n: usize) -> Dots {
+        let (wide, high, all) = (self.wide / n, self.high / n, (n * n) as u32);
+        let dot = |i: usize| {
+            let from = i / wide * n * self.wide + i % wide * n;
+            let mut sum = [0; 3];
+            for y in 0..n {
+                for c in &self.rgb[from + y * self.wide..from + y * self.wide + n] {
+                    sum = [sum[0] + (c >> 16 & 255), sum[1] + (c >> 8 & 255), sum[2] + (c & 255)];
+                }
+            }
+            sum.iter().fold(0, |c, s| (c << 8) | ((s + all / 2) / all))
+        };
+        Dots { wide, high, rgb: (0..wide * high).map(dot).collect() }
+    }
+
+    /// A part of it. What is outside is left out.
+    pub fn piece(&self, x: usize, y: usize, wide: usize, high: usize) -> Dots {
+        let (wide, high) = (wide.min(self.wide - x.min(self.wide)), high.min(self.high - y.min(self.high)));
+        Dots { wide, high, rgb: (y..y + high).flat_map(|v| &self.rgb[v * self.wide + x..v * self.wide + x + wide]).copied().collect() }
+    }
+
+    /// Another one over it, from this corner on.
+    pub fn put(&mut self, o: &Dots, x: usize, y: usize) {
+        let wide = o.wide.min(self.wide.saturating_sub(x));
+        for v in 0..o.high.min(self.high.saturating_sub(y)) {
+            let to = (y + v) * self.wide + x;
+            self.rgb[to..to + wide].copy_from_slice(&o.rgb[v * o.wide..v * o.wide + wide]);
+        }
+    }
+
     fn at(&self, x: usize, y: usize) -> u32 {
         self.rgb[y.min(self.high - 1) * self.wide + x.min(self.wide - 1)]
     }

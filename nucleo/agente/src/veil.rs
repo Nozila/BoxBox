@@ -378,12 +378,18 @@ impl Sheet<'_> {
 /// `only`: the pieces that may move; None is all of them. `field`: where they may be. `asked`: the request, that may want it covered. What
 /// is said back is what still covers something, for who drew it to change.
 pub fn lift(shapes: &mut Vec<Shape>, size: (f32, f32), field: Frame, only: Option<&[usize]>, asked: &str) -> Vec<String> {
-    let mut notes = Vec::new();
+    let (order, notes) = lifted(shapes, size, field, only, asked);
+    *shapes = order.into_iter().map(|i| std::mem::take(&mut shapes[i])).collect();
+    notes
+}
+
+/// The same, with the pieces where they were and the order they are painted in said apart.
+pub(crate) fn lifted(shapes: &mut Vec<Shape>, size: (f32, f32), field: Frame, only: Option<&[usize]>, asked: &str) -> (Vec<usize>, Vec<String>) {
+    let (order, mut notes) = ((0..shapes.len()).collect(), Vec::new());
     let cover = rx!(r"\b(?:cobr\w*|tap\w*|escond\w*|na frente d\w*|por cima d\w*|em cima d\w*|sobre|cover\w*|hid\w*|over|in front of)\b.{0,24}\b(?:olh\w*|boca|rosto|cara|letr\w*|texto|nome|palavra|escrit\w*|eyes?|mouth|face|letters?|text|words?)\b");
     if shapes.len() < 2 || cover.hit(&plain(asked)) {
-        return notes;
+        return (order, notes);
     }
-    let order = (0..shapes.len()).collect();
     let mut t = Sheet { l: shapes, order, size, field, net: Net::new(size) };
     let mut done = Vec::new();
     for _ in 0..12 {
@@ -405,7 +411,5 @@ pub fn lift(shapes: &mut Vec<Shape>, size: (f32, f32), field: Frame, only: Optio
             notes.push(format!("a forma {} tapa os olhos ou a boca", t.l[root].tag));
         }
     }
-    let order = t.order;
-    *shapes = order.into_iter().map(|i| std::mem::take(&mut shapes[i])).collect();
-    notes
+    (t.order, notes)
 }
