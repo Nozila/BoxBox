@@ -215,7 +215,7 @@ namespace BoxBox
         // ---- exact arithmetic with functions: 1500*(1+0.01)^12, sqrt(2), 18%
         internal static bool Eval(string text, out double value)
         {
-            value = 0; string s = Talk.Plain(text).Replace("×", "*").Replace("÷", "/").Replace("**", "^").Replace(" ", ""); if (s.Contains(",")) s = Regex.IsMatch(s, @"\(\d+,|,\d+\)") ? s : s.Replace(".", "").Replace(',', '.'); s = Regex.Replace(s, @"(\d+(?:\.\d+)?)%", "($1/100)"); int i = 0; try { value = Sum(s, ref i); return i == s.Length && !double.IsNaN(value) && !double.IsInfinity(value) && Regex.IsMatch(s, @"[+\-*/^(]"); } catch (FormatException) { return false; }
+            value = 0; string s = Talk.Plain(text).Replace("×", "*").Replace("÷", "/").Replace("**", "^").Replace(" ", ""); if (s.Contains(",")) s = Regex.IsMatch(s, @"\(\d+,|,\d+\)") ? s : s.Replace(".", "").Replace(',', '.'); s = Regex.Replace(s, @"(\d+(?:\.\d+)?)%", "($1/100)"); int i = 0; depth = 0; /* it stayed counted after a mistake inside parentheses */ if (s.Length > 400) return false; try { value = Sum(s, ref i); return i == s.Length && !double.IsNaN(value) && !double.IsInfinity(value) && Regex.IsMatch(s, @"[+\-*/^(]"); } catch (FormatException) { return false; }
         }
         static double Sum(string s, ref int i) { double v = Times(s, ref i); while (i < s.Length && (s[i] == '+' || s[i] == '-')) { bool add = s[i++] == '+'; double b = Times(s, ref i); v = add ? v + b : v - b; } return v; }
         static double Times(string s, ref int i) { double v = Power(s, ref i); while (i < s.Length && (s[i] == '*' || s[i] == '/')) { bool by = s[i++] == '*'; double b = Power(s, ref i); if (!by && b == 0) throw new FormatException(); v = by ? v * b : v / b; } return v; }
