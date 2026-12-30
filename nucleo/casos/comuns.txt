@@ -29,3 +29,52 @@ Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chr
 Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l;tecla tab	nubank.com.br
 Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l esc	nubank.com.br
 Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	notepad.exe	tecla ctrl+l	nubank.com.br
+# os serviços de IA: quanto falta, do jeito que cada um escreve, contado daquela hora em segundos
+86	quanto falta	1m26.4s	1798556400
+0	quanto falta	120ms	1798556400
+37	quanto falta	37	1798556400
+7200	quanto falta	2h	1798556400
+60	quanto falta	1798556460	1798556400
+60	quanto falta	1798556460000	1798556400
+-1	quanto falta	nada	1798556400
+-1	quanto falta		1798556400
+93600	quanto falta	1d2h	1798556400
+60	quanto falta	Tue, 29 Dec 2026 15:01:00 GMT	1798556400
+90	quanto falta	2026-12-29T15:01:30Z	1798556400
+0	quanto falta	2020-01-01T00:00:00Z	1798556400
+# e a recusa de cada um: o serviço, o número, o que ele escreveu e o que vem antes. O que ele não disse fica como não informado
+429 minute 38; requests minute 10 0	recusa	gemini	429	[{"error":{"code":429,"details":[{"violations":[{"quotaMetric":"x/generate_content_free_tier_requests","quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier","quotaValue":"10"}]},{"retryDelay":"37s"}]}}]
+429 day a virada; requests day 20 0	recusa	gemini	429	{"error":{"details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaValue":"20"}]},{"retryDelay":"12s"}]}}
+401 key 0	recusa	gemini	400	API_KEY_INVALID
+402 day 0	recusa	openrouter	402	
+429 day 0	recusa	openai	429	{"error":{"code":"insufficient_quota"}}
+429 minute 0	recusa	groq	429	
+-10 full 0	recusa	own	400	{"error":{"type":"exceed_context_size_error"}}
+-10 full 0	recusa	openai	400	This model's maximum context length is 8192 tokens
+-10 full 0	recusa	groq	413	{"error":{"message":"Request too large"}}
+400 down 0	recusa	openai	400	bad request
+503 down 0	recusa	openai	503	
+404 gone 0	recusa	groq	400	{"error":{"code":"model_decommissioned"}}
+-13 plan 0	recusa	opencode	403	{"error":{"message":"Subscription required"}}
+-14 rules 0	recusa	openrouter	403	{"error":{"metadata":{"reasons":["x"]}}}
+403 key 0	recusa	openrouter	403	{"error":{"message":"no"}}
+429 minute 9; requests day 1000 966; tokens minute 6000 0	recusa	groq	429		x-ratelimit-limit-requests=1000|x-ratelimit-remaining-requests=966|x-ratelimit-limit-tokens=6000|x-ratelimit-remaining-tokens=0|x-ratelimit-reset-tokens=7.6s|retry-after=8
+429 minute 8; tokens não informado não informado 0	recusa	openai	429		x-ratelimit-remaining-tokens=0|retry-after=7
+500 down 0; requests não informado 50 49	recusa	openrouter	500		x-ratelimit-limit=50|x-ratelimit-remaining=49
+# por quanto tempo descansa: o número, a pausa pedida, se é do dia, quantas vezes já falhou e o que a pessoa escolheu
+60	descansa	429	0		1	0
+38	descansa	429	38		1	0
+3600	descansa	429	0	dia	1	0
+20	descansa	503	0		1	0
+1200	descansa	503	0		2	0
+600	descansa	400	0		1	0
+21600	descansa	503	0		9	0
+3600	descansa	429	38		1	1
+32400	descansa	429	38		1	2
+nunca	descansa	429	38		1	3
+nada	descansa	-7	0		1	3
+nada	descansa	-10	0		1	3
+nada	descansa	-11	0		1	3
+nada	descansa	-2	0		1	0
+3600	descansa	401	0		1	0
+20	descansa	0	0		3	0

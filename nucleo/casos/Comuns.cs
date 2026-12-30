@@ -2,6 +2,7 @@
 // compares the two, so that a new common case does not need a change in src.
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.IO;
 using System.Text;
 
@@ -25,6 +26,19 @@ namespace BoxBox
                         List<Step> done = new List<Step>(); foreach (string x in a(2).Split(';')) if (x != "") done.Add(Step.Parse(x));
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
+                    }
+                case "quanto falta": return Math.Floor(Quota.Span(a(0), new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(double.Parse(a(1))))).ToString();
+                case "recusa":
+                    {
+                        NameValueCollection head = new NameValueCollection(); foreach (string x in a(3).Split('|')) if (x != "") head[x.Substring(0, x.IndexOf('='))] = x.Substring(x.IndexOf('=') + 1);
+                        Quota.Heard = null; AiError e = Quota.Judge(a(0), int.Parse(a(1)), a(2), head); string told = ""; Func<long, string> n = delegate(long v) { return v < 0 ? "não informado" : v.ToString(); };
+                        if (Quota.Heard != null) foreach (Quota q in Quota.Heard) told += "; " + q.Kind + " " + (q.Per ?? "não informado") + " " + n(q.Most) + " " + n(q.Left);
+                        Quota.Heard = null; return e.Code + " " + Relief.Why(e) + " " + (a(0) == "gemini" && e.Daily ? "a virada" : e.Pause.ToString()) + told;
+                    }
+                case "descansa":
+                    {
+                        DateTime at = new DateTime(2026, 12, 29, 15, 0, 0); DateTime? t = Relief.Until(new AiError(int.Parse(a(0))) { Pause = int.Parse(a(1)), Daily = a(2) == "dia" }, int.Parse(a(3)), int.Parse(a(4)), at);
+                        return t == null ? null : t.Value.Year == 9999 ? "nunca" : ((long)(t.Value - at).TotalSeconds).ToString();
                     }
             }
             throw new ArgumentException("nobody answers " + what);

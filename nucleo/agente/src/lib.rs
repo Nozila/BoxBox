@@ -4,6 +4,7 @@
 
 pub mod agent;
 pub mod apps;
+pub mod bill;
 pub mod carry;
 pub mod checks;
 pub mod clock;
@@ -21,6 +22,7 @@ pub mod json;
 pub mod keen;
 pub mod lab;
 pub mod lists;
+pub mod makers;
 pub mod method;
 pub mod mind;
 pub mod money;
@@ -32,9 +34,11 @@ pub mod parts;
 pub mod places;
 pub mod preview;
 pub mod proofs;
+pub mod quota;
 pub mod ranks;
 pub mod recall;
 pub mod reflex;
+pub mod relief;
 pub mod routine;
 pub mod runner;
 pub mod sight;
