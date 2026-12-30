@@ -10023,3 +10023,5 @@ Mudo. Ninguém ouve você.	Muted. Nobody hears you.
 Outro programa manda nele agora.	Another program controls it now.
 Mais fluida	Smoother
 Pesa menos	Lighter to run
+A sua voz	Your voice
+O que fica desligado some do menu e para de rodar. O que estava guardado volta ao ligar.	What is off leaves the menu and stops running. What was saved comes back when you turn it on.

@@ -19,7 +19,7 @@ namespace BoxBox
         static readonly Point[] partAt = { new Point(34, 58), new Point(90, 58), new Point(62, 48), new Point(10, 113), new Point(13, 146) };
         // The places of the names, from the top: five on each side. The first five belong to the parts, the others to the buttons with no place in the drawing.
         static readonly int[] partSlot = { 0, 5, 6, 2, 3 }, freeSlot = { 7, 8, 9, 4, 1 };
-        Viewbox mouseView; string mapFor; readonly Dictionary<int, Button> tags = new Dictionary<int, Button>(); readonly Dictionary<int, Polyline> ties = new Dictionary<int, Polyline>();
+        static readonly Brush tieInk = new SolidColorBrush(Color.FromRgb(140, 142, 154)); /* seen over the dark mouse and over a white page */ Viewbox mouseView; string mapFor; readonly Dictionary<int, Button> tags = new Dictionary<int, Button>(); readonly Dictionary<int, Polyline> ties = new Dictionary<int, Polyline>();
 
         static Point SlotAt(int slot) { return new Point(slot < 5 ? 0 : 560 - TagWide, 14 + slot % 5 * 68); }
         /// Which place each button gets; the ones that did not fit come back in the list.
@@ -37,7 +37,12 @@ namespace BoxBox
         void WireStage()
         {
             mouseView = new Viewbox(); mouseView.Width = 124 * MapScale; mouseView.Height = 204 * MapScale; mouseView.Child = mouseDraw; Canvas.SetTop(mouseView, MapTop); Get<Viewbox>("MicBig").Child = micDraw; Get<Viewbox>("KeysSmall").Child = SmallKeys_(); Get<Viewbox>("MouseSmall").Child = DrawMouse(false); Get<Viewbox>("MicSmall").Child = DrawMic(false);
-            Viewbox keys = Get<Viewbox>("KeysBig"); keys.Cursor = System.Windows.Input.Cursors.Hand; Get<Canvas>("Keys").Background = Brushes.Transparent; keys.MouseLeftButtonDown += delegate { config.On = !config.On; Changed(true); DeskFill(); }; deskShow.Add(StageKeys_); deskShow.Add(Map_);
+            Viewbox keys = Get<Viewbox>("KeysBig"); keys.Cursor = System.Windows.Input.Cursors.Hand; Get<Canvas>("Keys").Background = Brushes.Transparent; keys.MouseLeftButtonDown += delegate { config.On = !config.On; Changed(true); DeskFill(); }; deskShow.Add(StageKeys_); deskShow.Add(Map_); Get<ScrollViewer>("DeskPage").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) Show_(); };
+        }
+        /// The devices stand beside the chosen one; where there is no width for that, in a row over it.
+        void Rail_(int many)
+        {
+            double wide = Get<ScrollViewer>("DeskPage").ActualWidth; bool slim = wide > 1 && wide < 1150; UniformGrid rail = Get<UniformGrid>("DeskRail"); rail.Visibility = If(many > 1); Get<Border>("DeskSplit").Visibility = If(many > 1 && !slim); Get<ColumnDefinition>("DeskRailRoom").Width = new GridLength(many > 1 && !slim ? 236 : 0); rail.Columns = slim ? 0 : 1; rail.Rows = slim ? 1 : 0; Grid.SetRow(rail, slim ? 0 : 1); Grid.SetColumn(rail, slim ? 0 : 2); Grid.SetColumnSpan(rail, slim ? 3 : 1); rail.Margin = new Thickness(0, 0, 0, slim ? 10 : 0); Grid.SetColumnSpan(Get<Grid>("DeskStage"), slim ? 3 : 1);
         }
         void StageKeys_()
         {
@@ -54,13 +59,13 @@ namespace BoxBox
                 for (int p = 0; p < partAt.Length && has; p++)
                 {
                     int id = PartId(p, ids); if (id == 0) continue; Point to = new Point(MapLeft + partAt[p].X * MapScale, MapTop + partAt[p].Y * MapScale), at = SlotAt(slots[id]); bool left = slots[id] < 5; double edge = left ? TagWide : 560 - TagWide, y = at.Y + TagHigh / 2;
-                    Polyline l = new Polyline(); l.Points.Add(new Point(edge, y)); l.Points.Add(new Point(edge + (left ? 14 : -14), y)); l.Points.Add(to); l.StrokeThickness = 1.5; l.IsHitTestVisible = false; ties[id] = l; map.Children.Add(l); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 7; dot.IsHitTestVisible = false; dot.SetBinding(Shape.FillProperty, new System.Windows.Data.Binding("Stroke") { Source = l }); Canvas.SetLeft(dot, to.X - 3.5); Canvas.SetTop(dot, to.Y - 3.5); map.Children.Add(dot);
+                    Polyline l = new Polyline(); l.Points.Add(new Point(edge, y)); l.Points.Add(new Point(edge + (left ? 14 : -14), y)); l.Points.Add(to); l.StrokeThickness = 1.5; l.IsHitTestVisible = false; ties[id] = l; map.Children.Add(l); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 7; dot.IsHitTestVisible = false; dot.Fill = tieInk; Canvas.SetLeft(dot, to.X - 3.5); Canvas.SetTop(dot, to.Y - 3.5); map.Children.Add(dot);
                 }
                 foreach (int x in ids) { int id = x; if (!slots.ContainsKey(id)) continue; Button b = Tag_(id, does(id), slots[id] < 5 && ties.ContainsKey(id)); Point at = SlotAt(slots[id]); Canvas.SetLeft(b, at.X); Canvas.SetTop(b, at.Y); map.Children.Add(b); }
                 WrapPanel more = Get<WrapPanel>("MouseMore"); more.Children.Clear(); foreach (int x in over) { Button b = Tag_(x, does(x), false); b.Margin = new Thickness(0, 0, 8, 8); more.Children.Add(b); } more.Visibility = If(over.Count > 0);
             }
             foreach (KeyValuePair<int, Button> t in tags) { bool down = mouseNow.Down != null && Array.IndexOf(mouseNow.Down, t.Key) >= 0, open = t.Key == wiring; if (down || open) t.Value.SetResourceReference(Control.BackgroundProperty, "Chosen"); else t.Value.ClearValue(Control.BackgroundProperty); AutomationProperties.SetItemStatus(t.Value, open ? Lang.T("Escolhido") : ""); }
-            foreach (KeyValuePair<int, Polyline> t in ties) { bool open = t.Key == wiring; t.Value.SetResourceReference(Shape.StrokeProperty, open ? "Accent" : "SoftText"); t.Value.Opacity = open ? 1 : .55; }
+            foreach (KeyValuePair<int, Polyline> t in ties) { bool open = t.Key == wiring; t.Value.Stroke = open ? new SolidColorBrush(Face.Of(Palette.Get(config.Palette).For(true).Accent)) : tieInk; }
         }
         /// The name of a button and what it does; pressing it opens the works right under the drawing.
         Button Tag_(int id, string does, bool right)
@@ -96,11 +101,11 @@ namespace BoxBox
         FrameworkElement Hearing_(string[] about, Func<int> now, Action<int> set)
         {
             string[] names = { Lang.T("Cardioide"), "Omni", Lang.T("Dois lados"), Lang.T("Estéreo") }, shapes = { "M30,40 C26,28 8,24 8,42 C8,60 22,66 30,66 C38,66 52,60 52,42 C52,24 34,28 30,40 Z", "M30,8 A28,28 0 1 1 29.9,8 Z", "M30,36 C14,30 12,4 30,4 C48,4 46,30 30,36 C14,42 12,68 30,68 C48,68 46,42 30,36 Z", "M27,36 C24,22 2,18 2,36 C2,54 24,50 27,36 Z M33,36 C36,22 58,18 58,36 C58,54 36,50 33,36 Z" }; Point[] mic = { new Point(30, 40), new Point(30, 36), new Point(30, 36), new Point(30, 36) };
-            UniformGrid g = new UniformGrid(); g.Rows = 1; g.Margin = new Thickness(-6, 6, -6, 8); List<Button> all = new List<Button>(); List<Path> drawn = new List<Path>();
+            UniformGrid g = new UniformGrid(); g.Rows = 1; g.Margin = new Thickness(-14, 2, -6, 0); List<Button> all = new List<Button>(); List<Path> drawn = new List<Path>();
             for (int i = 0; i < 4; i++)
             {
-                int n = i; Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(12, 14, 12, 14); b.Margin = new Thickness(6, 0, 6, 0); StackPanel s = new StackPanel(); Canvas c = new Canvas(); c.Width = 60; c.Height = 72; c.HorizontalAlignment = HorizontalAlignment.Left; Path p = Drawn(shapes[i], null, null, 2); drawn.Add(p); c.Children.Add(p); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 8; dot.SetResourceReference(Shape.FillProperty, "Text"); Canvas.SetLeft(dot, mic[i].X - 4); Canvas.SetTop(dot, mic[i].Y - 4); c.Children.Add(dot); s.Children.Add(c);
-                TextBlock t = Label_(names[i], 14.5), m = Small(about[i]); t.Margin = new Thickness(0, 10, 0, 2); m.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); s.Children.Add(m); b.Content = s; b.VerticalContentAlignment = VerticalAlignment.Top; AutomationProperties.SetName(b, names[i] + ". " + about[i]); b.Click += delegate { set(n); }; all.Add(b); g.Children.Add(b);
+                int n = i; Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(12, 10, 10, 11); b.Margin = new Thickness(2, 0, 2, 0); StackPanel s = new StackPanel(); Canvas c = new Canvas(); c.Width = 60; c.Height = 72; c.HorizontalAlignment = HorizontalAlignment.Left; Path p = Drawn(shapes[i], null, null, 2); drawn.Add(p); c.Children.Add(p); Ellipse dot = new Ellipse(); dot.Width = dot.Height = 8; dot.SetResourceReference(Shape.FillProperty, "Text"); Canvas.SetLeft(dot, mic[i].X - 4); Canvas.SetTop(dot, mic[i].Y - 4); c.Children.Add(dot); s.Children.Add(c);
+                TextBlock t = Label_(names[i], 14.5), m = Small(about[i]); t.Margin = new Thickness(0, 8, 0, 2); m.TextWrapping = TextWrapping.Wrap; s.Children.Add(t); s.Children.Add(m); b.Content = s; b.VerticalContentAlignment = VerticalAlignment.Top; AutomationProperties.SetName(b, names[i] + ". " + about[i]); b.Click += delegate { set(n); }; all.Add(b); g.Children.Add(b);
             }
             rows.Add(delegate { int at = now(); for (int i = 0; i < 4; i++) { bool on = i == at; if (on) all[i].SetResourceReference(Control.BackgroundProperty, "Chosen"); else all[i].ClearValue(Control.BackgroundProperty); drawn[i].SetResourceReference(Shape.StrokeProperty, on ? "Text" : "SoftText"); if (on) drawn[i].SetResourceReference(Shape.FillProperty, "Track"); else drawn[i].Fill = Brushes.Transparent; AutomationProperties.SetItemStatus(all[i], on ? Lang.T("Escolhido") : ""); } }); return g;
         }
