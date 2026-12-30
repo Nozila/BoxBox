@@ -72,7 +72,7 @@ namespace BoxBox
         /// What each of the numbered buttons sends by itself: 0 for the ones whose work is done by the program.
         internal List<int> Plain(int count) { List<int> l = new List<int>(); for (int i = 0; i < count; i++) l.Add(Duties.ContainsKey((i + 1).ToString()) ? 0 : Buttons != null && i < Buttons.Count ? Buttons[i] : i + 1); return l; }
         internal Duty For(int button) { Duty d; return Duties.TryGetValue(button.ToString(), out d) ? d : null; }
-        internal string Written { get { return Store.Js().Serialize(this); } }
+        internal string Written { get { return Store.Steady(this); } }
         /// The same choices for another program, free to change from there on.
         internal MouseSheet For(string name, string app) { MouseSheet s = Store.Js().Deserialize<MouseSheet>(Written); s.Name = name; s.App = app; s.Repair(); return s; }
         /// Where the resolutions start: the chosen one, or the nearest of the list.
