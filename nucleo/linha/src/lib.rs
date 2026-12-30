@@ -1,6 +1,8 @@
 //! What the command line needs: the engine of this computer as the AI, the screens of Linux, Mac and Windows, and whoever is in the terminal.
 #![forbid(unsafe_code)]
 
+pub mod bell;
+pub mod book;
 pub mod console;
 pub mod engine;
 pub mod home;
@@ -19,5 +21,6 @@ pub mod service;
 pub mod sketch;
 pub mod store;
 pub mod tab;
+pub mod talker;
 pub mod web;
 pub mod windows;

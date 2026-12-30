@@ -12,6 +12,7 @@ use boxbox_agente::native::WIDE;
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
+use boxbox_linha::book::Book;
 use boxbox_linha::console::{shown, Console};
 use boxbox_linha::engine::Engine;
 use boxbox_linha::home;
@@ -25,6 +26,7 @@ use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
 use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
+use boxbox_linha::talker::{watch, Talker};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
 use std::cell::RefCell;
@@ -38,6 +40,9 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz <pedido>              cumpre o pedido, perguntando aqui antes do que importa
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
+  boxbox-linha conversa [frase]          responde e lembra: lembretes, compras, gastos, notas, agenda, contas e o que já foi
+                                         dito. Sem a frase, fica conversando. conversa ajuda mostra exemplos
+  boxbox-linha avisa                     fica aberto e avisa na hora o que você marcou
   boxbox-linha desenha <pedido> [arquivo.png]
                                          faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
                                          mesmo jeito (desenha pinta a casa de azul), desenha tira o fundo ou
@@ -51,6 +56,9 @@ const HELP: &str = "Box Box na linha de comando.
 
 Enquanto ele trabalha, escreva parar e aperte Enter, ou aperte Ctrl+C, e ele para. Só s ou sim é um sim.
 Terminais, senhas e bancos ele não lê e não usa.
+
+A conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela.
+  BOXBOX_PASTA           outra pasta para ela
 
 O que não é um caminho pronto usa a IA que roda neste computador, em 127.0.0.1:
   BOXBOX_MOTOR_PORTA     a porta dela
@@ -135,9 +143,9 @@ fn reserve(stop: &Stop) -> Option<Engine> {
     named("BOXBOX_RESERVA", stop)
 }
 
-/// Does the request, or only says how it would be done.
-fn does(request: &str, only_plan: bool) -> End {
-    let stop = Stop::default();
+/// Does the request, or only says how it would be done. `with`: whoever is already in the terminal, in a conversation.
+fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stderr>>) -> End {
+    let stop = with.as_ref().map_or_else(Stop::default, |c| c.stop());
     let file = home::file();
     let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
         eprintln!("{why}");
@@ -177,8 +185,15 @@ fn does(request: &str, only_plan: bool) -> End {
         (blank, nobody) = (OrBlank(reader), Nobody);
         (&mut blank, &mut nobody)
     } else {
-        (acting, console) = (reader.acting(), Console::new(&stop));
-        (&mut acting, &mut console)
+        acting = reader.acting();
+        let person: &mut dyn Person = match with {
+            Some(c) => c,
+            None => {
+                console = Console::new(&stop);
+                &mut console
+            }
+        };
+        (&mut acting, person)
     };
     let web = Web::here();
     let begun = home::now();
@@ -355,6 +370,47 @@ fn computer() -> End {
     End { good: true, says: lines.join("\n"), open: None }
 }
 
+/// Asks the line of AIs, or the one of this computer. None when there is none.
+fn thinks(system: &str, user: &str) -> Option<Result<String, String>> {
+    let (stop, file) = (Stop::default(), home::file());
+    let choice = ias::choice(file.as_deref()).unwrap_or_else(|why| {
+        eprintln!("{why}");
+        None
+    });
+    let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
+    let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
+    let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
+    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, &stop)).filter(Queue::ready);
+    let mind = line.as_ref().map(|q| q as &dyn Mind).or(engine.as_ref().map(|e| e as &dyn Mind))?;
+    if let Some(why) = mind.yields() {
+        return Some(Err(why));
+    }
+    eprintln!("Pensando…");
+    let said = mind.write(system, user).map(|l| l.join("\n")).map_err(|e| e.0);
+    if let Some(note) = mind.note() {
+        eprintln!("{}", shown(&note));
+    }
+    Some(said)
+}
+
+/// The conversation: one sentence, or until the person leaves.
+fn talks(said: &str) -> End {
+    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
+    let talker = Talker { book, think: &thinks };
+    let mut act = |request: &str, with: Option<&mut Console<std::io::Stderr>>| does(request, false, with).says;
+    let says = if said.trim().is_empty() { talker.stay(&mut act) } else { talker.once(said, &mut act) };
+    End { good: true, ..no(&says) }
+}
+
+/// Stays on to tell what was marked.
+fn watches() -> End {
+    let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
+    match watch(&book) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
+}
+
 /// Until the person tells it to stop. Everything that is answered here is in 127.0.0.1.
 fn board(at: Option<&str>) -> End {
     let name = at.and_then(panel::address);
@@ -403,16 +459,18 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "le" && !rest.is_empty() => reads(&rest.join(" ")),
         Some((what, rest)) if what == "desenha" && !rest.concat().trim().is_empty() => draws(rest),
         Some((what, [])) if what == "computador" => computer(),
+        Some((what, rest)) if what == "conversa" => talks(&rest.join(" ")),
+        Some((what, [])) if what == "avisa" => watches(),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),
         },
         Some((what, rest)) if what == "painel" && rest.len() < 2 => board(rest.first().map(String::as_str)),
-        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true),
+        Some((what, rest)) if what == "plano" && !rest.concat().trim().is_empty() => does(&rest.join(" "), true, None),
         Some((what, rest)) if what == "faz" => {
             let words: Vec<&str> = rest.iter().map(String::as_str).filter(|w| *w != "--so-plano").collect();
             let request = words.join(" ");
-            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&request, words.len() < rest.len()) }
+            if request.trim().is_empty() || request.starts_with("--") { no(HELP) } else { does(&request, words.len() < rest.len(), None) }
         }
         Some((what, rest)) if what == "tela" && rest.len() < 2 => match rest.first().map_or(Ok(5), |s| s.parse::<u64>()) {
             Ok(seconds) => screen(seconds.min(60)),
@@ -421,7 +479,9 @@ fn main() -> ExitCode {
         _ => no(HELP),
     };
     if end.good {
-        println!("{}", shown(&end.says));
+        if !end.says.is_empty() {
+            println!("{}", shown(&end.says));
+        }
         ExitCode::SUCCESS
     } else {
         eprintln!("{}", shown(&end.says));

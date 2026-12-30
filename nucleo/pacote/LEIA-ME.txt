@@ -8,10 +8,16 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha tela                        lê a janela da frente, sem tocar em nada
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
+  boxbox-linha conversa [frase]            responde e lembra: lembretes, compras, gastos, notas, agenda e contas
+  boxbox-linha avisa                       fica aberto e avisa na hora o que você marcou
   boxbox-linha desenha <pedido> [a.png]    põe o desenho em uma imagem, muda e desfaz, sem abrir programa nenhum
                                            (tira o fundo e muda uma foto PNG ou JPEG também)
   boxbox-linha ia                          quais IAs pensam e quem faz os desenhos
   boxbox-linha painel [endereço]           mostra o computador no celular, só para ver
+
+A conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela. Os lembretes tocam
+enquanto o avisa, ou o Box Box com janela, estiver aberto. Uma pergunta que não tem resposta pronta vai para a IA que você
+escolheu, junto com as últimas frases e com o que você pediu para lembrar.
 
 O painel só escuta dentro deste computador, e só mostra a quem entrou com um convite. Para chegar ao celular ele passa pelo
 Tailscale, nos seus aparelhos: abra o painel, veja a porta que ele diz, e em outro terminal use
@@ -43,10 +49,16 @@ It asks before what matters. It does not read or use terminals, passwords and ba
   boxbox-linha tela                        reads the window in front and touches nothing
   boxbox-linha faz --so-plano <request>    only says what it would do
   boxbox-linha faz <request>               does it
+  boxbox-linha conversa [sentence]         answers and remembers: reminders, shopping, spending, notes, dates and sums
+  boxbox-linha avisa                       stays open and tells what you marked when its time comes
   boxbox-linha desenha <request> [a.png]   draws into a picture, changes it and undoes, opening no program
                                            (also takes the background out and changes a PNG or JPEG photo)
   boxbox-linha ia                          which AIs think and who makes the drawings
   boxbox-linha painel [address]            shows the computer on the phone, only to look
+
+The conversation stays in this computer, in conversa.json. On Windows it is the same file of the Box Box with a window. Reminders
+ring while avisa, or the Box Box with a window, is open. A question with no ready answer goes to the AI that you chose, with the
+last sentences and with what you asked to be remembered.
 
 The panel only listens inside this computer, and only shows to who came in with an invitation. To get to the phone it goes
 through Tailscale, on your own devices: open the panel, see the port that it says, and in another terminal use
