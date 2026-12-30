@@ -9998,3 +9998,28 @@ O que é vigiado	What is watched
 O que as lojas estão dando agora.	What the stores are giving away now.
 Para ter o primeiro	To get your first one
 Horas de jogo por dia	Hours of play a day
+A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here goes to everything that follows the desk.
+Com o G HUB	With G HUB
+Este teclado não aceita luz pelo Box Box. A cor escolhida aqui vai para os outros aparelhos.	This keyboard does not take light from Box Box. The color you choose here goes to the other devices.
+Não encontrado	Not found
+O teclado, o mouse e o microfone num lugar só.	Keyboard, mouse and microphone in one place.
+Toque no botão do microfone para ligar e desligar o mudo.	Press the button on the microphone to mute and unmute it.
+Toque num botão do mouse, ou no nome dele, para trocar o que ele faz.	Press a mouse button, or its name, to change what it does.
+: o que ele faz	: what it does
+Acender a luz	Turn the light on
+Apagar a luz	Turn the light off
+Enquanto o botão da segunda camada está preso.	While the second layer button is held.
+Luz apagada	Light off
+Mesma luz da mesa	Same light as the desk
+Segue o efeito do teclado, na mesma cor e ao mesmo tempo.	Follows the keyboard effect, in the same color and at the same time.
+Toque no teclado para acender.	Press the keyboard to turn it on.
+Toque no teclado para apagar.	Press the keyboard to turn it off.
+Um toque já vale. O que não é clique funciona com o Box Box aberto.	One press is enough. Anything other than a click works while Box Box is open.
+Comando e mira	Control and aim
+Luz só do mouse	Light of the mouse only
+De onde vem o som	Where the sound comes from
+Fone e aparelho	Headphones and device
+Mudo. Ninguém ouve você.	Muted. Nobody hears you.
+Outro programa manda nele agora.	Another program controls it now.
+Mais fluida	Smoother
+Pesa menos	Lighter to run
