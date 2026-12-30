@@ -114,7 +114,7 @@ namespace BoxBox
         /// Each step with what it caused after " > "; the first word is the kind of the thing, when it is one of the screen, and its place.
         static string Again_(string request, string before, string[] steps)
         {
-            Twice o = new Twice(request, before); List<Step> done = new List<Step>(); List<string> told = new List<string>(), all = new List<string>(); string box = "";
+            Twice o = new Twice(Deed.First(request), before); List<Step> done = new List<Step>(); List<string> told = new List<string>(), all = new List<string>(); string box = "";
             foreach (string line in steps)
             {
                 string[] p = line.Split(new string[] { " > " }, StringSplitOptions.None), k = p[0].Split('#'); Step s = Step.Parse(k[1]); Spot at = k[0] == "" ? null : new Spot { Kind = k[0].Split(',')[0], Name = s.Target, X = int.Parse(k[0].Split(',')[1]), Y = 50 };

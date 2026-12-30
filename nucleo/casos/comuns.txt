@@ -394,38 +394,38 @@ a cat	o que desenhar	draw a cat on the canvas
 uma flor	o que desenhar	rabisque uma flor.
 nada	o que desenhar	faz um novo arquivo no paint
 uma árvore	o que desenhar	desenhe aí uma árvore no meio da folha
-?	vale uma vez só	Enviar
-?	vale uma vez só	Publicar comentário
-?	vale uma vez só	Comprar agora
-?	vale uma vez só	Excluir
-?	vale uma vez só	Send
-?	vale uma vez só	Place your order
-?	vale uma vez só	Avançar
-?	vale uma vez só	Pedidos enviados
-?	vale uma vez só	Abrir
-?	vale uma vez só	Salvar
-?	vale uma vez só	Checkout
-?	vale uma vez só	Enviar esta mensagem para todos os contatos agora
-?	pediu várias vezes	manda oi 3 vezes pra Ana
-?	pediu várias vezes	apaga todos os rascunhos
-?	pediu várias vezes	envia de novo
-?	pediu várias vezes	manda oi pra Ana
-?	pediu várias vezes	publica o texto no grupo 3
-?	pediu várias vezes	manda 2 mensagens pro Leo
-?	duas vezes	manda oi pra Ana		item,9#clicar Ana ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo: a mensagem apareceu ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar ;; botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana e pro Leo		item,9#clicar Ana ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo: enviado ;; item,9#clicar Leo ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > nada mudou, nem em volta do que você usou ;; botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar ;; botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana		campo,5#escrever Mensagem | oi tudo bem ;; #tecla enter > deu certo: enviado ;; campo,5#escrever Mensagem | oi tudo bem ;; #tecla enter
-?	duas vezes	acha o Lua Torta		campo,5#escrever Pesquisar | lua torta ;; #tecla enter > deu certo ;; campo,5#escrever Pesquisar | lua torta ;; #tecla enter
-?	duas vezes	manda oi 2 vezes pra Ana		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar
-?	duas vezes	apaga o rascunho		botão,500#clicar Excluir > deu certo ;; botão,700#clicar Excluir ;; botão,703#clicar Excluir
-?	duas vezes	manda oi pra Ana	clicar 4 "Enviar" => deu certo: enviado	botão,500#clicar Enviar ;; botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana	Cliquei em Enviar -> o programa fechou aqui; olhe na tela se já aconteceu antes de repetir	botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana	clicar 4 "Enviar" => nada mudou	botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana	clicar "Reenviar" => deu certo	botão,500#clicar Enviar
-?	duas vezes	manda oi pra Ana. Correção da pessoa: manda de novo, eu falei 2 vezes		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo ;; botão,500#clicar Enviar
-?	número coberto	escrever Código da família | 123456
-?	número coberto	a senha é 1234
-?	número coberto	meu pin: 987654 e o ano 2026
-?	número coberto	são 4321 pontos
+sim	vale uma vez só	Enviar
+sim	vale uma vez só	Publicar comentário
+sim	vale uma vez só	Comprar agora
+sim	vale uma vez só	Excluir
+sim	vale uma vez só	Send
+sim	vale uma vez só	Place your order
+não	vale uma vez só	Avançar
+não	vale uma vez só	Pedidos enviados
+não	vale uma vez só	Abrir
+não	vale uma vez só	Salvar
+sim	vale uma vez só	Checkout
+não	vale uma vez só	Enviar esta mensagem para todos os contatos agora
+sim	pediu várias vezes	manda oi 3 vezes pra Ana
+sim	pediu várias vezes	apaga todos os rascunhos
+sim	pediu várias vezes	envia de novo
+não	pediu várias vezes	manda oi pra Ana
+não	pediu várias vezes	publica o texto no grupo 3
+sim	pediu várias vezes	manda 2 mensagens pro Leo
+vai; vai; vai; vai; não; Eu já cliquei em “Enviar” neste pedido, e funcionou. Faço de novo?	duas vezes	manda oi pra Ana		item,9#clicar Ana ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo: a mensagem apareceu ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar ;; botão,500#clicar Enviar
+vai; vai; vai; vai; vai; vai	duas vezes	manda oi pra Ana e pro Leo		item,9#clicar Ana ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo: enviado ;; item,9#clicar Leo ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar
+vai; vai; vai	duas vezes	manda oi pra Ana		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > nada mudou, nem em volta do que você usou ;; botão,500#clicar Enviar
+vai; vai; não	duas vezes	manda oi pra Ana		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar ;; botão,500#clicar Enviar
+vai; vai; vai; não	duas vezes	manda oi pra Ana		campo,5#escrever Mensagem | oi tudo bem ;; #tecla enter > deu certo: enviado ;; campo,5#escrever Mensagem | oi tudo bem ;; #tecla enter
+vai; vai; vai; vai	duas vezes	acha o Lua Torta		campo,5#escrever Pesquisar | lua torta ;; #tecla enter > deu certo ;; campo,5#escrever Pesquisar | lua torta ;; #tecla enter
+vai; vai; vai; vai	duas vezes	manda oi 2 vezes pra Ana		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo ;; campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar
+vai; vai; não	duas vezes	apaga o rascunho		botão,500#clicar Excluir > deu certo ;; botão,700#clicar Excluir ;; botão,703#clicar Excluir
+Eu já cliquei em “Enviar” na tentativa anterior deste pedido. Faço de novo?; vai	duas vezes	manda oi pra Ana	clicar 4 "Enviar" => deu certo: enviado	botão,500#clicar Enviar ;; botão,500#clicar Enviar
+Eu já cliquei em “Enviar” na tentativa anterior deste pedido. Faço de novo?	duas vezes	manda oi pra Ana	Cliquei em Enviar -> o programa fechou aqui; olhe na tela se já aconteceu antes de repetir	botão,500#clicar Enviar
+vai	duas vezes	manda oi pra Ana	clicar 4 "Enviar" => nada mudou	botão,500#clicar Enviar
+vai	duas vezes	manda oi pra Ana	clicar "Reenviar" => deu certo	botão,500#clicar Enviar
+vai; vai; não	duas vezes	manda oi pra Ana. Correção da pessoa: manda de novo, eu falei 2 vezes		campo,5#escrever Mensagem | oi ;; botão,500#clicar Enviar > deu certo ;; botão,500#clicar Enviar
+escrever Código da família | ••••	número coberto	escrever Código da família | 123456
+a senha é ••••	número coberto	a senha é 1234
+meu pin: •••• e o ano 2026	número coberto	meu pin: 987654 e o ano 2026
+são 4321 pontos	número coberto	são 4321 pontos
