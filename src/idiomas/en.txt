@@ -16985,3 +16985,5 @@ Feitas	Done
 Mover	Move
 A nova ainda não tinha terminado de abrir depois de 	The new one had not finished opening after 
  min. Pode ser só este computador ocupado, então na próxima vez espero o dobro.	 min. It may only be this computer being busy, so next time I wait twice as long.
+Não consegui anotar a hora de fechar, então não abri a porta. Tente de novo; se repetir, veja se o disco está cheio.	I could not write down when to close it, so I did not open the port. Try again; if it happens again, check if the disk is full.
+, passou da hora de fechar	, past its closing time
