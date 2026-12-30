@@ -78,7 +78,7 @@ namespace BoxBox
             {
                 Directory.CreateDirectory(folder); if (File.Exists(exe) && Print(exe) != Print(from))
                 {
-                    string old = Path.Combine(folder, "versao-" + Number(exe)); Directory.CreateDirectory(old); Over(exe, Path.Combine(old, "BoxBox.exe"), 10000); foreach (string f in Directory.GetFiles(folder, "*.json")) File.Copy(f, Path.Combine(old, Path.GetFileName(f)), true);
+                    string old = Path.Combine(folder, "versao-" + Number(exe)); Directory.CreateDirectory(old); Over(exe, Path.Combine(old, "BoxBox.exe"), 10000); foreach (string f in Directory.GetFiles(folder, "*.json")) File.Copy(f, Path.Combine(old, Path.GetFileName(f)), true); Regain.Give(folder, Number(exe), Number(from));
                 }
                 string file = Path.Combine(folder, "boxbox.json"); Config c = Config.Load(file); choose(c); c.Repair(); if (!Store.Write(file, c.Json(), true)) return Lang.T("Não consegui gravar: ") + file;
                 if (!string.Equals(from, exe, StringComparison.OrdinalIgnoreCase)) Over(from, exe, 10000); Thin(folder); return null;
