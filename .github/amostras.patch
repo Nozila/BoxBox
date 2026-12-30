@@ -1,5 +1,5 @@
 diff --git a/src/AlertsPage.cs b/src/AlertsPage.cs
-index e40542e..d437bf1 100644
+index eb0ed11..8273207 100644
 --- a/src/AlertsPage.cs
 +++ b/src/AlertsPage.cs
 @@ -82,7 +82,7 @@ namespace BoxBox
@@ -12,15 +12,24 @@ index e40542e..d437bf1 100644
      }
  }
 diff --git a/src/App.cs b/src/App.cs
-index 7b81770..c2b8c4b 100644
+index 6a9adbd..771aae4 100644
 --- a/src/App.cs
 +++ b/src/App.cs
+@@ -529,7 +529,7 @@ namespace BoxBox
+             using (Link l = new Link("BoxBox.Shot." + Guid.NewGuid(), true))
+             {
+                 List<string> w = new List<string>(what.Split(':')); string effect = w.Contains("palette") ? "palette" : "wave"; Config c = new Config(); c.Layout = 4; c.Repair(); c.Effect = effect; l.KeyboardType = type; Inputs i = new Inputs(); Rgb[] f = null; Renderer r = new Renderer(3); for (int n = 0; n < 18; n++) f = r.Frame(c.Effect, c.For(c.Effect), i, .05, type == 2 ? 3 : 1);
+-                string real = w.Find(delegate(string x) { return x.StartsWith("real="); }); if (real != null) real = real.Substring(5).Replace('|', ':'); Grand = w.Contains("pro"); Book b = w.Contains("new") ? new Book() : real != null ? Book.Open(real) : Sample(); bool gta = w.Contains("gta"); Stats s = gta || w.Contains("bf") ? Example(gta) : new Stats(); if (Grand && s.Game == null) s = Rig(false); else if (s.Game == null) { s.CpuTemp = 58; s.CpuMhz = 1900; s.CpuWatts = 11; s.CpuUse = 6; s.GpuTemp = 47; s.GpuMhz = 210; s.GpuWatts = 4; s.GpuUse = 0; s.FreeGb = 6.4; s.TotalGb = 15.7; s.Mode = 2; s.Ceiling = 95; s.Thermo = "ready"; s.Ready = !w.Contains("new"); s.FanCpu = 2380; s.FanGpu = 0; s.Charge = s.Ready ? 80 : -1; } if (w.Contains("steady")) { c.Steady = s.Steady = true; s.Cap = s.Held = 1500; s.GpuMhz = 1500; s.GpuTemp = 76; s.Margin = 6; }
++                string real = w.Find(delegate(string x) { return x.StartsWith("real="); }); if (real != null) real = real.Substring(5).Replace('|', ':'); Grand = w.Contains("pro"); bool none_ = w.Contains("vazio"); Book b = w.Contains("new") || none_ && (w[0] == "games" || w[0] == "now" || w[0] == "bench" || w[0] == "machine" || w[0] == "talk" || w[0] == "day") ? new Book() : real != null ? Book.Open(real) : Sample(); bool gta = w.Contains("gta"); Stats s = gta || w.Contains("bf") ? Example(gta) : new Stats(); if (Grand && s.Game == null) s = Rig(false); else if (s.Game == null) { s.CpuTemp = 58; s.CpuMhz = 1900; s.CpuWatts = 11; s.CpuUse = 6; s.GpuTemp = 47; s.GpuMhz = 210; s.GpuWatts = 4; s.GpuUse = 0; s.FreeGb = 6.4; s.TotalGb = 15.7; s.Mode = 2; s.Ceiling = 95; s.Thermo = "ready"; s.Ready = !w.Contains("new"); s.FanCpu = 2380; s.FanGpu = 0; s.Charge = s.Ready ? 80 : -1; } if (none_ && w[0] == "machine") { s.Thermo = "blind"; s.Ready = false; s.Mode = -1; s.CpuTemp = s.CpuUse = s.CpuMhz = s.CpuWatts = s.GpuTemp = s.GpuUse = s.GpuMhz = s.GpuWatts = s.FanCpu = s.FanGpu = s.Charge = -1; } if (w.Contains("steady")) { c.Steady = s.Steady = true; s.Cap = s.Held = 1500; s.GpuMhz = 1500; s.GpuTemp = 76; s.Margin = 6; }
+                 if (gta && !Grand) { c.GpuOffset = 105; c.GpuBefore = 52; c.GpuAfter = 45; c.GpuClean = 4000; } if (w[0] == "desk" || w[0] == "keys") c.Match = true; if (w[0] == "controls") { c.GpuMemory = 0; Preset one = Preset.Of(c, Lang.T("Ranqueada")); one.Key = 0x670; c.Presets.Add(one); Preset two = Preset.Of(c, Lang.T("Silêncio")); two.PowerMode = 0; two.Overlay = 0; c.Presets.Add(two); c.OnBattery = two.Name; c.Combos.Add(new Combo { Key = 0x344, Text = Lang.T("abre o Discord") }); c.Combos.Add(new Combo { Key = 0x356, Text = Lang.T("volume em 20") }); } if (w.Contains("tune")) { s.Tuning = true; s.TunePercent = 42; s.TuneText = Lang.T("Testando +105 MHz em 1800 MHz"); } if (w.Contains("generic")) { s.CpuTemp = -1; s.CpuHot = false; s.Mode = -1; s.Thermo = "blind"; s.ClockLimit = 0; s.FanCpu = s.FanGpu = -1; s.Fans = -1; s.Charge = -1; l.KeyboardType = 0; l.Error = BoxBox.Machine.Notice("CLEVO", "NP50"); } if (w.Contains("radeon")) { s.GpuWatts = -1; s.GpuMhz = -1; } if (s.Cores == null) { s.Cores = new int[] { 9, 4, 12, 3, 7, 2, 6, 1, 3, 2, 4, 1, 2, 1, 3, 1 }; s.Core = 12; } if (s.VideoTotal <= 0) { s.VideoTotal = w.Contains("radeon") ? 8 : 6; s.VideoUsed = 1.1; } l.Stats = s; double scroll = 0; foreach (string x in w) if (x.Length > 1 && x[0] == 's' && double.TryParse(x.Substring(1), out scroll)) break;
+                 if (w[0] == "install") { new Application(); FrameworkElement e = BoxBox.Welcome.Shot(w); e.Measure(new Size(880, 2000)); e.Arrange(new Rect(e.DesiredSize)); System.Windows.Interop.HwndSourceParameters hp = new System.Windows.Interop.HwndSourceParameters("BoxBox"); hp.WindowStyle = 0; hp.SetSize(880, 900); System.Windows.Interop.HwndSource hs = new System.Windows.Interop.HwndSource(hp); hs.RootVisual = e; e.Arrange(new Rect(e.DesiredSize)); System.Diagnostics.Stopwatch still = System.Diagnostics.Stopwatch.StartNew(); while (still.ElapsedMilliseconds < 700) { e.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); Thread.Sleep(15); } e.UpdateLayout(); RenderTargetBitmap t = new RenderTargetBitmap(1760, (int)(e.ActualHeight * 2), 192, 192, PixelFormats.Pbgra32); t.Render(e); PngBitmapEncoder p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(t)); using (FileStream x = File.Create(png)) p.Save(x); return 0; }
+                 if (w[0] == "ico") { File.WriteAllBytes(png, Icons.Pack(c.Shape, c.Palette, 16, 20, 24, 32, 40, 48, 64, 128, 256)); return 0; }
 @@ -572,7 +572,7 @@ namespace BoxBox
                      return 0;
                  }
                  if (real != null && File.Exists(System.IO.Path.Combine(real, "boxbox.json"))) c.Profiles = Config.Parse(File.ReadAllText(System.IO.Path.Combine(real, "boxbox.json"))).Profiles;
 -                l.Write(c, false); l.WriteColors(f.Length == 3 ? f : new Rgb[] { f[0], f[0], f[0] }); new Application(); Area.Film = w[0] == "trial"; Ui ui = new Ui(l, w.Contains("light"), b); if (w.Contains("new")) ui.diary = new Diary(); foreach (string x in w) if (x.StartsWith("tour=")) ui.touring = int.Parse(x.Substring(5)); if (w.Contains("all") && w[0] == "games") { ui.wholeShelf = true; ui.loading = true; ui.Get<ListBox>("ShelfKind").SelectedIndex = 1; ui.loading = false; if (w.Contains("lone")) ui.game = "portal-2"; } if (w.Contains("about")) ui.gamePart = "about"; ui.sampleOutside = w.Contains("fora"); if (w.Contains("about") && !ui.sampleOutside) ui.sampleSteam = "9999991"; /* the page of a game of Steam; "fora" is the one of a game from anywhere else */ if (w[0] == "loads" && w.Contains("um")) ui.loadDisk = "C:"; ui.SteamShot_(w); if (w.Contains("xbox")) ui.leaving = new Loads.Load { Name = "Mar de Vidro", Source = "Xbox", Size = 34L << 30, Disk = "D:" }; if (w.Contains("log")) ui.gamePart = "log"; if (w.Contains("rate")) { ui.rating = Gguf.Shelf_[3].Id; ui.stars_ = 4; ui.ratedFor.Add(Votes.Uses[1]); ui.rateWords = Lang.T("Exemplo de avaliação."); ui.sampleLocal = "using"; } foreach (string x in new string[] { "mouse", "mic" }) if (w[0] == "desk" && w.Contains(x)) ui.device = x; foreach (string x in new string[] { "edit", "macro", "lua" }) if (w[0] == "desk" && w.Contains(x)) ui.deskShot = x; if (w.Contains("x2")) Ui.Fine = 2; foreach (string x in new string[] { "vazio", "lendo", "falha", "parado", "muitos", "lista", "conta", "semconta", "tudo", "um", "gravador", "desligado", "corte", "cortelendo", "cortefalha", "varios", "juntando", "semachar" }) if (w.Contains(x)) ui.staged_ = x; if (w.Contains("fila") || w.Contains("sozinha")) { ui.sampleBill = Ui.SampleBill(); ui.sampleLine = Ui.SampleLine(w.Contains("sozinha"), ui.sampleBill); } foreach (string x in w) if (x.StartsWith("seat=")) ui.seatOpen = ui.sampleLine.Seats()[int.Parse(x.Substring(5))].Key; if (w.Contains("bill")) { ui.sampleBill = Ui.SampleBill(); ui.diary.Setup.Tone = "pista"; } foreach (string x in w) if (x.StartsWith("cap=")) { ui.Open_(x.Substring(4)); } else if (x.StartsWith("find=")) { ui.Open_("mine"); ui.Get<TextBox>("Find").Text = x.Substring(5); } if (w.Contains("cafe")) ui.Coffee(true); if (w[0] == "talk" && !w.Contains("new") && !w.Contains("clip")) ui.SampleTalk(w.Contains("chat") || w.Contains("half") || w.Contains("meio") || w.Contains("mandou"), w.Contains("find"), w.Contains("half") || w.Contains("meio") || w.Contains("mandou")); if (w.Contains("steps") || w.Contains("doing")) ui.SampleWalk(w.Contains("doing")); if (w.Contains("hear")) { ui.sampleVoice = ui.sampleKey = true; ui.diary.Setup.Ear = true; ui.sampleHeard = Lang.T("abre o youtube e pesquisa"); ui.MicLook(); } if (w.Contains("clip")) ui.SampleClips(System.IO.Path.Combine(System.IO.Path.GetTempPath(), Lang.T("recibo-farmacia.png"))); foreach (string how in new string[] { "pair", "ways", "teams", "zap", "zapqr", "phone", "door", "net", "net0", "netoff", "netaway" }) if (w.Contains(how)) ui.SamplePhones(how); if (w.Contains("xray")) { ui.startsOpen = ui.staged_ == "falha" || ui.staged_ == "vazio"; ui.MemoryPart("pc"); } if (w.Contains("plugs")) { ui.sampleLinks = SampleLinks(); ui.linkOpen = "x0"; } if (w.Contains("offer")) { string no; ui.offer = Plugs.Parse("{\"mcpServers\":{\"arquivos\":{\"command\":\"npx\",\"args\":[\"-y\",\"@modelcontextprotocol/server-filesystem\",\"C:\\\\Projetos\"]}}}", out no); } if (w.Contains("mouth")) { ui.sampleMouth = !w.Contains("get"); ui.diary.Setup.Voice = "real"; } if (w.Contains("voice")) { ui.sampleVoice = ui.sampleKey = true; ui.diary = Busy_(); ui.MicLook(); } foreach (string p in w) if (p.StartsWith("a=")) { ui.config.Areas = new List<string>(p.Substring(2).Split('+')); ui.config.Repair(); l.Write(ui.config, false); ui.Tabs_(); } if (w.Contains("empty") && w[0] == "tasks") { ui.diary.Goals.Clear(); ui.diary.Chores.Clear(); } if (w.Contains("empty")) { ui.netBlank = ui.camBlank = true; ui.lan = null; ui.cams = null; ui.shownNet = ui.shownCams = null; ui.ledger = new Ledger(); ui.routines.Clear(); ui.moved_.Clear(); } foreach (string p in w) if (p.StartsWith("m=")) ui.sampleMaker = p.Substring(2); else if (p.StartsWith("l=")) ui.sampleLocal = p.Substring(2); foreach (string p in new string[] { "assist", "agent", "areas", "links" }) if (w.Contains(p)) ui.Part(p); foreach (string x in w) if (x.StartsWith("say=")) { ui.Get<TextBox>("Ask").Text = x.Substring(4).Replace('_', ' '); ui.Get<Button>("Send").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); } if (w.Contains("quem")) ui.SampleWho(); foreach (string x in new string[] { "entendendo", "pensando", "respondendo", "parei", "naodeu" }) if (w[0] == "talk" && w.Contains(x)) ui.SampleHeed(x); if (w.Contains("meio") || w.Contains("mandou")) if (w[0] == "talk") ui.SampleHalf(w.Contains("mandou")); foreach (string x in w) if (x == "open") ui.Unfold_("*"); else if (x.StartsWith("open=")) ui.Unfold_(x.Substring(5)); if (w.Contains("gtasel")) ui.game = "gta-vi"; if (w.Contains("bfsel")) ui.game = "battlefield-6"; if (real != null) { ui.onDisk = Installed.All(c.Games, c.Refused); List<string> paths = new List<string>(); foreach (GameInfo g in b.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); ui.checks = Checkup.Run(paths); ui.eaters = Checkup.Heavy("bf6.exe"); } else if (!w.Contains("new")) { ui.checks = SampleChecks(); ui.eaters = SampleEaters(); } if (w.Contains("radeon")) { ui.gpuName = "Radeon RX 7600"; ui.noNvidia = true; } if (w.Contains("desktop")) ui.Desktop(); if (w.Contains("hours")) ui.shotHours = true; if (real != null) ui.Corrected(); if (w.Contains("ondisk")) { foreach (string n in new string[] { "Hades II", "Overwatch", "V Rising" }) { Installed.Entry q = new Installed.Entry(); q.Game = new GameInfo(); q.Game.Name = n; q.Game.Path = "C:\\Jogos\\" + n + "\\jogo.exe"; ui.onDisk[Library.Slug(n)] = q; } } if (w.Contains("trouble")) { ui.faked = true; ui.Trouble(); } if (w.Contains("away")) ui.Awake(false); ui.mind.Nudge(new DateTime(2026, 12, 25, 23, 0, 0)); ui.speaking = w.Contains("tell"); if (w.Contains("versus")) { ui.chosen = b.Tests[0]; ui.other = b.Tests[1]; } if (w[0] == "hud") { c.Overlay = 0; foreach (string q in w) if (q.Length == 2 && q[0] == 'o') c.Overlay = q[1] - '0'; l.Write(c, false); ui.config = c; } foreach (string x in w) { if (x.StartsWith("h=")) ui.tall = int.Parse(x.Substring(2)); if (x.StartsWith("w=")) ui.broad = int.Parse(x.Substring(2)); if (x.StartsWith("x=")) { ui.GamePart(x.Substring(2)); ui.MemoryPart(x.Substring(2)); } } if (w.Contains("cost")) return ui.Cost(png); if (w.Contains("menu")) return ui.Menu_(png); if (w.Contains("walk")) return ui.Walk(png); ui.SampleParts(w); if (w.Contains("larguras")) return ui.Cuts_(png, new double[] { 900, 1100, 1320 }); ui.Render(png, w[0], scroll); return 0;
-+                l.Write(c, false); l.WriteColors(f.Length == 3 ? f : new Rgb[] { f[0], f[0], f[0] }); new Application(); Area.Film = w[0] == "trial"; Ui ui = new Ui(l, w.Contains("light"), b); if (w.Contains("new")) ui.diary = new Diary(); foreach (string x in w) if (x.StartsWith("tour=")) ui.touring = int.Parse(x.Substring(5)); if (w.Contains("all") && w[0] == "games") { ui.wholeShelf = true; ui.loading = true; ui.Get<ListBox>("ShelfKind").SelectedIndex = 1; ui.loading = false; if (w.Contains("lone")) ui.game = "portal-2"; } if (w.Contains("about")) ui.gamePart = "about"; ui.sampleOutside = w.Contains("fora"); if (w.Contains("about") && !ui.sampleOutside) ui.sampleSteam = "9999991"; /* the page of a game of Steam; "fora" is the one of a game from anywhere else */ if (w[0] == "loads" && w.Contains("um")) ui.loadDisk = "C:"; ui.SteamShot_(w); if (w.Contains("xbox")) ui.leaving = new Loads.Load { Name = "Mar de Vidro", Source = "Xbox", Size = 34L << 30, Disk = "D:" }; if (w.Contains("log")) ui.gamePart = "log"; if (w.Contains("rate")) { ui.rating = Gguf.Shelf_[3].Id; ui.stars_ = 4; ui.ratedFor.Add(Votes.Uses[1]); ui.rateWords = Lang.T("Exemplo de avaliação."); ui.sampleLocal = "using"; } foreach (string x in new string[] { "mouse", "mic" }) if (w[0] == "desk" && w.Contains(x)) ui.device = x; foreach (string x in new string[] { "edit", "macro", "lua" }) if (w[0] == "desk" && w.Contains(x)) ui.deskShot = x; if (w.Contains("x2")) Ui.Fine = 2; foreach (string x in new string[] { "vazio", "lendo", "falha", "parado", "muitos", "lista", "conta", "semconta", "tudo", "um", "gravador", "desligado", "corte", "cortelendo", "cortefalha", "varios", "juntando", "semachar" }) if (w.Contains(x)) ui.staged_ = x; if (w.Contains("fila") || w.Contains("sozinha")) { ui.sampleBill = Ui.SampleBill(); ui.sampleLine = Ui.SampleLine(w.Contains("sozinha"), ui.sampleBill); } foreach (string x in w) if (x.StartsWith("seat=")) ui.seatOpen = ui.sampleLine.Seats()[int.Parse(x.Substring(5))].Key; if (w.Contains("bill")) { ui.sampleBill = Ui.SampleBill(); ui.diary.Setup.Tone = "pista"; } foreach (string x in w) if (x.StartsWith("cap=")) { ui.Open_(x.Substring(4)); } else if (x.StartsWith("find=")) { ui.Open_("mine"); ui.Get<TextBox>("Find").Text = x.Substring(5); } if (w.Contains("cafe")) ui.Coffee(true); if (w[0] == "talk" && !w.Contains("new") && !w.Contains("clip")) if (!w.Contains("find") && !w.Contains("steps") && !w.Contains("meio") && !w.Contains("mandou")) ui.SampleWay_(w); else ui.SampleTalk(w.Contains("chat") || w.Contains("half") || w.Contains("meio") || w.Contains("mandou"), w.Contains("find"), w.Contains("half") || w.Contains("meio") || w.Contains("mandou")); if (w.Contains("steps")) ui.SampleWalk(w.Contains("doing")); if (w.Contains("hear")) { ui.sampleVoice = ui.sampleKey = true; ui.diary.Setup.Ear = true; ui.sampleHeard = Lang.T("abre o youtube e pesquisa"); ui.MicLook(); } if (w.Contains("clip")) ui.SampleClips(System.IO.Path.Combine(System.IO.Path.GetTempPath(), Lang.T("recibo-farmacia.png"))); foreach (string how in new string[] { "pair", "ways", "teams", "zap", "zapqr", "phone", "door", "net", "net0", "netoff", "netaway" }) if (w.Contains(how)) ui.SamplePhones(how); if (w.Contains("xray")) { ui.startsOpen = ui.staged_ == "falha" || ui.staged_ == "vazio"; ui.MemoryPart("pc"); } if (w.Contains("plugs")) { ui.sampleLinks = SampleLinks(); ui.linkOpen = "x0"; } if (w.Contains("offer")) { string no; ui.offer = Plugs.Parse("{\"mcpServers\":{\"arquivos\":{\"command\":\"npx\",\"args\":[\"-y\",\"@modelcontextprotocol/server-filesystem\",\"C:\\\\Projetos\"]}}}", out no); } if (w.Contains("mouth")) { ui.sampleMouth = !w.Contains("get"); ui.diary.Setup.Voice = "real"; } if (w.Contains("voice")) { ui.sampleVoice = ui.sampleKey = true; ui.diary = Busy_(); ui.MicLook(); } foreach (string p in w) if (p.StartsWith("a=")) { ui.config.Areas = new List<string>(p.Substring(2).Split('+')); ui.config.Repair(); l.Write(ui.config, false); ui.Tabs_(); } if (w.Contains("empty") && w[0] == "tasks") { ui.diary.Goals.Clear(); ui.diary.Chores.Clear(); } if (w.Contains("empty")) { ui.netBlank = ui.camBlank = true; ui.lan = null; ui.cams = null; ui.shownNet = ui.shownCams = null; ui.ledger = new Ledger(); ui.routines.Clear(); ui.moved_.Clear(); } foreach (string p in w) if (p.StartsWith("m=")) ui.sampleMaker = p.Substring(2); else if (p.StartsWith("l=")) ui.sampleLocal = p.Substring(2); foreach (string p in new string[] { "assist", "agent", "areas", "links" }) if (w.Contains(p)) ui.Part(p); foreach (string x in w) if (x.StartsWith("say=")) { ui.Get<TextBox>("Ask").Text = x.Substring(4).Replace('_', ' '); ui.Get<Button>("Send").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); } if (w.Contains("quem")) ui.SampleWho(); foreach (string x in new string[] { "entendendo", "pensando", "respondendo", "parei", "naodeu" }) if (w[0] == "talk" && w.Contains(x)) ui.SampleHeed(x); if (w.Contains("meio") || w.Contains("mandou")) if (w[0] == "talk") ui.SampleHalf(w.Contains("mandou")); foreach (string x in w) if (x == "open") ui.Unfold_("*"); else if (x.StartsWith("open=")) ui.Unfold_(x.Substring(5)); if (w.Contains("gtasel")) ui.game = "gta-vi"; if (w.Contains("bfsel")) ui.game = "battlefield-6"; if (real != null) { ui.onDisk = Installed.All(c.Games, c.Refused); List<string> paths = new List<string>(); foreach (GameInfo g in b.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); ui.checks = Checkup.Run(paths); ui.eaters = Checkup.Heavy("bf6.exe"); } else if (!w.Contains("new")) { ui.checks = SampleChecks(); ui.eaters = SampleEaters(); } if (w.Contains("radeon")) { ui.gpuName = "Radeon RX 7600"; ui.noNvidia = true; } if (w.Contains("desktop")) ui.Desktop(); if (w.Contains("hours")) ui.shotHours = true; if (real != null) ui.Corrected(); if (w.Contains("ondisk")) { foreach (string n in new string[] { "Torre de Cinza II", "Arena Solar", "Lua Baixa" }) { Installed.Entry q = new Installed.Entry(); q.Game = new GameInfo(); q.Game.Name = n; q.Game.Path = "C:\\Jogos\\" + n + "\\jogo.exe"; ui.onDisk[Library.Slug(n)] = q; } } if (w.Contains("trouble")) { ui.faked = true; ui.Trouble(); } if (w.Contains("away")) ui.Awake(false); ui.mind.Nudge(new DateTime(2026, 12, 25, 23, 0, 0)); ui.speaking = w.Contains("tell"); if (w.Contains("versus")) { ui.chosen = b.Tests[0]; ui.other = b.Tests[1]; } if (w[0] == "hud") { c.Overlay = 0; foreach (string q in w) if (q.Length == 2 && q[0] == 'o') c.Overlay = q[1] - '0'; l.Write(c, false); ui.config = c; } foreach (string x in w) { if (x.StartsWith("h=")) ui.tall = int.Parse(x.Substring(2)); if (x.StartsWith("w=")) ui.broad = int.Parse(x.Substring(2)); if (x.StartsWith("x=")) { ui.GamePart(x.Substring(2)); ui.MemoryPart(x.Substring(2)); } } if (w.Contains("cost")) return ui.Cost(png); if (w.Contains("menu")) return ui.Menu_(png); if (w.Contains("walk")) return ui.Walk(png); ui.SampleParts(w); if (w.Contains("larguras")) return ui.Cuts_(png, new double[] { 900, 1100, 1320 }); ui.Render(png, w[0], scroll); return 0;
++                l.Write(c, false); l.WriteColors(f.Length == 3 ? f : new Rgb[] { f[0], f[0], f[0] }); new Application(); Area.Film = w[0] == "trial"; Ui ui = new Ui(l, w.Contains("light"), b); if (w.Contains("new") || none_ && (w[0] == "talk" || w[0] == "day" || w[0] == "now")) ui.diary = new Diary(); foreach (string x in w) if (x.StartsWith("tour=")) ui.touring = int.Parse(x.Substring(5)); if (w.Contains("all") && w[0] == "games") { ui.wholeShelf = true; ui.loading = true; ui.Get<ListBox>("ShelfKind").SelectedIndex = 1; ui.loading = false; if (w.Contains("lone")) ui.game = "portal-2"; } if (w.Contains("about")) ui.gamePart = "about"; ui.sampleOutside = w.Contains("fora"); if (w.Contains("about") && !ui.sampleOutside) ui.sampleSteam = "9999991"; /* the page of a game of Steam; "fora" is the one of a game from anywhere else */ if (w[0] == "loads" && w.Contains("um")) ui.loadDisk = "C:"; ui.SteamShot_(w); if (w.Contains("xbox")) ui.leaving = new Loads.Load { Name = "Mar de Vidro", Source = "Xbox", Size = 34L << 30, Disk = "D:" }; if (w.Contains("log")) ui.gamePart = "log"; if (w.Contains("rate")) { ui.rating = Gguf.Shelf_[3].Id; ui.stars_ = 4; ui.ratedFor.Add(Votes.Uses[1]); ui.rateWords = Lang.T("Exemplo de avaliação."); ui.sampleLocal = "using"; } foreach (string x in new string[] { "mouse", "mic" }) if (w[0] == "desk" && w.Contains(x)) ui.device = x; foreach (string x in new string[] { "edit", "macro", "lua", "none" }) if (w[0] == "desk" && w.Contains(x)) ui.deskShot = x; if (w.Contains("x2")) Ui.Fine = 2; foreach (string x in new string[] { "vazio", "lendo", "falha", "parado", "muitos", "lista", "conta", "semconta", "tudo", "um", "gravador", "desligado", "corte", "cortelendo", "cortefalha", "varios", "juntando", "semachar" }) if (w.Contains(x)) ui.staged_ = x; if (w.Contains("fila") || w.Contains("sozinha")) { ui.sampleBill = Ui.SampleBill(); ui.sampleLine = Ui.SampleLine(w.Contains("sozinha"), ui.sampleBill); } foreach (string x in w) if (x.StartsWith("seat=")) ui.seatOpen = ui.sampleLine.Seats()[int.Parse(x.Substring(5))].Key; if (w.Contains("bill")) { ui.sampleBill = Ui.SampleBill(); ui.diary.Setup.Tone = "pista"; } foreach (string x in w) if (x.StartsWith("cap=")) { ui.Open_(x.Substring(4)); } else if (x.StartsWith("find=")) { ui.Open_("mine"); ui.Get<TextBox>("Find").Text = x.Substring(5); } if (w.Contains("cafe")) ui.Coffee(true); if (w[0] == "talk" && !w.Contains("new") && !none_ && !w.Contains("clip")) if (!w.Contains("find") && !w.Contains("steps") && !w.Contains("meio") && !w.Contains("mandou")) ui.SampleWay_(w); else ui.SampleTalk(w.Contains("chat") || w.Contains("half") || w.Contains("meio") || w.Contains("mandou"), w.Contains("find"), w.Contains("half") || w.Contains("meio") || w.Contains("mandou")); if (w.Contains("steps")) ui.SampleWalk(w.Contains("doing")); if (w.Contains("hear")) { ui.sampleVoice = ui.sampleKey = true; ui.diary.Setup.Ear = true; ui.sampleHeard = Lang.T("abre o youtube e pesquisa"); ui.MicLook(); } if (w.Contains("clip")) ui.SampleClips(System.IO.Path.Combine(System.IO.Path.GetTempPath(), Lang.T("recibo-farmacia.png"))); foreach (string how in new string[] { "pair", "ways", "teams", "zap", "zapqr", "phone", "door", "net", "net0", "netoff", "netaway" }) if (w.Contains(how)) ui.SamplePhones(how); if (w.Contains("xray")) { ui.startsOpen = ui.staged_ == "falha" || ui.staged_ == "vazio"; ui.MemoryPart("pc"); } if (w.Contains("plugs")) { ui.sampleLinks = SampleLinks(); ui.linkOpen = "x0"; } if (w.Contains("offer")) { string no; ui.offer = Plugs.Parse("{\"mcpServers\":{\"arquivos\":{\"command\":\"npx\",\"args\":[\"-y\",\"@modelcontextprotocol/server-filesystem\",\"C:\\\\Projetos\"]}}}", out no); } if (w.Contains("mouth")) { ui.sampleMouth = !w.Contains("get"); ui.diary.Setup.Voice = "real"; } if (w.Contains("voice")) { ui.sampleVoice = ui.sampleKey = true; ui.diary = Busy_(); ui.MicLook(); } foreach (string p in w) if (p.StartsWith("a=")) { ui.config.Areas = new List<string>(p.Substring(2).Split('+')); ui.config.Repair(); l.Write(ui.config, false); ui.Tabs_(); } if (w.Contains("empty") && w[0] == "tasks") { ui.diary.Goals.Clear(); ui.diary.Chores.Clear(); } if (w.Contains("empty") || (w[0] == "cams" || w[0] == "net") && none_) { ui.netBlank = ui.camBlank = true; ui.lan = null; ui.cams = null; ui.shownNet = ui.shownCams = null; ui.ledger = new Ledger(); ui.routines.Clear(); ui.moved_.Clear(); } foreach (string p in w) if (p.StartsWith("m=")) ui.sampleMaker = p.Substring(2); else if (p.StartsWith("l=")) ui.sampleLocal = p.Substring(2); foreach (string p in new string[] { "assist", "agent", "areas", "links" }) if (w.Contains(p)) ui.Part(p); foreach (string x in w) if (x.StartsWith("say=")) { ui.Get<TextBox>("Ask").Text = x.Substring(4).Replace('_', ' '); ui.Get<Button>("Send").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); } if (w.Contains("quem")) ui.SampleWho(); foreach (string x in new string[] { "entendendo", "pensando", "respondendo", "parei", "naodeu" }) if (w[0] == "talk" && w.Contains(x)) ui.SampleHeed(x); if (w.Contains("meio") || w.Contains("mandou")) if (w[0] == "talk") ui.SampleHalf(w.Contains("mandou")); foreach (string x in w) if (x == "open") ui.Unfold_("*"); else if (x.StartsWith("open=")) ui.Unfold_(x.Substring(5)); if (w.Contains("gtasel")) ui.game = "gta-vi"; if (w.Contains("bfsel")) ui.game = "battlefield-6"; if (real != null) { ui.onDisk = Installed.All(c.Games, c.Refused); List<string> paths = new List<string>(); foreach (GameInfo g in b.Games.Values) if (g != null && g.Path != null) paths.Add(g.Path); ui.checks = Checkup.Run(paths); ui.eaters = Checkup.Heavy("bf6.exe"); } else if (!w.Contains("new")) { ui.checks = SampleChecks(); ui.eaters = SampleEaters(); } if (w.Contains("radeon")) { ui.gpuName = "Radeon RX 7600"; ui.noNvidia = true; } if (w.Contains("desktop")) ui.Desktop(); if (w.Contains("hours")) ui.shotHours = true; if (real != null) ui.Corrected(); if (w.Contains("ondisk")) { foreach (string n in new string[] { "Torre de Cinza II", "Arena Solar", "Lua Baixa" }) { Installed.Entry q = new Installed.Entry(); q.Game = new GameInfo(); q.Game.Name = n; q.Game.Path = "C:\\Jogos\\" + n + "\\jogo.exe"; ui.onDisk[Library.Slug(n)] = q; } } if (w.Contains("trouble")) { ui.faked = true; ui.Trouble(); } if (w.Contains("away")) ui.Awake(false); ui.mind.Nudge(new DateTime(2026, 12, 25, 23, 0, 0)); ui.speaking = w.Contains("tell"); if (w.Contains("versus")) { ui.chosen = b.Tests[0]; ui.other = b.Tests[1]; } if (w[0] == "hud") { c.Overlay = 0; foreach (string q in w) if (q.Length == 2 && q[0] == 'o') c.Overlay = q[1] - '0'; l.Write(c, false); ui.config = c; } foreach (string x in w) { if (x.StartsWith("h=")) ui.tall = int.Parse(x.Substring(2)); if (x.StartsWith("w=")) ui.broad = int.Parse(x.Substring(2)); if (x.StartsWith("x=")) { ui.GamePart(x.Substring(2)); ui.MemoryPart(x.Substring(2)); } } if (w.Contains("cost")) return ui.Cost(png); if (w.Contains("menu")) return ui.Menu_(png); if (w.Contains("walk")) return ui.Walk(png); ui.SampleParts(w); if (w.Contains("larguras")) return ui.Cuts_(png, new double[] { 900, 1100, 1320 }); ui.Render(png, w[0], scroll); return 0;
              }
          }
          /// The menu in a real window, outside the screen: how long the first and the second opening hold the window, and whether a tile told again loses something.
@@ -59,7 +68,7 @@ index 7b81770..c2b8c4b 100644
  
          /// What appears with the right button on the icon of the taskbar. It is not worth stopping the window for.
 diff --git a/src/CamsPage.cs b/src/CamsPage.cs
-index 64cbe75..818066a 100644
+index a2779b1..b608ad6 100644
 --- a/src/CamsPage.cs
 +++ b/src/CamsPage.cs
 @@ -164,8 +164,8 @@ namespace BoxBox
@@ -74,7 +83,7 @@ index 64cbe75..818066a 100644
          static BitmapSource SampleView(string id) { Only(); DrawingVisual v = new DrawingVisual(); using (DrawingContext d = v.RenderOpen()) { bool gate = id == "0a0a0a0a"; d.DrawRectangle(new SolidColorBrush(Color.FromRgb(38, 44, 54)), null, new Rect(0, 0, 640, 360)); d.DrawRectangle(new SolidColorBrush(Color.FromRgb(58, 62, 66)), null, new Rect(0, 210, 640, 150)); Pen bar = new Pen(new SolidColorBrush(Color.FromRgb(112, 118, 128)), 6); if (gate) for (int x = 210; x < 440; x += 26) d.DrawLine(bar, new Point(x, 90), new Point(x, 240)); else { d.DrawRectangle(new SolidColorBrush(Color.FromRgb(84, 74, 62)), null, new Rect(80, 120, 190, 110)); d.DrawEllipse(new SolidColorBrush(Color.FromRgb(56, 84, 60)), null, new Point(470, 150), 74, 66); } } RenderTargetBitmap b = new RenderTargetBitmap(640, 360, 96, 96, PixelFormats.Pbgra32); b.Render(v); b.Freeze(); return b; }
      }
 diff --git a/src/HomePage.cs b/src/HomePage.cs
-index 089f663..5180eb0 100644
+index 78f6434..7b8fb2a 100644
 --- a/src/HomePage.cs
 +++ b/src/HomePage.cs
 @@ -79,7 +79,7 @@ namespace BoxBox
@@ -87,7 +96,7 @@ index 089f663..5180eb0 100644
      }
  }
 diff --git a/src/LinksPage.cs b/src/LinksPage.cs
-index a7d2b6d..b45c960 100644
+index 171d562..6630b57 100644
 --- a/src/LinksPage.cs
 +++ b/src/LinksPage.cs
 @@ -172,7 +172,7 @@ namespace BoxBox
@@ -100,7 +109,7 @@ index a7d2b6d..b45c960 100644
              Roll kept = new Roll { Id = "r1", Agent = "x", State = staged_ == "um" ? "read" : staged_ == "parado" ? "bad" : "done", Note = staged_ == "parado" ? Lang.T("O agente não respondeu a tempo.") : null, More = staged_ == "muitos" }; string[] own = { Lang.T("Montar o cardápio de sexta"), Lang.T("Contar os sacos de farinha"), Lang.T("Traduzir as etiquetas"), Lang.T("Conferir as notas de compra"), Lang.T("Escolher o nome do bolo novo"), "" }; if (kept.State == "done") for (int i = 0; i < (staged_ == "muitos" ? 6 : 2); i++) kept.All.Add(new Bygone { Agent = "x", Key = "g" + i, Title = own[i], Cwd = i == 1 ? @"C:\Projetos\estoque" : @"C:\Projetos\padaria", At = i == 5 ? "" : Store.Stamp(Moment_.AddDays(-3 - i)), Bad = i == 1 ? Lang.T("Escolha uma pasta que exista neste computador.") : null }); sampleAir.Rolls.Add(kept);
          }
 diff --git a/src/Loads.cs b/src/Loads.cs
-index 43ae2c7..3362d8f 100644
+index 78900e3..d3186de 100644
 --- a/src/Loads.cs
 +++ b/src/Loads.cs
 @@ -282,7 +282,7 @@ namespace BoxBox
@@ -113,526 +122,20 @@ index 43ae2c7..3362d8f 100644
          /// The other states of the page: "vazio" with nothing installed, "parado" with nothing to do, "muitos" with a full shelf.
          static List<Loads.Load> SampleLoads(string state)
 diff --git a/src/MouseDeck.cs b/src/MouseDeck.cs
-index e15544e..3a5ef7a 100644
+index 12140fb..3a5ef7a 100644
 --- a/src/MouseDeck.cs
 +++ b/src/MouseDeck.cs
-@@ -1,257 +1,257 @@
--using System;
--using System.Collections.Generic;
--using System.IO;
--using System.Threading;
--using System.Windows;
--using System.Windows.Automation;
--using System.Windows.Controls;
--using System.Windows.Input;
--using System.Windows.Media;
--using Press = System.Windows.Input.Key;
--
--namespace BoxBox
--{
--    /// The window: what the person chooses for the mouse. At the top, whose choices are being changed: the ones for everything or the ones of one
--    /// program. Under it, the movement and the light on one side, and on the other each button, the macros and the memory of the mouse itself.
--    sealed partial class Ui
--    {
--        DeskBook desk = new DeskBook(); long deskSeen = -1; string scope = "", dutyKind, gamePick; int wiring; bool addingSheet, sureMemory, focusEditor, pactOpen, hubBusy, mouseOpen; Duty draft; Taper taper; Tape sketch; string sketchOld, macroNote; int sketchPace; double sketchAt; HubFile hub; DateTime ordered;
--        MouseSheet Choices { get { return scope == "" ? config.Mouse : desk.Of(scope) ?? config.Mouse; } }
--        bool Commanding { get { return config.Mouse != null && config.Mouse.On; } }
--        /// Reads the file of the programs and the macros again when it is not the one already seen.
--        void Leaf() { if (example) return; long at = DeskBook.Stamp(Folder); if (at != deskSeen) { deskSeen = at; desk = DeskBook.Read(Folder); } if (scope != "" && desk.Of(scope) == null) { scope = ""; Fold(); } }
--        void Note_(Action<DeskBook> change) { if (example) { change(desk); desk.Repair(); } else if (!DeskBook.Edit(Folder, change)) deskNote = Lang.T("O Windows não deixou guardar. Tente de novo."); deskSeen = example ? deskSeen : -1; Leaf(); }
--        /// One change in the choices that are open, wherever they are kept.
--        /// Choosing something is already asking Box Box to take care of the mouse: there is no switch to look for first.
--        void Put_(Action<MouseSheet> change) { deskNote = null; if (!Commanding) { config.Mouse.On = true; if (scope != "") Changed(false); } if (scope == "") { change(config.Mouse); config.Mouse.Repair(); Changed(false); } else { string app = scope; Note_(delegate(DeskBook b) { MouseSheet s = b.Of(app); if (s != null) change(s); }); } DeskFill(); }
--        void Fold() { wiring = 0; draft = null; dutyKind = null; }
--        static string ButtonName(int id) { switch (id) { case 0x52: return Lang.T("Clique do meio"); case 0x53: return Lang.T("Voltar"); case 0x56: return Lang.T("Avançar"); case 0xC3: return Lang.T("Botão de gestos"); case 0xC4: return Lang.T("Botão da roda"); case 0xFD: return Lang.T("Botão de sensibilidade"); default: return id < 0x50 ? Lang.T("Botão ") + id : Lang.T("Botão ") + id.ToString("X"); } }
--        /// What one button does with these choices, in the words of the page.
--        internal static string DutyOf(MouseSheet s, int id)
--        {
--            Duty d = s.For(id); if (d != null) return d.Say(); int now = s.Buttons != null && id <= s.Buttons.Count ? s.Buttons[id - 1] : id; if (now == 0) return Lang.T("Nada"); if (id >= 0x50) return Lang.T("De fábrica"); string plain = now <= 5 ? duty[now] : null; return now != id ? plain ?? Lang.T("Botão ") + now : plain == null ? Lang.T("De fábrica") : plain;
--        }
--        /// Puts a work on a button of these choices; false when that would leave the mouse without one of the two clicks. A plain click goes to the map of the mouse, which needs nobody.
--        internal static bool Assign(MouseSheet s, int id, string kind, Duty d, int count)
--        {
--            MouseSheet t = s.For("x", "x.exe"); foreach (MouseSheet x in new MouseSheet[] { t, s })
--            {
--                string key = id.ToString(); x.Duties.Remove(key); bool map = id <= count, own = kind == "" || kind == "none" || kind == "click" && d.Mode == 0; if (own && map) { List<int> l = new List<int>(); for (int i = 0; i < count; i++) l.Add(x.Buttons != null && i < x.Buttons.Count ? x.Buttons[i] : i + 1); l[id - 1] = kind == "" ? id : kind == "none" ? 0 : d.Key; bool plain = true; for (int i = 0; i < count; i++) plain &= l[i] == i + 1; if (!MouseWire.Safe(l)) return false; x.Buttons = plain ? null : l; }
--                else if (kind != "" && kind != "none") { if (!d.Fine) return false; x.Duties[key] = d; } if (!MouseWire.Safe(x.Plain(16))) return false;
--            }
--            return true;
--        }
--
--        void Pill(Button b, bool on) { if (on) b.SetResourceReference(Control.BackgroundProperty, "Chosen"); AutomationProperties.SetItemStatus(b, on ? Lang.T("Escolhido") : ""); }
--        FrameworkElement Under_(TextBlock t) { t.LineHeight = 19; t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 8, 0, 8); return t; }
--        static string Exe_(string path) { try { return Path.GetFileName(path).ToLowerInvariant(); } catch (ArgumentException) { return ""; } }
--        string Browse() { Microsoft.Win32.OpenFileDialog f = new Microsoft.Win32.OpenFileDialog(); f.Filter = Lang.T("Programas") + "|*.exe"; return f.ShowDialog(Window) == true ? f.FileName : null; }
--
--        // ---- whose choices these are
--        void ScopeBar(StackPanel to)
--        {
--            StackPanel all = new StackPanel(); Border card = Card_(all); card.Margin = new Thickness(0, 0, 0, 14); card.Padding = new Thickness(22, 14, 22, 8); to.Children.Add(card); string seen = null;
--            rows.Add(delegate
--            {
--                card.Visibility = If(HasMouse); string key = scope + "|" + addingSheet + "|" + mouseNow.Sheet + "|" + string.Join(",", desk.Sheets.ConvertAll<string>(delegate(MouseSheet s) { return s.App + s.Name; }).ToArray()); if (key == seen) return; seen = key; Glide.Clear(all); WrapPanel w = new WrapPanel(); all.Children.Add(w);
--                Action<string, string> add = delegate(string app, string name) { bool now = (mouseNow.Sheet ?? "") == app; Button b = Chip(name + (now ? Lang.T(" · em uso") : ""), delegate { scope = app; addingSheet = false; sureMemory = false; Fold(); DeskFill(); }); Pill(b, scope == app); w.Children.Add(b); };
--                add("", Lang.T("Em todos os programas")); foreach (MouseSheet s in desk.Sheets) add(s.App, s.Name); w.Children.Add(Chip(Lang.T("+ Perfil"), delegate { addingSheet = !addingSheet; DeskFill(); }));
--                if (addingSheet)
--                {
--                    ComboBox c = new ComboBox(); c.Width = 240; List<GameInfo> known = new List<GameInfo>(); foreach (GameInfo g in book.Games.Values) if (g != null && g.Path != null && g.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && desk.Of(Exe_(g.Path)) == null) known.Add(g); known.Sort(delegate(GameInfo a, GameInfo b) { int d = string.CompareOrdinal(b.Last ?? "", a.Last ?? ""); return d != 0 ? d : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase); }); foreach (GameInfo g in known) c.Items.Add(g.Name);
--                    Action<string, string> make = delegate(string name, string app) { if (app == "") return; MouseSheet fresh = config.Mouse.For(name, app); Note_(delegate(DeskBook b) { if (b.Of(app) == null) b.Sheets.Add(fresh); }); if (!Commanding) { config.Mouse.On = true; Changed(false); } scope = desk.Of(app) == null ? "" : app; addingSheet = false; Fold(); DeskFill(); };
--                    c.SelectionChanged += delegate { if (loading || c.SelectedIndex < 0) return; GameInfo g = known[c.SelectedIndex]; Window.Dispatcher.BeginInvoke(new Action(delegate { make(g.Name, Exe_(g.Path)); })); }; Button other = Act(Lang.T("Outro programa"), delegate { string f = example ? null : Browse(); if (f != null) make(Path.GetFileNameWithoutExtension(f), Exe_(f)); }); FrameworkElement row = Line(Lang.T("Perfil para qual programa?"), Lang.T("Começa igual ao de todos os programas e entra sozinho quando ele estiver na frente."), known.Count <= 6 ? (FrameworkElement)other : Side(c, other)); all.Children.Add(row); /* the last ones played are one press away */ WrapPanel near = new WrapPanel(); near.Margin = new Thickness(0, 0, 0, 6); for (int i = 0; i < known.Count && i < 6; i++) { GameInfo g = known[i]; near.Children.Add(Chip(g.Name, delegate { make(g.Name, Exe_(g.Path)); })); } all.Children.Add(near);
--                }
--                else if (scope != "")
--                {
--                    MouseSheet s = desk.Of(scope); if (s == null) return; Button gone = Drop_(Lang.T("Apagar o perfil ") + s.Name, delegate { string app = scope; Note_(delegate(DeskBook b) { b.Sheets.RemoveAll(delegate(MouseSheet x) { return x.App == app; }); }); scope = ""; Fold(); DeskFill(); }); all.Children.Add(Line(s.Name, Lang.T("Vale só com ") + s.App + Lang.T(" na frente. Ao sair dele, volta o de todos os programas."), gone));
--                }
--            });
--        }
--
--        // ---- how it moves
--        /// Reads what was typed in a field of resolutions; 0 when it is not a number.
--        internal static int Dots(string s) { int v; return int.TryParse((s ?? "").Replace(".", "").Replace(",", "").Trim(), out v) && v > 0 ? v : 0; }
--        void MotionBox()
--        {
--            CheckBox on = Switch(Lang.T("Box Box no comando do mouse"), "!" + Lang.T("Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era."), delegate { return Commanding; }, delegate(bool v) { config.Mouse.On = v; if (!v) { scope = ""; Fold(); } });
--            Func<int, int> near = delegate(int v) { MouseState s = mouseNow; return MouseWire.Near(v, s.Low, s.High, s.Step, s.Fixed); }; TextBox dpi = new TextBox(); dpi.Width = 84; dpi.MaxLength = 6; AutomationProperties.SetName(dpi, Lang.T("Sensibilidade em DPI"));
--            Action<int> plus = delegate(int v) { v = near(v); Put_(delegate(MouseSheet s) { if (s.Levels.Count == 0 && s.Dpi > 0) s.Levels.Add(s.Dpi); if (s.Levels.Count < 5 && !s.Levels.Contains(v)) s.Levels.Add(v); s.Dpi = v; }); }; Action typed = delegate { int v = Dots(dpi.Text); if (v == 0) { dpi.Focus(); return; } dpi.Text = ""; plus(v); }; dpi.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; typed(); } }; Button go = Act(Lang.T("Adicionar"), typed);
--            FrameworkElement dpiRow = DeskLive(Lang.T("Sensibilidade"), delegate { MouseState s = mouseNow; string range = s.Fixed != null && s.Fixed.Length > 0 ? Lang.T("Este mouse tem ") + s.Fixed.Length + Lang.T(" valores.") : s.High > 0 ? s.Low.ToString("#,0", Lang.Culture) + " – " + s.High.ToString("#,0", Lang.Culture) + " DPI." : ""; return (Choices.Levels.Count >= 5 ? Lang.T("Já são cinco. Tire uma para pôr outra. ") : Lang.T("Até cinco. ")) + range; }, Side(Hinted(dpi, "1600"), go));
--            WrapPanel levels = new WrapPanel(); levels.Margin = new Thickness(0, 10, 0, 3); string levelsFor = null; rows.Add(delegate
--            {
--                MouseSheet s = Choices; bool mine = (mouseNow.Sheet ?? "") == scope; string key = scope + "|" + s.Dpi + "|" + string.Join(",", s.Levels.ConvertAll<string>(delegate(int v) { return v.ToString(); }).ToArray()) + "|" + (mine ? mouseNow.Dpi : -1); dpi.IsEnabled = go.IsEnabled = s.Levels.Count < 5; if (key == levelsFor) return; levelsFor = key; Glide.Clear(levels);
--                if (s.Levels.Count == 0) { foreach (int x in new int[] { 400, 800, 1200, 1600, 3200 }) { int v = x; if (mouseNow.High > 0 && v > mouseNow.High) continue; Button b = Chip(v.ToString("#,0", Lang.Culture), delegate { plus(v); }); Pill(b, s.Dpi == v); levels.Children.Add(b); } return; }
--                foreach (int x in s.Levels) { int v = x; bool now = mine && mouseNow.Dpi == v; Button b = Chip(v.ToString("#,0", Lang.Culture), delegate { Put_(delegate(MouseSheet q) { q.Dpi = v; }); }), off = Tiny("\uE711", Lang.T("Tirar ") + v + " DPI", true, delegate { Put_(delegate(MouseSheet q) { q.Levels.Remove(v); if (q.Dpi == v) q.Dpi = q.Levels.Count > 0 ? q.Levels[0] : 0; }); }); b.ToolTip = Lang.T("Começar por esta"); Pill(b, now || !mine && s.Dpi == v); b.Margin = new Thickness(0, 0, 0, 7); off.Margin = new Thickness(0, 0, 9, 7); levels.Children.Add(b); levels.Children.Add(off); }
--            });
--            TextBlock hint = DeskWord(delegate { MouseSheet s = Choices; if (s.Levels.Count < 2) return null; foreach (Duty d in s.Duties.Values) if (d.Kind == "next" || d.Kind == "more" || d.Kind == "less") return null; return Lang.T("Para trocar com a mão no mouse, dê a um botão o trabalho Próxima sensibilidade."); });
--            TextBox aim = new TextBox(); aim.Width = 84; aim.MaxLength = 6; AutomationProperties.SetName(aim, Lang.T("Mira")); Action aimed = delegate { int v = Dots(aim.Text); Keyboard.ClearFocus(); Put_(delegate(MouseSheet s) { s.Aim = v == 0 ? 0 : near(v); }); }; aim.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; aimed(); } }; Button aimGo = Act(Lang.T("Usar"), aimed); rows.Add(delegate { if (!aim.IsKeyboardFocused) aim.Text = Choices.Aim > 0 ? Choices.Aim.ToString() : ""; });
--            FrameworkElement aimRow = DeskLive(Lang.T("Mira"), delegate { MouseSheet s = Choices; if (s.Aim == 0) return Lang.T("Outra sensibilidade só enquanto um botão estiver preso. Vazio desliga."); foreach (KeyValuePair<string, Duty> d in s.Duties) if (d.Value.Kind == "aim") return Lang.T("Enquanto segura: ") + Talk.Lower(ButtonName(int.Parse(d.Key))) + "."; return Lang.T("Falta dar a um botão o trabalho Mira enquanto segura."); }, Side(aim, aimGo));
--            ListBox rate = new ListBox(); rate.Style = (Style)Window.Resources["Segments"]; string ratesFor = null; rows.Add(delegate { int[] l = mouseNow.Rates ?? new int[0]; int now = Commanding && Choices.Rate > 0 ? Choices.Rate : mouseNow.Rate; string key = string.Join(",", Array.ConvertAll<int, string>(l, delegate(int v) { return v.ToString(); })); if (key != ratesFor) { ratesFor = key; rate.Items.Clear(); for (int i = l.Length - 1; i >= 0; i--) rate.Items.Add(new ListBoxItem { Content = Hz_(l[i]), Tag = l[i] }); } foreach (ListBoxItem i in rate.Items) i.IsSelected = (int)i.Tag == now; }); rate.SelectionChanged += delegate { ListBoxItem i = rate.SelectedItem as ListBoxItem; if (loading || i == null) return; int v = (int)i.Tag; Put_(delegate(MouseSheet s) { s.Rate = v; }); };
--            StackPanel sides = new StackPanel(); string sidesFor = null; rows.Add(delegate
--            {
--                sides.Visibility = If(screensNow.Count > 1); string key = scope + "|" + screensNow.Count; foreach (KeyValuePair<string, int> x in Choices.Screens) key += "|" + x.Key + x.Value; if (key == sidesFor) return; sidesFor = key; Glide.Clear(sides); sides.Children.Add(Line(Lang.T("Sensibilidade por tela"), Lang.T("Muda sozinha quando o ponteiro passa para a outra tela. Vazio usa a de cima."), new Border()));
--                foreach (KeyValuePair<string, string> x in screensNow) { string id = x.Key; int now; Choices.Screens.TryGetValue(id, out now); TextBox t = new TextBox(); t.Width = 84; t.MaxLength = 6; t.Text = now > 0 ? now.ToString() : ""; Action keep = delegate { int v = Dots(t.Text); Choices.Screens.TryGetValue(id, out now); if (v > 0) v = near(v); if (v == now) return; Put_(delegate(MouseSheet s) { if (v == 0) s.Screens.Remove(id); else s.Screens[id] = v; }); }; t.LostKeyboardFocus += delegate { Window.Dispatcher.BeginInvoke(keep); }; t.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Press.Enter) { e.Handled = true; keep(); } }; FrameworkElement field = Hinted(t, "DPI"); field.Width = 84; sides.Children.Add(Line(x.Value, null, field)); AutomationProperties.SetName(t, Lang.T("Sensibilidade em DPI") + ", " + x.Value); }
--            });
--            FrameworkElement rateRow = Line(Lang.T("Taxa de resposta"), Lang.T("Quantas vezes por segundo o mouse avisa onde está. Mais alta responde melhor e gasta mais bateria."), rate), back = Line(Lang.T("Desfazer as escolhas"), Lang.T("Sensibilidade, taxa, botões e luz deste perfil voltam ao que o mouse tinha."), Act(Lang.T("Desfazer"), delegate { Fold(); Put_(delegate(MouseSheet s) { s.Dpi = s.Rate = s.Aim = 0; s.Levels.Clear(); s.Buttons = null; s.Duties.Clear(); s.Second.Clear(); s.Screens.Clear(); s.Light = new MouseLight(); }); })); TextBlock trouble = DeskWord(delegate { return mouseNow.Trouble; });
--            Box(Lang.T("Movimento"), on, trouble, dpiRow, levels, hint, aimRow, sides, rateRow, back); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1];
--            rows.Add(delegate { box.Visibility = If(HasMouse); bool open = Commanding; rateRow.Visibility = If(mouseNow.Rates != null && mouseNow.Rates.Length > 1); MouseSheet s = Choices; back.Visibility = If(open && (s.Dpi > 0 || s.Rate > 0 || s.Aim > 0 || s.Buttons != null || s.Duties.Count > 0 || s.Screens.Count > 0 || s.Light.Mode != "")); });
--        }
--
--        // ---- its light
--        FrameworkElement Paints_(string name, Func<string> now, Action<string> set)
--        {
--            WrapPanel p = new WrapPanel(); List<Button> all = new List<Button>(); string[] inks = { "#FFC800", "#FF3B30", "#FF7AB8", "#A259FF", "#2F7BFF", "#4FD8FF", "#2EE08A", "#FFFFFF" }; foreach (string x in inks) { string c = x; Button b = new Button(); b.Template = Swatch; b.Width = b.Height = 28; b.Margin = new Thickness(0, 0, 2, 0); b.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(c)); b.ToolTip = c; AutomationProperties.SetName(b, name + ", " + c); b.Click += delegate { set(c); }; all.Add(b); p.Children.Add(b); }
--            TextBox t = new TextBox(); t.Width = 86; t.MaxLength = 7; t.Margin = new Thickness(6, 0, 0, 0); AutomationProperties.SetName(t, name + Lang.T(", código da cor")); t.TextChanged += delegate { Rgb c; if (loading || !t.IsKeyboardFocused || !Rgb.TryHex(t.Text, out c)) return; set(c.Hex()); }; p.Children.Add(t); rows.Add(delegate { string v = now() ?? ""; for (int i = 0; i < all.Count; i++) { if (string.Equals(inks[i], v, StringComparison.OrdinalIgnoreCase)) all[i].SetResourceReference(Control.BorderBrushProperty, "Text"); else all[i].BorderBrush = Brushes.Transparent; } if (!t.IsKeyboardFocused) t.Text = v; }); return p;
--        }
--        void LightBox()
--        {
--            string[] codes = { "", "fixed", "breath", "cycle", "off" }, names = { Lang.T("A do mouse"), Lang.T("Cor parada"), Lang.T("Respirando"), Lang.T("Passando pelas cores"), Lang.T("Apagada") }; List<string> can = new List<string>(); ComboBox mode = new ComboBox(); mode.Width = 200; string modesFor = null; rows.Add(delegate { string[] l = mouseNow.Lights ?? new string[0]; string key = string.Join(",", l); if (key != modesFor) { modesFor = key; can.Clear(); mode.Items.Clear(); for (int i = 0; i < codes.Length; i++) if (codes[i] == "" || codes[i] == "off" || Array.IndexOf(l, codes[i]) >= 0) { can.Add(codes[i]); mode.Items.Add(names[i]); } } mode.SelectedIndex = Math.Max(0, can.IndexOf(Choices.Light.Mode)); }); mode.SelectionChanged += delegate { if (loading || mode.SelectedIndex < 0) return; string m = can[mode.SelectedIndex]; Put_(delegate(MouseSheet s) { s.Light.Mode = m; }); };
--            Action<bool> was = after; after = delegate { }; FrameworkElement kind = Line(Lang.T("Luz do mouse"), Lang.T("Fica acesa pelo próprio mouse, sem gravar na memória dele."), mode), color = Line(Lang.T("Cor"), null, Paints_(Lang.T("Cor"), delegate { return Choices.Light.Color; }, delegate(string c) { Put_(delegate(MouseSheet s) { s.Light.Color = c; if (s.Light.Mode != "breath") s.Light.Mode = "fixed"; }); })), turn = Line(Lang.T("Tempo de uma volta"), null, Slide(1, 20, 1, " s", delegate { return Choices.Light.Period / 1000; }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Period = v * 1000; }); })), force = Line(Lang.T("Intensidade"), null, Slide(5, 100, 5, "%", delegate { return Choices.Light.Strength; }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Strength = v; }); }));
--            FrameworkElement wave = Line(Lang.T("Curva da respiração"), Lang.T("Como a luz sobe e desce em cada volta."), Options(new string[] { Lang.T("De fábrica"), Lang.T("Redonda"), Lang.T("Liga e apaga"), Lang.T("Reta"), Lang.T("Sobe e corta"), Lang.T("Barbatana"), Lang.T("Começa devagar") }, delegate { return Choices.Light.Curve; }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Curve = v; }); }));
--            int[] minutes = { 0, 1, 5, 10, 30 }; FrameworkElement rest = Line(Lang.T("Apagar sem uso"), Lang.T("Poupa a bateria. O tempo do mouse até dormir é dele, e só muda gravando na memória."), Options(new string[] { Lang.T("O mouse decide"), Lang.T("Em 1 minuto"), Lang.T("Em 5 minutos"), Lang.T("Em 10 minutos"), Lang.T("Em 30 minutos") }, delegate { return Math.Max(0, Array.IndexOf(minutes, Choices.Light.Rest)); }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Rest = minutes[v]; }); })); after = was; TextBlock same = DeskWord(delegate { return Shared ? Lang.T("Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.") : null; });
--            Box(Lang.T("Luz"), same, color, kind, turn, wave, force, rest); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; rows.Add(delegate { box.Visibility = If(HasMouse && mouseNow.Lights != null && mouseNow.Lights.Length > 0); string m = Choices.Light.Mode; color.Visibility = If(mouseNow.Lights == null || Array.IndexOf(mouseNow.Lights, "fixed") >= 0); wave.Visibility = If(m == "breath"); turn.Visibility = If(m == "breath" || m == "cycle"); force.Visibility = If(m == "breath" || m == "cycle"); rest.Visibility = If(m != "" && m != "off"); });
--        }
--        void PowerBox()
--        {
--            int[] at = { 10, 15, 20, 30 }; CheckBox low = Switch(Lang.T("Avisar com pouca bateria"), Lang.T("Uma vez no nível escolhido e outra em 5%. No jogo, aparece junto dos outros avisos."), delegate { return config.Mouse.Low; }, delegate(bool v) { config.Mouse.Low = v; }), full = Switch(Lang.T("Avisar quando carregar"), null, delegate { return config.Mouse.Full; }, delegate(bool v) { config.Mouse.Full = v; }); FrameworkElement level = Line(Lang.T("Nível do aviso"), null, Segments(new string[] { "10%", "15%", "20%", "30%" }, delegate { return Array.IndexOf(at, config.Mouse.LowAt); }, delegate(int v) { config.Mouse.LowAt = at[v]; }));
--            Box(Lang.T("Bateria"), low, level, full); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; rows.Add(delegate { box.Visibility = If(HasMouse && (mouseNow.Percent >= 0 || mouseNow.Millivolts > 0 || mouseNow.Power > 0)); level.Visibility = If(config.Mouse.Low); });
--        }
--
--        // ---- what each button does
--        /// Opens the choices of one button, from its line or from the drawing.
--        void Wire_(int id)
--        {
--            if (wiring == id) Fold(); else { wiring = id; Duty d = tier == 1 ? Choices.Second.ContainsKey(id.ToString()) ? Choices.For(id, true) : null : Choices.For(id); int now = Choices.Buttons != null && id <= Choices.Buttons.Count ? Choices.Buttons[id - 1] : id; draft = d == null ? new Duty { Kind = "click", Key = now >= 1 && now <= 5 ? now : 1 } : new Duty { Kind = d.Kind, Key = d.Key, Text = d.Text, Mode = d.Mode }; dutyKind = d != null ? d.Kind : tier == 1 ? "" : now == 0 ? "none" : now != id ? "click" : ""; focusEditor = true; } deskNote = null; DeskFill(); if (wiring == id && wired != null) { Border at = wired; Window.Dispatcher.BeginInvoke(new Action(delegate { at.BringIntoView(); }), System.Windows.Threading.DispatcherPriority.Loaded); }
--        }
--        /// What a work needs to be of any use is put there with it: a list of resolutions to go through, or the one of the aim.
--        internal static void Ready_(MouseSheet s, string kind, int now, Func<int, int> near)
--        {
--            int at = s.Dpi > 0 ? s.Dpi : now > 0 ? now : 800; if (kind == "aim" && s.Aim == 0) s.Aim = near(at / 2); if ((kind == "next" || kind == "more" || kind == "less") && s.Levels.Count < 2) { foreach (int v in new int[] { at, near(at / 2), near(at * 2) }) if (!s.Levels.Contains(v)) s.Levels.Add(v); if (s.Dpi == 0) s.Dpi = at; }
--        }
--        /// Puts a work in the second layer. False for the two clicks, which are the same in both, and for what makes no sense there.
--        internal static bool Under_(MouseSheet s, int id, string kind, Duty d) { if (kind == "") { s.Second.Remove(id.ToString()); return true; } if (kind == "none" || kind == "shift" || !d.Fine || s.Clicks(id) || s.For(id) != null && s.For(id).Kind == "shift") return false; s.Second[id.ToString()] = d; return true; }
--        /// Keeps a work in the button that is open. Nothing is closed when it could not be.
--        void Keep_(int id, int count, string k, Duty now)
--        {
--            Duty d = new Duty { Kind = k, Key = now.Key, Text = now.Text, Mode = now.Mode }; if (k != "" && k != "none" && !d.Fine) { deskNote = k == "key" ? Lang.T("Escolha a tecla antes de guardar.") : k == "text" ? Lang.T("Escreva o texto antes de guardar.") : k == "macro" ? Lang.T("Grave uma macro antes.") : Lang.T("Escolha o programa antes de guardar."); DeskFill(); return; }
--            MouseState m = mouseNow; Func<int, int> near = delegate(int v) { return m.High > 0 ? MouseWire.Near(v, m.Low, m.High, m.Step, m.Fixed) : v; }; if (tier == 1) { if (!Under_(Choices.For("x", "x.exe"), id, k, d)) { deskNote = Lang.T("Os dois cliques e o botão da segunda camada fazem o mesmo nas duas."); DeskFill(); return; } Fold(); Put_(delegate(MouseSheet s) { Under_(s, id, k, d); Ready_(s, k, m.Dpi, near); }); return; }
--            if (!Assign(Choices.For("x", "x.exe"), id, k, d, count)) { deskNote = Lang.T("Algum botão precisa continuar sendo o clique esquerdo, e outro o direito. Passe o clique para outro botão antes."); DeskFill(); return; } Fold(); Put_(delegate(MouseSheet s) { Assign(s, id, k, d, count); Ready_(s, k, m.Dpi, near); });
--        }
--        void ButtonBox()
--        {
--            StackPanel list = new StackPanel(); TextBlock note = DeskWord(delegate { return deskNote; }), about = DeskWord(delegate { return tier == 1 ? Lang.T("O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.") : Lang.T("Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto."); }); Box(Lang.T("Botões"), note, about, list); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; Dictionary<int, Border> lines = new Dictionary<int, Border>();
--            rows.Add(delegate
--            {
--                int[] ids = Ids_; box.Visibility = If(HasMouse && ids.Length > 0); if (ids.Length == 0) return; bool open = Commanding; about.Visibility = Visibility.Visible; MouseSheet sheet = open ? Choices : new MouseSheet(); int count = ids[0] < 0x50 ? ids.Length : 0; bool layered = sheet.Second.Count > 0; foreach (Duty d in sheet.Duties.Values) layered |= d.Kind == "shift"; if (!layered && tier == 1) { tier = 0; Fold(); } Func<int, string> does_ = delegate(int v) { return tier == 0 ? DutyOf(sheet, v) : sheet.Second.ContainsKey(v.ToString()) ? sheet.For(v, true).Say() : Lang.T("O mesmo da primeira"); };
--                string key = string.Join(",", Array.ConvertAll<int, string>(ids, delegate(int v) { return v.ToString(); })) + "|" + scope + "|" + wiring + "|" + dutyKind + "|" + allButtons + "|" + tier + layered + "|" + string.Join("|", Array.ConvertAll<int, string>(ids, delegate(int v) { return does_(v); })) + string.Join(",", desk.Macros.ConvertAll<string>(delegate(Tape t) { return t.Name; }).ToArray());
--                if (key != buttonsFor)
--                {
--                    buttonsFor = key; Glide.Clear(list); lines.Clear(); wired = null; int shown = 0; if (layered) { WrapPanel two = new WrapPanel(); two.Margin = new Thickness(0, 6, 0, 4); string[] of = { Lang.T("Normal"), Lang.T("Segunda camada") }; for (int i = 0; i < 2; i++) { int n = i; Button b = Chip(of[i], delegate { tier = n; Fold(); DeskFill(); }); Pill(b, tier == i); two.Children.Add(b); } list.Children.Add(two); } foreach (int x in ids)
--                    {
--                        int id = x; if (!allButtons && shown >= 6 && sheet.For(id) == null && !sheet.Second.ContainsKey(id.ToString()) && id != wiring) continue; shown++; Border b = new Border(); b.CornerRadius = new CornerRadius(10); b.Margin = new Thickness(-10, 1, -10, 1); b.Padding = new Thickness(10, 0, 10, 0); StackPanel inside = new StackPanel(); b.Child = inside; lines[id] = b; if (id == wiring) wired = b;
--                        Button change = Act(wiring == id ? Lang.T("Fechar") : Lang.T("Trocar"), delegate { Wire_(id); }); FrameworkElement line = Line(ButtonName(id), " ", change); TextBlock does = (TextBlock)((StackPanel)((Fit)line).Children[1]).Children[1]; does.Text = does_(id); AutomationProperties.SetName(change, change.Content + ": " + ButtonName(id)); line.Margin = new Thickness(0, 8, 0, 8); inside.Children.Add(line); if (wiring == id) Working_(inside, id, count); list.Children.Add(b);
--                    }
--                    if (shown < ids.Length || allButtons && ids.Length > 6) { Button more = Chip(allButtons ? Lang.T("Mostrar menos") : ids.Length - shown == 1 ? Lang.T("Mostrar o outro") : Lang.T("Mostrar os outros ") + (ids.Length - shown), delegate { allButtons = !allButtons; DeskFill(); }); more.Margin = new Thickness(0, 6, 0, 10); more.HorizontalAlignment = HorizontalAlignment.Left; list.Children.Add(more); }
--                }
--                foreach (KeyValuePair<int, Border> l in lines) if (mouseNow.Down != null && Array.IndexOf(mouseNow.Down, l.Key) >= 0) l.Value.SetResourceReference(Border.BackgroundProperty, "Chosen"); else if (l.Key == wiring) l.Value.SetResourceReference(Border.BackgroundProperty, "Fill"); else l.Value.Background = Brushes.Transparent;
--            });
--        }
--        /// The work of one button being chosen. What needs nothing more is kept at the first press; only a text and a repeated macro have something to fill in.
--        void Working_(StackPanel to, int id, int count)
--        {
--            StackPanel body = new StackPanel(); body.Margin = new Thickness(0, 0, 0, 12); to.Children.Add(body); Duty now = draft ?? new Duty(); string open = dutyKind ?? ""; Button first = null; WrapPanel quick = new WrapPanel(), more = new WrapPanel(); Action<FrameworkElement> put = delegate(FrameworkElement f) { f.Margin = new Thickness(0, 9, 0, 0); f.HorizontalAlignment = HorizontalAlignment.Left; body.Children.Add(f); }; Action<string> say = delegate(string s) { TextBlock t = Small(s); t.LineHeight = 20; t.TextWrapping = TextWrapping.Wrap; put(t); };
--            Action<string, string, int> one = delegate(string name, string kind, int key) { Button b = Chip(name, delegate { Keep_(id, count, kind, new Duty { Key = key }); }); Pill(b, open == kind && (kind != "click" || now.Key == key && now.Mode == 0)); if (first == null) first = b; quick.Children.Add(b); };
--            one(tier == 1 ? Lang.T("O mesmo da primeira") : Lang.T("De fábrica"), "", 0); for (int i = 1; i <= 5; i++) one(duty[i], "click", i); one(Lang.T("Próxima sensibilidade"), "next", 0); one(Lang.T("Subir a sensibilidade"), "more", 0); one(Lang.T("Descer a sensibilidade"), "less", 0); one(Lang.T("Mira enquanto segura"), "aim", 0); if (tier == 0) { one(Lang.T("Segunda camada enquanto segura"), "shift", 0); if (count > 0) one(Lang.T("Nada"), "none", 0); }
--            int[] vk = { 0xAF, 0xAE, 0xAD, 0xB3, 0xB0, 0xB1 }; for (int i = 0; i < vk.Length; i++) { int v = vk[i]; Button b = Chip(KeySay(v), delegate { Keep_(id, count, "key", new Duty { Key = v }); }); Pill(b, open == "key" && now.Key == v); quick.Children.Add(b); } body.Children.Add(quick);
--            string[] codes = { "key", "macro", "text", "open" }, names = { Lang.T("Tecla ou atalho"), "Macro", Lang.T("Escrever um texto"), Lang.T("Abrir um programa") }; for (int i = 0; i < codes.Length; i++) { string k = codes[i]; Button b = Chip(names[i] + "…", delegate { deskNote = null; if (k == "open") { string f = example ? null : Browse(); if (f != null) Keep_(id, count, k, new Duty { Text = f }); return; } dutyKind = k; draft = new Duty { Kind = k }; DeskFill(); }); Pill(b, open == k && !(k == "key" && Array.IndexOf(vk, now.Key) >= 0)); more.Children.Add(b); } more.Margin = new Thickness(0, 2, 0, 0); body.Children.Add(more);
--            string rule = Lang.T("Não funciona em jogo com anti-cheat. Nos outros, só depois do termo, em Macros."); switch (open)
--            {
--                case "click": if (count == 0 || now.Mode == 2) { put(Stay(now)); put(Act(Lang.T("Guardar"), delegate { Keep_(id, count, "click", now); })); } break;
--                case "key": put(AnyKey(delegate { return now.Key; }, delegate(int v) { now.Key = v; Keep_(id, count, "key", now); }, now.Key == 0)); { CheckBox stay = Stay(now); stay.Click += delegate { if (now.Key != 0) Keep_(id, count, "key", now); }; put(stay); } break;
--                case "macro": if (desk.Macros.Count == 0) { say(Lang.T("Nenhuma macro ainda. Grave uma em Macros, logo abaixo, e volte aqui.")); break; } { ListBox how = new ListBox(); how.Style = (Style)Window.Resources["Segments"]; foreach (string s in new string[] { Lang.T("Uma vez"), Lang.T("Enquanto segura"), Lang.T("Liga e desliga") }) how.Items.Add(new ListBoxItem { Content = s }); how.SelectedIndex = now.Mode; how.SelectionChanged += delegate { if (how.SelectedIndex >= 0) { now.Mode = how.SelectedIndex; if (!string.IsNullOrEmpty(now.Text)) Keep_(id, count, "macro", now); } }; put(how); WrapPanel all = new WrapPanel(); foreach (Tape t in desk.Macros) { string n = t.Name; Button b = Chip(n, delegate { now.Text = n; Keep_(id, count, "macro", now); }); Pill(b, n == now.Text); all.Children.Add(b); } put(all); say(rule); break; }
--                case "text": { TextBox t = new TextBox(); t.MaxLength = 500; t.AcceptsReturn = true; t.TextWrapping = TextWrapping.Wrap; t.MinHeight = 62; t.Text = now.Text ?? ""; t.TextChanged += delegate { now.Text = t.Text; }; AutomationProperties.SetName(t, Lang.T("Texto")); t.Margin = new Thickness(0, 9, 0, 0); body.Children.Add(t); say(Lang.T("Escrito onde estiver o cursor, sem senhas: fica guardado como texto neste computador. Dentro de jogo não funciona.")); Button keep = Act(Lang.T("Guardar"), delegate { Keep_(id, count, "text", now); }); keep.Style = (Style)Window.Resources["Primary"]; put(keep); if (now.Text == null) t.Loaded += delegate { t.Focus(); }; break; }
--                case "open": say(string.IsNullOrEmpty(now.Text) ? Lang.T("Nenhum escolhido.") : now.Text); break;
--            }
--            if (focusEditor) { focusEditor = false; Button at = first; Window.Dispatcher.BeginInvoke(new Action(delegate { at.Focus(); }), System.Windows.Threading.DispatcherPriority.Input); }
--        }
--        CheckBox Stay(Duty d) { CheckBox c = new CheckBox(); c.Content = Lang.T("Fica preso até o próximo toque"); c.IsChecked = d.Mode == 2; c.Click += delegate { d.Mode = c.IsChecked == true ? 2 : 0; }; return c; }
--        internal static string KeySay(int key) { switch (key) { case 0: return Lang.T("Escolher a tecla"); case 0xAF: return Lang.T("Volume +"); case 0xAE: return Lang.T("Volume −"); case 0xAD: return Lang.T("Mudo"); case 0xB3: return Lang.T("Tocar e pausar"); case 0xB0: return Lang.T("Próxima faixa"); case 0xB1: return Lang.T("Faixa anterior"); default: return Hud.Say(key); } }
--        /// Click and press. Unlike the shortcuts of the program, here one key alone is fine, and so is Ctrl or Shift by itself.
--        Button AnyKey(Func<int> now, Action<int> set, bool begin)
--        {
--            Button b = new Button(); b.MinWidth = 220; bool waiting = false; if (begin) b.Loaded += delegate { Window.Dispatcher.BeginInvoke(new Action(delegate { if (b.Focus()) { waiting = true; b.Content = Lang.T("Aperte a tecla"); } }), System.Windows.Threading.DispatcherPriority.Input); }; Action show = delegate { b.Content = waiting ? Lang.T("Aperte a tecla") : KeySay(now()); }; show(); b.Click += delegate { waiting = true; show(); }; b.LostKeyboardFocus += delegate { waiting = false; show(); }; Func<Press, bool> with = delegate(Press k) { return k == Press.LeftCtrl || k == Press.RightCtrl || k == Press.LeftShift || k == Press.RightShift || k == Press.LeftAlt || k == Press.RightAlt || k == Press.LWin || k == Press.RWin; };
--            b.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (!waiting) return; e.Handled = true; Press k = e.Key == Press.System ? e.SystemKey : e.Key; if (with(k)) return; ModifierKeys m = Keyboard.Modifiers; int more = ((m & ModifierKeys.Alt) != 0 ? 1 : 0) | ((m & ModifierKeys.Control) != 0 ? 2 : 0) | ((m & ModifierKeys.Shift) != 0 ? 4 : 0) | ((m & ModifierKeys.Windows) != 0 ? 8 : 0), v = KeyInterop.VirtualKeyFromKey(k); if (v < 8) return; waiting = false; set(more << 8 | v); show(); };
--            b.PreviewKeyUp += delegate(object o, KeyEventArgs e) { if (!waiting) return; e.Handled = true; Press k = e.Key == Press.System ? e.SystemKey : e.Key; if (!with(k)) return; waiting = false; set(k == Press.LeftCtrl || k == Press.RightCtrl ? 17 : k == Press.LeftShift || k == Press.RightShift ? 16 : k == Press.LeftAlt || k == Press.RightAlt ? 18 : 0x5B); show(); }; return b;
--        }
--
--        // ---- macros
--        internal static string StepSay(Beat b) { string[] c = { Lang.T("clique esquerdo"), Lang.T("clique direito"), Lang.T("clique do meio"), Lang.T("voltar"), Lang.T("avançar") }; int k = b.Kind == Beat.Down || b.Kind == Beat.Up ? (b.A & 0x1000) != 0 ? b.A & 255 : Doer.Key(b.A) : 0; return b.Kind == Beat.Down ? Lang.T("Aperta ") + KeySay(k) : b.Kind == Beat.Up ? Lang.T("Solta ") + KeySay(k) : b.Kind == Beat.Press ? Lang.T("Aperta ") + c[Math.Max(0, Math.Min(4, b.A))] : b.Kind == Beat.Loose ? Lang.T("Solta ") + c[Math.Max(0, Math.Min(4, b.A))] : b.Kind == Beat.Wheel ? b.A > 0 ? Lang.T("Roda para cima") : Lang.T("Roda para baixo") : ""; }
--        void EndTape(bool cut) { Taper t = taper; if (t == null) return; taper = null; List<Beat> l = DeskBook.Neat(t.Result(new int[0]), 0, cut); t.Dispose(); if (l.Count == 0) macroNote = Lang.T("Nada foi gravado. Clique em Gravar e aperte as teclas."); else { macroNote = null; sketch = new Tape { Name = "", Key = "mesa", Time = Store.Stamp(DateTime.Now), Beats = l }; sketchOld = null; sketchPace = 0; sketchAt = 0; } DeskFill(); }
--        void MacroBox()
--        {
--            StackPanel list = new StackPanel(), pact = new StackPanel(); TextBlock note = DeskWord(delegate { return macroNote; }); Box("Macros", note, list, pact); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; string seen = null, asked = null;
--            rows.Add(delegate
--            {
--                box.Visibility = If(HasMouse); string key = (taper != null) + "|" + (sketch == null ? "" : sketch.GetHashCode() + "/" + sketch.Raw.Count) + "|" + string.Join(",", desk.Macros.ConvertAll<string>(delegate(Tape t) { return t.Name + t.Ms; }).ToArray()); if (key == seen) return; seen = key; Glide.Clear(list);
--                if (taper != null) { StackPanel s = new StackPanel(); s.Focusable = true; s.FocusVisualStyle = null; TextBlock t = new TextBlock(); t.Text = Lang.T("Gravando. Aperte as teclas e os botões, com o tempo que quiser."); t.TextWrapping = TextWrapping.Wrap; t.FontWeight = FontWeights.SemiBold; s.Children.Add(t); s.Children.Add(Under_(Small(Lang.T("Só enquanto esta janela estiver na frente. Não digite senhas.")))); Button end = Act(Lang.T("Terminar"), delegate { EndTape(true); }); end.Focusable = false; end.HorizontalAlignment = HorizontalAlignment.Left; end.Margin = new Thickness(0, 0, 0, 12); s.Children.Add(end); s.PreviewKeyDown += delegate(object o, KeyEventArgs e) { e.Handled = true; }; s.PreviewKeyUp += delegate(object o, KeyEventArgs e) { e.Handled = true; }; list.Children.Add(s); Window.Dispatcher.BeginInvoke(new Action(delegate { s.Focus(); }), System.Windows.Threading.DispatcherPriority.Input); return; }
--                if (sketch != null) { Sketch(list); return; }
--                if (desk.Macros.Count == 0) list.Children.Add(Nothing("\uE765", Lang.T("Nenhuma macro ainda"), Lang.T("Grave uma sequência de teclas e cliques e ponha num botão do mouse. Os tempos ficam como você fez, e dá para mudar cada um.")));
--                foreach (Tape x in desk.Macros) { Tape t = x; if (list.Children.Count > 0) list.Children.Add(Rule()); Button edit = Act(Lang.T("Editar"), delegate { sketch = new Tape { Name = t.Name, Key = "mesa", Time = t.Time, Beats = new List<Beat>(t.Beats) }; sketchOld = t.Name; sketchPace = 0; sketchAt = 0; macroNote = null; DeskFill(); }), gone = Drop_(Lang.T("Apagar a macro ") + t.Name, delegate { Note_(delegate(DeskBook b) { b.Macros.RemoveAll(delegate(Tape y) { return y.Name == t.Name; }); }); DeskFill(); }); list.Children.Add(Line(t.Name, "!" + t.Beats.Count + Lang.T(" passos, ") + (t.Ms / 1000.0).ToString("0.0", Lang.Culture) + " s", Side(edit, gone))); }
--                Button go = Act(Lang.T("Gravar uma macro"), delegate { if (example) return; macroNote = null; Fold(); Taper r = new Taper(delegate { return Window.IsActive; }, delegate { return null; }, true); r.Ended = delegate(string why) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (taper == r) EndTape(false); })); }; taper = r; DeskFill(); }); go.HorizontalAlignment = HorizontalAlignment.Left; go.Margin = new Thickness(0, 6, 0, 12); list.Children.Add(go);
--            });
--            rows.Add(delegate
--            {
--                pact.Visibility = If(desk.Macros.Count > 0 && sketch == null && taper == null); if (pact.Visibility != Visibility.Visible) return; Plays m = example ? plays ?? (plays = SamplePlays()) : Plays.Read(Folder); string key = pactOpen + "|" + gamePick + "|" + string.Join(",", new List<string>(m.Agreed.Keys).ToArray()) + "|" + book.Games.Count; if (key == asked) return; asked = key; Glide.Clear(pact);
+@@ -203,7 +203,7 @@ namespace BoxBox
+             rows.Add(delegate
+             {
+                 pact.Visibility = If(desk.Macros.Count > 0 && sketch == null && taper == null); if (pact.Visibility != Visibility.Visible) return; Plays m = example ? plays ?? (plays = SamplePlays()) : Plays.Read(Folder); string key = pactOpen + "|" + gamePick + "|" + string.Join(",", new List<string>(m.Agreed.Keys).ToArray()) + "|" + book.Games.Count; if (key == asked) return; asked = key; Glide.Clear(pact);
 -                Button ask = Act(pactOpen ? Lang.T("Fechar") : Lang.T("Liberar um jogo"), delegate { pactOpen = !pactOpen; gamePick = null; DeskFill(); }); List<string> done = new List<string>(); foreach (string k in m.Agreed.Keys) done.Add(example ? "GTA VI" : Of(k).Name); pact.Children.Add(Line(Lang.T("Macros dentro de jogos"), "!" + (done.Count == 0 ? Lang.T("Nenhum jogo liberado. Com anti-cheat, nunca.") : Lang.T("Só offline em ") + Talk.List(done) + Lang.T(". Com anti-cheat, nunca.")), ask)); if (!pactOpen) return;
--                List<string> keys = new List<string>(); ComboBox c = new ComboBox(); c.Width = 260; c.HorizontalAlignment = HorizontalAlignment.Left; foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null && !m.Agreed.ContainsKey(g.Key)) keys.Add(g.Key); keys.Sort(delegate(string a, string b) { return string.Compare(book.Games[a].Name, book.Games[b].Name, StringComparison.CurrentCultureIgnoreCase); }); foreach (string k in keys) c.Items.Add(book.Games[k].Name); c.SelectedIndex = gamePick == null ? -1 : keys.IndexOf(gamePick); AutomationProperties.SetName(c, Lang.T("Jogo")); c.SelectionChanged += delegate { if (c.SelectedIndex < 0) return; string k = keys[c.SelectedIndex]; if (k != gamePick) { gamePick = k; Window.Dispatcher.BeginInvoke(new Action(DeskFill)); } }; pact.Children.Add(c); if (gamePick == null || !keys.Contains(gamePick)) { pact.Children.Add(Under_(Small(keys.Count == 0 ? Lang.T("Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.") : Lang.T("Escolha o jogo.")))); return; }
--                GameInfo chosenGame = book.Games[gamePick]; string pick = gamePick, no = example ? null : Shield.Why(chosenGame.Path, chosenGame.Name); pact.Children.Add(Under_(Small(no ?? Plays.Terms))); if (no != null) return; Button yes = Act(Lang.T("Concordo"), delegate { if (example) m.Agreed[pick] = "2026-12-24 20:00:00"; else Plays.Edit(Folder, delegate(Plays p) { p.Agreed[pick] = Store.Stamp(DateTime.Now); }); pactOpen = false; gamePick = null; DeskFill(); }), never = Act(Lang.T("Não"), delegate { pactOpen = false; gamePick = null; DeskFill(); }); FrameworkElement two = Side(yes, never); two.Margin = new Thickness(0, 0, 0, 12); pact.Children.Add(two);
--            });
--        }
--        /// The macro that was just recorded, or an old one: its name, each step and how long to wait before it.
--        void Sketch(StackPanel to)
--        {
--            Tape t = sketch; TextBox name = new TextBox(); name.MaxLength = 60; name.Text = t.Name; name.TextChanged += delegate { t.Name = name.Text; }; AutomationProperties.SetName(name, Lang.T("Nome da macro")); FrameworkElement field = Hinted(name, Lang.T("Nome da macro")); field.Margin = new Thickness(0, 4, 0, 10); to.Children.Add(field); Action<List<Beat>> set = delegate(List<Beat> l) { sketch = new Tape { Name = t.Name, Key = "mesa", Time = t.Time, Beats = l }; DeskFill(); };
--            TextBox pace = new TextBox(); pace.Width = 64; pace.MaxLength = 5; pace.Text = sketchPace > 0 ? sketchPace.ToString() : ""; Action even = delegate { int v = Dots(pace.Text); if (v == 0) { pace.Focus(); return; } sketchPace = Math.Min(5000, v); set(DeskBook.Neat(t.Beats, sketchPace, false)); }; pace.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Press.Enter) { e.Handled = true; even(); } }; to.Children.Add(Line(Lang.T("Mesma espera em todos"), Lang.T("Em milésimos de segundo. Vazio deixa como você gravou."), Side(pace, Act(Lang.T("Aplicar"), even)))); to.Children.Add(Rule());
--            StackPanel steps = new StackPanel(); for (int i = 0; i < t.Beats.Count && i < 120; i++)
--            {
--                int n = i; Beat b = t.Beats[i]; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 3, 8, 3); Button gone = Tiny("\uE711", Lang.T("Tirar: ") + StepSay(b), t.Beats.Count > 2, delegate { set(DeskBook.Without(t.Beats, n)); }); DockPanel.SetDock(gone, Dock.Right); d.Children.Add(gone);
--                if (n > 0) { TextBlock ms = Small("ms"); ms.VerticalAlignment = VerticalAlignment.Center; ms.Margin = new Thickness(5, 0, 6, 0); DockPanel.SetDock(ms, Dock.Right); d.Children.Add(ms); TextBox w = new TextBox(); w.Width = 62; w.MaxLength = 5; string had = (b.At - t.Beats[n - 1].At).ToString(); w.Text = had; AutomationProperties.SetName(w, Lang.T("Espera antes de: ") + StepSay(b)); Action keepWait = delegate { int v; if (w.Text == had || !int.TryParse(w.Text, out v)) return; had = w.Text; t.Beats = DeskBook.Wait(t.Beats, n, v); /* only this wait: the row stays where it is, and so does the button that was being clicked */ }; w.LostKeyboardFocus += delegate { keepWait(); }; w.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Press.Enter) { e.Handled = true; keepWait(); } }; DockPanel.SetDock(w, Dock.Right); d.Children.Add(w); }
--                TextBlock what = new TextBlock(); what.Text = (n + 1) + ". " + StepSay(b); what.VerticalAlignment = VerticalAlignment.Center; what.TextTrimming = TextTrimming.CharacterEllipsis; d.Children.Add(what); steps.Children.Add(d);
--            }
--            if (t.Beats.Count > 120) steps.Children.Add(Under_(Small(Lang.T("Mais ") + (t.Beats.Count - 120) + Lang.T(" passos, guardados do jeito que você gravou.")))); ScrollViewer v_ = new ScrollViewer(); v_.MaxHeight = 280; v_.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; v_.Content = steps; v_.Focusable = false; v_.Loaded += delegate { v_.ScrollToVerticalOffset(sketchAt); }; v_.ScrollChanged += delegate(object o, ScrollChangedEventArgs e) { if (v_.IsLoaded && e.VerticalChange != 0) sketchAt = v_.VerticalOffset; }; to.Children.Add(v_);
--            Button keep = Act(Lang.T("Guardar"), delegate
--            {
--                string call = t.Name.Trim(), old = sketchOld; if (call == "") { macroNote = Lang.T("Dê um nome para a macro."); DeskFill(); name.Focus(); return; } if (!string.Equals(call, old, StringComparison.CurrentCultureIgnoreCase) && desk.Macro(call) != null) { macroNote = Lang.T("Já existe uma macro com esse nome."); DeskFill(); name.Focus(); return; } if (t.Beats.Count > DeskBook.Beats_ || t.Ms > DeskBook.Longest) { macroNote = Lang.T("Passou do limite de um minuto ou 600 passos. Tire alguns passos ou diminua as esperas."); DeskFill(); return; }
--                Tape done = new Tape { Name = call, Key = "mesa", Time = t.Time, Beats = t.Beats }; Action<MouseSheet> rename = delegate(MouseSheet s) { foreach (Dictionary<string, Duty> all in new Dictionary<string, Duty>[] { s.Duties, s.Second }) foreach (Duty d in all.Values) if (d.Kind == "macro" && d.Text == old) d.Text = call; }; Note_(delegate(DeskBook b) { b.Macros.RemoveAll(delegate(Tape y) { return old != null && y.Name == old; }); b.Macros.Add(done); if (old != null && old != call) foreach (MouseSheet s in b.Sheets) rename(s); }); if (old != null && old != call) { rename(config.Mouse); Changed(false); } sketch = null; macroNote = null; DeskFill();
--            }); keep.Style = (Style)Window.Resources["Primary"]; FrameworkElement ends = Side(keep, Act(Lang.T("Descartar"), delegate { sketch = null; macroNote = null; DeskFill(); })); ends.Margin = new Thickness(0, 12, 0, 12); to.Children.Add(ends);
--        }
--
--        // ---- the memory of the mouse
--        void MemoryBox()
--        {
--            FrameworkElement ask = Line(Lang.T("Gravar no mouse"), Lang.T("As escolhas de todos os programas passam a valer em qualquer computador, mesmo sem o Box Box. Antes, guardo uma cópia do que o mouse tem."), Act(Lang.T("Gravar", "save"), delegate { sureMemory = true; DeskFill(); })); CheckBox with = Switch(Lang.T("Levar as macros"), "!" + Lang.T("Gravada no mouse, a macro roda em qualquer jogo e o Box Box não consegue impedir. Em partida online isso é trapaça e pode banir a sua conta. Ligar é concordar em usar só offline."), delegate { return desk.Agreed != null; }, delegate(bool v) { Note_(delegate(DeskBook b) { b.Agreed = v ? Store.Stamp(DateTime.Now) : null; }); });
--            Action<string> order = delegate(string what) { sureMemory = false; ordered = DateTime.UtcNow; if (!example && deskBoard != null) deskBoard.Order(what); DeskFill(); }; Button yes = Act(Lang.T("Gravar agora"), delegate { order("save"); }); yes.Style = (Style)Window.Resources["Primary"]; FrameworkElement sure = Line(Lang.T("Não desligue o mouse"), Lang.T("Leva alguns segundos. Texto, abrir programa e os perfis de cada programa continuam só com o Box Box aberto."), Side(yes, Act(Lang.T("Deixar"), delegate { sureMemory = false; DeskFill(); }))), undo = Line(Lang.T("Devolver o que o mouse tinha"), Lang.T("Volta cada parte da memória ao que era antes da primeira gravação."), Act(Lang.T("Devolver"), delegate { order("undo"); })); TextBlock said = DeskWord(delegate { return (DateTime.UtcNow - ordered).TotalSeconds < 2 ? Lang.T("Falando com o mouse…") : mouseNow.Said; });
--            Box(Lang.T("Memória do mouse"), said, ask, with, sure, undo); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; rows.Add(delegate { box.Visibility = If(HasMouse && mouseNow.Memory); ask.Visibility = If(!sureMemory); with.Visibility = If(sureMemory && desk.Macros.Count > 0); sure.Visibility = If(sureMemory); undo.Visibility = If(mouseNow.Kept && !sureMemory); });
--        }
--
--        // ---- what came from the other program, and the other things of the same maker
--        /// Everything that was found becomes the choice; what the person had for other programs stays.
--        internal static void Bring(HubFile h, MouseSetup mine, DeskBook b)
--        {
--            foreach (Tape t in h.Macros) { Tape x = t; if (b.Macro(x.Name) == null) b.Macros.Add(x); } foreach (MouseSheet s in h.Sheets) { MouseSheet x = s; b.Sheets.RemoveAll(delegate(MouseSheet y) { return y.App == x.App; }); b.Sheets.Add(x); } MouseSheet c = h.Common; if (c == null) return; mine.On = true; mine.Dpi = c.Dpi; mine.Rate = c.Rate; mine.Levels = new List<int>(c.Levels); mine.Aim = c.Aim; mine.Buttons = c.Buttons; mine.Duties = new Dictionary<string, Duty>(c.Duties); mine.Second = new Dictionary<string, Duty>(c.Second); mine.Light = c.Light.Copy(); mine.Repair();
--        }
--        bool hubSeen;
--        void HubBox()
--        {
--            Action look = delegate { if (example || hubBusy) return; hubBusy = true; hub = null; DeskFill(); Behind_(delegate { HubFile h = HubFile.Read(HubFile.Place); Window.Dispatcher.BeginInvoke(new Action(delegate { hubBusy = false; hub = h; DeskFill(); })); }, delegate(string say) { hubBusy = false; hub = new HubFile { Problem = say }; DeskFill(); }); }; Action done = delegate { hub = null; if (!example) Unasked.Got(Folder, "ghub", "visto", DateTime.Now); };
--            Button read = Act(Lang.T("Ler"), look); FrameworkElement ask = DeskLive(Lang.T("Trazer do G HUB"), delegate { return hub == null ? hubBusy ? Lang.T("Lendo…") : Lang.T("Sensibilidades, botões, macros e luz que você já tinha. O arquivo dele só é lido.") : hub.Problem ?? hub.Say(); }, read);
--            Button use = Act(Lang.T("Usar estas escolhas"), delegate { HubFile h = hub; done(); scope = ""; Fold(); Note_(delegate(DeskBook b) { Bring(h, config.Mouse, b); }); Changed(false); DeskFill(); }); use.Style = (Style)Window.Resources["Primary"]; FrameworkElement two = Side(use, Act(Lang.T("Deixar"), delegate { done(); DeskFill(); })); two.Margin = new Thickness(0, 10, 0, 12); Box("Logitech G HUB", ask, two); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; bool there = !example && HubFile.Here; rows.Add(delegate { box.Visibility = If(HasMouse && (there || example && desk.Macros.Count > 0)); read.Visibility = If(!hubBusy && (hub == null || hub.Problem != null)); if (!hubSeen && there && HasMouse && page == "desk") { hubSeen = true; if (Unasked.Get(Folder, "ghub").Data == null) Window.Dispatcher.BeginInvoke(look); } /* read once by itself, until the person answers what to do with it */ two.Visibility = If(hub != null && hub.Problem == null && (hub.Common != null || hub.Sheets.Count > 0)); });
--        }
--        internal static string GearKind(int k) { switch (k) { case 0: return Lang.T("Teclado"); case 1: return Lang.T("Controle remoto"); case 2: return Lang.T("Teclado numérico"); case 3: return "Mouse"; case 4: return "Touchpad"; case 5: return "Trackball"; case 6: return Lang.T("Apresentador"); case 7: return Lang.T("Receptor"); case 8: return Lang.T("Fone com microfone"); default: return Lang.T("Aparelho"); } }
--        void OthersBox()
--        {
--            StackPanel list = new StackPanel(); Box(Lang.T("Outros aparelhos Logitech"), list); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; string seen = null; rows.Add(delegate { Gear[] all = mouseNow.Others ?? new Gear[0]; box.Visibility = If(all.Length > 0); string key = Ai.Js().Serialize(all); if (key == seen) return; seen = key; Glide.Clear(list); foreach (Gear g in all) { if (list.Children.Count > 0) list.Children.Add(Rule()); string more = g.Lights != null && g.Lights.Length > 0 ? Lang.T(". Acompanha a cor do teclado") : ""; list.Children.Add(Line(g.Name, "!" + GearKind(g.Kind) + more, Tag(g.Percent >= 0 ? g.Percent + "%" + (g.Power == 1 ? Lang.T(", carregando") : "") : Lang.T("Ligado")))); } });
--        }
--    }
--}
-+using System;
-+using System.Collections.Generic;
-+using System.IO;
-+using System.Threading;
-+using System.Windows;
-+using System.Windows.Automation;
-+using System.Windows.Controls;
-+using System.Windows.Input;
-+using System.Windows.Media;
-+using Press = System.Windows.Input.Key;
-+
-+namespace BoxBox
-+{
-+    /// The window: what the person chooses for the mouse. At the top, whose choices are being changed: the ones for everything or the ones of one
-+    /// program. Under it, the movement and the light on one side, and on the other each button, the macros and the memory of the mouse itself.
-+    sealed partial class Ui
-+    {
-+        DeskBook desk = new DeskBook(); long deskSeen = -1; string scope = "", dutyKind, gamePick; int wiring; bool addingSheet, sureMemory, focusEditor, pactOpen, hubBusy, mouseOpen; Duty draft; Taper taper; Tape sketch; string sketchOld, macroNote; int sketchPace; double sketchAt; HubFile hub; DateTime ordered;
-+        MouseSheet Choices { get { return scope == "" ? config.Mouse : desk.Of(scope) ?? config.Mouse; } }
-+        bool Commanding { get { return config.Mouse != null && config.Mouse.On; } }
-+        /// Reads the file of the programs and the macros again when it is not the one already seen.
-+        void Leaf() { if (example) return; long at = DeskBook.Stamp(Folder); if (at != deskSeen) { deskSeen = at; desk = DeskBook.Read(Folder); } if (scope != "" && desk.Of(scope) == null) { scope = ""; Fold(); } }
-+        void Note_(Action<DeskBook> change) { if (example) { change(desk); desk.Repair(); } else if (!DeskBook.Edit(Folder, change)) deskNote = Lang.T("O Windows não deixou guardar. Tente de novo."); deskSeen = example ? deskSeen : -1; Leaf(); }
-+        /// One change in the choices that are open, wherever they are kept.
-+        /// Choosing something is already asking Box Box to take care of the mouse: there is no switch to look for first.
-+        void Put_(Action<MouseSheet> change) { deskNote = null; if (!Commanding) { config.Mouse.On = true; if (scope != "") Changed(false); } if (scope == "") { change(config.Mouse); config.Mouse.Repair(); Changed(false); } else { string app = scope; Note_(delegate(DeskBook b) { MouseSheet s = b.Of(app); if (s != null) change(s); }); } DeskFill(); }
-+        void Fold() { wiring = 0; draft = null; dutyKind = null; }
-+        static string ButtonName(int id) { switch (id) { case 0x52: return Lang.T("Clique do meio"); case 0x53: return Lang.T("Voltar"); case 0x56: return Lang.T("Avançar"); case 0xC3: return Lang.T("Botão de gestos"); case 0xC4: return Lang.T("Botão da roda"); case 0xFD: return Lang.T("Botão de sensibilidade"); default: return id < 0x50 ? Lang.T("Botão ") + id : Lang.T("Botão ") + id.ToString("X"); } }
-+        /// What one button does with these choices, in the words of the page.
-+        internal static string DutyOf(MouseSheet s, int id)
-+        {
-+            Duty d = s.For(id); if (d != null) return d.Say(); int now = s.Buttons != null && id <= s.Buttons.Count ? s.Buttons[id - 1] : id; if (now == 0) return Lang.T("Nada"); if (id >= 0x50) return Lang.T("De fábrica"); string plain = now <= 5 ? duty[now] : null; return now != id ? plain ?? Lang.T("Botão ") + now : plain == null ? Lang.T("De fábrica") : plain;
-+        }
-+        /// Puts a work on a button of these choices; false when that would leave the mouse without one of the two clicks. A plain click goes to the map of the mouse, which needs nobody.
-+        internal static bool Assign(MouseSheet s, int id, string kind, Duty d, int count)
-+        {
-+            MouseSheet t = s.For("x", "x.exe"); foreach (MouseSheet x in new MouseSheet[] { t, s })
-+            {
-+                string key = id.ToString(); x.Duties.Remove(key); bool map = id <= count, own = kind == "" || kind == "none" || kind == "click" && d.Mode == 0; if (own && map) { List<int> l = new List<int>(); for (int i = 0; i < count; i++) l.Add(x.Buttons != null && i < x.Buttons.Count ? x.Buttons[i] : i + 1); l[id - 1] = kind == "" ? id : kind == "none" ? 0 : d.Key; bool plain = true; for (int i = 0; i < count; i++) plain &= l[i] == i + 1; if (!MouseWire.Safe(l)) return false; x.Buttons = plain ? null : l; }
-+                else if (kind != "" && kind != "none") { if (!d.Fine) return false; x.Duties[key] = d; } if (!MouseWire.Safe(x.Plain(16))) return false;
-+            }
-+            return true;
-+        }
-+
-+        void Pill(Button b, bool on) { if (on) b.SetResourceReference(Control.BackgroundProperty, "Chosen"); AutomationProperties.SetItemStatus(b, on ? Lang.T("Escolhido") : ""); }
-+        FrameworkElement Under_(TextBlock t) { t.LineHeight = 19; t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 8, 0, 8); return t; }
-+        static string Exe_(string path) { try { return Path.GetFileName(path).ToLowerInvariant(); } catch (ArgumentException) { return ""; } }
-+        string Browse() { Microsoft.Win32.OpenFileDialog f = new Microsoft.Win32.OpenFileDialog(); f.Filter = Lang.T("Programas") + "|*.exe"; return f.ShowDialog(Window) == true ? f.FileName : null; }
-+
-+        // ---- whose choices these are
-+        void ScopeBar(StackPanel to)
-+        {
-+            StackPanel all = new StackPanel(); Border card = Card_(all); card.Margin = new Thickness(0, 0, 0, 14); card.Padding = new Thickness(22, 14, 22, 8); to.Children.Add(card); string seen = null;
-+            rows.Add(delegate
-+            {
-+                card.Visibility = If(HasMouse); string key = scope + "|" + addingSheet + "|" + mouseNow.Sheet + "|" + string.Join(",", desk.Sheets.ConvertAll<string>(delegate(MouseSheet s) { return s.App + s.Name; }).ToArray()); if (key == seen) return; seen = key; Glide.Clear(all); WrapPanel w = new WrapPanel(); all.Children.Add(w);
-+                Action<string, string> add = delegate(string app, string name) { bool now = (mouseNow.Sheet ?? "") == app; Button b = Chip(name + (now ? Lang.T(" · em uso") : ""), delegate { scope = app; addingSheet = false; sureMemory = false; Fold(); DeskFill(); }); Pill(b, scope == app); w.Children.Add(b); };
-+                add("", Lang.T("Em todos os programas")); foreach (MouseSheet s in desk.Sheets) add(s.App, s.Name); w.Children.Add(Chip(Lang.T("+ Perfil"), delegate { addingSheet = !addingSheet; DeskFill(); }));
-+                if (addingSheet)
-+                {
-+                    ComboBox c = new ComboBox(); c.Width = 240; List<GameInfo> known = new List<GameInfo>(); foreach (GameInfo g in book.Games.Values) if (g != null && g.Path != null && g.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && desk.Of(Exe_(g.Path)) == null) known.Add(g); known.Sort(delegate(GameInfo a, GameInfo b) { int d = string.CompareOrdinal(b.Last ?? "", a.Last ?? ""); return d != 0 ? d : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase); }); foreach (GameInfo g in known) c.Items.Add(g.Name);
-+                    Action<string, string> make = delegate(string name, string app) { if (app == "") return; MouseSheet fresh = config.Mouse.For(name, app); Note_(delegate(DeskBook b) { if (b.Of(app) == null) b.Sheets.Add(fresh); }); if (!Commanding) { config.Mouse.On = true; Changed(false); } scope = desk.Of(app) == null ? "" : app; addingSheet = false; Fold(); DeskFill(); };
-+                    c.SelectionChanged += delegate { if (loading || c.SelectedIndex < 0) return; GameInfo g = known[c.SelectedIndex]; Window.Dispatcher.BeginInvoke(new Action(delegate { make(g.Name, Exe_(g.Path)); })); }; Button other = Act(Lang.T("Outro programa"), delegate { string f = example ? null : Browse(); if (f != null) make(Path.GetFileNameWithoutExtension(f), Exe_(f)); }); FrameworkElement row = Line(Lang.T("Perfil para qual programa?"), Lang.T("Começa igual ao de todos os programas e entra sozinho quando ele estiver na frente."), known.Count <= 6 ? (FrameworkElement)other : Side(c, other)); all.Children.Add(row); /* the last ones played are one press away */ WrapPanel near = new WrapPanel(); near.Margin = new Thickness(0, 0, 0, 6); for (int i = 0; i < known.Count && i < 6; i++) { GameInfo g = known[i]; near.Children.Add(Chip(g.Name, delegate { make(g.Name, Exe_(g.Path)); })); } all.Children.Add(near);
-+                }
-+                else if (scope != "")
-+                {
-+                    MouseSheet s = desk.Of(scope); if (s == null) return; Button gone = Drop_(Lang.T("Apagar o perfil ") + s.Name, delegate { string app = scope; Note_(delegate(DeskBook b) { b.Sheets.RemoveAll(delegate(MouseSheet x) { return x.App == app; }); }); scope = ""; Fold(); DeskFill(); }); all.Children.Add(Line(s.Name, Lang.T("Vale só com ") + s.App + Lang.T(" na frente. Ao sair dele, volta o de todos os programas."), gone));
-+                }
-+            });
-+        }
-+
-+        // ---- how it moves
-+        /// Reads what was typed in a field of resolutions; 0 when it is not a number.
-+        internal static int Dots(string s) { int v; return int.TryParse((s ?? "").Replace(".", "").Replace(",", "").Trim(), out v) && v > 0 ? v : 0; }
-+        void MotionBox()
-+        {
-+            CheckBox on = Switch(Lang.T("Box Box no comando do mouse"), "!" + Lang.T("Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era."), delegate { return Commanding; }, delegate(bool v) { config.Mouse.On = v; if (!v) { scope = ""; Fold(); } });
-+            Func<int, int> near = delegate(int v) { MouseState s = mouseNow; return MouseWire.Near(v, s.Low, s.High, s.Step, s.Fixed); }; TextBox dpi = new TextBox(); dpi.Width = 84; dpi.MaxLength = 6; AutomationProperties.SetName(dpi, Lang.T("Sensibilidade em DPI"));
-+            Action<int> plus = delegate(int v) { v = near(v); Put_(delegate(MouseSheet s) { if (s.Levels.Count == 0 && s.Dpi > 0) s.Levels.Add(s.Dpi); if (s.Levels.Count < 5 && !s.Levels.Contains(v)) s.Levels.Add(v); s.Dpi = v; }); }; Action typed = delegate { int v = Dots(dpi.Text); if (v == 0) { dpi.Focus(); return; } dpi.Text = ""; plus(v); }; dpi.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; typed(); } }; Button go = Act(Lang.T("Adicionar"), typed);
-+            FrameworkElement dpiRow = DeskLive(Lang.T("Sensibilidade"), delegate { MouseState s = mouseNow; string range = s.Fixed != null && s.Fixed.Length > 0 ? Lang.T("Este mouse tem ") + s.Fixed.Length + Lang.T(" valores.") : s.High > 0 ? s.Low.ToString("#,0", Lang.Culture) + " – " + s.High.ToString("#,0", Lang.Culture) + " DPI." : ""; return (Choices.Levels.Count >= 5 ? Lang.T("Já são cinco. Tire uma para pôr outra. ") : Lang.T("Até cinco. ")) + range; }, Side(Hinted(dpi, "1600"), go));
-+            WrapPanel levels = new WrapPanel(); levels.Margin = new Thickness(0, 10, 0, 3); string levelsFor = null; rows.Add(delegate
-+            {
-+                MouseSheet s = Choices; bool mine = (mouseNow.Sheet ?? "") == scope; string key = scope + "|" + s.Dpi + "|" + string.Join(",", s.Levels.ConvertAll<string>(delegate(int v) { return v.ToString(); }).ToArray()) + "|" + (mine ? mouseNow.Dpi : -1); dpi.IsEnabled = go.IsEnabled = s.Levels.Count < 5; if (key == levelsFor) return; levelsFor = key; Glide.Clear(levels);
-+                if (s.Levels.Count == 0) { foreach (int x in new int[] { 400, 800, 1200, 1600, 3200 }) { int v = x; if (mouseNow.High > 0 && v > mouseNow.High) continue; Button b = Chip(v.ToString("#,0", Lang.Culture), delegate { plus(v); }); Pill(b, s.Dpi == v); levels.Children.Add(b); } return; }
-+                foreach (int x in s.Levels) { int v = x; bool now = mine && mouseNow.Dpi == v; Button b = Chip(v.ToString("#,0", Lang.Culture), delegate { Put_(delegate(MouseSheet q) { q.Dpi = v; }); }), off = Tiny("\uE711", Lang.T("Tirar ") + v + " DPI", true, delegate { Put_(delegate(MouseSheet q) { q.Levels.Remove(v); if (q.Dpi == v) q.Dpi = q.Levels.Count > 0 ? q.Levels[0] : 0; }); }); b.ToolTip = Lang.T("Começar por esta"); Pill(b, now || !mine && s.Dpi == v); b.Margin = new Thickness(0, 0, 0, 7); off.Margin = new Thickness(0, 0, 9, 7); levels.Children.Add(b); levels.Children.Add(off); }
-+            });
-+            TextBlock hint = DeskWord(delegate { MouseSheet s = Choices; if (s.Levels.Count < 2) return null; foreach (Duty d in s.Duties.Values) if (d.Kind == "next" || d.Kind == "more" || d.Kind == "less") return null; return Lang.T("Para trocar com a mão no mouse, dê a um botão o trabalho Próxima sensibilidade."); });
-+            TextBox aim = new TextBox(); aim.Width = 84; aim.MaxLength = 6; AutomationProperties.SetName(aim, Lang.T("Mira")); Action aimed = delegate { int v = Dots(aim.Text); Keyboard.ClearFocus(); Put_(delegate(MouseSheet s) { s.Aim = v == 0 ? 0 : near(v); }); }; aim.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; aimed(); } }; Button aimGo = Act(Lang.T("Usar"), aimed); rows.Add(delegate { if (!aim.IsKeyboardFocused) aim.Text = Choices.Aim > 0 ? Choices.Aim.ToString() : ""; });
-+            FrameworkElement aimRow = DeskLive(Lang.T("Mira"), delegate { MouseSheet s = Choices; if (s.Aim == 0) return Lang.T("Outra sensibilidade só enquanto um botão estiver preso. Vazio desliga."); foreach (KeyValuePair<string, Duty> d in s.Duties) if (d.Value.Kind == "aim") return Lang.T("Enquanto segura: ") + Talk.Lower(ButtonName(int.Parse(d.Key))) + "."; return Lang.T("Falta dar a um botão o trabalho Mira enquanto segura."); }, Side(aim, aimGo));
-+            ListBox rate = new ListBox(); rate.Style = (Style)Window.Resources["Segments"]; string ratesFor = null; rows.Add(delegate { int[] l = mouseNow.Rates ?? new int[0]; int now = Commanding && Choices.Rate > 0 ? Choices.Rate : mouseNow.Rate; string key = string.Join(",", Array.ConvertAll<int, string>(l, delegate(int v) { return v.ToString(); })); if (key != ratesFor) { ratesFor = key; rate.Items.Clear(); for (int i = l.Length - 1; i >= 0; i--) rate.Items.Add(new ListBoxItem { Content = Hz_(l[i]), Tag = l[i] }); } foreach (ListBoxItem i in rate.Items) i.IsSelected = (int)i.Tag == now; }); rate.SelectionChanged += delegate { ListBoxItem i = rate.SelectedItem as ListBoxItem; if (loading || i == null) return; int v = (int)i.Tag; Put_(delegate(MouseSheet s) { s.Rate = v; }); };
-+            StackPanel sides = new StackPanel(); string sidesFor = null; rows.Add(delegate
-+            {
-+                sides.Visibility = If(screensNow.Count > 1); string key = scope + "|" + screensNow.Count; foreach (KeyValuePair<string, int> x in Choices.Screens) key += "|" + x.Key + x.Value; if (key == sidesFor) return; sidesFor = key; Glide.Clear(sides); sides.Children.Add(Line(Lang.T("Sensibilidade por tela"), Lang.T("Muda sozinha quando o ponteiro passa para a outra tela. Vazio usa a de cima."), new Border()));
-+                foreach (KeyValuePair<string, string> x in screensNow) { string id = x.Key; int now; Choices.Screens.TryGetValue(id, out now); TextBox t = new TextBox(); t.Width = 84; t.MaxLength = 6; t.Text = now > 0 ? now.ToString() : ""; Action keep = delegate { int v = Dots(t.Text); Choices.Screens.TryGetValue(id, out now); if (v > 0) v = near(v); if (v == now) return; Put_(delegate(MouseSheet s) { if (v == 0) s.Screens.Remove(id); else s.Screens[id] = v; }); }; t.LostKeyboardFocus += delegate { Window.Dispatcher.BeginInvoke(keep); }; t.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Press.Enter) { e.Handled = true; keep(); } }; FrameworkElement field = Hinted(t, "DPI"); field.Width = 84; sides.Children.Add(Line(x.Value, null, field)); AutomationProperties.SetName(t, Lang.T("Sensibilidade em DPI") + ", " + x.Value); }
-+            });
-+            FrameworkElement rateRow = Line(Lang.T("Taxa de resposta"), Lang.T("Quantas vezes por segundo o mouse avisa onde está. Mais alta responde melhor e gasta mais bateria."), rate), back = Line(Lang.T("Desfazer as escolhas"), Lang.T("Sensibilidade, taxa, botões e luz deste perfil voltam ao que o mouse tinha."), Act(Lang.T("Desfazer"), delegate { Fold(); Put_(delegate(MouseSheet s) { s.Dpi = s.Rate = s.Aim = 0; s.Levels.Clear(); s.Buttons = null; s.Duties.Clear(); s.Second.Clear(); s.Screens.Clear(); s.Light = new MouseLight(); }); })); TextBlock trouble = DeskWord(delegate { return mouseNow.Trouble; });
-+            Box(Lang.T("Movimento"), on, trouble, dpiRow, levels, hint, aimRow, sides, rateRow, back); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1];
-+            rows.Add(delegate { box.Visibility = If(HasMouse); bool open = Commanding; rateRow.Visibility = If(mouseNow.Rates != null && mouseNow.Rates.Length > 1); MouseSheet s = Choices; back.Visibility = If(open && (s.Dpi > 0 || s.Rate > 0 || s.Aim > 0 || s.Buttons != null || s.Duties.Count > 0 || s.Screens.Count > 0 || s.Light.Mode != "")); });
-+        }
-+
-+        // ---- its light
-+        FrameworkElement Paints_(string name, Func<string> now, Action<string> set)
-+        {
-+            WrapPanel p = new WrapPanel(); List<Button> all = new List<Button>(); string[] inks = { "#FFC800", "#FF3B30", "#FF7AB8", "#A259FF", "#2F7BFF", "#4FD8FF", "#2EE08A", "#FFFFFF" }; foreach (string x in inks) { string c = x; Button b = new Button(); b.Template = Swatch; b.Width = b.Height = 28; b.Margin = new Thickness(0, 0, 2, 0); b.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(c)); b.ToolTip = c; AutomationProperties.SetName(b, name + ", " + c); b.Click += delegate { set(c); }; all.Add(b); p.Children.Add(b); }
-+            TextBox t = new TextBox(); t.Width = 86; t.MaxLength = 7; t.Margin = new Thickness(6, 0, 0, 0); AutomationProperties.SetName(t, name + Lang.T(", código da cor")); t.TextChanged += delegate { Rgb c; if (loading || !t.IsKeyboardFocused || !Rgb.TryHex(t.Text, out c)) return; set(c.Hex()); }; p.Children.Add(t); rows.Add(delegate { string v = now() ?? ""; for (int i = 0; i < all.Count; i++) { if (string.Equals(inks[i], v, StringComparison.OrdinalIgnoreCase)) all[i].SetResourceReference(Control.BorderBrushProperty, "Text"); else all[i].BorderBrush = Brushes.Transparent; } if (!t.IsKeyboardFocused) t.Text = v; }); return p;
-+        }
-+        void LightBox()
-+        {
-+            string[] codes = { "", "fixed", "breath", "cycle", "off" }, names = { Lang.T("A do mouse"), Lang.T("Cor parada"), Lang.T("Respirando"), Lang.T("Passando pelas cores"), Lang.T("Apagada") }; List<string> can = new List<string>(); ComboBox mode = new ComboBox(); mode.Width = 200; string modesFor = null; rows.Add(delegate { string[] l = mouseNow.Lights ?? new string[0]; string key = string.Join(",", l); if (key != modesFor) { modesFor = key; can.Clear(); mode.Items.Clear(); for (int i = 0; i < codes.Length; i++) if (codes[i] == "" || codes[i] == "off" || Array.IndexOf(l, codes[i]) >= 0) { can.Add(codes[i]); mode.Items.Add(names[i]); } } mode.SelectedIndex = Math.Max(0, can.IndexOf(Choices.Light.Mode)); }); mode.SelectionChanged += delegate { if (loading || mode.SelectedIndex < 0) return; string m = can[mode.SelectedIndex]; Put_(delegate(MouseSheet s) { s.Light.Mode = m; }); };
-+            Action<bool> was = after; after = delegate { }; FrameworkElement kind = Line(Lang.T("Luz do mouse"), Lang.T("Fica acesa pelo próprio mouse, sem gravar na memória dele."), mode), color = Line(Lang.T("Cor"), null, Paints_(Lang.T("Cor"), delegate { return Choices.Light.Color; }, delegate(string c) { Put_(delegate(MouseSheet s) { s.Light.Color = c; if (s.Light.Mode != "breath") s.Light.Mode = "fixed"; }); })), turn = Line(Lang.T("Tempo de uma volta"), null, Slide(1, 20, 1, " s", delegate { return Choices.Light.Period / 1000; }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Period = v * 1000; }); })), force = Line(Lang.T("Intensidade"), null, Slide(5, 100, 5, "%", delegate { return Choices.Light.Strength; }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Strength = v; }); }));
-+            FrameworkElement wave = Line(Lang.T("Curva da respiração"), Lang.T("Como a luz sobe e desce em cada volta."), Options(new string[] { Lang.T("De fábrica"), Lang.T("Redonda"), Lang.T("Liga e apaga"), Lang.T("Reta"), Lang.T("Sobe e corta"), Lang.T("Barbatana"), Lang.T("Começa devagar") }, delegate { return Choices.Light.Curve; }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Curve = v; }); }));
-+            int[] minutes = { 0, 1, 5, 10, 30 }; FrameworkElement rest = Line(Lang.T("Apagar sem uso"), Lang.T("Poupa a bateria. O tempo do mouse até dormir é dele, e só muda gravando na memória."), Options(new string[] { Lang.T("O mouse decide"), Lang.T("Em 1 minuto"), Lang.T("Em 5 minutos"), Lang.T("Em 10 minutos"), Lang.T("Em 30 minutos") }, delegate { return Math.Max(0, Array.IndexOf(minutes, Choices.Light.Rest)); }, delegate(int v) { Put_(delegate(MouseSheet s) { s.Light.Rest = minutes[v]; }); })); after = was; TextBlock same = DeskWord(delegate { return Shared ? Lang.T("Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.") : null; });
-+            Box(Lang.T("Luz"), same, color, kind, turn, wave, force, rest); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; rows.Add(delegate { box.Visibility = If(HasMouse && mouseNow.Lights != null && mouseNow.Lights.Length > 0); string m = Choices.Light.Mode; color.Visibility = If(mouseNow.Lights == null || Array.IndexOf(mouseNow.Lights, "fixed") >= 0); wave.Visibility = If(m == "breath"); turn.Visibility = If(m == "breath" || m == "cycle"); force.Visibility = If(m == "breath" || m == "cycle"); rest.Visibility = If(m != "" && m != "off"); });
-+        }
-+        void PowerBox()
-+        {
-+            int[] at = { 10, 15, 20, 30 }; CheckBox low = Switch(Lang.T("Avisar com pouca bateria"), Lang.T("Uma vez no nível escolhido e outra em 5%. No jogo, aparece junto dos outros avisos."), delegate { return config.Mouse.Low; }, delegate(bool v) { config.Mouse.Low = v; }), full = Switch(Lang.T("Avisar quando carregar"), null, delegate { return config.Mouse.Full; }, delegate(bool v) { config.Mouse.Full = v; }); FrameworkElement level = Line(Lang.T("Nível do aviso"), null, Segments(new string[] { "10%", "15%", "20%", "30%" }, delegate { return Array.IndexOf(at, config.Mouse.LowAt); }, delegate(int v) { config.Mouse.LowAt = at[v]; }));
-+            Box(Lang.T("Bateria"), low, level, full); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; rows.Add(delegate { box.Visibility = If(HasMouse && (mouseNow.Percent >= 0 || mouseNow.Millivolts > 0 || mouseNow.Power > 0)); level.Visibility = If(config.Mouse.Low); });
-+        }
-+
-+        // ---- what each button does
-+        /// Opens the choices of one button, from its line or from the drawing.
-+        void Wire_(int id)
-+        {
-+            if (wiring == id) Fold(); else { wiring = id; Duty d = tier == 1 ? Choices.Second.ContainsKey(id.ToString()) ? Choices.For(id, true) : null : Choices.For(id); int now = Choices.Buttons != null && id <= Choices.Buttons.Count ? Choices.Buttons[id - 1] : id; draft = d == null ? new Duty { Kind = "click", Key = now >= 1 && now <= 5 ? now : 1 } : new Duty { Kind = d.Kind, Key = d.Key, Text = d.Text, Mode = d.Mode }; dutyKind = d != null ? d.Kind : tier == 1 ? "" : now == 0 ? "none" : now != id ? "click" : ""; focusEditor = true; } deskNote = null; DeskFill(); if (wiring == id && wired != null) { Border at = wired; Window.Dispatcher.BeginInvoke(new Action(delegate { at.BringIntoView(); }), System.Windows.Threading.DispatcherPriority.Loaded); }
-+        }
-+        /// What a work needs to be of any use is put there with it: a list of resolutions to go through, or the one of the aim.
-+        internal static void Ready_(MouseSheet s, string kind, int now, Func<int, int> near)
-+        {
-+            int at = s.Dpi > 0 ? s.Dpi : now > 0 ? now : 800; if (kind == "aim" && s.Aim == 0) s.Aim = near(at / 2); if ((kind == "next" || kind == "more" || kind == "less") && s.Levels.Count < 2) { foreach (int v in new int[] { at, near(at / 2), near(at * 2) }) if (!s.Levels.Contains(v)) s.Levels.Add(v); if (s.Dpi == 0) s.Dpi = at; }
-+        }
-+        /// Puts a work in the second layer. False for the two clicks, which are the same in both, and for what makes no sense there.
-+        internal static bool Under_(MouseSheet s, int id, string kind, Duty d) { if (kind == "") { s.Second.Remove(id.ToString()); return true; } if (kind == "none" || kind == "shift" || !d.Fine || s.Clicks(id) || s.For(id) != null && s.For(id).Kind == "shift") return false; s.Second[id.ToString()] = d; return true; }
-+        /// Keeps a work in the button that is open. Nothing is closed when it could not be.
-+        void Keep_(int id, int count, string k, Duty now)
-+        {
-+            Duty d = new Duty { Kind = k, Key = now.Key, Text = now.Text, Mode = now.Mode }; if (k != "" && k != "none" && !d.Fine) { deskNote = k == "key" ? Lang.T("Escolha a tecla antes de guardar.") : k == "text" ? Lang.T("Escreva o texto antes de guardar.") : k == "macro" ? Lang.T("Grave uma macro antes.") : Lang.T("Escolha o programa antes de guardar."); DeskFill(); return; }
-+            MouseState m = mouseNow; Func<int, int> near = delegate(int v) { return m.High > 0 ? MouseWire.Near(v, m.Low, m.High, m.Step, m.Fixed) : v; }; if (tier == 1) { if (!Under_(Choices.For("x", "x.exe"), id, k, d)) { deskNote = Lang.T("Os dois cliques e o botão da segunda camada fazem o mesmo nas duas."); DeskFill(); return; } Fold(); Put_(delegate(MouseSheet s) { Under_(s, id, k, d); Ready_(s, k, m.Dpi, near); }); return; }
-+            if (!Assign(Choices.For("x", "x.exe"), id, k, d, count)) { deskNote = Lang.T("Algum botão precisa continuar sendo o clique esquerdo, e outro o direito. Passe o clique para outro botão antes."); DeskFill(); return; } Fold(); Put_(delegate(MouseSheet s) { Assign(s, id, k, d, count); Ready_(s, k, m.Dpi, near); });
-+        }
-+        void ButtonBox()
-+        {
-+            StackPanel list = new StackPanel(); TextBlock note = DeskWord(delegate { return deskNote; }), about = DeskWord(delegate { return tier == 1 ? Lang.T("O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.") : Lang.T("Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto."); }); Box(Lang.T("Botões"), note, about, list); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; Dictionary<int, Border> lines = new Dictionary<int, Border>();
-+            rows.Add(delegate
-+            {
-+                int[] ids = Ids_; box.Visibility = If(HasMouse && ids.Length > 0); if (ids.Length == 0) return; bool open = Commanding; about.Visibility = Visibility.Visible; MouseSheet sheet = open ? Choices : new MouseSheet(); int count = ids[0] < 0x50 ? ids.Length : 0; bool layered = sheet.Second.Count > 0; foreach (Duty d in sheet.Duties.Values) layered |= d.Kind == "shift"; if (!layered && tier == 1) { tier = 0; Fold(); } Func<int, string> does_ = delegate(int v) { return tier == 0 ? DutyOf(sheet, v) : sheet.Second.ContainsKey(v.ToString()) ? sheet.For(v, true).Say() : Lang.T("O mesmo da primeira"); };
-+                string key = string.Join(",", Array.ConvertAll<int, string>(ids, delegate(int v) { return v.ToString(); })) + "|" + scope + "|" + wiring + "|" + dutyKind + "|" + allButtons + "|" + tier + layered + "|" + string.Join("|", Array.ConvertAll<int, string>(ids, delegate(int v) { return does_(v); })) + string.Join(",", desk.Macros.ConvertAll<string>(delegate(Tape t) { return t.Name; }).ToArray());
-+                if (key != buttonsFor)
-+                {
-+                    buttonsFor = key; Glide.Clear(list); lines.Clear(); wired = null; int shown = 0; if (layered) { WrapPanel two = new WrapPanel(); two.Margin = new Thickness(0, 6, 0, 4); string[] of = { Lang.T("Normal"), Lang.T("Segunda camada") }; for (int i = 0; i < 2; i++) { int n = i; Button b = Chip(of[i], delegate { tier = n; Fold(); DeskFill(); }); Pill(b, tier == i); two.Children.Add(b); } list.Children.Add(two); } foreach (int x in ids)
-+                    {
-+                        int id = x; if (!allButtons && shown >= 6 && sheet.For(id) == null && !sheet.Second.ContainsKey(id.ToString()) && id != wiring) continue; shown++; Border b = new Border(); b.CornerRadius = new CornerRadius(10); b.Margin = new Thickness(-10, 1, -10, 1); b.Padding = new Thickness(10, 0, 10, 0); StackPanel inside = new StackPanel(); b.Child = inside; lines[id] = b; if (id == wiring) wired = b;
-+                        Button change = Act(wiring == id ? Lang.T("Fechar") : Lang.T("Trocar"), delegate { Wire_(id); }); FrameworkElement line = Line(ButtonName(id), " ", change); TextBlock does = (TextBlock)((StackPanel)((Fit)line).Children[1]).Children[1]; does.Text = does_(id); AutomationProperties.SetName(change, change.Content + ": " + ButtonName(id)); line.Margin = new Thickness(0, 8, 0, 8); inside.Children.Add(line); if (wiring == id) Working_(inside, id, count); list.Children.Add(b);
-+                    }
-+                    if (shown < ids.Length || allButtons && ids.Length > 6) { Button more = Chip(allButtons ? Lang.T("Mostrar menos") : ids.Length - shown == 1 ? Lang.T("Mostrar o outro") : Lang.T("Mostrar os outros ") + (ids.Length - shown), delegate { allButtons = !allButtons; DeskFill(); }); more.Margin = new Thickness(0, 6, 0, 10); more.HorizontalAlignment = HorizontalAlignment.Left; list.Children.Add(more); }
-+                }
-+                foreach (KeyValuePair<int, Border> l in lines) if (mouseNow.Down != null && Array.IndexOf(mouseNow.Down, l.Key) >= 0) l.Value.SetResourceReference(Border.BackgroundProperty, "Chosen"); else if (l.Key == wiring) l.Value.SetResourceReference(Border.BackgroundProperty, "Fill"); else l.Value.Background = Brushes.Transparent;
-+            });
-+        }
-+        /// The work of one button being chosen. What needs nothing more is kept at the first press; only a text and a repeated macro have something to fill in.
-+        void Working_(StackPanel to, int id, int count)
-+        {
-+            StackPanel body = new StackPanel(); body.Margin = new Thickness(0, 0, 0, 12); to.Children.Add(body); Duty now = draft ?? new Duty(); string open = dutyKind ?? ""; Button first = null; WrapPanel quick = new WrapPanel(), more = new WrapPanel(); Action<FrameworkElement> put = delegate(FrameworkElement f) { f.Margin = new Thickness(0, 9, 0, 0); f.HorizontalAlignment = HorizontalAlignment.Left; body.Children.Add(f); }; Action<string> say = delegate(string s) { TextBlock t = Small(s); t.LineHeight = 20; t.TextWrapping = TextWrapping.Wrap; put(t); };
-+            Action<string, string, int> one = delegate(string name, string kind, int key) { Button b = Chip(name, delegate { Keep_(id, count, kind, new Duty { Key = key }); }); Pill(b, open == kind && (kind != "click" || now.Key == key && now.Mode == 0)); if (first == null) first = b; quick.Children.Add(b); };
-+            one(tier == 1 ? Lang.T("O mesmo da primeira") : Lang.T("De fábrica"), "", 0); for (int i = 1; i <= 5; i++) one(duty[i], "click", i); one(Lang.T("Próxima sensibilidade"), "next", 0); one(Lang.T("Subir a sensibilidade"), "more", 0); one(Lang.T("Descer a sensibilidade"), "less", 0); one(Lang.T("Mira enquanto segura"), "aim", 0); if (tier == 0) { one(Lang.T("Segunda camada enquanto segura"), "shift", 0); if (count > 0) one(Lang.T("Nada"), "none", 0); }
-+            int[] vk = { 0xAF, 0xAE, 0xAD, 0xB3, 0xB0, 0xB1 }; for (int i = 0; i < vk.Length; i++) { int v = vk[i]; Button b = Chip(KeySay(v), delegate { Keep_(id, count, "key", new Duty { Key = v }); }); Pill(b, open == "key" && now.Key == v); quick.Children.Add(b); } body.Children.Add(quick);
-+            string[] codes = { "key", "macro", "text", "open" }, names = { Lang.T("Tecla ou atalho"), "Macro", Lang.T("Escrever um texto"), Lang.T("Abrir um programa") }; for (int i = 0; i < codes.Length; i++) { string k = codes[i]; Button b = Chip(names[i] + "…", delegate { deskNote = null; if (k == "open") { string f = example ? null : Browse(); if (f != null) Keep_(id, count, k, new Duty { Text = f }); return; } dutyKind = k; draft = new Duty { Kind = k }; DeskFill(); }); Pill(b, open == k && !(k == "key" && Array.IndexOf(vk, now.Key) >= 0)); more.Children.Add(b); } more.Margin = new Thickness(0, 2, 0, 0); body.Children.Add(more);
-+            string rule = Lang.T("Não funciona em jogo com anti-cheat. Nos outros, só depois do termo, em Macros."); switch (open)
-+            {
-+                case "click": if (count == 0 || now.Mode == 2) { put(Stay(now)); put(Act(Lang.T("Guardar"), delegate { Keep_(id, count, "click", now); })); } break;
-+                case "key": put(AnyKey(delegate { return now.Key; }, delegate(int v) { now.Key = v; Keep_(id, count, "key", now); }, now.Key == 0)); { CheckBox stay = Stay(now); stay.Click += delegate { if (now.Key != 0) Keep_(id, count, "key", now); }; put(stay); } break;
-+                case "macro": if (desk.Macros.Count == 0) { say(Lang.T("Nenhuma macro ainda. Grave uma em Macros, logo abaixo, e volte aqui.")); break; } { ListBox how = new ListBox(); how.Style = (Style)Window.Resources["Segments"]; foreach (string s in new string[] { Lang.T("Uma vez"), Lang.T("Enquanto segura"), Lang.T("Liga e desliga") }) how.Items.Add(new ListBoxItem { Content = s }); how.SelectedIndex = now.Mode; how.SelectionChanged += delegate { if (how.SelectedIndex >= 0) { now.Mode = how.SelectedIndex; if (!string.IsNullOrEmpty(now.Text)) Keep_(id, count, "macro", now); } }; put(how); WrapPanel all = new WrapPanel(); foreach (Tape t in desk.Macros) { string n = t.Name; Button b = Chip(n, delegate { now.Text = n; Keep_(id, count, "macro", now); }); Pill(b, n == now.Text); all.Children.Add(b); } put(all); say(rule); break; }
-+                case "text": { TextBox t = new TextBox(); t.MaxLength = 500; t.AcceptsReturn = true; t.TextWrapping = TextWrapping.Wrap; t.MinHeight = 62; t.Text = now.Text ?? ""; t.TextChanged += delegate { now.Text = t.Text; }; AutomationProperties.SetName(t, Lang.T("Texto")); t.Margin = new Thickness(0, 9, 0, 0); body.Children.Add(t); say(Lang.T("Escrito onde estiver o cursor, sem senhas: fica guardado como texto neste computador. Dentro de jogo não funciona.")); Button keep = Act(Lang.T("Guardar"), delegate { Keep_(id, count, "text", now); }); keep.Style = (Style)Window.Resources["Primary"]; put(keep); if (now.Text == null) t.Loaded += delegate { t.Focus(); }; break; }
-+                case "open": say(string.IsNullOrEmpty(now.Text) ? Lang.T("Nenhum escolhido.") : now.Text); break;
-+            }
-+            if (focusEditor) { focusEditor = false; Button at = first; Window.Dispatcher.BeginInvoke(new Action(delegate { at.Focus(); }), System.Windows.Threading.DispatcherPriority.Input); }
-+        }
-+        CheckBox Stay(Duty d) { CheckBox c = new CheckBox(); c.Content = Lang.T("Fica preso até o próximo toque"); c.IsChecked = d.Mode == 2; c.Click += delegate { d.Mode = c.IsChecked == true ? 2 : 0; }; return c; }
-+        internal static string KeySay(int key) { switch (key) { case 0: return Lang.T("Escolher a tecla"); case 0xAF: return Lang.T("Volume +"); case 0xAE: return Lang.T("Volume −"); case 0xAD: return Lang.T("Mudo"); case 0xB3: return Lang.T("Tocar e pausar"); case 0xB0: return Lang.T("Próxima faixa"); case 0xB1: return Lang.T("Faixa anterior"); default: return Hud.Say(key); } }
-+        /// Click and press. Unlike the shortcuts of the program, here one key alone is fine, and so is Ctrl or Shift by itself.
-+        Button AnyKey(Func<int> now, Action<int> set, bool begin)
-+        {
-+            Button b = new Button(); b.MinWidth = 220; bool waiting = false; if (begin) b.Loaded += delegate { Window.Dispatcher.BeginInvoke(new Action(delegate { if (b.Focus()) { waiting = true; b.Content = Lang.T("Aperte a tecla"); } }), System.Windows.Threading.DispatcherPriority.Input); }; Action show = delegate { b.Content = waiting ? Lang.T("Aperte a tecla") : KeySay(now()); }; show(); b.Click += delegate { waiting = true; show(); }; b.LostKeyboardFocus += delegate { waiting = false; show(); }; Func<Press, bool> with = delegate(Press k) { return k == Press.LeftCtrl || k == Press.RightCtrl || k == Press.LeftShift || k == Press.RightShift || k == Press.LeftAlt || k == Press.RightAlt || k == Press.LWin || k == Press.RWin; };
-+            b.PreviewKeyDown += delegate(object o, KeyEventArgs e) { if (!waiting) return; e.Handled = true; Press k = e.Key == Press.System ? e.SystemKey : e.Key; if (with(k)) return; ModifierKeys m = Keyboard.Modifiers; int more = ((m & ModifierKeys.Alt) != 0 ? 1 : 0) | ((m & ModifierKeys.Control) != 0 ? 2 : 0) | ((m & ModifierKeys.Shift) != 0 ? 4 : 0) | ((m & ModifierKeys.Windows) != 0 ? 8 : 0), v = KeyInterop.VirtualKeyFromKey(k); if (v < 8) return; waiting = false; set(more << 8 | v); show(); };
-+            b.PreviewKeyUp += delegate(object o, KeyEventArgs e) { if (!waiting) return; e.Handled = true; Press k = e.Key == Press.System ? e.SystemKey : e.Key; if (!with(k)) return; waiting = false; set(k == Press.LeftCtrl || k == Press.RightCtrl ? 17 : k == Press.LeftShift || k == Press.RightShift ? 16 : k == Press.LeftAlt || k == Press.RightAlt ? 18 : 0x5B); show(); }; return b;
-+        }
-+
-+        // ---- macros
-+        internal static string StepSay(Beat b) { string[] c = { Lang.T("clique esquerdo"), Lang.T("clique direito"), Lang.T("clique do meio"), Lang.T("voltar"), Lang.T("avançar") }; int k = b.Kind == Beat.Down || b.Kind == Beat.Up ? (b.A & 0x1000) != 0 ? b.A & 255 : Doer.Key(b.A) : 0; return b.Kind == Beat.Down ? Lang.T("Aperta ") + KeySay(k) : b.Kind == Beat.Up ? Lang.T("Solta ") + KeySay(k) : b.Kind == Beat.Press ? Lang.T("Aperta ") + c[Math.Max(0, Math.Min(4, b.A))] : b.Kind == Beat.Loose ? Lang.T("Solta ") + c[Math.Max(0, Math.Min(4, b.A))] : b.Kind == Beat.Wheel ? b.A > 0 ? Lang.T("Roda para cima") : Lang.T("Roda para baixo") : ""; }
-+        void EndTape(bool cut) { Taper t = taper; if (t == null) return; taper = null; List<Beat> l = DeskBook.Neat(t.Result(new int[0]), 0, cut); t.Dispose(); if (l.Count == 0) macroNote = Lang.T("Nada foi gravado. Clique em Gravar e aperte as teclas."); else { macroNote = null; sketch = new Tape { Name = "", Key = "mesa", Time = Store.Stamp(DateTime.Now), Beats = l }; sketchOld = null; sketchPace = 0; sketchAt = 0; } DeskFill(); }
-+        void MacroBox()
-+        {
-+            StackPanel list = new StackPanel(), pact = new StackPanel(); TextBlock note = DeskWord(delegate { return macroNote; }); Box("Macros", note, list, pact); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; string seen = null, asked = null;
-+            rows.Add(delegate
-+            {
-+                box.Visibility = If(HasMouse); string key = (taper != null) + "|" + (sketch == null ? "" : sketch.GetHashCode() + "/" + sketch.Raw.Count) + "|" + string.Join(",", desk.Macros.ConvertAll<string>(delegate(Tape t) { return t.Name + t.Ms; }).ToArray()); if (key == seen) return; seen = key; Glide.Clear(list);
-+                if (taper != null) { StackPanel s = new StackPanel(); s.Focusable = true; s.FocusVisualStyle = null; TextBlock t = new TextBlock(); t.Text = Lang.T("Gravando. Aperte as teclas e os botões, com o tempo que quiser."); t.TextWrapping = TextWrapping.Wrap; t.FontWeight = FontWeights.SemiBold; s.Children.Add(t); s.Children.Add(Under_(Small(Lang.T("Só enquanto esta janela estiver na frente. Não digite senhas.")))); Button end = Act(Lang.T("Terminar"), delegate { EndTape(true); }); end.Focusable = false; end.HorizontalAlignment = HorizontalAlignment.Left; end.Margin = new Thickness(0, 0, 0, 12); s.Children.Add(end); s.PreviewKeyDown += delegate(object o, KeyEventArgs e) { e.Handled = true; }; s.PreviewKeyUp += delegate(object o, KeyEventArgs e) { e.Handled = true; }; list.Children.Add(s); Window.Dispatcher.BeginInvoke(new Action(delegate { s.Focus(); }), System.Windows.Threading.DispatcherPriority.Input); return; }
-+                if (sketch != null) { Sketch(list); return; }
-+                if (desk.Macros.Count == 0) list.Children.Add(Nothing("\uE765", Lang.T("Nenhuma macro ainda"), Lang.T("Grave uma sequência de teclas e cliques e ponha num botão do mouse. Os tempos ficam como você fez, e dá para mudar cada um.")));
-+                foreach (Tape x in desk.Macros) { Tape t = x; if (list.Children.Count > 0) list.Children.Add(Rule()); Button edit = Act(Lang.T("Editar"), delegate { sketch = new Tape { Name = t.Name, Key = "mesa", Time = t.Time, Beats = new List<Beat>(t.Beats) }; sketchOld = t.Name; sketchPace = 0; sketchAt = 0; macroNote = null; DeskFill(); }), gone = Drop_(Lang.T("Apagar a macro ") + t.Name, delegate { Note_(delegate(DeskBook b) { b.Macros.RemoveAll(delegate(Tape y) { return y.Name == t.Name; }); }); DeskFill(); }); list.Children.Add(Line(t.Name, "!" + t.Beats.Count + Lang.T(" passos, ") + (t.Ms / 1000.0).ToString("0.0", Lang.Culture) + " s", Side(edit, gone))); }
-+                Button go = Act(Lang.T("Gravar uma macro"), delegate { if (example) return; macroNote = null; Fold(); Taper r = new Taper(delegate { return Window.IsActive; }, delegate { return null; }, true); r.Ended = delegate(string why) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (taper == r) EndTape(false); })); }; taper = r; DeskFill(); }); go.HorizontalAlignment = HorizontalAlignment.Left; go.Margin = new Thickness(0, 6, 0, 12); list.Children.Add(go);
-+            });
-+            rows.Add(delegate
-+            {
-+                pact.Visibility = If(desk.Macros.Count > 0 && sketch == null && taper == null); if (pact.Visibility != Visibility.Visible) return; Plays m = example ? plays ?? (plays = SamplePlays()) : Plays.Read(Folder); string key = pactOpen + "|" + gamePick + "|" + string.Join(",", new List<string>(m.Agreed.Keys).ToArray()) + "|" + book.Games.Count; if (key == asked) return; asked = key; Glide.Clear(pact);
 +                Button ask = Act(pactOpen ? Lang.T("Fechar") : Lang.T("Liberar um jogo"), delegate { pactOpen = !pactOpen; gamePick = null; DeskFill(); }); List<string> done = new List<string>(); foreach (string k in m.Agreed.Keys) done.Add(example ? "Vale Neon" : Of(k).Name); pact.Children.Add(Line(Lang.T("Macros dentro de jogos"), "!" + (done.Count == 0 ? Lang.T("Nenhum jogo liberado. Com anti-cheat, nunca.") : Lang.T("Só offline em ") + Talk.List(done) + Lang.T(". Com anti-cheat, nunca.")), ask)); if (!pactOpen) return;
-+                List<string> keys = new List<string>(); ComboBox c = new ComboBox(); c.Width = 260; c.HorizontalAlignment = HorizontalAlignment.Left; foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null && !m.Agreed.ContainsKey(g.Key)) keys.Add(g.Key); keys.Sort(delegate(string a, string b) { return string.Compare(book.Games[a].Name, book.Games[b].Name, StringComparison.CurrentCultureIgnoreCase); }); foreach (string k in keys) c.Items.Add(book.Games[k].Name); c.SelectedIndex = gamePick == null ? -1 : keys.IndexOf(gamePick); AutomationProperties.SetName(c, Lang.T("Jogo")); c.SelectionChanged += delegate { if (c.SelectedIndex < 0) return; string k = keys[c.SelectedIndex]; if (k != gamePick) { gamePick = k; Window.Dispatcher.BeginInvoke(new Action(DeskFill)); } }; pact.Children.Add(c); if (gamePick == null || !keys.Contains(gamePick)) { pact.Children.Add(Under_(Small(keys.Count == 0 ? Lang.T("Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.") : Lang.T("Escolha o jogo.")))); return; }
-+                GameInfo chosenGame = book.Games[gamePick]; string pick = gamePick, no = example ? null : Shield.Why(chosenGame.Path, chosenGame.Name); pact.Children.Add(Under_(Small(no ?? Plays.Terms))); if (no != null) return; Button yes = Act(Lang.T("Concordo"), delegate { if (example) m.Agreed[pick] = "2026-12-24 20:00:00"; else Plays.Edit(Folder, delegate(Plays p) { p.Agreed[pick] = Store.Stamp(DateTime.Now); }); pactOpen = false; gamePick = null; DeskFill(); }), never = Act(Lang.T("Não"), delegate { pactOpen = false; gamePick = null; DeskFill(); }); FrameworkElement two = Side(yes, never); two.Margin = new Thickness(0, 0, 0, 12); pact.Children.Add(two);
-+            });
-+        }
-+        /// The macro that was just recorded, or an old one: its name, each step and how long to wait before it.
-+        void Sketch(StackPanel to)
-+        {
-+            Tape t = sketch; TextBox name = new TextBox(); name.MaxLength = 60; name.Text = t.Name; name.TextChanged += delegate { t.Name = name.Text; }; AutomationProperties.SetName(name, Lang.T("Nome da macro")); FrameworkElement field = Hinted(name, Lang.T("Nome da macro")); field.Margin = new Thickness(0, 4, 0, 10); to.Children.Add(field); Action<List<Beat>> set = delegate(List<Beat> l) { sketch = new Tape { Name = t.Name, Key = "mesa", Time = t.Time, Beats = l }; DeskFill(); };
-+            TextBox pace = new TextBox(); pace.Width = 64; pace.MaxLength = 5; pace.Text = sketchPace > 0 ? sketchPace.ToString() : ""; Action even = delegate { int v = Dots(pace.Text); if (v == 0) { pace.Focus(); return; } sketchPace = Math.Min(5000, v); set(DeskBook.Neat(t.Beats, sketchPace, false)); }; pace.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Press.Enter) { e.Handled = true; even(); } }; to.Children.Add(Line(Lang.T("Mesma espera em todos"), Lang.T("Em milésimos de segundo. Vazio deixa como você gravou."), Side(pace, Act(Lang.T("Aplicar"), even)))); to.Children.Add(Rule());
-+            StackPanel steps = new StackPanel(); for (int i = 0; i < t.Beats.Count && i < 120; i++)
-+            {
-+                int n = i; Beat b = t.Beats[i]; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 3, 8, 3); Button gone = Tiny("\uE711", Lang.T("Tirar: ") + StepSay(b), t.Beats.Count > 2, delegate { set(DeskBook.Without(t.Beats, n)); }); DockPanel.SetDock(gone, Dock.Right); d.Children.Add(gone);
-+                if (n > 0) { TextBlock ms = Small("ms"); ms.VerticalAlignment = VerticalAlignment.Center; ms.Margin = new Thickness(5, 0, 6, 0); DockPanel.SetDock(ms, Dock.Right); d.Children.Add(ms); TextBox w = new TextBox(); w.Width = 62; w.MaxLength = 5; string had = (b.At - t.Beats[n - 1].At).ToString(); w.Text = had; AutomationProperties.SetName(w, Lang.T("Espera antes de: ") + StepSay(b)); Action keepWait = delegate { int v; if (w.Text == had || !int.TryParse(w.Text, out v)) return; had = w.Text; t.Beats = DeskBook.Wait(t.Beats, n, v); /* only this wait: the row stays where it is, and so does the button that was being clicked */ }; w.LostKeyboardFocus += delegate { keepWait(); }; w.KeyDown += delegate(object o, KeyEventArgs e) { if (e.Key == Press.Enter) { e.Handled = true; keepWait(); } }; DockPanel.SetDock(w, Dock.Right); d.Children.Add(w); }
-+                TextBlock what = new TextBlock(); what.Text = (n + 1) + ". " + StepSay(b); what.VerticalAlignment = VerticalAlignment.Center; what.TextTrimming = TextTrimming.CharacterEllipsis; d.Children.Add(what); steps.Children.Add(d);
-+            }
-+            if (t.Beats.Count > 120) steps.Children.Add(Under_(Small(Lang.T("Mais ") + (t.Beats.Count - 120) + Lang.T(" passos, guardados do jeito que você gravou.")))); ScrollViewer v_ = new ScrollViewer(); v_.MaxHeight = 280; v_.VerticalScrollBarVisibility = ScrollBarVisibility.Auto; v_.Content = steps; v_.Focusable = false; v_.Loaded += delegate { v_.ScrollToVerticalOffset(sketchAt); }; v_.ScrollChanged += delegate(object o, ScrollChangedEventArgs e) { if (v_.IsLoaded && e.VerticalChange != 0) sketchAt = v_.VerticalOffset; }; to.Children.Add(v_);
-+            Button keep = Act(Lang.T("Guardar"), delegate
-+            {
-+                string call = t.Name.Trim(), old = sketchOld; if (call == "") { macroNote = Lang.T("Dê um nome para a macro."); DeskFill(); name.Focus(); return; } if (!string.Equals(call, old, StringComparison.CurrentCultureIgnoreCase) && desk.Macro(call) != null) { macroNote = Lang.T("Já existe uma macro com esse nome."); DeskFill(); name.Focus(); return; } if (t.Beats.Count > DeskBook.Beats_ || t.Ms > DeskBook.Longest) { macroNote = Lang.T("Passou do limite de um minuto ou 600 passos. Tire alguns passos ou diminua as esperas."); DeskFill(); return; }
-+                Tape done = new Tape { Name = call, Key = "mesa", Time = t.Time, Beats = t.Beats }; Action<MouseSheet> rename = delegate(MouseSheet s) { foreach (Dictionary<string, Duty> all in new Dictionary<string, Duty>[] { s.Duties, s.Second }) foreach (Duty d in all.Values) if (d.Kind == "macro" && d.Text == old) d.Text = call; }; Note_(delegate(DeskBook b) { b.Macros.RemoveAll(delegate(Tape y) { return old != null && y.Name == old; }); b.Macros.Add(done); if (old != null && old != call) foreach (MouseSheet s in b.Sheets) rename(s); }); if (old != null && old != call) { rename(config.Mouse); Changed(false); } sketch = null; macroNote = null; DeskFill();
-+            }); keep.Style = (Style)Window.Resources["Primary"]; FrameworkElement ends = Side(keep, Act(Lang.T("Descartar"), delegate { sketch = null; macroNote = null; DeskFill(); })); ends.Margin = new Thickness(0, 12, 0, 12); to.Children.Add(ends);
-+        }
-+
-+        // ---- the memory of the mouse
-+        void MemoryBox()
-+        {
-+            FrameworkElement ask = Line(Lang.T("Gravar no mouse"), Lang.T("As escolhas de todos os programas passam a valer em qualquer computador, mesmo sem o Box Box. Antes, guardo uma cópia do que o mouse tem."), Act(Lang.T("Gravar", "save"), delegate { sureMemory = true; DeskFill(); })); CheckBox with = Switch(Lang.T("Levar as macros"), "!" + Lang.T("Gravada no mouse, a macro roda em qualquer jogo e o Box Box não consegue impedir. Em partida online isso é trapaça e pode banir a sua conta. Ligar é concordar em usar só offline."), delegate { return desk.Agreed != null; }, delegate(bool v) { Note_(delegate(DeskBook b) { b.Agreed = v ? Store.Stamp(DateTime.Now) : null; }); });
-+            Action<string> order = delegate(string what) { sureMemory = false; ordered = DateTime.UtcNow; if (!example && deskBoard != null) deskBoard.Order(what); DeskFill(); }; Button yes = Act(Lang.T("Gravar agora"), delegate { order("save"); }); yes.Style = (Style)Window.Resources["Primary"]; FrameworkElement sure = Line(Lang.T("Não desligue o mouse"), Lang.T("Leva alguns segundos. Texto, abrir programa e os perfis de cada programa continuam só com o Box Box aberto."), Side(yes, Act(Lang.T("Deixar"), delegate { sureMemory = false; DeskFill(); }))), undo = Line(Lang.T("Devolver o que o mouse tinha"), Lang.T("Volta cada parte da memória ao que era antes da primeira gravação."), Act(Lang.T("Devolver"), delegate { order("undo"); })); TextBlock said = DeskWord(delegate { return (DateTime.UtcNow - ordered).TotalSeconds < 2 ? Lang.T("Falando com o mouse…") : mouseNow.Said; });
-+            Box(Lang.T("Memória do mouse"), said, ask, with, sure, undo); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; rows.Add(delegate { box.Visibility = If(HasMouse && mouseNow.Memory); ask.Visibility = If(!sureMemory); with.Visibility = If(sureMemory && desk.Macros.Count > 0); sure.Visibility = If(sureMemory); undo.Visibility = If(mouseNow.Kept && !sureMemory); });
-+        }
-+
-+        // ---- what came from the other program, and the other things of the same maker
-+        /// Everything that was found becomes the choice; what the person had for other programs stays.
-+        internal static void Bring(HubFile h, MouseSetup mine, DeskBook b)
-+        {
-+            foreach (Tape t in h.Macros) { Tape x = t; if (b.Macro(x.Name) == null) b.Macros.Add(x); } foreach (MouseSheet s in h.Sheets) { MouseSheet x = s; b.Sheets.RemoveAll(delegate(MouseSheet y) { return y.App == x.App; }); b.Sheets.Add(x); } MouseSheet c = h.Common; if (c == null) return; mine.On = true; mine.Dpi = c.Dpi; mine.Rate = c.Rate; mine.Levels = new List<int>(c.Levels); mine.Aim = c.Aim; mine.Buttons = c.Buttons; mine.Duties = new Dictionary<string, Duty>(c.Duties); mine.Second = new Dictionary<string, Duty>(c.Second); mine.Light = c.Light.Copy(); mine.Repair();
-+        }
-+        bool hubSeen;
-+        void HubBox()
-+        {
-+            Action look = delegate { if (example || hubBusy) return; hubBusy = true; hub = null; DeskFill(); Behind_(delegate { HubFile h = HubFile.Read(HubFile.Place); Window.Dispatcher.BeginInvoke(new Action(delegate { hubBusy = false; hub = h; DeskFill(); })); }, delegate(string say) { hubBusy = false; hub = new HubFile { Problem = say }; DeskFill(); }); }; Action done = delegate { hub = null; if (!example) Unasked.Got(Folder, "ghub", "visto", DateTime.Now); };
-+            Button read = Act(Lang.T("Ler"), look); FrameworkElement ask = DeskLive(Lang.T("Trazer do G HUB"), delegate { return hub == null ? hubBusy ? Lang.T("Lendo…") : Lang.T("Sensibilidades, botões, macros e luz que você já tinha. O arquivo dele só é lido.") : hub.Problem ?? hub.Say(); }, read);
-+            Button use = Act(Lang.T("Usar estas escolhas"), delegate { HubFile h = hub; done(); scope = ""; Fold(); Note_(delegate(DeskBook b) { Bring(h, config.Mouse, b); }); Changed(false); DeskFill(); }); use.Style = (Style)Window.Resources["Primary"]; FrameworkElement two = Side(use, Act(Lang.T("Deixar"), delegate { done(); DeskFill(); })); two.Margin = new Thickness(0, 10, 0, 12); Box("Logitech G HUB", ask, two); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; bool there = !example && HubFile.Here; rows.Add(delegate { box.Visibility = If(HasMouse && (there || example && desk.Macros.Count > 0)); read.Visibility = If(!hubBusy && (hub == null || hub.Problem != null)); if (!hubSeen && there && HasMouse && page == "desk") { hubSeen = true; if (Unasked.Get(Folder, "ghub").Data == null) Window.Dispatcher.BeginInvoke(look); } /* read once by itself, until the person answers what to do with it */ two.Visibility = If(hub != null && hub.Problem == null && (hub.Common != null || hub.Sheets.Count > 0)); });
-+        }
-+        internal static string GearKind(int k) { switch (k) { case 0: return Lang.T("Teclado"); case 1: return Lang.T("Controle remoto"); case 2: return Lang.T("Teclado numérico"); case 3: return "Mouse"; case 4: return "Touchpad"; case 5: return "Trackball"; case 6: return Lang.T("Apresentador"); case 7: return Lang.T("Receptor"); case 8: return Lang.T("Fone com microfone"); default: return Lang.T("Aparelho"); } }
-+        void OthersBox()
-+        {
-+            StackPanel list = new StackPanel(); Box(Lang.T("Outros aparelhos Logitech"), list); FrameworkElement box = (FrameworkElement)board.Children[board.Children.Count - 1]; string seen = null; rows.Add(delegate { Gear[] all = mouseNow.Others ?? new Gear[0]; box.Visibility = If(all.Length > 0); string key = Ai.Js().Serialize(all); if (key == seen) return; seen = key; Glide.Clear(list); foreach (Gear g in all) { if (list.Children.Count > 0) list.Children.Add(Rule()); string more = g.Lights != null && g.Lights.Length > 0 ? Lang.T(". Acompanha a cor do teclado") : ""; list.Children.Add(Line(g.Name, "!" + GearKind(g.Kind) + more, Tag(g.Percent >= 0 ? g.Percent + "%" + (g.Power == 1 ? Lang.T(", carregando") : "") : Lang.T("Ligado")))); } });
-+        }
-+    }
-+}
+                 List<string> keys = new List<string>(); ComboBox c = new ComboBox(); c.Width = 260; c.HorizontalAlignment = HorizontalAlignment.Left; foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null && !m.Agreed.ContainsKey(g.Key)) keys.Add(g.Key); keys.Sort(delegate(string a, string b) { return string.Compare(book.Games[a].Name, book.Games[b].Name, StringComparison.CurrentCultureIgnoreCase); }); foreach (string k in keys) c.Items.Add(book.Games[k].Name); c.SelectedIndex = gamePick == null ? -1 : keys.IndexOf(gamePick); AutomationProperties.SetName(c, Lang.T("Jogo")); c.SelectionChanged += delegate { if (c.SelectedIndex < 0) return; string k = keys[c.SelectedIndex]; if (k != gamePick) { gamePick = k; Window.Dispatcher.BeginInvoke(new Action(DeskFill)); } }; pact.Children.Add(c); if (gamePick == null || !keys.Contains(gamePick)) { pact.Children.Add(Under_(Small(keys.Count == 0 ? Lang.T("Nenhum jogo conhecido ainda. Abra o jogo uma vez com o Box Box ligado.") : Lang.T("Escolha o jogo.")))); return; }
+                 GameInfo chosenGame = book.Games[gamePick]; string pick = gamePick, no = example ? null : Shield.Why(chosenGame.Path, chosenGame.Name); pact.Children.Add(Under_(Small(no ?? Plays.Terms))); if (no != null) return; Button yes = Act(Lang.T("Concordo"), delegate { if (example) m.Agreed[pick] = "2026-12-24 20:00:00"; else Plays.Edit(Folder, delegate(Plays p) { p.Agreed[pick] = Store.Stamp(DateTime.Now); }); pactOpen = false; gamePick = null; DeskFill(); }), never = Act(Lang.T("Não"), delegate { pactOpen = false; gamePick = null; DeskFill(); }); FrameworkElement two = Side(yes, never); two.Margin = new Thickness(0, 0, 0, 12); pact.Children.Add(two);
+             });
 diff --git a/src/MousePage.cs b/src/MousePage.cs
-index 616ce67..abeebed 100644
+index e0366ab..562ff1c 100644
 --- a/src/MousePage.cs
 +++ b/src/MousePage.cs
 @@ -131,7 +131,7 @@ namespace BoxBox
@@ -645,7 +148,7 @@ index 616ce67..abeebed 100644
              {
                  MouseSetup m = config.Mouse; m.On = true; m.Dpi = 1600; m.Levels = new List<int> { 400, 800, 1600, 3200 }; m.Aim = 400; string jump = Lang.T("Pulo com giro"); m.Duties["4"] = new Duty { Kind = "key", Key = 0x243 }; m.Duties["5"] = new Duty { Kind = "macro", Text = jump, Mode = 1 }; m.Duties["6"] = new Duty { Kind = "next" }; m.Duties["7"] = new Duty { Kind = "aim" }; m.Light.Mode = "breath"; m.Repair();
 diff --git a/src/Owned.cs b/src/Owned.cs
-index e91f939..af52d79 100644
+index 621b02e..da897e5 100644
 --- a/src/Owned.cs
 +++ b/src/Owned.cs
 @@ -209,7 +209,7 @@ namespace BoxBox
@@ -658,250 +161,38 @@ index e91f939..af52d79 100644
      }
  }
 diff --git a/src/Pages.cs b/src/Pages.cs
-index f429f4d..c69568a 100644
+index 8fa4063..c69568a 100644
 --- a/src/Pages.cs
 +++ b/src/Pages.cs
-@@ -1,119 +1,119 @@
--using System;
--using System.Collections.Generic;
--using System.Globalization;
--using System.IO;
--using System.Threading;
--using System.Windows;
--using System.Windows.Automation;
--using System.Windows.Controls;
--using System.Windows.Controls.Primitives;
--using System.Windows.Media;
--
--namespace BoxBox
--{
--    /// The window, second part: monitors, benchmark, driver and recommended graphics.
--    sealed partial class Ui
--    {
--        // ---- monitors
--        void Monitors(Stats s, bool live)
--        {
--            bool play = s.Game != null; Func<int, int[]> old = delegate(int i) { return s.Past != null && s.Past.Length > i ? s.Past[i] : null; }; Get<Spark>("CpuSpark").Set(old(4), s.CpuHot ? "Hot" : "Cpu"); Get<Spark>("GpuSpark").Set(old(5), s.Near ? "Hot" : "Gpu"); Say("CpuModel", cpuName); Say("GpuModel", gpuName);
--            Say("CpuClock", s.CpuMhz > 0 ? Num(s.CpuMhz / 1000, "0.00") + " GHz" : "–"); Say("CpuPower", s.CpuWatts > 0 ? Num(s.CpuWatts, "0") + " W" : "–"); Say("CpuLoad", s.CpuUse < 0 ? "–" : Num(s.CpuUse, "0") + "%"); Say("CpuFan", s.FanCpu < 0 ? "–" : s.FanCpu == 0 ? Lang.T("Parada") : Num(s.FanCpu, "0"));
--            Say("GpuClock", s.GpuMhz > 0 ? Num(s.GpuMhz / 1000, "0.00") + " GHz" : "–"); Say("GpuPower", s.GpuWatts > 0 ? Num(s.GpuWatts, "0") + " W" : "–"); Say("GpuLoad", s.GpuUse < 0 ? "–" : Num(s.GpuUse, "0") + "%"); Say("GpuFan", s.FanGpu < 0 ? "–" : s.FanGpu == 0 ? Lang.T("Parada") : Num(s.FanGpu, "0"));
--            Say("CoreText", s.Core < 0 ? "–" : Num(s.Core, "0") + "%"); Get<Cores>("CoreBars").Set(s.Cores); double full = s.VideoTotal > 0 ? s.VideoUsed / s.VideoTotal : 0, used = s.TotalGb - s.FreeGb; Say("VideoText", s.VideoTotal > 0 ? Num(s.VideoUsed, "0.0") + Lang.T(" de ") + Num(s.VideoTotal, "0.0") + " GB" : "–"); Get<Meter>("VideoMeter").Set(full, full >= .95 ? "Hot" : "Gpu");
--            double force = Facts.Load(s.GpuUse, s.GpuMhz, book.Facts.Best); Say("VideoNote", play && force >= 0 ? Lang.T("Usando ") + Percent(force) + Lang.T(" da força que ela já mostrou aqui") : full <= 0 ? Lang.T("Este driver não informa") : full >= .95 ? Lang.T("Quase cheia") : Num(s.VideoTotal - s.VideoUsed, "0.0") + Lang.T(" GB livres")); Say("RamText", s.FreeGb < 0 ? "–" : Num(used, "0.0") + Lang.T(" de ") + Num(s.TotalGb, "0.0") + " GB"); Get<Meter>("RamMeter").Set(s.TotalGb > 0 ? used / s.TotalGb : 0, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory ? "Hot" : "Accent"); Say("RamNote", s.FreeGb < 0 ? Lang.T("Sem leitura") : play && s.Heavy.Count > 0 ? Lang.T("Fora o jogo: ") + string.Join(", ", s.Heavy.ToArray()) : Num(s.FreeGb, "0.0") + Lang.T(" GB livres"));
--            Say("BatteryText", s.Unplugged ? Lang.T("Na bateria") : s.Charge > 0 ? Lang.T("Na tomada, até ") + s.Charge + "%" : Lang.T("Na tomada")); Tint("BatteryText", s.Unplugged ? "Hot" : "SoftText"); Holder(s, live);
--        }
--        string cpuName = "", gpuName = "";
--        /// "12th Gen Intel(R) Core(TM) i5-12500H" -> "Core i5-12500H"
--        internal static string Short(string n) { if (n == null) return ""; n = System.Text.RegularExpressions.Regex.Replace(n, @"\((R|TM|C)\)|\d+th Gen|Intel|AMD|NVIDIA|GeForce|Laptop GPU|CPU|Processor|\d+-Core|@.*$", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return System.Text.RegularExpressions.Regex.Replace(n, @"\s+", " ").Trim(); }
--        void Names_()
--        {
+@@ -29,7 +29,7 @@ namespace BoxBox
+         internal static string Short(string n) { if (n == null) return ""; n = System.Text.RegularExpressions.Regex.Replace(n, @"\((R|TM|C)\)|\d+th Gen|Intel|AMD|NVIDIA|GeForce|Laptop GPU|CPU|Processor|\d+-Core|@.*$", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return System.Text.RegularExpressions.Regex.Replace(n, @"\s+", " ").Trim(); }
+         void Names_()
+         {
 -            if (example && Grand) { cpuName = "Ryzen 7 9800X3D"; gpuName = "RTX 5090"; return; } if (example) { cpuName = "Core i5-12500H"; gpuName = "RTX 4050"; return; } using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) if (k != null) cpuName = Short(k.GetValue("ProcessorNameString") as string); gpuName = Short(DriverNews.Chip());
--        }
--
--        // ---- benchmark
--        Test chosen, other; string shownTests, sure;
--        void ShowTests()
--        {
--            if (shownBlank != BlankKey_(config)) TestBlank_(); /* another shortcut or another area was chosen since */ List<Test> all = book.Tests; ListBox list = Get<ListBox>("TestList"); string key = bookSeen + bookLost + all.Count + "|" + (all.Count > 0 ? all[0].File + all[0].When : ""); if (key == shownTests) return; bool fresh = shownTests != null; shownTests = key; if (fresh || chosen == null || !all.Contains(chosen)) chosen = all.Count > 0 ? all[0] : null; if (other != null && !all.Contains(other) || other == chosen) other = null; FillTests(); TestDetail();
--        }
--        void FillTests()
--        {
--            ListBox list = Get<ListBox>("TestList"); loading = true; list.Items.Clear(); foreach (Test t in book.Tests) { ListBoxItem i = new ListBoxItem(); i.Tag = t; DockPanel d = new DockPanel(); TextBlock n = new TextBlock(); n.Text = t.Sum.Fps.ToString("0"); n.FontSize = 22; n.FontWeight = FontWeights.SemiBold; n.Width = 48; n.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(n); StackPanel w = new StackPanel(); w.VerticalAlignment = VerticalAlignment.Center; TextBlock a = new TextBlock(); a.Text = t.Title; a.TextTrimming = TextTrimming.CharacterEllipsis; w.Children.Add(a); w.Children.Add(Small(TestWhen(t) + (t == other ? Lang.T(", comparado") : ""))); d.Children.Add(w); i.Content = d; AutomationProperties.SetName(i, t.Title + ", " + n.Text + " FPS, " + TestWhen(t)); list.Items.Add(i); if (t == chosen) list.SelectedItem = i; }
--            loading = false; Get<Border>("TestSide").Visibility = If(book.Tests.Count > 0);
--        }
--        string TestWhen(Test t) { DateTime d = Store.Time(t.When); return (d.Date == Today.Date ? Lang.T("Hoje") : d.Date == Today.Date.AddDays(-1) ? Lang.T("Ontem") : d.ToString(Lang.F("d 'de' MMMM"), Lang.Culture)) + ", " + Clock.Hour(d); }
--        void TestDetail()
--        {
--            Get<StackPanel>("TestBody").Visibility = If(chosen != null); StackPanel none = Get<StackPanel>("TestEmpty"); none.Visibility = If(chosen == null); for (int i = none.Children.Count - 1; i >= 0; i--) if ((none.Children[i] as FrameworkElement).Tag as string == "gap") none.Children.RemoveAt(i); if (chosen == null) { FrameworkElement gap = Gap_(); if (gap != null) { Border box = Slab_(gap); box.Padding = new Thickness(22, 4, 22, 4); box.Margin = new Thickness(0, 0, 0, 24); box.Tag = "gap"; none.Children.Insert(0, box); } return; } Figures f = chosen.Sum, g = other == null ? null : other.Sum; sure = null; Say("TestTitle", f.Headline()); Say("TestText", f.Detail()); Say("TestAbout", chosen.Title + ". " + TestWhen(chosen) + (chosen.Cut ? Lang.T(", interrompido") : "") + (chosen.Setup == "" ? "" : Lang.T(", com ") + chosen.Setup) + "."); Get<Button>("DropTest").Content = Lang.T("Apagar");
--            Numbers_(f, g); foreach (string c in new string[] { "Frames", "Curve", "Temp", "Clock", "Watts", "Use" }) Get<TestChart>("Chart" + c).Set(chosen, other); bool real; Get<Border>("VersusBox").Visibility = If(other != null); if (other != null) { Say("VersusTitle", Lang.T("Comparado com ") + other.Title + ", " + Talk.Lower(TestWhen(other))); Say("VersusText", Figures.Compare(chosen, other, out real)); } Get<StackPanel>("FramesKey").Visibility = Get<StackPanel>("CurveKey").Visibility = If(other != null);
--            ComboLike(); Laps_(); StackPanel t = Get<StackPanel>("TestTable"); t.Children.Clear(); t.Children.Add(Figure(true, "", Lang.T("Este teste"), Lang.T("Comparado"), Lang.T("Diferença")));
--            Action<string, double, double, string, string, bool> row = delegate(string name, double x, double y, string format, string unit, bool more) { t.Children.Add(Rule()); double d = y > 0 && x >= 0 ? x / y - 1 : 0; t.Children.Add(Figure(false, name, x < 0 ? "–" : Num(x, format) + unit, g == null || y < 0 ? "–" : Num(y, format) + unit, g == null || y <= 0 || x < 0 ? "" : Math.Abs(d) < .01 ? Lang.T("Igual") : (d > 0 ? "+" : "−") + Num(Math.Abs(d) * 100, "0") + "%" + (d > 0 == more ? Lang.T(", melhor") : Lang.T(", pior")))); };
--            row(Lang.T("Média de FPS"), f.Fps, g == null ? -1 : g.Fps, "0.0", "", true); row(Lang.T("1% mais lentos"), f.Low, g == null ? -1 : g.Low, "0.0", " FPS", true); row(Lang.T("0,1% mais lentos"), f.Lowest, g == null ? -1 : g.Lowest, "0.0", " FPS", true); int goal = config.Hud.FpsWarn > 0 ? config.Hud.FpsWarn : 60; row(Lang.T("Tempo abaixo de ") + goal + " FPS", f.Under(goal) * 100, g == null ? -1 : g.Under(goal) * 100, "0.0", "%", false); row(Lang.T("99% dos quadros em até"), f.Most, g == null ? -1 : g.Most, "0.0", " ms", false); row(Lang.T("Variação entre quadros"), f.Pace, g == null ? -1 : g.Pace, "0.00", " ms", false); row(Lang.T("Tempo perdido em engasgos"), f.Lost * 100, g == null ? -1 : g.Lost * 100, "0.0", "%", false); row(Lang.T("FPS por watt"), f.PerWatt, g == null ? -1 : g.PerWatt, "0.00", "", true);
--            row(Lang.T("Processador"), f.Mean[Test.CpuTemp], g == null ? -1 : g.Mean[Test.CpuTemp], "0", " °C", false); row(Lang.T("Clock do processador"), f.Mean[Test.CpuMhz] / 1000, g == null ? -1 : g.Mean[Test.CpuMhz] / 1000, "0.00", " GHz", true); row(Lang.T("Placa de vídeo"), f.Mean[Test.GpuTemp], g == null ? -1 : g.Mean[Test.GpuTemp], "0", " °C", false); row(Lang.T("Clock da placa"), f.Mean[Test.GpuMhz] / 1000, g == null ? -1 : g.Mean[Test.GpuMhz] / 1000, "0.00", " GHz", true); row(Lang.T("Memória de vídeo, máximo"), f.MostVideo, g == null ? -1 : g.MostVideo, "0.0", " GB", false); row(Lang.T("RAM livre, mínimo"), f.LeastFree, g == null ? -1 : g.LeastFree, "0.0", " GB", true);
--        }
--        /// The five numbers that say how it went, side by side; with another test open, how much each one changed.
--        void Numbers_(Figures f, Figures g)
--        {
--            System.Windows.Controls.Primitives.UniformGrid to = Get<System.Windows.Controls.Primitives.UniformGrid>("TestNumbers"); to.Children.Clear(); Action<string, string, double, double, bool, string> one = delegate(string value, string name, double x, double y, bool more, string ink)
--            {
--                StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Style = (Style)Window.Resources["Number"]; n.FontSize = to.Children.Count == 0 ? 60 : 44; n.LineHeight = 64; n.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; n.Text = value; if (ink != null) n.SetResourceReference(TextBlock.ForegroundProperty, ink); s.Children.Add(n); TextBlock t = Small(name); t.Margin = new Thickness(2, 0, 10, 0); s.Children.Add(t);
--                if (g != null && y > 0 && x >= 0) { double d = x / y - 1; TextBlock c = new TextBlock(); c.FontSize = 13; c.FontWeight = FontWeights.SemiBold; c.Margin = new Thickness(2, 3, 0, 0); c.Text = Math.Abs(d) < .01 ? Lang.T("Igual") : (d > 0 ? "+" : "−") + Num(Math.Abs(d) * 100, "0") + "%"; c.SetResourceReference(TextBlock.ForegroundProperty, Math.Abs(d) < .01 ? "SoftText" : d > 0 == more ? "Good" : "Hot"); s.Children.Add(c); } to.Children.Add(s);
--            };
--            one(f.Fps.ToString("0"), Lang.T("FPS em média"), f.Fps, g == null ? 0 : g.Fps, true, null); one(f.Low.ToString("0"), Lang.T("1% mais lentos"), f.Low, g == null ? 0 : g.Low, true, null); one(f.Lowest < 0 ? "–" : f.Lowest.ToString("0"), Lang.T("0,1% mais lentos"), f.Lowest, g == null ? 0 : g.Lowest, true, null); one(f.Stutters.ToString("0"), f.Stutters == 1 ? Lang.T("Engasgo") : Lang.T("Engasgos"), f.Stutters, g == null ? 0 : g.Stutters, false, f.Stutters > 0 ? "Hot" : null);
--            bool cpu = f.CpuShare >= f.GpuShare; double held = Math.Max(f.CpuShare, f.GpuShare); if (held > 0) one((held * 100).ToString("0") + "%", cpu ? Lang.T("Do tempo no limite do processador") : Lang.T("Do tempo no limite da placa"), -1, 0, false, cpu ? "Cpu" : "Gpu");
--        }
--        Grid Figure(bool head, params string[] cells)
--        {
--            Grid g = new Grid(); g.Margin = new Thickness(0, head ? 14 : 10, 0, 10); double[] wide = { 2, 1, 1, 1.2 }; int n = other == null ? 2 : 4; for (int i = 0; i < n; i++) { ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(wide[i], GridUnitType.Star); g.ColumnDefinitions.Add(c); TextBlock t = new TextBlock(); t.Text = cells[i]; if (i > 0) { t.HorizontalAlignment = HorizontalAlignment.Right; if (!head) t.FontWeight = i == 1 ? FontWeights.SemiBold : FontWeights.Normal; } if (head) { t.FontSize = 13; t.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); } Grid.SetColumn(t, i); g.Children.Add(t); } return g;
--        }
--        /// The recordings it can be compared with: same game first, up to four.
--        void ComboLike()
--        {
--            ListBox p = Get<ListBox>("VersusList"); bool was = loading; loading = true; p.Items.Clear(); List<Test> l = book.Tests.FindAll(delegate(Test t) { return t != chosen && t.Key == chosen.Key; }); if (l.Count > 3) l.RemoveRange(3, l.Count - 3); Get<StackPanel>("VersusPick").Visibility = If(l.Count > 0); foreach (Test t in l) { Test pick = t; ListBoxItem b = new ListBoxItem(); b.Content = Num(t.Sum.Fps, "0") + " FPS, " + Talk.Lower(TestWhen(t)); b.Tag = pick; b.IsSelected = t == other; p.Items.Add(b); } if (l.Count > 0) { ListBoxItem none = new ListBoxItem(); none.Content = Lang.T("Nenhum"); none.IsSelected = other == null; p.Items.Insert(0, none); } loading = was;
--        }
--        void TestState(Stats s)
--        {
--            Button go = Get<Button>("Record"); bool can = example || Setup.EveryFrame; go.Content = s.Test == 2 ? Lang.T("Parar") : s.Test == 1 ? Lang.T("Cancelar") : Lang.T("Gravar teste"); go.IsEnabled = can && (s.Game != null || s.Test > 0); Get<Border>("TestUnlock").Visibility = If(!can);
--            Say("RecordText", s.Test == 1 ? Lang.T("Volte para o jogo. A gravação começa sozinha em 2 segundos.") : s.Test == 2 ? Lang.T("Gravando, faltam ") + s.TestLeft + Lang.T(" segundos. Fique no jogo.") : s.Test == 3 ? s.TestText ?? "" : s.Game == null ? Lang.T("Abra um jogo para gravar.") : Lang.T("Ou use Ctrl + Shift + F10 dentro do jogo."));
--        }
--
--        // ---- driver
--        DriverNews news; bool asking, newsRead; string newsAt;
--        /// Once a day by itself, when the page of the card is open. The last answer is shown meanwhile.
--        void NewsAlone_()
--        {
--            if (example) return; DateTime now = DateTime.Now; if (!newsRead) { newsRead = true; Unasked.Turn t = Unasked.Get(Folder, "nvidia"); if (news == null && (news = DriverNews.Back(Unasked.Last(t, now))) != null) newsAt = t.Had; } if (!asking && Alone_("nvidia", 24)) AskNews(true);
--        }
--        void AskNews(bool alone)
--        {
--            asking = true; string at = Folder; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n; try { n = DriverNews.Ask(DriverNews.Chip()); } catch (Exception) { n = new DriverNews { Problem = Lang.T("A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.") }; } if (n.Problem == null) Unasked.Got(at, "nvidia", n.Kept, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; if (n.Problem == null || !alone || news == null) { news = n; newsAt = n.Problem == null ? Store.Stamp(DateTime.Now) : null; } DriverText(); if (page == "games") Stuck_(); })); });
--        }
--        void DriverText()
--        {
--            DateTime since = DateTime.MinValue; string mine = example ? "621.47" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; if (!noNvidia) NewsAlone_(); Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
--            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? !example && Unasked.On(Folder) ? Lang.T("Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.") : Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + Dated_(news.Date)) + (news.Size == null ? "" : ", " + news.Size) + "." + Checked_(newsAt, DateTime.Now).Replace(Lang.T(" Conferido "), "\n" + Lang.T(" Conferido ").Trim() + " ") : Lang.T("É o mais novo para esta placa.") + Checked_(newsAt, DateTime.Now) + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
--            DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; DateTime at = Store.Time(newsAt); bool fresh = !newer && news != null && news.Problem == null && at > DateTime.MinValue && (DateTime.Now - at).TotalHours < 24; b.Visibility = If(!asking && !fresh); b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
--        }
--        void DriverClick()
--        {
--            if (news != null && news.Problem == null && news.Page != null && (string)Get<Button>("DriverGo").Content == Lang.T("Abrir na NVIDIA")) { try { System.Diagnostics.Process.Start(news.Page); } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu o navegador.")); } return; } if (!asking && !example) AskNews(false);
--        }
--
--        void WirePages()
--        {
--            OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("Film").Click += delegate { link.Command = BoxBox.Clip.Toggle; tick = 2; }; Get<FrameworkElement>("FilmArea").Visibility = BoxBox.Clip.Here || config.Tape.Own || example ? Visibility.Visible : Visibility.Collapsed; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
--            ListBox versus = Get<ListBox>("VersusList"); versus.SelectionChanged += delegate { ListBoxItem i = versus.SelectedItem as ListBoxItem; if (loading || i == null) return; other = i.Tag as Test; Window.Dispatcher.BeginInvoke(new Action(delegate { FillTests(); TestDetail(); })); };
--            ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
--            Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = Lang.T("Apagar mesmo?"); return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { Fail_(Lang.T("Não consegui apagar: outro programa está usando esse teste.")); } catch (UnauthorizedAccessException) { Fail_(Lang.T("O Windows não deixou apagar esse teste.")); } chosen = null; shownTests = null; ShowTests(); };
--            WireLaps(); WirePlan(); WireDials(); WireFits(); WireControls(); WireReels(); WireLook(); WireDesk(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); Get<Button>("FreeAgain").Click += delegate { Seek(true); shownGifts = null; Gifts_(); };
--        }
--
--        /// A recording that never happened, only for the pictures and the tests.
--        internal static Test Imagined(string key, string name, string part, string when, double ms, bool cpu, int seed)
--        {
--            Random r = new Random(seed); Test t = new Test(); t.When = when; t.Key = key; t.Name = name; t.Part = part; t.Driver = "621.47"; t.File = when; List<int> f = new List<int>(); double sum = 0, drift = 0; int second = 0; while (sum < 60000) { drift += (r.NextDouble() - .5) * .35 - drift * .02; double v = ms + drift + 1.6 * Math.Sin(sum / 7000) + (r.NextDouble() - .5) * 1.6; if (r.NextDouble() < .0022) v *= 2.6 + r.NextDouble() * 1.6; f.Add((int)(v * 1000)); sum += v; if (sum / 1000 >= second + 1) { second++; double k = Math.Sin(second / 9.0); t.Each.Add(new double[] { sum / 1000, Math.Round(94 + k + r.NextDouble()), 3100 + 160 * k + r.Next(60), 56 + r.Next(9), 36 + 2 * k, Math.Round((cpu ? 70 : 82) + second / 20.0), (cpu ? 1690 : 1980) + r.Next(40), (cpu ? 84 : 98) + r.Next(2), (cpu ? 36 : 48) + r.NextDouble() * 2, 1.9 - second * .006, 97, 5.1 + second * .008, cpu ? 1 : r.NextDouble() < .8 ? 2 : 0 }); } } t.Frames = f.ToArray(); return t;
--        }
--    }
--}
-+using System;
-+using System.Collections.Generic;
-+using System.Globalization;
-+using System.IO;
-+using System.Threading;
-+using System.Windows;
-+using System.Windows.Automation;
-+using System.Windows.Controls;
-+using System.Windows.Controls.Primitives;
-+using System.Windows.Media;
-+
-+namespace BoxBox
-+{
-+    /// The window, second part: monitors, benchmark, driver and recommended graphics.
-+    sealed partial class Ui
-+    {
-+        // ---- monitors
-+        void Monitors(Stats s, bool live)
-+        {
-+            bool play = s.Game != null; Func<int, int[]> old = delegate(int i) { return s.Past != null && s.Past.Length > i ? s.Past[i] : null; }; Get<Spark>("CpuSpark").Set(old(4), s.CpuHot ? "Hot" : "Cpu"); Get<Spark>("GpuSpark").Set(old(5), s.Near ? "Hot" : "Gpu"); Say("CpuModel", cpuName); Say("GpuModel", gpuName);
-+            Say("CpuClock", s.CpuMhz > 0 ? Num(s.CpuMhz / 1000, "0.00") + " GHz" : "–"); Say("CpuPower", s.CpuWatts > 0 ? Num(s.CpuWatts, "0") + " W" : "–"); Say("CpuLoad", s.CpuUse < 0 ? "–" : Num(s.CpuUse, "0") + "%"); Say("CpuFan", s.FanCpu < 0 ? "–" : s.FanCpu == 0 ? Lang.T("Parada") : Num(s.FanCpu, "0"));
-+            Say("GpuClock", s.GpuMhz > 0 ? Num(s.GpuMhz / 1000, "0.00") + " GHz" : "–"); Say("GpuPower", s.GpuWatts > 0 ? Num(s.GpuWatts, "0") + " W" : "–"); Say("GpuLoad", s.GpuUse < 0 ? "–" : Num(s.GpuUse, "0") + "%"); Say("GpuFan", s.FanGpu < 0 ? "–" : s.FanGpu == 0 ? Lang.T("Parada") : Num(s.FanGpu, "0"));
-+            Say("CoreText", s.Core < 0 ? "–" : Num(s.Core, "0") + "%"); Get<Cores>("CoreBars").Set(s.Cores); double full = s.VideoTotal > 0 ? s.VideoUsed / s.VideoTotal : 0, used = s.TotalGb - s.FreeGb; Say("VideoText", s.VideoTotal > 0 ? Num(s.VideoUsed, "0.0") + Lang.T(" de ") + Num(s.VideoTotal, "0.0") + " GB" : "–"); Get<Meter>("VideoMeter").Set(full, full >= .95 ? "Hot" : "Gpu");
-+            double force = Facts.Load(s.GpuUse, s.GpuMhz, book.Facts.Best); Say("VideoNote", play && force >= 0 ? Lang.T("Usando ") + Percent(force) + Lang.T(" da força que ela já mostrou aqui") : full <= 0 ? Lang.T("Este driver não informa") : full >= .95 ? Lang.T("Quase cheia") : Num(s.VideoTotal - s.VideoUsed, "0.0") + Lang.T(" GB livres")); Say("RamText", s.FreeGb < 0 ? "–" : Num(used, "0.0") + Lang.T(" de ") + Num(s.TotalGb, "0.0") + " GB"); Get<Meter>("RamMeter").Set(s.TotalGb > 0 ? used / s.TotalGb : 0, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory ? "Hot" : "Accent"); Say("RamNote", s.FreeGb < 0 ? Lang.T("Sem leitura") : play && s.Heavy.Count > 0 ? Lang.T("Fora o jogo: ") + string.Join(", ", s.Heavy.ToArray()) : Num(s.FreeGb, "0.0") + Lang.T(" GB livres"));
-+            Say("BatteryText", s.Unplugged ? Lang.T("Na bateria") : s.Charge > 0 ? Lang.T("Na tomada, até ") + s.Charge + "%" : Lang.T("Na tomada")); Tint("BatteryText", s.Unplugged ? "Hot" : "SoftText"); Holder(s, live);
-+        }
-+        string cpuName = "", gpuName = "";
-+        /// "12th Gen Intel(R) Core(TM) i5-12500H" -> "Core i5-12500H"
-+        internal static string Short(string n) { if (n == null) return ""; n = System.Text.RegularExpressions.Regex.Replace(n, @"\((R|TM|C)\)|\d+th Gen|Intel|AMD|NVIDIA|GeForce|Laptop GPU|CPU|Processor|\d+-Core|@.*$", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return System.Text.RegularExpressions.Regex.Replace(n, @"\s+", " ").Trim(); }
-+        void Names_()
-+        {
 +            if (example && Grand) { cpuName = "Ryzen 7 9800X3D"; gpuName = "RTX 5090"; return; } if (example) { cpuName = "Ryzen 7 5800H"; gpuName = "RTX 3060"; return; } using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) if (k != null) cpuName = Short(k.GetValue("ProcessorNameString") as string); gpuName = Short(DriverNews.Chip());
-+        }
-+
-+        // ---- benchmark
-+        Test chosen, other; string shownTests, sure;
-+        void ShowTests()
-+        {
-+            if (shownBlank != BlankKey_(config)) TestBlank_(); /* another shortcut or another area was chosen since */ List<Test> all = book.Tests; ListBox list = Get<ListBox>("TestList"); string key = bookSeen + bookLost + all.Count + "|" + (all.Count > 0 ? all[0].File + all[0].When : ""); if (key == shownTests) return; bool fresh = shownTests != null; shownTests = key; if (fresh || chosen == null || !all.Contains(chosen)) chosen = all.Count > 0 ? all[0] : null; if (other != null && !all.Contains(other) || other == chosen) other = null; FillTests(); TestDetail();
-+        }
-+        void FillTests()
-+        {
-+            ListBox list = Get<ListBox>("TestList"); loading = true; list.Items.Clear(); foreach (Test t in book.Tests) { ListBoxItem i = new ListBoxItem(); i.Tag = t; DockPanel d = new DockPanel(); TextBlock n = new TextBlock(); n.Text = t.Sum.Fps.ToString("0"); n.FontSize = 22; n.FontWeight = FontWeights.SemiBold; n.Width = 48; n.VerticalAlignment = VerticalAlignment.Center; d.Children.Add(n); StackPanel w = new StackPanel(); w.VerticalAlignment = VerticalAlignment.Center; TextBlock a = new TextBlock(); a.Text = t.Title; a.TextTrimming = TextTrimming.CharacterEllipsis; w.Children.Add(a); w.Children.Add(Small(TestWhen(t) + (t == other ? Lang.T(", comparado") : ""))); d.Children.Add(w); i.Content = d; AutomationProperties.SetName(i, t.Title + ", " + n.Text + " FPS, " + TestWhen(t)); list.Items.Add(i); if (t == chosen) list.SelectedItem = i; }
-+            loading = false; Get<Border>("TestSide").Visibility = If(book.Tests.Count > 0);
-+        }
-+        string TestWhen(Test t) { DateTime d = Store.Time(t.When); return (d.Date == Today.Date ? Lang.T("Hoje") : d.Date == Today.Date.AddDays(-1) ? Lang.T("Ontem") : d.ToString(Lang.F("d 'de' MMMM"), Lang.Culture)) + ", " + Clock.Hour(d); }
-+        void TestDetail()
-+        {
-+            Get<StackPanel>("TestBody").Visibility = If(chosen != null); StackPanel none = Get<StackPanel>("TestEmpty"); none.Visibility = If(chosen == null); for (int i = none.Children.Count - 1; i >= 0; i--) if ((none.Children[i] as FrameworkElement).Tag as string == "gap") none.Children.RemoveAt(i); if (chosen == null) { FrameworkElement gap = Gap_(); if (gap != null) { Border box = Slab_(gap); box.Padding = new Thickness(22, 4, 22, 4); box.Margin = new Thickness(0, 0, 0, 24); box.Tag = "gap"; none.Children.Insert(0, box); } return; } Figures f = chosen.Sum, g = other == null ? null : other.Sum; sure = null; Say("TestTitle", f.Headline()); Say("TestText", f.Detail()); Say("TestAbout", chosen.Title + ". " + TestWhen(chosen) + (chosen.Cut ? Lang.T(", interrompido") : "") + (chosen.Setup == "" ? "" : Lang.T(", com ") + chosen.Setup) + "."); Get<Button>("DropTest").Content = Lang.T("Apagar");
-+            Numbers_(f, g); foreach (string c in new string[] { "Frames", "Curve", "Temp", "Clock", "Watts", "Use" }) Get<TestChart>("Chart" + c).Set(chosen, other); bool real; Get<Border>("VersusBox").Visibility = If(other != null); if (other != null) { Say("VersusTitle", Lang.T("Comparado com ") + other.Title + ", " + Talk.Lower(TestWhen(other))); Say("VersusText", Figures.Compare(chosen, other, out real)); } Get<StackPanel>("FramesKey").Visibility = Get<StackPanel>("CurveKey").Visibility = If(other != null);
-+            ComboLike(); Laps_(); StackPanel t = Get<StackPanel>("TestTable"); t.Children.Clear(); t.Children.Add(Figure(true, "", Lang.T("Este teste"), Lang.T("Comparado"), Lang.T("Diferença")));
-+            Action<string, double, double, string, string, bool> row = delegate(string name, double x, double y, string format, string unit, bool more) { t.Children.Add(Rule()); double d = y > 0 && x >= 0 ? x / y - 1 : 0; t.Children.Add(Figure(false, name, x < 0 ? "–" : Num(x, format) + unit, g == null || y < 0 ? "–" : Num(y, format) + unit, g == null || y <= 0 || x < 0 ? "" : Math.Abs(d) < .01 ? Lang.T("Igual") : (d > 0 ? "+" : "−") + Num(Math.Abs(d) * 100, "0") + "%" + (d > 0 == more ? Lang.T(", melhor") : Lang.T(", pior")))); };
-+            row(Lang.T("Média de FPS"), f.Fps, g == null ? -1 : g.Fps, "0.0", "", true); row(Lang.T("1% mais lentos"), f.Low, g == null ? -1 : g.Low, "0.0", " FPS", true); row(Lang.T("0,1% mais lentos"), f.Lowest, g == null ? -1 : g.Lowest, "0.0", " FPS", true); int goal = config.Hud.FpsWarn > 0 ? config.Hud.FpsWarn : 60; row(Lang.T("Tempo abaixo de ") + goal + " FPS", f.Under(goal) * 100, g == null ? -1 : g.Under(goal) * 100, "0.0", "%", false); row(Lang.T("99% dos quadros em até"), f.Most, g == null ? -1 : g.Most, "0.0", " ms", false); row(Lang.T("Variação entre quadros"), f.Pace, g == null ? -1 : g.Pace, "0.00", " ms", false); row(Lang.T("Tempo perdido em engasgos"), f.Lost * 100, g == null ? -1 : g.Lost * 100, "0.0", "%", false); row(Lang.T("FPS por watt"), f.PerWatt, g == null ? -1 : g.PerWatt, "0.00", "", true);
-+            row(Lang.T("Processador"), f.Mean[Test.CpuTemp], g == null ? -1 : g.Mean[Test.CpuTemp], "0", " °C", false); row(Lang.T("Clock do processador"), f.Mean[Test.CpuMhz] / 1000, g == null ? -1 : g.Mean[Test.CpuMhz] / 1000, "0.00", " GHz", true); row(Lang.T("Placa de vídeo"), f.Mean[Test.GpuTemp], g == null ? -1 : g.Mean[Test.GpuTemp], "0", " °C", false); row(Lang.T("Clock da placa"), f.Mean[Test.GpuMhz] / 1000, g == null ? -1 : g.Mean[Test.GpuMhz] / 1000, "0.00", " GHz", true); row(Lang.T("Memória de vídeo, máximo"), f.MostVideo, g == null ? -1 : g.MostVideo, "0.0", " GB", false); row(Lang.T("RAM livre, mínimo"), f.LeastFree, g == null ? -1 : g.LeastFree, "0.0", " GB", true);
-+        }
-+        /// The five numbers that say how it went, side by side; with another test open, how much each one changed.
-+        void Numbers_(Figures f, Figures g)
-+        {
-+            System.Windows.Controls.Primitives.UniformGrid to = Get<System.Windows.Controls.Primitives.UniformGrid>("TestNumbers"); to.Children.Clear(); Action<string, string, double, double, bool, string> one = delegate(string value, string name, double x, double y, bool more, string ink)
-+            {
-+                StackPanel s = new StackPanel(); TextBlock n = new TextBlock(); n.Style = (Style)Window.Resources["Number"]; n.FontSize = to.Children.Count == 0 ? 60 : 44; n.LineHeight = 64; n.LineStackingStrategy = LineStackingStrategy.BlockLineHeight; n.Text = value; if (ink != null) n.SetResourceReference(TextBlock.ForegroundProperty, ink); s.Children.Add(n); TextBlock t = Small(name); t.Margin = new Thickness(2, 0, 10, 0); s.Children.Add(t);
-+                if (g != null && y > 0 && x >= 0) { double d = x / y - 1; TextBlock c = new TextBlock(); c.FontSize = 13; c.FontWeight = FontWeights.SemiBold; c.Margin = new Thickness(2, 3, 0, 0); c.Text = Math.Abs(d) < .01 ? Lang.T("Igual") : (d > 0 ? "+" : "−") + Num(Math.Abs(d) * 100, "0") + "%"; c.SetResourceReference(TextBlock.ForegroundProperty, Math.Abs(d) < .01 ? "SoftText" : d > 0 == more ? "Good" : "Hot"); s.Children.Add(c); } to.Children.Add(s);
-+            };
-+            one(f.Fps.ToString("0"), Lang.T("FPS em média"), f.Fps, g == null ? 0 : g.Fps, true, null); one(f.Low.ToString("0"), Lang.T("1% mais lentos"), f.Low, g == null ? 0 : g.Low, true, null); one(f.Lowest < 0 ? "–" : f.Lowest.ToString("0"), Lang.T("0,1% mais lentos"), f.Lowest, g == null ? 0 : g.Lowest, true, null); one(f.Stutters.ToString("0"), f.Stutters == 1 ? Lang.T("Engasgo") : Lang.T("Engasgos"), f.Stutters, g == null ? 0 : g.Stutters, false, f.Stutters > 0 ? "Hot" : null);
-+            bool cpu = f.CpuShare >= f.GpuShare; double held = Math.Max(f.CpuShare, f.GpuShare); if (held > 0) one((held * 100).ToString("0") + "%", cpu ? Lang.T("Do tempo no limite do processador") : Lang.T("Do tempo no limite da placa"), -1, 0, false, cpu ? "Cpu" : "Gpu");
-+        }
-+        Grid Figure(bool head, params string[] cells)
-+        {
-+            Grid g = new Grid(); g.Margin = new Thickness(0, head ? 14 : 10, 0, 10); double[] wide = { 2, 1, 1, 1.2 }; int n = other == null ? 2 : 4; for (int i = 0; i < n; i++) { ColumnDefinition c = new ColumnDefinition(); c.Width = new GridLength(wide[i], GridUnitType.Star); g.ColumnDefinitions.Add(c); TextBlock t = new TextBlock(); t.Text = cells[i]; if (i > 0) { t.HorizontalAlignment = HorizontalAlignment.Right; if (!head) t.FontWeight = i == 1 ? FontWeights.SemiBold : FontWeights.Normal; } if (head) { t.FontSize = 13; t.SetResourceReference(TextBlock.ForegroundProperty, "SoftText"); } Grid.SetColumn(t, i); g.Children.Add(t); } return g;
-+        }
-+        /// The recordings it can be compared with: same game first, up to four.
-+        void ComboLike()
-+        {
-+            ListBox p = Get<ListBox>("VersusList"); bool was = loading; loading = true; p.Items.Clear(); List<Test> l = book.Tests.FindAll(delegate(Test t) { return t != chosen && t.Key == chosen.Key; }); if (l.Count > 3) l.RemoveRange(3, l.Count - 3); Get<StackPanel>("VersusPick").Visibility = If(l.Count > 0); foreach (Test t in l) { Test pick = t; ListBoxItem b = new ListBoxItem(); b.Content = Num(t.Sum.Fps, "0") + " FPS, " + Talk.Lower(TestWhen(t)); b.Tag = pick; b.IsSelected = t == other; p.Items.Add(b); } if (l.Count > 0) { ListBoxItem none = new ListBoxItem(); none.Content = Lang.T("Nenhum"); none.IsSelected = other == null; p.Items.Insert(0, none); } loading = was;
-+        }
-+        void TestState(Stats s)
-+        {
-+            Button go = Get<Button>("Record"); bool can = example || Setup.EveryFrame; go.Content = s.Test == 2 ? Lang.T("Parar") : s.Test == 1 ? Lang.T("Cancelar") : Lang.T("Gravar teste"); go.IsEnabled = can && (s.Game != null || s.Test > 0); Get<Border>("TestUnlock").Visibility = If(!can);
-+            Say("RecordText", s.Test == 1 ? Lang.T("Volte para o jogo. A gravação começa sozinha em 2 segundos.") : s.Test == 2 ? Lang.T("Gravando, faltam ") + s.TestLeft + Lang.T(" segundos. Fique no jogo.") : s.Test == 3 ? s.TestText ?? "" : s.Game == null ? Lang.T("Abra um jogo para gravar.") : Lang.T("Ou use Ctrl + Shift + F10 dentro do jogo."));
-+        }
-+
-+        // ---- driver
-+        DriverNews news; bool asking, newsRead; string newsAt;
-+        /// Once a day by itself, when the page of the card is open. The last answer is shown meanwhile.
-+        void NewsAlone_()
-+        {
-+            if (example) return; DateTime now = DateTime.Now; if (!newsRead) { newsRead = true; Unasked.Turn t = Unasked.Get(Folder, "nvidia"); if (news == null && (news = DriverNews.Back(Unasked.Last(t, now))) != null) newsAt = t.Had; } if (!asking && Alone_("nvidia", 24)) AskNews(true);
-+        }
-+        void AskNews(bool alone)
-+        {
-+            asking = true; string at = Folder; DriverText(); ThreadPool.QueueUserWorkItem(delegate { DriverNews n; try { n = DriverNews.Ask(DriverNews.Chip()); } catch (Exception) { n = new DriverNews { Problem = Lang.T("A pergunta para a NVIDIA falhou. Confira a internet e tente de novo.") }; } if (n.Problem == null) Unasked.Got(at, "nvidia", n.Kept, DateTime.Now); Window.Dispatcher.BeginInvoke(new Action(delegate { asking = false; if (n.Problem == null || !alone || news == null) { news = n; newsAt = n.Problem == null ? Store.Stamp(DateTime.Now) : null; } DriverText(); if (page == "games") Stuck_(); })); });
-+        }
-+        void DriverText()
-+        {
+         }
+ 
+         // ---- benchmark
+@@ -92,7 +92,7 @@ namespace BoxBox
+         }
+         void DriverText()
+         {
+-            DateTime since = DateTime.MinValue; string mine = example ? "621.47" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; if (!noNvidia) NewsAlone_(); Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
 +            DateTime since = DateTime.MinValue; string mine = example ? "598.12" : Changes.Driver(out since); if (example && news == null) news = SampleNews(); int falls = Failures.Stock(book.Failures, 7, Today); Get<Border>("DriverCard").Visibility = If(mine != null && !noNvidia); Elsewhere(); if (mine == null) return; if (!noNvidia) NewsAlone_(); Say("DriverTitle", Lang.T("Driver da NVIDIA ") + mine); bool newer = news != null && news.Problem == null && DriverNews.Newer(news.Version, mine);
-+            Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? !example && Unasked.On(Folder) ? Lang.T("Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.") : Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + Dated_(news.Date)) + (news.Size == null ? "" : ", " + news.Size) + "." + Checked_(newsAt, DateTime.Now).Replace(Lang.T(" Conferido "), "\n" + Lang.T(" Conferido ").Trim() + " ") : Lang.T("É o mais novo para esta placa.") + Checked_(newsAt, DateTime.Now) + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
-+            DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; DateTime at = Store.Time(newsAt); bool fresh = !newer && news != null && news.Problem == null && at > DateTime.MinValue && (DateTime.Now - at).TotalHours < 24; b.Visibility = If(!asking && !fresh); b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
-+        }
-+        void DriverClick()
-+        {
-+            if (news != null && news.Problem == null && news.Page != null && (string)Get<Button>("DriverGo").Content == Lang.T("Abrir na NVIDIA")) { try { System.Diagnostics.Process.Start(news.Page); } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu o navegador.")); } return; } if (!asking && !example) AskNews(false);
-+        }
-+
-+        void WirePages()
-+        {
-+            OnList("TestSeconds", delegate(int v) { config.TestSeconds = v; }); Get<Button>("Record").Click += delegate { link.Command = 5; tick = 2; }; Get<Button>("Film").Click += delegate { link.Command = BoxBox.Clip.Toggle; tick = 2; }; Get<FrameworkElement>("FilmArea").Visibility = BoxBox.Clip.Here || config.Tape.Own || example ? Visibility.Visible : Visibility.Collapsed; Get<Button>("DriverGo").Click += delegate { DriverClick(); }; Get<Button>("TestUnlockGo").Click += delegate { Unlock(); };
-+            ListBox versus = Get<ListBox>("VersusList"); versus.SelectionChanged += delegate { ListBoxItem i = versus.SelectedItem as ListBoxItem; if (loading || i == null) return; other = i.Tag as Test; Window.Dispatcher.BeginInvoke(new Action(delegate { FillTests(); TestDetail(); })); };
-+            ListBox tests = Get<ListBox>("TestList"); tests.SelectionChanged += delegate { ListBoxItem i = tests.SelectedItem as ListBoxItem; if (loading || i == null) return; chosen = (Test)i.Tag; if (other == chosen || other != null && other.Key != chosen.Key) other = null; FillTests(); TestDetail(); Get<ScrollViewer>("TestScroll").ScrollToTop(); };
-+            Get<Button>("DropTest").Click += delegate { if (chosen == null || chosen.File == null) return; if (sure != chosen.File) { sure = chosen.File; Get<Button>("DropTest").Content = Lang.T("Apagar mesmo?"); return; } try { File.Delete(chosen.File); book.Tests.Remove(chosen); } catch (IOException) { Fail_(Lang.T("Não consegui apagar: outro programa está usando esse teste.")); } catch (UnauthorizedAccessException) { Fail_(Lang.T("O Windows não deixou apagar esse teste.")); } chosen = null; shownTests = null; ShowTests(); };
-+            WireLaps(); WirePlan(); WireDials(); WireFits(); WireControls(); WireReels(); WireLook(); WireDesk(); WireHud(); WireAssist(); WireLinks(); WireBlanks(); WireElsewhere(); Get<Button>("FreeAgain").Click += delegate { Seek(true); shownGifts = null; Gifts_(); };
-+        }
-+
-+        /// A recording that never happened, only for the pictures and the tests.
-+        internal static Test Imagined(string key, string name, string part, string when, double ms, bool cpu, int seed)
-+        {
+             Say("DriverText", asking ? Lang.T("Perguntando para a NVIDIA.") : news == null ? !example && Unasked.On(Folder) ? Lang.T("Procuro no site da NVIDIA uma vez por dia, sem mandar nada seu, e nunca com um jogo aberto.") : Lang.T("Procuro no site da NVIDIA só quando você pede, sem mandar nada seu.") : news.Problem != null ? news.Problem : newer ? Lang.T("Saiu o ") + news.Version + (news.Date == null ? "" : Lang.T(", de ") + Dated_(news.Date)) + (news.Size == null ? "" : ", " + news.Size) + "." + Checked_(newsAt, DateTime.Now).Replace(Lang.T(" Conferido "), "\n" + Lang.T(" Conferido ").Trim() + " ") : Lang.T("É o mais novo para esta placa.") + Checked_(newsAt, DateTime.Now) + (falls > 0 ? Lang.T(" Mesmo assim a placa caiu nos últimos dias, então a causa pode ser outra.") : ""));
+             DriverCase_(newer && !asking ? Case_(mine, since) : null); Button b = Get<Button>("DriverGo"); b.IsEnabled = !asking; DateTime at = Store.Time(newsAt); bool fresh = !newer && news != null && news.Problem == null && at > DateTime.MinValue && (DateTime.Now - at).TotalHours < 24; b.Visibility = If(!asking && !fresh); b.Content = newer && news.Page != null ? Lang.T("Abrir na NVIDIA") : Lang.T("Procurar atualização");
+         }
+@@ -113,7 +113,7 @@ namespace BoxBox
+         /// A recording that never happened, only for the pictures and the tests.
+         internal static Test Imagined(string key, string name, string part, string when, double ms, bool cpu, int seed)
+         {
+-            Random r = new Random(seed); Test t = new Test(); t.When = when; t.Key = key; t.Name = name; t.Part = part; t.Driver = "621.47"; t.File = when; List<int> f = new List<int>(); double sum = 0, drift = 0; int second = 0; while (sum < 60000) { drift += (r.NextDouble() - .5) * .35 - drift * .02; double v = ms + drift + 1.6 * Math.Sin(sum / 7000) + (r.NextDouble() - .5) * 1.6; if (r.NextDouble() < .0022) v *= 2.6 + r.NextDouble() * 1.6; f.Add((int)(v * 1000)); sum += v; if (sum / 1000 >= second + 1) { second++; double k = Math.Sin(second / 9.0); t.Each.Add(new double[] { sum / 1000, Math.Round(94 + k + r.NextDouble()), 3100 + 160 * k + r.Next(60), 56 + r.Next(9), 36 + 2 * k, Math.Round((cpu ? 70 : 82) + second / 20.0), (cpu ? 1690 : 1980) + r.Next(40), (cpu ? 84 : 98) + r.Next(2), (cpu ? 36 : 48) + r.NextDouble() * 2, 1.9 - second * .006, 97, 5.1 + second * .008, cpu ? 1 : r.NextDouble() < .8 ? 2 : 0 }); } } t.Frames = f.ToArray(); return t;
 +            Random r = new Random(seed); Test t = new Test(); t.When = when; t.Key = key; t.Name = name; t.Part = part; t.Driver = "598.12"; t.File = when; List<int> f = new List<int>(); double sum = 0, drift = 0; int second = 0; while (sum < 60000) { drift += (r.NextDouble() - .5) * .35 - drift * .02; double v = ms + drift + 1.6 * Math.Sin(sum / 7000) + (r.NextDouble() - .5) * 1.6; if (r.NextDouble() < .0022) v *= 2.6 + r.NextDouble() * 1.6; f.Add((int)(v * 1000)); sum += v; if (sum / 1000 >= second + 1) { second++; double k = Math.Sin(second / 9.0); t.Each.Add(new double[] { sum / 1000, Math.Round(94 + k + r.NextDouble()), 3100 + 160 * k + r.Next(60), 56 + r.Next(9), 36 + 2 * k, Math.Round((cpu ? 70 : 82) + second / 20.0), (cpu ? 1690 : 1980) + r.Next(40), (cpu ? 84 : 98) + r.Next(2), (cpu ? 36 : 48) + r.NextDouble() * 2, 1.9 - second * .006, 97, 5.1 + second * .008, cpu ? 1 : r.NextDouble() < .8 ? 2 : 0 }); } } t.Frames = f.ToArray(); return t;
-+        }
-+    }
-+}
+         }
+     }
+ }
 diff --git a/src/Pals.cs b/src/Pals.cs
-index cc72c9d..d5a995b 100644
+index ffcd20a..efe97ad 100644
 --- a/src/Pals.cs
 +++ b/src/Pals.cs
 @@ -181,12 +181,12 @@ namespace BoxBox
@@ -920,7 +211,7 @@ index cc72c9d..d5a995b 100644
      }
  }
 diff --git a/src/PhonePage.cs b/src/PhonePage.cs
-index 7f812bb..55b9554 100644
+index 47ad412..5ed3529 100644
 --- a/src/PhonePage.cs
 +++ b/src/PhonePage.cs
 @@ -199,6 +199,6 @@ namespace BoxBox
@@ -932,7 +223,7 @@ index 7f812bb..55b9554 100644
      }
  }
 diff --git a/src/ReelsPage.cs b/src/ReelsPage.cs
-index 427d432..ead6c9c 100644
+index 8a3f341..dfe58d2 100644
 --- a/src/ReelsPage.cs
 +++ b/src/ReelsPage.cs
 @@ -32,8 +32,8 @@ namespace BoxBox
@@ -947,7 +238,7 @@ index 427d432..ead6c9c 100644
          void WireReels()
          {
 diff --git a/src/Release.cs b/src/Release.cs
-index 69b2921..446e499 100644
+index e582193..2677eec 100644
 --- a/src/Release.cs
 +++ b/src/Release.cs
 @@ -66,7 +66,7 @@ namespace BoxBox
@@ -960,7 +251,7 @@ index 69b2921..446e499 100644
          /// "2026 dezembro 20", as the site of NVIDIA answers, written the way the person reads a date. What is not a date stays as it came.
          internal static string Dated_(string s)
 diff --git a/src/SampleParts.cs b/src/SampleParts.cs
-index 53d81c0..4376574 100644
+index 8203fd9..6cdaf37 100644
 --- a/src/SampleParts.cs
 +++ b/src/SampleParts.cs
 @@ -14,11 +14,12 @@ namespace BoxBox
@@ -1013,7 +304,7 @@ index 53d81c0..4376574 100644
      }
  }
 diff --git a/src/SommelierPage.cs b/src/SommelierPage.cs
-index af7b30d..5bf3954 100644
+index cacb4af..895a9a9 100644
 --- a/src/SommelierPage.cs
 +++ b/src/SommelierPage.cs
 @@ -16,7 +16,7 @@ namespace BoxBox
@@ -1034,7 +325,7 @@ index af7b30d..5bf3954 100644
      }
  }
 diff --git a/src/StepsPage.cs b/src/StepsPage.cs
-index f1e037d..6b6f056 100644
+index ccabceb..4798636 100644
 --- a/src/StepsPage.cs
 +++ b/src/StepsPage.cs
 @@ -26,7 +26,7 @@ namespace BoxBox
@@ -1047,7 +338,7 @@ index f1e037d..6b6f056 100644
          }
          Border Plate_(UIElement inside) { Border b = new Border(); b.CornerRadius = new CornerRadius(16); b.Margin = new Thickness(0, 6, 0, 0); b.MaxWidth = 620; b.HorizontalAlignment = HorizontalAlignment.Left; b.SetResourceReference(Border.BackgroundProperty, "Fill"); b.Child = inside; return b; }
 diff --git a/src/Tabs.cs b/src/Tabs.cs
-index f8d6c95..d8ef325 100644
+index 277ee57..569fe30 100644
 --- a/src/Tabs.cs
 +++ b/src/Tabs.cs
 @@ -157,9 +157,9 @@ namespace BoxBox
@@ -1063,7 +354,7 @@ index f8d6c95..d8ef325 100644
          // ---- settings: the parts
          void AreasPage()
 diff --git a/src/TalkPage.cs b/src/TalkPage.cs
-index 826b912..b203b6e 100644
+index 5844894..beaf11c 100644
 --- a/src/TalkPage.cs
 +++ b/src/TalkPage.cs
 @@ -230,7 +230,7 @@ namespace BoxBox
