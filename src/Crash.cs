@@ -61,10 +61,12 @@ namespace BoxBox
             }
             return best;
         }
+        /// Whether the driver that was changed may be the one that restarted: in a computer with two chips, the change of one says nothing of the other. What is not known does not separate them.
+        internal static bool Same_(string maker, string driver) { string of = Regex.IsMatch(driver ?? "", "^nv", RegexOptions.IgnoreCase) ? "NVIDIA" : Regex.IsMatch(driver ?? "", "^(?:amd|ati)", RegexOptions.IgnoreCase) ? "AMD|Advanced Micro|ATI " : Regex.IsMatch(driver ?? "", "^ig", RegexOptions.IgnoreCase) ? "Intel" : null; return of == null || string.IsNullOrEmpty(maker) || Regex.IsMatch(maker, of, RegexOptions.IgnoreCase); }
         /// For the list of falls: a driver of the graphics chip that restarts because it is being replaced, or a program that falls inside the file being replaced, is not a fall of the chip nor of the game.
         internal static bool Excused(Failures.Raw r, List<Failures.Raw> all)
         {
-            if (r.From == "nvlddmkm" || r.From == "Display") return all.Exists(delegate(Failures.Raw x) { if (!Put(x) || Math.Abs((x.Time - r.Time).TotalSeconds) > 90) return false; Swap_ s = Swapped(x); return s != null && s.Screen; }); if (r.From == "dump") return all.Exists(delegate(Failures.Raw x) { return x.From == "Application Error" && Path.GetFileName(r.At(0)).Equals(x.At(0), StringComparison.OrdinalIgnoreCase) && Math.Abs((x.Time - r.Time).TotalSeconds) < 60 && Excused(x, all); }); if (r.From != "Application Error" || Folder_(r.At(11)) == null) return false;
+            if (r.From == "nvlddmkm" || r.From == "Display") return all.Exists(delegate(Failures.Raw x) { if (!Put(x) || Math.Abs((x.Time - r.Time).TotalSeconds) > 90) return false; Swap_ s = Swapped(x); return s != null && s.Screen && Same_(s.Maker, r.From == "Display" ? r.At(0) : r.From); }); if (r.From == "dump") return all.Exists(delegate(Failures.Raw x) { return x.From == "Application Error" && Path.GetFileName(r.At(0)).Equals(x.At(0), StringComparison.OrdinalIgnoreCase) && Math.Abs((x.Time - r.Time).TotalSeconds) < 60 && Excused(x, all); }); if (r.From != "Application Error" || Folder_(r.At(11)) == null) return false;
             List<Swap_> l = new List<Swap_>(); foreach (Failures.Raw x in all) if (Put(x)) { Swap_ s = Swapped(x); if (s != null) l.Add(s); } return Cause(new Crash_ { Time = Store.Stamp(r.Time), Package = Folder_(r.At(11)), Life = Age(r.At(9), r.Time) }, l) != null;
         }
 

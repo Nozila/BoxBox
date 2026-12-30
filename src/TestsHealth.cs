@@ -43,6 +43,7 @@ namespace BoxBox
         }
         static void Excused_()
         {
+            Check("a troca do driver de uma placa não explica a queda da outra", Crash.Same_("NVIDIA", "nvlddmkm") && !Crash.Same_("Intel Corporation", "nvlddmkm") && Crash.Same_("Intel Corporation", "igfxnd") && !Crash.Same_("NVIDIA", "amdkmdag") && Crash.Same_("Advanced Micro Devices, Inc.", "amdkmdag") && Crash.Same_(null, "nvlddmkm") && Crash.Same_("Outra", null));
             Func<string, string[]> look = Crash.Look; try
             {
                 Crash.Look = Known_; DateTime t = new DateTime(2026, 12, 20, 20, 30, 0); Func<string, Found> name = delegate(string p) { return p.EndsWith("Lua.exe") ? new Found("Lua Torta", "x") : null; }; Failures.Raw put = Put_(t, "nvlddmkm", "tela.inf_amd64_novo"), net = Put_(t, "rede", "rede.inf_amd64_x"), reset = Raw_("nvlddmkm", 153, t.AddSeconds(-20), "x"), game = Fall_(t.AddSeconds(5), "Lua.exe", "nvapi.dll", Store_ + @"tela.inf_amd64_velho\nvapi.dll", 900), dump = Raw_("dump", 0, t.AddSeconds(6), "Lua.exe", "c0000005");

@@ -46,9 +46,9 @@ namespace BoxBox
                 CreateParams p = new CreateParams(); p.Caption = "Box Box"; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x20 | 0x8; p.X = room.X + (room.Width - w) / 2; p.Y = room.Y + (room.Height - h) / 2; p.Width = w; p.Height = h; window.CreateHandle(p); // layered, no button on the taskbar, never takes the focus, clicks go through, on top
                 using (Bitmap b = new Bitmap(w, h, w * 4, PixelFormat.Format32bppPArgb, bits)) using (Graphics g = Graphics.FromImage(b))
                 {
-                    Plate(g, w, h, k, dark); Stopwatch clock = Stopwatch.StartNew(); double left = -1, last = -100; bool shown = false; while (true)
+                    Plate(g, w, h, k, dark); Stopwatch clock = Stopwatch.StartNew(); double left = -1, last = -100, asked = 0; bool shown = false; while (true)
                     {
-                        Application.DoEvents(); double ms = clock.Elapsed.TotalMilliseconds; if (done && left < 0) { left = ms; if (still || !shown) break; } if (ms > Limit) break;
+                        Application.DoEvents(); double ms = clock.Elapsed.TotalMilliseconds; if (done && left < 0) { left = ms; if (still || !shown) break; } if (ms > Limit) break; if (ms - asked > 400) { asked = ms; if (Senses.Filled) break; } /* a game that opened meanwhile is not covered */
                         double seen = still ? 1 : Math.Min(1, ms / In) * (left < 0 ? 1 : 1 - (ms - left) / Out); if (left >= 0 && seen <= 0) break; if (!still || !shown) { if (still) Picture(g, k, dark); else Scene(g, ms, k, dark); g.Flush(); Pair at = new Pair { X = p.X, Y = p.Y }, size = new Pair { X = w, Y = h }, zero = new Pair(); int blend = 0x01000000 | (int)(255 * Math.Max(0, seen)) << 16; UpdateLayeredWindow(window.Handle, IntPtr.Zero, ref at, ref size, dc, ref zero, 0, ref blend, 2); Frames++; Spent += clock.Elapsed.TotalMilliseconds - ms; }
                         if (!shown) { shown = true; ShowWindow(window.Handle, 8); } last = ms; if (still) { Thread.Sleep(15); continue; } do { double before = clock.Elapsed.TotalMilliseconds; if (DwmFlush() != 0 || clock.Elapsed.TotalMilliseconds - before < 1) Thread.Sleep(5); } while (clock.Elapsed.TotalMilliseconds - last < 15); // with the screen, and never more than some 60 times a second
                     }
