@@ -1580,7 +1580,7 @@ Os que você mais jogou:\n• Portal 2, 10.000 h\n• Lua Torta, 38 h 30 min\n�
 Lua Torta: 38 h 30 min, segundo a Steam.	quanto joguei	quanto joguei lt	Lua Torta|2310|Steam; Maré Alta|45|; Portal 2|600000|Você; Mar de Vidro|0|; Vento|119|; Ilha|60|
 nada	quanto joguei	quero jogar mais	Lua Torta|2310|Steam; Maré Alta|45|; Portal 2|600000|Você; Mar de Vidro|0|; Vento|119|; Ilha|60|
 Vento: 1 h 59 min.	quanto joguei	quanto tempo de jogo do vento	Lua Torta|2310|Steam; Maré Alta|45|; Portal 2|600000|Você; Mar de Vidro|0|; Vento|119|; Ilha|60|
-Os que você mais jogou:	quanto joguei	quanto joguei Zebra	Lua Torta|2310|Steam; Maré Alta|45|; Portal 2|600000|Você; Mar de Vidro|0|; Vento|119|; Ilha|60|
+Os que você mais jogou:\n• Portal 2, 10.000 h\n• Lua Torta, 38 h 30 min\n• Vento, 1 h 59 min\n• Ilha, 1 h	quanto joguei	quanto joguei Zebra	Lua Torta|2310|Steam; Maré Alta|45|; Portal 2|600000|Você; Mar de Vidro|0|; Vento|119|; Ilha|60|
 Ainda não contei nenhuma partida.	quanto joguei	quanto joguei no total	
 Ainda não tenho tempo de jogo de Lua Torta.	quanto joguei	quanto joguei Lua Torta	Lua Torta|0|
 sim	conselho pede	vale a pena fazer undervolt
