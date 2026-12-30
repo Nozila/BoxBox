@@ -6,7 +6,7 @@ use boxbox_guarda::guard::Area;
 mod pack;
 mod png;
 
-pub(crate) use png::loose;
+pub(crate) use png::{loose, raw};
 #[cfg(test)]
 pub(crate) use pack::zip as packed;
 

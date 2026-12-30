@@ -9,6 +9,7 @@ pub mod keys;
 pub mod linux;
 pub mod mac;
 pub mod panel;
+pub mod papers;
 pub mod pdf;
 pub mod picture;
 pub mod playing;

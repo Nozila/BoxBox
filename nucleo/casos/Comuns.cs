@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
+using System.IO.Compression;
 using System.Text;
 
 namespace BoxBox
@@ -26,6 +27,18 @@ namespace BoxBox
                         List<Step> done = new List<Step>(); foreach (string x in a(2).Split(';')) if (x != "") done.Add(Step.Parse(x));
                         Sight w = Window_(a(0), a(1)); Step s = Step.Parse("escrever - | " + a(3)); string why;
                         return Guard.Judge(s, Direct.Aimed(s, null, w, done), w, "faz isso", "", new List<string> { "lojalua" }, out why).ToString();
+                    }
+                case "pesquisa em inglês": return English.Research(a(0)) ? "sim" : "não";
+                case "lê o arquivo":
+                    {
+                        string at = Path.Combine(Path.GetTempPath(), "boxbox-comuns-" + Guid.NewGuid() + "." + a(0));
+                        try
+                        {
+                            using (ZipArchive z = ZipFile.Open(at, ZipArchiveMode.Create)) for (int i = 2; a(i) != ""; i += 2) using (StreamWriter w = new StreamWriter(z.CreateEntry(a(i)).Open(), new UTF8Encoding(false))) w.Write(a(i + 1));
+                            return Papers.Read(at, int.Parse(a(1)));
+                        }
+                        catch (System.Xml.XmlException) { return "danificado"; }
+                        finally { File.Delete(at); }
                     }
                 case "quanto falta": return Math.Floor(Quota.Span(a(0), new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(double.Parse(a(1))))).ToString();
                 case "recusa":

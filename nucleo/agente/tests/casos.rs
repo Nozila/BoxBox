@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -650,6 +650,12 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let e = quota::Fail { pause: s(1).parse().expect("seconds"), daily: s(2) == "dia", ..quota::Fail::new(s(0).parse().expect("a code")) };
             let at = 1_798_556_400;
             quota::until(&e, s(3).parse().expect("times"), s(4).parse().expect("a choice"), at).map(|t| if t >= quota::NEVER { "nunca".to_owned() } else { (t - at).to_string() })
+        }
+        "pesquisa em inglês" => yes(inquiry::english(s(0))),
+        // What comes after the kind and the size is the name of a piece and what is in it, one after the other.
+        "lê o arquivo" => {
+            let pieces = |name: &str| a[2..].chunks(2).find(|p| p[0] == name).map(|p| p[1].clone());
+            Some(papers::read(s(0), &pieces, s(1).parse().expect("a size")).expect("a kind").unwrap_or_else(|_| "danificado".to_owned()))
         }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),

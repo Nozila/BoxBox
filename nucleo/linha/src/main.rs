@@ -18,13 +18,14 @@ use boxbox_linha::ias;
 use boxbox_linha::keys::Ring;
 use boxbox_linha::panel::door::Door;
 use boxbox_linha::panel::{self, Board};
-use boxbox_linha::pdf;
+use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
 use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
 use boxbox_linha::tab::{self, Tab};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
+use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -34,7 +35,7 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
-  boxbox-linha le <arquivo.pdf>          o que está escrito nele, até 30 páginas
+  boxbox-linha le <arquivo>              o que está escrito nele: texto, Word, Excel, PowerPoint ou PDF (até 30 páginas)
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
   boxbox-linha ia                        as IAs que pensam, a ordem delas, o uso e os limites. ia ajuda mostra o resto
   boxbox-linha painel [endereço]         mostra o computador no celular, só para ver
@@ -198,15 +199,7 @@ fn does(request: &str, only_plan: bool) -> End {
 
 /// What a file says. It is only read here, and nothing of it leaves the computer.
 fn reads(file: &str) -> End {
-    let size = match std::fs::metadata(file) {
-        Ok(m) if m.is_file() => m.len(),
-        Ok(_) => return no("Isso não é um arquivo."),
-        Err(e) => return no(&format!("Não consegui abrir esse arquivo: {e}")),
-    };
-    if size > pdf::BIGGEST {
-        return no("O arquivo é grande demais: passa de 40 MB.");
-    }
-    match std::fs::read(file).map_err(|e| format!("Não consegui ler esse arquivo: {e}")).and_then(|b| pdf::read(&b)) {
+    match papers::read(Path::new(file)) {
         Ok(says) => End { good: true, ..no(&says) },
         Err(why) => no(&why),
     }

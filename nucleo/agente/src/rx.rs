@@ -116,6 +116,7 @@ mod tests {
             include_str!("money.rs"),
             include_str!("native.rs"),
             include_str!("near.rs"),
+            include_str!("papers.rs"),
             include_str!("parts.rs"),
             include_str!("peek.rs"),
             include_str!("places.rs"),

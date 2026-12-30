@@ -30,6 +30,7 @@ pub mod native;
 pub mod near;
 pub mod news;
 pub mod page;
+pub mod papers;
 pub mod parts;
 pub mod places;
 pub mod preview;
