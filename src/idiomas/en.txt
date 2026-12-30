@@ -10043,3 +10043,5 @@ Tempo de jogo medido	Play time measured
 {0} instalados de {1}	{0} installed of {1}
 Não sei se houve quedas	I don't know if there were crashes
 O pedido fala deste, e não do outro.	The request is about this one, not the other.
+ nas contas: 	 in your accounts: 
+O calor da placa é lido à parte e aparece ao lado.	The heat of the card is read separately and shown beside it.
