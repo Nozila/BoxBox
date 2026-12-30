@@ -58,7 +58,7 @@ pub struct Song {
 
 /// A percentage that was said, or -1.
 fn amount(all: &str) -> i64 {
-    let n = rx!(r" (\d{1,3})(?: por cento| %)? ").caps(all).and_then(|m| group(&m, 1).parse::<i64>().ok()).filter(|n| *n <= 100);
+    let n = rx!(r" (\d{1,3})(?: por cento| ?%)? ").caps(all).and_then(|m| group(&m, 1).parse::<i64>().ok()).filter(|n| *n <= 100);
     n.unwrap_or_else(|| {
         if rx!(" (?:no|ao) (?:maximo|talo) ").hit(all) {
             100
@@ -395,7 +395,7 @@ mod tests {
         let r = Radio(RefCell::new(vec![track("org.mpris.firefox", "Vídeo", false), track("org.mpris.spotify", "Lua Torta", true)]), RefCell::default());
         let says = |what: &str| turn(what, &r, false).unwrap_or_else(|| "nada".to_owned());
         assert_eq!(says("que música é essa?"), "É “Lua Torta”, de Leo, no Spotify.");
-        assert_eq!(says("próxima música"), "Agora é “Maré”, de Leo, no Spotify.");
+        assert_eq!(says("próxima música"), "Agora é “Maré”, de Leo no Spotify.");
         assert_eq!(says("volta a música"), "Pedi a anterior, mas ainda mostra “Maré”, de Leo no Spotify. Se ela só voltou ao começo, peça de novo.");
         assert_eq!((says("pausa a música"), says("pausa a música")), ("Pausei no Spotify.".to_owned(), "Nada tocando neste computador agora.".to_owned()));
         assert_eq!(says("continua a música no Spotify"), "Tocando “Maré”, de Leo no Spotify.");

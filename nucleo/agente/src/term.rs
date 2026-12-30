@@ -88,12 +88,12 @@ pub fn refuse(command: &str, windows: bool) -> Option<String> {
     let flat = |s: &str| rx!(r"\s+").swap(s, " ").to_lowercase();
     let s = flat(&command.replace(['`', '^'], ""));
     let bare = s.replace(['"', '\'', '+'], "");
-    let mut why = barred(&s).or_else(|| barred(&bare)).or_else(|| sweeps(&bare).then_some(WHOLE));
+    let mut why = barred(&s).or_else(|| barred(&bare)).or_else(|| (windows && sweeps(&bare)).then_some(WHOLE));
     if !windows {
         // There "\" joins nothing and only hides a letter, and "`" runs what is inside.
         let (s, open) = (flat(command), flat(&command.replace(['"', '\'', '\\'], "")));
         why = why.or_else(|| barred_there(&s)).or_else(|| barred(&open)).or_else(|| barred_there(&open));
-        let whole = || command.split([';', '|', '&', '\n']).any(|c| sweeps_there(&flat(&c.replace(['"', '\'', '\\'], ""))));
+        let whole = || command.split([';', '|', '&', '\n']).any(|c| sweeps_there(&flat(&c.replace(['"', '\'', '\\'], ""))) || sweeps(&flat(&c.replace(['"', '\''], ""))));
         why = why.or_else(|| whole().then_some(WHOLE)).map(there);
     }
     why.map(t)

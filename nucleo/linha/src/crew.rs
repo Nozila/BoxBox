@@ -267,7 +267,11 @@ mod tests {
             assert_eq!(hears(&mut bell, &crew, 1).len(), 1);
             assert!(!idle(&book));
         }
-        assert!(idle(&book));
+        // The other test of here has the same turn for a while.
+        assert!((0..200).any(|_| {
+            thread::sleep(Duration::from_millis(50));
+            idle(&book)
+        }));
         let later = home::now().plus(120);
         let told = Bell::doing(book.clone()).look(later);
         assert!(told.len() == 1 && told[0].says.starts_with("Parei no meio de “abre o YouTube”"), "{told:?}");

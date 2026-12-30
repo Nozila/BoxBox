@@ -71,10 +71,12 @@ Este computador não tem bateria, então isso nunca aconteceria.	This computer h
 Você já tem 	You already have 
 Não tenho essa tarefa.	I don't have this task.
 De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade: todo dia às 8h me diz o tempo em Campinas.	For which city? Say “I live in Austin” and ask again, or write the city: every day at 8 am tell me the weather in Austin.
+Aviso assim que acontecer.	I'll tell you as soon as it happens.
+Assim que acontecer, eu faço: 	As soon as it happens, I will: 
+Combinado. 	Done. 
 aviso você	I'll tell you
 lembro você: 	I'll remind you: 
 eu faço: 	I'll do this: 
-Combinado. 	Done. 
  Uma vez só.	 Just once.
 Fico de olho 	I'll keep an eye on it 
 Combinado, uma vez só: 	Okay, just once: 
@@ -599,6 +601,7 @@ Fiz “	I did “
  tarefas. Apague alguma: diga apaga a tarefa e o nome dela.	 tasks. Delete one: say delete the task and its name.
 Posso fazer isto sozinho, sem perguntar na hora?\n• 	Can I do this by myself, without asking at the time?\n• 
 \nVou usar a tela deste computador. O que for enviar, apagar ou pagar, eu não faço sozinho. Se você estiver jogando, espero o jogo fechar.\nPara fazer, diga “pode fazer”.	\nI'll use the screen of this computer. Anything that sends, deletes or pays, I won't do by myself. If you are playing, I'll wait for the game to close.\nTo do it, say “go ahead”.
+ Para parar, diga: apaga a tarefa e o nome dela.	 To stop, say: delete the task and its name.
  e aviso aqui. Para parar, diga: apaga a tarefa e o nome dela.	 and tell you here. To stop, say: delete the task and its name.
 . Para mudar a hora, diga: muda a tarefa, o nome dela e a hora nova.	. To change the time, say: change the task, its name, to 9 am.
 . Não fiz 	. Not done 

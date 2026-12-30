@@ -834,7 +834,7 @@ fn kept(d: &mut Diary, c: Chore, now: Moment, able: &Able) -> Reply {
     let turned = if en() { english::turn(&todo) } else { None };
     let screen = !todo.is_empty() && reminder(&todo).is_none() && ((able.acts)(turned.as_deref().unwrap_or(&todo)) || en() && english::acts(&todo));
     if d.list("Chores").len() < MOST && (c.eye.is_empty() || c.waits()) && screen {
-        let ask = tr!("Posso fazer isto sozinho, sem perguntar na hora?\n• {}, {}\nVou usar a tela deste computador. O que for enviar, apagar ou pagar, eu não faço sozinho. Se você estiver jogando, espero o jogo fechar.\nPara fazer, diga “pode fazer”.", upper(&todo), c.when(now));
+        let ask = tr!("Posso fazer isto sozinho, sem perguntar na hora?\n• {}\nVou usar a tela deste computador. O que for enviar, apagar ou pagar, eu não faço sozinho. Se você estiver jogando, espero o jogo fechar.\nPara fazer, diga “pode fazer”.", if c.waits() { c.text.clone() } else { format!("{}, {}", upper(&todo), c.when(now)) });
         return Reply::Asks(c.write(), ask);
     }
     Reply::Says(told(d, c, now))
@@ -846,7 +846,10 @@ fn told(d: &mut Diary, c: Chore, now: Moment) -> String {
         return why;
     }
     let next = when(c.next.unwrap_or(now), now);
-    if c.waits() {
+    if c.eye.starts_with("file|") || c.eye.starts_with("app|") {
+        let what = if c.then.is_empty() { t("Aviso assim que acontecer.") } else { t("Assim que acontecer, eu faço: ") + &lower(&c.then) + "." };
+        t("Combinado. ") + &what + &t(" Para parar, diga: apaga a tarefa e o nome dela.")
+    } else if c.waits() {
         let what = match reminder(&c.then) {
             _ if c.then.is_empty() => t("aviso você"),
             Some(says) => tr!("lembro você: {}", lower(says.trim_end_matches('.'))),
@@ -1341,7 +1344,7 @@ mod tests {
         assert_eq!(says(&mut d, "quando o jogo fechar me lembra de comer", now), "Combinado. Quando o jogo fechar, lembro você: comer. Uma vez só.");
         assert_eq!(says(&mut d, "me avisa sempre que a bateria chegar a 20%", now), "Combinado. Quando a bateria chegar a 20%, aviso você.");
         let got = says(&mut d, "quando eu abrir o Discord, abre o YouTube", now);
-        assert!(got.starts_with("? Posso fazer isto sozinho") && got.contains("• Abre o YouTube, quando abre\n") && got.contains("Combinado. Quando abre, eu faço: abre o YouTube."), "{got}");
+        assert!(got.starts_with("? Posso fazer isto sozinho") && got.contains("• Quando eu abrir o Discord, abre o YouTube\n") && got.contains("Combinado. Assim que acontecer, eu faço: abre o YouTube. Para parar, diga"), "{got}");
         assert_eq!(says(&mut d, "quando o jogo fechar eu vou dormir", now), "nada");
         assert!(says(&mut d, "quando eu chegar em casa me lembra do lixo", now).starts_with("Ficar de olho nisso eu ainda não faço"));
         assert_eq!((watched(&d).len(), waiting(&d), left(&d, now)), (3, 3, None));

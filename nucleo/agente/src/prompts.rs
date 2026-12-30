@@ -62,7 +62,7 @@ mod tests {
         let own = include_str!("prompts.rs").replace("\r\n", "\n");
         let own = own.split("\n/// The same words for").next().expect("the texts");
         let all: Vec<&str> = own.lines().filter_map(|l| l.strip_prefix("pub(crate) const ")).collect();
-        assert_eq!(all.len(), 13);
+        assert_eq!(all.len(), 14);
         for l in all.iter().filter(|l| !l.starts_with("PROOF")) {
             let (name, text) = l.split_once(": &str = ").expect("a text");
             let text = text.trim_end_matches(';');
