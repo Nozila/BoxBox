@@ -7050,7 +7050,6 @@ O Windows não deixou abrir o arquivo 	Windows did not allow opening the file
  O que aparece aqui é da última leitura que deu certo.	 What you see here is from the last reading that worked.
 O Windows não abriu essa página. Procure por ela nas configurações do Windows.	Windows did not open that page. Look for it in Windows Settings.
 Não consegui abrir o que está guardado.	I could not open what is saved.
-O seu dia	Your day
 O que está guardado não abriu	What is saved did not open
 Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho.	Another program is using the conversation file. I try again on my own.
  Nada foi apagado.	 Nothing was deleted.
