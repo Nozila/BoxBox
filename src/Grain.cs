@@ -25,11 +25,13 @@ namespace BoxBox
         {
             RectangleF b = Anatomy.Box(s); if (b.Width < 4 || b.Height < 4) return; GraphicsState keep = g.Save(); try
             {
-                g.SetClip(path, CombineMode.Intersect); if (!marks && !s.Blend.IsEmpty) { const int n = 8; for (int i = 0; i < n; i++) using (Brush f = new SolidBrush(Anatomy.Mix(s.Fill, s.Blend, i / (n - 1f)))) g.FillRectangle(f, b.X - 1, b.Y + b.Height * i / n, b.Width + 2, b.Height / n + 1.5f); }
+                g.SetClip(path, CombineMode.Intersect); if (!marks && !s.Blend.IsEmpty) { int n = Steps(s.Fill, s.Blend); float each = b.Height / n, wave = b.Width > b.Height * 1.2f && s.Way != "chapado" && s.Way != "pixel" ? Math.Min(each * .34f, b.Width * .012f) : 0; for (int i = 0; i < n; i++) using (Brush f = new SolidBrush(Anatomy.Mix(s.Fill, s.Blend, i / (n - 1f)))) { float y = b.Y + each * i; if (i == 0 || wave < 1.5f) { g.FillRectangle(f, b.X - 1, y, b.Width + 2, b.Bottom - y + 1.5f); continue; } /* a sky is laid in long strokes, and where one color ends and the next begins there is no ruler */ List<PointF> p = new List<PointF> { new PointF(b.Right + 2, b.Bottom + 2), new PointF(b.X - 2, b.Bottom + 2) }; for (int j = 0; j <= 48; j++) { float t = j / 48f; p.Add(new PointF(b.X - 2 + (b.Width + 4) * t, y + wave * (float)(Math.Sin(t * (5.2 + i % 3) + i * 2.1) * .7 + Math.Sin(t * (11.5 + i % 2 * 2) + i * 1.3) * .3))); } g.FillPolygon(f, p.ToArray()); } }
                 if (marks && s.Grain != null) Marks(g, s, b, Math.Max(12, Math.Min(44, Math.Min(b.Width, b.Height) / 7)));
             }
             finally { g.Restore(keep); }
         }
+        /// As many colors as the eye needs not to see where each one ends, and no more than a hand has the patience to mix.
+        internal static int Steps(Color a, Color b) { return Math.Max(4, Math.Min(13, (int)Math.Round(Math.Sqrt(Easel.Apart(a, b)) / .04))); }
         /// The color under a mark: where the surface turns from one color into another, the mark turns with it.
         static Color Under(Artist.Shape s, RectangleF b, float y) { return s.Blend.IsEmpty ? s.Fill : Anatomy.Mix(s.Fill, s.Blend, (float)Math.Round(Math.Max(0, Math.Min(1, (y - b.Y) / b.Height)) * 3) / 3); }
         static void Marks(Graphics g, Artist.Shape s, RectangleF b, float u)
@@ -57,7 +59,7 @@ namespace BoxBox
         /// The face of a box that goes away: the rows close in on each other toward the back, the way the edges do.
         static void Aside(Graphics g, Artist.Shape s, PointF[] q, float u, Color c)
         {
-            PointF a = q[0], b = q[1], e = q[2], d = q[3]; float near = Math.Abs(d.Y - a.Y), far = Math.Abs(e.Y - b.Y); int rows = Math.Max(2, (int)Math.Round(near / (u * (s.Grain == "tijolo" ? .95f : 1.5f)))), cols = Math.Max(2, (int)Math.Round(Math.Abs(b.X - a.X) / u * 1.1f)); Func<float, float, PointF> at = delegate(float t, float v) { float k = t * near / (t * near + (1 - t) * Math.Max(1, far)); return new PointF(a.X + (b.X - a.X) * k, a.Y + (b.Y - a.Y) * k + ((d.Y + (e.Y - d.Y) * k) - (a.Y + (b.Y - a.Y) * k)) * v); };
+            PointF a = q[0], b = q[1], e = q[2], d = q[3]; float near = Math.Abs(d.Y - a.Y), far = Math.Abs(e.Y - b.Y); int rows = Math.Max(2, (int)Math.Round(near / (u * (s.Grain == "tijolo" ? .95f : 1.5f)))), cols = Math.Max(2, (int)Math.Round(Math.Abs(b.X - a.X) / u * .7f)); Func<float, float, PointF> at = delegate(float t, float v) { float k = t * near / (t * near + (1 - t) * Math.Max(1, far)); return new PointF(a.X + (b.X - a.X) * k, a.Y + (b.Y - a.Y) * k + ((d.Y + (e.Y - d.Y) * k) - (a.Y + (b.Y - a.Y) * k)) * v); };
             using (Pen pen = new Pen(c, 4)) for (int r = 0; r <= rows; r++) { g.DrawLine(pen, at(0, r / (float)rows), at(1, r / (float)rows)); if (r < rows && s.Grain == "tijolo") for (int i = 0; i < cols; i++) { float t = (i + (r % 2 == 0 ? .5f : 1)) / cols; if (t < .99f) g.DrawLine(pen, at(t, r / (float)rows), at(t, (r + 1) / (float)rows)); } }
         }
         static GraphicsPath Round(RectangleF r, float c) { GraphicsPath p = new GraphicsPath(); c = Math.Max(1, Math.Min(c, Math.Min(r.Width, r.Height) / 2)) * 2; p.AddArc(r.X, r.Y, c, c, 180, 90); p.AddArc(r.Right - c, r.Y, c, c, 270, 90); p.AddArc(r.Right - c, r.Bottom - c, c, c, 0, 90); p.AddArc(r.X, r.Bottom - c, c, c, 90, 90); p.CloseFigure(); return p; }

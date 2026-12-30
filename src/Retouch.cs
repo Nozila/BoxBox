@@ -297,6 +297,8 @@ namespace BoxBox
         }
         /// After it was painted: what is on the sheet is kept with its pieces, or as a sheet that is nobody's when an AI painted over it.
         internal static void Kept(string folder, Bitmap sheet, Rectangle at, Rectangle room, bool inside) { Album.Leaf f = Artist.Fresh; if (f != null) f.Part = Album.Place(at, room, f.Own, inside); else f = Now == null ? null : Now.Leaf; if (f == null && Now != null && Now.Undone) { Album.After(folder, sheet, true); return; } Album.Keep(folder, f ?? new Album.Leaf { What = "", Shapes = new List<Artist.Shape>(), Box = new RectangleF(0, 0, 1000, 800), Sheet = new SizeF(1000, 800), Part = new RectangleF(0, 0, 1, 1) }, sheet); Album.After(folder, sheet, false); }
+        /// It goes over what somebody else drew.
+        internal static bool Others { get { return Artist.Fresh == null && (Now == null || Now.Leaf == null && !Now.Undone); } }
         /// What is said at the end when it was done without an AI; null to say the usual.
         internal static string Said() { return Now == null || !Now.Mine ? null : Now.Undone ? Lang.T("Pronto, o desenho voltou a ser como era antes.") : Lang.T("Pronto, mudei só o que você pediu no desenho, e o resto ficou como estava."); }
     }
