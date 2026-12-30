@@ -98,7 +98,7 @@ namespace BoxBox
         /// What the person answered to a question of the work.
         public void Reply(string text, DateTime now) { forced = BoxBox.Topic.Of(this, Doing); try { Heard(true, text, now); } finally { if (forced != null) { Into = null; Unsure = Aloud = false; } forced = null; } }
         /// Something it says by itself, like a reminder: it is not part of the conversation that happens to be open.
-        public void Told(string text, DateTime now) { Heard(false, text, now); Line l = Talk[Talk.Count - 1]; Topic t = BoxBox.Topic.Get(this, l.Topic); if (t != null) t.Count--; l.Topic = BoxBox.Topic.Day; }
+        public void Told(string text, DateTime now) { forced = BoxBox.Topic.Day; try { Heard(false, text, now); } finally { forced = null; } }
         public Alarm Ring(string kind, string text, DateTime at) { Alarm a = new Alarm(); a.Kind = kind; a.Text = text ?? ""; a.At = Store.Stamp(at); Alarms.Add(a); Alarms.Sort(delegate(Alarm x, Alarm y) { return string.CompareOrdinal(x.At, y.At); }); Dirty = true; return a; }
         /// Takes out what has come due.
         public List<Alarm> Due(DateTime now) { List<Alarm> l = Alarms.FindAll(delegate(Alarm a) { return Store.Time(a.At) <= now; }); if (l.Count > 0) { Alarms.RemoveAll(delegate(Alarm a) { return l.Contains(a); }); foreach (Alarm a in l) if (a.Kind != "morning") Last = a.Text; Dirty = true; } return l; }

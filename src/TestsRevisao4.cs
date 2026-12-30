@@ -5,7 +5,7 @@ namespace BoxBox
 {
     static partial class Tests
     {
-        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_ }) a(); }
+        static void Review4_() { foreach (Action a in new Action[] { Asked4_, Voiced4_, Afar4_, Passed4_, Beside4_, Own4_ }) a(); }
         sealed class Pigeon_ : Courier { internal readonly List<Slip> Got = new List<Slip>(); internal Pigeon_(Mail m) : base(new Phone { Id = "pombo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } protected override void Post(Slip s) { lock (Got) Got.Add(s); } public override void Check() { } internal string Last { get { lock (Got) return Got.Count == 0 ? "" : Got[Got.Count - 1].Text; } } internal int Count { get { lock (Got) return Got.Count; } } }
         static Line Said4_(Diary d, string topic, string text, DateTime at) { Line l = new Line { Mine = true, Topic = topic, Text = text, Time = Store.Stamp(at) }; d.Talk.Add(l); return l; }
         /// Asked by voice in one conversation, answered while the person writes in another one.
@@ -27,6 +27,11 @@ namespace BoxBox
             const string ask = "aprova a matrícula da Marina", past = "clicar 1 \"Marina, turma 3, esperando\"\nclicar 3 \"Aprovar\"", head = "Janela: x.exe - Matrículas\n"; string start = head + "1 item Marina, turma 3, esperando\n2 item Leo, turma 1, esperando\n3 botão Aprovar";
             Check("aprovado o da linha ao lado: não conta como feito", Wits.Told(ask, past, start, head + "1 item Marina, turma 3, esperando\n2 item Leo, turma 1, aprovada") == null); Check("aprovado o que foi pedido: conta", Wits.Told(ask, past, start, head + "1 item Marina, turma 3, aprovada\n2 item Leo, turma 1, esperando") == "Marina, turma 3, aprovada");
             start = head + "1 item Marina\n2 texto esperando\n3 item Leo\n4 texto esperando\n5 botão Aprovar"; Check("com o estado em outra coluna, é da linha de cima", Wits.Told(ask, past, start, head + "1 item Marina\n2 texto esperando\n3 item Leo\n4 texto Aprovada") == null && Wits.Told(ask, past, start, head + "1 item Marina\n2 texto Aprovada\n3 item Leo\n4 texto esperando") == "Aprovada");
+        }
+        /// What it says by itself leaves no word in the conversation that is open: those words are how a later question finds where it belongs.
+        static void Own4_()
+        {
+            DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); Diary d = new Diary(); d.Into = Topic.New; d.Heard(true, "compara os preços dos teclados mecânicos", now); Topic t = Topic.Get(d, Topic.Now(d)); int about = t.About.Count, count = t.Count; string time = t.Time; d.Told("Hora de comprar ração do cachorro.", now.AddMinutes(20)); Check("lembrete não entra na conversa aberta, nem nas palavras dela", t.About.Count == about && t.Count == count && t.Time == time && d.Talk[1].Topic == Topic.Day && Topic.Now(d) == t.Id);
         }
         /// The same from the phone, and the button that cannot be obeyed now.
         static void Afar4_()
