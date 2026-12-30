@@ -1,7 +1,7 @@
 // The live screen on the phone, without a phone: where a touch falls, what the fingers mean, what the keyboard changed and the order of the pictures.
 import { readFileSync } from 'node:fs'; import vm from 'node:vm';
 let bad = 0; const ok = (what, yes) => { if (!yes) { bad++; console.log('FALHA ' + what); } }, near = (a, b, d = 1e-6) => a.every((x, i) => Math.abs(x - b[i]) < d);
-const box = vm.createContext({ document: { addEventListener() { } }, DataView, Uint8Array, Map, Math, localStorage: {} }); vm.runInContext(readFileSync(new URL('../src/painel/tela.js', import.meta.url), 'utf8'), box); const { on, plan, news, toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec, heard, Beat, stick, named, struck } = box.Tela;
+const box = vm.createContext({ document: { addEventListener() { } }, DataView, Uint8Array, Map, Math, localStorage: {} }); vm.runInContext(readFileSync(new URL('../src/painel/tela.js', import.meta.url), 'utf8'), box); const { on, plan, news, toDesk, toView, matrix, settle, slide, zoom, follow, whole, Fingers, typed, join, parse, Order, Clock, Slow, codec, heard, Beat, stick, named, struck, typing_, cuts } = box.Tela;
 const view = (o = {}) => settle({ fx: 960, fy: 540, k: 0, rot: 0, w: 1920, h: 1080, vw: 400, vh: 800, ...o });
 
 // ---- where
@@ -34,6 +34,8 @@ ok('a alavanca vira oito direções, com o meio parado', stick(0, -50, 60) === '
 // ---- keys, and what goes to the computer
 const t = (a, b) => { const x = typed(a, b); return x.back + '|' + x.text; }; ok('letra', t('  ', '  a') === '0|a'); ok('acento que troca a letra', t('  nao', '  não') === '2|ão'); ok('apagar', t('  abc', '  ab') === '1|'); ok('palavra corrigida pelo celular', t('  casa', '  caça ') === '2|ça '); ok('figurinha conta como uma letra', t('  a😀', '  a') === '1|');
 let l = []; for (const a of [['r', 1, 2], ['r', 3, -5], ['h', 'w', 1], ['r', 1, 1]]) join(l, a); ok('a mira que espera vira uma só', JSON.stringify(l) === '[["r",4,-3],["h","w",1],["r",1,1]]'); l = []; for (const a of [['m', 1, 1], ['m', 2, 2], ['d', 0], ['m', 3, 3], ['m', 4, 4], ['u', 0], ['w', 5, 0], ['w', 7, 1], ['t', 'a'], ['t', 'b']]) join(l, a); ok('movimentos que esperam viram um só, sem trocar a ordem', JSON.stringify(l) === '[["m",2,2],["d",0],["m",4,4],["u",0],["w",12,1],["t","ab"]]');
+
+ok('texto copiado vai em pedaços e chega inteiro, sem partir uma figurinha', cuts('a'.repeat(399) + '😀b').length === 2 && cuts('a'.repeat(399) + '😀b')[1] === '😀b' && cuts('x'.repeat(1201)).join('') === 'x'.repeat(1201) && cuts('').length === 0); ok('fim de linha: um só por linha, nenhum no fim, e em uma linha só não aperta Enter', typing_('oi\r\ntudo bem\r\n\n') === 'oi\ntudo bem' && typing_('oi \r\n  tudo\nbem\n', true) === 'oi tudo bem');
 
 // ---- pictures
 const b = new ArrayBuffer(28 + 12 + 3), d = new DataView(b); d.setUint8(0, 1); d.setUint8(1, 1); d.setUint16(2, 1, true); d.setInt32(4, 7, true); d.setInt32(8, 3, true); d.setUint16(12, 1920, true); d.setUint16(14, 1080, true); d.setInt16(16, -1, true); d.setInt16(18, 40, true); d.setUint16(20, 84, true); d.setUint8(23, 2); d.setUint16(28, 64, true); d.setUint16(32, 128, true); d.setUint16(34, 64, true); d.setInt32(36, 3, true); const f = parse(b); ok('lê o quadro', f.yields && !f.dark && f.k === 7 && f.n === 3 && f.w === 1920 && f.x === -1 && f.y === 40 && f.delay === 84 && f.set === 0 && f.ahead === 2 && f.parts.length === 1 && f.parts[0].x === 64 && f.parts[0].w === 128 && f.parts[0].data.length === 3);

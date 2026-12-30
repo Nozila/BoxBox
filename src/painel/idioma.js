@@ -620,6 +620,17 @@ const EN = {
   "Só olhando. Nada do que você toca mexe no computador.": "Just watching. Nothing you touch moves the computer.",
   "Você voltou a usar o mouse e o teclado.": "You are back to using the mouse and the keyboard.",
   "Só olhando. Deslize para mover a imagem, pinça para o zoom.": "Just watching. Slide to move the picture, pinch to zoom.",
+  "Velocidade do mouse": "Mouse speed",
+  "Teclas F": "F keys",
+  "Digitar no computador": "Type on the computer",
+  "O texto copiado aqui, onde colar não funciona": "The text copied here, where pasting does not work",
+  "Esse texto é longo demais para digitar. Use Levar para o computador.": "That text is too long to type. Use Take to the computer.",
+  "Digitando no computador.": "Typing on the computer.",
+  "Em uma linha só": "In a single line",
+  "Sem apertar Enter": "Without pressing Enter",
+  "Como está": "As it is",
+  "Aperta Enter a cada linha, e isso pode enviar": "Presses Enter at each line, and that may send it",
+  " linhas para digitar": " lines to type",
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';
