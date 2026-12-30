@@ -57,6 +57,7 @@ namespace BoxBox
     sealed partial class Ui
     {
         /// Goes through every page, every part of Settings and every part of the menu in the widths asked for, without a window, and writes what does not fit.
+        bool menuOnly_; /// Only the menu, when that is what changed.
         int Cuts_(string file, double[] widths)
         {
             preview.Stop(); Glide.Still = true; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window)); System.Windows.Documents.TextElement.SetFontFamily(back, Window.FontFamily); System.Windows.Documents.TextElement.SetFontSize(back, 14); List<string> said = new List<string>(); int seen = 0, bad = 0;
@@ -65,8 +66,8 @@ namespace BoxBox
                 Action settle = delegate { back.Measure(new Size(w, tall)); back.Arrange(new Rect(0, 0, w, tall)); back.UpdateLayout(); };
                 Action<int> wait = delegate(int ms) { System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < ms) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); System.Threading.Thread.Sleep(10); } settle(); };
                 Action<string, FrameworkElement> take = delegate(string name, FrameworkElement at) { settle(); wait(180); settle(); seen++; foreach (string line in Cuts.All(at, at.ActualWidth)) { bad++; said.Add(w.ToString("0") + " | " + name + " | " + line); } };
-                settle(); Zoom_(w); settle(); List<string> pages = new List<string>(Names); pages.Remove("settings"); foreach (string p in pages) try { Page(p); take(p, Named(p)); } catch (Exception e) { bad++; said.Add(w.ToString("0") + " | " + p + " | não abriu: " + e.GetType().Name + " " + e.Message); }
-                foreach (string p in new string[] { "general", "agent", "assist", "links", "areas" }) { Part(p); Page("settings"); take("settings:" + p, Named("settings")); if (p != "areas") { Unfold_("*"); take("settings:" + p + ":aberto", Named("settings")); } }
+                settle(); Zoom_(w); settle(); List<string> pages = new List<string>(Names); if (menuOnly_) pages.Clear(); pages.Remove("settings"); foreach (string p in pages) try { Page(p); take(p, Named(p)); } catch (Exception e) { bad++; said.Add(w.ToString("0") + " | " + p + " | não abriu: " + e.GetType().Name + " " + e.Message); }
+                if (!menuOnly_) foreach (string p in new string[] { "general", "agent", "assist", "links", "areas" }) { Part(p); Page("settings"); take("settings:" + p, Named("settings")); if (p != "areas") { Unfold_("*"); take("settings:" + p + ":aberto", Named("settings")); } }
                 foreach (string id in new string[] { "mine", "agent", "games", "pc", "day", "settings" }) { Open_(id); take("menu:" + id, Capsule); } Close_(); settle();
             }
             said.Insert(0, seen + " telas medidas em " + (Lang.En ? "inglês" : "português") + ", " + bad + " com texto que não cabe"); File.WriteAllLines(file, said.ToArray()); return 0;

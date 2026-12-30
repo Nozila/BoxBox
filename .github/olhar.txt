@@ -1,0 +1,31 @@
+# uma cena por linha; depois dela, as línguas (sem nada: pt e en)
+now:gta:cap=games:x2
+now:cap=games:x2 pt
+now:vazio:cap=games:x2
+now:falha:cap=games:x2 pt
+now:lendo:cap=games:x2 pt
+now:cap=agent:x2
+now:gta:cheio:cap=agent:x2
+now:vazio:cap=agent:x2 pt
+machine:cap=pc:x2
+now:gta:cap=pc:x2 pt
+machine:falha:cap=pc:x2 pt
+day:cap=day:x2
+day:cheio:cap=day:x2
+day:vazio:cap=day:x2 pt
+settings:cap=settings:x2
+now:gta:cap=mine:x2
+now:new:cap=mine:x2 pt
+now:new:cap=games:x2 pt
+now:gta:cheio:cap=games:x2
+now:find=calor:x2
+now:find=personalizar:x2 pt
+now:find=camera:x2 pt
+now:gta:cap=games:x2:w=900:h=620
+machine:cap=pc:x2:w=900:h=560 pt
+day:cap=day:x2:w=900:h=620 pt
+now:cap=agent:x2:w=900:h=620 pt
+now:gta:cap=games:x2:w=1920:h=1040
+now:gta:cap=games:light:x2 pt
+day:cap=day:light:x2 pt
+machine:cap=pc:light:x2 pt

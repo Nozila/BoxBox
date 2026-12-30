@@ -9488,3 +9488,60 @@ Ela ainda não sabe se atualizar. Um último Liberar resolve.	It can't update it
 Última troca sozinha: da 	Last automatic update: from 
 A mais nova não entrou: 	The newest one didn't go in: 
 O arquivo do Box Box mudou enquanto o Windows perguntava, então não instalei nada. Abra o Box Box de novo e tente outra vez.	The Box Box file changed while Windows was asking, so I installed nothing. Open Box Box again and try once more.
+ jogos para atualizar	 games to update
+ para ver	 to see
+, igual	, same
+1 jogo para atualizar	1 game to update
+A última	The last one
+Acender as luzes do teclado	Turn the keyboard lights on
+Ainda não olhei	Not checked yet
+Apagar as luzes do teclado	Turn the keyboard lights off
+Aparelho novo	New device
+Conheço este aparelho	I know this device
+Conheço	I know it
+Corredor da lavanderia	Laundry corridor
+De bateria	Battery left
+Escolha a conta	Choose the account
+FPS nos últimos 2 minutos	FPS over the last 2 minutes
+Falta ligar	Not set up
+Garagem	Garage
+Igual ao Windows	Same as Windows
+Lojas sem resposta	Stores didn't answer
+Luz apagada	Lights off
+Meu teclado é sem fio	My keyboard is wireless
+Na fila	In line
+Nada a mudar	Nothing to change
+Nada daqui	Nothing from here
+Nada gravado	Nothing recorded
+Nada medido	Nothing measured
+Nada para resgatar	Nothing to claim
+Nenhum aparelho	No devices
+Nenhum jogo	No games
+Nenhum ligado	None on
+Nenhuma IA	No AI
+Nenhuma câmera	No cameras
+Nenhuma gravada	None recorded
+Nenhuma marcada	None scheduled
+Nenhuma partida	No matches
+Não conferi	Couldn't check
+Pasta não achada	Folder not found
+Peça algo	Ask something
+Prefiro jogar com legenda em português e o volume da voz mais alto que o da música	I prefer subtitles on and the voices louder than the music
+Próxima: 	Next: 
+Quem entrar na Steam aparece aqui.	Whoever comes online on Steam shows up here.
+Steam sem resposta	Steam didn't answer
+Só o básico	Only the basics
+Terminar uma compra	Finish a purchase
+Treino às segundas e quintas	I work out on Mondays and Thursdays
+Ver a câmera 	See the camera 
+ferramenta	tool
+ferramentas	tools
+gravada	recorded
+gravadas	recorded
+guardada	stored
+guardadas	stored
+marcada	scheduled
+marcadas	scheduled
+{0} de {1} ligados	{0} of {1} on
+{0} na última	{0} last time
+Última partida	Last match
