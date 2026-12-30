@@ -21,6 +21,10 @@ A tela, o que é digitado e o controle do computador. O caminho é o mesmo do pa
 | Uso escondido | Sem o aviso na tela não há sessão. Ele fica por cima de tudo, com o botão Parar | Um jogo em tela cheia exclusiva pode cobrir o aviso |
 | Quem recebeu a sessão querer ficar | Ninguém vira "de confiança" durante uma sessão | Quem controla o computador pode mudar outras coisas nele. Só permita quem você deixaria sentar na sua cadeira |
 
+## Com mais de um monitor
+
+A pergunta e o aviso aparecem no monitor em que a pessoa está: o da janela em uso; sem ela, o do mouse; por último, o principal. O tamanho segue a escala daquele monitor. Durante a sessão, o aviso acompanha o mouse de verdade quando ele fica um pouco mais de um segundo em outro monitor. O mouse movido pelo celular não leva o aviso, para ninguém o mandar para uma tela que não está sendo vista.
+
 ## Quando a conexão cai
 
 1. **O celular some.** O que estava apertado é solto em até 3 segundos. Com 20 segundos, nenhuma imagem é tirada, o som para, e o aviso no computador passa a dizer que o celular caiu, com o mesmo botão Parar.
