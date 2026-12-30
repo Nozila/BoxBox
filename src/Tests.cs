@@ -600,7 +600,7 @@ namespace BoxBox
         }
         static void Living()
         {
-            Fake lv = new Fake(); Config lc = new Config(); lc.Repair(); lc.Effect = "static"; lc.Fps = 30; Engine le = new Engine(lv, new Sensors(), lc); le.Start(); Thread.Sleep(300); lc.Level = 2; le.Apply(lc); Thread.Sleep(300); le.Dispose();
+            Fake lv = new Fake(); Config lc = new Config(); lc.Repair(); lc.Effect = "static"; lc.Fps = 30; Engine le = new Engine(lv, new Sensors(), lc); le.Start(); Until(delegate { return lv.Levels.Count > 0; }); Thread.Sleep(300); lc.Level = 2; le.Apply(lc); Until(delegate { return lv.Levels.Count > 1; }); Thread.Sleep(300); le.Dispose();
             Check("brilho geral enviado só quando muda (" + string.Join(",", lv.Levels) + ")", string.Join(",", lv.Levels) == "4,2");
             bool playing = false; foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcesses()) using (p) playing |= Library.Identify(ThrottleStop.PathOf(p.Id), null, null) != null;
             if (playing) log.Add("PULADO os 6 testes que simulam teclas: há um jogo aberto"); else { Keys("typing"); Keys("keys"); }
