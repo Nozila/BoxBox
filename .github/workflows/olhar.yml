@@ -26,7 +26,7 @@ jobs:
       - name: O menu em uma janela de verdade
         shell: powershell
         run: |
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:menu','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou' } elseif ($p.ExitCode) { "saiu com $($p.ExitCode)" }
           if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\volta.txt','now:walk','0' -PassThru; $null = $p.Handle
