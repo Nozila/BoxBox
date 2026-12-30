@@ -26,7 +26,7 @@ namespace BoxBox
         {
             bool other = id != process || Sign(s) != Sign(set); set = s; process = id; game = name ?? ""; Deck_ t = tape; if (t != null) t.Loud(s); if (id == 0 || other) refused = 0; if (other) { problem = null; Later(delegate { if (tape != null && made != process + Sign(set) && (process == 0 || !tape.Rolling)) Close(); Settle(); }); }
         }
-        static string Sign(TapeSetup s) { return s.Own + "|" + s.Replay + "|" + s.Seconds + "|" + s.Height + "|" + s.Fps + "|" + s.Quality + "|" + s.Sound + "|" + s.Mic + "|" + s.Apart + "|" + s.Hevc + "|" + s.Anyway; }
+        static string Sign(TapeSetup s) { return s.Own + "|" + s.Replay + "|" + s.Seconds + "|" + s.Height + "|" + s.Fps + "|" + s.Quality + "|" + s.Sound + "|" + s.Mic + "|" + s.Apart + "|" + s.Codec + s.Hdr + "|" + s.Anyway; }
         void Later(Action a) { ThreadPool.QueueUserWorkItem(delegate { lock (work) { if (over) return; try { a(); } catch (Exception e) { refused = process; /* not tried again every second */ problem = Lang.T("O gravador parou com um erro: ") + e.GetType().Name + "."; tell(problem); } } }); }
         /// The game in front, asked at most ten times a second.
         bool Ahead() { long now = clock.ElapsedMilliseconds; if (now - Interlocked.Read(ref looked) > 100) { Interlocked.Exchange(ref looked, now); front = Front(); } return front; }
@@ -60,7 +60,7 @@ namespace BoxBox
         {
             Deck_ t = tape; if (t == null && set.Own && set.Replay && process != 0 && refused != process) Later(Settle); if (!set.Own) return null; if (key != costOf) { cost.Clear(); costOf = key; } if (key != null) game = key; bool ahead = process != 0 && Ahead(); if (ahead) cost.Add(t != null && !t.Halted, fps);
             long now = clock.ElapsedMilliseconds; if (now - cpuAt >= 900) using (Process p = Process.GetCurrentProcess()) { TimeSpan c = p.TotalProcessorTime; cpu = 100 * (c - cpuWas).TotalMilliseconds / Math.Max(1, now - cpuAt) / Environment.ProcessorCount; cpuWas = c; cpuAt = now; }
-            TapeState s = new TapeState(); s.Problem = problem; s.Cost = process == 0 ? null : cost.Say(); if (t == null || t.Plan == null) return s; s.On = true; s.Rolling = t.Rolling; s.Resting = t.Resting; s.Halted = t.Halted; s.Seconds = t.Rolled; s.Held = set.Replay ? t.Held : 0; s.Coder = t.Coder; s.Hardware = t.Hardware; s.Shape = t.Plan.Wide + " × " + t.Plan.High + ", " + t.Plan.Fps + " FPS, " + t.Plan.Megabits.ToString("0", Lang.Culture) + " Mbps"; s.Each = Math.Round(t.Each, 2); s.Cpu = Math.Round(cpu, 1); s.Dropped = t.Pressed == 0 ? 0 : Math.Round(100.0 * t.Dropped / (t.Dropped + t.Pressed), 2); return s;
+            TapeState s = new TapeState(); s.Problem = problem; s.Cost = process == 0 ? null : cost.Say(); if (t == null || t.Plan == null) return s; s.On = true; s.Rolling = t.Rolling; s.Resting = t.Resting; s.Halted = t.Halted; s.Seconds = t.Rolled; s.Held = set.Replay ? t.Held : 0; s.Coder = t.Coder; s.Hardware = t.Hardware; s.Shape = t.Plan.Say(); s.Each = Math.Round(t.Each, 2); s.Cpu = Math.Round(cpu, 1); s.Dropped = t.Pressed == 0 ? 0 : Math.Round(100.0 * t.Dropped / (t.Dropped + t.Pressed), 2); return s;
         }
         /// Waits for what was asked. Only the tests and the end of the program need it.
         internal void Rest() { lock (work) { } }

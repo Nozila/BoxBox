@@ -37,6 +37,7 @@ namespace BoxBox
             void a0(); void a1(); void a2(); void a3(); void a4(); void a5(); void a6(); void a7(); void a8(); void a9(); void a10(); void a11(); void a12(); void a13(); void a14(); void a15(); void a16(); void a17(); void a18(); void a19(); void a20(); void a21(); void a22(); void a23(); void a24(); void a25(); void a26(); void a27(); void a28(); void a29(); [PreserveSig] int ActivateObject(ref Guid id, [MarshalAs(UnmanagedType.IUnknown)] out object o); [PreserveSig] int ShutdownObject();
         }
         [ComImport, Guid("901db4c7-31ce-41a2-85dc-8fa0bf41b8da"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface ICodec { void a0(); void a1(); void a2(); void a3(); void a4(); void a5(); [PreserveSig] int SetValue(ref Guid k, [In, MarshalAs(UnmanagedType.Struct)] ref object v); }
+        [StructLayout(LayoutKind.Sequential)] internal struct Spot { public int Left, Top, Right, Bottom; } [ComImport, Guid("a3f675d5-6119-4f7f-a100-1d8b280f0efb"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface IPlace { [PreserveSig] int SetBorderColor(ref int color); [PreserveSig] int SetSourceRectangle(IntPtr r); [PreserveSig] int SetDestinationRectangle(ref Spot r); }
         [ComImport, Guid("3137f1cd-fe5e-4805-a5d8-fb477448cb3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface IWriter { void AddStream(IType t, out int i); void SetInputMediaType(int i, IType t, IAttr a); void BeginWriting(); void WriteSample(int i, ISample s); void a4(); void a5(); void a6(); void a7(); [PreserveSig] int End(); }
         [ComImport, Guid("eb533d5d-2db6-40f8-97a9-494692014f07"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] internal interface IManager { void a0(); void a1(); void a2(); void a3(); void ResetDevice(IntPtr device, int token); }
         [DllImport("mfplat")] static extern int MFStartup(int version, int flags); [DllImport("mfplat", PreserveSig = false)] internal static extern void MFCreateMediaType(out IType t); [DllImport("mfplat", PreserveSig = false)] internal static extern void MFCreateAttributes(out IAttr a, int n); [DllImport("mfplat", PreserveSig = false)] internal static extern void MFCreateSample(out ISample s); [DllImport("mfplat", PreserveSig = false)] internal static extern void MFCreateMemoryBuffer(int n, out IBuffer b); [DllImport("mfplat", PreserveSig = false)] internal static extern void MFCreateDXGIDeviceManager(out int token, out IManager m); [DllImport("mfplat", PreserveSig = false)] internal static extern void MFCreateDXGISurfaceBuffer(ref Guid id, IntPtr texture, int sub, bool bottomUp, out IBuffer b);
@@ -58,7 +59,7 @@ namespace BoxBox
         internal static ISample Wrap(IBuffer m, long at, long lasts) { ISample s; MFCreateSample(out s); s.AddBuffer(m); Free(m); s.SetSampleTime(at); s.SetSampleDuration(lasts); return s; }
         internal static byte[] Unwrap(ISample s) { IBuffer b; s.ConvertToContiguousBuffer(out b); try { IntPtr p; int most, now; Need(b.Lock(out p, out most, out now), "Lock"); byte[] r = new byte[now]; Marshal.Copy(p, r, 0, now); b.Unlock(); return r; } finally { Free(b); } }
         /// H.264 marks a picture that needs no other with this kind of piece. Used when the encoder does not say it.
-        internal static bool Fresh(byte[] b, bool hevc) { for (int i = 0; i + 4 < b.Length && i < 4096; i++) if (b[i] == 0 && b[i + 1] == 0 && b[i + 2] == 1) { int k = hevc ? b[i + 3] >> 1 & 63 : b[i + 3] & 31; if (hevc ? k >= 16 && k <= 21 : k == 5) return true; if (hevc ? k < 10 : k == 1) return false; } return false; }
+        internal static bool Fresh(byte[] b, int codec) { if (codec == 2) { try { foreach (int[] o in Mp4Speech.Obus(b)) if (o[0] == 1) return true; } catch (System.IO.InvalidDataException) { } return false; } bool hevc = codec == 1; for (int i = 0; i + 4 < b.Length && i < 4096; i++) if (b[i] == 0 && b[i + 1] == 0 && b[i + 2] == 1) { int k = hevc ? b[i + 3] >> 1 & 63 : b[i + 3] & 31; if (hevc ? k >= 16 && k <= 21 : k == 5) return true; if (hevc ? k < 10 : k == 1) return false; } return false; }
     }
 
     /// One step of the line: something goes in, something else comes out. The ones made by the processor answer at once; the ones made by a chip answer when they can.
@@ -89,50 +90,51 @@ namespace BoxBox
     }
 
     /// A picture that is in the memory of the chip or, without one, in the memory of the computer.
-    interface IPicture { IntPtr Device { get; } /* the chip, zero without one */ long Luid { get; } Mf.IBuffer Buffer(bool chip); }
+    interface IPicture { IntPtr Device { get; } /* the chip, zero without one */ long Luid { get; } Mf.IBuffer Buffer(bool chip); /* in HDR, ten bits, in the size of the video */ Mf.IBuffer Ten(int wide, int high); double[] Screen { get; } }
 
     /// Colors to the ones videos use, in the size of the video, and then compressed. The chip does both without the picture ever leaving its memory; the processor does it when there is no chip for this.
     sealed class PictureCoder : ICoder
     {
         readonly ILens lens; readonly TapePlan plan; readonly Pass press; Pass turn; int wide, high; object manager; bool chip; public string Name { get; private set; } public bool Hardware { get { return chip; } } public int Refused;
         PictureCoder(ILens l, TapePlan p, Pass c, object m, string name) { lens = l; plan = p; press = c; manager = m; chip = m != null; Name = name; Turn(); press.Begin(); }
-        static readonly Guid Nv12 = Mf.Four("NV12"), Rgb = Mf.Wave(22), Transform_ = new Guid("bf94c121-5b05-4e6f-8000-ba598961414d");
+        static readonly Guid Nv12 = Mf.Four("NV12"), P010 = Mf.Four("P010"), Rgb = Mf.Wave(22), Transform_ = new Guid("bf94c121-5b05-4e6f-8000-ba598961414d");
         /// The encoders of the very chip that draws the screen, so that nothing is copied from one chip to another.
-        static List<Mf.IActivate> Chips(long luid, bool hevc)
+        static readonly string[] Four_ = { "H264", "HEVC", "AV01" };
+        static List<Mf.IActivate> Chips(long luid, int codec)
         {
-            Mf.Start(); List<Mf.IActivate> l = new List<Mf.IActivate>(); Mf.IAttr a; Mf.MFCreateAttributes(out a, 1); Guid k = Mf.Luid; a.SetBlob(ref k, BitConverter.GetBytes(luid), 8); Mf.Kind o = new Mf.Kind(); o.Major = Mf.Video; o.Sub = Mf.Four(hevc ? "HEVC" : "H264"); IntPtr list; int n; int r = Mf.MFTEnum2(Mf.Encoders, 4 | 0x40, IntPtr.Zero, ref o, a, out list, out n); Mf.Free(a); if (r != 0 || list == IntPtr.Zero) return l; // hardware, the best first
+            Mf.Start(); List<Mf.IActivate> l = new List<Mf.IActivate>(); Mf.IAttr a; Mf.MFCreateAttributes(out a, 1); Guid k = Mf.Luid; a.SetBlob(ref k, BitConverter.GetBytes(luid), 8); Mf.Kind o = new Mf.Kind(); o.Major = Mf.Video; o.Sub = Mf.Four(Four_[codec]); IntPtr list; int n; int r = Mf.MFTEnum2(Mf.Encoders, 4 | 0x40, IntPtr.Zero, ref o, a, out list, out n); Mf.Free(a); if (r != 0 || list == IntPtr.Zero) return l; // hardware, the best first
             for (int i = 0; i < n; i++) { IntPtr p = Marshal.ReadIntPtr(list, i * IntPtr.Size); l.Add((Mf.IActivate)Marshal.GetObjectForIUnknown(p)); Marshal.Release(p); } Marshal.FreeCoTaskMem(list); return l;
         }
-        public static bool Any(long luid, bool hevc) { List<Mf.IActivate> l = Chips(luid, hevc); foreach (Mf.IActivate a in l) Mf.Free(a); return l.Count > 0; }
+        public static bool Any(long luid, int codec) { List<Mf.IActivate> l = Chips(luid, codec); foreach (Mf.IActivate a in l) Mf.Free(a); return l.Count > 0; }
         public static PictureCoder Make(ILens lens, TapePlan p, bool chip)
         {
-            Mf.Start(); IPicture at = (IPicture)lens; if (chip && at.Device != IntPtr.Zero) foreach (bool hevc in p.Hevc ? new bool[] { true, false } : new bool[] { false }) foreach (Mf.IActivate a in Chips(at.Luid, hevc))
+            Mf.Start(); IPicture at = (IPicture)lens; if (chip && at.Device != IntPtr.Zero) foreach (TapePlan way in p.Ways()) foreach (Mf.IActivate a in Chips(at.Luid, way.Codec))
             {
-                object o; Guid id = Transform_; if (a.ActivateObject(ref id, out o) != 0) { Mf.Free(a); continue; } Pass c = null; Mf.IManager m = null; try { c = new Pass(o, a); int token; Mf.MFCreateDXGIDeviceManager(out token, out m); m.ResetDevice(at.Device, token); IntPtr u = Marshal.GetIUnknownForObject(m); int r = c.T.ProcessMessage(2, u); Marshal.Release(u); Mf.Need(r, "D3D11"); p.Hevc = hevc; Set(c, p, hevc); return new PictureCoder(lens, p, c, m, c.Name ?? Lang.T("Placa de vídeo")); } catch (TapeTrouble) { } catch (COMException) { } catch (InvalidCastException) { } if (c != null) c.Dispose(); Mf.Free(m); // this one does not do it: the next
+                object o; Guid id = Transform_; if (a.ActivateObject(ref id, out o) != 0) { Mf.Free(a); continue; } Pass c = null; Mf.IManager m = null; try { c = new Pass(o, a); int token; Mf.MFCreateDXGIDeviceManager(out token, out m); m.ResetDevice(at.Device, token); IntPtr u = Marshal.GetIUnknownForObject(m); int r = c.T.ProcessMessage(2, u); Marshal.Release(u); Mf.Need(r, "D3D11"); Set(c, way); p.Take(way); return new PictureCoder(lens, p, c, m, c.Name ?? Lang.T("Placa de vídeo")); } catch (TapeTrouble) { } catch (COMException) { } catch (InvalidCastException) { } if (c != null) c.Dispose(); Mf.Free(m); // this one does not do it: the next
             }
-            Pass soft = Pass.Of("6ca50344-051a-4ded-9779-a43305165e35"); p.Hevc = false; Set(soft, p, false); return new PictureCoder(lens, p, soft, null, Lang.T("Processador"));
+            Pass soft = Pass.Of("6ca50344-051a-4ded-9779-a43305165e35"); p.Codec = 0; p.Hdr = false; Set(soft, p); return new PictureCoder(lens, p, soft, null, Lang.T("Processador"));
         }
-        static void Set(Pass c, TapePlan p, bool hevc)
+        static void Set(Pass c, TapePlan p)
         {
-            Mf.IType o = Mf.Picture(Mf.Four(hevc ? "HEVC" : "H264"), p.Wide, p.High, p.Fps); Mf.Put(o, Mf.Rate, p.Bitrate); if (!hevc) Mf.Put(o, Mf.Profile, 100); Mf.Put(o, Mf.Spacing, p.Fps * 2); Colors(o); Mf.ICodec k = c.T as Mf.ICodec; if (k != null) { Tell(k, "1c0608e9-370c-4710-8a58-cb6181c42423", 1u); Tell(k, "f7222374-2144-4815-b550-a37f8e12ee52", (uint)p.Bitrate); Tell(k, "9651eae4-39b9-4ebf-85ef-d7f444ec7465", (uint)(p.Bitrate * 1.5)); Tell(k, "95f31b26-95a4-41aa-9303-246a7fc6eef1", (uint)(p.Fps * 2)); Tell(k, "8d390aac-dc5c-4200-b57f-814d04babab2", 0u); } // changing rate with a ceiling, a whole picture each two seconds, and no picture that depends on a later one
-            Mf.Need(c.T.SetOutputType(0, o, 0), "SetOutputType"); Mf.Free(o); Mf.IType i = Mf.Picture(Nv12, p.Wide, p.High, p.Fps); Colors(i); Mf.Need(c.T.SetInputType(0, i, 0), "SetInputType"); Mf.Free(i);
+            Mf.IType o = Mf.Picture(Mf.Four(Four_[p.Codec]), p.Wide, p.High, p.Fps); Mf.Put(o, Mf.Rate, p.Bitrate); if (p.Codec == 0) Mf.Put(o, Mf.Profile, 100); else if (p.Hdr) Mf.Put(o, Mf.Profile, 2); /* Main 10 in HEVC, and Main with ten bits in AV1 */ Mf.Put(o, Mf.Spacing, p.Fps * 2); Colors(o, p.Hdr); Mf.ICodec k = c.T as Mf.ICodec; if (k != null) { Tell(k, "1c0608e9-370c-4710-8a58-cb6181c42423", 1u); Tell(k, "f7222374-2144-4815-b550-a37f8e12ee52", (uint)p.Bitrate); Tell(k, "9651eae4-39b9-4ebf-85ef-d7f444ec7465", (uint)(p.Bitrate * 1.5)); Tell(k, "95f31b26-95a4-41aa-9303-246a7fc6eef1", (uint)(p.Fps * 2)); Tell(k, "8d390aac-dc5c-4200-b57f-814d04babab2", 0u); } // changing rate with a ceiling, a whole picture each two seconds, and no picture that depends on a later one
+            Mf.Need(c.T.SetOutputType(0, o, 0), "SetOutputType"); Mf.Free(o); Mf.IType i = Mf.Picture(p.Hdr ? P010 : Nv12, p.Wide, p.High, p.Fps); Colors(i, p.Hdr); Mf.Need(c.T.SetInputType(0, i, 0), "SetInputType"); Mf.Free(i);
         }
-        static void Colors(Mf.IType t) { Mf.Put(t, Mf.Matrix, 1); Mf.Put(t, Mf.Primaries, 2); Mf.Put(t, Mf.Transfer, 5); Mf.Put(t, Mf.Range, 2); } // BT.709, 16 to 235: what every player expects
+        static void Colors(Mf.IType t, bool hdr) { Mf.Put(t, Mf.Matrix, hdr ? 4 : 1); Mf.Put(t, Mf.Primaries, hdr ? 9 : 2); Mf.Put(t, Mf.Transfer, hdr ? 15 : 5); Mf.Put(t, Mf.Range, 2); } // BT.709, 16 to 235: what every player expects; in HDR, BT.2020 with the curve of ST 2084
         static void Tell(Mf.ICodec k, string id, object v) { Guid g = new Guid(id); k.SetValue(ref g, ref v); } // an encoder without one of these keeps its own way
-        /// The screen can change size in the middle; the video keeps the one it started with.
+        /// The screen can change size in the middle; the video keeps the one it started with, and a screen of another shape goes in the middle of it, with black around instead of stretched.
         void Turn()
         {
-            if (turn != null && wide == lens.Wide && high == lens.High) return; if (turn != null) turn.Dispose(); wide = lens.Wide; high = lens.High; turn = Pass.Of("88753b26-5b24-49bd-b2e7-0c445c78c982"); if (chip) { IntPtr u = Marshal.GetIUnknownForObject(manager); int r = turn.T.ProcessMessage(2, u); Marshal.Release(u); Mf.Need(r, "D3D11"); }
-            Mf.IType i = Mf.Picture(Rgb, wide, high, plan.Fps); if (!chip) Mf.Put(i, Mf.Stride, wide * 4); Mf.Put(i, Mf.Range, 1); Mf.Need(turn.T.SetInputType(0, i, 0), "SetInputType"); Mf.Free(i); Mf.IType o = Mf.Picture(Nv12, plan.Wide, plan.High, plan.Fps); Colors(o); Mf.Need(turn.T.SetOutputType(0, o, 0), "SetOutputType"); Mf.Free(o); turn.Begin();
+            if (plan.Hdr || turn != null && wide == lens.Wide && high == lens.High) return; if (turn != null) turn.Dispose(); wide = lens.Wide; high = lens.High; turn = Pass.Of("88753b26-5b24-49bd-b2e7-0c445c78c982"); if (chip) { IntPtr u = Marshal.GetIUnknownForObject(manager); int r = turn.T.ProcessMessage(2, u); Marshal.Release(u); Mf.Need(r, "D3D11"); }
+            Mf.IType i = Mf.Picture(Rgb, wide, high, plan.Fps); if (!chip) Mf.Put(i, Mf.Stride, wide * 4); Mf.Put(i, Mf.Range, 1); Mf.Need(turn.T.SetInputType(0, i, 0), "SetInputType"); Mf.Free(i); Mf.IType o = Mf.Picture(Nv12, plan.Wide, plan.High, plan.Fps); Colors(o, false); Mf.Need(turn.T.SetOutputType(0, o, 0), "SetOutputType"); Mf.Free(o); Mf.IPlace at = turn.T as Mf.IPlace; if (at != null) { int[] r = Shade.Inside(wide, high, plan.Wide, plan.High); Mf.Spot s = new Mf.Spot(); s.Left = r[0]; s.Top = r[1]; s.Right = r[0] + r[2]; s.Bottom = r[1] + r[3]; int black = unchecked((int)0xFF000000); at.SetBorderColor(ref black); at.SetDestinationRectangle(ref s); } turn.Begin();
         }
         /// What the file has to know. The headers may not be there before the first picture; then they are taken from inside it.
-        public Mp4Kind Type { get { Mp4Kind k = new Mp4Kind(); k.Codec = plan.Hevc ? "hvc1" : "avc1"; k.Name = Lang.T("Imagem"); k.Wide = plan.Wide; k.High = plan.High; k.Fps = plan.Fps; Mf.IType t; if (press.T.GetOutputCurrentType(0, out t) == 0 && t != null) try { byte[] b = new byte[4096]; int had; Guid g = Mf.Sequence; if (((Mf.IAttr)t).GetBlob(ref g, b, b.Length, out had) == 0 && had > 0) { Array.Resize(ref b, had); k.Setup = b; } } finally { Mf.Free(t); } return k; } }
+        public Mp4Kind Type { get { Mp4Kind k = new Mp4Kind(); k.Codec = plan.Codec == 2 ? "av01" : plan.Codec == 1 ? "hvc1" : "avc1"; k.Hdr = plan.Hdr; k.Screen = plan.Hdr ? ((IPicture)lens).Screen : null; k.Name = Lang.T("Imagem"); k.Wide = plan.Wide; k.High = plan.High; k.Fps = plan.Fps; Mf.IType t; if (press.T.GetOutputCurrentType(0, out t) == 0 && t != null) try { byte[] b = new byte[4096]; int had; Guid g = Mf.Sequence; if (((Mf.IAttr)t).GetBlob(ref g, b, b.Length, out had) == 0 && had > 0) { Array.Resize(ref b, had); k.Setup = b; } } finally { Mf.Free(t); } return k; } }
         public void Press(byte[] none, long at, long lasts, Action<Packet> give)
         {
-            Turn(); Mf.ISample s = Mf.Wrap(((IPicture)lens).Buffer(chip), at, lasts); try { turn.Feed(s, delegate(Mf.ISample n) { n.SetSampleTime(at); n.SetSampleDuration(lasts); if (!press.Feed(n, delegate(Mf.ISample p) { give(Pack(p, plan.Hevc)); }, 100)) Refused++; }, 100); } finally { Mf.Free(s); }
+            if (plan.Hdr) { Mf.ISample h = Mf.Wrap(((IPicture)lens).Ten(plan.Wide, plan.High), at, lasts); try { if (!press.Feed(h, delegate(Mf.ISample p) { give(Pack(p, plan.Codec)); }, 100)) Refused++; } finally { Mf.Free(h); } return; } Turn(); Mf.ISample s = Mf.Wrap(((IPicture)lens).Buffer(chip), at, lasts); try { turn.Feed(s, delegate(Mf.ISample n) { n.SetSampleTime(at); n.SetSampleDuration(lasts); if (!press.Feed(n, delegate(Mf.ISample p) { give(Pack(p, plan.Codec)); }, 100)) Refused++; }, 100); } finally { Mf.Free(s); }
         }
-        internal static Packet Pack(Mf.ISample s, bool hevc) { Packet p = new Packet(); long t; s.GetSampleTime(out t); p.At = t; s.GetSampleDuration(out t); p.For = t; Guid d = Mf.Decode; if (((Mf.IAttr)s).GetUINT64(ref d, out t) == 0) p.Decode = t; p.Data = Mf.Unwrap(s); int c = Mf.Of(s, Mf.Clean, -1); p.Key = c >= 0 ? c == 1 : Mf.Fresh(p.Data, hevc); return p; }
-        public void End(Action<Packet> give) { press.End(delegate(Mf.ISample p) { give(Pack(p, plan.Hevc)); }); }
+        internal static Packet Pack(Mf.ISample s, int codec) { Packet p = new Packet(); long t; s.GetSampleTime(out t); p.At = t; s.GetSampleDuration(out t); p.For = t; Guid d = Mf.Decode; if (((Mf.IAttr)s).GetUINT64(ref d, out t) == 0) p.Decode = t; p.Data = Mf.Unwrap(s); int c = Mf.Of(s, Mf.Clean, -1); p.Key = c >= 0 ? c == 1 : Mf.Fresh(p.Data, codec); return p; }
+        public void End(Action<Packet> give) { press.End(delegate(Mf.ISample p) { give(Pack(p, plan.Codec)); }); }
         public void Dispose() { if (turn != null) turn.Dispose(); press.Dispose(); Mf.Free(manager); }
     }
 
@@ -142,7 +144,7 @@ namespace BoxBox
         readonly Pass p; public string Name { get { return "AAC"; } } public bool Hardware { get { return false; } }
         public SoundCoder() { Mf.Start(); p = Pass.Of("93af0c51-2275-45d2-a35b-f2ba21caed00"); Mf.IType i = Mf.Pcm(), o; Mf.Need(p.T.SetInputType(0, i, 0), "AAC"); Mf.Free(i); Mf.MFCreateMediaType(out o); Mf.Put(o, Mf.Major, Mf.Audio); Mf.Put(o, Mf.Sub, Mf.Wave(0x1610)); Mf.Put(o, Mf.Bits, 16); Mf.Put(o, Mf.PerSecond, Mixer.Rate); Mf.Put(o, Mf.Channels, 2); Mf.Put(o, Mf.Bytes, 24000); Mf.Put(o, Mf.Payload, 0); Mf.Put(o, Mf.Level, 0x29); Mf.Need(p.T.SetOutputType(0, o, 0), "AAC"); Mf.Free(o); p.Begin(); }
         public Mp4Kind Type { get { return Mp4Kind.Aac(Lang.T("Som")); } }
-        static Packet Pack(Mf.ISample s) { Packet k = PictureCoder.Pack(s, false); k.Sound = k.Key = true; k.Decode = long.MinValue; return k; }
+        static Packet Pack(Mf.ISample s) { Packet k = PictureCoder.Pack(s, 0); k.Sound = k.Key = true; k.Decode = long.MinValue; return k; }
         public void Press(byte[] pcm, long at, long lasts, Action<Packet> give) { Mf.ISample s = Mf.Wrap(pcm, at, lasts); try { p.Feed(s, delegate(Mf.ISample o) { give(Pack(o)); }, 100); } finally { Mf.Free(s); } }
         public void End(Action<Packet> give) { p.End(delegate(Mf.ISample o) { give(Pack(o)); }); } public void Dispose() { p.Dispose(); }
         /// A piece of quiet as this encoder writes it, to fill where a video has no sound. null when it cannot be made.

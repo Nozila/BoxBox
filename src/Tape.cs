@@ -13,34 +13,46 @@ namespace BoxBox
     {
         public bool Own { get; set; }      // the shortcuts of video and photo use this recorder; off, they use the one of Windows
         public bool Replay { get; set; }   // keeps the last seconds while a game is open, so that they can be saved after they happened
-        public int Seconds { get; set; } public int Height { get; set; } public int Fps { get; set; } public int Quality { get; set; } // Height: lines of the picture, 0 = as the screen; Quality 0 light, 1 good, 2 high
+        public int Seconds { get; set; } public int Height { get; set; } public int Fps { get; set; } public int Quality { get; set; } // Height: lines of the picture, 0 = as the screen; Fps: 0 = as many as the screen shows; Quality 0 light, 1 good, 2 high
         public int Sound { get; set; } public bool Mic { get; set; } // 0 none, 1 only the game, 2 everything that comes out of the computer, 3 the game and the conversations; the microphone is only on when asked for
         public bool Apart { get; set; } public int LoudGame { get; set; } public int LoudTalk { get; set; } public int LoudRest { get; set; } public int LoudMic { get; set; } // Apart: besides the line with everything together, one for each sound; the others: percent of each one in the line with everything together
-        public bool Hevc { get; set; } public string Folder { get; set; } public int MostGb { get; set; } public int Corner { get; set; } // Folder: null = Videos; MostGb: how much the recordings may take, 0 = no limit of ours; Corner: where the red light is
+        public int Codec { get; set; } public bool Hdr { get; set; } public bool Hevc { get; set; } /* only read, from the settings of before there were three */ public string Folder { get; set; } public int MostGb { get; set; } public int Corner { get; set; } // Codec: 0 H.264, 1 HEVC, 2 AV1; Hdr: keep it when the screen has it; Folder: null = Videos; MostGb: how much the recordings may take, 0 = no limit of ours; Corner: where the red light is
         public bool Anyway { get; set; }   // record even with the graphics chip failing in the last days
-        public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120 }, Rooms = { 10, 25, 50, 100, 250, 0 };
+        public static readonly int[] Lengths = { 15, 30, 60, 120, 300, 600, 1200 }, Heights = { 0, 1440, 1080, 720 }, Rates = { 30, 60, 120, 240, 0 }, Rooms = { 10, 25, 50, 100, 250, 0 };
         public TapeSetup() { Seconds = 60; Fps = 60; Quality = 1; Sound = 1; MostGb = 50; Corner = 1; Apart = true; LoudGame = LoudTalk = LoudRest = LoudMic = 100; }
         static int Percent(int v) { return Math.Max(0, Math.Min(200, v)); }
         /// How many lines of sound the file has.
         public int Lines() { int n = (Sound == 0 ? 0 : Sound == 1 ? 1 : 2) + (Mic ? 1 : 0); return n < 2 ? n : Apart ? n + 1 : 1; }
         static int In(int[] l, int v, int none) { return Array.IndexOf(l, v) >= 0 ? v : none; }
-        public void Repair() { Seconds = In(Lengths, Seconds, 60); Height = In(Heights, Height, 0); Fps = In(Rates, Fps, 60); Quality = Math.Max(0, Math.Min(2, Quality)); Sound = Math.Max(0, Math.Min(3, Sound)); LoudGame = Percent(LoudGame); LoudTalk = Percent(LoudTalk); LoudRest = Percent(LoudRest); LoudMic = Percent(LoudMic); MostGb = In(Rooms, MostGb, 50); Corner = Math.Max(0, Math.Min(3, Corner)); if (!Own) Replay = false; if (Folder != null) { try { if (!Path.IsPathRooted(Folder) || Folder.Length > 200) Folder = null; } catch (ArgumentException) { Folder = null; } } }
+        public void Repair() { if (Hevc) { if (Codec == 0) Codec = 1; Hevc = false; } Codec = Math.Max(0, Math.Min(2, Codec)); Seconds = In(Lengths, Seconds, 60); Height = In(Heights, Height, 0); Fps = In(Rates, Fps, 60); Quality = Math.Max(0, Math.Min(2, Quality)); Sound = Math.Max(0, Math.Min(3, Sound)); LoudGame = Percent(LoudGame); LoudTalk = Percent(LoudTalk); LoudRest = Percent(LoudRest); LoudMic = Percent(LoudMic); MostGb = In(Rooms, MostGb, 50); Corner = Math.Max(0, Math.Min(3, Corner)); if (!Own) Replay = false; if (Folder != null) { try { if (!Path.IsPathRooted(Folder) || Folder.Length > 200) Folder = null; } catch (ArgumentException) { Folder = null; } } }
         public string Home { get { return Folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Box Box"); } }
     }
 
     /// What will really be recorded on this computer: it comes from the screen, from what the computer has to compress with and from the room it has.
     public sealed class TapePlan
     {
-        public int Wide, High, Fps, Bitrate, Seconds, Sounds; public bool Memory, Hevc; public double Megabits { get { return Bitrate / 1e6; } }
+        public int Wide, High, Fps, Bitrate, Seconds, Sounds, Codec, Ease; public bool Memory, Hdr; public double Megabits { get { return Bitrate / 1e6; } } // Ease: how many steps lighter than what was asked, because of what was measured in this computer
+        public const int Lightest = 3; public static readonly string[] Codecs = { "H.264", "HEVC", "AV1" }; TapeSetup set; int wide, high, hz; bool chip, bright;
         public long Bytes(int seconds) { return (long)(Bitrate / 8.0 + 24000 * Sounds) * seconds; }
         static int Even(double v) { return Math.Max(2, (int)Math.Round(v / 2) * 2); }
-        /// hardware: is there a part of a chip made for this? Without it the processor does the work, and the picture is kept small so that the game does not pay for it.
-        public static TapePlan Of(TapeSetup s, int wide, int high, bool hardware, long freeRam)
+        /// hardware: is there a part of a chip made for this? Without it the processor does the work, and the picture is kept small so that the game does not pay for it. hz: how many pictures a second the screen shows now, 0 when it is not known; bright: is the screen in HDR?
+        public static TapePlan Of(TapeSetup s, int wide, int high, bool hardware, long freeRam, int hz = 0, bool bright = false, int ease = 0)
         {
-            TapePlan p = new TapePlan(); int lines = s.Height == 0 ? high : Math.Min(s.Height, high); p.Fps = s.Fps; if (!hardware) { lines = Math.Min(lines, 720); p.Fps = Math.Min(30, p.Fps); } p.High = Even(lines); p.Wide = Even(wide * (double)lines / Math.Max(1, high)); p.Hevc = s.Hevc && hardware; p.Seconds = s.Seconds; p.Sounds = s.Lines();
-            double pixels = (double)p.Wide * p.High * (p.Fps <= 60 ? p.Fps : 60 + (p.Fps - 60) * .5), each = s.Quality == 0 ? .055 : s.Quality == 1 ? .095 : .16; p.Bitrate = (int)Math.Max(1.5e6, Math.Min(130e6, pixels * each * (p.Hevc ? .65 : 1))); // twice the pictures do not need twice the bits, because they are more alike
-            p.Memory = p.Bytes(p.Seconds) * 1.2 <= freeRam * .12; return p; // a small part of what is free; more than that goes to the disk, so that the game keeps its memory
+            TapePlan p = new TapePlan(); p.set = s; p.wide = wide; p.high = high; p.hz = hz; p.chip = hardware; p.bright = bright; p.Seconds = s.Seconds; p.Sounds = s.Lines(); p.Be(hardware ? s.Codec : 0, hardware && bright && s.Hdr && s.Codec > 0, ease); p.Memory = p.Bytes(p.Seconds) * 1.2 <= freeRam * .12; return p; // a small part of what is free; more than that goes to the disk, so that the game keeps its memory
         }
+        /// More pictures than the screen shows would only be the same ones again.
+        void Be(int codec, bool hdr, int ease)
+        {
+            Codec = codec; Hdr = hdr; Ease = ease; int top = hz > 0 ? Math.Max(24, Math.Min(240, hz)) : 240, lines = set.Height == 0 ? high : Math.Min(set.Height, high); Fps = Math.Min(set.Fps == 0 ? hz > 0 ? top : 60 : set.Fps, top); if (!chip) { lines = Math.Min(lines, 720); Fps = Math.Min(30, Fps); } if (ease > 0) Fps = Math.Min(60, Fps); if (ease > 1) lines = Math.Min(lines, 1080); if (ease > 2) { lines = Math.Min(lines, 720); Fps = Math.Min(30, Fps); }
+            double k = lines / (double)Math.Max(1, high), most = codec == 0 ? 4096 : 8192; k = Math.Min(k, Math.Min(most / wide, most / high)); if (codec == 0) k = Math.Min(k, Math.Sqrt(36864.0 * 256 / ((double)wide * high))); /* the levels of H.264 that everything plays end at 36864 blocks of 16 by 16, and chips at 4096 across: a wider screen is made smaller, instead of leaving the chip */ High = Even(high * k); Wide = Even(wide * k);
+            double pixels = (double)Wide * High * (Fps <= 60 ? Fps : 60 + (Fps - 60) * .5), each = set.Quality == 0 ? .055 : set.Quality == 1 ? .095 : .16; Bitrate = (int)Math.Max(1.5e6, Math.Min(130e6, pixels * each * (codec == 2 ? .55 : codec == 1 ? .65 : 1))); // twice the pictures do not need twice the bits, because they are more alike
+        }
+        TapePlan Like(int codec, bool hdr, int ease) { TapePlan p = (TapePlan)MemberwiseClone(); p.Be(codec, hdr, ease); return p; }
+        /// What to try, in order: as asked, then with a way of compressing that more chips have, then lighter. The last is H.264, which every chip that compresses has.
+        public List<TapePlan> Ways() { List<TapePlan> l = new List<TapePlan>(); for (int e = Ease; e < Lightest; e++) for (int c = Codec; c >= 0; c--) foreach (bool h in Hdr && c > 0 ? new bool[] { true, false } : new bool[] { false }) { TapePlan p = Like(c, h, e); if (!l.Exists(delegate(TapePlan o) { return o.Codec == p.Codec && o.Hdr == p.Hdr && o.Fps == p.Fps && o.High == p.High; })) l.Add(p); } return l; }
+        /// This is the one that worked.
+        public void Take(TapePlan p) { Wide = p.Wide; High = p.High; Fps = p.Fps; Bitrate = p.Bitrate; Codec = p.Codec; Hdr = p.Hdr; Ease = p.Ease; }
+        public string Say() { return Wide + " × " + High + ", " + Fps + " FPS, " + Codecs[Codec] + (Hdr ? " HDR" : "") + ", " + Megabits.ToString("0", Lang.Culture) + " Mbps"; }
     }
 
     /// One compressed picture or piece of sound. Times are in tenths of a millionth of a second, from the beginning of the tape.
@@ -119,7 +131,7 @@ namespace BoxBox
     }
 
     /// Where the pictures come from.
-    public interface ILens : IDisposable { int Wide { get; } int High { get; } string Chip { get; } /* 1 a new picture, 0 the same as before, -1 none yet */ int Look(int wait); }
+    public interface ILens : IDisposable { int Wide { get; } int High { get; } string Chip { get; } int Rate { get; } /* pictures a second the screen shows */ bool Hdr { get; } /* 1 a new picture, 0 the same as before, -1 none yet */ int Look(int wait); }
     /// What compresses pictures or sound. Type is what the file has to know about it.
     public interface ICoder : IDisposable { string Name { get; } bool Hardware { get; } Mp4Kind Type { get; } void Press(byte[] pcm, long at, long lasts, Action<Packet> give); void End(Action<Packet> give); }
     /// The file being written.
@@ -127,7 +139,7 @@ namespace BoxBox
     /// What brings sound. Parts: how many it can bring at the same time; each piece comes with the number of its part.
     public interface IEar : IDisposable { string Problem { get; } int Parts { get; } void Drain(Action<int, short[], int> give); }
     /// Everything that touches Windows. The tests put another one in its place.
-    public interface IStudio { ILens Lens(IntPtr window); ICoder Coder(ILens lens, TapePlan plan); ICoder Voice(); IFilm Film(string file, Mp4Kind video, Mp4Kind[] sounds, bool growing); IEar Ear(int kind, int process); void Photo(ILens lens, string file); bool Hardware(ILens lens, bool hevc); }
+    public interface IStudio { ILens Lens(IntPtr window); ICoder Coder(ILens lens, TapePlan plan); ICoder Voice(); IFilm Film(string file, Mp4Kind video, Mp4Kind[] sounds, bool growing); IEar Ear(int kind, int process); void Photo(ILens lens, string file); bool Hardware(ILens lens, int codec); }
     public sealed class TapeTrouble : Exception { public TapeTrouble(string say) : base(say) { } }
 
     /// Records: one line of pictures and one of sound, compressed once, that go to the last seconds and, when asked for, to a file.
@@ -146,7 +158,7 @@ namespace BoxBox
         {
             try
             {
-                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Hevc), freeRam); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
+                lens = studio.Lens(window); string no = Allow(lens); if (no != null) throw new TapeTrouble(no); plan = TapePlan.Of(s, lens.Wide, lens.High, studio.Hardware(lens, s.Codec), freeRam, lens.Rate, lens.Hdr); coder = studio.Coder(lens, plan); if (!coder.Hardware && (plan.High > 720 || plan.Fps > 30)) { coder.Dispose(); plan = TapePlan.Of(s, lens.Wide, lens.High, false, freeRam, lens.Rate, lens.Hdr); coder = studio.Coder(lens, plan); } // the chip said yes and then refused
                 loop = new Backlog(s.Replay ? s.Seconds : 4, plan.Memory || !s.Replay ? null : scratch); Listen(s, process);
             }
             catch { Shut(); throw; }
@@ -163,7 +175,7 @@ namespace BoxBox
         internal static string Called(int kind) { return kind == Game ? Lang.T("Jogo") : kind == Talk ? Lang.T("Conversas") : kind == Rest ? Lang.T("Resto do computador") : kind == Mine ? Lang.T("Microfone") : Lang.T("Tudo que toca"); }
         public void Run()
         {
-            eye = new Thread(delegate() { string why = null; try { while (!over) { long next = Step(watch.Elapsed.Ticks); if (next > 10000) Thread.Sleep((int)Math.Min(50, next / 10000)); else if (next > 0) Thread.Sleep(0); } } catch (TapeTrouble t) { why = t.Message; } catch (Exception e) { why = Lang.T("A gravação parou: ") + e.Message; } if (why != null) { over = true; string saved = Cut(); Ended(why + (saved == null ? "" : " " + Lang.T("O que já estava gravado foi guardado."))); } }); eye.IsBackground = true; eye.Name = "fita"; eye.Priority = ThreadPriority.AboveNormal; /* it sleeps almost all the time, and a late picture is a jump in the video */ eye.Start();
+            eye = new Thread(delegate() { string why = null; try { using (AutoResetEvent never = new AutoResetEvent(false)) using (Metre m = new Metre(never)) while (!over) m.Wait(Math.Min(500000, Step(watch.Elapsed.Ticks)) / 1e7); } catch (TapeTrouble t) { why = t.Message; } catch (Exception e) { why = Lang.T("A gravação parou: ") + e.Message; } if (why != null) { over = true; string saved = Cut(); Ended(why + (saved == null ? "" : " " + Lang.T("O que já estava gravado foi guardado."))); } }); eye.IsBackground = true; eye.Name = "fita"; eye.Priority = ThreadPriority.AboveNormal; /* it sleeps almost all the time, by the fine clock of Windows, because with 240 pictures a second the ordinary one would be late for most of them */ eye.Start();
             if (mixer != null) { ear = new Thread(delegate() { try { while (!over) { Hear(watch.Elapsed.Ticks); Thread.Sleep(10); } } catch (Exception) { } /* the picture goes on without it */ }); ear.IsBackground = true; ear.Name = "som da fita"; ear.Priority = ThreadPriority.AboveNormal; ear.Start(); }
         }
         /// The time of the tape, which stops while the game is not in front.
