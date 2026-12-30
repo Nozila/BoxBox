@@ -60,7 +60,7 @@ namespace BoxBox
         {
             try
             {
-                if (string.IsNullOrEmpty(folder) || !Path.IsPathRooted(folder) || folder.StartsWith(@"\\") || !Directory.Exists(folder)) return Lang.T("Escolha uma pasta que exista neste computador."); string f = Path.GetFullPath(folder).TrimEnd('\\') + "\\"; if (f.Length < 4) return Lang.T("Escolha uma pasta, não o disco inteiro.");
+                if (string.IsNullOrEmpty(folder) || !Path.IsPathRooted(folder) || folder.Replace('/', '\\').StartsWith(@"\\") /* also "//server/folder": the agent tells it, and only looking would already knock at another computer */ || !Directory.Exists(folder)) return Lang.T("Escolha uma pasta que exista neste computador."); string f = Path.GetFullPath(folder).TrimEnd('\\') + "\\"; if (f.Length < 4) return Lang.T("Escolha uma pasta, não o disco inteiro.");
                 foreach (Environment.SpecialFolder s in new Environment.SpecialFolder[] { Environment.SpecialFolder.Windows, Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }) { string x = Environment.GetFolderPath(s); if (x != "" && f.StartsWith(x.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return Lang.T("Essa pasta é do Windows ou dos programas. Escolha a do seu trabalho."); }
                 string me = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\') + "\\"; if (me.StartsWith(f, StringComparison.OrdinalIgnoreCase)) return Lang.T("Aí dentro estão todos os seus arquivos. Escolha só a pasta do trabalho."); return null;
             }
