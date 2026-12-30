@@ -319,8 +319,8 @@ fn drags_out_of_a_folder_into_another_program() {
     into.says("caixa recebeu bilhete");
     folder.says("arrasto acabou");
     // From a program that is not a folder it does not go.
-    let _ = screen.front("Gaveta do Leo");
-    let mut screen = Reader::new("leva a caixa da gaveta para a pasta da Ana", &Stop::default()).acting();
+    assert_eq!(screen.front("Gaveta do Leo"), Ok(()));
+    let mut screen = screen.about("leva a caixa da gaveta para a pasta da Ana");
     let seen = look(&mut screen, "Gaveta do Leo");
     let to = Place { turn: seen.turn, index: seen.sight.spots.len() };
     assert!(matches!(screen.drag(at(&seen, "Caixa"), to), Err(Lost::Broken(why)) if why.contains("sai de uma pasta")));

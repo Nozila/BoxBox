@@ -318,9 +318,12 @@ fn drags_out_of_a_folder_into_another_program() {
     let case = now.sight.sides[side].spots.iter().position(|s| s.name == "Caixa").unwrap_or_else(|| panic!("{told}"));
     assert_eq!(screen.drag(at(&now, "texto", "Peça"), Place { turn: now.turn, index: before + case }), Ok(()), "{told}");
     until(&mut screen, "Peça levada");
-    // It was used, so what was read of it a moment ago does not count.
-    let now = screen.look().expect("a look");
-    assert!(now.sight.sides.iter().any(|s| s.spots.iter().any(|x| x.name == "Recebeu bilhete")), "{}", list(&now.sight, 6000));
+    // What was read of the window beside is good for some seconds, and the program may take a moment to say what it got.
+    let from = Instant::now();
+    while !screen.look().expect("a look").sight.sides.iter().any(|s| s.spots.iter().any(|x| x.name == "Recebeu bilhete")) {
+        assert!(from.elapsed() < Duration::from_secs(10), "{:?}", screen.look().map(|l| l.sight.sides));
+        sleep(Duration::from_millis(200));
+    }
 }
 
 /// From what the person asked to the proof on the screen, with the question before something is sent.
