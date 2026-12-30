@@ -242,7 +242,8 @@ namespace BoxBox
             }
         }
         /// The computer woke up (slept) or the screen came back.
-        internal void Back(bool slept) { lock (on) { foreach (Courier c in on.Values) { Courier x = c; ThreadPool.QueueUserWorkItem(delegate { x.Back(slept); }); } if (panel != null && panel.Cable != null) panel.Cable.Back(slept); } }
+        internal void Back(bool slept) { lock (on) { if (slept) { if (risen != null && risen.ElapsedMilliseconds < 15000) slept = false; else risen = System.Diagnostics.Stopwatch.StartNew(); } /* Windows says it twice when somebody is at the computer: the line just opened is not dropped, nor what is going through it */ foreach (Courier c in on.Values) { Courier x = c; ThreadPool.QueueUserWorkItem(delegate { x.Back(slept); }); } if (panel != null && panel.Cable != null) panel.Cable.Back(slept); } }
+        System.Diagnostics.Stopwatch risen;
         internal bool Hears { get { return Phones.Box.Now.Hear && Ai.Google; } }
         internal void Note(Phone p, string trouble) { Phone now = Phones.Box.Now.Get(p.Id); if (now != null && now.Trouble != trouble && now.Token == p.Token) Phones.Set(p.Id, delegate(Phone x) { x.Trouble = trouble; }); }
         internal void Paired(Phone p, string to, string user, string who) { Phones.Set(p.Id, delegate(Phone x) { if (x.Code != p.Code) return; x.To = to; x.User = user; x.Who = who; x.Code = x.CodeTime = x.Trouble = x.Show = x.Step = null; }); Look(); Courier c; lock (on) on.TryGetValue(p.Id, out c); if (c != null) c.Say(new Slip { Text = c.Welcome(who) }); }
