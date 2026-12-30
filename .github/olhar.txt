@@ -4,6 +4,7 @@ now
 now:gta
 now:new pt
 now:falha pt
+now:lendo pt
 now:gta:w=900:h=620 pt
 machine
 machine:falha pt
