@@ -144,7 +144,7 @@ namespace BoxBox
 
     sealed partial class Ui
     {
-        const int PerPage = 60; readonly Dictionary<string, Owned.Title> mine_ = new Dictionary<string, Owned.Title>(); bool wholeShelf; string shelfFind = ""; int shelfMost = PerPage, unnamed_; List<Owned.Title> titles = new List<Owned.Title>();
+        const int PerPage = 60; readonly Dictionary<string, Owned.Title> mine_ = new Dictionary<string, Owned.Title>(); bool wholeShelf, shelfPicked; string shelfFind = ""; int shelfMost = PerPage, unnamed_; List<Owned.Title> titles = new List<Owned.Title>();
         /// The same game may already be here with another key, so the number of the store comes first.
         void Shelve(List<Owned.Title> l, int no)
         {
@@ -152,10 +152,12 @@ namespace BoxBox
             foreach (Owned.Title t in l) { string k; if (t.App == null || !apps.TryGetValue(t.App, out k)) k = Library.Slug(t.Name); Owned.Title had; if (string.IsNullOrEmpty(k)) continue; if (mine_.TryGetValue(k, out had)) { if (had != t) had.By.AddRange(t.By); } else { Owned.Title copy = new Owned.Title { Name = t.Name, Source = t.Source, App = t.App, Install = t.Install }; copy.By.AddRange(t.By); mine_[k] = copy; } }
         }
         bool OnDisk_(string k) { if (example) return book.Games.ContainsKey(k) || onDisk.ContainsKey(k); if (k == last.Key || onDisk.ContainsKey(k)) return true; GameInfo g; if (!book.Games.TryGetValue(k, out g) || g == null || string.IsNullOrEmpty(g.Path)) return false; return File.Exists(g.Path) || g.External && g.Path.Length > 3 && !Directory.Exists(g.Path.Substring(0, 3)); }
+        /// With nothing installed and games in the accounts, the list starts by showing those instead of an empty page. What the person chose or is looking for is never changed.
+        internal static bool Widen_(bool hold, int mine, bool installed) { return !hold && mine > 0 && !installed; }
         /// What the list shows, after the two filters.
         List<string> Shelved(List<string> keys)
         {
-            List<string> l = new List<string>(keys); if (wholeShelf) { foreach (string k in mine_.Keys) if (!l.Contains(k)) l.Add(k); } else l.RemoveAll(delegate(string k) { return !OnDisk_(k); }); string want = Talk.Plain(shelfFind).Trim(); if (want != "") l.RemoveAll(delegate(string k) { return !Talk.Plain(Of(k).Name ?? k).Contains(want); }); return l;
+            List<string> l = new List<string>(keys); if (!wholeShelf && Widen_(shelfPicked || shelfFind != "" || searching || Waits_, mine_.Count, keys.Exists(OnDisk_))) { wholeShelf = true; bool was = loading; loading = true; Get<ListBox>("ShelfKind").SelectedIndex = 1; loading = was; } if (wholeShelf) { foreach (string k in mine_.Keys) if (!l.Contains(k)) l.Add(k); } else l.RemoveAll(delegate(string k) { return !OnDisk_(k); }); string want = Talk.Plain(shelfFind).Trim(); if (want != "") l.RemoveAll(delegate(string k) { return !Talk.Plain(Of(k).Name ?? k).Contains(want); }); return l;
         }
         void ShelfTop(int all, int shown)
         {
@@ -202,7 +204,7 @@ namespace BoxBox
         }
         void WireShelf()
         {
-            ListBox kind = Get<ListBox>("ShelfKind"); kind.SelectionChanged += delegate { ListBoxItem i = kind.SelectedItem as ListBoxItem; if (loading || i == null) return; wholeShelf = (string)i.Tag == "all"; shelfMost = PerPage; shownGames = null; ShowGames(); }; TextBox box = Get<TextBox>("ShelfFind"); TextBlock hint = Get<TextBlock>("ShelfHint"); box.TextChanged += delegate { hint.Visibility = If(box.Text == ""); shelfFind = box.Text; shelfMost = PerPage; shownGames = null; ShowGames(); };
+            ListBox kind = Get<ListBox>("ShelfKind"); kind.SelectionChanged += delegate { ListBoxItem i = kind.SelectedItem as ListBoxItem; if (loading || i == null) return; shelfPicked = true; wholeShelf = (string)i.Tag == "all"; shelfMost = PerPage; shownGames = null; ShowGames(); }; TextBox box = Get<TextBox>("ShelfFind"); TextBlock hint = Get<TextBlock>("ShelfHint"); box.TextChanged += delegate { hint.Visibility = If(box.Text == ""); shelfFind = box.Text; shelfMost = PerPage; shownGames = null; ShowGames(); };
             Get<Button>("ShelfDoubt").Click += delegate { Doubt_(Get<Button>("ShelfDoubt")); }; Get<Button>("ShelfAgain").Click += delegate { if (example) return; Library.Forget(); Search(); shownGames = null; ShowGames(); }; Get<Button>("ShelfMore").Click += delegate { shelfMost += PerPage; shownGames = null; ShowGames(); }; Get<MenuItem>("StoreOpen").Click += delegate { Visit("nav/games/details"); }; Get<MenuItem>("StoreRemove").Click += delegate { Quit_(); };
         }
         static List<Owned.Title> SampleOwned()
