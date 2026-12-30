@@ -3546,8 +3546,8 @@ toda segunda às 9h abre o Gmail	every Monday at 9 am open Gmail
 todas com	all with
 todo 	every 
 todo dia	every day
-todo dia 	every day 
-todo dia 5 às 9h me lembra de pagar o aluguel	every day 5 at 9 am remind me to pay the rent
+todo dia {0}	on the {0} of every month
+todo dia 5 às 9h me lembra de pagar o aluguel	on the 5th of every month at 9 am remind me to pay the rent
 todo dia às 8h me diz o tempo	every day at 8 am tell me the weather
 Todo dia às 8h me diz o tempo, me avisa quando o dólar passar de 6	Every day at 8am tell me the weather, tell me when the dollar goes over 6
 Tokens em 30 dias	Tokens in 30 days
@@ -9395,3 +9395,4 @@ Aqui fica a descrição que a loja dá para este jogo.	This is where the descrip
 Estúdio de exemplo	Example studio
 Versão 1.4	Version 1.4
 Menos espera ao carregar e consertos.	Shorter loading and fixes.
+As mais novas	The newest ones

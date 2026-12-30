@@ -19,11 +19,11 @@ namespace BoxBox
         /// Every face with its name and what makes it show up: alive at 108 and 40, and the pictures of 24 and 16, also three times bigger.
         internal static int Faces(string png, bool dark)
         {
-            Skin k = Palette.All[0].For(dark); const int cols = 4, wide = 400, high = 186; int rows = (All.Length + cols - 1) / cols; C.Canvas all = new C.Canvas(); all.Background = new M.SolidColorBrush(Face.Of(k.Body)); Action<W.UIElement, double, double> put = delegate(W.UIElement e, double left, double top) { C.Canvas.SetLeft(e, left); C.Canvas.SetTop(e, top); all.Children.Add(e); };
+            Skin k = Palette.All[0].For(dark); const int cols = 4, wide = 400, high = 204; int rows = (All.Length + cols - 1) / cols; C.Canvas all = new C.Canvas(); all.Background = new M.SolidColorBrush(Face.Of(k.Body)); Action<W.UIElement, double, double> put = delegate(W.UIElement e, double left, double top) { C.Canvas.SetLeft(e, left); C.Canvas.SetTop(e, top); all.Children.Add(e); };
             for (int i = 0; i < All.Length; i++)
             {
-                Mood m = All[i]; double x = 18 + i % cols * wide, y = 14 + i / cols * high; foreach (int n in new int[] { 108, 40 }) { Face f = new Face(); f.Width = f.Height = n; f.Dress(Form.All[0], k); f.Mood = m; put(f, x + (n == 108 ? 0 : 122), y + (n == 108 ? 0 : 78)); }
-                double at = x + 172; foreach (int n in new int[] { 24, 16 }) foreach (int z in new int[] { 1, 3 }) { C.Image p = new C.Image(); p.Source = Still(n, m, dark); p.Width = p.Height = n * z; M.RenderOptions.SetBitmapScalingMode(p, M.BitmapScalingMode.NearestNeighbor); put(p, at, y + 122 - n * z); at += n * z + (z == 1 ? 6 : 12); }
+                Mood m = All[i]; double x = 18 + i % cols * wide, y = 14 + i / cols * high; foreach (int n in new int[] { 108, 40 }) { Face f = new Face(); f.Width = f.Height = n; f.Dress(Form.All[0], k); f.Mood = m; put(f, x + (n == 108 ? 0 : 122), y + (n == 108 ? 0 : 98)); }
+                double at = x + 172; foreach (int n in new int[] { 24, 16 }) foreach (int z in new int[] { 1, 3 }) { C.Image p = new C.Image(); p.Source = Still(n, m, dark); p.Width = p.Height = n * z; M.RenderOptions.SetBitmapScalingMode(p, M.BitmapScalingMode.NearestNeighbor); put(p, at, y + 142 - n * z); at += n * z + (z == 1 ? 6 : 12); }
                 C.TextBlock name = Word(Moods.Name(m), 15, dark, true), when = Word(Moods.When(m), 12.5, dark, false); when.Width = wide - 146; put(name, x + 122, y - 3); put(when, x + 122, y + 18);
             }
             Save(all, 10 + cols * wide, rows * high + 4, png); return 0;
