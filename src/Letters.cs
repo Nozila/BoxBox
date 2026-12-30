@@ -10,11 +10,11 @@ using System.Web.Script.Serialization;
 
 namespace BoxBox
 {
-    public sealed class Letter { public string From, Address, Subject, Text; public DateTime When; public long Uid; }
+    public sealed class Letter { public string From, Address, Subject, Text, Reply, Id; /* Reply: where it asks to be answered; Id: the name of this letter for the servers */ public DateTime When; public long Uid; }
     /// Where the e-mail of the user is. The password is not here: it is kept apart, encrypted by Windows for this account.
     public sealed class Postbox { public string Address { get; set; } public string Server { get; set; } public bool Brief { get; set; } public Postbox() { Brief = true; } }
 
-    /// Reads the e-mail of the user, and only reads: the box is opened in the mode that cannot change anything, so nothing is
+    /// Reads the e-mail of the user, and only reads (what is written goes out through Outbox, after a yes): the box is opened in the mode that cannot change anything, so nothing is
     /// marked as seen, moved, erased or sent. The connection is always encrypted.
     public static class Letters
     {
@@ -51,7 +51,7 @@ namespace BoxBox
             {
                 t.Next(); if (t.Do("LOGIN " + Quote(b.Address) + " " + Quote(key)) == null) throw new InvalidOperationException(Lang.T("O e-mail não aceitou a senha. No Gmail, no Yahoo e no iCloud precisa ser uma senha de app.")); if (t.Do("EXAMINE INBOX") == null) throw new InvalidOperationException(Lang.T("Não consegui abrir a caixa de entrada.")); string word = Quote(Talk.Plain(about ?? "").Trim()), who = string.IsNullOrEmpty(about) ? "" : " OR FROM " + word + " SUBJECT " + word;
                 List<Talk_.Row> r = t.Do("UID SEARCH" + (fresh ? " UNSEEN" : "") + " SINCE " + now.AddDays(-days).ToString("d-MMM-yyyy", CultureInfo.InvariantCulture) + who); if (r == null) throw new InvalidOperationException(Lang.T("O servidor não quis procurar.")); List<long> ids = new List<long>(); foreach (Talk_.Row x in r) if (x.Text.StartsWith("* SEARCH", StringComparison.OrdinalIgnoreCase)) foreach (Match m in Regex.Matches(x.Text, @"\d+")) { long id = long.Parse(m.Value); if (id > after) ids.Add(id); } ids.Sort(); if (ids.Count > most) ids.RemoveRange(0, ids.Count - most); List<Letter> l = new List<Letter>(); if (ids.Count == 0) return l;
-                r = t.Do("UID FETCH " + string.Join(",", ids.ConvertAll<string>(delegate(long i) { return i.ToString(); }).ToArray()) + " (UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE CONTENT-TYPE CONTENT-TRANSFER-ENCODING)] BODY.PEEK[TEXT]<0.24000>)"); if (r != null) foreach (Talk_.Row x in r) { Match m = Regex.Match(x.Text, @"\bUID (\d+)"); if (!m.Success || x.Parts.Count == 0) continue; Letter e = Parse(x.Parts[0], x.Parts.Count > 1 ? x.Parts[1] : new byte[0]); e.Uid = long.Parse(m.Groups[1].Value); if (ids.Contains(e.Uid)) l.Add(e); } l.Sort(delegate(Letter x, Letter y) { return y.When.CompareTo(x.When); }); return l;
+                r = t.Do("UID FETCH " + string.Join(",", ids.ConvertAll<string>(delegate(long i) { return i.ToString(); }).ToArray()) + " (UID BODY.PEEK[HEADER.FIELDS (FROM REPLY-TO MESSAGE-ID SUBJECT DATE CONTENT-TYPE CONTENT-TRANSFER-ENCODING)] BODY.PEEK[TEXT]<0.24000>)"); if (r != null) foreach (Talk_.Row x in r) { Match m = Regex.Match(x.Text, @"\bUID (\d+)"); if (!m.Success || x.Parts.Count == 0) continue; Letter e = Parse(x.Parts[0], x.Parts.Count > 1 ? x.Parts[1] : new byte[0]); e.Uid = long.Parse(m.Groups[1].Value); if (ids.Contains(e.Uid)) l.Add(e); } l.Sort(delegate(Letter x, Letter y) { return y.When.CompareTo(x.When); }); return l;
             }
         }
 
@@ -59,7 +59,7 @@ namespace BoxBox
         static readonly Encoding Raw = Encoding.GetEncoding(28591);
         internal static Letter Parse(byte[] head, byte[] body)
         {
-            Letter e = new Letter(); string h = Regex.Replace(Raw.GetString(head), @"\r?\n[ \t]+", " "); string from = Words(Field(h, "From")); Match m = Regex.Match(from, @"^(.*?)<([^>]*)>"); e.Address = m.Success ? m.Groups[2].Value.Trim() : from.Trim(); e.From = m.Success ? m.Groups[1].Value.Trim(' ', '"') : e.Address; if (e.From == "") e.From = e.Address; e.Subject = Words(Field(h, "Subject")).Trim(); if (e.Subject == "") e.Subject = Lang.T("Sem assunto"); string date = Regex.Replace(Field(h, "Date"), @"\s*\([^)]*\)\s*$", ""); DateTimeOffset d; e.When = DateTimeOffset.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out d) ? d.LocalDateTime : DateTime.MinValue; e.Text = Body(Field(h, "Content-Type"), Field(h, "Content-Transfer-Encoding"), Raw.GetString(body), 0); return e;
+            Letter e = new Letter(); string h = Regex.Replace(Raw.GetString(head), @"\r?\n[ \t]+", " "); string from = Words(Field(h, "From")); Match m = Regex.Match(from, @"^(.*?)<([^>]*)>"); e.Address = m.Success ? m.Groups[2].Value.Trim() : from.Trim(); e.From = m.Success ? m.Groups[1].Value.Trim(' ', '"') : e.Address; if (e.From == "") e.From = e.Address; m = Regex.Match(Words(Field(h, "Reply-To")), @"<([^>]*)>|^\s*(\S+@\S+)\s*$"); e.Reply = m.Success ? (m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).Trim() : null; m = Regex.Match(Field(h, "Message-ID"), @"<[^<>\s]+>"); e.Id = m.Success ? m.Value : null; e.Subject = Words(Field(h, "Subject")).Trim(); if (e.Subject == "") e.Subject = Lang.T("Sem assunto"); string date = Regex.Replace(Field(h, "Date"), @"\s*\([^)]*\)\s*$", ""); DateTimeOffset d; e.When = DateTimeOffset.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out d) ? d.LocalDateTime : DateTime.MinValue; e.Text = Body(Field(h, "Content-Type"), Field(h, "Content-Transfer-Encoding"), Raw.GetString(body), 0); return e;
         }
         static string Field(string h, string name) { Match m = Regex.Match(h, "^" + name + @":[ \t]*(.*?)\r?$", RegexOptions.IgnoreCase | RegexOptions.Multiline); return m.Success ? m.Groups[1].Value : ""; }
         static Encoding Of(string name) { try { return Encoding.GetEncoding(name.Trim('"', ' ')); } catch (ArgumentException) { return Encoding.UTF8; } }
