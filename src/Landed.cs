@@ -127,6 +127,13 @@ namespace BoxBox
         {
             if (seen == null || seen.Shut != null || Runner.Asks(request)) return null; List<string> ask = Asked(request), head = Talk.Words(seen.Title ?? ""); string one = null; foreach (Spot x in seen.Spots) { if (x.Off || x.Kind != "item" || string.IsNullOrEmpty(x.Name) || !Talk.Words(x.Name).Exists(delegate(string w) { return w.Length > 3 && !head.Exists(delegate(string h) { return Wits.Twin_(h, w); }) && ask.Exists(delegate(string a) { return Wits.Twin_(a, w); }); })) continue; if (one != null) return null; one = x.Name; } return one == null || past != null && past(one) ? null : one;
         }
+        static readonly string[] Kin_ = { "fech|cort|encerr|tranc|clos|shut|cut", "prend|fix|trav|congel|pin|freez|lock|freeze", "solt|liber|desbloque|destrav|unlock|releas", "troc|mud|alter|substitu|chang|switch|replac", "marc|agend|reserv|book|schedul", "mand|envi|send", "guard|salv|grav|sav", "procur|busc|pesquis|search|find", "junt|mescl|combin|merg|join", "divid|separ|split", "copi|duplic|copy|duplicat", "avis|notific|notify" };
+        /// "Corta o gás lá", with "Medir consumo" and "Fechar registro": the only door that starts with the verb of the request said in another way. null when none or more than one does.
+        internal static string Meant(string request, List<string> doors)
+        {
+            if (Runner.Asks(request)) return null; List<string> kin = new List<string>(); foreach (Match m in Regex.Matches(Talk.Plain(request ?? ""), @"(?:^\W*|[,.;:!?]\s*|\b(?:e|me|quero|queria|pode|podia|poderia|vai|preciso|favor|and|please|to) )(?:(?:me|o|a) )?([a-z]{3,})")) { string r = Wits.Root_(m.Groups[1].Value); foreach (string f in Kin_) if (Array.IndexOf(f.Split('|'), r) >= 0) kin.AddRange(f.Split('|')); }
+            if (kin.Count == 0) return null; string one = null; foreach (string d in doors) { Match v = Regex.Match(Talk.Plain(d), "^[a-z]{3,}"); if (!v.Success || !kin.Contains(Wits.Root_(v.Value))) continue; if (one != null) return null; one = d; } return one;
+        }
         /// "Quantas colmeias estão vazias?", with "Colmeia A, cheia" and "Colmeia B, vazia": the lines that say so are counted here. Only when every item of the list is one of them and says how it is.
         internal static string Tally(string request, string screen)
         {

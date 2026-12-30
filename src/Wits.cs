@@ -151,7 +151,7 @@ namespace BoxBox
         }
         /// "Só me mostra os de 2 quartos": that is a filter to be put, and not something to be read.
         internal static bool Narrows(string request) { string t = Talk.Plain(request ?? ""); return !t.Contains("?") && !Regex.IsMatch(t, @"\b(?:qual|quais|quem|quant[oa]s?|quando|onde|o que|which|what|who|how|when|where)\b") && Regex.IsMatch(t, @"\b(?:so|somente|apenas|only) (?:me )?(?:mostr|exib|show)\w*|\b(?:mostr|exib|show)\w* (?:me |pra mim |para mim )?(?:so|somente|apenas|only)\b"); }
-        static string Root_(string verb) { string r = Regex.Replace(verb, "(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$", ""); return Regex.Replace(Regex.Replace(Regex.Replace(r, "gu$", "g"), "qu$", "c"), "ui$", "u"); } /* apague and apagar, publique and publicar */
+        internal static string Root_(string verb) { string r = Regex.Replace(verb, "(?:ando|endo|indo|ar|er|ir|ou|a|e|o)$", ""); return Regex.Replace(Regex.Replace(Regex.Replace(r, "gu$", "g"), "qu$", "c"), "ui$", "u"); } /* apague and apagar, publique and publicar */
         static readonly string[] Same_ = { "apag|exclu|delet|remov|elimin|descart|eras", "envi|mand|send", "compr|pag|assin|buy|pay|purchas", "deslig|desativ|disabl", "fech|encerr|clos", "public|post|publish", "lig|ativ|enabl" };
         /// Two verbs for the same thing to do: what is asked not to be erased is not to be excluded either.
         static bool Alike_(string a, string b) { return a == b || Array.Exists(Same_, delegate(string s) { string[] l = s.Split('|'); return Array.IndexOf(l, a) >= 0 && Array.IndexOf(l, b) >= 0; }); }
