@@ -132,7 +132,9 @@ fn does(request: &str, only_plan: bool) -> End {
     if mind.is_some_and(Mind::native) || reserve.as_ref().is_some_and(Mind::native) {
         reader = reader.wide(WIDE as usize);
     }
-    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point() };
+    let file = home::file();
+    let shops = file.as_deref().and_then(home::shops);
+    let home = Home { apps: apps.clone(), browser, mind: mind.is_some(), windows: cfg!(windows), point: home::point(), shops: shops.clone().unwrap_or_default() };
     let plans = |text: &str, some: bool| reflex::plan(text, &home, some);
     if mind.is_none() {
         eprintln!("{NO_MIND}");
@@ -152,17 +154,20 @@ fn does(request: &str, only_plan: bool) -> End {
     agent.month_first = home::month_first();
     agent.plans = Some(&plans);
     agent.net = web.as_ref().map(|w| w as &dyn Net);
-    agent.apps = apps;
+    (agent.apps, agent.shops, agent.windows) = (apps, shops, cfg!(windows));
     if only_plan {
         return agent.plan();
     }
-    let file = home::file();
     agent.ways = file.as_deref().and_then(home::ways);
     let end = agent.run();
     if let (true, Some(file), Some(ways)) = (agent.learned, &file, &agent.ways) {
         if let Err(e) = home::keep(file, ways) {
             eprintln!("Não consegui guardar este caminho para a próxima vez: {e}");
         }
+    }
+    if let (true, Some(file), Some(shops)) = (agent.shopped, &file, &agent.shops) {
+        // It is only a shorter way: without it everything works the same.
+        let _ = home::keep_shops(file, shops);
     }
     end
 }

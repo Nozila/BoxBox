@@ -8,7 +8,7 @@ use boxbox_agente::news;
 use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
-use boxbox_agente::{agent, apps, checks, course, hope, inquiry, keen, lists, money, native, near, page, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
+use boxbox_agente::{agent, apps, checks, course, detour, direct, hope, inquiry, keen, lists, method, money, native, near, page, parts, preview, proofs, ranks, recall, runner, sight, steps, strokes, sums, talk};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\t`, `\\` and `\uXXXX`.
@@ -408,6 +408,32 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let p = near::part(near::TILES[n(0) as usize], n(1), n(2));
             Some(format!("{} {} {} {}", p.x, p.y, p.w, p.h))
         }
+        "do que fala" => Some(method::about(s(0)).join(" ")),
+        "campo de busca" => yes(method::searches(s(0))),
+        "ainda carregando" => {
+            let w = window(s(0)).map(|w| Sight { app: if s(2).is_empty() { w.app.clone() } else { s(2).to_owned() }, ..w });
+            yes(method::busy(&w.expect("a window"), s(1)))
+        }
+        "sem ler" => method::ahead(&steps::Line::parse(s(0)).expect("a step"), &screen(1), &screen(2)),
+        "não valeu" => method::failed(&steps::Line::parse(s(0)).expect("a step"), &screen(1), &screen(2)),
+        "partes do pedido" => Some(parts::split(s(0)).join("|")),
+        "parte esquecida" => {
+            let l: Vec<String> = s(1).split('|').map(str::to_owned).collect();
+            let done: Vec<steps::Line> = l.iter().filter_map(|x| steps::Line::parse(x.split(" => ").next()?)).collect();
+            let done: Vec<steps::Line> = done.into_iter().map(|x| steps::Line { id: None, ..x }).collect();
+            parts::left(s(0), &done, &l, &screen(2), "")
+        }
+        "para onde a barra vai" => direct::goes(s(0)),
+        "aba própria" => {
+            let mut w = screen(1);
+            w.app = s(2).to_owned();
+            let line = steps::Line::parse(s(0)).expect("a step");
+            let at = w.spots.iter().find(|x| x.name == line.target);
+            direct::tab(&line, at, &w, steps::Line::parse(s(3)).as_ref(), s(4))
+        }
+        "tela do ajuste" => direct::panel(s(0), window(s(1)).as_ref(), &home(false).apps),
+        "endereço da busca" => direct::shape(s(0), s(1)),
+        "caminhos desta tela" => Some(detour::others(&screen(0), s(1), &past(s(2)), s(3))).filter(|l| !l.is_empty()),
         "pergunta na internet" => yes(inquiry::asks(s(0))),
         "quer pesquisa" => yes(inquiry::wanted(s(0))),
         "quer uma coisa só" => yes(inquiry::single(s(0))),

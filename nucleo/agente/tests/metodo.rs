@@ -1,0 +1,150 @@
+//! What the program settles by itself between one answer of the AI and the next: the same stories as src/TestsMethod.cs, with an AI
+//! that only says what it was told to say.
+use boxbox_agente::agent::{Agent, Pace, Person};
+use boxbox_agente::clock::Moment;
+use boxbox_agente::detour::{hint, Detour};
+use boxbox_agente::fake::Fake;
+use boxbox_agente::mind::{Fault, Mind, Query};
+use boxbox_agente::steps::Line;
+use boxbox_guarda::guard::{Sight, Spot};
+use std::cell::RefCell;
+
+/// "botão:Fechar", "campo:Nome", with what is marked or written after it: "caixa:Aviso [desmarcada]".
+fn window(app: &str, title: &str, spots: &[&str]) -> Sight {
+    let one = |s: &&str| {
+        let (kind, name) = s.split_once(':').expect("a kind");
+        let (name, mark) = name.strip_suffix(']').and_then(|n| n.split_once(" [")).map_or((name, None), |(n, m)| (n, Some(m.to_owned())));
+        Spot { kind: kind.to_owned(), name: name.to_owned(), mark, ..Spot::default() }
+    };
+    Sight { app: app.to_owned(), title: title.to_owned(), spots: spots.iter().map(one).collect(), ..Sight::default() }
+}
+
+struct Writer {
+    says: Vec<&'static str>,
+    asked: RefCell<Vec<String>>,
+}
+
+impl Mind for Writer {
+    fn small(&self) -> bool {
+        false
+    }
+    fn fill(&self, _: &Query) -> Result<String, Fault> {
+        Err(Fault("só escreve".to_owned()))
+    }
+    fn write(&self, _: &str, user: &str) -> Result<Vec<String>, Fault> {
+        let n = self.asked.borrow().len();
+        self.asked.borrow_mut().push(user.to_owned());
+        Ok(self.says[n.min(self.says.len() - 1)].lines().map(str::to_owned).collect())
+    }
+}
+
+struct Nobody;
+
+impl Person for Nobody {
+    fn allows(&mut self, question: &str) -> bool {
+        panic!("nobody has to be asked: {question}");
+    }
+    fn answers(&mut self, question: &str) -> Option<String> {
+        panic!("nobody has to be asked: {question}");
+    }
+}
+
+#[derive(Default)]
+struct Still(u64);
+
+impl Pace for Still {
+    fn now(&mut self) -> u64 {
+        self.0
+    }
+    fn rest(&mut self, ms: u64) {
+        self.0 += ms;
+    }
+}
+
+/// What was really done, and what the AI received at each turn. The last answer is always giving up.
+fn turns(mut screen: Fake, request: &str, says: &[&'static str]) -> (Vec<String>, Vec<String>) {
+    let mind = Writer { says: says.iter().copied().chain(["desisto Parei."]).collect(), asked: RefCell::default() };
+    let (day, mut person, mut pace) = (Moment::new(2026, 12, 29, 9, 30).expect("a day"), Nobody, Still::default());
+    Agent::new(request, day, &mut screen, Some(&mind), &mut person, &mut pace).run();
+    (screen.done, mind.asked.into_inner())
+}
+
+#[test]
+fn an_enter_does_not_answer_what_nobody_read() {
+    let was = window("app.exe", "Notas", &["botão:Fechar", "texto:a", "texto:b", "texto:c"]);
+    let asks = window("app.exe", "Notas", &["botão:Fechar", "texto:Apagar tudo?", "botão:Sim", "botão:Não"]);
+    let (done, heard) = turns(Fake::new(vec![was, asks]).on(0, "clicar Fechar", 1), "arruma essas notas pra mim", &["clicar 1 \"Fechar\"\ntecla enter"]);
+    assert_eq!(done, ["clicar Fechar"]);
+    assert!(heard[1].contains("leia antes de responder"), "{}", heard[1]);
+}
+
+#[test]
+fn what_was_hoped_for_did_not_come() {
+    let was = window("app.exe", "Cozinha", &["botão:Abrir", "texto:a", "texto:b", "texto:c"]);
+    let cold = window("app.exe", "Cozinha", &["botão:Abrir", "botão:Assar", "texto:Forno frio", "texto:b", "texto:c"]);
+    let says = "espero Receita de torta\nclicar 1 \"Abrir\"\nespero Pronto em 40 minutos\nclicar \"Assar\"";
+    let (done, _) = turns(Fake::new(vec![was, cold]).on(0, "clicar Abrir", 1), "resolve o jantar nessa cozinha", &[says]);
+    assert_eq!(done, ["clicar Abrir"]);
+}
+
+#[test]
+fn a_search_is_confirmed_once_and_a_form_is_not() {
+    let text = "escrever 1 \"Pesquisar na vitrine\" | meia azul";
+    let find = |spots: &[&str], says: &'static str| turns(Fake::new(vec![window("chrome.exe", "Meias", spots)]), "resolve a meia azul nessa vitrine", &[says]).0;
+    let page = ["campo:Pesquisar na vitrine", "texto:a", "texto:b", "texto:c"];
+    let both = ["escrever Pesquisar na vitrine", "tecla enter"];
+    assert_eq!(find(&page, text), both);
+    assert_eq!(find(&page, "escrever 1 \"Pesquisar na vitrine\" | meia azul\ntecla enter"), both);
+    // One field of many, to be filled and sent.
+    let form = ["campo:Pesquisa de satisfação", "campo:Nome", "botão:Enviar", "texto:a"];
+    assert_eq!(find(&form, "escrever 1 \"Pesquisa de satisfação\" | meia azul"), ["escrever Pesquisa de satisfação"]);
+    // A program that already looks for it while one types.
+    let list = window("app.exe", "Meias", &["campo:Pesquisar na vitrine", "item:Meia azul", "texto:b", "texto:c"]);
+    let screen = Fake::new(vec![window("app.exe", "Meias", &page), list]).on(0, "escrever Pesquisar na vitrine", 1);
+    assert_eq!(turns(screen, "resolve a meia azul nessa vitrine", &[text]).0, ["escrever Pesquisar na vitrine"]);
+}
+
+#[test]
+fn a_click_that_came_to_nothing_is_told() {
+    let of = |clock: &str| window("app.exe", "Ajustes", &["caixa:Aviso sonoro [desmarcada]", "campo:Apelido", clock]);
+    let screen = Fake::new(vec![of("texto:10:01"), of("texto:10:02")]).on(0, "clicar Aviso sonoro", 1);
+    let (_, heard) = turns(screen, "cuida dos avisos nesses ajustes", &["clicar 1 \"Aviso sonoro\""]);
+    assert!(heard[1].contains("o clique não valeu"), "{}", heard[1]);
+}
+
+#[test]
+fn the_part_that_nobody_touched_is_told() {
+    let screen = Fake::new(vec![window("app.exe", "Editor", &["campo:Título", "botão:Fechar", "texto:a", "texto:b"])]);
+    let (_, heard) = turns(screen, "coloca Horta no título e apaga o rascunho", &["escrever 1 \"Título\" | Horta", "pronto Feito."]);
+    assert!(heard[2].contains("apaga o rascunho”"), "{}", heard[2]);
+}
+
+#[test]
+fn it_waits_for_the_page_and_not_for_ever() {
+    // This one never finishes coming: it is thought about as it is, after a while.
+    let screen = Fake::new(vec![window("app.exe", "Horta", &["texto:Carregando", "texto:a", "texto:b", "texto:c"])]);
+    assert!(!turns(screen, "resolve isso na horta pra mim", &[]).1.is_empty());
+}
+
+#[test]
+fn after_two_tries_the_way_is_another_one() {
+    let step = |s: &str| Line::parse(s).expect("a step");
+    let past = |_: &str| false;
+    let w = window("app.exe", "Editor", &["botão:Cor", "campo:Pesquisar", "botão:Mais", "menu:Exibir"]);
+    let mut d = Detour::default();
+    let block = |d: &Detour, s: &str, w: &Sight| d.block(&step(s), w, "muda a grade", &past);
+    d.saw(&step("ponto 500 500 | engrenagem"), &w, true);
+    assert_eq!(block(&d, "ponto 505 498 | engrenagem", &w), None);
+    d.saw(&step("ponto 512 505 | roda"), &w, true);
+    let two = block(&d, "ponto 505 498 | catraca", &w).expect("another way");
+    assert!(["Pesquisar", "Mais", "Exibir"].iter().all(|x| two.contains(x)), "{two}");
+    assert_eq!((block(&d, "ponto 900 100 | catraca", &w), block(&d, "clicar \"Exibir\"", &w)), (None, None));
+    d.saw(&step("rolar baixo 3"), &w, false);
+    assert_eq!(block(&d, "ponto 505 498 | catraca", &w), None);
+    d.saw(&step("clicar 1 \"Cor\""), &w, true);
+    d.saw(&step("duplo \"Cor\""), &w, true);
+    assert!(block(&d, "clicar 1", &w).is_some() && block(&d, "direito \"Cor\"", &w).is_none());
+    assert_eq!(block(&d, "clicar 1", &window("app.exe", "Outra", &["botão:Cor"])), None);
+    let says = |n: usize, w: &Sight| hint(n, w, "muda a grade", &past);
+    assert!(says(2, &w).is_some_and(|h| h.contains("Exibir")) && says(1, &w).is_none() && says(2, &window("app.exe", "Vazio", &[])).is_none());
+}

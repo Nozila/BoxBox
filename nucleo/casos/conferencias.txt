@@ -1525,3 +1525,81 @@ Horta & Cia	título da página	<html><head><TITLE lang=x>Horta &amp;amp; <b>Cia<
 Alfa 31,0%\nBeta moeda 29,0%\nGama 12,0% de alta	texto da página	<main><table><tr><td><p>Alfa</p></td>\n<td><div>31,0%</div></td>\n</tr><tr><td>Beta moeda</td><td>29,0%</td></tr><tr><td>Gama</td><td>12,0% de alta</td></tr></table></main>	900
 Feira\nAção boa: 3 < 5	texto da página	<body><nav>Início<p>Vagas</p></nav><script>if (a < b) x('</p>')</script><!-- <p>oculto</p> --><h1>Feira</h1><p>A&ccedil;&#227;o&nbsp;boa: 3 &lt; 5</p><p>Ação boa: 3 &lt; 5</p><footer>Contato</footer></body>	900
 Primeira linha\nSe…	texto da página	<p>Primeira linha</p><p>Segunda linha</p>	17
+# o método do agente: do que o pedido fala, sem o que há em qualquer pedido
+vence boleto	do que fala	que dia vence o boleto
+grade editor 2024	do que fala	muda a grade desse editor para 2024, por favor
+sim	campo de busca	Pesquisar na loja
+sim	campo de busca	O que você procura
+sim	campo de busca	Search
+não	campo de busca	Filtrar a busca
+não	campo de busca	Nome
+# a tela ainda está chegando
+sim	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	chrome.exe
+não	ainda carregando	Horta|botão:Parar o carregamento desta página	vê a horta	
+sim	ainda carregando	Horta|texto:Carregando…	vê a horta	
+sim	ainda carregando	Horta|escrito:Loading	vê a horta	
+sim	ainda carregando	Carregando horta|botão:Ok	vê a horta	
+não	ainda carregando	Horta|texto:Carregando 40%	vê a horta	
+não	ainda carregando	Horta|botão:Carregar mais	vê a horta	
+não	ainda carregando	Horta|texto:Aguarde o ônibus na plataforma de embarque	vê a horta	
+não	ainda carregando	Horta|texto:Carregando	espera sair o carregando	
+# o passo seguinte não responde uma pergunta que ninguém leu
+abriu uma pergunta que você ainda não leu, com “Sim”: leia antes de responder	sem ler	tecla enter	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+abriu uma pergunta que você ainda não leu, com “Sim”: leia antes de responder	sem ler	ponto 500 500 | x	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+nada	sem ler	tecla enter	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+nada	sem ler	tecla enter	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:a
+nada	sem ler	tecla enter	Notas|botão:Fechar|texto:a	Notas|campo:Nome|botão:OK
+nada	sem ler	clicar "Sim"	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+nada	sem ler	tecla ctrl+c	Notas|botão:Fechar|texto:a	Notas|botão:Fechar|texto:Apagar tudo?|botão:Sim|botão:Não
+# o passo que não deu em nada, mesmo com outra coisa mudando na tela
+“Aviso sonoro” continua desmarcada: o clique não valeu	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [marcada]|campo:Apelido = Ana|texto:10:02
+nada	não valeu	clicar "Aviso sonoro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Confirmar|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
+o campo “Apelido” continua com o texto de antes: o que foi escrito não entrou	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:02
+nada	não valeu	escrever "Apelido" | Lua Torta	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Lua Torta|texto:10:01
+nada	não valeu	clicar "Outro"	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01	Ajustes|caixa:Aviso sonoro [desmarcada]|campo:Apelido = Ana|texto:10:01
+# as partes de um pedido, e a que ninguém tocou
+abre o bloco|cria uma lista|salva	partes do pedido	Abre o bloco, cria uma lista e salva
+compra leite e pao	partes do pedido	compra leite e pão
+muda o nome para sol e mar	partes do pedido	muda o nome para Sol e Mar
+apaga o rascunho	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"|clicar "Lixeira"	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título" => apareceu: “Rascunho apagado”	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título	clicar "Título"	Editor|campo:Título|botão:Fechar
+nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"	Editor|campo:Título|botão:Fechar|texto:Rascunho de ontem
+# o caminho mais curto: a barra do navegador, a tela do ajuste e a busca de um site
+https://exemplo.com/horta	para onde a barra vai	exemplo.com/horta
+https://exemplo.com/a?b=1	para onde a barra vai	https://exemplo.com/a?b=1
+https://www.google.com/search?q=bolo%20de%20milho	para onde a barra vai	bolo de milho
+https://www.google.com/search?q=relatorio.pdf	para onde a barra vai	relatorio.pdf
+nada	para onde a barra vai	chrome://settings
+nada	para onde a barra vai	javascript:alert(1)
+https://exemplo.com/horta	aba própria	escrever "Barra de endereço e de pesquisa" | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe		vê a horta
+https://exemplo.com/horta	aba própria	escrever - | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe	tecla ctrl+l	vê a horta
+nada	aba própria	escrever - | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe	tecla ctrl+t	vê a horta
+nada	aba própria	escrever "Endereço" | Rua das Flores	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe		preenche a entrega
+nada	aba própria	escrever "Barra de endereço e de pesquisa" | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	notepad.exe		anota o site
+nada	aba própria	escrever "Barra de endereço e de pesquisa" | exemplo.com/horta	Horta|campo:Barra de endereço e de pesquisa|campo:Endereço|botão:Regar	chrome.exe		escreve exemplo.com na barra de endereço
+ms-settings:nightlight	tela do ajuste	liga a luz noturna	Loja|botão:Carrinho
+ms-settings:personalization-background	tela do ajuste	muda o papel de parede	Loja|botão:Carrinho
+ms-settings:network-wifi	tela do ajuste	desliga o wifi	
+nada	tela do ajuste	liga a luz noturna	Ajustes|caixa:Luz noturna
+nada	tela do ajuste	liga o bluetooth da tv	Loja|botão:Carrinho
+nada	tela do ajuste	procura um papel de parede de montanha	Loja|botão:Carrinho
+nada	tela do ajuste	liga a luz da sala	Loja|botão:Carrinho
+nada	tela do ajuste	desliga o wifi e o bluetooth	Loja|botão:Carrinho
+nada	tela do ajuste	muda o papel de parede da conversa	Loja|botão:Carrinho
+nada	tela do ajuste	responde que o wifi está desligado	Loja|botão:Carrinho
+nada	tela do ajuste	coloca o link na área de transferência	Loja|botão:Carrinho
+nada	tela do ajuste	muda o papel de parede do notepad	Loja|botão:Carrinho
+https://lojalua.com.br/busca?q={0}	endereço da busca	lojalua.com.br/busca?q=t%C3%AAnis+azul&sid=998877	tênis azul
+nada	endereço da busca	lojalua.com.br/busca?q=bota	tênis azul
+nada	endereço da busca	lojalua.com.br/u/12345/s?q=bota	bota
+nada	endereço da busca	lojalua.com.br/busca	bota
+nada	endereço da busca	https://ana@lojalua.com.br/busca?q=bota	bota
+nada	endereço da busca	lojalua.com.br:8080/busca?q=bota	bota
+nada	endereço da busca	lojalua.com.br/busca?cliente=bota	bota
+# o que esta tela ainda tem, para quem parou no mesmo lugar
+a busca “Pesquisar”, “Mais”, “Exibir”	caminhos desta tela	Editor|botão:Cor|campo:Pesquisar|botão:Mais|menu:Exibir	muda a grade		cor
+“Exibir”	caminhos desta tela	Editor|botão:Cor|botão:Mais|menu:Exibir	muda a grade	Mais	cor
+nada	caminhos desta tela	Vazio	muda a grade		

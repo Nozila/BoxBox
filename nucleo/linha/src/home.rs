@@ -1,6 +1,7 @@
 //! What is kept in the folder of the person, and what their system says of itself.
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
+use boxbox_agente::direct::{self, Shops};
 use boxbox_agente::routine::{self, Routine};
 use boxbox_sistema::{place, vault};
 use std::fs::{create_dir_all, read, read_to_string, rename, OpenOptions};
@@ -28,6 +29,19 @@ pub fn ways(file: &Path) -> Option<Vec<Routine>> {
         Err(e) if e.kind() == ErrorKind::NotFound => Some(Vec::new()),
         Err(_) => None,
     }
+}
+
+/// How the sites that were used look for something. None when the file is there and could not be read.
+pub fn shops(ways: &Path) -> Option<Shops> {
+    match read_to_string(ways.with_file_name(direct::FILE)) {
+        Ok(text) => direct::load(&text),
+        Err(e) if e.kind() == ErrorKind::NotFound => Some(Shops::new()),
+        Err(_) => None,
+    }
+}
+
+pub fn keep_shops(ways: &Path, shops: &[(String, String)]) -> std::io::Result<()> {
+    write(&ways.with_file_name(direct::FILE), direct::save(shops).as_bytes())
 }
 
 pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
