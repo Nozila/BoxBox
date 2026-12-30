@@ -1,5 +1,5 @@
 //! Box Box in the command line. `faz` does a request and asks in the terminal before what matters, `plano` only says what would
-//! be done, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
+//! be done, `desenha` puts a drawing in a file, `tela` says what is on the screen, `computador` how busy the computer is, and `painel` shows that on the phone. Only the
 //! first one clicks, writes or opens anything.
 #![forbid(unsafe_code)]
 use boxbox_agente::agent::{Agent, Clock, End, Person, Stop};
@@ -22,9 +22,11 @@ use boxbox_linha::papers;
 use boxbox_linha::playing::Games;
 use boxbox_linha::queue::Queue;
 use boxbox_linha::screen::Reader;
+use boxbox_linha::sketch::{self, Company, Desk};
 use boxbox_linha::tab::{self, Tab};
 use boxbox_linha::web::Web;
 use boxbox_sistema::machine::{disk, memory, Battery, Meter, Reading, Room, State};
+use std::cell::RefCell;
 use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
@@ -34,6 +36,9 @@ const HELP: &str = "Box Box na linha de comando.
   boxbox-linha faz <pedido>              cumpre o pedido, perguntando aqui antes do que importa
   boxbox-linha faz --so-plano <pedido>   só diz o que faria, sem tocar em nada
   boxbox-linha plano <pedido>            o mesmo
+  boxbox-linha desenha <pedido> [arquivo.png]
+                                         faz o desenho em uma imagem, sem abrir programa nenhum. Depois peça a mudança do
+                                         mesmo jeito (desenha pinta a casa de azul) ou desenha desfaz
   boxbox-linha tela [segundos]           espera (5 segundos, se você não disser) e lê a janela da frente
   boxbox-linha le <arquivo>              o que está escrito nele: texto, Word, Excel, PowerPoint ou PDF (até 30 páginas)
   boxbox-linha computador                processador, placa de vídeo, memória, disco, ventoinhas e bateria agora
@@ -197,6 +202,48 @@ fn does(request: &str, only_plan: bool) -> End {
     end
 }
 
+/// Whoever is in the terminal while it draws.
+struct Beside {
+    console: RefCell<Console<std::io::Stderr>>,
+    stop: Stop,
+}
+
+impl Company for Beside {
+    fn says(&self, what: &str) {
+        self.console.borrow_mut().shows(what);
+    }
+
+    fn allows(&self, question: &str) -> bool {
+        self.console.borrow_mut().allows(question)
+    }
+
+    fn stopped(&self) -> bool {
+        self.stop.pressed()
+    }
+}
+
+/// A drawing in a file. No program is touched.
+fn draws(said: &[String]) -> End {
+    let (request, to) = sketch::apart(said);
+    let (Some(file), Ok(here)) = (home::file(), std::env::current_dir()) else { return no("Não achei a sua pasta neste computador, e é nela que eu guardo o desenho para mudar depois.") };
+    let stop = Stop::default();
+    let choice = ias::choice(Some(&file)).unwrap_or_else(|why| {
+        eprintln!("{why}");
+        None
+    });
+    let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
+    let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
+    let (ring, tab) = (Ring::here(), Tab::at(Some(file.with_file_name(tab::FILE))));
+    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, &stop)).filter(Queue::ready);
+    let mind = line.as_ref().map(|q| q as &dyn Mind).or(engine.as_ref().map(|e| e as &dyn Mind));
+    let with = Beside { console: RefCell::new(Console::new(&stop)), stop };
+    let folder = file.parent().unwrap_or(&here);
+    match (Desk { folder, here: &here, mind, nobody: NO_MIND, with: &with }).draw(&request, to.as_deref()) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
+}
+
 /// What a file says. It is only read here, and nothing of it leaves the computer.
 fn reads(file: &str) -> End {
     match papers::read(Path::new(file)) {
@@ -324,6 +371,7 @@ fn main() -> ExitCode {
         Some((what, [])) if matches!(what.as_str(), "--help" | "-h" | "--ajuda" | "ajuda") => End { good: true, ..no(HELP) },
         Some((what, [])) if matches!(what.as_str(), "--version" | "--versao") => End { good: true, ..no(concat!("boxbox-linha ", env!("CARGO_PKG_VERSION"))) },
         Some((what, rest)) if what == "le" && !rest.is_empty() => reads(&rest.join(" ")),
+        Some((what, rest)) if what == "desenha" && !rest.concat().trim().is_empty() => draws(rest),
         Some((what, [])) if what == "computador" => computer(),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
