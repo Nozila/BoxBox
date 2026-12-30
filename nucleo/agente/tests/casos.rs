@@ -664,7 +664,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         "ordem" => yes(voice::acts(s(0), &home(false))),
         "manda guardar" => yes(voice::told(s(0))),
         "manda esquecer" => yes(voice::drops(s(0))),
-        "do que fala" => yes(voice::fits(s(0), s(1))),
+        "sai da fala" => yes(voice::fits(s(0), s(1))),
         "foi dito" => yes(voice::covers(s(0), s(1))),
         "como se lê" => Some(voice::script(&spoken(s(0)))),
         "fica" => Some(voice::kept(&s(0).split('/').collect::<Vec<_>>(), &voice::script(&spoken(s(1))), &home(false)).join("/")).filter(|l| !l.is_empty()),
