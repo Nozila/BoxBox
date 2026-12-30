@@ -29,16 +29,23 @@ jobs:
           $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou' } elseif ($p.ExitCode) { "saiu com $($p.ExitCode)" }
           if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }; exit 0
-      - uses: actions/checkout@v7
-        with: { ref: 8dcab87bdcc8b61940eb0eec3b40d5cf82f26e59, path: antes }
-      - name: Fotos de antes
-        shell: powershell
-        run: |
-          Push-Location antes; .\build.ps1; Pop-Location; New-Item fotos\antes -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
-          foreach ($t in 'friends', 'friends:muitos', 'friends:parado', 'net', 'mind', 'loads:steam:mercado') { $p = Start-Process .\antes\BoxBox.exe -ArgumentList '--shot',"fotos\antes\$($t -replace ':', '-').png",$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: fotos, path: fotos, retention-days: 3 }
+  antes:
+    if: contains(github.event.head_commit.message, '[antes]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: As mesmas cenas na versão da linha "# antes" da lista, para pôr lado a lado
+        shell: powershell
+        run: |
+          $list = Get-Content .github\olhar.txt -Encoding UTF8; $ref = ($list | Where-Object { $_ -match '^# antes: (\w+)$' } | Select-Object -First 1) -replace '^# antes: ', ''; git checkout -q $ref; if ($LASTEXITCODE) { exit 1 }; .\build.ps1; if ($LASTEXITCODE) { exit 1 }
+          New-Item fotos\pt -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
+          foreach ($t in $list) { if ($t.Trim() -eq '' -or $t[0] -eq '#' -or $t -match 'larguras|x2|w=|light') { continue }; $c = ($t.Trim() -split '\s+')[0]; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"fotos\pt\$($c -replace ':', '-').png",$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() } }
+      - uses: actions/upload-artifact@v7
+        with: { name: antes, path: fotos, retention-days: 3 }
   provar:
     if: contains(github.event.head_commit.message, '[provar]')
     runs-on: windows-latest
