@@ -1,31 +1,22 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
-capa:jeito=a:recado:fazendo:avisa
-capa:jeito=b:recado:fazendo:avisa
-capa:jeito=a pt
-capa:jeito=b pt
+capa:recado:fazendo:avisa
+capa pt
 capa:preta pt
 capa:preta:abrir pt
-capa:jeito=a:abrir
-capa:jeito=b:abrir pt
-capa:jeito=a:todas
-capa:jeito=b:todas pt
-capa:jeito=a:errada
-capa:jeito=b:errada pt
-capa:jeito=a:bloqueio pt
-capa:jeito=a:travou
-capa:jeito=a:semsenha pt
-capa:jeito=a:conta
-capa:jeito=b:conta pt
-capa:jeito=a:reconhece pt
-capa:jeito=a:abrir:w=1366:h=768 pt
-capa:jeito=b:todas:w=1366:h=768 pt
-capa:jeito=a:todas:w=1080:h=1920 pt
-momentos:jeito=a pt
-momentos:jeito=b pt
+capa:abrir
+capa:todas
+capa:errada
+capa:bloqueio pt
+capa:travou
+capa:semsenha pt
+capa:conta
+capa:reconhece pt
+capa:abrir:w=1366:h=768 pt
+capa:todas:w=1080:h=1920 pt
+momentos pt
 aviso
 aviso:light pt
 cloak:h=1500
-cloak:jeito=b:x2 pt
 cloak:light:h=1500 pt
 cloak:preta:h=1000 pt
 cloak:descanso:open:camera:depois:h=2400

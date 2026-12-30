@@ -18,10 +18,10 @@ namespace BoxBox
         public bool Cam { get; set; } public string CamWhen { get; set; } public string CamFolder { get; set; } public int CamDays { get; set; } public bool CamTold { get; set; } public bool CamPhone { get; set; } // CamWhen: "wrong", "touch" or "on"; CamTold: the cover says that it takes pictures
         public int After { get; set; } public int AfterMinutes { get; set; } // 0 goes on, 1 screen off, 2 sleep, 3 hibernate, 4 shut down; 0 minutes: as soon as the work ends
         public LullSetup Lull { get; set; }
-        public CloakSetup() { Look = "guard"; Style = "a"; Clock = true; Hello = true; Note = ""; CamWhen = "wrong"; CamDays = 7; CamTold = true; CamFolder = ""; Lull = new LullSetup(); }
+        public CloakSetup() { Look = "guard"; Clock = true; Hello = true; Note = ""; CamWhen = "wrong"; CamDays = 7; CamTold = true; CamFolder = ""; Lull = new LullSetup(); }
         public void Repair()
         {
-            if (Look != "black") Look = "guard"; if (Style != "b") Style = "a"; Note = (Note ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim(); if (Note.Length > 60) Note = Note.Substring(0, 60); if (Idle < 0 || Idle > 240) Idle = 0; if (CamWhen != "touch" && CamWhen != "on") CamWhen = "wrong"; if (CamDays < 1 || CamDays > 90) CamDays = 7; if (CamFolder == null) CamFolder = ""; if (After < 0 || After > 4) After = 0; if (AfterMinutes < 0 || AfterMinutes > 720) AfterMinutes = 0; if (Lull == null) Lull = new LullSetup(); Lull.Repair();
+            if (Look != "black") Look = "guard"; Note = (Note ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim(); if (Note.Length > 60) Note = Note.Substring(0, 60); if (Idle < 0 || Idle > 240) Idle = 0; if (CamWhen != "touch" && CamWhen != "on") CamWhen = "wrong"; if (CamDays < 1 || CamDays > 90) CamDays = 7; if (CamFolder == null) CamFolder = ""; if (After < 0 || After > 4) After = 0; if (AfterMinutes < 0 || AfterMinutes > 720) AfterMinutes = 0; if (Lull == null) Lull = new LullSetup(); Lull.Repair();
         }
         internal string Album { get { return CamFolder != "" ? CamFolder : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Box Box", "Capa"); } }
     }
