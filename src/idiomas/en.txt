@@ -8280,3 +8280,9 @@ Mando assim que esta resposta chegar. Para mudar o pedido de agora, comece com �
 Faço isso assim que terminar o de agora.	I will do that as soon as I finish the current one.
 Isso não tem volta, então abri a memória: lá você vê tudo e apaga o que quiser.	There is no way back from that, so I opened the memory: there you see everything and erase what you want.
 Não guardei: a pessoa já apagou ou corrigiu isso.	Not kept: the person already erased or corrected this.
+As conversas não abriram	The conversations did not open
+Nada foi apagado. Eu tento de novo sozinho.	Nothing was erased. I try again by myself.
+Lendo as conversas…	Reading the conversations…
+Lendo as conversas	Reading the conversations
+Ficou pela metade	Left halfway
+Procurando também nas conversas antigas…	Also looking in the old conversations…
