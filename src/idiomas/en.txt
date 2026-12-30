@@ -9788,10 +9788,8 @@ Imagem bonita primeiro	Good looks first
 Resposta rápida primeiro	Fast response first
 Menos ruído	Less noise
 Não mexe na placa	Leaves the card alone
-Poupa bateria	Saves battery
 Segura a placa mais cedo	Holds the card sooner
 Toda a força	Full power
-Vídeo e uso leve	Video, light use
  do dia seguinte	 the next day
 Preencher	Fill in
 Preencher: 	Fill in: 
@@ -10021,7 +10019,6 @@ A sua voz	Your voice
 O que fica desligado some do menu e para de rodar. O que estava guardado volta ao ligar.	What is off leaves the menu and stops running. What was saved comes back when you turn it on.
  dias, até 	 days, up to 
 Por quanto tempo guardar, quanto espaço usar e quem pode ver.	How long to keep, how much space to use and who can see.
-Escolha um efeito para acender.	Choose an effect to turn it on.
 Conferido e em ordem	Checked and in order
 Há 30 dias	30 days ago
 Quedas nos últimos 30 dias, dia a dia	Crashes in the last 30 days, day by day
@@ -10095,3 +10092,4 @@ Pedir	Ask
 Posso rodar os testes da padaria?	Can I run the bakery tests?
 Quem acompanha	Who follows
 Som que chegou nos últimos segundos	Sound that came in over the last few seconds
+Feito 	Done 

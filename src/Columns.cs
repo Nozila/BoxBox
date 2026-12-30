@@ -52,7 +52,7 @@ namespace BoxBox
         /// How many columns: few pages stay in two, so that the panel is only as wide as what is in it. A list of answers is one.
         internal static int Cols(double window, int pages, bool list, string part = null) { return list || pages < 2 || window < 620 ? 1 : window < 1000 || pages < 5 || part == "settings" ? 2 : 3; }
         /// The column where each page of a part lives, by what it is about, and the order down each column.
-        internal static readonly Dictionary<string, string[]> Homes = new Dictionary<string, string[]> { { "games", new string[] { "now hud bench", "games loads alerts", "friends free reels" } }, { "pc", new string[] { "machine controls", "desk now", "alerts advice memory" } }, { "agent", new string[] { "doing #assist", "talk", "tasks mind trial" } }, { "day", new string[] { "day", "cams net" } }, { "settings", new string[] { "#general #agent #assist", "#links #areas" } } };
+        internal static readonly Dictionary<string, string[]> Homes = new Dictionary<string, string[]> { { "games", new string[] { "now hud bench", "games loads alerts", "friends free reels" } }, { "pc", new string[] { "machine", "desk controls now", "alerts advice memory" } }, { "agent", new string[] { "doing #assist", "talk", "tasks mind trial" } }, { "day", new string[] { "day", "cams net" } }, { "settings", new string[] { "#general #agent #assist", "#links #areas" } } };
         /// The parts whose last row is one line of cards: the last one of each column has the same height as the others, so that they begin and end together.
         static readonly string[] Footed = { "games" };
         /// The same with two columns.

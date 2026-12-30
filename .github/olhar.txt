@@ -422,3 +422,8 @@ desk:mic:x2
 desk:mic:light:x2 pt
 desk:mouse:none:x2 pt
 alerts:light:h=1900:x2 pt
+now:gta:capa:cap=games:x2 pt
+now:capa:cap=games:x2 pt
+desk:efeito=palette:h=1500:x2 pt
+desk:efeito=static:h=1500:x2 pt
+desk:mouse:w=900:h=1100:x2 pt

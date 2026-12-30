@@ -371,6 +371,7 @@ namespace BoxBox
         FrameworkElement Badge(string key, GameInfo g, double size)
         {
             Border b = new Border(); b.Width = b.Height = size; b.CornerRadius = new CornerRadius(size * .235); ImageSource icon = Art.Icon(key, g, example || !book.Games.ContainsKey(key) && !onDisk.ContainsKey(key) ? null : Folder); if (icon != null) { ImageBrush f = new ImageBrush(icon); f.Stretch = Stretch.UniformToFill; RenderOptions.SetBitmapScalingMode(f, BitmapScalingMode.HighQuality); b.Background = f; return b; }
+            if (covers_) { int n = 0; foreach (char c in key) n = n * 31 + c & 0xFFFF; b.Background = Track(n % 7 / 7.0); return b; }
             string s = Initials_(g.Name ?? key); b.SetResourceReference(Border.BackgroundProperty, "Chosen"); TextBlock t = new TextBlock(); t.Text = s; t.FontSize = size * .37; t.FontWeight = FontWeights.SemiBold; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; b.Child = t; return b;
         }
         GameInfo Of(string key) { GameInfo g; if (book.Games.TryGetValue(key, out g) && g != null) return g; Installed.Entry e; if (onDisk.TryGetValue(key, out e)) return e.Game; Owned.Title own; if (mine_.TryGetValue(key, out own)) { g = new GameInfo { Name = own.Name, Source = own.Source, App = own.App, Before = own.Minutes, BeforeFrom = own.Source }; if (own.Last > DateTime.MinValue) g.Last = Store.Stamp(own.Last); return g; } g = new GameInfo(); GameProfile p = config.Game(key); g.Name = p == null ? key : p.Name; return g; }
