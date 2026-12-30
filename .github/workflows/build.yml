@@ -38,7 +38,7 @@ jobs:
       - name: Rede e página do celular
         shell: powershell
         run: |
-          $i = 0; $run = foreach ($a in 'src\zap\teste.mjs', 'carteiro\teste-nuvem.mjs', 'carteiro\teste-fala.mjs', 'carteiro\teste-tela.mjs', 'carteiro\teste-conversa.mjs', 'carteiro\teste-pedido.mjs', 'carteiro\teste-queda.mjs', 'carteiro\teste-rede.mjs .\BoxBox.exe') { $i++; $p = Start-Process node -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "rede-$i.txt" -RedirectStandardError "rede-erro-$i.txt"; $null = $p.Handle; $p }
+          $i = 0; $run = foreach ($a in 'src\zap\teste.mjs', 'carteiro\teste-nuvem.mjs', 'carteiro\teste-fala.mjs', 'carteiro\teste-tela.mjs', 'carteiro\teste-conversa.mjs', 'carteiro\teste-pedido.mjs', 'carteiro\teste-queda.mjs', 'carteiro\teste-avisos.mjs', 'carteiro\teste-rede.mjs .\BoxBox.exe') { $i++; $p = Start-Process node -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "rede-$i.txt" -RedirectStandardError "rede-erro-$i.txt"; $null = $p.Handle; $p }
           $bad = 0; $i = 0; foreach ($p in $run) { $i++; if (-not $p.WaitForExit(180000)) { $p.Kill(); $bad = 1 } elseif ($p.ExitCode) { $bad = 1 }; Get-Content "rede-$i.txt", "rede-erro-$i.txt" -Encoding UTF8 }
           if ($bad) { exit 1 }
           Start-Process .\BoxBox.exe -ArgumentList '--painel','pagina-nova' -Wait
