@@ -43,13 +43,15 @@ namespace BoxBox
         }
         internal static byte[] Block(IDictionary<string, string> d) { StringBuilder b = new StringBuilder(); foreach (KeyValuePair<string, string> x in d) b.Append(x.Key).Append('=').Append(x.Value).Append('\0'); return Encoding.Unicode.GetBytes(b.Append('\0').ToString()); }
 
-        /// Opens it with the identity of this process in that session (-1: this one) and waits. -1: Windows did not let it.
+        /// The number Windows gave, below zero: the list of tasks shows it as the last result.
+        static int Failed() { return -Math.Max(1, Marshal.GetLastWin32Error()); }
+        /// Opens it with the identity of this process in that session (-1: this one) and waits. Below zero: Windows did not let it.
         internal static int Open(int session, string exe, string line, string folder, byte[] block)
         {
-            IntPtr mine, token = IntPtr.Zero; if (!OpenProcessToken(GetCurrentProcess(), 0x2A, out mine)) return -1; try
+            IntPtr mine, token = IntPtr.Zero; if (!OpenProcessToken(GetCurrentProcess(), 0x2A, out mine)) return Failed(); try
             {
-                if (!DuplicateTokenEx(mine, 0x2000000, IntPtr.Zero, 2, 1, out token)) return -1; if (session >= 0) { Right r = new Right { Count = 1, State = 2 }; if (LookupPrivilegeValue(null, "SeTcbPrivilege", out r.Id)) AdjustTokenPrivileges(mine, false, ref r, 0, IntPtr.Zero, IntPtr.Zero); if (!SetTokenInformation(token, 12, ref session, 4)) return -1; }
-                Startup s = new Startup { Desktop = session < 0 ? null : @"winsta0\default" }; s.Size = Marshal.SizeOf(s); Born p = new Born(); bool ok = false; foreach (uint away in new uint[] { 0x1000000, 0 }) if (ok = CreateProcessAsUser(token, exe, new StringBuilder(line), IntPtr.Zero, IntPtr.Zero, false, 0x8000400 | away, block, folder, ref s, out p)) break; if (!ok) return -1; // first out of the group of the task: a group of processes is of one session only
+                if (!DuplicateTokenEx(mine, 0x2000000, IntPtr.Zero, 2, 1, out token)) return Failed(); if (session >= 0) { Right r = new Right { Count = 1, State = 2 }; if (LookupPrivilegeValue(null, "SeTcbPrivilege", out r.Id)) AdjustTokenPrivileges(mine, false, ref r, 0, IntPtr.Zero, IntPtr.Zero); if (!SetTokenInformation(token, 12, ref session, 4)) return Failed(); }
+                Startup s = new Startup { Desktop = session < 0 ? null : @"winsta0\default" }; s.Size = Marshal.SizeOf(s); Born p = new Born(); bool ok = false; foreach (uint away in new uint[] { 0x1000000, 0 }) if (ok = CreateProcessAsUser(token, exe, new StringBuilder(line), IntPtr.Zero, IntPtr.Zero, false, 0x8000400 | away, block, folder, ref s, out p)) break; if (!ok) return Failed(); // first out of the group of the task: a group of processes is of one session only
                 CloseHandle(p.Thread); try { int code; WaitForSingleObject(p.Process, uint.MaxValue); return GetExitCodeProcess(p.Process, out code) ? code : -1; } finally { CloseHandle(p.Process); }
             }
             finally { if (token != IntPtr.Zero) CloseHandle(token); CloseHandle(mine); }

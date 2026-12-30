@@ -18,7 +18,7 @@ namespace BoxBox
                 string sys = Environment.SystemDirectory, cmd = Path.Combine(sys, "cmd.exe"), said = Path.Combine(root, "recebeu.txt"); IDictionary<string, string> clean = Escort.Clean(root); bool none = true; foreach (KeyValuePair<string, string> x in clean) none &= Array.IndexOf(marks, x.Key) < 0 && x.Value.IndexOf("marca", StringComparison.OrdinalIgnoreCase) < 0;
                 Check("ajudante da placa: nada do ambiente da pessoa entra na lista", none && clean["Path"] == sys + ";" + Path.GetDirectoryName(sys) && clean["TEMP"] == root && clean["TMP"] == root);
                 int code = Escort.Open(-1, cmd, "\"" + cmd + "\" /d /c set > \"" + said + "\"", root, Escort.Block(clean)); string got = File.Exists(said) ? File.ReadAllText(said, Encoding.Default) : ""; none = true; foreach (string m in marks) none &= got.IndexOf(m, StringComparison.OrdinalIgnoreCase) < 0; Check("e o processo aberto recebe só a lista (" + code + ")", code == 0 && got.IndexOf("SystemRoot=", StringComparison.OrdinalIgnoreCase) >= 0 && none && got.IndexOf("marca", StringComparison.OrdinalIgnoreCase) < 0);
-                Check("a resposta de quem foi aberto volta", Escort.Open(-1, cmd, "\"" + cmd + "\" /d /c exit 7", root, Escort.Block(clean)) == 7 && Escort.Open(-1, Path.Combine(root, "nada.exe"), "nada", root, Escort.Block(clean)) == -1);
+                Check("a resposta de quem foi aberto volta", Escort.Open(-1, cmd, "\"" + cmd + "\" /d /c exit 7", root, Escort.Block(clean)) == 7 && Escort.Open(-1, Path.Combine(root, "nada.exe"), "nada", root, Escort.Block(clean)) == -2);
             }
             finally { foreach (KeyValuePair<string, string> x in was) Environment.SetEnvironmentVariable(x.Key, x.Value); }
             try
