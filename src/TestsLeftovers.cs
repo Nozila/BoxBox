@@ -35,5 +35,19 @@ namespace BoxBox
                 File.WriteAllText(now, "{lixo"); Check("arquivo quebrado não para a atualização", Regain.Give(at, "9.1", "9.2") == 0 && File.ReadAllText(now) == "{lixo");
             });
         }
+        /// A list that is written while it is read, so that the size of it is nowhere in memory.
+        sealed class Brook : Stream
+        {
+            readonly byte[] head, one, foot; readonly long times; long at; public Brook(string head, string one, long times, string foot) { this.head = Encoding.UTF8.GetBytes(head); this.one = Encoding.UTF8.GetBytes(one); this.foot = Encoding.UTF8.GetBytes(foot); this.times = times; }
+            public override int Read(byte[] b, int from, int n) { int got = 0; while (got < n && at < Length) { long x = at - head.Length, all = one.Length * times; b[from + got++] = x < 0 ? head[at] : x < all ? one[x % one.Length] : foot[x - all]; at++; } return got; }
+            public override long Length { get { return head.Length + one.Length * times + foot.Length; } } public override long Position { get { return at; } set { at = value; } } public override bool CanRead { get { return true; } } public override bool CanSeek { get { return true; } } public override bool CanWrite { get { return false; } } public override void Flush() { } public override long Seek(long o, SeekOrigin w) { throw new NotSupportedException(); } public override void SetLength(long v) { throw new NotSupportedException(); } public override void Write(byte[] b, int x, int n) { throw new NotSupportedException(); }
+        }
+        static bool Broken_(Action a) { try { a(); return false; } catch (InvalidDataException) { return true; } catch (System.Xml.XmlException e) { return e.InnerException is InvalidDataException; } }
+        static void Brook_()
+        {
+            string system = "<SupportedSystems><Brand><Display>Torta</Display><Model systemID=\"0B00\" /></Brand></SupportedSystems>"; Brook big = new Brook("<ManifestIndex>", "<GroupManifest>" + system + "<Nada>" + new string('x', 4000) + "</Nada></GroupManifest>", 12000, "<GroupManifest>" + system.Replace("0B00", "0A5B") + "<ManifestInformation path=\"Torta.cab\" /></GroupManifest></ManifestIndex>");
+            GC.Collect(); long before = GC.GetTotalMemory(true), most = 0; int n = 0; string at = Packed.Place(big, "0a5b"); foreach (System.Xml.XmlElement e in Packed.Each(big, "GroupManifest")) if (++n % 2000 == 0) most = Math.Max(most, GC.GetTotalMemory(true) - before); Check("lista de " + big.Length / 1048576 + " MB lida até o fim com " + most / 1024 + " KB a mais na memória", at == "Torta.cab" && n == 12001 && most < 8 << 20); Packed.Model = null;
+            Check("uma peça sozinha, um texto ou um atributo sem fim são recusados, sem encher a memória", Broken_(delegate { foreach (System.Xml.XmlElement e in Packed.Each(new Brook("<a><b>", "<c/>", 2 << 20, "</b></a>"), "b")) { } }) && Broken_(delegate { foreach (System.Xml.XmlElement e in Packed.Each(new Brook("<a><b>", "xxxx", 2 << 20, "</b></a>"), "b")) { } }) && Broken_(delegate { foreach (System.Xml.XmlElement e in Packed.Each(new Brook("<a><b c=\"", "xxxx", 2 << 20, "\" /></a>"), "b")) { } })); int k = 0; foreach (System.Xml.XmlElement e in Packed.Each(new Brook("<a><d>", "<c/>", 2 << 20, "</d><b/></a>"), "b")) k++; Check("o que não interessa passa sem ser guardado", k == 1);
+        }
     }
 }
