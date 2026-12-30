@@ -8,8 +8,11 @@ permissions: { contents: read }
 concurrency: { group: provas-na-tela, cancel-in-progress: true }
 jobs:
   provas:
+    strategy: # em quatro máquinas ao mesmo tempo: uma só levaria mais de quinze minutos
+      fail-fast: false
+      matrix: { parte: [{ n: 1, itens: '60 75 98 4 3 99' }, { n: 2, itens: '90 92 93 64 102 59' }, { n: 3, itens: '5 42 10 12 121 119' }, { n: 4, itens: '103 114' }] }
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: Compilar
@@ -17,11 +20,14 @@ jobs:
         run: .\build.ps1
       - name: Provar na tela
         shell: powershell
-        env: { SO_ESTES: "${{ inputs.so }}", MENSAGEM: "${{ github.event.head_commit.message }}" }
+        env: { PARTE: "${{ matrix.parte.itens }}", SO_ESTES: "${{ inputs.so }}", MENSAGEM: "${{ github.event.head_commit.message }}" }
         run: .\tools\provas\provas.ps1
+      - uses: actions/upload-artifact@v7 # os textos sozinhos são pequenos: dá para saber o que houve sem baixar foto
+        if: always()
+        with: { name: "textos-${{ matrix.parte.n }}", path: "provas-saida/*.*\n!provas-saida/*.jpg\n!provas-saida/*.png", retention-days: 14, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: provas, path: provas-saida, retention-days: 14, if-no-files-found: ignore }
+        with: { name: "fotos-${{ matrix.parte.n }}", path: "provas-saida/*.jpg\nprovas-saida/*.png", retention-days: 14, if-no-files-found: ignore }
   testes: # só quando a mensagem do envio pede: são os mesmos do build.yml
     if: contains(github.event.head_commit.message, '[testes]')
     runs-on: windows-latest

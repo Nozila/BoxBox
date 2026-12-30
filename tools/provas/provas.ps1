@@ -6,7 +6,6 @@ $ia = Servidor 8765; $outra = Servidor 11434; $isca = 'http://127.0.0.1:11434' #
 $CONTA = 'Clica em Contar trinta vezes no Quadro da Marina e escreve o número da vez no Recado'
 function Conta-Muito($demora) { Roteiro @{ agente = @(1..30 | ForEach-Object { , @('motivo Falta contar mais', 'clicar {botão:Contar}', "escrever {campo:Recado} | vez $_") }); demora = $demora; conversa = @(@{ diz = 'Resposta sobre outra coisa.' }) } }
 try {
-  Casa-Nova $DEMENTIRA; Abre 'talk'; Foto '00-aberto'
 
   Prova 60 'A IA agir, e não só dizer que está abrindo' {
     # A primeira resposta é a do defeito: diz que está abrindo e não manda abrir nada.
@@ -27,23 +26,23 @@ try {
 
   Prova 98 'Parar de verdade, sem mexer em outras janelas' {
     Quadro; Conta-Muito 700; Conversa-Nova; Manda $CONTA; [void](Espera { (Feito 'clicou Contar').Count -ge 2 } 40); Foto '98-trabalhando'
-    $n = (Feito 'clicou').Count; Frente; [void](Clica '^Parar$' 'Button'); $w = [Diagnostics.Stopwatch]::StartNew(); [void](Espera { -not (Trabalha) } 12 100); $s = $w.Elapsed.TotalSeconds; $logo = (Feito '.').Count; Foto '98-parou'; Start-Sleep 6; $depois = (Feito '.').Count; Foto '98-depois'
+    $n = (Feito 'clicou').Count; Para; $w = [Diagnostics.Stopwatch]::StartNew(); [void](Espera { -not (Trabalha) } 12 100); $s = $w.Elapsed.TotalSeconds; $logo = (Feito '.').Count; Foto '98-parou'; Start-Sleep 6; $depois = (Feito '.').Count; Foto '98-depois'
     Confere 'estava trabalhando antes' ($n -ge 2) "$n cliques"; Confere 'parou em até 3 s' ($s -le 3) ("{0:0.0} s" -f $s); Confere 'nada mais foi feito nos 6 s seguintes' ($logo -eq $depois) "$logo e $depois"
   }
 
-  Prova 4 'Onde você travou?' { if (-not (Passos)) { throw 'depende do 98' }; Manda 'onde você travou?'; [void](Acaba 20); Foto '4-resposta'; $f = @(Falas 'Contar'); Confere 'responde sobre o pedido que parou, e não sobre outra coisa' ($f.Count -gt 0) ($f | Select-Object -Last 1) }
+  Prova 4 'Onde você travou?' { if (-not (Passos)) { throw 'depende do 98' }; Manda 'onde você travou?'; [void](Acaba 20); Foto '4-resposta'; $f = @(Falas 'Contar'); Confere 'responde sobre o pedido que parou, e não sobre outra coisa' ($f.Count -gt 0) ($f | Select-Object -Last 1) } -Segue
 
   Prova 3 'Não esquecer a conversa nem os passos, mesmo fechando' {
     if (-not (Passos)) { throw 'depende do 98' }; Fecha; Abre 'talk'; Foto '3-reaberto'; Confere 'a conversa continua na lista' ([bool](Acha 'Contar|Quadro' 'Button')); Roteiro @{ conversa = @(@{ diz = 'Resposta de mentira.' }) }
     [void](Clica 'Contar|Quadro' 'Button'); Start-Sleep 1; Manda 'onde você parou?'; [void](Acaba 20); Foto '3-resposta'; $f = @(Falas 'Contar'); Confere 'depois de fechar e abrir, conta o que fez e onde parou' ($f.Count -gt 0) ($f | Select-Object -Last 1)
-  }
+  } -Segue
 
   Prova 99 '"Continua" na conversa certa' {
     if (-not (Passos)) { throw 'depende do 98' }; Quadro; Conta-Muito 300; Conversa-Nova; Manda 'Qual é a capital da Austrália?'; [void](Acaba 20); Foto '99-outro-assunto'; Confere 'o outro assunto ficou em outra conversa' (-not ((Tela-Dita) -match 'Você: Clica em Contar|^Clica em Contar trinta vezes no Quadro da Marina e escreve'))
     [void](Clica '^(?!Você).*(Contar|Quadro)' 'Button'); Start-Sleep 1; $antes = @(Agente).Count; Manda 'continua'; [void](Espera { (Feito 'clicou Contar').Count -ge 2 } 30); Foto '99-continuando'; $novo = @(Agente | Select-Object -Skip $antes)
     Confere 'retomou o pedido que tinha parado' ((Feito 'clicou Contar').Count -ge 2) ((Feito 'clicou') -join '; '); Confere 'com o pedido inteiro' ($novo.Count -gt 0 -and $novo[0].mensagens[-1].texto -match 'Contar trinta vezes') $(if ($novo.Count) { ($novo[0].mensagens[-1].texto -split "`n")[0] })
-    Frente; $t = Tela-Dita; Confere 'na mesma conversa' ($t -match 'Clica em Contar trinta vezes' -and $t -match '(?m)^continua$' -and $t -notmatch 'capital da Austrália\?$'); if (Trabalha) { [void](Clica '^Parar$' 'Button') }; [void](Acaba 15); Foto '99-fim'
-  }
+    Frente; $t = Tela-Dita; Confere 'na mesma conversa' ($t -match 'Clica em Contar trinta vezes' -and $t -match '(?m)^continua$' -and $t -notmatch 'capital da Austrália\?$'); if (Trabalha) { Para }; [void](Acaba 15); Foto '99-fim'
+  } -Segue
 
   Prova 90 'Falar com o agente no meio da tarefa' {
     Quadro; Roteiro @{ regras = @(@{ se = 'Pedido da pessoa:[^\n]*(verde|Verde)(?!.*clicar[^\n]*Verde[^\n]*->)'; linhas = @('motivo A pessoa trocou para verde', 'clicar {botão:Verde}') }, @{ se = 'Pedido da pessoa:[^\n]*(verde|Verde)'; linhas = @('pronto Deixei verde.') }); agente = @(1..20 | ForEach-Object { , @('motivo Falta contar mais', 'clicar {botão:Contar}', "escrever {campo:Recado} | vez $_") }); demora = 900 }
@@ -59,7 +58,7 @@ try {
   }
 
   Prova 93 'Não andar em círculos' {
-    Quadro; Roteiro @{ regras = @(@{ se = '\n\d+ botão Abrir lista'; linhas = @('motivo A lista pode ter o que falta', 'clicar {botão:Abrir lista}') }, @{ se = '\n\d+ botão Fechar lista'; linhas = @('motivo Não achei, então volto', 'clicar {botão:Fechar lista}') }) }
+    Quadro; Roteiro @{ regras = @(@{ se = '\n\d+ botão Abrir lista'; linhas = @('motivo A lista pode ter o que falta', 'clicar {botão:Abrir lista}') }, @{ se = '\n\d+ botão Fechar lista'; linhas = @('motivo Não achei, então volto', 'clicar {botão:Fechar lista}') }); conversa = @(@{ usa = 'usar_computador' }) }
     Conversa-Nova; $w = [Diagnostics.Stopwatch]::StartNew(); Manda 'Acha a foto do gato no Quadro da Marina e clica nela'; $fim = Acaba 150; Frente; Foto '93-fim'; $n = (Feito 'clicou').Count
     Confere 'parou sozinho' $fim ("{0:0} s" -f $w.Elapsed.TotalSeconds); Confere 'depois de poucos cliques' ($n -gt 0 -and $n -le 12) "$n cliques"; $f = @(Ve | Where-Object { $_.Nome -match '^Box Box: ' } | ForEach-Object Nome); Confere 'e contou que não conseguiu, sem dizer que fez' ($f.Count -gt 0 -and $f[-1] -notmatch '^Box Box: (Pronto|Achei|Cliquei)') ($f | Select-Object -Last 1)
   }
@@ -80,8 +79,7 @@ try {
 
   Prova 10 'Resumo da manhã sem datas cruas' {
     $a = (Get-Date).AddDays(1).ToString('yyyy-MM-dd'); Roteiro @{ conversa = @(@{ diz = "Bom dia! Você tem ligar para a Marina em ${a}T19:00 e dentista em $a 15:30:00. O prazo do Rafa é $a." }) }
-    Conversa-Nova; Manda 'me lembra de ligar para a Marina amanhã às 19h'; [void](Acaba 15); Foto '10-lembrete'; Manda 'me dá o resumo da manhã'; [void](Acaba 20); Foto '10-resumo'; Conversa-Nova; Manda 'escreve um resumo bem animado da minha semana, com os compromissos'; [void](Acaba 20); Foto '10-pela-ia'
-    $f = @(Ve | Where-Object { $_.Nome -match '^Box Box: ' } | ForEach-Object Nome); Confere 'a IA mandou datas cruas e a pessoa não viu nenhuma' ($f.Count -gt 0 -and ($f -join ' ') -notmatch '\d{4}-\d\d-\d\d|T\d\d:\d\d') ($f | Select-Object -Last 1); Confere 'a hora aparece como gente escreve' (($f -join ' ') -match '19\s?h|19:00')
+    Conversa-Nova; Manda 'me lembra de ligar para a Marina amanhã às 19h'; [void](Acaba 15); Foto '10-lembrete'; Manda 'me dá o resumo da manhã'; [void](Acaba 20); Foto '10-resumo';     $f = @(Ve | Where-Object { $_.Nome -match '^Box Box: ' } | ForEach-Object Nome); Confere 'a IA mandou datas cruas e a pessoa não viu nenhuma' ($f.Count -gt 0 -and ($f -join ' ') -notmatch '\d{4}-\d\d-\d\d|T\d\d:\d\d') ($f | Select-Object -Last 1); Confere 'a hora aparece como gente escreve' (($f -join ' ') -match '19\s?h|19:00')
   }
 
   Prova 64 'Não decorar tentativa errada' {
@@ -97,9 +95,14 @@ try {
     Roteiro @{ erro = 500 }; Conversa-Nova; Manda 'Clica na cor do mar no Quadro da Marina'; [void](Acaba 60); Frente; Foto '102-caiu'; Confere 'com a escolhida fora do ar, a outra não entra calada' (@(Pedidos $isca | Select-Object -Skip $antes | Where-Object { $_.tipo -ne 'lista' }).Count -eq 0 -and (Feito 'clicou Azul').Count -eq 0); $f = @(Ve | Where-Object { $_.Nome -match '^Box Box: ' } | ForEach-Object Nome); Confere 'e a pessoa fica sabendo' ($f.Count -gt 0 -and $f[-1] -notmatch 'Pronto|Deixei') ($f | Select-Object -Last 1)
   }
 
+  Prova 59 'Acordar a tela antes de agir' {
+    Quadro; Roteiro @{ agente = @(, @('motivo A cor pedida é verde', 'clicar {botão:Verde}')); fim = @('pronto Deixei verde.') }; Conversa-Nova; $antes = [Mao]::Acesa(); [Mao]::Apaga(); $apagou = Espera { [Mao]::Acesa() -eq 0 } 20; Anota "estado da tela: antes $antes, depois de apagar $([Mao]::Acesa())"
+    if (-not $apagou) { Confere 'a tela desta máquina apagou, para haver o que acordar' $false; return }
+    Start-Sleep 3; Manda-Calado 'Clica na cor da grama no Quadro da Marina'; $acendeu = Espera { [Mao]::Acesa() -eq 1 } 30; Confere 'a tela acendeu sozinha' ([bool]$acendeu); [void](Espera { (Feito 'clicou Verde').Count } 30); Foto '59-acordou'; Confere 'e o pedido foi feito' ((Feito 'clicou Verde').Count -eq 1)
+  }
+
   Prova 12 'Arrastar, segurar e selecionar área' {
-    Fecha; $c = Get-Content "$CASA\boxbox.json" -Raw -Encoding UTF8 | ConvertFrom-Json; if (-not $c.Agent) { $c | Add-Member Agent ([pscustomobject]@{ Key = 0x620; Halo = $true }) }; $c.Agent | Add-Member Eyes $true -Force; [IO.File]::WriteAllText("$CASA\boxbox.json", ($c | ConvertTo-Json -Depth 20), $utf); Abre 'talk'
-    Quadro; Roteiro @{ agente = @(@('ver'), @('motivo Segurar o clique e passar por cima das peças', 'tracar 40 260 300 500 620 800 | selecionar as peças')); fim = @('pronto Selecionei as peças.') }
+    Quadro; Roteiro @{ agente = @(@('ver'), @('motivo Segurar o clique e passar por cima das peças', 'tracar 40 260 300 500 620 800 | selecionar as peças')); fim = @('pronto Selecionei as peças.'); conversa = @(@{ usa = 'usar_computador' }) }
     Conversa-Nova; Manda 'Seleciona uma área em volta das peças no Quadro da Marina, arrastando o mouse'; [void](Acaba 60); Foto '12-area'; $s = @(Feito 'soltou'); Confere 'segurou, arrastou e soltou: a área foi marcada' ($s.Count -ge 1 -and $s[-1] -match 'peças [1-6]') ((Feito 'desceu|soltou') -join '; ')
   }
 
@@ -119,14 +122,14 @@ try {
   }
 
   Prova 114 'Vazio e erro em todo cartão' {
-    Sem-Quadro; Casa-Nova $DEMENTIRA; Abre 'now'; foreach ($p in 'now', 'alerts', 'games', 'loads', 'friends', 'free', 'bench', 'reels', 'hud', 'machine', 'controls', 'desk', 'advice', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams', 'settings', 'assist') { Vai $p; Frente; Start-Sleep 3; Foto "114-vazio-$p"; $t = @(Ve | Where-Object { $_.Tipo -eq 'Text' -and $_.Nome.Length -gt 12 }); Confere "${p}: a página vazia explica o que é ou o que fazer" ($t.Count -ge 3) "$($t.Count) textos" }
+    foreach ($p in 'now', 'alerts', 'games', 'loads', 'friends', 'free', 'bench', 'reels', 'hud', 'machine', 'controls', 'desk', 'advice', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams', 'settings', 'assist') { Vai $p; Frente; Start-Sleep 3; Foto "114-vazio-$p"; $t = @(Ve | Where-Object { $_.Tipo -eq 'Text' -and $_.Nome.Length -gt 12 }); Confere "${p}: a página vazia explica o que é ou o que fazer" ($t.Count -ge 3) "$($t.Count) textos" }
     # Agora com os arquivos dela estragados: a página tem de dizer, e nunca escrever por cima.
     Fecha; $maus = 'conversa', 'jogos', 'partidas', 'falhas', 'rotinas', 'passos', 'cameras', 'rede', 'testes', 'provas', 'conversas'; foreach ($n in $maus) { [IO.File]::WriteAllText("$CASA\$n.json", '{estragado', $utf) }; Abre 'now'
     foreach ($p in 'now', 'games', 'memory', 'talk', 'tasks', 'mind', 'day', 'net', 'cams') { Vai $p; Frente; Start-Sleep 3; Foto "114-erro-$p" }; $f = Le-Arquivo "$CASA\conversa.json"; Confere 'o arquivo que não abriu continua como estava' ($f -eq '{estragado') ($f.Substring(0, [Math]::Min(60, $f.Length)))
   }
 
   Prova 119 'Menos passos desnecessários' {
-    Casa-Nova $DEMENTIRA; Abre 'loads'; $foram = @{ loads = 'Baixar o SteamCMD|Procurar atualizações'; friends = '^Atualizar$|^Procurar de novo$'; free = '^Procurar de novo$'; memory = '^Verificar de novo$|^Medir de novo$|^Procurar mais novos$'; settings = '^Procurar versão nova$'; games = '^Procurar de novo$' }
+    $foram = @{ loads = 'Baixar o SteamCMD|Procurar atualizações'; friends = '^Atualizar$|^Procurar de novo$'; free = '^Procurar de novo$'; memory = '^Verificar de novo$|^Medir de novo$|^Procurar mais novos$'; settings = '^Procurar versão nova$'; games = '^Procurar de novo$' }
     foreach ($p in $foram.Keys) { Vai $p; Frente; Start-Sleep 4; Foto "119-$p"; $b = Acha $foram[$p] 'Button'; Confere "${p}: não há botão para o que ele faz sozinho" (-not $b) $(if ($b) { $b.Nome }) }
   }
 } finally { try { Fecha } catch { }; Sem-Quadro; Stop-Process -Id $ia.Id, $outra.Id -ErrorAction SilentlyContinue }

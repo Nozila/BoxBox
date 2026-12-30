@@ -30,7 +30,7 @@ http.createServer(async (q, s) => {
   const o = JSON.parse(corpo), msgs = o.messages ?? [], tudo = msgs.map(m => texto(m.content)).join('\n'), ultima = texto(msgs.filter(m => m.role === 'user').at(-1)?.content), props = o.response_format?.json_schema?.schema?.properties;
   const p = { hora: new Date().toISOString(), modelo: o.model, tipo: o.stream ? 'agente' : props ? 'forma' : 'conversa', campos: props && Object.keys(props), ferramentas: o.tools?.length, nomes: o.tools?.map(t => t.function.name + '(' + Object.keys(t.function.parameters?.properties ?? {}) + ')').join(' '), sistema: texto(msgs[0]?.content).slice(0, 160), mensagens: msgs.slice(1).map(m => ({ de: m.role, texto: texto(m.content).slice(0, 6000), chama: m.tool_calls })) }; pedidos.push(p);
   let caiu = false; s.on('close', () => { if (!s.writableEnded) { caiu = true; p.cortado = true; } });
-  const guarda = r => { p.resposta = r; p.fim = new Date().toISOString(); fs.appendFileSync(registro, JSON.stringify(p) + '\n'); };
+  const guarda = r => { if (caiu) p.cortado = true; p.resposta = r; p.fim = new Date().toISOString(); fs.appendFileSync(registro, JSON.stringify(p) + '\n'); };
   if (roteiro.demora) await dorme(roteiro.demora); if (caiu) return guarda(null);
   if (roteiro.erro) { guarda('erro ' + roteiro.erro); return manda({ error: { message: 'erro de mentira' } }, roteiro.erro); }
   const regra = (roteiro.regras ?? []).find(x => new RegExp(x.se, 'is').test(texto(msgs[0]?.content) + '\n' + ultima));
@@ -43,7 +43,7 @@ http.createServer(async (q, s) => {
   let m; if (regra) m = { role: 'assistant', content: regra.diz ?? regra.linhas.join('\n') }; else if (props) m = { role: 'assistant', content: JSON.stringify(forma(props, tudo)) };
   else {
     const jaUsou = msgs.at(-1)?.role === 'tool', c = (roteiro.conversa ?? []).find(x => (x.se ? new RegExp(x.se, 'is').test(ultima) : true) && !(x.usa && jaUsou)) ?? { diz: 'Resposta de mentira.' };
-    m = c.usa ? { role: 'assistant', content: null, tool_calls: [{ id: 'c' + pedidos.length, type: 'function', function: { name: c.usa, arguments: JSON.stringify(c.com ?? {}) } }] } : { role: 'assistant', content: c.diz };
+    m = c.usa ? { role: 'assistant', content: null, tool_calls: [{ id: 'c' + pedidos.length, type: 'function', function: { name: c.usa, arguments: JSON.stringify(c.com ?? { tarefa: ultima }) } }] } : { role: 'assistant', content: c.diz };
   }
   guarda(m.content ?? m.tool_calls); manda({ choices: [{ message: m, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } });
 }).listen(porta, '127.0.0.1', () => console.log('ouvindo em ' + porta));
