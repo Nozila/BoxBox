@@ -8011,3 +8011,78 @@ Nenhum celular pareado. Em Bluetooth, no Windows, adicione o seu celular. Eu per
 . Quando terminar, o microfone liga e ele passa a atender pelo nome.	. When it finishes, the microphone turns on and it starts answering to its name.
 São 45 MB. Ligar “Atender pelo nome” já baixa. Depois funciona sem internet e só ocupa memória com o microfone ligado.	It is 45 MB. Turning on “Answer to its name” downloads it. After that it works offline and only uses memory with the microphone on.
 baixar e ligar, 	download and turn on, 
+Lido do Windows	Read from Windows
+, quase cheio	, almost full
+Abre os downloads dela.	Opens its downloads.
+Abre a biblioteca dela.	Opens its library.
+Abre o programa dela.	Opens its program.
+Ver direto na loja	See it in the store itself
+Os jogos estão em dia	The games are up to date
+Jogo para atualizar	Game to update
+Jogos para atualizar	Games to update
+ para baixar	 to download
+O que sai deste computador	What leaves this computer
+Só o número da conta	Only the account number
+Vai para a Steam, sem senha.	It goes to Steam, with no password.
+A Steam só mostra os amigos desta conta para quem entra nela.	Steam shows the friends of this account only to who signs in to it.
+Como abrir a lista	How to open the list
+Abra a privacidade na Steam, com esta conta.	Open privacy on Steam, with this account.
+Em Lista de amigos, escolha Público.	Under Friends List, choose Public.
+Volte para cá. Eu confiro sozinho a cada 90 segundos.	Come back here. I check by myself every 90 seconds.
+A outra conta deste computador.	The other account of this computer.
+Lista de amigos na Steam	Friends list on Steam
+Abre a janela dela, com as conversas.	Opens its window, with the chats.
+Adicionar um amigo	Add a friend
+Abre a página da Steam que procura pelo nome ou pelo código.	Opens the Steam page that searches by name or code.
+Direto na Steam	Straight on Steam
+Em jogo	In a game
+Silenciados	Silenced
+Dá para ver direto no Windows	You can see it straight in Windows
+Resolução e taxa de atualização.	Resolution and refresh rate.
+Quanto cada disco tem livre.	How much each disk has free.
+Atualizações e drivers que esperam.	Updates and drivers waiting.
+Modo de energia e bateria.	Power mode and battery.
+Os jogos grátis da semana.	The free games of the week.
+Jogos pagos que estão saindo de graça.	Paid games going free.
+Outras lojas	Other stores
+A lista do GamerPower, com GOG, itch.io e mais.	The GamerPower list, with GOG, itch.io and more.
+Antes	Before
+Depois	After
+Mude uma coisa só e grave de novo, no mesmo lugar do jogo.	Change only one thing and record again, at the same place in the game.
+E os 1% e 0,1% mais lentos.	And the slowest 1% and 0.1%.
+Com o tempo de cada quadro.	With the time of each frame.
+Calor e consumo	Heat and power
+Do processador e da placa, com clock e uso.	Of the processor and the graphics card, with clock and usage.
+Ainda sem teste	No test yet
+Em Desempenho, com as ventoinhas.	Under Performance, with the fans.
+Driver de vídeo	Graphics driver
+Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
+O que vale mudar entre um e outro	What is worth changing between the two
+Gráficos do jogo	Game graphics
+Na Biblioteca, em cada jogo.	In the Library, for each game.
+O Windows também guarda as quedas	Windows also keeps the crashes
+Histórico de confiabilidade	Reliability history
+Dia por dia, o que travou ou fechou.	Day by day, what froze or closed.
+O Windows não abriu essa janela.	Windows did not open that window.
+Visualizador de eventos	Event Viewer
+Os registros completos, com os códigos.	The full records, with the codes.
+Painel do roteador	Router panel
+Mostra quem está ligado nele.	Shows who is connected to it.
+Rede e internet	Network and internet
+Os ajustes de rede do Windows.	The network settings of Windows.
+Trocar de rede ou ver as que alcançam.	Switch networks or see the ones in range.
+O que ainda dá para abrir	What can still be opened
+Particular	Private
+Pública	Public
+De trabalho	Work
+Este computador na rede	This computer on the network
+Endereço dele	Its address
+Tipo de rede no Windows	Network type in Windows
+Antes da primeira gravação	Before the first recording
+Escolher os atalhos	Choose the shortcuts
+Para gravar sem sair do jogo.	To record without leaving the game.
+Escolher a pasta	Choose the folder
+Em qual disco os vídeos ficam.	Which disk the videos stay on.
+Vídeos do gravador do Windows	Videos from the Windows recorder
+Ficam em outra pasta, Vídeos, Capturas.	They are in another folder, Videos, Captures.
+A Biblioteca tem os que você já instalou.	The Library has the ones you already installed.
