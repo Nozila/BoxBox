@@ -1,22 +1,28 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: 8c778a7
-desk
-desk:mouse
-desk:mic
+alerts
+alerts:vazio pt
+alerts:lendo pt
+alerts:falha pt
+alerts:light pt
+alerts:pro pt
+alerts:w=900:h=620 pt
+advice
+advice:vazio pt
+advice:lendo pt
+advice:falha pt
+advice:light pt
+advice:pro pt
+advice:w=900:h=620 pt
+cams
+cams:vazio pt
+cams:falha pt
+cams:light pt
+cams:w=900:h=620 pt
+free pt
+free:light pt
+free:w=900:h=620 pt
+free:lendo pt
+free:falha pt
 desk:off pt
-desk:light pt
-desk:mic:light pt
-desk:mouse:edit pt
-desk:mouse:lua pt
-desk:mouse:asleep pt
-desk:mouse:none pt
-desk:mouse:falha pt
-desk:mic:lendo pt
-desk:mouse:light pt
-desk:mouse:w=900:h=620 pt
-desk:mic:w=900:h=620 pt
-desk:w=900:h=620 pt
-desk:mouse:x2 pt
-desk:w=1920:h=1040 pt
-settings:areas
-settings:links pt
+desk:mouse pt
