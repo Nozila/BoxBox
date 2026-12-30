@@ -16785,3 +16785,41 @@ Lendo as conversas…	Reading the conversations…
 Lendo as conversas	Reading the conversations
 Ficou pela metade	Left halfway
 Procurando também nas conversas antigas…	Also looking in the old conversations…
+Fora da lista, porque a Epic não diz se são jogos: 	Left out, because Epic does not say whether they are games: 
+Um programa pode ser jogo	One program may be a game
+ programas podem ser jogos	 programs may be games
+ é um jogo	 is a game
+Nenhum destes é jogo	None of these is a game
+Se a Battle.net pedir a conta, entre nela. Depois eu abro o jogo, sem você tocar em Jogar de novo.	If Battle.net asks for the account, sign in there. Then I open the game, without you pressing Play again.
+A Battle.net não terminou de abrir. Entre na sua conta nela e toque em Jogar de novo.	Battle.net did not finish opening. Sign in to your account there and press Play again.
+Pedi à Battle.net e o jogo não apareceu. Veja a janela dela: pode haver uma atualização ou um aviso esperando.	I asked Battle.net and the game did not appear. Look at its window: there may be an update or a notice waiting.
+Já pedi à Battle.net. Espere o jogo aparecer.	I already asked Battle.net. Wait for the game to appear.
+Leio os jogos de cada conta, as horas, os instalados e o que ficou pela metade.	I read the games of each account, the hours, the installed ones and what was left unfinished.
+Abro a página do jogo no programa do itch.io, e você desinstala nela. Antes, guardo uma cópia dos salvos que eu achar.	I open the game's page in the itch.io app, and you uninstall it there. Before that, I keep a copy of the saves I find.
+Abri no itch.io a página de 	I opened in itch.io the page of 
+. Desinstale nela.	. Uninstall it there.
+Leio os jogos da conta e os instalados. As horas não estão no disco.	I read the games of the account and the installed ones. The hours are not on the disk.
+Leio os instalados. A lista da conta fica cifrada, e as horas não estão no disco.	I read the installed ones. The list of the account is encrypted, and the hours are not on the disk.
+Há um jogo baixando sem a Steam. Pause em Downloads ou espere terminar.	A game is downloading without Steam. Pause it in Downloads or wait for it to finish.
+Feche primeiro o jogo que está aberto na Steam.	First close the game that is open in Steam.
+Fechando a Steam para abrir na conta 	Closing Steam to open it in the account 
+A Steam não fechou. Feche a janela dela e toque de novo.	Steam did not close. Close its window and press again.
+O Windows não deixou escolher a conta da Steam. Troque por ela mesma.	Windows did not allow choosing the Steam account. Switch it in Steam itself.
+A Steam está abrindo na conta 	Steam is opening in the account 
+. Se ela pedir a senha, digite só na janela dela.	. If it asks for the password, type it only in its own window.
+Não achei a Steam neste computador.	I did not find Steam on this computer.
+Já estou trocando a conta. Espere a Steam abrir.	I am already switching the account. Wait for Steam to open.
+A Steam está em outra conta	Steam is in another account
+A Steam está na conta 	Steam is in the account 
+. Quem jogou este foi 	. This one was played by 
+. Para trocar, toque em Jogar com esta, na lista de contas.	. To switch, press Play with this one, in the list of accounts.
+Em uso na Steam	In use in Steam
+Jogar com esta	Play with this one
+Abre a Steam nesta conta e depois o jogo. Ela passa a abrir nesta conta.	Opens Steam in this account and then the game. Steam will open in this account from now on.
+Fecha a Steam e abre nesta conta, e depois o jogo. Ela passa a abrir nesta conta, e o que estava baixando continua depois.	Closes Steam and opens it in this account, and then the game. Steam will open in this account from now on, and what was downloading continues later.
+Qual conta da Steam? 	Which Steam account? 
+Trocar a conta da Steam eu só faço com você aqui.	I only switch the Steam account with you here.
+Abrindo pela Steam…	Opening through Steam…
+ na conta 	 in the account 
+Procurando este jogo na loja dele.	Looking for this game in its store.
+Não achei o registro deste jogo na loja dele. Remova por ela mesma.	I did not find this game registered in its store. Remove it there.

@@ -9,8 +9,10 @@ namespace BoxBox
     /// a history and a place in the library, and keeps the AI of this computer waiting for it to close. Each store is asked in its own files.
     static class Arbiter
     {
-        /// The categories of Epic. 1 a game, -1 a program, an engine or an extra, 0 it does not say.
-        internal static int Epic(IEnumerable<string> paths) { bool other = false; foreach (string s in paths) { if (s == null) continue; string p = s.Trim().ToLowerInvariant(), top = p.Split('/')[0]; if (top == "games") return 1; if (top == "applications" || top == "software" || top == "engines" || top == "addons" || top == "digitalextras" || top == "plugins" || top == "assets" || top == "projects") other = true; } return other ? -1 : 0; }
+        /// The categories of Epic. 1 a game, -1 a program, an engine or an extra, 0 it does not say, Open it only says that it is something that opens, which it says of games and of programs.
+        internal const int Open = -2; internal static int Epic(IEnumerable<string> paths) { bool other = false, opens = false; foreach (string s in paths) { if (s == null) continue; string p = s.Trim().ToLowerInvariant(), top = p.Split('/')[0]; if (top == "games") return 1; if (top == "applications") opens = true; if (top == "software" || top == "engines" || top == "addons" || top == "digitalextras" || top == "plugins" || top == "assets" || top == "projects") other = true; } return other ? -1 : opens ? Open : 0; }
+        /// One that Epic only calls something that opens: its own folder answers. A disk that is away does not, and then nobody knows.
+        internal static int Settle(string folder, string exe) { if (!Directory.Exists(folder)) return 0; string at = exe == null ? Installed.Biggest(folder) : Path.Combine(folder, exe); return Plays(at ?? folder, folder) ? 1 : -1; }
 
         // ---- GOG
         /// The sheet GOG leaves beside each game. inside: the program, from the folder of the sheet. 1 it plays, -1 it is there for something else, like settings or a manual, 0 it is not in the sheet. An extra of a game says nothing.
@@ -26,7 +28,7 @@ namespace BoxBox
         }
 
         // ---- a folder called Games, or Jogos
-        static readonly Regex Files = new Regex(@"^(?:UnityPlayer\.dll|GameAssembly\.dll|globalgamemanagers|mainData|bink2?w(?:32|64)\.dll|fmod(?:ex|studio)?L?(?:64)?\.dll|data\.win|nvngx_dlssg?\.dll|sl\.interposer\.dll|libxess\.dll|oo2core_\d+_win64\.dll|PhysX\w*\.dll|(?:MonoGame\.Framework|FNA|Microsoft\.Xna\.Framework(?:\.Game)?|love)\.dll|.+-Win(?:64|32|GDK)-Shipping\.exe|goggame-\d+\.info|MicrosoftGame\.config|.+\.(?:rgss3a|rgss2a|rgssad|pck|rpa|bsa|ba2|vpk|wad|forge))$", RegexOptions.IgnoreCase), Dirs = new Regex(@"^(?:EasyAntiCheat|BattlEye|MonoBleedingEdge|Paks)$", RegexOptions.IgnoreCase);
+        static readonly Regex Files = new Regex(@"^(?:UnityPlayer\.dll|GameAssembly\.dll|globalgamemanagers|mainData|bink2?w(?:32|64)\.dll|fmod(?:ex|studio)?L?(?:64)?\.dll|data\.win|nvngx_dlssg?\.dll|sl\.interposer\.dll|libxess\.dll|oo2core_\d+_win64\.dll|PhysX\w*\.dll|(?:MonoGame\.Framework|FNA|Microsoft\.Xna\.Framework(?:\.Game)?|love)\.dll|.+-Win(?:64|32|GDK)-Shipping\.exe|EOSSDK-Win(?:64|32)-Shipping\.dll|Galaxy(?:64)?\.dll|RGSS\w+\.dll|audiogroup\d+\.dat|acsetup\.cfg|rpg_core\.js|rmmz_core\.js|c3runtime\.js|goggame-\d+\.info|MicrosoftGame\.config|.+\.(?:rgss3a|rgss2a|rgssad|pck|rpa|bsa|ba2|vpk|wad|forge|love))$", RegexOptions.IgnoreCase), Dirs = new Regex(@"^(?:EasyAntiCheat|BattlEye|MonoBleedingEdge|Paks|renpy)$", RegexOptions.IgnoreCase);
         /// What only an engine of games, or a protection against cheats, leaves in a folder. Not deep: what matters is near the top.
         internal static bool Signs(string root)
         {
@@ -43,8 +45,9 @@ namespace BoxBox
             }
             catch (IOException) { } return l;
         }
-        /// It draws in three dimensions and listens to a controller: a player of videos does the first, a tool for controllers the second.
-        internal static bool Draws(List<string> needs) { return needs.Exists(delegate(string n) { return Regex.IsMatch(n, @"^(?:d3d\d+|dxgi|ddraw|opengl32|vulkan-1)\.dll$"); }) && needs.Exists(delegate(string n) { return Regex.IsMatch(n, @"^(?:xinput\w*|dinput8?|gameinput)\.dll$"); }); }
+        /// It draws in three dimensions and listens to a controller: a player of videos does the first, a tool for controllers the second. A small game may do neither by itself:
+        /// (the library of Steam is no sign: tools sold there bring it too) it asks for one of the libraries made for small games, which a player of videos also uses, together with the ones that open a film.
+        internal static bool Draws(List<string> needs) { return needs.Exists(delegate(string n) { return Regex.IsMatch(n, @"^(?:sdl[23]?|sfml-(?:graphics|window)[\w\-]*|(?:lib)?raylib|allegro[\w.\-]*|glfw3|d3d8|d3drm|dplayx?|galaxy(?:64)?|eossdk-win(?:64|32)-shipping)\.dll$"); }) && !needs.Exists(delegate(string n) { return Regex.IsMatch(n, @"^(?:avcodec|avformat|avutil|swscale|libvlc|mfplat)[\w\-]*\.dll$"); }) || needs.Exists(delegate(string n) { return Regex.IsMatch(n, @"^(?:d3d\d+|dxgi|ddraw|opengl32|vulkan-1)\.dll$"); }) && needs.Exists(delegate(string n) { return Regex.IsMatch(n, @"^(?:xinput\w*|dinput8?|gameinput)\.dll$"); }); }
         static readonly Dictionary<string, DateTime> dull = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
         /// root: the folder of this one inside Games, null when it is loose there. A disk that is away cannot be looked at, and what was known about it stays.
         internal static bool Plays(string path, string root)

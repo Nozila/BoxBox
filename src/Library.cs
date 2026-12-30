@@ -79,7 +79,7 @@ namespace BoxBox
             else if (Helper(exe) || Tool(path) || !Has(added, exe) && (Program(path) || Never.Contains(Path.GetFileNameWithoutExtension(path)) && path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) < 0)) return null;
             else
             {
-                f = FromSteam(path) ?? FromEpic(path) ?? FromFolder(path);
+                f = FromSteam(path) ?? FromEpic(path) ?? FromItch(path) ?? FromFolder(path);
                 if (f == null && (Has(added, exe) || Windows(path))) f = Guess(path); string own; if (f == null && path.IndexOf(@"\windows\", StringComparison.OrdinalIgnoreCase) < 0 && Arbiter.Gog(path, out own) > 0 && own != null) f = new Found(Clean(own), "GOG"); // these come last: a game that already has a history keeps its name
             }
             if (f != null) { f.Part = PartOf(path); if (File.Exists(path)) lock (cache) cache[path] = f; /* a disk that is away may come back with something else to say */ } return f;
@@ -88,7 +88,7 @@ namespace BoxBox
         /// A program that came from a store and that the store itself does not call a game, like one that sets up a controller: taken for a game, it kept the AI of this computer waiting for it to close.
         internal static bool Program(string path)
         {
-            if (string.IsNullOrEmpty(path)) return false; path = Haul.Home(path); bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0) { Found f = FromSteam(path); other = f != null && Other_(Kind(f.App)); } else { EpicHall.One x = EpicHall.Of(path, EpicHall.All()); string own; other = x != null ? x.Kind < 0 : Regex.IsMatch(path, @"\\Epic Games\\(?:UE_[\d.]+|Launcher|DirectXRedist)\\", RegexOptions.IgnoreCase) || Arbiter.Gog(path, out own) < 0; } lock (cache) beside[path] = other; return other;
+            if (string.IsNullOrEmpty(path)) return false; path = Haul.Home(path); bool other; lock (cache) if (beside.TryGetValue(path, out other)) return other; if (path.IndexOf(@"\steamapps\common\", StringComparison.OrdinalIgnoreCase) >= 0) { Found f = FromSteam(path); other = f != null && Other_(Kind(f.App)); } else { EpicHall.One x = EpicHall.Of(path, EpicHall.All()); string own; other = x != null ? x.Kind < 0 : Regex.IsMatch(path, @"\\Epic Games\\(?:UE_[\d.]+|Launcher|DirectXRedist)\\", RegexOptions.IgnoreCase) || Arbiter.Gog(path, out own) < 0; ItchHall.One i = ItchHall.Of(path, ItchHall.All()); if (i != null) other = i.Tool; } lock (cache) beside[path] = other; return other;
         }
         static readonly Dictionary<string, string> kinds = new Dictionary<string, string>();
         /// What Steam says that a number is. Its files are big, so each answer is kept.
@@ -132,6 +132,7 @@ namespace BoxBox
         {
             EpicHall.One x = EpicHall.Of(path, EpicHall.All()); return x == null || x.Kind < 0 ? null : new Found(x.Name, "Epic");
         }
+        static Found FromItch(string path) { ItchHall.One x = ItchHall.Of(path, ItchHall.All()); return x == null || x.Tool ? null : new Found(x.Name, ItchHall.Store); }
         static Found FromFolder(string path)
         {
             string p = path.ToLowerInvariant(); foreach (string f in Folders) { int at = p.IndexOf(f); if (at < 0) continue; if (f == @"\games\" || f == @"\jogos\") { int end = path.IndexOf('\\', at + f.Length); if (!Arbiter.Plays(path, end < 0 ? null : path.Substring(0, end))) return null; } /* anybody makes a folder with this name, and puts anything there */ else if (f == @"\xboxgames\") { int end = p.IndexOf(@"\content\", at); if (end > 0 && Directory.Exists(path.Substring(0, end)) && !File.Exists(path.Substring(0, end) + @"\Content\MicrosoftGame.config")) return null; } string n = NvCatalog.Name(path); if (n != null) return new Found(Clean(n), "NVIDIA"); string rest = path.Substring(at + f.Length); int cut = rest.IndexOf('\\'); return cut > 0 ? new Found(Clean(rest.Substring(0, cut)), "pasta") : Guess(path); } return null;
