@@ -23,6 +23,7 @@ pub const TABLE: &[(&str, &str, &[Field])] = &[
     ("arquivos", "Procura arquivos pelo nome, mostra o que ocupa espaço ou organiza uma pasta na hora. Nada é apagado e dá para desfazer.", &[("acao", true, "procurar, espaco ou organizar"), ("nome", false, "palavras do nome do arquivo"), ("pasta", false, "downloads, área de trabalho, documentos, imagens, vídeos ou músicas"), ("por", false, "tipo ou mes")]),
     ("mexer_em_arquivos", "Move, copia, muda o nome ou manda para a Lixeira arquivos que a pessoa citou. Mover, copiar e renomear acontece na hora e dá para desfazer; para a Lixeira ela vê a lista e decide.", &[("acao", true, "mover, copiar, renomear ou lixeira"), ("nomes", true, "nome ou caminho de cada arquivo, separados por |"), ("para", false, "a pasta de destino, como Documentos/Notas, ou o nome novo")]),
     ("ler_arquivo", "Lê o que está escrito em um arquivo da pessoa: texto, Word, Excel, PowerPoint ou PDF.", &[("nome", true, "nome ou caminho, como aparece em arquivos")]),
+    ("editar_planilha", "Escreve em uma planilha .xlsx ou .csv que a pessoa já tem: linhas novas no fim ou o valor de células. Não apaga contas e dá para desfazer. Leia com ler_arquivo antes, para acertar as colunas.", &[("nome", true, "nome ou caminho do arquivo"), ("acao", true, "acrescentar ou trocar"), ("conteudo", true, "para acrescentar, uma linha por linha da tabela, colunas separadas por ponto e vírgula, na ordem das que já existem. Para trocar, uma célula por linha, como B3; 120,50"), ("aba", false, "nome da aba, vazio para a primeira")]),
     ("criar_documento", "Cria um arquivo novo em Documentos. Nunca muda um que já existe. Escreva o conteúdo completo, pronto para usar.", &[("tipo", true, "docx, xlsx, csv ou txt"), ("nome", true, "nome curto do arquivo"), ("conteudo", true, "o texto inteiro. Em docx: # título, ## subtítulo, - item e **negrito**. Em xlsx e csv: uma linha por linha da tabela, colunas separadas por ponto e vírgula, a primeira com os nomes")]),
     ("guardar_memoria", "Guarda algo duradouro sobre a pessoa.", &[("texto", true, "frase curta e completa, em terceira pessoa")]),
     ("atualizar_memoria", "Troca uma memória que mudou.", &[("antiga", true, "parte do texto antigo"), ("nova", true, "o texto novo inteiro")]),
@@ -53,7 +54,6 @@ pub const ELSEWHERE: &[(&str, &str)] = &[
     ("dividir_em_partes", "dividir um pedido em partes"),
     ("receitas", "as receitas"),
     ("importar_receita", "guardar receitas"),
-    ("editar_planilha", "escrever em uma planilha que já existe"),
     ("terminal", "rodar comandos"),
     ("ajustar_box_box", "mudar os ajustes do Box Box"),
 ];
@@ -72,7 +72,7 @@ pub fn listed(windows: bool) -> String {
         }
         s += if fields.is_empty() { "" } else { "." };
     }
-    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, receitas, mudar planilha pronta, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
+    s + "\nIsto não existe aqui, " + if windows { "só no programa com janela" } else { "só no Box Box para Windows" } + ": jogos das lojas, casa inteligente, câmeras, e-mail, tarefas que se repetem, metas, receitas, comandos do terminal, ajustes do Box Box. Se pedirem, diga isso em uma frase."
 }
 
 /// The answer to a call of something that this one does not have. None: it has it, or nobody does.

@@ -4,6 +4,7 @@ use crate::drawer::{self, Drawer};
 use crate::home;
 use crate::web::Web;
 use boxbox_agente::agent::Stop;
+use boxbox_agente::cells;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::diary::Diary;
 use boxbox_agente::facts::{days, days_at, place, place_at, rate, rate_at, Decimal, NO_RATE, NO_SKY};
@@ -12,7 +13,7 @@ use boxbox_agente::gifts;
 use boxbox_agente::kit::{Found, House};
 use boxbox_agente::lang::t;
 use boxbox_agente::page;
-use boxbox_agente::shelf::{order, Files};
+use boxbox_agente::shelf::{data, order, Files};
 use boxbox_agente::tr;
 
 /// How much of a page is given at once.
@@ -51,6 +52,9 @@ impl Errands<'_> {
     /// What waited for a yes, and got it.
     pub fn goes(&self, wish: &Json) -> String {
         let (tool, files, goal) = order(wish);
+        if tool == cells::OP {
+            return self.shift(&tool, &data(wish));
+        }
         self.with(|d| d.shift(&tool, &files, &goal, self.now))
     }
 }
@@ -121,7 +125,14 @@ impl House for Errands<'_> {
         self.drawer.ok_or_else(|| t(NOWHERE))?.order(what, names, to)
     }
 
+    fn sheet(&self, name: &str, tab: &str, what: &str, text: &str) -> Result<(Json, String), String> {
+        self.drawer.ok_or_else(|| t(NOWHERE))?.sheet(name, tab, what, text)
+    }
+
     fn shift(&self, tool: &str, data: &Json) -> String {
+        if tool == cells::OP {
+            return self.with(|d| d.write(data, self.now));
+        }
         let files: Vec<String> = data.get("arquivos").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect();
         self.with(|d| d.shift(tool, &files, &data.text("destino"), self.now))
     }

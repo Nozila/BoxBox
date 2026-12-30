@@ -1,6 +1,7 @@
 //! The AI that talks and uses tools: `Kit` of src/Kit.cs and `Work` of src/Ai.cs. What it asks for goes through here, that says no to
 //! what is only of the person to say, and to what a page or a file could have asked for. What touches the disk or the internet is of
 //! [`House`].
+use crate::cells;
 use crate::chat::{self, claims, correct, elsewhere as other_calendar, events, events_say, jot, learn, long, promise, room, schedule, spoken, underway, writing, LATE, NOTHING};
 use crate::clock::{next, say, when, Moment};
 use crate::diary::{amount, is, number, said, text, time, Diary};
@@ -57,6 +58,8 @@ pub trait House {
     fn make(&self, kind: &str, name: &str, text: &str) -> Result<String, String>;
     /// What would be done with these files: the tool, its data and the question. An error is why not.
     fn order(&self, what: &str, names: &str, to: &str) -> Result<(&'static str, Json, String), String>;
+    /// What would be written in a spreadsheet: the data and the question.
+    fn sheet(&self, name: &str, tab: &str, what: &str, text: &str) -> Result<(Json, String), String>;
     fn shift(&self, tool: &str, data: &Json) -> String;
 }
 
@@ -137,7 +140,7 @@ fn label(tool: &str) -> &'static str {
         "jogos_gratis" => "Perguntando às lojas…",
         "clima" => "Olhando o tempo…",
         "cotacao" => "Vendo a cotação…",
-        "arquivos" | "ler_arquivo" | "mexer_em_arquivos" => "Olhando seus arquivos…",
+        "arquivos" | "ler_arquivo" | "mexer_em_arquivos" | "editar_planilha" => "Olhando seus arquivos…",
         "criar_documento" => "Escrevendo o arquivo…",
         "computador" => "Olhando o computador…",
         "ver_agenda" | "procurar_na_agenda" | "criar_compromisso" => "Olhando a agenda…",
@@ -335,6 +338,7 @@ impl<'a> Kit<'a> {
                 house.files(&shelf::Files::Find(s(g, "nome")))
             }
             "mexer_em_arquivos" => self.shift(g),
+            "editar_planilha" => self.sheet(g),
             "ler_arquivo" => {
                 if self.outside.get() {
                     return none(ASKED);
@@ -417,7 +421,7 @@ impl<'a> Kit<'a> {
     }
 
     fn shift(&mut self, g: &Json) -> String {
-        let (tool, data, mut ask) = match self.house.order(&s(g, "acao"), &s(g, "nomes"), &s(g, "para")) {
+        let (tool, data, ask) = match self.house.order(&s(g, "acao"), &s(g, "nomes"), &s(g, "para")) {
             Ok(o) => o,
             Err(why) => return why,
         };
@@ -425,6 +429,23 @@ impl<'a> Kit<'a> {
             let says = self.house.shift(tool, &data);
             return self.did(Ok(says));
         }
+        self.wait(tool, &data, ask, "a lista inteira")
+    }
+
+    fn sheet(&mut self, g: &Json) -> String {
+        let (data, ask) = match self.house.sheet(&s(g, "nome"), &s(g, "aba"), &s(g, "acao"), &s(g, "conteudo")) {
+            Ok(o) => o,
+            Err(why) => return why,
+        };
+        if !self.closed.get() && !self.outside.get() && cells::meant(self.request) {
+            let says = self.house.shift(cells::OP, &data);
+            return self.did(Ok(says));
+        }
+        self.wait(cells::OP, &data, ask, "o que muda")
+    }
+
+    /// Puts the question to the person, one at a time.
+    fn wait(&mut self, tool: &str, data: &Json, mut ask: String, sees: &str) -> String {
         if self.waiting.is_some() {
             return "Já há um pedido esperando a resposta da pessoa. Um de cada vez.".to_owned();
         }
@@ -432,7 +453,7 @@ impl<'a> Kit<'a> {
             ask += &t("\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.");
         }
         let kept = self.house.edit(&mut |d| {
-            shelf::waits(d, tool, &data, &ask, self.now);
+            shelf::waits(d, tool, data, &ask, self.now);
             String::new()
         });
         // What is not written cannot be answered later.
@@ -440,7 +461,7 @@ impl<'a> Kit<'a> {
             return why;
         }
         self.waiting = Some(ask);
-        "Esperando o sim da pessoa. Ela já vai ver a lista inteira; não faça mais nada.".to_owned()
+        format!("Esperando o sim da pessoa. Ela já vai ver {sees}; não faça mais nada.")
     }
 
     fn money(&mut self, g: &Json) -> String {

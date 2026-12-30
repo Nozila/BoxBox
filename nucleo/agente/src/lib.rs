@@ -10,6 +10,7 @@ pub mod artist;
 pub mod bill;
 pub mod canvas;
 pub mod carry;
+pub mod cells;
 pub mod chat;
 pub mod checks;
 pub mod clock;

@@ -1124,6 +1124,9 @@ impl kit::House for Alone {
     fn gifts(&self) -> String {
         String::new()
     }
+    fn sheet(&self, _: &str, _: &str, _: &str, _: &str) -> Result<(Json, String), String> {
+        Err(String::new())
+    }
     fn page(&self, _: &str) -> String {
         "Loja\nPreços".to_owned()
     }

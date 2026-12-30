@@ -440,12 +440,24 @@ mod tests {
         talk("e o de amanhã, que horas começa?", 956, &["buscar_na_web {\"pergunta\": \"outro\"}", "Não sei."]);
         assert!(asked.borrow()[1].contains("chame usar_computador"));
         let r = talk("o que diz a aula, e o que há de novo nisso?", 958, &["ler_arquivo {\"nome\": \"aula\"}", "buscar_na_web {\"pergunta\": \"o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, o que há de novo sobre isto aqui, \"}", "buscar_na_web {\"pergunta\": \"outro\"}", "Pouco."]);
-        assert!(r == "Pouco." && asked.borrow()[2].contains("só aceita perguntas curtas") && !asked.borrow()[3].contains("chame usar_computador"));
+        assert!(r == "Pouco." && asked.borrow()[2].contains("só aceita perguntas curtas") && !asked.borrow()[3].contains("procura no navegador"));
+        // A spreadsheet that is there: at once when the person asked, and after a yes when only the AI wanted it or a file was read first.
+        let class = folder.join("Documents").join("turma.csv");
+        std::fs::write(&class, "nome;cidade\nAna;Natal\n").expect("written");
+        let add = "editar_planilha {\"nome\": \"turma.csv\", \"acao\": \"acrescentar\", \"conteudo\": \"Bia;Itu\"}";
+        let has = |n: usize| std::fs::read_to_string(&class).is_ok_and(|s| s.matches("Bia;Itu\n").count() == n);
+        assert!(talk("acrescenta a Bia, de Itu, na planilha da turma", 959, &[add, "Acrescentei."]) == "Acrescentei." && has(1));
+        let r = talk("como está a turma?", 1500, &[add]);
+        assert!(r.starts_with("Posso escrever na planilha turma.csv?\n• Bia | Itu\n") && has(1), "{r}");
+        assert_eq!((talk("pode fazer", 1510, &[]), has(2)), ("Acrescentei 1 linha em turma.csv. Para voltar, diga “desfaz os arquivos”.".to_owned(), true));
+        let r = talk("lê a turma e acrescenta a Bia, de Itu", 1520, &["ler_arquivo {\"nome\": \"turma\"}", add]);
+        assert!(r.contains("depois de eu ler algo de fora") && has(2) && talk("não", 1530, &[]) == "Certo, não fiz.", "{r}");
+        assert!(talk("desfaz os arquivos", 1540, &[]).starts_with("Voltei a planilha como estava") && has(1));
         // It goes around in circles: it is stopped, and what was done is what is told.
-        let r = talk("me ajuda a lembrar do leite", 960, &["anotar {\"texto\": \"leite\"}"; 9]);
+        let r = talk("me ajuda a lembrar do leite", 1600, &["anotar {\"texto\": \"leite\"}"; 9]);
         assert_eq!((r.as_str(), t.book.read().map(|d| d.write().matches("\"Leite\"").count())), ("Anotado: leite.", Ok(1)));
         // Files that are put in order without any AI.
-        assert!(talk("acha o arquivo aula", 970, &[]).starts_with("Achei:\n• Documents") && talk("volta isso", 975, &["Voltar o quê?"]) == "Voltar o quê?");
+        assert!(talk("acha o arquivo aula", 1610, &[]).starts_with("Achei:\n• Documents") && talk("volta isso", 1615, &["Voltar o quê?"]) == "Voltar o quê?");
         let _ = std::fs::remove_dir_all(folder);
     }
 

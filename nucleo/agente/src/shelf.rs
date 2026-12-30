@@ -157,9 +157,14 @@ pub fn answered(what: &str, d: &mut Diary, now: Moment) -> Option<Reply> {
     })
 }
 
+/// What the order was given with.
+pub fn data(wish: &Json) -> Json {
+    Json::read(said(wish, "Data")).unwrap_or(Json::Null)
+}
+
 /// The files of the order, and where they go.
 pub fn order(wish: &Json) -> (String, Vec<String>, String) {
-    let data = Json::read(said(wish, "Data")).unwrap_or(Json::Null);
+    let data = data(wish);
     let files = data.get("arquivos").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect();
     (said(wish, "Tool").to_owned(), files, said(&data, "destino").to_owned())
 }

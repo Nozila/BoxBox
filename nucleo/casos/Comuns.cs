@@ -237,6 +237,7 @@ namespace BoxBox
                         return string.Join(" ¦ ", o.ToArray()) + " # " + Dump_(d);
                     }
                 case "disco": return Disk_(a(0), a(1));
+                case "disco planilha": return Sheet_(a(0), a(1), a(2));
                 case "diz que fez": return Brain.Claims(a(0)) ? "sim" : "não";
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
                 case "toca":
@@ -311,6 +312,20 @@ namespace BoxBox
                 List<string> left = new List<string>(); foreach (string f in Directory.GetFiles(root, "*", SearchOption.AllDirectories)) if (!f.Contains("\\lista\\")) left.Add(same(f)); left.Sort(StringComparer.Ordinal); return string.Join(" ¦ ", o.ToArray()) + " # " + string.Join(", ", left.ToArray());
             }
             finally { Drawer.Fake = was; Drawer.Folder = kept; Shift.Bin = bin; Directory.Delete(root, true); }
+        }
+
+        /// A spreadsheet of a person that does not exist, what is asked of it, and what is left in it. "xlsx" is made from the table; ".csv" is that very text.
+        static string Sheet_(string kind, string table, string asked)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "boxbox-planilha-" + Guid.NewGuid().ToString("N")), was = Drawer.Fake, kept = Drawer.Folder, docs = Path.Combine(root, "Documents"), f = Path.Combine(docs, "contas." + kind); DateTime now = DateTime.Now; try
+            {
+                Directory.CreateDirectory(docs); Drawer.Fake = root; Drawer.Folder = Path.Combine(root, "lista"); Directory.CreateDirectory(Drawer.Folder); if (kind == "csv") File.WriteAllText(f, table, new System.Text.UTF8Encoding(false)); else File.WriteAllBytes(f, Papers.Sheet(table)); List<string> o = new List<string>(); foreach (string x in asked.Split('¦'))
+                {
+                    string s = x.Trim(' '); if (s == "desfaz") { o.Add(Drawer.Undo(null)); continue; } int i = s.IndexOf('='); string[] how = s.Substring(0, i).Split('@'); string say; Wish w = Cells.Order("contas." + kind, how.Length > 1 ? how[1] : "", how[0], s.Substring(i + 1), now, out say); o.Add(say); if (w != null) o.Add(Shift.Do(w, now)); now = now.AddSeconds(1);
+                }
+                return (string.Join(" ¦ ", o.ToArray()) + " # " + (kind == "csv" ? File.ReadAllText(f) : Papers.Read(f, 5000))).Replace("\n", " / ");
+            }
+            finally { Drawer.Fake = was; Drawer.Folder = kept; Directory.Delete(root, true); }
         }
 
         /// Each game with what is known of it. null: that is not a list.

@@ -1,3 +1,23 @@
+Posso escrever na planilha 	Can I edit the spreadsheet 
+\n… e mais 	\n… and 
+\nPara fazer, diga “pode fazer”.	\nTo do it, say “go ahead”.
+Troquei 1 célula em 	I changed 1 cell in 
+Troquei 	I changed 
+ células em 	 cells in 
+Acrescentei 1 linha em 	I added 1 row to 
+Acrescentei 	I added 
+ linhas em 	 rows to 
+. Para voltar, diga “desfaz os arquivos”.	. To undo it, say “undo the files”.
+, aba 	, tab 
+ fica fora da tabela.	 is outside the table.
+vazia	empty
+Esse texto tem letras que o arquivo não aceita.	That text has characters the file can't hold.
+ (a primeira)	 (the first one)
+Essa aba está protegida, então não escrevo nela.	That tab is protected, so I won't edit it.
+ é uma conta da planilha. Não escrevo por cima de contas.	 is a formula. I don't overwrite formulas.
+A última linha tem uma conta, que parece ser o total. Não escrevo embaixo dela: diga em que célula colocar.	The last row has a formula that looks like the total. I won't write below it: tell me which cell to use.
+Não cabe mais nada nessa aba.	Nothing else fits in that tab.
+Não entendi o formato dessa planilha, então não mexi nela.	I couldn't make sense of that spreadsheet's format, so I left it alone.
 Por nada.	You're welcome.
 alarme	alarm
 Sim. 	Yes. 
@@ -158,8 +178,6 @@ Posso mover para 	May I move to
 Posso copiar para 	May I copy to 
 Posso mudar o nome para 	May I change the name to 
 Posso mandar para a Lixeira?	May I send this to the Recycle Bin?
-\n… e mais 	\n… and 
-\nPara fazer, diga “pode fazer”.	\nTo do it, say “go ahead”.
 “desfaz os arquivos”	“undo the files”
 Esse pedido já passou da hora. Peça de novo, que eu mostro como vou fazer.	This request has expired. Ask again and I'll show how I'll do it.
 % de	% of
@@ -208,6 +226,10 @@ Copiei 	I copied
 O arquivo agora se chama 	The file is now called 
  ficaram de fora: em uso ou já não estavam lá.	 left out: in use or no longer there.
  Dá para restaurar por lá.	 You can restore them from there.
+Só escrevo em planilhas .xlsx e .csv.	I can only edit .xlsx and .csv spreadsheets.
+Não achei mais a planilha para voltar.	I can't find the spreadsheet to restore it.
+ já mudou depois disso, então não voltei nada, para não perder o que é novo.	 has changed since then, so I didn't restore it, to keep the new changes.
+Voltei a planilha como estava: 	I put the spreadsheet back as it was: 
 Em 	In 
  há 	 has 
 . Eu separaria assim: 	. I'd sort them like this: 
@@ -219,6 +241,8 @@ Esse arquivo parece guardar senhas ou chaves, então não leio.	This file seems 
 O Windows não deixou gravar em Documentos.	Windows didn't let me save in Documents.
 Não consegui gravar o arquivo. O disco pode estar cheio.	I couldn't save the file. The disk may be full.
 Criei 	I created 
+Essa planilha é grande demais para eu escrever nela.	That spreadsheet is too large for me to edit.
+A planilha está aberta em outro programa. Feche e peça de novo.	The spreadsheet is open in another program. Close it and ask again.
  e mais 	 and 
  pastas	 more folders
 Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.	I only handle files in Downloads, Desktop, Documents, Pictures, Videos and Music.
@@ -292,10 +316,11 @@ A IA não respondeu nada. Pergunte de novo.	The AI didn't answer anything. Ask a
 “pode fazer”	“go ahead”
 Essa pergunta é do programa com janela. Responda por lá, que é ele que faz.	That question came from the app with windows. Answer it there, since that's what does it.
 Esse arquivo está escondido. Eu não mexo.	That file is hidden. I don't touch it.
-A última mudança foi dentro de uma planilha, e quem desfaz essa é o programa com janela.	The last change was inside a spreadsheet, and only the app with windows can undo that one.
+A última mudança foi feita por outra versão do Box Box, e é ela que desfaz.	The last change was made by another version of Box Box, and that is the one that undoes it.
 O sistema não deixou gravar em Documentos.	The system didn't allow saving to Documents.
  em Documentos, pasta Box Box.	 in Documents, Box Box folder.
 Já há arquivos demais com esse nome. Escolha outro.	There are already too many files with that name. Choose another.
+O sistema não deixou mexer nessa planilha.	The system didn't let me touch that spreadsheet.
  está em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 is in use or the system didn't allow the change. Close it and say “undo the files” again.
  estão em uso ou o sistema não deixou mexer. Feche e diga de novo “desfaz os arquivos”.	 are in use or the system didn't allow the change. Close them and say “undo the files” again.
 Não mexi em nenhum: estão em uso, mudaram de lugar ou o sistema não deixou.	I didn't touch any of them: they're in use, have moved, or the system didn't allow it.

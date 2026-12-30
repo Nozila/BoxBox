@@ -1,7 +1,7 @@
 //! New documents out of plain text: `Papers.Make` of the C#. Word and Excel files are small packages of texts, written here without
 //! packing them, and what is left is text as it is.
 use crate::picture::crc;
-use boxbox_agente::clock::Moment;
+use boxbox_agente::cells::{cell, day, number, rows};
 use std::fmt::Write;
 
 /// The kinds that are made here, by what they are called.
@@ -109,81 +109,6 @@ fn docx(text: &str) -> Vec<u8> {
     ])
 }
 
-/// The cells of each line. Between quotes, a separator is a letter like any other.
-fn rows(text: &str) -> Vec<Vec<String>> {
-    // A line of only marks is the ruler of a table.
-    let ruler = |l: &str| l.chars().all(|c| c.is_whitespace() || matches!(c, '|' | ':' | '-'));
-    let by = ['\t', ';', '|'].into_iter().find(|c| text.contains(*c));
-    let l: Vec<&str> = text.split('\n').map(|l| if by == Some('|') { l.trim().trim_matches('|') } else { l.trim() }).filter(|l| !ruler(l)).collect();
-    let by = by.unwrap_or(if l.iter().all(|l| l.contains(',')) { ',' } else { ';' });
-    let cells = |l: &&str| {
-        let (mut o, mut now, mut inside, mut c) = (Vec::new(), String::new(), false, l.chars().peekable());
-        while let Some(x) = c.next() {
-            match x {
-                '"' if inside && c.peek() == Some(&'"') => {
-                    c.next();
-                    now.push('"');
-                }
-                '"' if inside || now.trim().is_empty() => inside = !inside,
-                x if x == by && !inside => o.push(std::mem::take(&mut now).trim().to_owned()),
-                x => now.push(x),
-            }
-        }
-        o.push(now.trim().to_owned());
-        o
-    };
-    l.iter().map(cells).collect()
-}
-
-/// "A1", "AB3".
-fn cell(mut x: usize, y: usize) -> String {
-    let mut s = String::new();
-    loop {
-        s.insert(0, char::from(b'A' + (x % 26) as u8));
-        if x < 26 {
-            return format!("{s}{y}");
-        }
-        x = x / 26 - 1;
-    }
-}
-
-/// The number that a cell is, as it is written in the file, and how it is shown: 2 is money and 3 is a percentage. A code that begins
-/// with zero, or a long one, is a text.
-fn number(v: &str) -> Option<(f64, u8)> {
-    let (v, money) = v.strip_prefix("R$").map_or((v, false), |r| (r.strip_prefix(' ').unwrap_or(r), true));
-    let (v, share) = v.strip_suffix('%').map_or((v, false), |r| (r.strip_suffix(' ').unwrap_or(r), true));
-    let bare = v.strip_prefix('-').unwrap_or(v);
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    if v.len() > 15 || bare.len() > 1 && bare.starts_with('0') && bare.as_bytes()[1].is_ascii_digit() {
-        return None;
-    }
-    let (whole, after) = bare.split_once(',').map_or((bare, None), |(w, a)| (w, Some(a)));
-    let l: Vec<&str> = whole.split('.').collect();
-    let thousands = l.len() > 1 && l[0].len() < 4 && l[1..].iter().all(|p| p.len() == 3);
-    let n = if after.is_none_or(digits) && l.iter().all(|p| digits(p)) && (l.len() == 1 || thousands) {
-        format!("{}.{}", l.concat(), after.unwrap_or("0"))
-    } else if after.is_none() && l.len() == 2 && l.iter().all(|p| digits(p)) {
-        whole.to_owned()
-    } else {
-        return None;
-    };
-    let n: f64 = n.parse().ok()?;
-    let n = if v.starts_with('-') { -n } else { n };
-    Some(if share { (n / 100.0, 3) } else { (n, if money { 2 } else { 0 }) })
-}
-
-/// "30/12/2026", as the days that a sheet counts.
-fn day(v: &str) -> Option<i64> {
-    let p: Vec<&str> = v.split('/').collect();
-    let [d, m, y] = p[..] else { return None };
-    if (d.len(), m.len(), y.len()) != (2, 2, 4) {
-        return None;
-    }
-    let n = |s: &str| s.bytes().all(|b| b.is_ascii_digit()).then(|| s.parse::<i64>().ok()).flatten();
-    let at = Moment::new(n(y).filter(|y| *y > 1900)?, n(m)?, n(d)?, 0, 0)?;
-    Some((at.seconds() - Moment::new(1899, 12, 30, 0, 0)?.seconds()) / 86_400)
-}
-
 fn xlsx(text: &str) -> Vec<u8> {
     const MAIN: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     let rows = rows(text);
@@ -222,20 +147,4 @@ fn xlsx(text: &str) -> Vec<u8> {
         ("xl/styles.xml", format!("<styleSheet xmlns=\"{MAIN}\"><numFmts count=\"1\"><numFmt numFmtId=\"164\" formatCode=\"&quot;R$&quot;\\ #,##0.00\"/></numFmts><fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Calibri\"/></font><font><b/><sz val=\"11\"/><name val=\"Calibri\"/></font></fonts><fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills><borders count=\"1\"><border/></borders><cellStyleXfs count=\"1\"><xf/></cellStyleXfs><cellXfs count=\"5\">{forms}</cellXfs></styleSheet>")),
         ("xl/worksheets/sheet1.xml", b),
     ])
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_cell_is_a_number_a_day_or_a_text() {
-        assert_eq!((number("R$ 1.234,50"), number("12%"), number("-3"), number("2.5")), (Some((1234.5, 2)), Some((0.12, 3)), Some((-3.0, 0)), Some((2.5, 0))));
-        assert_eq!((number("0123"), number("1.23.4"), number("Ana"), number(""), number("1234567890123456"), number("0,5")), (None, None, None, None, None, Some((0.5, 0))));
-        assert_eq!((day("30/12/2026"), day("31/02/2026"), day("1/2/2026"), day("aa/bb/cccc")), (Some(46_386), None, None, None));
-        assert_eq!((cell(0, 1), cell(25, 2), cell(26, 3), cell(701, 4), cell(702, 5)), ("A1".into(), "Z2".into(), "AA3".into(), "ZZ4".into(), "AAA5".into()));
-        assert_eq!(rows("nome;nota\n\"Ana; Lia\";\"diz \"\"oi\"\"\"\n\n"), [["nome", "nota"], ["Ana; Lia", "diz \"oi\""]]);
-        assert_eq!(rows("a,b\n1,2"), [["a", "b"], ["1", "2"]]);
-        assert_eq!(rows("| a | b |\n|---|:-:|\n| 1 | 2,5 |"), [["a", "b"], ["1", "2,5"]]);
-    }
 }

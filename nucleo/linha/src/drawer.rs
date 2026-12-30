@@ -1,7 +1,10 @@
 //! The files of the person: finds them, puts a folder in order, moves, copies, renames and sends to the trash, and brings back what was
 //! moved. `Drawer` and `Shift` of the C#. It only works in the six folders of the person, writes over nothing and erases nothing, and the
 //! list of where everything was goes to the disk before the first file does.
+use crate::panel::sum::sha256;
+use crate::picture::base64;
 use crate::{home, made, papers, store};
+use boxbox_agente::cells;
 use boxbox_agente::clock::{whole_date, Moment};
 use boxbox_agente::json::Json;
 use boxbox_agente::lang::t;
@@ -17,6 +20,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const FILE: &str = "arquivos.json";
 const MOST: usize = 200;
+/// How big a spreadsheet may be to be written in, and where the ones of before are kept.
+const SHEET: u64 = 30 << 20;
+const BEFORE: &str = "planilhas-de-antes";
 /// How many moves can be undone.
 const KEPT: usize = 20;
 const ONLY: &str = "Só mexo em arquivos de Downloads, Área de trabalho, Documentos, Imagens, Vídeos e Músicas.";
@@ -387,7 +393,15 @@ impl Drawer {
         let Some(m) = all.iter_mut().rfind(|m| !m.undone) else { return t("Não há nada para desfazer.") };
         let copy = m.what == "copiar";
         if !copy && !matches!(m.what.as_str(), "mover" | "renomear") && !m.what.contains('|') {
-            return t("A última mudança foi dentro de uma planilha, e quem desfaz essa é o programa com janela.");
+            if m.what != cells::OP {
+                return t("A última mudança foi feita por outra versão do Box Box, e é ela que desfaz.");
+            }
+            let (done, says) = Drawer::unwrite(m);
+            if done {
+                m.undone = true;
+                self.save(&all);
+            }
+            return says;
         }
         let (mut back, mut busy) = (0, Vec::new());
         for (from, to) in m.files.iter().rev() {
@@ -593,6 +607,64 @@ impl Drawer {
         format!("{head}.{left}{}", t(if trash { " Dá para restaurar por lá." } else { " Para voltar, diga “desfaz os arquivos”." }))
     }
 
+    /// What would be written in a spreadsheet, already tried on a copy in memory: what it says is what fits. Or only the reason why not.
+    pub fn sheet(&self, said: &str, tab: &str, what: &str, text: &str) -> Result<(Json, String), String> {
+        let op = cells::action(what).ok_or("Use acrescentar ou trocar.")?;
+        if text.trim().is_empty() {
+            return Err("Falta dizer o que escrever.".to_owned());
+        }
+        let f = self.one(said)?;
+        if !matches!(end(&f).as_str(), "xlsx" | "csv") {
+            return Err(t("Só escrevo em planilhas .xlsx e .csv."));
+        }
+        let (_, _, told) = written(&f, tab, op, text)?;
+        let data = [("arquivo", f.display().to_string()), ("aba", tab.to_owned()), ("acao", op.to_owned()), ("texto", text.to_owned())];
+        Ok((Json::Map(data.map(|(n, v)| (n.to_owned(), Json::Text(v))).to_vec()), told.asks(&name(&f))))
+    }
+
+    /// Writes it. The whole file of before is kept, so it goes back with one sentence.
+    pub fn write(&self, data: &Json, now: Moment) -> String {
+        self.alone(|| self.wrote(data, now).unwrap_or_else(|why| why))
+    }
+
+    fn wrote(&self, data: &Json, now: Moment) -> Result<String, String> {
+        let unlisted = || t("Não consegui gravar a lista do desfazer, então não mexi em nada.");
+        let (f, op) = (self.one(&data.text("arquivo"))?, data.text("acao"));
+        let (was, next, told) = written(&f, &data.text("aba"), &op, &data.text("texto"))?;
+        let home = self.list.with_file_name(BEFORE);
+        let back = home.join(format!("{}-{}.{}", now.seconds(), &print(&was).replace(['/', '+', '='], "")[..12], end(&f)));
+        store::put(&back, &was, false).map_err(|_| unlisted())?;
+        let mut all = self.load();
+        all.push(Moved::new(cells::OP, Path::new(&print(&next)), vec![(f.clone(), back.clone())], now));
+        if !self.save(&all) {
+            let _ = fs::remove_file(back);
+            return Err(unlisted());
+        }
+        if let Err(e) = replace(&f, &next) {
+            all.pop();
+            self.save(&all);
+            let _ = fs::remove_file(back);
+            return Err(stuck(&e));
+        }
+        // The ones that no undo needs any more.
+        let kept: Vec<PathBuf> = self.load().iter().filter(|m| m.what == cells::OP).flat_map(|m| m.files.iter().map(|f| f.1.clone())).collect();
+        for x in fs::read_dir(home).into_iter().flatten().flatten().filter(|x| !kept.iter().any(|k| folded(k) == folded(&x.path()))) {
+            let _ = fs::remove_file(x.path());
+        }
+        Ok(told.did(&op, &name(&f)))
+    }
+
+    /// Puts the spreadsheet of before back, only if nobody wrote in it since. `true`: it does not have to be tried again.
+    fn unwrite(m: &Moved) -> (bool, String) {
+        let Some((f, back)) = m.files.first() else { return (true, t("Não há nada para desfazer.")) };
+        let (Ok(old), true) = (fs::read(back), there(f)) else { return (true, t("Não achei mais a planilha para voltar.")) };
+        match fs::read(f) {
+            Ok(b) if print(&b) != m.all.text("Folder") => (true, tr!("{} já mudou depois disso, então não voltei nada, para não perder o que é novo.", name(f))),
+            Ok(_) => replace(f, &old).map_or_else(|e| (false, stuck(&e)), |()| (true, tr!("Voltei a planilha como estava: {}.", name(f)))),
+            Err(e) => (false, stuck(&e)),
+        }
+    }
+
     /// Does what was asked in words.
     pub fn files(&self, what: &Files, now: Moment) -> String {
         match what {
@@ -657,6 +729,48 @@ impl Drawer {
         }
         Err(t("Já há arquivos demais com esse nome. Escolha outro."))
     }
+}
+
+/// The print of a file, as the program with the window writes it.
+fn print(b: &[u8]) -> String {
+    base64(&sha256(b))
+}
+
+/// The file as it is, as it would be, and what was done.
+fn written(f: &Path, tab: &str, op: &str, text: &str) -> Result<(Vec<u8>, Vec<u8>, cells::Told), String> {
+    if fs::metadata(f).is_ok_and(|m| m.len() > SHEET) {
+        return Err(t("Essa planilha é grande demais para eu escrever nela."));
+    }
+    let was = fs::read(f).map_err(|e| stuck(&e))?;
+    let (next, told) = if end(f) == "csv" {
+        cells::csv(&was, op, text)?
+    } else {
+        let (new, told) = papers::pieces(&was, |p| cells::xlsx(p, tab, op, text))?;
+        (papers::changed(&was, &new).ok_or_else(|| t("Não entendi o formato dessa planilha, então não mexi nela."))?, told)
+    };
+    Ok((was, next, told))
+}
+
+/// Written beside and changed at once, with who may read it as it was: the old one is never lost by half.
+fn replace(f: &Path, b: &[u8]) -> Io<()> {
+    let new = f.with_file_name(format!("~{}.boxbox.tmp", std::process::id()));
+    let done = (|| {
+        let mut out = OpenOptions::new().write(true).create_new(true).open(&new)?;
+        std::io::Write::write_all(&mut out, b)?;
+        out.sync_all()?;
+        #[cfg(unix)]
+        fs::set_permissions(&new, fs::metadata(f)?.permissions())?;
+        drop(out);
+        fs::rename(&new, f)
+    })();
+    if done.is_err() {
+        let _ = fs::remove_file(&new);
+    }
+    done
+}
+
+fn stuck(e: &std::io::Error) -> String {
+    if e.kind() == ErrorKind::StorageFull { t("Não consegui gravar o arquivo. O disco pode estar cheio.") } else { t(if cfg!(windows) { "A planilha está aberta em outro programa. Feche e peça de novo." } else { "O sistema não deixou mexer nessa planilha." }) }
 }
 
 /// Another name in the same folder. When only the size of the letters changes, it is the same file.
