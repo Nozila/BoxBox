@@ -107,33 +107,22 @@ namespace BoxBox
         }
         void NoLoads_(StackPanel to, bool lost)
         {
-            Say("LoadsText", lost ? Lang.T("Não consegui ler as lojas agora.") : Lang.T("Lendo as lojas deste computador.")); if (lost) { Border state = State_("\uE783", Lang.T("As lojas não responderam"), Lang.T("Os arquivos onde elas guardam os jogos não abriram. Tento de novo a cada 2 segundos enquanto esta página está aberta."), Strong_(Lang.T("Tentar agora"), delegate { ReadLoads(); })); Put_(to, Beside_(new double[] { 1.35, 1 }, state, Spare_())); Put_(to, Halls_()); return; }
+            Say("LoadsText", lost ? Lang.T("Não consegui ler as lojas agora.") : Lang.T("Lendo as lojas deste computador.")); if (lost) { LostLoads_(to); return; }
             Put_(to, Ghost_(214, .16, .22, .9, .9)); Put_(to, Ghost_(140, .3, .2, .6)); Put_(to, Ghost_(330, .14, .3, .2, .3));
-        }
-        /// What the disks have left, asked from Windows and not from the stores: it is still known when they do not answer.
-        Border Spare_()
-        {
-            List<Loads.Room> l = new List<Loads.Room>(); if (example) { l.Add(new Loads.Room { Disk = "D:", Free = 412L << 30, All = 931L << 30 }); l.Add(new Loads.Room { Disk = "C:", Free = 41L << 30, All = 476L << 30 }); } else try { foreach (DriveInfo i in DriveInfo.GetDrives()) if (i.DriveType == DriveType.Fixed && l.Count < 4) { long[] v = Loads.Disk(i.Name); if (v != null && v[1] > 0) l.Add(new Loads.Room { Disk = i.Name.TrimEnd('\\'), Free = v[0], All = v[1] }); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            if (l.Count == 0) return null; StackPanel s = new StackPanel(); s.Children.Add(Top_(Lang.T("Espaço nos discos"), Small(Lang.T("Lido do Windows")))); foreach (Loads.Room r in l)
-            {
-                bool tight = r.Free < r.All / 10; DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 12, 0, 7); TextBlock of = Small(Lang.T("Livres em ") + r.Disk + (tight ? Lang.T(", quase cheio") : "")); of.VerticalAlignment = VerticalAlignment.Bottom; of.Margin = new Thickness(12, 0, 0, 4); if (tight) of.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); d.Children.Add(Large_(Drawer.Size(r.Free), l.Count > 2 ? 22 : 30)); d.Children.Add(of); s.Children.Add(d); Meter m = new Meter(); m.Height = 14; m.Set(1 - r.Free / (double)r.All, tight ? "Hot" : "Text"); AutomationProperties.SetName(m, Lang.T("Disco ") + r.Disk + ", " + Drawer.Size(r.Free) + Lang.T(" livres de ") + Drawer.Size(r.All)); s.Children.Add(m);
-            } return Slab_(s);
         }
         static bool Answers_(string scheme) { try { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(scheme)) return k != null; } catch (System.Security.SecurityException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// The downloads as each store shows them: only the ones whose door exists on this computer.
-        Border Halls_() { return Halls_(false); }
-        /// free: with the games the stores are giving away, for who has none.
-        Border Halls_(bool free)
+        Border Halls_()
         {
             List<Button> l = new List<Button>(); foreach (string[] x in new string[][] { new string[] { "Steam", "steam", "steam://open/downloads", Lang.T("Abre os downloads dela.") }, new string[] { "Epic", "com.epicgames.launcher", "com.epicgames.launcher://store/library", Lang.T("Abre a biblioteca dela.") }, new string[] { "Ubisoft", "uplay", "uplay://", Lang.T("Abre o programa dela.") }, new string[] { "Battle.net", "battlenet", "battlenet://", Lang.T("Abre o programa dela.") }, new string[] { ItchHall.Store, "itch", "itch://downloads", Lang.T("Abre os downloads dela.") } }) { string door = x[2]; if (example ? x[0] == "Battle.net" || x[0] == "Ubisoft" : !Answers_(x[1])) continue; l.Add(Exit_(Logo(Shops.Of(x[0]), 22, "Text"), x[0], x[3], delegate { Open(door); })); }
-            if (free) { Button gift = Exit_("\uE8EC", Lang.T("Grátis"), Lang.T("O que as lojas estão dando agora."), delegate { }); gift.Click += delegate { Page("free"); }; l.Add(gift); } return Exits_(free ? Lang.T("Para ter o primeiro") : Lang.T("Ver direto na loja"), 2, l.ToArray());
+            return Exits_(Lang.T("Ver direto na loja"), 2, l.ToArray());
         }
         void Layout_(StackPanel to)
         {
             List<Loads.Load> now = loads.FindAll(Going), held = loads.FindAll(Waiting), old = loads.FindAll(Stale); Say("LoadsText", loads.Count == 0 ? Lang.T("Nenhum jogo instalado neste computador.") : now.Count + held.Count + old.Count == 0 ? Lang.T("Tudo em dia.") : string.Join(", ", Told(now.Count, held.Count, old.Count)) + ".");
             Border direct = Loose_(Direct_); /* it also finds out what can be done with Steam closed, which the buttons below need */ foreach (string s in new string[] { loadNote, depotLast == "" ? depotNote ?? (depotOf == null ? null : depotOf.Why) : null }) if (s != null) { TextBlock t = Small(s); t.FontSize = 14; AutomationProperties.SetLiveSetting(t, AutomationLiveSetting.Polite); Border b = Slab_(t); b.Padding = new Thickness(22, 13, 22, 14); Put_(to, b); }
             int asked_ = to.Children.Count; Leaving_(to); Move_(to); if (loadMoved == "ask" && to.Children.Count > asked_) Glide.Come((FrameworkElement)to.Children[to.Children.Count - 1], 0, -14, 0, 320);
-            if (loads.Count == 0 && manner_ != "") { BareLoads_(to, direct); return; } if (loads.Count == 0) { Put_(to, State_("\uE896", Lang.T("Nada instalado ainda"), Lang.T("Escolha um jogo das suas contas na Biblioteca e toque em Instalar. O andamento aparece aqui."), Strong_(Lang.T("Ver os meus jogos"), delegate { Get<ListBox>("ShelfKind").SelectedIndex = 1; Page("games"); }))); Put_(to, SteamDoor_()); Put_(to, Stores_(direct)); return; }
+            if (loads.Count == 0) { BareLoads_(to, direct); return; }
             Loads.Load lead = now.Find(delegate(Loads.Load x) { return x.State == "down" && x.Total > 0; }) ?? (now.Count > 0 ? now[0] : null); now.Remove(lead); List<Loads.Load> rest = new List<Loads.Load>(now); rest.AddRange(held); bool idle = lead == null && rest.Count == 0;
             if (!idle) { Border big = Coming_(lead, rest, now.Count > 0); Put_(to, big); if (lead != null && loadHero != null && loadHero != Id_(lead)) Glide.Come(big, 0, 14, 0, 360); } loadHero = lead == null ? "" : Id_(lead);
             if (idle && old.Count == 0) Put_(to, Beside_(new double[] { 1.9, 1 }, Lately_(), Fresh_(old, false))); else Put_(to, Fresh_(old, true)); Put_(to, Space_()); Put_(to, SteamDoor_()); Put_(to, Stores_(direct));
