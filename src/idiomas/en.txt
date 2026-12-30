@@ -296,7 +296,7 @@
  nos primeiros 5 minutos	 in the first 5 minutes
  nos últimos 30 dias	 in the last 30 days
  nos últimos 7 dias sem ajuste nenhum. Resolva isso antes do undervolt.	 in the last 7 days with no tuning at all. Fix that before undervolting.
- não aparecem.	 are not shown.
+ não aparecem.	 aren't shown.
  não está aberto neste computador.	 isn't open on this computer.
  não está mais aqui	 is no longer here
  não houve consulta à IA.	 there were no AI queries.
@@ -551,7 +551,7 @@
 . Passei o mouse nas 	. I hovered over the 
 . Peça “	. Ask “
 . Placa: 	. Card: 
-. Pode ser economia de energia: confira de novo com um jogo aberto.	. It may be power saving: check again with a game open.
+. Pode ser economia de energia: confira de novo com um jogo aberto.	. It may be a power saving state: check again with a game open.
 . Processador: 	. Processor: 
 . Próxima: 	. Next: 
 . Qualquer tecla para.	. Any key stops it.
@@ -1091,9 +1091,9 @@ Com o negociador ligado, ele escreve dicas na tela enquanto você conversa com o
 Com quedas sem explicação, mexer em voltagem ou clock confunde a causa. Resolva isso antes, um passo de cada vez.	With unexplained crashes, changing voltage or clock blurs the cause. Fix this first, one step at a time.
 Com teste próprio, que para no primeiro erro.	With its own test, which stops at the first error.
 Com um jogo aberto, a placa fica com o jogo.	With a game open, the card is left to the game.
-Com um jogo aberto, eu acompanho calor, memória, energia e limites de FPS ao mesmo tempo. Cada problema aparece aqui na hora.	With a game open, I watch heat, memory, power and FPS limits all at once. Each problem shows up here right away.
+Com um jogo aberto, eu acompanho calor, memória, energia e limites de FPS ao mesmo tempo. Cada problema aparece aqui na hora.	With a game open, I watch heat, memory, power and FPS limits all at once. Any problem shows up here right away.
 Com um modelo deste computador não há limite: nada é cobrado.	With a model on this computer there is no limit: nothing is charged.
-Com um pente só, o processador tem metade do caminho até a memória. Isso pesa quando ele é o limite do jogo.	With a single stick, the processor has half the path to memory. That matters when it is the game's limit.
+Com um pente só, o processador tem metade do caminho até a memória. Isso pesa quando ele é o limite do jogo.	With a single stick, the processor has half the path to memory. That matters when it's what limits the game.
 Comando de administrador é você quem roda. Eu uso só a permissão da sua conta.	Administrator commands are yours to run. I only use your account's permission.
 Comandos que já rodaram	Commands already run
 Combinado guardado. Lembro você 	Promise saved. I'll remind you 
@@ -1412,7 +1412,7 @@ Escolhi a conta, mas o programa não saiu dessa tela.	I picked the account, but 
 Esconder	Hide
 Esconder comprados	Hide bought items
 Esconder e mostrar	Hide and show
-Esconder os silenciados	Hide the muted ones
+Esconder os silenciados	Hide muted ones
 Escondida	Hidden
 Escreva a resposta	Write the answer
 Escreva só o valor, como 1.500.	Write only the amount, like 1,500.
@@ -2044,7 +2044,7 @@ Nenhum jogo aberto agora.	No game open right now.
 Nenhum jogo aberto. 	No game open. 
 Nenhum jogo fechou sozinho	No games closed on their own
 Nenhum jogo grátis para resgatar na Epic nem na Steam agora.	No free games to claim on Epic or Steam right now.
-Nenhum limite, calor ou falta de memória atrapalhando neste momento.	No limit, heat or lack of memory getting in the way right now.
+Nenhum limite, calor ou falta de memória atrapalhando neste momento.	No limit, heat or memory shortage getting in the way right now.
 Nenhum por enquanto.	None for now.
 Nenhum programa pesado aberto.	No heavy programs open.
 Nenhum registro do Windows separa isso do driver. Se continuar caindo com outro driver e no modo estabilidade, sobra o hardware.	No Windows log separates this from the driver. If it keeps crashing with another driver and in stability mode, what is left is the hardware.
@@ -2293,7 +2293,7 @@ O Windows não deixou: essa janela foi aberta como administrador.	Windows did no
 O Windows não está gravando seus jogos sem você pedir.	Windows is not recording your games without being asked.
 O Windows não está informando os quadros deste jogo. O resto continua medido.	Windows is not reporting this game's frames. Everything else is still measured.
 O Windows não informou a memória da placa de vídeo.	Windows did not report the graphics card memory.
-O Windows não informou os pentes.	Windows did not report the memory sticks.
+O Windows não informou os pentes.	Windows didn't report the memory sticks.
 O Windows não me deixou gravar em Downloads.	Windows did not let me save in Downloads.
 O Windows não me deixou guardar o acordo. Tente de novo.	Windows did not let me save the agreement. Try again.
 O Windows não me deixou guardar. Tente de novo.	Windows did not let me save it. Try again.
@@ -2455,13 +2455,13 @@ O que cada teste mostra	What each test shows
 O que ele aprende	What it learns
 O que ele já aprendeu	What it has learned
 O que está segurando o jogo?	What is holding the game back?
-O que eu medi nas partidas e conferi no Windows está em ordem.	What I measured in your sessions and checked in Windows is in order.
+O que eu medi nas partidas e conferi no Windows está em ordem.	Everything I measured in your sessions and checked in Windows looks fine.
 O que eu sei de você	What I know about you
 O que fica guardado	What is stored
 O que foi verificado	What was checked
 O que guardar	What to keep
 O que já aprendi aqui	What I've learned here
-O que já passou	What is over
+O que já passou	What's over
 O que já percebi	What I've noticed so far
 O que legendar	What to caption
 O que melhorar primeiro	What to improve first
@@ -2916,7 +2916,7 @@ Salvar como	Save as
 Saturação	Saturation
 Saúde da bateria	Battery health
 Se a BIOS tiver a opção	If the BIOS has the option
-Se a BIOS tiver a opção, alguns jogos ganham FPS com ela. Meça antes e depois.	If the BIOS has the option, some games gain FPS with it. Measure before and after.
+Se a BIOS tiver a opção, alguns jogos ganham FPS com ela. Meça antes e depois.	If your BIOS has the option, some games gain FPS from it. Measure before and after.
 Se a biblioteca nova do fabricante estiver instalada.	If the maker's new library is installed.
 Se a placa falhar, baixo o valor sozinho e nunca volto ao que falhou.	If the card fails, I lower the value on my own and never go back to the one that failed.
 Se ela falhar, usar	If it fails, use
@@ -4002,16 +4002,16 @@ Na loja da Steam agora, na ordem da página:	On the Steam store now, in the orde
 um modelo de IA local	a local AI model
 o desenho das janelas do Windows	Windows drawing its windows
 um programa que já fechou	a program that has already closed
-Vendo quem está usando…	Checking who is using it…
- Ela está a 	 It is at 
+Vendo quem está usando…	Checking what's using it…
+ Ela está a 	 It's at 
 Quem usa é o jogo, 	The game is using it: 
- Perto de 100% é o esperado em jogo: a placa está rendendo tudo e não fica esperando o processador.	 Close to 100% is expected in a game: the graphics card is giving all it has and is not waiting for the processor.
+ Perto de 100% é o esperado em jogo: a placa está rendendo tudo e não fica esperando o processador.	 Close to 100% is expected in a game: the graphics card is giving all it has and isn't waiting for the processor.
 Agora quem usa a placa é 	Right now the graphics card is being used by 
- Fechando, o uso cai.	 Close it and the usage drops.
+ Fechando, o uso cai.	 Close it and usage drops.
 Agora a placa está livre. O pico foi 	The graphics card is free now. The peak was 
 %, e quem usava era 	%, and it was being used by 
-Agora nada está usando a placa. Se havia um pico, já passou, e eu não vi de quem era.	Nothing is using the graphics card right now. If there was a peak, it is over, and I did not see whose it was.
- Ele está a 	 It is at 
+Agora nada está usando a placa. Se havia um pico, já passou, e eu não vi de quem era.	Nothing is using the graphics card right now. If there was a spike, it's over, and I didn't catch what caused it.
+ Ele está a 	 It's at 
 Nenhum programa seu está pesando no processador agora.	None of your programs is weighing on the processor right now.
 Quem mais usa o processador agora: 	Using the processor the most right now: 
  Quem usa a placa: 	 Using the graphics card: 
@@ -4714,7 +4714,7 @@ A pessoa mandou parar essa tarefa e não pediu para voltar a ela. Não recomece:
 Certo, mudando o pedido.	Okay, changing the request.
 Certo, mudei o pedido. Continuo com ele.	Right, I changed the request. Going on with it.
 Entendendo o que você disse…	Working out what you said…
-A resposta não chegou. Tente de novo.	The answer did not arrive. Try again.
+A resposta não chegou. Tente de novo.	The answer didn't arrive. Try again.
   ·  ouvindo você	  ·  listening to you
 Modelo de IA deste computador	This computer's AI model
 Abrem com o Windows: {0} de {1}	Open with Windows: {0} of {1}
@@ -4807,9 +4807,9 @@ Vídeo	Video
 Rede	Network
 Armazenamento	Storage
 Processador e placa-mãe	Processor and motherboard
-O Windows Update não está disponível neste computador.	Windows Update is not available on this computer.
-O Windows Update não respondeu. Confira a internet e tente de novo.	Windows Update did not answer. Check your internet and try again.
-O Windows não deixou consultar as atualizações.	Windows did not allow checking for updates.
+O Windows Update não está disponível neste computador.	Windows Update isn't available on this computer.
+O Windows Update não respondeu. Confira a internet e tente de novo.	Windows Update didn't answer. Check your internet and try again.
+O Windows não deixou consultar as atualizações.	Windows didn't let me check for updates.
 Procurar mais novos	Look for newer ones
 Drivers das peças	Hardware drivers
 Perguntando ao Windows Update. Costuma levar meio minuto.	Asking Windows Update. It usually takes half a minute.
@@ -5225,7 +5225,7 @@ Ajuste da placa	Card settings
 O computador desligou com o ajuste da placa ligado. Voltei tudo ao original.	The computer crashed with the card settings on. I put everything back to stock.
 O driver da placa falhou com o seu ajuste ligado. Voltei tudo ao original.	The card's driver crashed with your settings on. I put everything back to stock.
 Peça sem nome	Unnamed part
-O Windows não informou a versão da BIOS.	Windows did not report the BIOS version.
+O Windows não informou a versão da BIOS.	Windows didn't report the BIOS version.
  (há 	 (
  meses)	 months ago)
  anos)	 years ago)
@@ -5234,10 +5234,10 @@ Fabricante e BIOS	Maker and BIOS
 Lendo o modelo deste computador.	Reading the model of this computer.
 Fabricante não informado	Maker not reported
 Placa-mãe 	Motherboard 
-Não conheço a página oficial deste fabricante. Procure pelo modelo no site dele.	I do not know this maker's official page. Look for the model on its site.
-A página oficial deste modelo tem os drivers, a BIOS e o Control Center. Compare a versão antes de baixar.	The official page of this model has the drivers, the BIOS and Control Center. Compare the version before downloading.
+Não conheço a página oficial deste fabricante. Procure pelo modelo no site dele.	I don't know this maker's official page. Look for the model on its site.
+A página oficial deste modelo tem os drivers, a BIOS e o Control Center. Compare a versão antes de baixar.	This model's official page has the drivers, the BIOS and Control Center. Compare versions before downloading.
 Na página oficial, procure por este modelo e compare a versão.	On the official page, look for this model and compare the version.
-BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	A BIOS is only worth changing if the new one fixes something you notice, always plugged in.
+BIOS só vale trocar se a nova corrige algo que você sente, sempre na tomada.	Only update the BIOS if the new one fixes something you notice, and always while plugged in.
 Sem driver instalado: 	No driver installed: 
 O fabricante mandou firmware pelo Windows Update: 	The maker sent firmware through Windows Update: 
 PL1, PL2 e voltagem moram em registros que só um driver no núcleo do Windows alcança, e o Windows não oferece outro caminho. O WinRing0, que muitos programas usam, tem falha conhecida e é barrado pelo antivírus. Um driver assim também pode ser recusado por anti-cheat. Por isso o Box Box não instala nenhum.	PL1, PL2 and voltage live in registers only a driver in the Windows kernel can reach, and Windows offers no other way. WinRing0, which many programs use, has a known flaw and is blocked by antivirus. A driver like that may also be refused by anti-cheat. That is why Box Box installs none.
@@ -5870,15 +5870,15 @@ A porta é um número de 1 a 65535.	Ports are numbers from 1 to 65535.
 Tipo	Type
 Por quanto tempo	For how long
 Até eu fechar	Until I close it
-havia muitos avisos ao mesmo tempo	there were too many warnings at the same time
-não há IA escolhida	there is no AI chosen
+havia muitos avisos ao mesmo tempo	there were too many alerts at the same time
+não há IA escolhida	no AI is chosen
 a IA escolhida não vê imagens	the chosen AI can't see pictures
-a IA escolhida é da internet, e você não ligou o envio de imagens	the chosen AI is on the internet, and you did not turn on sending pictures
-há um jogo aberto, e a IA daqui dividiria a placa com ele	a game is open, and the AI here would share the graphics card with it
-a IA não se decidiu	the AI could not decide
+a IA escolhida é da internet, e você não ligou o envio de imagens	the chosen AI is on the internet, and you haven't turned on sending pictures
+há um jogo aberto, e a IA daqui dividiria a placa com ele	a game is open, and the AI here would compete with it for the graphics card
+a IA não se decidiu	the AI couldn't decide
 houve movimento.	something moved.
 apareceu o que você pediu para vigiar.	what you asked me to watch for showed up.
-houve movimento. Não conferi se é o que você pediu: 	something moved. I did not check if it is what you asked for: 
+houve movimento. Não conferi se é o que você pediu: 	something moved. I didn't check whether it's what you asked for: 
 O aparelho recusou a conversa.	The device refused the conversation.
 Tocar	Play
 Ligar pela rede	Turn on over the network
@@ -6494,32 +6494,32 @@ Driver 	Driver
 (tirado)	(removed)
 (nome)	(name)
 Descobrir a causa	Finding the cause
-Ainda não dá para concluir	It is too soon to conclude
-Um teste compara o ritmo das quedas antes e depois dele. Preciso de pelo menos 2 momentos separados do mesmo tipo de queda para ter esse ritmo.	A test compares how often it crashed before and after it. I need at least 2 separate moments of the same kind of crash to know that.
+Ainda não dá para concluir	Too soon to tell
+Um teste compara o ritmo das quedas antes e depois dele. Preciso de pelo menos 2 momentos separados do mesmo tipo de queda para ter esse ritmo.	A test compares how often it crashed before and after. I need at least 2 separate occurrences of the same kind of crash to know that.
 Um teste de cada vez	One test at a time
-Acabaram os testes que dá para fazer sem abrir o computador	There are no tests left that can be done without opening the computer
+Acabaram os testes que dá para fazer sem abrir o computador	There are no more tests that can be done without opening the computer
 Se continua caindo, é caso de assistência. Leve o resumo abaixo: ele diz o que já foi testado e o que ficou descartado.	If it keeps crashing, it needs a repair shop. Take the summary below: it says what was tested and what was ruled out.
  h sem queda.	 h without a crash.
  Pode voltar ao que era: 	 You can put it back: 
 Sugestão	Suggestion
-O que responde: 	What it answers: 
+O que responde: 	What it tells you: 
 Para desfazer: 	To undo: 
 Por que este primeiro: 	Why this one first: 
 Comecei o teste	I started the test
-Já fiz isso, e caiu depois	I already did this, and it crashed after
+Já fiz isso, e caiu depois	I already did this, and it crashed again
 Outro teste	Another test
 Esperando	Waiting
-Andamento do teste	Progress of the test
+Andamento do teste	Test progress
 Parar este teste	Stop this test
 O que estava presente nas quedas	What was present in the crashes
 Nada se destaca por enquanto	Nothing stands out for now
 Comparei as quedas com 	I compared the crashes with 
- coisas que o Windows e o Box Box anotaram. Nenhuma aparece nelas mais do que o acaso explica.	 things that Windows and Box Box wrote down. None shows up in them more than chance explains.
-Não dá para saber	Cannot tell yet
+ coisas que o Windows e o Box Box anotaram. Nenhuma aparece nelas mais do que o acaso explica.	 things that Windows and Box Box recorded. None shows up in them more than chance explains.
+Não dá para saber	Can't tell yet
 Ver tudo o que foi comparado	See everything that was compared
 Resumo para a assistência	Summary for the repair shop
-Datas, códigos, versões, o que já foi testado e o que ficou descartado. Vai sem número de série, sem o nome do computador e sem o seu nome.	Dates, codes, versions, what was tested and what was ruled out. It has no serial number, no computer name and not your name.
-Copiar o resumo	Copy the summary
+Datas, códigos, versões, o que já foi testado e o que ficou descartado. Vai sem número de série, sem o nome do computador e sem o seu nome.	Dates, codes, versions, what was tested and what was ruled out. No serial number, no computer name and no name of yours.
+Copiar o resumo	Copy summary
 Copiado.	Copied.
 O Windows não deixou copiar agora. Tente de novo.	Windows didn't let me copy just now. Try again.
 Salvar em arquivo	Save to a file
@@ -6983,10 +6983,10 @@ Montando o plano	Putting the plan together
 Montando o plano. Não vou mexer em nada.	Putting the plan together. I won't touch anything.
 Para montar esse plano eu preciso de uma inteligência artificial ligada. Não fiz nada.	To put this plan together I need an artificial intelligence turned on. I didn't do anything.
 Não consegui montar o plano agora. Não fiz nada.	I couldn't put the plan together just now. I didn't do anything.
-Não consegui conferir tudo	I could not check everything
-As leituras do Windows não responderam, então não sei se há algo para resolver.	The Windows readings did not answer, so I do not know if there is anything to fix.
-Não consegui ler os avisos antigos	I could not read the old alerts
-O arquivo deles não abriu.	Their file did not open.
+Não consegui conferir tudo	Couldn't check everything
+As leituras do Windows não responderam, então não sei se há algo para resolver.	The Windows readings didn't answer, so I don't know if there's anything to fix.
+Não consegui ler os avisos antigos	Couldn't read past alerts
+O arquivo deles não abriu.	The file they're in didn't open.
 A leitura parou com um erro: 	Reading stopped with an error: 
 Não consegui ler as partidas	Couldn't read the matches
  Nada foi apagado, e eu tento de novo sozinho.	 Nothing was deleted. I'll keep trying.
@@ -7088,7 +7088,7 @@ Lendo os modelos deste computador	Reading the models on this computer
 Não consegui ler os modelos deste computador	I could not read the models on this computer
 Não consegui ler a curva	I could not read the curve
 Lendo a curva	Reading the curve
-Não consegui ler o modelo deste computador. 	I could not read the model of this computer. 
+Não consegui ler o modelo deste computador. 	Couldn't read this computer's model. 
 O Windows não deixou falar com o receptor	Windows did not let me talk to the receiver
 Ele está ligado, mas não abriu para mim. Tento de novo sozinho. Se continuar, tire e ponha o receptor na USB.	It is plugged in, but it did not open for me. I will try again by myself. If it goes on, unplug the receiver from the USB port and plug it back.
 Não consegui ler o mouse	I could not read the mouse
@@ -7804,9 +7804,9 @@ A memória está quase cheia há 	Memory has been almost full for
  Quem mais usa é 	 Using the most: 
  está sem janela aberta e ocupa 	 has no window open and is taking 
 % do processador há 	% of the processor for 
- minutos. Isso esquenta e gasta energia. Se você não sabe por quê, reiniciar esse programa costuma resolver.	 minutes. That makes heat and uses power. If you do not know why, restarting that program usually fixes it.
+ minutos. Isso esquenta e gasta energia. Se você não sabe por quê, reiniciar esse programa costuma resolver.	 minutes. That makes heat and uses power. If you don't know why, restarting that program usually fixes it.
 O Windows espera reiniciar para terminar uma atualização, e está ligado há 	Windows is waiting for a restart to finish an update, and has been on for 
- dias. Se você reiniciar quando for bom, ele não escolhe a hora por você.	 days. If you restart when it suits you, it will not pick the time for you.
+ dias. Se você reiniciar quando for bom, ele não escolhe a hora por você.	 days. If you restart when it suits you, it won't pick the time for you.
 Certo, volto a chamar você quando algo pedir atenção.	Alright, I will call you again when something needs attention.
 Certo, não chamo você por nada até 	Alright, I will not call you for anything until 
 . O que você marcou, como alarme e lembrete, continua tocando.	. What you set, like alarms and reminders, still rings.
@@ -7938,7 +7938,7 @@ Compara o preço de dois teclados mecânicos	Compare the price of two mechanical
 O primeiro sai por R$ 249 e o segundo por R$ 310. O mais barato não tem luz.	The first one is R$ 249 and the second is R$ 310. The cheaper one has no lights.
 . Diga “	. Say “
 Continuar: 	Continue: 
-Qual é a diferença entre fluente e avançado?	What is the difference between fluent and advanced?
+Qual é a diferença entre fluente e avançado?	What's the difference between fluent and advanced?
 Fluente é conversar sem travar. Avançado é também escrever e ler textos difíceis.	Fluent is talking without getting stuck. Advanced is also writing and reading hard texts.
 Ouvindo…	Listening…
 Respondendo	Answering
@@ -8090,10 +8090,10 @@ Abre a página da Steam que procura pelo nome ou pelo código.	Opens the Steam p
 Direto na Steam	Straight on Steam
 Em jogo	In a game
 Silenciados	Silenced
-Dá para ver direto no Windows	You can see it straight in Windows
+Dá para ver direto no Windows	You can check it directly in Windows
 Resolução e taxa de atualização.	Resolution and refresh rate.
 Quanto cada disco tem livre.	How much each disk has free.
-Atualizações e drivers que esperam.	Updates and drivers waiting.
+Atualizações e drivers que esperam.	Pending updates and drivers.
 Modo de energia e bateria.	Power mode and battery.
 Os jogos grátis da semana.	The free games of the week.
 Jogos pagos que estão saindo de graça.	Paid games going free.
@@ -8113,7 +8113,7 @@ Em Diagnóstico, com a data do seu.	Under Diagnosis, with the date of yours.
 O que vale mudar entre um e outro	What is worth changing between the two
 Gráficos do jogo	Game graphics
 Na Biblioteca, em cada jogo.	In the Library, for each game.
-O Windows também guarda as quedas	Windows also keeps the crashes
+O Windows também guarda as quedas	Windows also keeps a record of crashes
 Histórico de confiabilidade	Reliability history
 Dia por dia, o que travou ou fechou.	Day by day, what froze or closed.
 O Windows não abriu essa janela.	Windows didn't open that window.
