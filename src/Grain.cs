@@ -71,23 +71,25 @@ namespace BoxBox
         /// The outline of each letter, as a shape like any other: it can be painted, moved and changed of color. The letters are the ones of the font, never drawn by an AI, that writes them wrong.
         internal static void Write(Artist.Shape p, string text, float x, float y, float size, string where, string face)
         {
-            text = Regex.Replace(Regex.Replace(text ?? "", @"\s*(?:\\n|\|)\s*", "\n"), @"[ \t]+", " ").Trim(); if (text == "") return; if (text.Length > 60) text = text.Substring(0, 60); size = Math.Max(24, Math.Min(400, size)); p.Text = text; using (FontFamily f = Face(face)) using (GraphicsPath g = new GraphicsPath(FillMode.Winding)) using (StringFormat s = new StringFormat(StringFormat.GenericTypographic))
+            text = Regex.Replace(Regex.Replace(text ?? "", @"\s*(?:\\n|\|)\s*", "\n"), @"[ \t]+", " ").Trim(); if (text == "") return; if (text.Length > 60) text = text.Substring(0, 60); size = Math.Max(32, Math.Min(400, size)); p.Text = text; using (FontFamily f = Face(face)) using (GraphicsPath g = new GraphicsPath(FillMode.Winding)) using (StringFormat s = new StringFormat(StringFormat.GenericTypographic))
             {
                 s.Alignment = StringAlignment.Center; FontStyle how = f.IsStyleAvailable(FontStyle.Regular) ? FontStyle.Regular : FontStyle.Bold; g.AddString(text, f, (int)how, size, PointF.Empty, s); if (g.PointCount == 0) return; g.Flatten(null, .3f); RectangleF b = g.GetBounds(); float left = where == "middle" ? x - b.Width / 2 : where == "end" ? x - b.Width : x, base_ = y - size * .74f * (text.Split('\n').Length > 1 ? .5f : 1); using (Matrix m = new Matrix()) { m.Translate(left - b.X, base_ - b.Y); g.Transform(m); }
                 PointF[] q = g.PathPoints; byte[] t = g.PathTypes; List<PointF> now = new List<PointF>(); for (int i = 0; i <= q.Length; i++) { if (i == q.Length || (t[i] & 7) == 0) { if (now.Count > 2) { p.Lines.Add(now.ToArray()); p.Closed.Add(true); } now = new List<PointF>(); if (i == q.Length) break; } now.Add(q[i]); }
             }
         }
         /// On a sign, the words stay inside of the sign and in the middle of it, as large as they fit.
-        internal static void Seat(Artist.Shape s, Artist.Shape on, SizeF sheet)
+        internal static void Seat(Artist.Shape s, Artist.Shape on, SizeF sheet, bool alone = true)
         {
             RectangleF b = Anatomy.Box(s), h = on == null ? new RectangleF(sheet.Width * .02f, sheet.Height * .02f, sheet.Width * .96f, sheet.Height * .96f) : Anatomy.Box(on); if (b.Width < 1 || b.Height < 1) return; float room = on == null ? 1 : .84f, fits = Math.Min(h.Width * room / b.Width, h.Height * (on == null ? 1 : .66f) / b.Height), k = on != null && b.Height < h.Height * .35f && b.Width < h.Width * .75f ? Math.Min(1.8f, fits) : Math.Min(1, fits), cx = b.X + b.Width / 2, cy = b.Y + b.Height / 2, tx, ty; if (on != null) { PointF m = Anatomy.Middle(on); tx = m.X; ty = Math.Abs(cy - m.Y) < h.Height * .28f && b.Height * k < h.Height * .4f ? cy : m.Y; } else { tx = Math.Max(h.X + b.Width * k / 2, Math.Min(h.Right - b.Width * k / 2, cx)); ty = Math.Max(h.Y + b.Height * k / 2, Math.Min(h.Bottom - b.Height * k / 2, cy)); }
-            foreach (PointF[] w in s.Lines) for (int i = 0; i < w.Length; i++) w[i] = new PointF(tx + (w[i].X - cx) * k, ty + (w[i].Y - cy) * k);
+            if (on != null && !alone) { k = Math.Min(1, Math.Min(h.Width * .9f / b.Width, h.Height * .9f / b.Height)); tx = Math.Max(h.X + h.Width * .05f + b.Width * k / 2, Math.Min(h.Right - h.Width * .05f - b.Width * k / 2, cx)); ty = Math.Max(h.Y + h.Height * .05f + b.Height * k / 2, Math.Min(h.Bottom - h.Height * .05f - b.Height * k / 2, cy)); } /* a sign with many lines: each one stays in its place */ foreach (PointF[] w in s.Lines) for (int i = 0; i < w.Length; i++) w[i] = new PointF(tx + (w[i].X - cx) * k, ty + (w[i].Y - cy) * k);
         }
         /// The words the person wants to see written, exactly as they were given.
         internal static List<string> Wanted(string what)
         {
             List<string> o = new List<string>(); string w = what ?? ""; foreach (Match m in Regex.Matches(w, "[\"“”«]([^\"“”»]{1,60})[\"“”»]|(?<=\\s)'([^']{2,60})'")) o.Add((m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value).Trim()); if (o.Count == 0) { Match m = Regex.Match(w, @"\b(?:escrit[oa]s?|escrevendo|dizendo|(?:com|e) (?:o texto|a palavra|as palavras|a frase|os dizeres)|que (?:diz|diga)|written|saying|that says)\s*:?\s+(?!n[oa]s?\b|em\b|on\b|in\b)(.{1,60}?)(?=\s+(?:n[oa]s? |em |com |embaixo|on |in )|[,.;!]|$)", RegexOptions.IgnoreCase); if (m.Success) o.Add(m.Groups[1].Value.Trim()); } o.RemoveAll(delegate(string s) { return s == ""; }); return o;
         }
+        /// Letters too small for the thick brush: the drawing is planned with more dots.
+        internal static float Side(List<Artist.Shape> l, SizeF sheet) { return l.Exists(delegate(Artist.Shape s) { return s.Text != null && Anatomy.Box(s).Height / Math.Max(1, s.Text.Split('\n').Length) < sheet.Width * .075f; }) ? Easel.Sharp : Easel.Side; }
         static int Off(string a, string b) { a = Talk.Plain(a).Replace(" ", ""); b = Talk.Plain(b).Replace(" ", ""); int[] d = new int[b.Length + 1]; for (int j = 0; j < d.Length; j++) d[j] = j; for (int i = 1; i <= a.Length; i++) { int was = d[0]; d[0] = i; for (int j = 1; j <= b.Length; j++) { int up = d[j]; d[j] = Math.Min(Math.Min(d[j] + 1, d[j - 1] + 1), was + (a[i - 1] == b[j - 1] ? 0 : 1)); was = up; } } return d[b.Length]; }
         /// An AI changes a letter without noticing: what was asked for is written the way it was asked for, and what it forgot is put at the foot of the drawing.
         internal static string Exact(string svg, string what)

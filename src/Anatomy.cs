@@ -85,7 +85,7 @@ namespace BoxBox
                 int at = l.IndexOf(s), over = l.IndexOf(p); if (s.Back == null && at < over && Within(s, p) > .6) { l.RemoveAt(at); int after = l.IndexOf(p) + 1; while (after < l.Count && was[l[after]] < was[s]) after++; l.Insert(after, s); }
             }
             foreach (Artist.Shape s in deep) { Artist.Shape f = Find(l, s.Back); if (f == null || f == s) continue; int at = l.IndexOf(s), to = l.IndexOf(f); if (at > to) { l.RemoveAt(at); l.Insert(to, s); } }
-            foreach (Artist.Shape s in deep) if (s.Text != null) BoxBox.Grain.Seat(s, Find(l, s.On), sheet);
+            foreach (Artist.Shape s in deep) if (s.Text != null) { Artist.Shape sign = Find(l, s.On); BoxBox.Grain.Seat(s, sign, sheet, sign == null || !deep.Exists(delegate(Artist.Shape x) { return x != s && x.Text != null && (x.On == s.On || Inside(sign, Middle(x))); })); }
             foreach (Artist.Shape s in deep) Lit(l, s);
             Dictionary<Artist.Shape, Artist.Shape> twin = new Dictionary<Artist.Shape, Artist.Shape>(); Twins(l, deep, twin); if (!uneven) Pairs(l, twin, notes, sheet); if (!uneven && l[0].Way == null) Flair.Face(l); Loose(l, twin, sheet, notes); Hidden(l, sheet, notes); Fit(l, sheet); Cast(l, sheet); Flair.Dress(l, sheet); return l;
         }
