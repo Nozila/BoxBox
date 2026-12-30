@@ -111,7 +111,7 @@ namespace BoxBox
                 File.Move(part, to); done = true; return to;
             }
             catch (COMException e) { throw new IOException("Windows could not write the video", e); }
-            finally { if (!done) try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            finally { if (!done) left = 0; if (!done) try { File.Delete(part); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
 
         // ---- watching
