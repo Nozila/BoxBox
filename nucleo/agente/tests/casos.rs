@@ -11,7 +11,7 @@ use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::{agent, apps, checks, course, detour, direct, easel, hope, inquiry, keen, lists, method, money, native, near, page, papers, parts, preview, proofs, quota, ranks, recall, retouch, runner, shapes, sight, steps, strokes, sums, talk, veil, voice};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
-/// `\n`, `\t`, `\\` and `\uXXXX`.
+/// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
 fn unescaped(s: &str) -> String {
     let (mut out, mut c) = (String::new(), s.chars());
     while let Some(x) = c.next() {
@@ -21,6 +21,7 @@ fn unescaped(s: &str) -> String {
         }
         match c.next() {
             Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
             Some('t') => out.push('\t'),
             Some('u') => {
                 let code: String = c.by_ref().take(4).collect();
