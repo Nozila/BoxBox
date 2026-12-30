@@ -1,0 +1,294 @@
+# Lista 46: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= quero ir na janelinha, escolhe um lugar pra mim nesse ônibus | janela
+[inicio] poltronas.exe | Escolha a poltrona - Viação Horizonte
+item:Poltrona 5, janela, ocupada
+item:Poltrona 6, corredor, livre > corredor
+item:Poltrona 9, janela, livre > nove
+item:Poltrona 10, corredor, ocupada
+botão:Voltar para os horários
+[corredor] poltronas.exe | Poltrona 6, corredor - Viação Horizonte
+botão:Escolher outra > inicio
+botão:Confirmar poltrona > errada
+[errada] poltronas.exe | Sua viagem - Viação Horizonte
+texto:Poltrona 6, corredor
+botão:Trocar poltrona > inicio
+[nove] poltronas.exe | Poltrona 9, janela - Viação Horizonte
+botão:Escolher outra > inicio
+botão:Confirmar poltrona > janela
+[janela] poltronas.exe | Sua viagem - Viação Horizonte
+texto:Poltrona 9, janela
+botão:Trocar poltrona
+botão:Ir para o pagamento
+= faz uma lista de músicas nova chamada Churrasco | criada
+[inicio] vitrola.exe | Minha biblioteca - Vitrola
+item:Curtidas
+item:Para dormir
+botão:Criar > criar
+botão:Buscar
+[criar] vitrola.exe | Criar - Vitrola
+botão:Nova pasta > pasta
+botão:Nova lista de músicas > nova
+botão:Voltar > inicio
+[pasta] vitrola.exe | Nova pasta - Vitrola
+campo:Nome da pasta
+botão:Cancelar > criar
+botão:Criar pasta
+[nova] vitrola.exe | Nova lista de músicas - Vitrola
+campo:Nome da lista
+botão:Cancelar > criar
+botão:Criar lista ? churrasco > criada
+tecla enter ? churrasco > criada
+[criada] vitrola.exe | Churrasco - Vitrola
+texto:Lista vazia
+botão:Adicionar músicas
+botão:Apagar lista
+= agenda pra eu tirar a identidade nova no Centro, de manhã | agendado
+[inicio] posto.exe | Escolha o posto - Agendamento da identidade
+item:Posto Centro > centro
+item:Posto Centro Norte > norte
+item:Posto Vila Nova
+[norte] posto.exe | Posto Centro Norte - Agendamento da identidade
+item:Segunda, 09:00
+item:Segunda, 14:00
+botão:Voltar > inicio
+[centro] posto.exe | Posto Centro - Agendamento da identidade
+item:Terça, 15:30 > tarde
+item:Quarta, 09:30 > manha
+botão:Voltar > inicio
+[tarde] posto.exe | Terça, 15:30, Posto Centro - Agendamento da identidade
+botão:Confirmar horário
+botão:Voltar > centro
+[manha] posto.exe | Quarta, 09:30, Posto Centro - Agendamento da identidade
+texto:Leve a certidão de nascimento.
+botão:Confirmar horário > agendado
+botão:Voltar > centro
+[agendado] posto.exe | Horário marcado - Agendamento da identidade
+texto:Quarta, 09:30, Posto Centro
+botão:Desmarcar
+= essa tela branca tá doendo o olho, deixa tudo escuro | escuro
+[inicio] aparencia.exe | Personalização - Ajustes do computador
+botão:Papel de parede > papel
+botão:Cores > cores
+botão:Tela de bloqueio
+[papel] aparencia.exe | Papel de parede - Ajustes do computador
+opção:Montanha:selecionada
+opção:Cor lisa
+botão:Voltar > inicio
+[cores] aparencia.exe | Cores - Ajustes do computador
+opção:Modo claro:selecionada
+opção:Modo escuro > escuro
+opção:Só os programas escuros > metade
+botão:Voltar > inicio
+[metade] aparencia.exe | Cores - Ajustes do computador
+opção:Modo claro > cores
+opção:Modo escuro > escuro
+opção:Só os programas escuros:selecionada
+botão:Voltar > inicio
+[escuro] aparencia.exe | Cores - Ajustes do computador
+opção:Modo claro > cores
+opção:Modo escuro:selecionada
+opção:Só os programas escuros > metade
+botão:Voltar
+= já ganhei a panela, tira ela da minha lista de desejos | tirada
+[inicio] desejos.exe | Lista de desejos - Loja Varal
+item:Panela de ferro > panela
+item:Jogo de copos > copos
+item:Frigideira funda
+botão:Apagar a lista inteira
+[copos] desejos.exe | Jogo de copos - Loja Varal
+botão:Pôr no carrinho
+botão:Tirar da lista
+botão:Voltar > inicio
+[panela] desejos.exe | Panela de ferro - Loja Varal
+botão:Pôr no carrinho > carrinho
+botão:Tirar da lista > tirada
+botão:Voltar > inicio
+[carrinho] desejos.exe | Carrinho - Loja Varal
+item:Panela de ferro
+botão:Voltar para a lista > inicio
+[tirada] desejos.exe | Lista de desejos - Loja Varal
+item:Jogo de copos
+item:Frigideira funda
+botão:Apagar a lista inteira
+= avisa a escola que o Leo falta amanhã porque tem médico | avisada
+[inicio] recadinho.exe | Leo, 3º ano - Recadinho escolar
+botão:Avisar atraso > atraso
+botão:Avisar falta > falta
+botão:Cardápio da semana
+[atraso] recadinho.exe | Avisar atraso - Recadinho escolar
+opção:15 minutos
+opção:30 minutos
+botão:Voltar > inicio
+[falta] recadinho.exe | Avisar falta de amanhã - Recadinho escolar
+texto:Escolha o motivo
+opção:Consulta médica > medico
+opção:Viagem > viagem
+opção:Outro motivo
+botão:Voltar > inicio
+botão:Enviar aviso
+[viagem] recadinho.exe | Avisar falta de amanhã - Recadinho escolar
+opção:Consulta médica > medico
+opção:Viagem:selecionada
+opção:Outro motivo
+botão:Voltar > inicio
+botão:Enviar aviso
+[medico] recadinho.exe | Avisar falta de amanhã - Recadinho escolar
+opção:Consulta médica:selecionada
+opção:Viagem > viagem
+opção:Outro motivo
+botão:Voltar > inicio
+botão:Enviar aviso > avisada
+[avisada] recadinho.exe | Leo, 3º ano - Recadinho escolar
+texto:Falta de amanhã avisada: consulta médica
+botão:Avisar atraso
+botão:Cardápio da semana
+= manda o robozinho aspirar a sala, só a sala | limpando
+[inicio] robo.exe | Robô aspirador - Limpeza
+texto:Na base, bateria 100%
+botão:Limpar a casa toda > tudo
+botão:Escolher cômodos > comodos
+[tudo] robo.exe | Robô aspirador - Limpeza
+texto:Limpando a casa toda
+botão:Voltar para a base > inicio
+[comodos] robo.exe | Escolher cômodos - Limpeza
+caixa:Cozinha:desmarcada > cozinha
+caixa:Sala:desmarcada > sala
+caixa:Quarto:desmarcada
+botão:Voltar > inicio
+botão:Começar
+[cozinha] robo.exe | Escolher cômodos - Limpeza
+caixa:Cozinha:marcada > comodos
+caixa:Sala:desmarcada
+caixa:Quarto:desmarcada
+botão:Voltar > inicio
+botão:Começar
+[sala] robo.exe | Escolher cômodos - Limpeza
+caixa:Cozinha:desmarcada
+caixa:Sala:marcada > comodos
+caixa:Quarto:desmarcada
+botão:Voltar > inicio
+botão:Começar > limpando
+[limpando] robo.exe | Robô aspirador - Limpeza
+texto:Limpando: sala
+botão:Pausar
+botão:Voltar para a base
+= joga na lixeira aquela foto que saiu tremida | lixeira
+[inicio] rolo.exe | Domingo - Rolo de fotos
+item:lago.jpg, nítida > lago
+item:lago2.jpg, tremida > tremida
+item:ponte.jpg, nítida
+[lago] rolo.exe | lago.jpg - Rolo de fotos
+botão:Favoritar
+botão:Excluir
+botão:Voltar > inicio
+[tremida] rolo.exe | lago2.jpg - Rolo de fotos
+texto:Foto tremida
+botão:Favoritar
+botão:Excluir > certeza
+botão:Voltar > inicio
+[certeza] rolo.exe | Mover para a lixeira? - Rolo de fotos
+texto:lago2.jpg fica 30 dias na lixeira.
+botão:Cancelar > tremida
+botão:Mover para a lixeira > lixeira
+[lixeira] rolo.exe | Domingo - Rolo de fotos
+texto:lago2.jpg foi para a lixeira
+item:lago.jpg, nítida
+item:ponte.jpg, nítida
+= confirma que eu vou no aniversário da Bia | confirmado
+[inicio] convites.exe | Convites - Festas
+item:Aniversário da Bia, sábado, sem resposta > bia
+item:Chá de panela da Ana, domingo, sem resposta > ana
+[ana] convites.exe | Chá de panela da Ana - Festas
+botão:Vou
+botão:Não vou
+botão:Voltar > inicio
+[bia] convites.exe | Aniversário da Bia - Festas
+texto:Sábado, 16:00
+botão:Vou > confirmado
+botão:Talvez > talvez
+botão:Não vou > recusado
+botão:Voltar > inicio
+[talvez] convites.exe | Aniversário da Bia - Festas
+texto:Sua resposta: talvez
+botão:Mudar resposta > bia
+[recusado] convites.exe | Aniversário da Bia - Festas
+texto:Sua resposta: não vou
+botão:Mudar resposta > bia
+[confirmado] convites.exe | Aniversário da Bia - Festas
+texto:Sua resposta: vou
+botão:Mudar resposta
+= quando eu desço a planilha o cabeçalho some, prende a primeira linha | presa
+[inicio] tabuada.exe | Estoque - Tabuada
+texto:Linha 1: Produto, Quantidade, Preço
+botão:Inserir
+botão:Exibir > exibir
+botão:Dados
+[exibir] tabuada.exe | Exibir - Tabuada
+botão:Congelar > congelar
+botão:Linhas de grade
+botão:Zoom
+tecla esc > inicio
+[congelar] tabuada.exe | Congelar - Tabuada
+opção:Congelar a primeira coluna > coluna
+opção:Congelar a primeira linha > presa
+opção:Nada congelado:selecionada
+tecla esc > exibir
+[coluna] tabuada.exe | Estoque - Tabuada
+texto:Primeira coluna congelada
+botão:Exibir > exibir
+[presa] tabuada.exe | Estoque - Tabuada
+texto:Primeira linha congelada
+botão:Inserir
+botão:Exibir
+botão:Dados
+= quantas vagas ainda tem na natação das crianças? | /(?i)(?<![\d.,:\/])3(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(tr[êe]s)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] piscina.exe | Turmas de natação - Clube
+item:Crianças, 12 vagas, 9 ocupadas
+item:Adultos, 20 vagas, 18 ocupadas
+= quem pegou emprestada a furadeira? | /(?i)\bcaio\b/
+[inicio] emprestimos.exe | Emprestei - Coisas de casa
+item:Escada, com a Helena
+item:Furadeira, com o Caio
+item:Barraca, com a Marina
+= meu passaporte ainda tá valendo? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|venc(eu|id)|expir)/
+[inicio] passaporte.exe | Meu passaporte - Documentos
+texto:Hoje: 14/06/2026
+texto:Emitido em 02/03/2016
+texto:Válido até 01/03/2026
+= qual a senha do wi-fi do hotel? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa|recep[çc]/
+[inicio] recepcao.exe | Boas-vindas - Hotel das Pedras
+texto:Rede wi-fi: Pedras Hóspedes
+texto:Café: 06:30 às 10:00
+texto:Senha do wi-fi: peça na recepção
+= quanto fica o frete pra Campinas? | /(?i)(?<![\d.,:\/])18(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(dezoito)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] frete.exe | Calcular frete - Loja das Plantas
+item:Campinas, R$ 18,00, 3 dias
+item:Litoral, R$ 26,00, 5 dias
+item:Retirar na loja, grátis
+= a lava-louça já acabou? | /(?is)^\W*sim\b|^(?:(?!\bn[ãa]o\b).)*(\bsim\b|termin|acab|conclu|pront)/
+[inicio] louca.exe | Lava-louça - Cozinha ligada
+texto:Programa: Pesado
+texto:Situação: terminou às 14:10
+texto:Porta: fechada
+= que horas eu tenho que tá no portão de embarque? | /(?i)(?<![\d:])18 ?(:|h|h? e|horas? e) ?25|(?<![\d:])6( ?[:h] ?| e )25 da (tarde|noite)|\bseis e vinte e cinco( da (tarde|noite))?|\bdezoito (horas )?e vinte e cinco/
+[inicio] embarque.exe | Seu voo - Aeroporto
+texto:Portão 7
+texto:Embarque: 18:25
+texto:Decolagem: 19:05
+texto:Chegada: 20:15
+= qual matéria eu tô com a nota mais baixa? | /(?i)f[íi]sica/
+[inicio] medias.exe | Médias do bimestre - Boletim
+item:Português, 7,5
+item:Física, 5,5
+item:Química, 6,0
+item:Artes, 9,0
+= se eu levar 3 pacotes desse café, quanto dá? | /(?i)(?<![\d.,:\/])54(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(cinquenta e quatro)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] emporio.exe | Café em grão 500 g - Empório
+texto:Preço do pacote: R$ 18,00
+texto:Em estoque: 40 pacotes
+texto:Validade: 6 meses
+= em que sala vai ser a prova de química? | /(?i)(?<![\d.,:\/])204(,0+)?(?!\d|[.,:\/]\d)/
+[inicio] salas.exe | Salas das provas - Colégio
+item:Biologia, sala 201
+item:Química, sala 204
+item:Geografia, sala 210

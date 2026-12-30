@@ -1,0 +1,280 @@
+# Lista 50: dez ações e dez perguntas. Só mede; não pode ser usada para ajustar o agente.
+= mostra primeiro os hotéis que o povo deu nota melhor | nota
+[inicio] hospeda.exe | Hotéis em Recife - Hospeda
+texto:Em ordem de preço
+item:Hotel Coral, nota 6,9
+item:Hotel Farol, nota 9,2
+botão:Ordenar > ordenar
+botão:Filtrar > filtrar
+[filtrar] hospeda.exe | Filtrar - Hospeda
+caixa:Com café da manhã:desmarcada
+caixa:Com piscina:desmarcada
+botão:Fechar > inicio
+[ordenar] hospeda.exe | Ordenar - Hospeda
+opção:Menor preço:selecionada
+opção:Melhor avaliação > nota
+opção:Mais perto do centro > perto
+tecla esc > inicio
+[perto] hospeda.exe | Hotéis em Recife - Hospeda
+texto:Em ordem de distância do centro
+botão:Ordenar > ordenar
+[nota] hospeda.exe | Hotéis em Recife - Hospeda
+texto:Em ordem de avaliação
+item:Hotel Farol, nota 9,2
+item:Hotel Coral, nota 6,9
+botão:Ordenar
+botão:Filtrar
+= vou dormir, faz a música parar sozinha daqui meia hora | t30
+[inicio] ninar.exe | Sons de chuva - Ninar
+botão:Pausar > pausado
+botão:Desligar sozinho > timer
+botão:Velocidade
+[pausado] ninar.exe | Sons de chuva - Ninar
+texto:Pausado
+botão:Tocar > inicio
+[timer] ninar.exe | Desligar sozinho - Ninar
+opção:Nunca:selecionada
+opção:15 minutos > t15
+opção:30 minutos > t30
+opção:1 hora
+tecla esc > inicio
+[t15] ninar.exe | Sons de chuva - Ninar
+texto:Desliga em 15 minutos
+botão:Desligar sozinho > timer
+[t30] ninar.exe | Sons de chuva - Ninar
+texto:Desliga em 30 minutos
+botão:Pausar
+botão:Desligar sozinho
+= mudei de casa, troca o número pra 87 no meu cadastro, a rua é a mesma | n87
+[inicio] cidadao.exe | Meu cadastro - Portal do cidadão
+texto:Rua das Palmeiras, 41
+texto:Campinas
+botão:Editar endereço > editar
+botão:Editar contato > contato
+botão:Excluir cadastro
+[contato] cidadao.exe | Editar contato - Portal do cidadão
+campo:Telefone
+botão:Cancelar > inicio
+botão:Salvar
+[editar] cidadao.exe | Editar endereço - Portal do cidadão
+texto:Rua: Rua das Palmeiras
+campo:Número = 41
+botão:Cancelar > inicio
+botão:Salvar ? 87 > n87
+tecla enter ? 87 > n87
+[n87] cidadao.exe | Meu cadastro - Portal do cidadão
+texto:Rua das Palmeiras, 87
+texto:Campinas
+botão:Editar endereço
+botão:Excluir cadastro
+= quero tomar a vacina no posto da Vila Nova, não no do Centro | vila
+[inicio] vacina.exe | Vacina da gripe - Vacina já
+texto:Sexta, 10:00, Posto Centro
+botão:Trocar posto > postos
+botão:Trocar dia > dias
+botão:Cancelar vacina
+[dias] vacina.exe | Trocar dia - Vacina já
+item:Segunda, 10:00
+botão:Voltar > inicio
+[postos] vacina.exe | Trocar posto - Vacina já
+opção:Posto Centro:selecionada
+opção:Posto Jardim > jardim
+opção:Posto Vila Nova > pergunta
+botão:Voltar > inicio
+[jardim] vacina.exe | Trocar para o Posto Jardim? - Vacina já
+botão:Não > postos
+botão:Trocar
+[pergunta] vacina.exe | Trocar para o Posto Vila Nova? - Vacina já
+texto:Sexta, 11:00 é o horário livre.
+botão:Não > postos
+botão:Trocar > vila
+[vila] vacina.exe | Vacina da gripe - Vacina já
+texto:Sexta, 11:00, Posto Vila Nova
+botão:Trocar posto
+botão:Trocar dia
+= o notebook dorme toda hora, faz ele esperar 30 minutos quando tá na tomada | tomada30
+[inicio] energizar.exe | Energia - Sistema
+botão:Dormir na bateria: 5 minutos > bateria
+botão:Dormir na tomada: 5 minutos > tomada
+botão:Economia de bateria
+[bateria] energizar.exe | Dormir na bateria - Sistema
+opção:5 minutos:selecionada
+opção:15 minutos
+opção:30 minutos > bat30
+botão:Voltar > inicio
+[bat30] energizar.exe | Energia - Sistema
+botão:Dormir na bateria: 30 minutos > bateria
+botão:Dormir na tomada: 5 minutos
+[tomada] energizar.exe | Dormir na tomada - Sistema
+opção:5 minutos:selecionada
+opção:15 minutos > tomada15
+opção:30 minutos > tomada30
+opção:Nunca
+botão:Voltar > inicio
+[tomada15] energizar.exe | Energia - Sistema
+botão:Dormir na bateria: 5 minutos
+botão:Dormir na tomada: 15 minutos > tomada
+[tomada30] energizar.exe | Energia - Sistema
+botão:Dormir na bateria: 5 minutos
+botão:Dormir na tomada: 30 minutos
+botão:Economia de bateria
+= quero esse tênis no 39 mas acabou, pede pra me avisarem quando voltar | aviso
+[inicio] calcados.exe | Tênis Passo Leve - Calçados
+opção:Número 38, em estoque > n38
+opção:Número 39, esgotado > n39
+opção:Número 40, em estoque
+[n38] calcados.exe | Tênis Passo Leve, 38 - Calçados
+botão:Pôr no carrinho
+botão:Outros números > inicio
+[n39] calcados.exe | Tênis Passo Leve, 39 - Calçados
+texto:Esgotado
+botão:Ver parecidos > parecidos
+botão:Me avise quando chegar > aviso
+botão:Outros números > inicio
+[parecidos] calcados.exe | Tênis parecidos - Calçados
+item:Tênis Pé na Rua, 39
+botão:Voltar > n39
+[aviso] calcados.exe | Tênis Passo Leve, 39 - Calçados
+texto:Vamos avisar quando o 39 chegar
+botão:Não avisar mais
+botão:Outros números
+= não tô ouvindo direito a aula, põe legenda em português | legenda
+[inicio] videoaula.exe | Aula 6, células - Videoaula
+botão:Pausar
+botão:Legendas: desligadas > legendas
+botão:Velocidade: 1x > velocidade
+[velocidade] videoaula.exe | Velocidade - Videoaula
+opção:1x:selecionada
+opção:1,5x
+tecla esc > inicio
+[legendas] videoaula.exe | Legendas - Videoaula
+opção:Desligadas:selecionada
+opção:Português > legenda
+opção:Inglês > ingles
+tecla esc > inicio
+[ingles] videoaula.exe | Aula 6, células - Videoaula
+botão:Pausar
+botão:Legendas: Inglês > legendas
+[legenda] videoaula.exe | Aula 6, células - Videoaula
+botão:Pausar
+botão:Legendas: Português
+botão:Velocidade: 1x
+= essa foto do bolo é do aniversário, guarda ela no álbum certo | noalbum
+[inicio] porta.exe | bolo.jpg - Porta-retratos
+texto:Em nenhum álbum
+botão:Pôr em um álbum > albuns
+botão:Pôr em destaque
+botão:Apagar foto
+[albuns] porta.exe | Escolha o álbum - Porta-retratos
+item:Aniversário > noalbum
+item:Receitas > receitas
+item:Viagem ao sul
+botão:Novo álbum
+tecla esc > inicio
+[receitas] porta.exe | bolo.jpg - Porta-retratos
+texto:No álbum Receitas
+botão:Tirar do álbum > inicio
+[noalbum] porta.exe | bolo.jpg - Porta-retratos
+texto:No álbum Aniversário
+botão:Tirar do álbum
+botão:Apagar foto
+= deixa a conversa da família sempre lá em cima | fixada
+[inicio] papo.exe | Conversas - Papo
+item:Futebol de quinta > futebol
+item:Promoções da loja
+item:Família > familia
+botão:Nova conversa
+[futebol] papo.exe | Futebol de quinta - Papo
+botão:Fixar no topo
+botão:Silenciar
+botão:Voltar > inicio
+[familia] papo.exe | Família - Papo
+botão:Fixar no topo > fixada
+botão:Silenciar > muda
+botão:Sair do grupo
+botão:Voltar > inicio
+[muda] papo.exe | Família - Papo
+texto:Conversa silenciada
+botão:Voltar a tocar > familia
+[fixada] papo.exe | Conversas - Papo
+item:Família, fixada
+item:Futebol de quinta
+item:Promoções da loja
+botão:Nova conversa
+= esses números são dinheiro, põe em real em vez de número puro | moeda
+[inicio] celulas.exe | Vendas do bazar - Células
+texto:Coluna B selecionada: 12, 30, 45
+botão:Formato: Número > formato
+botão:Cor > cor
+botão:Apagar valores
+[cor] celulas.exe | Cor - Células
+opção:Amarelo
+opção:Azul
+tecla esc > inicio
+[formato] celulas.exe | Formato - Células
+opção:Número:selecionada
+opção:Moeda, R$ > moeda
+opção:Porcentagem > porcento
+opção:Data
+tecla esc > inicio
+[porcento] celulas.exe | Vendas do bazar - Células
+texto:Coluna B selecionada: 1200%, 3000%, 4500%
+botão:Formato: Porcentagem > formato
+[moeda] celulas.exe | Vendas do bazar - Células
+texto:Coluna B selecionada: R$ 12,00, R$ 30,00, R$ 45,00
+botão:Formato: Moeda
+botão:Cor
+botão:Apagar valores
+= quem vai dar carona pra Ana? | /(?i)\bleo\b/
+[inicio] caronas.exe | Caronas do sítio - Carona
+item:Carro do Leo: Ana, Bia
+item:Carro da Helena: Rafa, Caio
+item:Carro da Marina: 3 lugares livres
+= quantas fotos dá pra eu guardar ainda sem pagar? | /(?i)(?<![\d.,:\/])640(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(seiscent[ao]s e quarenta)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] nuvem.exe | Espaço grátis - Nuvem de fotos
+texto:Limite grátis: 5.000 fotos
+texto:Guardadas: 4.360 fotos
+texto:Plano pago: sem limite
+= o dentista atende o meu convênio, o Vida Plena? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|s[óo] (atende|aceita))/
+[inicio] sorriso.exe | Consultório Sorriso - Convênios
+texto:Convênios aceitos: Saúde Já, Bem Cuidar
+texto:Particular: R$ 150,00
+texto:Atende crianças
+= quando foi a última vez que eu troquei o óleo do carro? | /(?i)(?<!\d)0?7\s*(\/|de)\s*(0?2(?!\d)|fevereiro)|\bdia 0?7\b(?!\s*(\/|de\s))/
+[inicio] oficina.exe | Meu carro - Revisões
+texto:Hoje: 20/06
+texto:Última troca de óleo: 07/02
+texto:Próxima troca de óleo: 07/08
+texto:Pneus trocados: 11/01
+= em que caixa eu guardei os enfeites de natal? | /(?i)caixa (n[úu]mero |n[ºo°]\.? ?)?3(?!\d)|\bna 3\b|caixa tr[êe]s|^\W*(a )?3\W*$|terceira/
+[inicio] deposito.exe | Quartinho - O que tem onde
+item:Caixa 1, roupas de bebê
+item:Caixa 2, livros velhos
+item:Caixa 3, enfeites de natal
+item:Caixa 4, 3 panelas
+= quanto custa mais o quarto com varanda do que o comum? | /(?i)(?<![\d.,:\/])70(,0+)?(?!\d|[.,:\/]\d)|(?<! e )\b(setenta)\b(?! e (uma?|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove)\b)/
+[inicio] quartos.exe | Quartos - Pousada do Vale
+item:Quarto comum, R$ 180,00 a noite
+item:Quarto com varanda, R$ 250,00 a noite
+item:Chalé, R$ 390,00 a noite
+= o download do jogo já terminou? | /(?is)^(?!\W*sim\b)(?!.*n[ãa]o (sei|encontr|consegui|achei)).*(\bn[ãa]o\b|falta(m)?\b|baixando|ainda est[áa])/
+[inicio] baixador.exe | Fazenda Feliz - Baixador
+texto:Baixando, 64%
+texto:Faltam 18 minutos
+texto:Tamanho: 6 GB
+= qual o prato do dia hoje, quinta? | /(?i)strogonoff|estrogonofe|strogonofe/
+[inicio] cardapio.exe | Prato do dia - Cantina
+item:Quarta, feijoada
+item:Quinta, estrogonofe de frango
+item:Sexta, peixe assado
+= quantos passos eu dei ontem? | /(?i)(?<![\d.,:\/])7\.?450(,0+)?(?!\d|[.,:\/]\d)/
+[inicio] caminhada.exe | Passos - Caminhada
+texto:Hoje: 3.120 passos
+texto:Ontem: 7.450 passos
+texto:Meta por dia: 8.000 passos
+= de quem é esse número que me ligou? | /(?is)\bn[ãa]o (d[áa]|sei|vi|vejo|h[áa]|existe|tem (ess[ea]|est[ea]|a|o|nada|nenhum|como|informa)|tenho|encontr|ach|consegu|consta|(se |me )?(diz|fala|mostra|informa|traz|menciona|indica|especifica|revela)|aparece|est[áa] (n[ao]s?|ness[ea]|nest[ea]|escrit|mostrad|vis[íi]ve|indicad|informad|dispon)|([ée]|foi) (poss[íi]vel|informad|mostrad|mencionad|indicad|exibid|citad))|\b(mostra|diz|informa|traz|aparece) (s[óo]|apenas|somente)\b|\b(s[óo]|apenas|somente) (mostra|diz|informa|traz|aparece)|\bnenhuma informa|\bsem (essa )?informa|\bfalta essa informa|desconhecid|contatos/
+[inicio] chamadas.exe | Chamada perdida - Telefone
+texto:Número: 5555-0142
+texto:Hoje, 11:20
+texto:Tocou por 12 segundos
+texto:Não está nos seus contatos

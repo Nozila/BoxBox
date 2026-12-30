@@ -8,7 +8,7 @@ namespace BoxBox
     /// Each rule answers only when the screen leaves one reading. In any doubt it says null, and the AI goes on deciding.
     internal static class Sequel
     {
-        static readonly Regex Lead = new Regex(@"^\s*\d+ (item|texto|opção|caixa) (.+?)\s*$"); static readonly Regex Clock_ = new Regex(@"\b(\d{1,2})[:h](\d{2})\b");
+        static readonly Regex Lead = new Regex(@"^\s*(?:\d+ (item|texto|opção|caixa) |(?!\d+ (?:botão|menu|link|aba|campo|escrito) |Janela: ))(.+?)\s*$"); /* the last answer is checked against the bare lines, without the number and the kind */ static readonly Regex Clock_ = new Regex(@"\b(\d{1,2})[:h](\d{2})\b");
         static string Bare(string row) { return Regex.Replace(row, @"^\d{1,3}[.)ºª]?\s+(?=\p{L})", "").Trim(); }
 
         /// "Quem se apresenta logo depois da Bruna?": the row right after hers. Only in a list whose order can be trusted: the rows are together, their numbers and hours go up, and one single row is of who was named.
@@ -27,7 +27,16 @@ namespace BoxBox
         {
             string q = Talk.Plain(request ?? ""), a = Talk.Plain(says ?? ""); if (!Regex.IsMatch(q, @"\b(?:quando|que dia|qual (?:e )?a data|when|what day)\b")) return null; bool old = Regex.IsMatch(q, Past_ + @"|\b(?:foi|fiz|foram|troquei|did|was|were)\b"), ahead = Regex.IsMatch(q, Next_ + @"|\b(?:tenho que|tem que|preciso|precisa|devo|deve|vou|vai|sera|vence|have to|need to|should|must|will|due)\b"); if (old == ahead) return null;
             string wrong = ahead ? Past_ : Next_, right = ahead ? Next_ : Past_; List<string[]> l = new List<string[]>(); foreach (string s in (screen ?? "").Split('\n')) { Match r = Lead.Match(s); if (!r.Success) continue; string t = Talk.Plain(r.Groups[2].Value); int c = t.IndexOf(':'); if (c > 0) l.Add(new string[] { t.Substring(0, c), t.Substring(c + 1).Trim(), r.Groups[2].Value }); }
-            Func<string, string, string> thing = delegate(string label, string word) { return Regex.IsMatch(label, word) ? Regex.Replace(Regex.Replace(label, word, " "), @"\W+", " ").Trim() : null; }; foreach (string[] x in l) { string of = thing(x[0], wrong); if (string.IsNullOrEmpty(of) || x[1].Length < 3 || !a.Contains(x[1])) continue; List<string[]> twin = l.FindAll(delegate(string[] y) { return thing(y[0], right) == of; }); if (twin.Count == 1 && !a.Contains(twin[0][1])) return twin[0][2]; } return null;
+            Func<string, string, string> thing = delegate(string label, string word) { return Regex.IsMatch(label, word) ? Regex.Replace(Regex.Replace(label, word, " "), @"\W+", " ").Trim() : null; }; foreach (string[] x in l) { string of = thing(x[0], wrong); if (string.IsNullOrEmpty(of) || x[1].Length < 3 || !a.Contains(x[1])) continue; List<string[]> twin = l.FindAll(delegate(string[] y) { return thing(y[0], right) == of; }); if (twin.Count == 1 && twin[0][1] != x[1]) return twin[0][2]; } return null;
+        }
+
+        /// "Põe o Rafa no lugar dela", and "Domingo: Ana" became "Domingo: ninguém": the line changed, and without who was to come in. That line, or null. Only for a name, written with a capital: "por favor" and "por um mais barato" say nothing about who.
+        internal static string Without(string request, string start, string screen, out string who)
+        {
+            who = null; string q = Talk.Plain(request ?? ""); Match m = Regex.Match(q, @"\b(?:poe|ponha|bota|bote|coloca|coloque|put)\s+(?:o |a |os |as |the )?(\p{L}{3,})\s+(?:no lugar|em vez|in place|instead)\b"); if (!m.Success) m = Regex.Match(q, @"\b(?:troc|substitu|mud|replac|swap|chang)\w*\s+[^.;!?]+?\s+(?:por|pel[oa]|with|for)\s+(?:o |a |the )?(\p{L}{3,})\b"); if (!m.Success || start == null) return null;
+            foreach (Match w in Regex.Matches(request, @"\p{L}+")) if (char.IsUpper(w.Value[0]) && Talk.Plain(w.Value) == m.Groups[1].Value) who = w.Value; if (who == null) return null;
+            Func<string, Dictionary<string, string>> rows = delegate(string s) { Dictionary<string, string> d = new Dictionary<string, string>(); foreach (string l in (s ?? "").Split('\n')) { Match r = Lead.Match(l); if (!r.Success) continue; string t = r.Groups[2].Value; int c = t.IndexOf(':'); if (c > 1 && c < t.Length - 1 && Regex.IsMatch(t.Substring(0, c), @"\p{L}")) d[t.Substring(0, c).Trim()] = t.Substring(c + 1).Trim(); } return d; };
+            Dictionary<string, string> was = rows(start); string got = null; foreach (KeyValuePair<string, string> x in rows(screen)) { string old; if (!was.TryGetValue(x.Key, out old) || old == x.Value) continue; if (Talk.Words(Talk.Plain(x.Value)).Contains(m.Groups[1].Value)) return null; got = x.Key + ": " + x.Value; } return got;
         }
 
         /// The line of the screen that was copied with a letter or two wrong, as it really is; null when none is close, two are, or one denies what the other says.
