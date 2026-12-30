@@ -1,35 +1,36 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
-now pt
-now:gta pt
-now:light pt
-now:x2 pt
-now:vazio pt
-machine pt
-machine:light pt
-machine:x2 pt
-day
-day:agenda
-day:new
-day:falha pt
-day:light:agenda pt
-day:x2:agenda pt
-day:new:w=900:h=620 pt
-day:agenda:w=1920:h=1040 pt
-talk
-talk:new
-talk:steps pt
-talk:x2 pt
-talk:steps:x2 pt
-talk:falha
-talk:lendo pt
-talk:new:light pt
-talk:doing:light pt
-talk:falha:w=900:h=620 pt
-talk:new:w=1920:h=1040 pt
-talk:w=1920:h=1040 pt
-talk:clip pt
-games:bfsel pt
-games:bfsel:mudo
-games:bfsel:mudo:light pt
-hud pt
-hud:o3 pt
+friends
+friends:parado
+friends:vazio pt
+friends:muitos pt
+friends:semconta pt
+friends:conta pt
+friends:lendo pt
+friends:falha
+friends:light pt
+friends:parado:light pt
+friends:w=900:h=620
+friends:x2 pt
+net
+net:empty
+net:lendo pt
+net:falha pt
+net:light pt
+net:s500 pt
+net:w=900:h=620
+net:x2 pt
+mind
+mind:new
+mind:falha pt
+mind:light pt
+mind:w=900:h=620
+mind:x2 pt
+loads:steam:mercado
+loads:steam:mercado:s500 pt
+loads:steam:mercado:vazio pt
+loads:steam:mercado:falha pt
+loads:steam:mercado:lendo pt
+loads:steam:mercado:semconta pt
+loads:steam:mercado:light pt
+loads:steam:mercado:w=900:h=620
+loads:steam:mercado:x2 pt
