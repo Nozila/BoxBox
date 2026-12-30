@@ -721,6 +721,10 @@ nada	item do pedido	encerra a votação da rifa	Votações|item:Cor da fachada, 
 nada	item do pedido	qual a cor da fachada?	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
 nada	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|botão:Encerrar	
 nada	item do pedido	encerra a cor da fachada	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|item:Cor da fachada, antiga	
+Nome da praça, aberta	item do pedido	encerra a votação do nome da praça	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação do nome da praça	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	Nome da praça, aberta
+nada	item do pedido	qual o nome da praça?	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação	
+nada	item do pedido	encerra a votação do nome da praça	Votações|item:Cor da fachada, aberta|item:Nome da praça, aberta|botão:Nova votação|botão:Encerrar votação	
 Usar esta capa	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
 nada	falta valer	põe a capa lisa sem aplicar	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Usar esta capa
 nada	falta valer	põe a capa lisa	clicar "Lisa"	Janela: x.exe - Capas\n1 opção Azul\n2 opção Lisa [selecionada]\n3 botão Voltar\n4 botão Ajuda
