@@ -400,6 +400,7 @@ algo sem nome	something without a name
 ali não dá para escrever isso	that can't be written there
 arrastar eu ainda não sei neste sistema	I can't drag on this system yet
 arrastar {}	drag {}
+automático	automatic
 chegou ao teto que você pôs	reached the limit you set
 clicar por um ponto da imagem eu ainda não sei neste sistema	I can't click a point of the picture on this system yet
 clicar {}	click {}

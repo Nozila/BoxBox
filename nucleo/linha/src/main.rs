@@ -366,7 +366,8 @@ fn parts(r: &Reading) -> Vec<String> {
         let fan = c.rpm.map(|n| format!("ventoinha a {n} rpm")).or(c.fan.map(|n| format!("ventoinha a {n}%")));
         let own = c.memory.map(|m| format!("memória com {}", room(m)));
         let what = if c.asleep { "desligada pelo sistema para economizar".to_owned() } else { told(vec![used(c.busy), warm(c.celsius), mhz(c.mhz), c.watts.map(|w| format!("{w:.0} W")), fan, own]) };
-        l.push(format!("Placa de vídeo {}: {what}", c.name));
+        // One without a name is called by its kind already.
+        l.push(format!("Placa de vídeo {}: {what}", c.name.trim_start_matches("Placa de vídeo ")));
     }
     if r.cards.is_empty() {
         l.push(format!("Placa de vídeo: {UNTOLD}"));
@@ -613,7 +614,7 @@ mod tests {
         let l = parts(&none);
         assert!(l.len() == 6 && l.iter().all(|x| x.ends_with(": não informado")), "{l:?}");
         let card = Card { name: "Inventada".to_owned(), busy: Some(0.0), rpm: Some(0), celsius: Some(41.6), ..Card::default() };
-        let asleep = Card { name: "Outra".to_owned(), asleep: true, ..Card::default() };
+        let asleep = Card { name: "Placa de vídeo 1414:6".to_owned(), asleep: true, ..Card::default() };
         let fans = vec![Fan { name: "CPU".to_owned(), rpm: 0 }, Fan { name: "Caixa".to_owned(), rpm: 900 }];
         let l = parts(&Reading { busy: Some(0.256), fans, cards: vec![card, asleep], battery: Battery::Here { percent: Some(80), state: State::Plugged }, ..none });
         assert_eq!(l, [
@@ -621,7 +622,7 @@ mod tests {
             "Relógio do processador: não informado",
             "Temperatura do processador: não informado",
             "Placa de vídeo Inventada: 0% em uso, 42 °C, ventoinha a 0 rpm",
-            "Placa de vídeo Outra: desligada pelo sistema para economizar",
+            "Placa de vídeo 1414:6: desligada pelo sistema para economizar",
             "Ventoinhas: CPU parada, Caixa a 900 rpm",
             "Bateria: 80%, na tomada",
         ]);

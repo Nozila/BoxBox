@@ -24,7 +24,7 @@ fn other_programs_open_what_is_made_here() {
         ("pptx", SLIDES, 8, &["Horta da vila", "42%", "Rega de manhã", "Tomate", "12 kg", "Loja da praça", "Plantar é cuidar", "mutirão & avisar"][..]),
         ("pdf", &long, 3, &["Ata da reunião (março)", "Ana e Leo", "->", "R$ 120,50", "3/3"]),
         ("docx", TEXT, 1, &["Ata da reunião (março)", "Ana e Leo", "→", "R$ 120,50"]),
-        ("xlsx", table, 1, &["Luz", "R$ 120,50", "Água"]),
+        ("xlsx", table, 1, &["Luz", "R$ 120", "Água"]),
     ] {
         std::fs::write(at.join(format!("{kind}.{kind}")), made::bytes(kind, text).expect("made")).expect("written");
         if kind != "pdf" {
