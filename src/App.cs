@@ -184,8 +184,10 @@ namespace BoxBox
         static bool Dark { get { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) return k == null || !(k.GetValue("AppsUseLightTheme") is int) || (int)k.GetValue("AppsUseLightTheme") == 0; } }
         static Color Mix(Color a, Color b, double t) { return Color.FromRgb((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t)); }
         internal static bool Night { get { return Dark; } }
+        /// The window as it is written, without anything of the program in it. It never shows.
+        internal static Window Unshown_() { using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) return (Window)XamlReader.Load(Lang.Xaml(x)); }
         /// The styles of the window without the window, for the installer.
-        internal static ResourceDictionary Styles() { Window w; using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) w = (Window)XamlReader.Load(Lang.Xaml(x)); ResourceDictionary r = w.Resources; w.Resources = new ResourceDictionary(); return r; }
+        internal static ResourceDictionary Styles() { Window w = Unshown_(); ResourceDictionary r = w.Resources; w.Resources = new ResourceDictionary(); return r; }
         /// Dark or white words, whichever reads better over that color.
         internal static uint Over(uint c) { Func<int, double> part = delegate(int shift) { double v = (c >> shift & 255) / 255.0; return v <= .04045 ? v / 12.92 : Math.Pow((v + .055) / 1.055, 2.4); }; double l = .2126 * part(16) + .7152 * part(8) + .0722 * part(0); return (l + .05) / .058 > 1.05 / (l + .05) ? 0x141518u : 0xFFFFFFu; }
         internal static void Wear(ResourceDictionary r, Skin k, bool dark)
