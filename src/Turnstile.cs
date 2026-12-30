@@ -28,12 +28,16 @@ namespace BoxBox
         {
             if (!Regex.IsMatch(app ?? "", @"^\d{1,10}$") || who == null || !Depot.Fit(who[1])) return Lang.T("Não achei essa conta."); try
             {
-                if (w.Open() && w.Now() == who[2]) { w.Start("steam://rungameid/" + app, ""); tell(""); return null; } if (w.Busy()) return Lang.T("Há um jogo baixando sem a Steam. Pause em Downloads ou espere terminar.");
+                if (w.Open() && w.Now() == who[2]) { w.Start("steam://rungameid/" + app, ""); tell(""); return null; } if (Again(who[2], app, w.Now(), w.Open(), DateTime.UtcNow)) return Lang.T("A Steam ainda está abrindo na conta ") + who[0] + Lang.T(". Se ela pedir a senha, digite só na janela dela."); if (w.Busy()) return Lang.T("Há um jogo baixando sem a Steam. Pause em Downloads ou espere terminar.");
                 if (w.Open()) { if (w.Playing()) return Lang.T("Feche primeiro o jogo que está aberto na Steam."); tell(Lang.T("Fechando a Steam para abrir na conta ") + who[0] + "."); w.Start(exe, "-shutdown"); for (int i = 0; i < 60 && w.Open(); i++) w.Wait(1000); if (w.Open()) return Lang.T("A Steam não fechou. Feche a janela dela e toque de novo."); w.Wait(1500); }
-                if (!w.Choose(who[1])) return Lang.T("O Windows não deixou escolher a conta da Steam. Troque por ela mesma."); w.Start(exe, "-applaunch " + app); tell(Lang.T("A Steam está abrindo na conta ") + who[0] + Lang.T(". Se ela pedir a senha, digite só na janela dela.")); return null;
+                if (!w.Choose(who[1])) return Lang.T("O Windows não deixou escolher a conta da Steam. Troque por ela mesma."); w.Start(exe, "-applaunch " + app); lock (gate) { going = who[2] + "|" + app; since = DateTime.UtcNow; } tell(Lang.T("A Steam está abrindo na conta ") + who[0] + Lang.T(". Se ela pedir a senha, digite só na janela dela.")); return null;
             }
             catch (System.ComponentModel.Win32Exception) { return Lang.T("O Windows não conseguiu abrir a Steam."); }
         }
+        static string going; static DateTime since; static readonly object gate = new object();
+        /// The same request once more while Steam still opens, or waits for the password: it would only close what is coming up and start all over. now: nobody is in yet.
+        internal static bool Again(string seat, string app, string now, bool open, DateTime utc) { lock (gate) { double s = (utc - since).TotalSeconds; return going == seat + "|" + app && s >= 0 && s < 180 && now == null && (open || s < 15); } }
+        internal static void Forget() { lock (gate) going = null; }
         static int busy;
         internal static string Play(string app, string[] who, Action<string> tell)
         {
