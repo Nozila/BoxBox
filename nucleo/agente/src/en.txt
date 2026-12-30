@@ -101,6 +101,7 @@ Faltam §items	Still to go:
 Risquei 	I crossed off 
  já estava na lista.	 was already on the list.
 Coloquei 	I added 
+ na lista.§added	 to the list.
 hoje	today
 ontem	yesterday
 nesta semana	this week

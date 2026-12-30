@@ -330,7 +330,7 @@ fn shopping(what: &str, d: &mut Diary) -> Option<String> {
             tr!("Risquei {}.{}", list(&done), tail)
         }
         (false, true) => tr!("{} já estava na lista.", upper(&list(&had))),
-        (false, false) => tr!("Coloquei {} na lista.", list(&done)),
+        (false, false) => tr!("Coloquei {} na lista.§added", list(&done)),
     })
 }
 

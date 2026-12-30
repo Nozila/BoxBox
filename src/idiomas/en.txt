@@ -9457,6 +9457,7 @@ Mudo§state	Muted
 em §on	on 
 , até §until	, until 
  até §up to	, up to 
+ na lista.§added	 to the list.
 Faltam §items	Still to go: 
 faltam §amount	left: 
 Falta: §missing	Missing: 
