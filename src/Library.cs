@@ -216,10 +216,10 @@ namespace BoxBox
         public Shelf(string path) { file = path; games = Read(path); }
         public static Dictionary<string, GameInfo> Read(string path)
         {
-            try { if (File.Exists(path)) return new JavaScriptSerializer().Deserialize<Dictionary<string, GameInfo>>(Store.Text(path)) ?? new Dictionary<string, GameInfo>(); } catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } }
+            try { if (File.Exists(path)) return Store.Js().Deserialize<Dictionary<string, GameInfo>>(Store.Text(path)) ?? new Dictionary<string, GameInfo>(); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* it did not open now, which is not being broken */ catch (Exception) { try { File.Copy(path, path + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
             return new Dictionary<string, GameInfo>();
         }
-        void Save() { Store.Write(file, new JavaScriptSerializer().Serialize(games)); }
+        void Save() { if (Store.Shut(file)) { Dictionary<string, GameInfo> had = Read(file); foreach (KeyValuePair<string, GameInfo> x in had) { GameInfo g; if (x.Value == null) continue; if (!games.TryGetValue(x.Key, out g) || g == null) games[x.Key] = x.Value; else { g.Seconds += x.Value.Seconds; g.Matches += x.Value.Matches; if (g.Before == 0) { g.Before = x.Value.Before; g.BeforeFrom = x.Value.BeforeFrom; } } } } /* it did not open at the start: now what was there and what came since are one */ Store.Write(file, Store.Js().Serialize(games)); }
         GameInfo Get(Found f) { GameInfo g; if (!games.TryGetValue(f.Key, out g) || g == null) games[f.Key] = g = new GameInfo(); g.Name = f.Name; g.Source = f.Source; if (f.App != null) g.App = f.App; return g; }
         public void Opened(Found f, string path) { lock (gate) { GameInfo g = Get(f); g.Path = path; g.External = Library.External(path); g.Last = Store.Stamp(DateTime.Now); Save(); } }
         public void Closed(Found f, int seconds) { lock (gate) { GameInfo g = Get(f); g.Seconds += seconds; g.Matches++; g.Last = Store.Stamp(DateTime.Now); Save(); } }
@@ -250,11 +250,25 @@ namespace BoxBox
         public static DateTime Time(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : DateTime.MinValue; }
         /// The whole file. Somebody writing or checking it at that very moment is waited for: a file in use is not a broken one.
         public static string Text(string file) { string s = Raw(file); return Dear(file) && !Sound(s) ? Mend(file, s) : s; }
-        static string Raw(string file) { for (int i = 0; ; i++) try { return File.ReadAllText(file); } catch (IOException) { if (i >= 20 || !File.Exists(file)) throw; System.Threading.Thread.Sleep(50); } }
+        static string Raw(string file) { int most = Shut(file) ? 2 : 20; /* who did not open a moment ago is not waited for so long again */ for (int i = 0; ; i++) try { string s = File.ReadAllText(file); Shut_(file, false); return s; } catch (IOException) { if (!Again_(file, i, most)) throw; } catch (UnauthorizedAccessException) { if (!Again_(file, i, most)) throw; } }
+        static bool Again_(string file, int i, int most) { bool there = File.Exists(file); if (there && i < most) { System.Threading.Thread.Sleep(50); return true; } if (there) Shut_(file, true); return false; }
+        /// The ones that were there and did not open. Who asked for it went on with nothing, and that nothing is never written over what the person has: until it opens again, nothing is written there.
+        static readonly HashSet<string> shut = new HashSet<string>(StringComparer.OrdinalIgnoreCase); static void Shut_(string file, bool on) { string f = Path.GetFullPath(file); lock (shut) if (on) shut.Add(f); else if (shut.Count > 0) shut.Remove(f); } public static bool Shut(string file) { lock (shut) return shut.Count > 0 && shut.Contains(Path.GetFullPath(file)); }
+        /// Is it there? In the middle of a swap by another program it is not, for an instant; and when the computer fell in that instant, what was ready beside it takes the place.
+        public static bool There(string file) { for (int i = 0; i < 25; i++) { if (File.Exists(file)) return true; if (!File.Exists(file + ".novo") && !File.Exists(file + Copy)) return false; System.Threading.Thread.Sleep(10); } return Rescue_(file) || File.Exists(file); }
+        static bool Rescue_(string file) { using (Held(file)) try { string next = file + ".novo"; if (File.Exists(file) || !File.Exists(next) || !(file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? Whole(next) : new FileInfo(next).Length > 0)) return false; File.Move(next, file); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// At the start: every file that a fall left ready and without its name.
+        public static void Rescue(string folder) { try { if (Directory.Exists(folder)) foreach (string n in Directory.GetFiles(folder, "*.novo")) { string f = n.Substring(0, n.Length - 5); if (!File.Exists(f) && (Dear(f) || Array.IndexOf(main, Path.GetFileName(f)) >= 0)) There(f); /* only what is never erased on purpose: an original that was already given back must not come back */ } } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        /// Reading, changing and writing as one step, also for the other programs of the house: without it the change of one of them is lost.
+        public static IDisposable Held(string file) { return new Hold_(Turn(file)); }
+        sealed class Hold_ : IDisposable { readonly System.Threading.Mutex m; readonly bool mine; public Hold_(System.Threading.Mutex turn) { m = turn; if (m != null) try { mine = m.WaitOne(5000); } catch (System.Threading.AbandonedMutexException) { mine = true; } } public void Dispose() { if (m == null) return; if (mine) m.ReleaseMutex(); m.Dispose(); } }
+        /// Years of use do not fit in the two million letters that .NET accepts when nobody says otherwise, and a file past that looked broken.
+        public static JavaScriptSerializer Js() { JavaScriptSerializer j = new JavaScriptSerializer(); j.MaxJsonLength = int.MaxValue; return j; }
         /// What only the person or the time can make again: of these the version before the last one always stays beside the file. The originals that are erased when they are given back are not here: an old copy of them would be a wrong original.
-        static readonly HashSet<string> dear = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "provas.json", "desejos.json", "jogadas.json", "casa.json", "rede.json", "cameras.json", "mesa.json", "ia.json", "avaliacoes.json", "aprendido.json", "uso.json", "consumo.json", "avisos.json", "arquivos.json", "ajustes-originais.json", "driver-antes.json", "mudados.json" };
+        static readonly HashSet<string> dear = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "partidas.json", "jogos.json", "falhas.json", "mudancas.json", "provas.json", "desejos.json", "jogadas.json", "casa.json", "rede.json", "cameras.json", "mesa.json", "ia.json", "avaliacoes.json", "aprendido.json", "uso.json", "consumo.json", "avisos.json", "arquivos.json", "ajustes-originais.json", "driver-antes.json", "mudados.json", "rotinas.json", "steam-conquistas.json" };
+        static readonly string[] main = { "boxbox.json", "conversa.json", "steam-vendas.json", "steam-horas.json" }; /* these keep a copy by themselves */
         internal static bool Dear(string file) { return dear.Contains(Path.GetFileName(file)); }
-        static bool Sound(string s) { foreach (char c in s) if (c != 0xFEFF && !char.IsWhiteSpace(c)) return c == '{' || c == '['; return false; }
+        internal static bool Sound(string s) { s = (s ?? "").Trim('\uFEFF', ' ', '\t', '\r', '\n'); return s.Length > 1 && Pair(s[0], s[s.Length - 1]); } static bool Pair(char a, char b) { return a == '{' && b == '}' || a == '[' && b == ']'; } /* cut in the middle, it begins well and does not end */
         /// The file came back from a crash with nothing inside: the one of a moment before takes its place, and the broken one is kept for the notice.
         static string Mend(string file, string broken)
         {
@@ -263,10 +277,14 @@ namespace BoxBox
         /// Written beside, made to reach the disk and then swapped, so that a crash in the middle never leaves half a file.
         public static bool Write(string file, string text) { return Write(file, text, Dear(file)); }
         /// The version before the last one, for what cannot be made again. Only what is still whole gets there: after a crash Windows can give back a file of the right size with nothing but zeros inside.
-        public const string Copy = ".copia"; public static bool Whole(string file) { try { using (StreamReader r = new StreamReader(file)) { int c; while ((c = r.Read()) >= 0) if (c != 0xFEFF && !char.IsWhiteSpace((char)c)) return c == '{' || c == '['; } } catch (IOException) { } catch (UnauthorizedAccessException) { } return false; }
+        public const string Copy = ".copia"; public static bool Whole(string file)
+        {
+            try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { byte[] b = new byte[4096]; int n = f.Read(b, 0, b.Length); char first = '\0', last = '\0'; for (int i = 0; i < n; i++) if (!Blank(b[i])) { first = (char)b[i]; break; } f.Seek(-Math.Min(f.Length, b.Length), SeekOrigin.End); n = f.Read(b, 0, b.Length); for (int i = n - 1; i >= 0; i--) if (!Blank(b[i])) { last = (char)b[i]; break; } return Pair(first, last) && f.Length > 1; } } catch (IOException) { } catch (UnauthorizedAccessException) { } return false;
+        }
+        static bool Blank(byte b) { return b == 32 || b == 9 || b == 10 || b == 13 || b == 0xEF || b == 0xBB || b == 0xBF; /* the last three only mark the kind of text */ }
         public static bool Write(string file, string text, bool keep)
         {
-            try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) Put(file, b, keep); return true; }
+            if (Shut(file)) return false; try { byte[] b = Encoding.UTF8.GetBytes(text); if (!Same(file, b)) { if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && File.Exists(file) && new FileInfo(file).Length > 0 && !Whole(file) && !File.Exists(file + ".invalido")) try { File.Copy(file, file + ".invalido"); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* what was broken may still be worth something */ Put(file, b, keep); } return true; }
             catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
         /// What is already on the disk is not written again: the disk is not woken for nothing.

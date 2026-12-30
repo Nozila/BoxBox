@@ -257,6 +257,7 @@ namespace BoxBox
         void Use() { Config c = config.Working(); Dress(); Keys_(); Extras_(c); Agent_(); keys.Enable(c.Has("keys") && c.On && (c.Effect == "typing" || c.Effect == "keys")); engine.Apply(c); lamps.Like(Sonix.Twin(c)); lamps.Taste(c.Lamps); lamps.Enable(c.Has("keys") && c.Match); mice.Apply(c.Mouse); monitor.Apply(c); save.Stop(); save.Start(); }
         void Save()
         {
+            if (Store.Shut(file)) { Config had = Config.Load(file); if (!Store.Shut(file)) { config = had; Mine(); Tell(Lang.T("As suas preferências não abriram quando o Box Box começou. Agora abriram, e voltaram a valer.")); return; } }
             if (!Store.Write(file, config.Json(), true)) Tell(Lang.T("Não consegui salvar as preferências. Veja se o disco está cheio ou se a pasta do Box Box está protegida."));
         }
         readonly System.Windows.Forms.Timer bell = new System.Windows.Forms.Timer(); volatile string ringing; DateTime quiet; bool woke; /* what it was doing when it closed was already looked at */ readonly HashSet<string> rung = new HashSet<string>(); // ringing: what is being shown over the game
