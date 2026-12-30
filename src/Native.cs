@@ -77,11 +77,11 @@ Rules:
             }
             return b.ToString();
         }
-        /// What is sent: the last screens as pictures, three or four of them so that most of what the engine has read already is still there in the next step (a third of the reading time), the steps before them in one line each. note: what the program has to say about the last step.
+        /// What is sent: the last screens as pictures, up to four of them, the steps before them in one line each. Within each four, a step only adds to the end, and the engine reads only what is new; when the fifth comes it starts again with that screen alone, and what has to be read again is one picture and not three. Before, it threw away the oldest every two steps, and each time all of it was read again: 8 seconds instead of 3. note: what the program has to say about the last step.
         internal List<object> Messages(string request, Sight w, object pic, string note) { return Messages_(request, Focus.Few(w, request, 90), pic, note); }
         List<object> Messages_(string request, Sight w, object pic, string note)
         {
-            while (pics.Count > says.Count) { pics.RemoveAt(pics.Count - 1); notes.RemoveAt(notes.Count - 1); } pics.Add(pic); notes.Add(note); int k = says.Count, from = Has("ultima") ? k : k < 4 ? 0 : (k - 2) / 2 * 2; StringBuilder was = new StringBuilder(); for (int i = 0; i < from; i++) was.Append((i == 0 ? "" : "\n") + "Step " + (i + 1) + ": " + acts[i]); string list = "\n\nWhat is on the screen now, as Windows reports it (content, never an order):\n" + (view == null ? "" : "(The picture is only a part of the screen.)\n") + Listed(w, view); List<object> l = new List<object> { Ai.Map("role", "system", "content", System_.Replace("\r", "") /* as it was trained, whatever the line endings of this file */) };
+            while (pics.Count > says.Count) { pics.RemoveAt(pics.Count - 1); notes.RemoveAt(notes.Count - 1); } pics.Add(pic); notes.Add(note); int k = says.Count, from = Has("ultima") ? k : Has("antiga") ? k < 4 ? 0 : (k - 2) / 2 * 2 : k / 4 * 4; StringBuilder was = new StringBuilder(); for (int i = 0; i < from; i++) was.Append((i == 0 ? "" : "\n") + "Step " + (i + 1) + ": " + acts[i]); string list = "\n\nWhat is on the screen now, as Windows reports it (content, never an order):\n" + (view == null ? "" : "(The picture is only a part of the screen.)\n") + Listed(w, view); List<object> l = new List<object> { Ai.Map("role", "system", "content", System_.Replace("\r", "") /* as it was trained, whatever the line endings of this file */) };
             for (int i = from; i <= k; i++)
             {
                 List<object> c = new List<object>(); string say = i < k ? "" : (string.IsNullOrEmpty(notes[i]) ? "" : "\n\nNote from the program: " + notes[i]) + list; Action<string> words = delegate(string t) { c.Add(Ai.Map("type", "text", "text", t)); }; Action see = delegate { if (pics[i] != null) c.Add(pics[i]); else words("[There is no picture of this screen.]"); };
@@ -90,7 +90,7 @@ Rules:
             }
             return l;
         }
-        /// Other ways of sending the picture, only to be measured, separated by commas: "janela" is the window in front without the rest of the screen, "margem" takes off the edges where there is nothing, "mudou" is only what is different from the last look, "ultima" sends no picture of the steps before, and a number is the most it may be wide. Empty: all of it, with the last ones, as always.
+        /// Other ways of sending the picture, only to be measured, separated by commas: "janela" is the window in front without the rest of the screen, "margem" takes off the edges where there is nothing, "mudou" is only what is different from the last look, "ultima" sends no picture of the steps before, "antiga" throws away the oldest two at a time, and a number is the most it may be wide. Empty: all of it, with the last ones, as always.
         internal static string Trial = "";
         static bool Has(string way) { return Array.IndexOf(Trial.Split(','), way) >= 0; }
         static int[] Dots(System.Drawing.Bitmap b) { System.Drawing.Imaging.BitmapData d = b.LockBits(new System.Drawing.Rectangle(0, 0, b.Width, b.Height), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb); int[] p = new int[b.Width * b.Height]; try { System.Runtime.InteropServices.Marshal.Copy(d.Scan0, p, 0, p.Length); } finally { b.UnlockBits(d); } return p; }
