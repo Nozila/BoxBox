@@ -22,6 +22,8 @@ namespace BoxBox
             new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" },
             new string[] { "controls", "presets", Lang.T("Opções dos perfis"), "tomada bateria viagem plug" },
             new string[] { "controls", "health", Lang.T("Saúde do computador"), "teste processador discos ssd planilhas historico csv strain disks sheets" },
+            new string[] { "cloak", "cloakshow", Lang.T("O que aparece nela"), "relogio recado nota andamento clock note" },
+            new string[] { "cloak", "cloakcam", Lang.T("Foto de quem mexer"), "webcam camera foto photo" },
             new string[] { "cams", "camkeep", Lang.T("Guarda e privacidade"), "guardar dias espaço nuvem celular keep days space privacy" },
             new string[] { "advice", "reach-ready", Lang.T("Dá para mudar aqui"), "ajustes lista undervolt settings list" },
             new string[] { "advice", "reach-other", Lang.T("Fora do Box Box"), "bios xmp expo bar" },

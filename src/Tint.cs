@@ -15,10 +15,10 @@ namespace BoxBox
     {
         public int Gamma { get; set; } public int Bright { get; set; } public int Contrast { get; set; } // percent away from how the screen is, 0 = as it is
         public int Hdr { get; set; } public int Hz { get; set; } public int Fit { get; set; } // Hdr: 0 as it is, 1 on, 2 off; Hz: 0 as it is; Fit, what a smaller picture does: 0 as it is, 1 keeps the shape, 2 fills, 3 in the middle
-        public int Vivid { get; set; } /* how much stronger or weaker the colors are, percent */ public const int MostVivid = 60; public const int MostGamma = 20, MostBright = 15, MostContrast = 15;
+        [System.Web.Script.Serialization.ScriptIgnore] public int Light { get; set; } [System.Web.Script.Serialization.ScriptIgnore] public int Power { get; set; } /* asked only by the rest, never kept with a game: brightness of the panel in percent, 0 as it is; and 1 + the mode of the board that was there, for it to be given back after a fall */ public int Vivid { get; set; } /* how much stronger or weaker the colors are, percent */ public const int MostVivid = 60; public const int MostGamma = 20, MostBright = 15, MostContrast = 15;
         static int In(int v, int most) { return Math.Max(-most, Math.Min(most, v)); }
-        public void Repair() { Gamma = In(Gamma, MostGamma); Bright = In(Bright, MostBright); Contrast = In(Contrast, MostContrast); Vivid = In(Vivid, MostVivid); if (Hdr < 0 || Hdr > 2) Hdr = 0; if (Hz < 24 || Hz > 1000) Hz = 0; if (Fit < 0 || Fit > 3) Fit = 0; }
-        public bool Curved { get { return Gamma != 0 || Bright != 0 || Contrast != 0; } } public bool Empty { get { return !Curved && Vivid == 0 && Hdr == 0 && Hz == 0 && Fit == 0; } }
+        public void Repair() { Light = Power = 0; Gamma = In(Gamma, MostGamma); Bright = In(Bright, MostBright); Contrast = In(Contrast, MostContrast); Vivid = In(Vivid, MostVivid); if (Hdr < 0 || Hdr > 2) Hdr = 0; if (Hz < 24 || Hz > 1000) Hz = 0; if (Fit < 0 || Fit > 3) Fit = 0; }
+        public bool Curved { get { return Gamma != 0 || Bright != 0 || Contrast != 0; } } public bool Empty { get { return !Curved && Vivid == 0 && Hdr == 0 && Hz == 0 && Fit == 0 && Light == 0 && Power == 0; } }
         /// From 0 to 1, black to white. Black stays black, white never passes white and the order never changes, so nothing hidden becomes visible: only the balance of the tones moves, as with the buttons of the screen itself.
         public double Tone(double x) { x = Math.Max(0, Math.Min(1, x)); double y = Math.Pow(x, 1 / (1 + Gamma / 100.0)); double k = Contrast / 100.0; y += k * (y * y * (3 - 2 * y) - y); return Math.Max(0, Math.Min(1, y * (1 + Bright / 100.0))); }
         /// The table Windows multiplies each color by, five by five. A gray stays the same gray and the light of each color is kept: only the distance to the gray changes.
@@ -28,13 +28,14 @@ namespace BoxBox
     }
 
     /// What Windows lets be read and changed on one screen. The tests put another in its place.
-    interface IScreens { string At(IntPtr window); ushort[] Curve(string screen); bool Curve(string screen, ushort[] c); int Hdr(string screen); bool Hdr(string screen, bool on); int Hz(string screen); bool Hz(string screen, int hz); int Fit(string screen); bool Fit(string screen, int how); bool Vivid(int percent, int left); /* left: what a run that ended badly may have left there; on every screen at once: Windows has no other way. False when it refused, or when somebody else is already changing the colors */ }
+    interface IScreens { int Light(string screen); bool Light(string screen, int percent); string At(IntPtr window); ushort[] Curve(string screen); bool Curve(string screen, ushort[] c); int Hdr(string screen); bool Hdr(string screen, bool on); int Hz(string screen); bool Hz(string screen, int hz); int Fit(string screen); bool Fit(string screen, int how); bool Vivid(int percent, int left); /* left: what a run that ended badly may have left there; on every screen at once: Windows has no other way. False when it refused, or when somebody else is already changing the colors */ }
 
     /// Puts a screen the way a game asked and back the way it was: on leaving the game, on closing the program and, because what was there is written to the disk first, on the next start after a power cut.
     sealed class Easel_ : IDisposable
     {
-        public sealed class Was { public string Screen { get; set; } public string Curve { get; set; } public int Hdr { get; set; } public int Hz { get; set; } public int Fit { get; set; } public int Vivid { get; set; } }
-        readonly IScreens screens; readonly string file; readonly object gate = new object(); Was was; ushort[] first, mine; ScreenLook look; bool shown, tinted, refused; public string Problem { get; private set; } public bool On { get { return was != null; } }
+        public sealed class Was { public string Screen { get; set; } public string Curve { get; set; } public int Hdr { get; set; } public int Hz { get; set; } public int Fit { get; set; } public int Vivid { get; set; } public int Light { get; set; } public int Power { get; set; } }
+        /// The mode of the board from before a rest that ended badly; -1 when nothing is owed.
+        public int Owed = -1; /* what was left was of the rest, and not of a game */ public bool Rested; readonly IScreens screens; readonly string file; readonly object gate = new object(); Was was; ushort[] first, mine; ScreenLook look; bool shown, tinted, refused; public string Problem { get; private set; } public bool On { get { return was != null; } }
         public Easel_(IScreens s, string file) { screens = s; this.file = file; }
         static string Pack(ushort[] c) { if (c == null) return null; byte[] b = new byte[c.Length * 2]; Buffer.BlockCopy(c, 0, b, 0, b.Length); return Convert.ToBase64String(b); }
         static ushort[] Open(string s) { if (string.IsNullOrEmpty(s)) return null; try { byte[] b = Convert.FromBase64String(s); if (b.Length != 1536) return null; ushort[] c = new ushort[768]; Buffer.BlockCopy(b, 0, c, 0, b.Length); return c; } catch (FormatException) { return null; } }
@@ -53,21 +54,21 @@ namespace BoxBox
         }
         void Plain_() { if (tinted) screens.Vivid(0, 0); tinted = false; }
         static readonly int[] Shapes = { 0, 4, 3, 2 }; // the numbers of Windows: shape kept, stretched, centered
-        static bool Same(ScreenLook a, ScreenLook b) { return a.Gamma == b.Gamma && a.Bright == b.Bright && a.Contrast == b.Contrast && a.Vivid == b.Vivid && a.Hdr == b.Hdr && a.Hz == b.Hz && a.Fit == b.Fit; }
-        static ScreenLook Copy(ScreenLook a) { return new ScreenLook { Gamma = a.Gamma, Bright = a.Bright, Contrast = a.Contrast, Vivid = a.Vivid, Hdr = a.Hdr, Hz = a.Hz, Fit = a.Fit }; }
+        static bool Same(ScreenLook a, ScreenLook b) { return a.Gamma == b.Gamma && a.Bright == b.Bright && a.Contrast == b.Contrast && a.Vivid == b.Vivid && a.Hdr == b.Hdr && a.Hz == b.Hz && a.Fit == b.Fit && a.Light == b.Light; }
+        static ScreenLook Copy(ScreenLook a) { return new ScreenLook { Gamma = a.Gamma, Bright = a.Bright, Contrast = a.Contrast, Vivid = a.Vivid, Hdr = a.Hdr, Hz = a.Hz, Fit = a.Fit, Light = a.Light, Power = a.Power }; }
         void Begin(ScreenLook want, IntPtr window)
         {
-            string s = screens.At(window); if (s == null) return; was = new Was { Screen = s, Hdr = screens.Hdr(s), Hz = screens.Hz(s), Fit = screens.Fit(s), Vivid = want.Vivid }; first = screens.Curve(s); was.Curve = Pack(first); if (!Write()) { was = null; first = null; Problem = Lang.T("Não consegui guardar como a tela estava, então não mudei nada."); return; } look = new ScreenLook(); Problem = null; Turn(want);
+            string s = screens.At(window); if (s == null) return; was = new Was { Screen = s, Hdr = screens.Hdr(s), Hz = screens.Hz(s), Fit = screens.Fit(s), Vivid = want.Vivid, Light = want.Light > 0 ? screens.Light(s) : -1, Power = want.Power }; first = screens.Curve(s); was.Curve = Pack(first); if (!Write()) { was = null; first = null; Problem = Lang.T("Não consegui guardar como a tela estava, então não mudei nada."); return; } look = new ScreenLook(); Problem = null; Turn(want);
         }
         void Turn(ScreenLook want)
         {
             Problem = null; string s = was.Screen; refused = false; if (want.Vivid != look.Vivid) { Plain_(); if (was.Vivid != want.Vivid) { was.Vivid = want.Vivid; Write(); } } if (want.Hdr != look.Hdr) { int to = want.Hdr == 0 ? was.Hdr : want.Hdr == 1 ? 1 : 0; if (was.Hdr < 0) Problem = Lang.T("Esta tela não tem HDR."); else if (screens.Hdr(s) != to && !screens.Hdr(s, to == 1)) Problem = Lang.T("O Windows não deixou mudar o HDR."); }
-            if (want.Hz != look.Hz) { int to = want.Hz == 0 ? was.Hz : want.Hz; if (to > 0 && screens.Hz(s) != to && !screens.Hz(s, to)) Problem = Lang.T("A tela não aceitou ") + to + " Hz."; } if (want.Fit != look.Fit) { int to = want.Fit == 0 ? was.Fit : Shapes[want.Fit]; if (to > 0 && screens.Fit(s) != to && !screens.Fit(s, to)) Problem = Lang.T("O driver não aceitou mudar a escala da tela."); } if (shown) { screens.Curve(s, first); shown = false; } look = Copy(want);
+            if (want.Hz != look.Hz) { int to = want.Hz == 0 ? was.Hz : want.Hz; if (to > 0 && screens.Hz(s) != to && !screens.Hz(s, to)) Problem = Lang.T("A tela não aceitou ") + to + " Hz."; } if (want.Fit != look.Fit) { int to = want.Fit == 0 ? was.Fit : Shapes[want.Fit]; if (to > 0 && screens.Fit(s) != to && !screens.Fit(s, to)) Problem = Lang.T("O driver não aceitou mudar a escala da tela."); } if (want.Light != look.Light) { if (was.Light <= 0 && want.Light > 0 && look.Light == 0) { was.Light = screens.Light(s); Write(); } int to = want.Light == 0 ? was.Light : Math.Min(want.Light, was.Light); if (was.Light > 0 && to > 0) screens.Light(s, to); } if (shown) { screens.Curve(s, first); shown = false; } look = Copy(want);
         }
         /// The warm tone changed while a game has its own colors: the new tone becomes what they go over. False when nobody is using the screen.
         public bool Under(ushort[] tone) { lock (gate) { if (was == null || first == null) return false; first = tone; was.Curve = Pack(tone); Write(); shown = false; if (!look.Curved) screens.Curve(was.Screen, first); return true; } }
         public void Back() { lock (gate) { if (was == null) return; Plain_(); refused = false; Return(was, look, shown ? first : null); was = null; first = mine = null; shown = false; Problem = null; try { File.Delete(file); } catch (IOException) { } catch (UnauthorizedAccessException) { } } }
-        void Return(Was w, ScreenLook used, ushort[] curve) { if (used == null || used.Fit != 0) if (w.Fit > 0 && screens.Fit(w.Screen) != w.Fit) screens.Fit(w.Screen, w.Fit); if (used == null || used.Hz != 0) if (w.Hz > 0 && screens.Hz(w.Screen) != w.Hz) screens.Hz(w.Screen, w.Hz); if (used == null || used.Hdr != 0) if (w.Hdr >= 0 && screens.Hdr(w.Screen) != w.Hdr) screens.Hdr(w.Screen, w.Hdr == 1); if (curve != null) screens.Curve(w.Screen, curve); }
+        void Return(Was w, ScreenLook used, ushort[] curve) { if (used == null || used.Light != 0) if (w.Light > 0) screens.Light(w.Screen, w.Light); if (used == null) { Rested = w.Light > 0 || w.Power > 0; if (w.Power > 0) Owed = w.Power - 1; } if (used == null || used.Fit != 0) if (w.Fit > 0 && screens.Fit(w.Screen) != w.Fit) screens.Fit(w.Screen, w.Fit); if (used == null || used.Hz != 0) if (w.Hz > 0 && screens.Hz(w.Screen) != w.Hz) screens.Hz(w.Screen, w.Hz); if (used == null || used.Hdr != 0) if (w.Hdr >= 0 && screens.Hdr(w.Screen) != w.Hdr) screens.Hdr(w.Screen, w.Hdr == 1); if (curve != null) screens.Curve(w.Screen, curve); }
         /// The program or the computer went off with a game open. True when something had to be put back.
         public bool Recover()
         {
@@ -95,6 +96,7 @@ namespace BoxBox
         const int Path_ = 72, Mode_ = 64;
         public string At(IntPtr window) { Info i = new Info(); i.Size = Marshal.SizeOf(typeof(Info)); return GetMonitorInfo(MonitorFromWindow(window, window == IntPtr.Zero ? 1 : 2), ref i) ? i.Name : null; }
         static T With<T>(string s, Func<IntPtr, T> f, T none) { IntPtr dc = CreateDC("DISPLAY", s, null, IntPtr.Zero); if (dc == IntPtr.Zero) return none; try { return f(dc); } finally { DeleteDC(dc); } }
+        public int Light(string s) { return Switches.Light; } public bool Light(string s, int percent) { return Switches.Lit(percent); } // only the panel of a notebook has it, whichever screen is the main one
         public ushort[] Curve(string s) { return With<ushort[]>(s, delegate(IntPtr dc) { ushort[] r = new ushort[768]; return GetDeviceGammaRamp(dc, r) ? r : null; }, null); } public bool Curve(string s, ushort[] c) { return c != null && With<bool>(s, delegate(IntPtr dc) { return SetDeviceGammaRamp(dc, c); }, false); }
         static Mode Fresh() { Mode m = new Mode(); m.Size = (short)Marshal.SizeOf(typeof(Mode)); return m; }
         public int Hz(string s) { Mode m = Fresh(); return EnumDisplaySettings(s, -1, ref m) ? m.Hz : 0; }
