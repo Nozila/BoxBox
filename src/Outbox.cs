@@ -77,6 +77,11 @@ namespace BoxBox
         {
             object o = Read(w); string to = Ai.Get(o, "para") as string, text = Ai.Get(o, "texto") as string; if (!Address(to) || string.IsNullOrEmpty(text)) return new Reply(Lang.T("Esse pedido veio incompleto. Peça de novo.")); Reply r = new Reply(Lang.T("Mandando…")); r.Later = delegate { return Send(to, Ai.Get(o, "nome") as string, Ai.Get(o, "assunto") as string, text, Ai.Get(o, "resposta") as string); }; return r;
         }
+        /// Whether it is certain that the server was never reached. A line that was cut after the talk began proves nothing: the server may already have taken the letter.
+        internal static bool Never(Exception e)
+        {
+            for (Exception x = e; x != null; x = x.InnerException) { if (x is IOException) return false; WebException w = x as WebException; if (x is SocketException || w != null && (w.Status == WebExceptionStatus.ConnectFailure || w.Status == WebExceptionStatus.NameResolutionFailure)) return true; } return false;
+        }
         static string Send(string to, string name, string subject, string text, string answers)
         {
             Postbox b = Letters.Box; string from = Fake != null && string.IsNullOrEmpty(b.Address) ? "eu@exemplo.com" : b.Address, key = Fake != null ? "x" : Thinker.Key(Letters.Slot), host = Fake ?? Server(b); if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(key) || host == null) return Lang.T("Seu e-mail ainda não está ligado. É em Ajustes, Conexões."); string[] h = host.Split(':'); string who = string.IsNullOrEmpty(name) ? to : name;
@@ -90,10 +95,10 @@ namespace BoxBox
             }
             catch (SmtpException e)
             {
-                if (e.StatusCode == SmtpStatusCode.MustIssueStartTlsFirst || (int)e.StatusCode == 535 || e.Message.Contains("5.7")) return Lang.T("O e-mail recusou a entrada, e nada foi mandado. Use uma senha de app, não a sua senha."); for (Exception x = e.InnerException; x != null; x = x.InnerException) if (x is SocketException) return Lang.T("Não consegui falar com o servidor que envia os seus e-mails. Nada foi mandado.");
+                if (e.StatusCode == SmtpStatusCode.MustIssueStartTlsFirst || (int)e.StatusCode == 535 || e.Message.Contains("5.7")) return Lang.T("O e-mail recusou a entrada, e nada foi mandado. Use uma senha de app, não a sua senha."); if (Never(e)) return Lang.T("Não consegui falar com o servidor que envia os seus e-mails. Nada foi mandado.");
                 return (int)e.StatusCode >= 400 ? Lang.T("O servidor recusou este e-mail, e nada foi mandado. Confira o endereço.") : Lang.T("A ligação caiu no meio. Não sei se o e-mail saiu: confira em Enviados antes de mandar de novo.");
             }
-            catch (FormatException) { return Lang.T("Esse endereço de e-mail não parece certo."); } catch (IOException) { return Lang.T("A ligação caiu no meio. Não sei se o e-mail saiu: confira em Enviados antes de mandar de novo."); }
+            catch (System.Security.Authentication.AuthenticationException) { return Lang.T("A conexão com o seu e-mail não era segura, então parei."); } catch (FormatException) { return Lang.T("Esse endereço de e-mail não parece certo."); } catch (IOException) { return Lang.T("A ligação caiu no meio. Não sei se o e-mail saiu: confira em Enviados antes de mandar de novo."); }
         }
     }
 }

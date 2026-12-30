@@ -53,6 +53,12 @@ namespace BoxBox
             }
             finally { Letters.Fake = null; }
         }
+        /// "Nothing was sent" is only said when it is certain. Said by mistake, the person sends it twice.
+        static void Never_()
+        {
+            Exception shut = new System.Net.Sockets.SocketException(10061), fell = new System.Net.Sockets.SocketException(10054); Check("servidor que não atendeu: nada saiu", Outbox.Never(new System.Net.Mail.SmtpException("x", new System.Net.WebException("x", shut))) && Outbox.Never(new System.Net.Mail.SmtpException("x", new System.Net.WebException("x", null, System.Net.WebExceptionStatus.NameResolutionFailure, null))));
+            Check("linha que caiu no meio da conversa: não dá para saber", !Outbox.Never(new System.Net.Mail.SmtpException("x", new System.IO.IOException("x", fell))) && !Outbox.Never(new System.Net.Mail.SmtpException("x")));
+        }
         // ---- fim
     }
 }
