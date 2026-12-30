@@ -75,7 +75,7 @@ namespace BoxBox
         /// A thing, what it is and what can be done with it, in one line.
         FrameworkElement Line__(FrameworkElement mark, string title, string about, FrameworkElement does)
         {
-            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); if (does != null) { does.VerticalAlignment = VerticalAlignment.Center; does.Margin = new Thickness(14, 0, 0, 0); DockPanel.SetDock(does, Dock.Right); d.Children.Add(does); } if (mark != null) { mark.VerticalAlignment = VerticalAlignment.Center; mark.Margin = new Thickness(0, 0, 13, 0); d.Children.Add(mark); } StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Label_(title, 14.5); t.ToolTip = title; t.TextWrapping = TextWrapping.Wrap; t.MaxHeight = 42; s.Children.Add(t); if (about != null) { TextBlock m = Brief_(about); m.ToolTip = about; m.TextWrapping = TextWrapping.Wrap; m.MaxHeight = 38; s.Children.Add(m); } d.Children.Add(s); return d;
+            DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); if (does != null) { does.VerticalAlignment = VerticalAlignment.Center; does.Margin = new Thickness(14, 0, 0, 0); DockPanel.SetDock(does, Dock.Right); d.Children.Add(does); } if (mark != null) { mark.VerticalAlignment = VerticalAlignment.Center; mark.Margin = new Thickness(0, 0, 13, 0); d.Children.Add(mark); } StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Label_(Tied(title), 14.5); t.ToolTip = title; t.TextWrapping = TextWrapping.Wrap; t.MaxHeight = 42; s.Children.Add(t); if (about != null) { TextBlock m = Brief_(about); m.ToolTip = about; m.TextWrapping = TextWrapping.Wrap; m.MaxHeight = 38; s.Children.Add(m); } d.Children.Add(s); return d;
         }
         FrameworkElement Glyph__(string glyph) { TextBlock g = Symbol(glyph, "SoftText"); g.FontSize = 19; g.Width = 24; g.Margin = new Thickness(0); return g; }
         /// The room of each disk, with the same bar as in Downloads.
@@ -111,7 +111,7 @@ namespace BoxBox
         }
         void Choose_(string what, string v, Action again) { chose_[what] = v; again(); }
         static string Since_(DateTime at, DateTime now) { return Long((int)Math.Max(60, (now - at).TotalSeconds)); }
-        internal static string Short__(string s) { s = System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\((?:R|TM)\)|NVIDIA GeForce |AMD Radeon |AMD |Intel | Laptop GPU| CPU.*$| \d+-Core Processor|\d+th Gen ", " "); return System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim(); }
+        internal static string Short__(string s) { s = System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\((?:R|TM)\)", " "), @"NVIDIA GeForce |AMD Radeon |AMD |Intel | Laptop GPU| CPU.*$| \d+-Core Processor|\d+th Gen ", " "); return System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim(); }
         FrameworkElement Part__(string name, string value, string note, bool hot) { StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 18, 0); s.Children.Add(Brief_(name)); TextBlock v = Label_(value, 17); v.Margin = new Thickness(0, 2, 0, 1); v.ToolTip = value; s.Children.Add(v); if (note != null) { TextBlock n = Brief_(note); if (hot) n.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); s.Children.Add(n); } return s; }
         /// What this computer is made of, as Windows tells it. What was not told is left out.
         List<FrameworkElement> PartsOf_(Stats s)
