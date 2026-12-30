@@ -9749,3 +9749,6 @@ Uso da placa na última partida	Graphics card usage in the last match
 no máximo	at its maximum
 no teto de calor	at the heat limit
 Nunca 	Never 
+Mostra se o disco foi reconhecido.	Shows whether the drive was recognized.
+Leio a pasta outra vez agora.	I read the folder again now.
+Ver os discos no Windows	See the drives in Windows
