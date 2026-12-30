@@ -607,7 +607,14 @@ const EN = {
   "O computador recebeu o pedido que ficou no meio.": "The computer got the request that was cut off.",
   "O último pedido não chegou ao computador, e nada foi feito. Se ainda quiser, mande de novo.": "The last request didn't reach the computer, and nothing was done. If you still want it, send it again.",
   "Entendi": "Got it",
-  "Antes, mais ": "Before that, "
+  "Antes, mais ": "Before that, ",
+  "Imagem": "Picture",
+  "Automática": "Automatic",
+  "Mais nítida": "Sharper",
+  "Mais rápida": "Quicker",
+  "O Box Box escolhe pela rede.": "Box Box chooses by the network.",
+  "Letras sempre limpas. Se a rede apertar, a imagem anda mais devagar.": "Letters always clean. If the network gets tight, the picture moves more slowly.",
+  "Menos atraso em rede ruim. A imagem fica mais simples enquanto se move.": "Less delay on a poor network. The picture gets simpler while it moves.",
 };
 let now = null; try { now = localStorage.lingua; } catch (e) { } if (now !== 'pt' && now !== 'en') now = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 const L = s => now === 'en' && Object.hasOwn(EN, s) ? EN[s] : s, LOC = () => now === 'en' ? 'en-US' : 'pt-BR';
