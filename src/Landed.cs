@@ -19,7 +19,7 @@ namespace BoxBox
         /// What is wanted, without what is refused ("inteira não"), without how it was ("tá em polegada", "de terça pra quinta") and without what goes away ("troca a Ana por Bia").
         internal static string Wanted(string request)
         {
-            string t = Talk.Plain(request ?? ""); t = Regex.Replace(t, @"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)", " "); t = Regex.Replace(t, @"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*", " ");
+            string t = Regex.Replace(Talk.Plain(request ?? ""), @"\b(um|dois|tres|quatro|cinco|\d+) e meio\b", delegate(Match h) { return Number(h.Groups[1].Value) + ",5"; }); t = Regex.Replace(t, @"(?:^|(?<=[,.;:!]))[^,.;:!]*\bnao\b\s*(?=[,.;:!]|$)", " "); t = Regex.Replace(t, @"\b(?:nao|sem|nunca|em vez d[eoa]|no lugar d[eoa]|menos|exceto|not|without|instead of|except)\b[^,.;:!]*", " ");
             t = Regex.Replace(t, @"\b(?:ta|esta|estao|tava|estava|era|is|was) (?:(?:em|no|na|com|in|on|at) )?[\p{L}\d]+", " "); t = Regex.Replace(t, @"\b(?:de|do|da|from) [\p{L}\d]+ (?=(?:pra|para|pro|to)\b(?! (?:mim|eu|elas?|eles?|a gente|nos|me|us|him|her)\b))", " "); /* "de terça pra quinta", and not "um de meia pra mim" */ return Regex.Replace(t, @"\b(troc\w*|troqu\w*|substitu\w*|replace) (?:(?:o|a|os|as|the) )?[\p{L}\d]+ (?=(?:por|pelo|pela|with|by)\b)", "$1 ");
         }
         /// "Bota em centímetro": "Régua em polegadas" became "Régua em centímetros". The new line, or null. Every word that changed has to be of the request, and every number of the request has to be there.
@@ -94,12 +94,31 @@ namespace BoxBox
             foreach (Match m in Regex.Matches(screen ?? "", @"(?m)^\s*(?:\d+ )?(?:texto|item) (\p{L}[\p{L} ]{2,30}): (\p{Lu}[\p{L} ]{1,40})\s*$")) { rows++; List<string> l = Talk.Words(m.Groups[1].Value).FindAll(delegate(string w) { return !Small.IsMatch(w); }); if (l.Count == 0 || !l.TrueForAll(delegate(string w) { return ask.Contains(w); })) continue; if (one != null) return null; one = m.Groups[1].Value + ": " + m.Groups[2].Value.Trim(); } return rows < 2 ? null : one;
         }
         /// What the program answers by itself from what is on the screen, before any AI: room, expiry, who does what, the next dose, how many instalments.
-        internal static string Sure(string request, string screen) { return Room(request, screen) ?? Stale(request, screen, DateTime.Today) ?? Role(request, screen) ?? Dose(request, screen) ?? Parts(request, screen); }
+        internal static string Sure(string request, string screen) { return Room(request, screen) ?? Stale(request, screen, DateTime.Today) ?? Role(request, screen) ?? Dose(request, screen) ?? Parts(request, screen) ?? Grew(request, screen); }
         /// "Que horas ele toma o xarope de novo?", with "De 6 em 6 horas" and "Última dose: hoje, 08:00": the next one is a sum. null when the screen says it by itself or there is more than one of each.
         internal static string Dose(string request, string screen)
         {
             string t = Talk.Plain(request ?? ""), s = Talk.Plain(screen ?? ""); if (!Regex.IsMatch(t, @"\b(?:que horas|quando|what time|when)\b") || !Regex.IsMatch(t, @"\b(?:de novo|outra vez|proxim[oa]s?|again|next)\b") || Regex.IsMatch(s, @"\b(?:proxim[oa]|next)\b[^\r\n]*\d{1,2}[:h]\d{2}")) return null;
             MatchCollection every = Regex.Matches(s, @"\b(?:de \d{1,2} em|a cada|every) (\d{1,2}) ?(?:h|horas?|hours?)\b"), last = Regex.Matches(s, @"\b(?:ultim[oa]|last)\b[^\r\n\d]*(\d{1,2})[:h](\d{2})\b"); if (every.Count != 1 || last.Count != 1) return null; int n = int.Parse(every[0].Groups[1].Value), h = int.Parse(last[0].Groups[1].Value), m = int.Parse(last[0].Groups[2].Value); if (n < 1 || n > 24 || h > 23 || m > 59) return null; int to = h + n; return (to % 24).ToString("00") + ":" + m.ToString("00") + (to > 23 ? Lang.T(" do dia seguinte") : "") + ".";
+        }
+        /// "Quantos andares a obra subiu esse ano?", with "Em janeiro: 4 andares" and "Hoje: 11 andares": what is there now less what there was. Only with one line of each, of the same thing.
+        internal static string Grew(string request, string screen)
+        {
+            Match q = Regex.Match(Talk.Plain(request ?? ""), @"\b(?:quant[oa]s?|how (?:many|much)) (?:mais )?([\p{L}]{3,})?.*\b(subiu|cresceu|aumentou|engordou|ganhou|avancou|baixou|caiu|diminuiu|emagreceu|perdeu|grew|gained|rose|lost|dropped)\b"); if (!q.Success) return null; bool less = Regex.IsMatch(q.Groups[2].Value, "^(?:baix|cai|dimin|emag|perd|lost|drop)"); double was = 0, now = 0; string unit = null, last = null, said = null; int olds = 0, news = 0;
+            foreach (string line in Rows(screen)) { Match m = Regex.Match(Talk.Plain(line), @"^(.{2,30}?): (\d{1,6}(?:,\d+)?) ?([\p{L}]{1,20})\b"); if (!m.Success) continue; double v = double.Parse(m.Groups[2].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); if (Regex.IsMatch(m.Groups[1].Value, @"\b(?:hoje|agora|atual|atualmente|now|today|current)\b")) { now = v; last = m.Groups[3].Value; said = Regex.Match(line, @": \d+(?:,\d+)? ?(\p{L}+)").Groups[1].Value; news++; } else if (Regex.IsMatch(m.Groups[1].Value, @"\b(?:antes|inicio|comeco|inicial|ano passado|mes passado|(?:em|no|na|in) (?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)|before|start|initial|last (?:year|month))\b")) { was = v; unit = m.Groups[3].Value; olds++; } }
+            if (olds != 1 || news != 1 || !Wits.Twin_(unit, last) && unit != last || (less ? was <= now : now <= was)) return null; string asked = q.Groups[1].Value; if (asked != "" && asked != last && !Wits.Twin_(asked, last) && last.Length > 2) return null; return Math.Abs(now - was).ToString("0.##", Lang.Culture) + " " + said + ".";
+        }
+        /// "Quando é o próximo eclipse que dá pra ver daqui?", answered with "20/01, não visível daqui" when the next line says "visível daqui": the first one that does not deny it. null: nothing to correct.
+        internal static string Denied(string request, string says, string screen)
+        {
+            if (Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:nao|sem|not|without)\b") || !Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:proxim[oa]|primeir[oa]|next|first)\b.*\b(?:que|com|that|with)\b")) return null; Match m = Regex.Match(Talk.Plain(says ?? ""), @"\bnao ([\p{L}]{4,})\b"); if (!m.Success) return null;
+            List<string> rows = Rows(screen); int at = rows.FindIndex(delegate(string r) { return Talk.Plain(says).Contains(Talk.Plain(Regex.Split(r, ", ")[0])) && Regex.IsMatch(Talk.Plain(r), @"\bnao " + m.Groups[1].Value + @"\b"); }); if (at < 0) return null; for (int i = at + 1; i < rows.Count; i++) { string p = Talk.Plain(rows[i]); if (Regex.IsMatch(p, @"\b" + m.Groups[1].Value + @"\b") && !Regex.IsMatch(p, @"\bnao " + m.Groups[1].Value + @"\b")) return rows[i].TrimEnd('.') + "."; } return null;
+        }
+        /// "Nesse ônibus tem wifi?", with "Sua passagem: leito, 22:00" and an item "Leito, 22:00": what is asked is about that one, and it opens. Only when one item alone is it.
+        static string Own(string request, Sight seen, Predicate<string> past)
+        {
+            if (!Regex.IsMatch(Talk.Plain(request ?? ""), @"\b(?:nesse|nessa|neste|nesta|desse|dessa|deste|desta|esse|essa|este|esta|meu|minha|my|this)\b")) return null; Spot one = null; foreach (Spot t in seen.Spots) { Match m = Regex.Match(Talk.Plain(t.Name ?? ""), @"^(?:sua|seu|minha|meu|your|my) [^:]{2,30}: (.{3,})$"); if (t.Kind != "texto" || !m.Success) continue; List<string> is_ = Talk.Words(m.Groups[1].Value); foreach (Spot s in seen.Spots) { if (s.Off || s.Kind != "item") continue; List<string> w = Talk.Words(s.Name ?? ""); if (w.Count == 0 || !w.TrueForAll(delegate(string x) { return is_.Contains(x); })) continue; if (one != null && one != s) return null; one = s; } }
+            return one == null || past != null && past(one.Name) ? null : one.Name;
         }
         /// "Dá pra pagar em 10 vezes?", with "Cartão: em até 12 vezes sem juros": yes, and the line that says it.
         internal static string Parts(string request, string screen)
@@ -142,7 +161,7 @@ namespace BoxBox
         /// "Encerra a votação da fachada", in front of a list with "Cor da fachada, aberta" and with no button that does it: it is inside that line. The line, or null.
         internal static string Entry(string request, Sight seen, Predicate<string> past)
         {
-            if (seen == null || seen.Shut != null || Runner.Asks(request)) return null; List<string> all = Talk.Words(request ?? ""); if (seen.Spots.Exists(delegate(Spot x) { if (x.Off || x.Kind != "botão" && x.Kind != "menu") return false; List<string> w = Talk.Words(x.Name ?? ""); return w.Count > 0 && w[0].Length > 3 && all.Exists(delegate(string a) { return a.Length > 3 && a.Substring(0, 4) == w[0].Substring(0, 4); }); })) return null; Spot s = Named_(request, seen, past); return s == null ? null : s.Name;
+            if (seen == null || seen.Shut != null) return null; if (Runner.Asks(request)) return Own(request, seen, past); List<string> all = Talk.Words(request ?? ""); if (seen.Spots.Exists(delegate(Spot x) { if (x.Off || x.Kind != "botão" && x.Kind != "menu") return false; List<string> w = Talk.Words(x.Name ?? ""); return w.Count > 0 && w[0].Length > 3 && all.Exists(delegate(string a) { return a.Length > 3 && a.Substring(0, 4) == w[0].Substring(0, 4); }); })) return null; Spot s = Named_(request, seen, past); return s == null ? null : s.Name;
         }
         static Spot Named_(string request, Sight seen, Predicate<string> past)
         {
