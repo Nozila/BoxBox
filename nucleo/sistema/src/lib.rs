@@ -10,5 +10,6 @@ pub mod process;
 pub mod random;
 pub mod registry;
 pub mod signal;
+pub mod trash;
 pub mod turn;
 pub mod vault;

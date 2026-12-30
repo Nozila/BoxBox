@@ -3,6 +3,8 @@
 use crate::{home, store};
 use boxbox_agente::diary::{Diary, FILE, PAST};
 use boxbox_agente::json::Json;
+use boxbox_agente::lang::t;
+use boxbox_agente::tr;
 use boxbox_sistema::registry::{self, Hive};
 use boxbox_sistema::turn;
 use std::fs::{copy, create_dir_all, metadata, read, remove_file, File, OpenOptions};
@@ -40,6 +42,10 @@ impl Book {
         Book { file: folder.join(FILE) }
     }
 
+    pub fn folder(&self) -> &Path {
+        self.file.parent().unwrap_or(&self.file)
+    }
+
     /// A file of this name in the same folder.
     pub fn beside(&self, name: &str) -> PathBuf {
         self.file.with_file_name(name)
@@ -54,7 +60,7 @@ impl Book {
     /// What is there. An error when it is there and did not open: then nothing is written over it.
     pub fn read(&self) -> std::result::Result<Diary, String> {
         let name = self.file.display();
-        let got = store::load(&self.file).map_err(|e| format!("O arquivo da conversa está aqui e não abriu, então não mexi nele: {name} ({e})"))?;
+        let got = store::load(&self.file).map_err(|e| tr!("O arquivo da conversa está aqui e não abriu, então não mexi nele: {} ({})", name, e))?;
         let Some(bytes) = got else { return Ok(Diary::default()) };
         let sound = |b: &[u8]| Diary::read(std::str::from_utf8(b).ok()?);
         if let Some(d) = sound(&bytes) {
@@ -67,16 +73,16 @@ impl Book {
         }
         let broken = store::beside(&self.file, ".invalido");
         let kept = copy(&self.file, &broken).is_ok();
-        before().filter(|_| kept).ok_or_else(|| format!("O arquivo da conversa está estragado, então não mexi nele: {name}. Para começar outro, mude o nome desse"))
+        before().filter(|_| kept).ok_or_else(|| tr!("O arquivo da conversa está estragado, então não mexi nele: {}. Para começar outro, mude o nome desse", name))
     }
 
     /// Reads, lets it be changed and writes it back if it was. Nobody else changes it in the meantime.
     pub fn edit<T>(&self, change: impl FnOnce(&mut Diary) -> T) -> std::result::Result<T, String> {
-        let cannot = |e: std::io::Error| format!("Não consegui guardar a conversa: {e}");
+        let cannot = |e: std::io::Error| tr!("Não consegui guardar a conversa: {}", e);
         let folder = self.file.parent().unwrap_or(Path::new("."));
         create_dir_all(folder).map_err(cannot)?;
         let _turn = turn::take("BoxBox.Diary", &store::beside(&self.file, ".caderno"), TURN).map_err(|e| match e.kind() {
-            ErrorKind::WouldBlock => "Outro programa está mexendo na conversa e não soltou. Tente de novo daqui a pouco.".to_owned(),
+            ErrorKind::WouldBlock => t("Outro programa está mexendo na conversa e não soltou. Tente de novo daqui a pouco."),
             _ => cannot(e),
         })?;
         let mut d = self.read()?;

@@ -1,0 +1,242 @@
+# O que se pede em inglês, e o mesmo pedido em português, que é a língua das regras. As mesmas formas de src/English.cs, com a mesma
+# ordem: a primeira que serve decide. {1} é o primeiro grupo, e a letra depois dele diz como ele passa: t hora, a hora depois de "at",
+# c valor, i itens, l idioma, e em que idioma, m coisa do computador, p período, u medida, k moeda, w de quanto em quanto tempo, s ordem.
+(?:when|once|after|as soon as) (?:the |my )?(?:task|routine) (.+?) (?:is done|is over|finishes|ends),? (.+)	quando a tarefa {1} terminar, {2}
+(?:whenever|every time|each time) (?:the |my )?(?:task|routine) (.+?) (?:is done|is over|finishes|ends),? (.+)	sempre que a tarefa {1} terminar, {2}
+(?:when|once|as soon as) (?:i (?:get|arrive|come|am|m)(?: back)? home),? (.+)	quando eu chegar em casa, {1}
+(.+?),? (?:when|once|as soon as) (?:i (?:get|arrive|come|am|m)(?: back)? home)	quando eu chegar em casa, {1}
+(?:when|once|as soon as) (?:i (?:get|arrive|come|am|m)(?: back)? (?:to|at) work),? (.+)	quando eu chegar no trabalho, {1}
+(.+?),? (?:when|once|as soon as) (?:i (?:get|arrive|come|am|m)(?: back)? (?:to|at) work)	quando eu chegar no trabalho, {1}
+(?:when|once|as soon as) (?:i (?:come|get|am) back(?: (?:to|at) (?:the |my |this )?(?:computer|pc))?),? (.+)	quando eu voltar ao computador, {1}
+(.+?),? (?:when|once|as soon as) (?:i (?:come|get|am) back(?: (?:to|at) (?:the |my |this )?(?:computer|pc))?)	quando eu voltar ao computador, {1}
+(?:when|once|as soon as) (?:(?:the |my )?game (?:closes|ends|is over)|i (?:stop playing|close the game)),? (.+)	quando o jogo fechar, {1}
+(.+?),? (?:when|once|as soon as) (?:(?:the |my )?game (?:closes|ends|is over)|i (?:stop playing|close the game))	quando o jogo fechar, {1}
+(?:when|once|as soon as) (?:(?:a |the )?game opens|i (?:open a game|start playing)),? (.+)	quando o jogo abrir, {1}
+(.+?),? (?:when|once|as soon as) (?:(?:a |the )?game opens|i (?:open a game|start playing))	quando o jogo abrir, {1}
+(?:when|once|as soon as) (?:(?:the |my )?battery (?:reaches|hits|drops to|gets to|is at) (\d{1,2}) ?(?:%|percent)?),? (.+)	quando a bateria chegar a {1}%, {2}
+(.+?),? (?:when|once|as soon as) (?:(?:the |my )?battery (?:reaches|hits|drops to|gets to|is at) (\d{1,2}) ?(?:%|percent)?)	quando a bateria chegar a {2}%, {1}
+(?:when|once|as soon as) (?:(?:the |my )?battery is full),? (.+)	quando a bateria encher, {1}
+(.+?),? (?:when|once|as soon as) (?:(?:the |my )?battery is full)	quando a bateria encher, {1}
+(?:when|once|as soon as) (?:i unplug (?:it|the (?:computer|laptop|pc))|it is unplugged),? (.+)	quando eu tirar o computador da tomada, {1}
+(.+?),? (?:when|once|as soon as) (?:i unplug (?:it|the (?:computer|laptop|pc))|it is unplugged)	quando eu tirar o computador da tomada, {1}
+(?:whenever|every time|each time) (?:i (?:get|arrive|come|am|m)(?: back)? home),? (.+)	sempre que eu chegar em casa, {1}
+(.+?),? (?:whenever|every time|each time) (?:i (?:get|arrive|come|am|m)(?: back)? home)	sempre que eu chegar em casa, {1}
+(?:whenever|every time|each time) (?:i (?:get|arrive|come|am|m)(?: back)? (?:to|at) work),? (.+)	sempre que eu chegar no trabalho, {1}
+(.+?),? (?:whenever|every time|each time) (?:i (?:get|arrive|come|am|m)(?: back)? (?:to|at) work)	sempre que eu chegar no trabalho, {1}
+(?:whenever|every time|each time) (?:i (?:come|get|am) back(?: (?:to|at) (?:the |my |this )?(?:computer|pc))?),? (.+)	sempre que eu voltar ao computador, {1}
+(.+?),? (?:whenever|every time|each time) (?:i (?:come|get|am) back(?: (?:to|at) (?:the |my |this )?(?:computer|pc))?)	sempre que eu voltar ao computador, {1}
+(?:whenever|every time|each time) (?:(?:the |my )?game (?:closes|ends|is over)|i (?:stop playing|close the game)),? (.+)	sempre que o jogo fechar, {1}
+(.+?),? (?:whenever|every time|each time) (?:(?:the |my )?game (?:closes|ends|is over)|i (?:stop playing|close the game))	sempre que o jogo fechar, {1}
+(?:whenever|every time|each time) (?:(?:a |the )?game opens|i (?:open a game|start playing)),? (.+)	sempre que o jogo abrir, {1}
+(.+?),? (?:whenever|every time|each time) (?:(?:a |the )?game opens|i (?:open a game|start playing))	sempre que o jogo abrir, {1}
+(?:whenever|every time|each time) (?:(?:the |my )?battery (?:reaches|hits|drops to|gets to|is at) (\d{1,2}) ?(?:%|percent)?),? (.+)	sempre que a bateria chegar a {1}%, {2}
+(.+?),? (?:whenever|every time|each time) (?:(?:the |my )?battery (?:reaches|hits|drops to|gets to|is at) (\d{1,2}) ?(?:%|percent)?)	sempre que a bateria chegar a {2}%, {1}
+(?:whenever|every time|each time) (?:(?:the |my )?battery is full),? (.+)	sempre que a bateria encher, {1}
+(.+?),? (?:whenever|every time|each time) (?:(?:the |my )?battery is full)	sempre que a bateria encher, {1}
+(?:whenever|every time|each time) (?:i unplug (?:it|the (?:computer|laptop|pc))|it is unplugged),? (.+)	sempre que eu tirar o computador da tomada, {1}
+(.+?),? (?:whenever|every time|each time) (?:i unplug (?:it|the (?:computer|laptop|pc))|it is unplugged)	sempre que eu tirar o computador da tomada, {1}
+i(?: am|'m) (?:at )?home(?: now)?	estou em casa
+i(?: am|'m) at work(?: now)?	estou no trabalho
+(?:yes|yeah|yep|sure|go ahead|do it|ok|okay|confirm)(?: please)?	sim
+(?:no|nope|don't|do not|no thanks|cancel that)	não
+(?:stop|cancel|enough|stop (?:it|that|everything))	para
+(?:hi|hello|hey|hi there|hello there)	oi
+(?:good morning|my day|brief me|my summary|daily summary)	bom dia
+(?:thanks|thank you|thank you very much|perfect|great)	obrigado
+(?:help|commands|what can you do|what do you understand)	ajuda
+(?:repeat|repeat that|say (?:that|it) again|what did you say)	repete
+(?:(?:set|start) )?(?:a |an )?((?:\d+|[a-z]+)[ -](?:minutes?|hours?|seconds?)) timer (?:for|called|named) (?:the |my )?(.+)	timer de {1t} para {2}
+(?:cancel|delete|remove) (?:the |my )?reminder(?: to| about| for| of)? (.+)	cancela o lembrete de {1}
+(?:cancel|delete|remove|clear) (?:all )?(?:the |of )?(?:my )?reminders	cancela os lembretes
+do i have (?:anything|something)(?: on| scheduled| planned)?(?: for)?(?: (today|tomorrow|this week|next week))?	minha agenda de {1p}
+(?:what's|what is|what's my|what is my) (?:holding|slowing) (?:(?:it|the game|my game|the pc|my pc|the computer) )?(?:back|down)	o que está segurando o jogo
+(?:how (?:do|can) i get|give me) (?:more|better) fps|how (?:do|can) i (?:make|get) (?:the |my )?games? (?:to )?run (?:better|faster|smoother)	o que está segurando o jogo
+(?:who|what)(?:'s| is) (?:using|eating|taking)(?: up| all)?(?: the| my)? (?:ram|memory)	quem está usando a memória ram
+(?:were|are) there (?:any )?crash(?:es)?(?: .*)?|any crashes(?: .*)?	quedas
+what(?:'s| is) (?:the |my )?(cpu|processor|gpu|graphics card|card) temp(?:erature)?	temperatura {1m}
+what (?:takes up|is taking up|takes)(?: the)?(?: most)?(?: space)?(?: in)? (?:the |my )?(downloads|desktop|documents|pictures|photos|videos|music)(?: folder)?	o que ocupa os {1m}
+what (?:should|could) i (?:improve|change|upgrade|tweak|tune|do)(?: to improve| to tune)?(?: on| in| with| about)? my (?:pc|laptop|computer|hardware)	dicas de hardware para o meu pc
+what did i spend (?:the most )?(?:on|for) (.+?)(?: (today|yesterday|this week|this month|last month))?	quanto gastei com {1} {2p}
+spent (?:about )?(\S*\d\S*)(?: dollars| bucks| euros| pounds)?(?: (?:on|for|at) (?:the |a |an |my )?(.+))?	gastei {1c} reais no {2}
+(?:show me|tell me|point (?:me )?to) where (?:to click|i (?:should )?click|do i click)(?: to| for| if i want to)? (.+)|where (?:do|should) i click(?: to| for)? (.+)	onde eu clico para {1}{2}
+(?:guide|walk) me (?:to|through)(?: how to)? (.+)	me guia para {1}
+(?:learn|teach you|let me teach you|watch and learn|teach a task)(?: from me| with me| a task)?	aprende comigo
+learn (?:how )?to (.+)	aprende a {1}
+(?:what time is it|what's the time)(?: now)?	que horas são
+(?:what day is (?:it|today)(?: today)?|what's (?:today's date|the date)(?: today)?)	que dia é hoje
+how many days (?:are left |are there )?(?:until|till|to|before) (.+)	quantos dias faltam para {1t}
+(?:on )?the (\d{1,2})(?:st|nd|rd|th)? (?:day )?of (?:every|each) month((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?,? (.+)	todo dia {1} {2a} {3s}
+(?:every|each) month on the (\d{1,2})(?:st|nd|rd|th)?((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?,? (.+)	todo dia {1} {2a} {3s}
+(.+?),? on the (\d{1,2})(?:st|nd|rd|th)? (?:day )?of (?:every|each) month((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?	todo dia {2} {3a} {1s}
+remind me ((?:in|at|on|by|tomorrow|today|tonight|next|every|this|the day after tomorrow)\b.*?) (?:to|about|that) (.+)	me lembra de {2} {1t}
+remind me (?:to |about |that )?(.+)	me lembra de {1t}
+(?:snooze|remind me again)(?: (?:for|in))? (.+)	adia {1t}
+(?:my|show my|what are my|list my) (?:reminders|alarms|timers)	meus lembretes
+(?:set|start|create|add) (?:a |an |another )?timer (?:for|of) (.+?) (?:for|called|named) (?:the |my )?(.+)	timer de {1t} para {2}
+(?:set|start|create|add) (?:a |an |another )?timer (?:for|of) (.+)	timer de {1t}
+(?:(?:set|start) )?(?:a |an )?((?:\d+|[a-z]+)[ -](?:minutes?|hours?|seconds?)) timer	timer de {1t}
+timer (?:for )?(.+)	timer de {1t}
+wake me(?: up)? (?:at )?(.+)	me acorda {1a}
+(?:set|create|add) (?:an? |my )?alarm (?:for|at) (.+)	alarme {1a}
+(?:cancel|stop|turn off|delete|remove) (?:the |my )?(timer|alarm)s?	cancela o {1m}
+how (?:much time is left|long is left|much longer)(?: on (?:the|my) timer)?	quanto falta no timer
+(?:add|put) (.+?) (?:to|on|in) (?:the |my |our )?(?:shopping |grocery )?list	põe {1i} na lista
+(?:remove|take|delete|cross) (.+?) (?:from|off|out of) (?:the |my |our )?(?:shopping |grocery )?list	tira {1i} da lista
+(?:i|we) (?:need|have) to buy (.+)	preciso comprar {1i}
+we(?:'re| are) out of (.+)	preciso comprar {1i}
+(?:what's|what is) on (?:the |my |our )?(?:shopping |grocery )?list|(?:show|read)(?: me)? (?:the |my |our )?(?:shopping |grocery )?list|(?:my )?(?:shopping|grocery) list	lê a lista de compras
+(?:clear|empty) (?:the |my |our )?(?:shopping |grocery )?list	limpa a lista de compras
+i (?:just )?(?:spent|paid) (?:about )?(\S*\d\S*)(?: dollars| bucks| euros| pounds| reais)?(?: (?:on|for|at|in) (?:the |a |an |my )?(.+))?	gastei {1c} reais no {2}
+i (?:just )?bought (?:the |a |an |some )?(.+?) for (\S*\d\S*)(?: dollars| bucks| euros| pounds| reais)?	gastei {2c} reais no {1}
+i (?:just )?(?:got|received|earned|was paid|made) (\S*\d\S*)(?: dollars| bucks| euros| pounds| reais)?(?: (?:from|for) (?:the |a |an |my )?(.+))?	recebi {1c} reais de {2}
+how much (?:have i spent|did i spend)(?: (today|yesterday|this week|this month|last month))?(?: (?:on|for|with) (?:the |my )?(.+?))?(?: (today|yesterday|this week|this month|last month))?	quanto gastei com {2} {1p} {3p}
+my (?:expenses|spending)(?: (today|yesterday|this week|this month|last month))?	quanto gastei {1p}
+(?:my (?:monthly )?budget is|set (?:my |the )?(?:monthly )?budget (?:to|at)) (\S*\d\S*).*	meu orçamento é {1c} reais
+(?:delete|undo|remove) (?:the |my )?last (?:expense|purchase|entry)	apaga o último gasto
+(?:my notes|(?:show|read|list)(?: me)? my notes|what did i (?:note|write) down)	minhas notas
+(?:search|look in|look through) my notes (?:for|about) (.+)	procura nas notas por {1}
+(?:note|note down|write down|take a note|make a note|jot down)(?: that| of)?:? (.+)	anota {1}
+(?:remember|keep in mind|learn) that (.+)	lembra que {1}
+forget (?:about |that )?(?:the |my )?(.+)	esquece sobre {1}
+what do you (?:know|remember)(?: about me)?	o que você sabe sobre mim
+(?:what do you (?:know|remember) about|do you remember) (.+)	o que você sabe sobre {1}
+i live in (.+)	moro em {1}
+(?:my name is|call me|you can call me) (.+)	me chamo {1}
+i(?:'ll| will) call you (.+)	vou te chamar de {1}
+i (?:promised|agreed|committed)(?: to)? (.+)	fiquei de {1t}
+(?:my (?:promises|commitments)|what did i promise)	meus combinados
+i(?:'ve| have)? (?:finished|delivered|done|did) (.+)	cumpri {1}
+(?:what's (?:on )?|show (?:me )?)?my (?:schedule|calendar|agenda)(?: (?:for )?(?:is )?(today|tomorrow|this week|next week|this month))?	minha agenda de {1p}
+what do i have(?: on| scheduled| planned)?(?: for)? (tomorrow|this week|next week|this month)	minha agenda de {1p}
+what do i have(?: on| scheduled| planned)?(?: for)?(?: today)?	o que tenho hoje
+(?:schedule|book) (?:a |an |the |my )?(.+)	marca {1t}
+(?:add|put) (.+?) (?:to|on|in) (?:my|the) calendar(?: (.+))?	marca {1t} {2t}
+(?:what's |what is |show )?(?:my |the )?(?:fps|frame rate)(?: now| right now)?|how many (?:fps|frames)(?: am i getting| do i have| is it running at)?	quantos fps
+(?:what's|what is) (?:holding back|limiting|slowing down) (?:the |my )?(?:game|fps|pc|computer)|(?:what's|what is) (?:the |my )?bottleneck|why is (?:the |my )?(?:game|it) (?:so )?(?:slow|lagging|stuttering)	o que está segurando o jogo
+how (?:long|much|many hours) (?:have i played|did i play|do i have (?:in|on)|have i spent (?:in|playing)) (?:the )?(.+)	quanto joguei {1}
+(?:what have i played(?: the)? most|my (?:play|playing) time|how much have i played)	quanto joguei no total
+is (?:it|the (?:pc|computer|laptop)|my (?:pc|computer|laptop)) (?:too hot|overheating|running hot)	está muito quente
+is (?:the |my )?(cpu|processor|gpu|graphics card|card) (?:too hot|overheating|running hot|ok|normal)	{1m} está muito quente
+how hot is (?:the |my )?(cpu|processor|gpu|graphics card|card)|(?:the |my )?(cpu|processor|gpu|graphics card|card) temp(?:erature)?	temperatura {1m} {2m}
+(?:what are |what's |what is |show )?(?:the |my )?temp(?:erature)?s?|how hot is (?:it|the pc|my pc|the computer|my computer)	temperatura
+(?:how much (?:ram|memory) (?:is|do i have) (?:free|left|in use|available)|(?:what's|who's|what is) using (?:the |my |all my )?(?:ram|memory)|(?:free )?ram(?: usage)?)	quanto de memória ram livre
+(?:how's |what's |how much )?(?:the |my )?battery(?: level| do i have| left)?	bateria
+(?:how fast are )?(?:the |my )?fans?(?: speed)?	ventoinhas
+(?:did|has) (?:my |the )?(?:pc|computer|laptop|game|anything) crash(?:ed)?(?: .*)?|(?:my |show |recent )?crashes|what crashed	quedas
+(?:status|how(?:'s| is) (?:my |the )?(?:pc|computer|laptop|game)(?: doing)?|what game is (?:open|running))	status
+(?:turn|switch) (on|off) (?:the |my )?(overlay|keyboard(?: lights?| lighting)?|stability mode|taskbar (?:numbers|readout|strip))	{1m} {2m}
+(?:turn|switch) (?:the |my )?(overlay|keyboard(?: lights?| lighting)?|stability mode|taskbar (?:numbers|readout|strip)) (on|off)	{2m} {1m}
+(show|hide) (?:the |my )?(overlay|taskbar (?:numbers|readout|strip))	{1m} {2m}
+(?:set )?(?:the )?fans? (?:to |on |at )?(?:max(?:imum)?|full(?: speed)?)|max(?:imum)? fans?	ventoinha no máximo
+(?:set )?(?:the )?fans? (?:to |on |back to )?auto(?:matic)?	ventoinha no automático
+(?:start|run|record|do) (?:a |the )?(?:benchmark|test|recording)	grava um benchmark
+stop (?:the )?(?:benchmark|test|recording)	para o benchmark
+(?:start recording|record|film|capture) (?:the |my )?(?:game|gameplay|match)|record (?:a )?(?:video|clip) of (?:the |my )?(?:game|gameplay|match)	grava o jogo
+stop (?:recording|filming) (?:the |my )?(?:game|gameplay|match|video)|stop the (?:game )?video	para de gravar
+(?:save|keep|clip) (?:the )?last \d+ (?:seconds|minutes)|clip (?:that|it|this)|save (?:the |that |this )?clip	clipa isso
+(?:open|go to|show(?: me)?) (?:the |my )?(settings|games|library|benchmark|diagnostics|keyboard)(?: page)?	abre {1m}
+(?:what games are free|(?:any )?free games(?: today| this week| right now)?|are there (?:any )?free games(?: .*)?)	jogos grátis
+(?:should i|can i|how do i) (?:undervolt|overclock).*|(?:give me )?(?:hardware|pc) (?:tips|advice)|what can i (?:improve|tweak|tune) (?:on|in) my (?:pc|laptop|computer)	dicas de hardware para o meu pc
+how (?:much ai have i used|many tokens (?:have i used|did i use))|(?:my )?(?:ai|token) usage	quanto usei de ia
+(?:(?:what's|what is|how's|how is) )?(?:the )?weather(?: (?:like|forecast))?(?: (?:in|for|at) (.+?))?(?: (today|tomorrow))?|(?:will it|is it going to) rain(?: in (.+?))?(?: (today|tomorrow))?	clima {1e} {3e} {2t} {4t}
+(?:how much (?:is|are)|what's|convert) (?:the |a |an )?(\d[\d.,]*)? ?(dollar|euro|pound|bitcoin)s?(?: (?:worth|in reais|now|today|rate))?(?: .*)?	quanto está {1} {2k}
+(?:the )?(dollar|euro|pound|bitcoin) (?:rate|price)(?: today)?	quanto está o {1k}
+(?:let me know|notify me|alert me|tell me|warn me) (?:when|if) (?:the )?(dollar|euro|pound|bitcoin) (?:goes|rises|gets|climbs|is|hits|reaches|passes)(?: (?:above|over|past|to|up to))? \D{0,3}(\d[\d.,]*)	me avisa quando o {1k} passar de {2}
+(?:let me know|notify me|alert me|tell me|warn me) (?:when|if) (?:the )?(dollar|euro|pound|bitcoin) (?:drops|falls|goes|gets|is)(?: (?:below|under|down to|to)) \D{0,3}(\d[\d.,]*)	me avisa quando o {1k} cair para {2}
+(?:let me know|notify me|alert me|tell me) (?:when|if) (?:the )?(?:page |site |website )?(\S+\.\S+) (?:changes|updates|is updated)	me avisa quando a página {1} mudar
+(?:let me know|notify me|alert me|tell me) (?:when|if) (.+?) (?:appears|shows up|is) on (?:the page |the site )?(\S+\.\S+)	me avisa quando aparecer "{1}" em {2}
+(?:watch|monitor|keep an eye on) (?:the )?(?:page |site |website )?(\S+\.\S+)	vigia a página {1}
+(?:my tasks|(?:show|list)(?: me)? my tasks|what are you (?:watching|doing on schedule))	minhas tarefas
+(?:delete|cancel|remove) (?:the |my )?task(?: of| to)? (.+)	apaga a tarefa {1}
+(?:pause|stop) (?:the |my )?task(?: of| to)? (.+)	pausa a tarefa {1}
+resume (?:the |my )?task(?: of| to)? (.+)	continua a tarefa {1}
+((?:every|each) (?:(?:other )?(?:day|morning|afternoon|evening|night|weekday|weekend|hour|half hour|minute|week|month)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:(?:,| and|, and) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))*|\w+ (?:minutes|hours|days))|daily|on weekdays|on weekends)((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?,? (.+)	{1w} {2a} {3s}
+(.+?) ((?:every|each) (?:day|morning|afternoon|evening|night|weekday|weekend|hour|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|daily|on weekdays|on weekends)((?:,? at)? (?:noon|midnight|\d{1,2}(?::\d\d)?(?: ?(?:am|pm|a\.m\.|p\.m\.))?))?	{2w} {3a} {1s}
+(?:create|start|set|add) (?:a |the )?(?:new )?goal(?: of| to|:)? (.+)	cria uma meta de {1}
+(?:my goals|(?:show|list)(?: me)? my goals|how are my goals(?: doing| going)?)	minhas metas
+(?:pause|stop) (?:the |my )?goal(?: of| to)? (.+)	pausa a meta de {1}
+resume (?:the |my )?goal(?: of| to)? (.+)	continua a meta de {1}
+(?:delete|remove) (?:the |my )?goal(?: of| to)? (.+)	apaga a meta de {1}
+(?:organize|organise|sort|tidy(?: up)?|clean up) (?:the |my )?(downloads|desktop|documents|pictures|photos|videos|music)(?: folder)?( by (?:date|month))?	organiza os {1m} {2m}
+undo (?:the )?(?:organizing|organising|sorting|tidying|cleanup)	desfaz a organização
+(?:what's|what is) (?:taking up|using)(?: the| all the)?(?: my)? space in (?:the |my )?(downloads|desktop|documents|pictures|photos|videos|music)(?: folder)?	o que ocupa os {1m}
+(?:find|locate|search for|where is|where's) (?:the |my )?(?:file|document|pdf|spreadsheet)(?: called| named)? (.+)	acha o arquivo {1}
+(?:what did (?:we|i) (?:say|talk|ask)(?: you)? about|when did (?:we|i) (?:talk|ask)(?: you)? about|search (?:our |my )?(?:conversations?|chats?|history) for) (.+)	o que a gente falou sobre {1}
+(?:what|which) (?:song|music) is (?:this|playing|that)|what's (?:this|the name of this) song|what's playing|who (?:sings|is singing) this	que música é essa
+pause (?:the )?(?:music|song)|stop the music	pausa a música
+(?:resume|play|continue) (?:the |some )?music	continua a música
+(?:turn|bring) (?:the )?music down|(?:turn down|lower) (?:the )?music|(?:the )?music is too loud	abaixa a música
+(?:turn|bring) (?:the )?music up|(?:turn up|raise) (?:the )?music|(?:the )?music is too (?:quiet|low)	aumenta a música
+play (?:some |any )?(?:music|songs?|something) by (.+?)(?: on spotify)?	toca músicas do {1}
+play my (.+?) playlist(?: on spotify)?	toca minha playlist {1}
+play (?:the |a |an |some )?(.+?) playlist(?: on spotify)?	toca a playlist {1}
+(?:next|skip)(?: the| this)? (?:song|track)	próxima música
+previous (?:song|track)	música anterior
+stop listening|turn off the mic(?:rophone)?|mute the mic(?:rophone)?	desliga o microfone
+(?:start listening|listen to me|turn on the mic(?:rophone)?)	liga o microfone
+stop talking|(?:be )?quiet|don't speak	para de falar
+stop (?:the )?(?:captions|subtitles)|turn off (?:the )?(?:captions|subtitles)	para a legenda
+(?:(?:turn on|start|show)(?: the)? )?(?:live )?(?:captions|subtitles)(?: (?:in|from) (english|spanish|french|italian|german|japanese|chinese|mandarin|korean|portuguese))?	legenda {1e}
+translate (?:this|that) (?:in)?to (english|spanish|french|italian|german|japanese|chinese|mandarin|korean|portuguese)	traduz isso para {1l}
+translate (.+?) (?:in)?to (english|spanish|french|italian|german|japanese|chinese|mandarin|korean|portuguese)	traduz {1} para {2l}
+how do (?:you|i) say (.+?) in (english|spanish|french|italian|german|japanese|chinese|mandarin|korean|portuguese)	como se diz {1} em {2l}
+what (?:did i miss|were they (?:saying|talking about)|did (?:he|she|they) say)|recap|catch me up|summarize the conversation	o que eu perdi
+(?:is it true|fact[- ]check)(?: that)? (.+)	é verdade que {1}
+is (?:that|this) true	isso é verdade
+(?:let me know|notify me|alert me|tell me) when (?:someone|anyone|they|somebody) (?:says?|mentions?) (.+)	me avisa quando falarem {1}
+(?:be (?:more )?|talk |answer |speak )?(?:briefer|brief|shorter|more concise|concise)	fala mais curto
+(?:be |answer |speak )?(?:with )?more (?:detailed|details?)	fala mais detalhado
+(?:be|speak|talk)(?: more)? (formal|informal|calm|cheerful|normal)(?:ly)?	fala {1m}
+(?:send|give) me (?:the |my )?(?:file|document|pdf|photo|picture|video|spreadsheet) (.+?)(?: (?:to|on) my phone)?	me manda o arquivo {1} no celular
+(?:turn|convert|make) (?:the |my )?(?:file|document|pdf) (.+?) into (?:audio|an audiobook|speech)	transforma o arquivo {1} em áudio
+(?:turn|convert|make) (?:this|it) into (?:audio|an audiobook|speech)	transforma isso em áudio
+(?:save|keep) (?:this|it)(?: (?:in|to) (?:my )?(?:downloads|computer|pc))?	guarda isso
+(?:is there |are there |do i have |have i got )?any (?:new )?(?:e-?mails?|mail)	tem e-mail novo
+(?:check|read) my (?:e-?mails?|inbox)	tem e-mail novo
+(?:let me know|notify me|alert me|tell me) when (?:an? )?(?:e-?mail|message) from (.+?) (?:arrives|comes(?: in)?|gets here)	me avisa quando chegar e-mail de {1}
+(?:update|upgrade) (?:all )?(?:of )?(?:my |the )?games now	atualiza meus jogos agora
+(?:update|upgrade) (?:all )?(?:of )?(?:my |the )?games	atualiza meus jogos
+(?:what(?:'s| is)|which games? (?:is|are)|is (?:anything|any game)) (?:downloading|updating)(?: now)?	o que está baixando
+how(?:'s| is) (?:the |my )?download(?: going)?	como está o download
+uninstall (?:the game |the )?(.+)	desinstala {1}
+(?:move|transfer|take) (?:the game |the )?(this|that|it|this game|that game) to (?:the |my )?(?:drive |disk )?([a-z]):?(?: drive| disk)?	passa esse jogo para o {2}
+(?:move|transfer|take) (?:the game |the )?(.+?) to (?:the |my )?(?:drive |disk )?([c-z]):?(?: drive| disk)?	passa o jogo {1} para o {2}
+(?:pause|stop) (?:the |my )?downloads?	pausa o download
+(?:resume|continue) (?:the |my )?downloads?	continua o download
+(?:which|what) (?:of my )?games (?:still )?(?:have|drop|give) (?:trading )?cards(?: left| to drop)*	que jogos ainda dão carta
+(?:which|what) (?:of my )?games (?:got|have) new achievements	quais jogos ganharam conquista nova
+(?:raise|boost|farm|idle) (?:the )?hours (?:of|in|on|for) (.+?) (?:up )?to (\d{1,5})(?: hours)?	sobe as horas do {1} até {2}
+(?:get|farm|idle) (?:the )?(?:trading )?cards (?:of|from|in|for) (.+)	pega as cartas do {1}
+stop (?:farming|idling|raising)(?: (?:the )?(?:hours|cards))?(?: on steam)?	para de subir horas
+sell my (?:duplicate |spare )?(?:steam )?(?:trading )?cards(?: on steam| on the (?:steam )?market)?	vende minhas cartas repetidas
+open the steam market	abre o mercado da steam
+stop selling(?: on steam| my cards| automatically)*	para de vender
+how much did i sell on steam(?: today)?	quanto vendi na steam
+(?:who's|who is|which friends are|are any friends) (?:online|playing)(?: now| on steam)?	quem está online
+what(?:'s| is) (?!the |my |this |that |it )(\S+(?: \S+)?) playing(?: now)?	o que {1} está jogando
+how much (?:space|room|disk space) (?:does|is) (?:the game )?(.+?) (?:take|takes|taking|use|uses|using)(?: up)?	quanto espaço {1} ocupa
+how much (?:space|room) do my games (?:take|use)(?: up)?|(?:what|which) games? takes? (?:up )?the most (?:space|room)	quanto espaço meus jogos ocupam
+how much (?:is|does) (?:the game )?(.+?)(?: cost)? on steam	quanto custa {1} na steam
+(?:show me )?my (?:steam )?wish ?list|(?:is )?anything (?:on|in|from) my wish ?list (?:on sale|discounted)	minha lista de desejos
+(?:my recipes|show my recipes|cooking mode)	minhas receitas
+(?:let's |i want to )?(?:cook|make the recipe(?: for)?|open the recipe(?: for)?) (?:the |a |an |some )?(.+)	cozinhar {1}
+(?:next|next step)	próximo
+(?:back|previous|previous step|go back)	volta
+(?:shopping mode|i'm at the (?:store|supermarket|market))	to no mercado
+(?:what's |what is |how much is |calculate )?(\d[\d.,]*) ?(?:%|percent) of \D{0,3}(\d[\d.,]*)	{1}% de {2}
+(?:what's |what is |how much is |calculate )(\d[\d.,]*) (times|plus|minus|divided by|multiplied by|over) (\d[\d.,]*)	{1} {2m} {3}
+(?:what's|what is|how much is|calculate) ([\d.,()+\-*/x^% ]+)	{1}
+(?:convert |how much is |what's |what is )?(-?\d[\d.,]*) ?(?:degrees? )?([a-z/]+(?: (?:per hour|an hour))?) (?:to|in|into) (?:degrees? )?([a-z/]+(?: (?:per hour|an hour))?)	{1} {2u} em {3u}
+(?:look|take a look)(?: carefully| again)? at (?:my|the) screen.*|(?:what's|what is|what do you see) on (?:my|the) screen	olha a tela
+(?:try|do it) (?:again|once more)(?: .*)?	tenta de novo
+(?:but )?i (?:already )?have (?:the )?(.+?) (?:already )?installed	eu já tenho {1} instalado
+(?:let me |i'll |i will |i want to )(?:teach|show) you(?: how to| how i)? (.+)	vou te ensinar {1}
+(?:watch me|let me (?:teach|show) you(?: something)?|record what i do)	vou te ensinar
+learn (?:how )?to (.+)	aprende a {1}
+(?:show me|guide me|walk me through)(?: how to| on how to)? (.+?)(?: on (?:the |my )?screen)?	me mostra como {1} na tela
+where (?:do i|should i|can i) click(?: (?:to|for) (.+))?	onde eu clico para {1}
+(?:please )?(?:open|launch|start|run) (?:the |up )?((?:(?! and | then |,).)+)	abre {1}
+(?:close|quit) (?:the )?((?:(?! and | then |,).)+)	fecha {1}
+(?:search|google)(?: google| the web| online)?(?: for)? ((?:(?! and | then |,).)+)	pesquisa {1}
+play (.+?) on (spotify|youtube music|apple music|amazon music|deezer|tidal|youtube)	toca {1} no {2}
+go to (\S+\.\S+)	abre {1}

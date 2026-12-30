@@ -1,5 +1,7 @@
 //! Arithmetic as people say it, "15% de 340", "mil menos dez por cento", "3 mil em 12 vezes", "raiz de 144", and units:
 //! `Sums` of src/Talk.cs.
+use crate::lang::t;
+use crate::tr;
 use crate::talk::{at, cents, is_in, money, number, one_of, read, say, Word};
 use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
@@ -303,6 +305,7 @@ fn write(l: &[Part]) -> String {
             (Number(n), _) => say(n),
             (Fraction(1), _) => "×".to_owned(),
             (Fraction(n), _) => format!("× 1/{n} ×"),
+            (PercentOf, _) => t("% de"),
             _ => sign(p).to_owned(),
         };
         let close = matches!(p, Square | Cube | Close | PercentOf) || matches!(was, Open | Root);
@@ -368,7 +371,7 @@ pub fn solve(text: &str) -> Option<Answer> {
     }
     let value = cents(work(&best)?);
     let amount = if cash { money(value) } else { say(value) };
-    let shown = amount + if split { " por parcela" } else { "" };
+    let shown = amount + &if split { t(" por parcela") } else { String::new() };
     let line = format!("{} = {shown}", write(&best));
     Some(Answer { value, shown, line, right: claim.map(|c: Decimal| c.round_dp(2) == value) })
 }
@@ -456,8 +459,8 @@ pub fn answer(text: &str) -> Option<String> {
     convert(text).or_else(|| {
         let a = solve(text)?;
         Some(match a.right {
-            Some(true) => format!("Isso mesmo: {}", a.line),
-            Some(false) => format!("Na verdade, {}", a.line),
+            Some(true) => tr!("Isso mesmo: {}", a.line),
+            Some(false) => tr!("Na verdade, {}", a.line),
             None => a.line,
         })
     })
