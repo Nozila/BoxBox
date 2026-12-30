@@ -223,11 +223,12 @@
           <ListBox x:Name="GamePart" Style="{StaticResource Segments}" HorizontalAlignment="Left" Margin="0,0,0,18" AutomationProperties.Name="Parte da página"><ListBoxItem Content="Resumo" Tag="now" IsSelected="True"/><ListBoxItem Content="Gráficos" Tag="tune"/><ListBoxItem Content="Partidas" Tag="log"/><ListBoxItem Content="Sobre" Tag="about"/></ListBox>
           <StackPanel x:Name="GameNow">
           <Border x:Name="GameSum" Style="{StaticResource CardBox}" Padding="24,18,24,16"><StackPanel>
+            <!-- The answer comes first, with what solves it; the numbers that sustain it stand under it. -->
+            <StackPanel x:Name="ShareArea"><DockPanel><StackPanel x:Name="LeadGo" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0"/><StackPanel><TextBlock x:Name="ReportTitle" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock x:Name="LeadText" Style="{StaticResource Soft}" Margin="0,4,0,0" MaxWidth="640" HorizontalAlignment="Left"/></StackPanel></DockPanel><c:Shares x:Name="ShareBar" Height="16" Margin="0,16,0,0"/><WrapPanel x:Name="ShareKey" Margin="0,11,0,0"/><Border Style="{StaticResource Rule}" Margin="0,12,0,14"/></StackPanel>
             <UniformGrid x:Name="GameFigures" Rows="1"/>
-            <StackPanel x:Name="ShareArea"><Border Style="{StaticResource Rule}" Margin="0,16,0,16"/><TextBlock x:Name="ReportTitle" FontSize="17" FontWeight="SemiBold"/><c:Shares x:Name="ShareBar" Height="16" Margin="0,12,0,0"/><WrapPanel x:Name="ShareKey" Margin="0,11,0,0"/>
-            <Border Style="{StaticResource Rule}" Margin="0,12,0,14"/><DockPanel><TextBlock x:Name="BarsNote" DockPanel.Dock="Right" Style="{StaticResource Soft}" VerticalAlignment="Center"/><TextBlock Text="Quanto tempo em cada FPS" FontWeight="SemiBold"/></DockPanel><c:Bars x:Name="FpsBars" Height="120" Margin="0,10,0,0"/></StackPanel></StackPanel></Border>
+            <StackPanel x:Name="SpreadArea"><Border Style="{StaticResource Rule}" Margin="0,16,0,14"/><DockPanel><TextBlock x:Name="BarsNote" DockPanel.Dock="Right" Style="{StaticResource Soft}" VerticalAlignment="Center"/><TextBlock Text="Quanto tempo em cada FPS" FontWeight="SemiBold"/></DockPanel><c:Bars x:Name="FpsBars" Height="120" Margin="0,10,0,0"/></StackPanel></StackPanel></Border>
           <DockPanel><StackPanel x:Name="GoalRow" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="20,0,0,10"><TextBlock Text="Meta de FPS" Style="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,0,10,0"/><ListBox x:Name="Goal" Style="{StaticResource Segments}" AutomationProperties.Name="Meta de FPS"/></StackPanel><TextBlock x:Name="FindHead" TextWrapping="Wrap" Text="O que os seus dados mostram" Style="{StaticResource Head}"/></DockPanel>
-          <Border Style="{StaticResource CardBox}" Padding="24,4"><StackPanel x:Name="FindingList"/></Border>
+          <Border x:Name="FindingBox" Style="{StaticResource CardBox}" Padding="24,4"><StackPanel x:Name="FindingList"/></Border>
           <StackPanel x:Name="LeverArea"><TextBlock Text="Ajustes que valem testar" Style="{StaticResource Head}"/><Border Style="{StaticResource CardBox}" Padding="24,4"><StackPanel x:Name="LeverList"/></Border></StackPanel>
           <StackPanel x:Name="NeedArea"><TextBlock Text="O que ainda falta medir" Style="{StaticResource Head}"/><Border Style="{StaticResource CardBox}" Padding="24,8"><StackPanel x:Name="NeedList"/></Border></StackPanel>
           </StackPanel><StackPanel x:Name="GameTune" Visibility="Collapsed">
@@ -352,7 +353,7 @@
         </DockPanel></Border>
         
       </Grid>
-      <ScrollViewer x:Name="HudPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,40"><StackPanel Margin="4,0,0,18"><TextBlock Text="Overlay" Style="{StaticResource Title}"/><TextBlock Text="O que aparece por cima do jogo. Arraste o painel para onde ele não atrapalha." TextWrapping="Wrap" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0"/></StackPanel><StackPanel x:Name="HudPart"/></StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="HudPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,92,34,24"><TextBlock Text="Overlay" Style="{StaticResource Title}" Margin="4,0,0,14"/><StackPanel x:Name="HudPart"/></StackPanel></ScrollViewer>
       <ScrollViewer x:Name="AlertsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <TextBlock x:Name="AlertsText" Style="{StaticResource Title}" Margin="4,0,0,18"/>
         <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions><StackPanel x:Name="AlertsLeft"/><StackPanel x:Name="AlertsRight" Grid.Column="2"/></Grid>

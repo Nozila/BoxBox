@@ -101,7 +101,7 @@ namespace BoxBox
         /// The days without anything of his, right under the field each of them begins to fill in.
         void DaysOff_(List<Post> l, DateTime now)
         {
-            WrapPanel to = Get<WrapPanel>("DayIdeas"); to.Children.Clear(); TextBlock t = Brief_(Lang.T("Marcar em")); t.Margin = new Thickness(4, 6, 12, 7); to.Children.Add(t); for (int i = 0; i < 7; i++) { DateTime d = now.Date.AddDays(i); if (l.Exists(delegate(Post p) { return p.Own && p.At != DateTime.MaxValue && p.At.Date == d; })) continue; string word = DayWord_(d, now), start = word + Lang.T(" às "); Button b = Chip(word, delegate { StartDay_(start); }); b.ToolTip = string.Format(Lang.T("Começa a frase com “{0}”"), start.Trim()); AutomationProperties.SetName(b, Lang.T("Marcar em") + ": " + word); to.Children.Add(b); } to.Visibility = If(to.Children.Count > 1);
+            WrapPanel to = Get<WrapPanel>("DayIdeas"); to.Children.Clear(); TextBlock t = Brief_(Lang.T("Marcar em")); t.Margin = new Thickness(4, 6, 12, 7); to.Children.Add(t); for (int i = 0; i < 7; i++) { DateTime d = now.Date.AddDays(i); string word = DayWord_(d, now), start = word + Lang.T(" às "); Button b = Chip(word, delegate { StartDay_(start); }); b.ToolTip = string.Format(Lang.T("Começa a frase com “{0}”"), start.Trim()); AutomationProperties.SetName(b, Lang.T("Marcar em") + ": " + word); to.Children.Add(b); } to.Visibility = If(to.Children.Count > 1);
         }
         /// Before anything is kept: what can be told, by what it is good for. One click puts the sentence in the field, right above.
         void First_()

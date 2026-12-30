@@ -76,6 +76,13 @@ namespace BoxBox
             r = Study(new List<Moment>(), null, 0); Check("jogo nunca aberto: uma barra só, a que jogar enche", Analyst.Stand(r, 0) == "none" && r.Seen == null && Analyst.Left(r, 0).Count == 1 && Tailor.Lead(r, f, 0).StartsWith("Ainda não medi"));
             r = Study(Readings(36, 3, delegate(Moment m, int i, Random q) { }), null, 0); List<Need> l = Analyst.Left(r, 200); Check("jogo com 3 de 5 minutos: a barra anda e nenhuma pede benchmark (" + r.Minutes.ToString("0.0") + ")", Analyst.Stand(r, 200) == "few" && l.Count > 1 && Math.Floor(l[0].Have) == 3 - (r.Minutes < 3 ? 1 : 0) && l[0].Want == 5 && l.TrueForAll(delegate(Need n) { return n.Play; }) && Tailor.Lead(r, f, 200).Contains("de 5 minutos"));
         }
+        /// The answer of the page is one, and the time in each rate is told by what there is of it.
+        static void Lead_T()
+        {
+            Report r = new Report { From = 46, Step = 1, Bars = new int[] { 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 120, 80, 0 } }; List<Bars.Span_> l = Bars.Spans(r); Check("tempo em cada FPS: o que quase não aconteceu vira uma linha só", l != null && l.Count == 3 && l[0].From == 46 && l[0].To == 58 && l[0].Count == 17 && l[1].From == 59 && l[1].To == 59 && l[2].From == 60 && l[2].To == 60);
+            Check("tempo em cada FPS: espalhado continua desenho, e vazio não quebra", Bars.Spans(new Report { From = 40, Step = 1, Bars = new int[] { 5, 9, 14, 20, 22, 20, 15, 9, 4 } }) == null && Bars.Spans(new Report()) == null && Bars.Spans(new Report { Step = 1, Bars = new int[3] }) == null);
+            Facts f = new Facts(); f.Hz = 144; r = Study(Readings(400, 5, delegate(Moment m, int i, Random q) { m.Fps = i % 9 == 0 ? 52 : 60; m.Low = 50; m.GpuUse = 60; }), null, 0); r.Findings.Insert(0, new Finding { Id = "video", Kind = "warn" }); Finding top = Ui.Lead_(r); Check("página do jogo: a resposta é o que segura, e não o aviso mais pesado", r.Main == "lock" && top != null && top.Id == "lock" && Ui.Lead_(new Report()) == null);
+        }
         static void Stuck_()
         {
             DriverNews n = new DriverNews { Version = "622.10", Date = "2026 dezembro 20", Page = "https://www.nvidia.com/x" }; DriverRelease r = new DriverRelease { Version = "622.10" }; r.Games.Add("Lua Torta"); n.All.Add(r); Func<string, string, DriverNews, bool, bool, Stuck> see = delegate(string game, string here, DriverNews news, bool fell, bool swapped) { return Stuck.Of(game, "NVIDIA", here, "2026-05-05", news, fell, swapped, false); };

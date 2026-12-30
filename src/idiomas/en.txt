@@ -9602,3 +9602,9 @@ No pico	At its peak
 Minhas receitas	My recipes
 Paguei 120 de internet	Paid 120 for internet
 Com este driver da NVIDIA eu leio a curva, mas ainda não confirmei como mudar com segurança. Por enquanto ela é só para ver.	With this NVIDIA driver I can read the curve, but I haven't confirmed how to change it safely yet. For now it's view only.
+Ver o que trocar	See what to change
+O que aparece no jogo	What shows in the game
+Ligar o overlay	Turn on the overlay
+Desligado. Ligado, ele fica assim.	Off. Turned on, it looks like this.
+Ou arraste o painel na imagem ao lado.	Or drag the panel in the picture beside it.
+Partes dos ajustes	Parts of the settings
