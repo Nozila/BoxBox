@@ -18,7 +18,7 @@ namespace BoxBox
         /// Once in each round of the window. It tells the agent that somebody is looking, and without that nothing is written.
         void Follow_()
         {
-            if (example) return; Journey was = running; if (page != "talk" || !Window.IsVisible || !Reach.Busy) { running = null; runningStamp = DateTime.MinValue; } else
+            if (example) return; Journey was = running; if (page != "talk" && !Hubs_ || !Window.IsVisible || !Reach.Busy) { running = null; runningStamp = DateTime.MinValue; } else
             {
                 Reach.One.Look(); string f = System.IO.Path.Combine(Folder, Journal.Live); DateTime t; try { t = File.GetLastWriteTimeUtc(f); } catch (IOException) { t = runningStamp; } catch (UnauthorizedAccessException) { t = runningStamp; } if (t != runningStamp) { Journey j = Journal.Reading(Folder); if (j != null) { running = j; runningStamp = t; } }
             }

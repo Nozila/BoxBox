@@ -210,7 +210,7 @@ namespace BoxBox
         }
         /// Not over a game: typing by itself there is what the protections against cheating look for.
         void Dictation() { if (Dictate.Halt()) return; if (monitor.InGame) { Over(Lang.T("O ditado não funciona com jogo aberto."), DateTime.Now); return; } if (!Parcel.Ear) { Tell(Lang.T("Baixe a voz em Ajustes, Voz e IA para ditar.")); return; } using (Launch("--dictate")) { } }
-        void Tone(Config c) { int h = DateTime.Now.Hour, to = c.WarmNight && h >= 6 && h < 19 ? 0 : c.Warmth; if (to == warm) return; warm = to; int k = to == 0 ? 6500 : to == 1 ? 4600 : 3400; if (!easel.Under(Switches.Ramp(k))) Switches.Warm(k); }
+        void Tone(Config c) { int h = DateTime.Now.Hour, to = c.WarmNight && h >= 6 && h < 19 ? 0 : c.Warmth; if (to == warm) return; warm = to; int k = Switches.Tone(to); if (!easel.Under(Switches.Ramp(k))) Switches.Warm(k); }
         /// A sentence that came from a key: the same path of the conversation, and the answer as a notice.
         void Spoken_(string text)
         {
