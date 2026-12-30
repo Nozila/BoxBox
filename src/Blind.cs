@@ -17,10 +17,12 @@ namespace BoxBox
             if (field == null || w == null || !w.Spots.Exists(delegate(Spot x) { return (x.Kind == "botão" || x.Kind == "link") && Delivers.IsMatch(Talk.Plain(x.Name).Trim()); })) return false; return Survey.IsMatch(Talk.Plain(field.Name + " " + w.Title)) || w.Spots.Exists(delegate(Spot x) { return x != field && (x.Kind == "campo" || x.Kind == "caixa" || x.Kind == "opção") && !Direct.IsBar(x, w); });
         }
         static List<Spot> All(Sight s) { List<Spot> l = new List<Spot>(s.Spots); foreach (Sight x in s.Sides) if (x.Kin) l.AddRange(x.Spots); return l; }
+        /// The button that answers a question that was not on the screen before. null: nobody is asking.
+        internal static Spot Asks(Sight before, Sight now) { List<Spot> had = All(before); return All(now).Find(delegate(Spot x) { return x.Kind == "botão" && !x.Off && Choice.IsMatch(Talk.Plain(x.Name).Trim()) && !had.Exists(delegate(Spot y) { return y.Kind == x.Kind && y.Name == x.Name; }); }); }
         /// A question that was not there when the steps were thought of, with nothing to be written in it: the next one would answer it without anybody having read it. What to say, or null.
         internal static string Ahead(Step next, Sight planned, Sight now)
         {
-            if (!Method.On("cego") || !Kind(next) || planned == null || now == null || now.Shut != null) return null; List<Spot> had = All(planned), has = All(now); Predicate<Spot> born = delegate(Spot x) { return !had.Exists(delegate(Spot y) { return y.Kind == x.Kind && y.Name == x.Name; }); }; if (has.Exists(delegate(Spot x) { return x.Kind == "campo" && born(x); })) return null; Spot asks = has.Find(delegate(Spot x) { return x.Kind == "botão" && !x.Off && Choice.IsMatch(Talk.Plain(x.Name).Trim()) && born(x); }); if (asks == null) return null; Method.Did("cego"); return "abriu uma pergunta que você ainda não leu, com “" + Spot.Short(asks.Name, 40) + "”: leia antes de responder";
+            if (!Method.On("cego") || !Kind(next) || planned == null || now == null || now.Shut != null) return null; List<Spot> had = All(planned), has = All(now); Predicate<Spot> born = delegate(Spot x) { return !had.Exists(delegate(Spot y) { return y.Kind == x.Kind && y.Name == x.Name; }); }; if (has.Exists(delegate(Spot x) { return x.Kind == "campo" && born(x); })) return null; Spot asks = Asks(planned, now); if (asks == null) return null; Method.Did("cego"); return "abriu uma pergunta que você ainda não leu, com “" + Spot.Short(asks.Name, 40) + "”: leia antes de responder";
         }
     }
 

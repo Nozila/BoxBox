@@ -35,5 +35,11 @@ namespace BoxBox
             Func<string, string> acts = delegate(string lines) { Screen_ h = new Screen_(); h.Now = Screen_.Of("chrome.exe", "Notícias", "campo:Barra de endereço e de pesquisa", "campo:Recado", "texto:b", "texto:c"); return string.Join(";", Turns(h, "resolve isso na página pra mim", new string[] { lines, "desisto Parei." }, null, null).ToArray()); }; string bar = "escrever 1 \"Barra de endereço e de pesquisa\" | exemplo.com/horta\n", open = "abrir https://exemplo.com/horta";
             string near = acts(bar + "motivo confirmar\ntecla enter"), far = acts(bar + "escrever 2 \"Recado\" | oi\ntecla enter"); Check("o Enter logo depois do endereço sobra; o que vem depois de outro campo vale: " + near + " / " + far, near == open && far == open + ";escrever Recado=oi;tecla enter");
         }
+        /// The step worked, and what it caused was a question inside the page.
+        static void Asked7_()
+        {
+            Func<string[], Sight> of = delegate(string[] more) { List<string> l = new List<string> { "caixa:Aviso sonoro", "campo:Apelido", "texto:10:01" }; l.AddRange(more); Sight s = Screen_.Of("chrome.exe", "Ajustes", l.ToArray()); s.Spots[0].Mark = "desmarcada"; s.Spots[1].Value = ""; return s; }; Sight a = of(new string[0]), asks = of(new string[] { "texto:Ligar mesmo assim?", "botão:Sim", "botão:Não" }), ad = of(new string[] { "botão:Comprar meias" }); Step click = new Step("clicar", "Aviso sonoro", null), write = new Step("escrever", "Apelido", "Lua Torta");
+            Check("abriu pergunta na própria página: o clique valeu, e falta responder", Effect_.Failed(click, a, asks) == null && Effect_.Failed(write, a, asks) == null); Check("um anúncio que apareceu, ou uma pergunta que já estava lá, não é sinal de que valeu", Effect_.Failed(click, a, ad) != null && Effect_.Failed(click, asks, asks) != null);
+        }
     }
 }
