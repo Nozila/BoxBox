@@ -235,11 +235,6 @@ namespace BoxBox
         void To_(string id) { if (id == "?") { Asked_(Get<TextBox>("Find").Text); return; } if (id[0] == '#') { Part(id.Substring(1)); Page("settings"); SettingsTop(); } else Page(id); Close_(); }
         void Mark_(int n) { mark_ = n; for (int i = 0; i < leaves.Count; i++) if (i == n) leaves[i].Face.SetResourceReference(Control.BackgroundProperty, "Chosen"); else Quiet__(leaves[i].Face, leaves[i].Lines == 1); }
 
-        /// The keyboard as it is lit now: the brushes are the ones the lights move.
-        FrameworkElement Keys_(int across, double size)
-        {
-            StackPanel all = new StackPanel(); for (int r = 0; r < 3; r++) { StackPanel row = new StackPanel(); row.Orientation = Orientation.Horizontal; row.Margin = new Thickness(0, 0, 0, r == 2 ? 0 : 3); for (int i = 0; i < across; i++) { Border k = new Border(); k.Width = k.Height = size; k.CornerRadius = new CornerRadius(size * .27); k.Margin = new Thickness(0, 0, i == across - 1 ? 0 : 3, 0); k.SetResourceReference(Border.BackgroundProperty, "Track"); Border lit = new Border(); lit.CornerRadius = new CornerRadius(size * .27); lit.Background = glow[Math.Min(2, i * 3 / across)]; k.Child = lit; row.Children.Add(k); } all.Children.Add(row); } return all;
-        }
 
         /// Reads, away from the window, what only its own page used to read: opening the capsule must not wait for any of it.
         List<Tip> tips = new List<Tip>(); string tipsAt;

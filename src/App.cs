@@ -28,8 +28,6 @@ namespace BoxBox
         };
         static string Folder { get { return System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location); } }
         public readonly Window Window; Config config; readonly Link link; int version; Stats last = new Stats(); Book book = new Book(); long bookStamp = -1; bool reading, example;
-        readonly SolidColorBrush[] glow = { new SolidColorBrush(), new SolidColorBrush(), new SolidColorBrush() };
-        readonly SolidColorBrush[] rim = { new SolidColorBrush(), new SolidColorBrush(), new SolidColorBrush() };
         readonly DispatcherTimer preview = new DispatcherTimer();
         int selected, tick, bookTick, shownFailures = 10; bool loading, dark, unlocking; string page = "now", game, shownNow, shownGames, shownMemory;
 
@@ -44,7 +42,7 @@ namespace BoxBox
             // What lies behind is almost a million points, and none of it needs the window: it is made while the window is read, and whoever is slower sets the time. A sample is made in order, because other samples may be listening.
             System.Threading.Tasks.Task behind_ = null; if (sample == null) behind_ = System.Threading.Tasks.Task.Factory.StartNew(delegate { Scene.Load(null, dark); }); else Scene.Load(null, dark);
             using (Stream x = Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml")) Window = (Window)XamlReader.Load(Lang.Xaml(x)); if (behind_ != null) behind_.Wait();
-            { Grid veil = Get<Grid>("Veil"), pages = Get<Grid>("Pages"); Brush mask = veil.OpacityMask; under_ = mask as LinearGradientBrush; veil.OpacityMask = null; pages.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(delegate { Brush want = Glass.Still(pages) ? null : mask; if (veil.OpacityMask != want) veil.OpacityMask = want; })); } if (sample != null) diary = SampleDiary(); Theme(); DrawKeys(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); WireRenew(); WireShelf(); if (sample != null) Shelve(SampleOwned(), 0); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); diary.Sites.Add(new Site { Name = "casa", Marks = new List<string> { "a" } }); diary.Goals = SampleGoals(); ledger = SampleLedger(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
+            { Grid veil = Get<Grid>("Veil"), pages = Get<Grid>("Pages"); Brush mask = veil.OpacityMask; under_ = mask as LinearGradientBrush; veil.OpacityMask = null; pages.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(delegate { Brush want = Glass.Still(pages) ? null : mask; if (veil.OpacityMask != want) veil.OpacityMask = want; })); } if (sample != null) diary = SampleDiary(); Theme(); Names_(); Wire(); WireTalk(); WireVoice(); WireTabs(); WireRenew(); WireShelf(); if (sample != null) Shelve(SampleOwned(), 0); if (sample != null) { routines = SampleRoutines(); diary.Chores = SampleChores(); diary.Sites.Add(new Site { Name = "casa", Marks = new List<string> { "a" } }); diary.Goals = SampleGoals(); ledger = SampleLedger(); moved_ = SampleMoved(); } Tabs_(); if (link.Stats.Game == null) page = Area.First(config, true); Frame(); Show(); if (sample == null) Read(); Page(page);
             preview.Interval = TimeSpan.FromMilliseconds(66); preview.Tick += delegate { Paint(); }; if (!example) Glide.Away = delegate { return Window.WindowState == WindowState.Minimized || Glide.Covered(new WindowInteropHelper(Window).Handle); };
             // Full rate only while someone is using the window, slow behind other programs, slower behind a game, and only the orders of the rest when minimized.
             Window.Activated += delegate { Pace_(); Awake(true); Attend_(true); Refresh_(); };
@@ -57,35 +55,6 @@ namespace BoxBox
             bool low = Window.WindowState == WindowState.Minimized; TimeSpan t = TimeSpan.FromMilliseconds(Repose.Window(Window.IsActive, low, Glide.Playing)); if (preview.Interval != t) { preview.Interval = t; tick = 0; } if (beat == null) return; t = TimeSpan.FromMilliseconds(Math.Max(250, t.TotalMilliseconds)); if (beat.Interval != t) beat.Interval = t; if (low == beat.IsEnabled) beat.IsEnabled = !low; // minimized, none of what it does is seen
         }
 
-        // ---- keyboard preview
-        void DrawKeys()
-        {
-            string[] rows =
-            {
-                "Esc:1 F1:1 F2:1 F3:1 F4:1 F5:1 F6:1 F7:1 F8:1 F9:1 F10:1 F11:1 F12:1 Ins:1 Del:1 Home:1 End:1 PgUp:1 PgDn:1",
-                "':1 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 0:1 -:1 =:1 ←:2 Num:1 /:1 *:1 -:1",
-                "Tab:1.5 Q:1 W:1 E:1 R:1 T:1 Y:1 U:1 I:1 O:1 P:1 [:1 ]:1 \\:1.5 7:1 8:1 9:1 +:1",
-                "Caps:1.75 A:1 S:1 D:1 F:1 G:1 H:1 J:1 K:1 L:1 ;:1 ':1 Enter:2.25 4:1 5:1 6:1 +:1",
-                "Shift:2.25 Z:1 X:1 C:1 V:1 B:1 N:1 M:1 ,:1 .:1 /:1 Shift:1.75 ↑:1 1:1 2:1 3:1 Ent:1",
-                "Ctrl:1.25 Fn:1 Win:1 Alt:1.25 :5.5 Alt:1 Ctrl:1 ←:1 ↓:1 →:1 0:2 .:1 Ent:1"
-            };
-            Canvas canvas = Get<Canvas>("Keys"); const double pitch = 756.0 / 19; const double high = 41;
-            for (int r = 0; r < rows.Length; r++)
-            {
-                double x = 0;
-                foreach (string k in rows[r].Split(' '))
-                {
-                    int cut = k.LastIndexOf(':'); double w = double.Parse(k.Substring(cut + 1), System.Globalization.CultureInfo.InvariantCulture) * pitch;
-                    int zone = Math.Min(2, (int)((x + w / 2) / (756.0 / 3)));
-                    Border under = new Border(); under.Width = w - 3; under.Height = high - 3; under.CornerRadius = new CornerRadius(6); under.Background = rim[zone];
-                    Canvas.SetLeft(under, x); Canvas.SetTop(under, r * high); canvas.Children.Add(under);
-                    Border cap = new Border(); cap.Width = w - 7; cap.Height = high - 7; cap.CornerRadius = new CornerRadius(4); cap.Background = new SolidColorBrush(Color.FromRgb(20, 21, 24));
-                    TextBlock t = new TextBlock(); t.Text = k.Substring(0, cut); t.FontSize = t.Text.Length > 1 ? 10 : 13; t.Foreground = glow[zone]; t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; cap.Child = t;
-                    Canvas.SetLeft(cap, x + 2); Canvas.SetTop(cap, r * high + 2); canvas.Children.Add(cap); x += w;
-                }
-            }
-            AutomationProperties.SetName(canvas, Lang.T("Prévia das cores do teclado"));
-        }
         /// A page asked from outside: by the icon near the clock, a warning, the voice. An open menu would stay over what was asked for.
         void Bidden_(int ask) { if (ask > 0 && ask <= Link.Pages.Length) { Close_(); string to = Link.Pages[ask - 1]; bool own = to == "assist" || to == "areas"; if (own || to == "settings") Part(own ? to : "general"); Page(own ? "settings" : to); if (to == "talk") { TalkHome(true); TalkPage_(); } } }
         public void Paint()
@@ -95,8 +64,7 @@ namespace BoxBox
             Bidden_(link.Page);
             if (Window.WindowState == WindowState.Minimized) return;
             if (tick-- <= 0) { tick = preview.Interval.TotalMilliseconds > 900 ? 0 : preview.Interval.TotalMilliseconds > 100 ? 3 : 14; if (Live(page)) ShowStats(link.Stats); else if (page == "hud" && !dragging) { last = link.Stats; Stage(); } else if (page == "desk") { last = link.Stats; Followers_(); } else if (page == "reels") { last = link.Stats; ReelState(); if (++reelTicks % 5 == 0) ReadReels(); } bool play = (Live(page) || page == "hud" || page == "desk" || page == "reels" ? last : link.Stats).Game != null; if (play != Glide.Playing) { Glide.Playing = play; Live(Window.IsActive); Pace_(); } if (bookTick-- <= 0) { bookTick = 5; Read(); } }
-            string error = link.Error; Say("MatchNote", config.Match && Fails_ ? Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho.") : config.Match && last != null && last.Lamps != null ? last.Lamps : config.Match && !example || Waits_ ? Lang.T("Procurando os aparelhos com luz.") : Lang.T("Teclado, mouse e microfone com luz seguem o mesmo efeito, ao mesmo tempo. Vale para Logitech, a família Redragon, teclados com QMK e o que aceita a Iluminação Dinâmica do Windows.")); bool plain = link.KeyboardType == 0 && error != null; if (plain != plainBoard) { plainBoard = plain; Tabs_(); Page(page); } Notice_((plain ? null : error) ?? Failing); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (page != "desk") return; Rgb[] shown = example && config.On ? Still_(Info, Current) : link.ReadColors(); Glow_(shown[2]);
-            for (int z = 0; z < 3; z++) { if (!config.On) { glow[z].Color = Seam; rim[z].Color = Unlit; continue; } glow[z].Color = ToColor(shown[z]); rim[z].Color = ToColor(Rgb.Mix(new Rgb(.043, .047, .055), shown[z], .42)); }
+            string error = link.Error; Say("MatchNote", config.Match && Fails_ ? Lang.T("A conversa com os aparelhos com luz falhou. Tento de novo sozinho.") : config.Match && last != null && last.Lamps != null ? last.Lamps : config.Match && !example || Waits_ ? Lang.T("Procurando os aparelhos com luz.") : Lang.T("Teclado, mouse e microfone com luz seguem o mesmo efeito, ao mesmo tempo. Vale para Logitech, a família Redragon, teclados com QMK e o que aceita a Iluminação Dinâmica do Windows.")); bool plain = link.KeyboardType == 0 && error != null; if (plain != plainBoard) { plainBoard = plain; Tabs_(); Page(page); } Notice_((plain ? null : error) ?? Failing); if (plain) foreach (string n in new string[] { "BoardCard", "BatteryHead", "BatteryCard" }) Get<FrameworkElement>(n).Visibility = Visibility.Collapsed; if (page != "desk") return; Rgb[] shown = example && config.On ? Still_(Info, Current) : link.ReadColors(); Glow_(shown[2]); if (example) boardBig.Tint();
         }
         static Color ToColor(Rgb c) { return Color.FromRgb(c.Byte(0), c.Byte(1), c.Byte(2)); }
         /// The files are read away from the window's own thread, and only when one of them changed.
