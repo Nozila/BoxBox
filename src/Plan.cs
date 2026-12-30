@@ -16,11 +16,18 @@ namespace BoxBox
     {
         static readonly string[] Holders = { "SoftText", "Cpu", "Gpu", "Track" };
         static double[] Parts(Report r) { return new double[] { r.Held, r.Cpu + r.Core, r.Gpu, r.Free }; }
+        /// The parts of one whole in whole percents that add up to 100: what is left of the rounding goes to who lost the most by it. A part under 1% is said in words, and so it counts as none here.
+        internal static int[] Whole(params double[] parts)
+        {
+            int[] r = new int[parts.Length]; double all = 0; foreach (double v in parts) all += v; if (all <= 0) return r; double kept = 0; foreach (double v in parts) if (v / all >= .01) kept += v; int left = 100; double[] lost = new double[parts.Length];
+            for (int i = 0; i < parts.Length; i++) { if (parts[i] / all < .01) { lost[i] = -1; continue; } double x = parts[i] / kept * 100; r[i] = (int)Math.Floor(x + 1e-9); lost[i] = x - r[i]; left -= r[i]; } for (; left > 0; left--) { int most = 0; for (int i = 1; i < lost.Length; i++) if (lost[i] > lost[most] + 1e-9) most = i; r[most]++; lost[most] = -1; } return r;
+        }
+        internal static string Portion(double v, int whole) { return v > 0 && v < .01 ? Lang.T("Menos de 1%") : whole + "%"; }
         static string Percent(double v) { return v > 0 && v < .01 ? Lang.T("Menos de 1%") : Num(v * 100, "0") + "%"; }
         /// The legend of the bar, with the numbers.
         void Key(Panel to, Report r)
         {
-            Glide.Clear(to); double[] p = Parts(r); string[] names = { Lang.T("Limite de ") + r.Cap + " FPS", Lang.T("Processador"), Lang.T("Placa de vídeo"), Lang.T("Nada segurou") }; for (int i = 0; i < 4; i++) { if (p[i] <= .004) continue; StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; s.Margin = new Thickness(0, 0, 22, 4); Rectangle b = new Rectangle(); b.Width = b.Height = 9; b.RadiusX = b.RadiusY = 2.5; b.Margin = new Thickness(0, 1, 8, 0); b.SetResourceReference(Shape.FillProperty, Holders[i]); s.Children.Add(b); TextBlock t = Small(names[i] + " "); s.Children.Add(t); TextBlock n = new TextBlock(); n.Text = Percent(p[i]); n.FontSize = 13; n.FontWeight = FontWeights.SemiBold; s.Children.Add(n); to.Children.Add(s); }
+            Glide.Clear(to); double[] p = Parts(r); int[] w = Whole(p); string[] names = { Lang.T("Limite de ") + r.Cap + " FPS", Lang.T("Processador"), Lang.T("Placa de vídeo"), Lang.T("Nada segurou") }; for (int i = 0; i < 4; i++) { if (p[i] <= .004) continue; StackPanel s = new StackPanel(); s.Orientation = Orientation.Horizontal; s.Margin = new Thickness(0, 0, 22, 4); Rectangle b = new Rectangle(); b.Width = b.Height = 9; b.RadiusX = b.RadiusY = 2.5; b.Margin = new Thickness(0, 1, 8, 0); b.SetResourceReference(Shape.FillProperty, Holders[i]); s.Children.Add(b); TextBlock t = Small(names[i] + " "); s.Children.Add(t); TextBlock n = new TextBlock(); n.Text = Portion(p[i], w[i]); n.FontSize = 13; n.FontWeight = FontWeights.SemiBold; s.Children.Add(n); to.Children.Add(s); }
         }
         void Do(string act, string about)
         {
