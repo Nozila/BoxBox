@@ -22,5 +22,12 @@ namespace BoxBox
         }
         /// Turning parts of the method off is only to compare.
         static void Off7_() { Check("partes do método só se desligam no programa aberto para teste", Method.Without(new string[] { "BoxBox.exe", "--test", "x.txt" }, "cego,espero") == "cego,espero" && Method.Without(new string[] { "BoxBox.exe", "--test", "x.txt" }, null) == "" && Method.Without(new string[] { "BoxBox.exe" }, "metodo") == "" && Method.Without(new string[] { "BoxBox.exe", "--agente", "--test" }, "metodo") == "" && Method.Without(null, "metodo") == ""); }
+        /// A part of the request that was already as it was asked.
+        static void Already7_()
+        {
+            string ask = "coloca Horta no título e liga o modo noturno", left = "liga o modo noturno"; Func<string, bool> was = delegate(string said) { return Shares_.Was(ask, left, said); };
+            Check("“já estava ligado” conta como resposta para a parte que ninguém tocou", was("pronto Mudei o título, e o modo noturno já estava ligado.") && was("pronto Troquei o título. O resto já estava assim.") && was("pronto Title changed; night mode was already on.")); Check("mas não quando fala de outra parte, nem quando não fala nada", !was("pronto O título já estava certo.") && !was("pronto Feito.") && !was("pronto Mudei o título.") && !was(null));
+            Func<string, string> told = delegate(string end) { List<string> heard = new List<string>(); Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Editor", "campo:Título", "botão:Fechar", "texto:a", "texto:b"); Turns(h, ask, new string[] { "escrever 1 \"Título\" | Horta", end, "desisto Parei." }, heard, null); return string.Join("\n", heard.ToArray()); }; const string push = "fala desta parte do pedido"; Check("quem diz que já estava não é empurrado a mexer, e quem só diz pronto ainda ouve", !told("pronto Mudei o título, e o modo noturno já estava ligado.").Contains(push) && told("pronto Mudei o título.").Contains(push));
+        }
     }
 }
