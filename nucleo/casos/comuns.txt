@@ -1866,6 +1866,8 @@ desliga o wifi	em português	turn off the wifi
 liga o bluetooth	em português	turn bluetooth on
 quando a bateria chegar a 20%, let me know	em português	let me know when the battery reaches 20%
 power/20 > 	espera	quando a bateria chegar a 20%, let me know
+quando a bateria chegar a 20%, tell me	em português	tell me when the battery reaches 20%
+power/20 > 	espera	quando a bateria chegar a 20%, tell me
 power/20 > open the browser	espera	quando a bateria chegar a 20%, open the browser
 imap.gmail.com	correio	servidor	lia@gmail.com
 imap.mail.yahoo.com	correio	servidor	lia@Yahoo.com.br
