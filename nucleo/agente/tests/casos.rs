@@ -625,6 +625,16 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let hits: Vec<String> = recall::find(s(0), &texts).iter().map(usize::to_string).collect();
             Some(hits.join(" ")).filter(|l| !l.is_empty())
         }
+        "cursor na barra" => {
+            let w = Sight { app: s(1).to_owned(), ..window(s(0)).expect("a window") };
+            let done: Vec<steps::Line> = s(2).split(';').filter_map(steps::Line::parse).collect();
+            let line = steps::Line::parse(&format!("escrever - | {}", s(3))).expect("a step");
+            let step = Step { verb: line.verb.clone(), text: line.text.clone(), ..Step::default() };
+            let at = direct::aimed(&line, &w, &done).map(|(_, x)| x);
+            let never = ["lojalua".to_owned()];
+            let q = Question { step: &step, at: at.as_ref(), window: Some(&w), request: "faz isso", last_box: "", never: &never, buys: false };
+            Some(format!("{:?}", judge(&q).verdict))
+        }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),
         _ => panic!("nobody answers {what}"),
@@ -659,6 +669,12 @@ fn understands_like_the_csharp() {
 #[test]
 fn reads_steps_and_remembers_like_the_csharp() {
     same("memoria.txt", include_str!("../../casos/memoria.txt"), 40);
+}
+
+/// The ones that the C# answers through `casos/Comuns.cs`, put beside its tests only while they are compiled.
+#[test]
+fn does_the_same_as_the_csharp() {
+    same("comuns.txt", include_str!("../../casos/comuns.txt"), 20);
 }
 
 #[test]

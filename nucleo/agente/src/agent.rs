@@ -997,7 +997,7 @@ impl<'a> Agent<'a> {
         let mut yes: Option<String> = None;
         for _ in 0..5 {
             let (request, heard) = (format!("{}{}", self.request, self.extra), format!("{}{}", self.request, self.heard));
-            let rules = Rules { request: &request, heard: &heard, last: &self.last, never: &self.never };
+            let rules = Rules { request: &request, heard: &heard, last: &self.last, done: &self.done, never: &self.never };
             let w = match weigh_at(&self.look, s, index, to, &rules) {
                 Ok(w) => w,
                 Err(Did::Missing) if index.is_some() => return Ok(Some(self.dead(s, index))),
@@ -1737,7 +1737,7 @@ impl<'a> Agent<'a> {
             return Ok(());
         }
         let (enter, request) = (key("enter"), format!("{}{}", self.request, self.extra));
-        let rules = Rules { request: &request, heard: &request, last: &last.target, never: &self.never };
+        let rules = Rules { request: &request, heard: &request, last: &last.target, done: &self.done, never: &self.never };
         if !weigh_at(&self.look, &enter, None, None, &rules).is_ok_and(|w| w.answer.verdict == Verdict::Go) {
             return Ok(());
         }

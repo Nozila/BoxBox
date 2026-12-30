@@ -125,6 +125,21 @@ fn the_part_that_nobody_touched_is_told() {
 }
 
 #[test]
+fn what_falls_in_the_bar_is_judged_as_an_address() {
+    let both = ["campo:Barra de endereço e de pesquisa", "campo:Recado", "texto:b", "texto:c"];
+    let did = |spots: &[&str], says: &'static str| {
+        let (done, _) = turns(Fake::new(vec![window("chrome.exe", "Horta", spots)]), "usa a barra de endereço para resolver isso", &[says]);
+        done.join(";")
+    };
+    assert_eq!(did(&both, "tecla ctrl+l\nescrever - | nubank.com.br\ntecla enter"), "tecla ctrl+l");
+    // The last field that was used is not where it goes, and without a bar on the screen nothing is written.
+    let used = did(&both, "escrever 2 \"Recado\" | oi\ntecla ctrl+l\nescrever - | bolo de milho");
+    assert!(used.contains("tecla ctrl+l;escrever Barra de endereço e de pesquisa"), "{used}");
+    let hidden = did(&both[1..], "escrever 1 \"Recado\" | oi\ntecla ctrl+l\nescrever - | nubank.com.br");
+    assert_eq!(hidden, "escrever Recado;tecla ctrl+l");
+}
+
+#[test]
 fn a_part_that_was_already_so_is_not_pushed() {
     let screen = Fake::new(vec![window("app.exe", "Editor", &["campo:Título", "botão:Fechar", "texto:a", "texto:b"])]);
     let says = ["escrever 1 \"Título\" | Horta", "pronto Mudei o título, e o modo noturno já estava ligado."];

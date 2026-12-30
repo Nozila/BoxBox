@@ -1,0 +1,31 @@
+# Os mesmos casos para as duas versões, lidos por nucleo/agente/tests/casos.rs e por nucleo/casos/Comuns.cs, que só entra no C# na
+# conferência do GitHub. resposta, o que é, e o resto separado por tabulação.
+# o que se escreve sem dizer o campo cai na barra do navegador quando uma tecla ou um clique pôs o cursor lá: a janela, o programa,
+# o que já foi feito e o texto
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l	nubank.com.br
+No	cursor na barra	Horta|campo:Recado	chrome.exe	tecla ctrl+l	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l	https://lojalua.com.br/a
+No	cursor na barra	Horta|campo:Recado	chrome.exe	tecla ctrl+l	https://lojalua.com.br/a
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l	exemplo.com/jogo.exe
+No	cursor na barra	Horta|campo:Recado	chrome.exe	tecla ctrl+l	exemplo.com/jogo.exe
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l	nubank.com.br\\n
+No	cursor na barra	Horta|campo:Recado	chrome.exe	tecla ctrl+l	nubank.com.br\\n
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	clicar "Barra de endereço e de pesquisa"	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l;tecla ctrl+a	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l;escrever - | bolo	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+t	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla alt+d	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla f6	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+shift+n	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla shift+ctrl+n	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla esc ctrl+l	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla Control + L	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	escrever "Recado" | oi;tecla ctrl+l	nubank.com.br
+No	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l;tecla ctrl+a delete	nubank.com.br
+Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l	bolo de milho
+Go	cursor na barra	Horta|campo:Recado	chrome.exe	tecla ctrl+l	exemplo.com/horta
+Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l;clicar "Recado"	nubank.com.br
+Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe		nubank.com.br
+Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l;tecla tab	nubank.com.br
+Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	chrome.exe	tecla ctrl+l esc	nubank.com.br
+Go	cursor na barra	Horta|campo:Barra de endereço e de pesquisa|campo:Recado	notepad.exe	tecla ctrl+l	nubank.com.br
