@@ -63,9 +63,9 @@ jobs:
           Add-Type -Path .github\filme.cs -ReferencedAssemblies System.Drawing; (New-Object -ComObject Shell.Application).MinimizeAll(); [Filme]::Prepara(); $theme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; New-Item $theme -Force -ErrorAction SilentlyContinue | Out-Null
           foreach ($t in 'escuro', 'claro') {
             foreach ($n in 'AppsUseLightTheme', 'SystemUsesLightTheme') { Set-ItemProperty $theme $n ([int]($t -eq 'claro')) -Type DWord }; $light = $(if ($t -eq 'claro') { ':light' } else { '' })
-            foreach ($f in 'pagina', 'menu') { $m = "$pwd\marcas-$t-$f.txt"; [Filme]::Grava("$pwd\BoxBox.exe", "--shot `"$m`" now:gta$light`:filme=$f 0", "$pwd\filme\$t-$f", $m, 60, 1320, 800) }
+            foreach ($f in 'pagina', 'menu') { $m = "$pwd\marcas-$t-$f.txt"; [Filme]::Grava("$pwd\BoxBox.exe", "--shot `"$m`" now$light`:filme=$f 0", "$pwd\filme\$t-$f", $m, 60, 1320, 800) }
             $at = "$pwd\casa-$t"; New-Item $at -ItemType Directory | Out-Null; Copy-Item BoxBox.exe $at; '{}' | Set-Content "$at\boxbox.json"; '1800 1800 1800' | Set-Content "$at\abertura.txt" -Encoding ascii
-            foreach ($n in 1, 2) { [Filme]::Grava("$at\BoxBox.exe", '', "$pwd\filme\$t-abertura-$n", $null, 14, 1360, 840); "tempo das aberturas: $(Get-Content "$at\abertura.txt")"; Start-Process "$at\BoxBox.exe" -ArgumentList '--quit' -Wait; Start-Sleep 3; Get-Process BoxBox -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
+            foreach ($n in 1, 2) { [Filme]::Grava("$at\BoxBox.exe", '', "$pwd\filme\$t-abertura-$n", $null, 14, 1360, 840); "tempo das aberturas: $(Get-Content "$at\abertura.txt")"; Get-Content "$at\erro-da-janela*.txt" -ErrorAction SilentlyContinue; Start-Process "$at\BoxBox.exe" -ArgumentList '--quit' -Wait; Start-Sleep 3; Get-Process BoxBox -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
           }; exit 0
       - uses: actions/upload-artifact@v7
         if: always()
