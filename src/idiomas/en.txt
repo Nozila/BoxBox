@@ -10040,3 +10040,5 @@ Melhor esperar	Better to wait
  e {0} que você já pegou	 and {0} you already have
 O que mais ajuda vem primeiro. Nada é mudado sem você.	What helps most comes first. Nothing is changed without you.
 Tempo de jogo medido	Play time measured
+{0} instalados de {1}	{0} installed of {1}
+Não sei se houve quedas	I don't know if there were crashes

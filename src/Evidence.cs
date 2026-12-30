@@ -56,7 +56,7 @@ namespace BoxBox
         /// The number an advice stands on, taken from the same reading that made it.
         FrameworkElement Basis_(Tip t, Sommelier r)
         {
-            string id = t.Id ?? ""; if (id == "steady") return Fell_(Month_(book.Failures, delegate(Failure x) { return x.Graphics || x.Kind == "blue" || x.Kind == "hardware"; }, Moment_), 42); if (id == "fans" || id == "cpu-uv" || id == "ram") return Share_(r.Cpu, Lang.T("do tempo com o processador no limite"), -1); if (id == "uv" || id == "oc" || id == "bar") return Share_(r.Gpu, Lang.T("do tempo com a placa no limite"), -1); if (id == "more") return Share_(r.Short, Lang.T("do tempo com menos de 1,5 GB livres"), -1);
+            string id = t.Id ?? ""; if (id == "steady") return Fell_(Month_(book.Failures, delegate(Failure x) { return x.Graphics || x.Kind == "blue" || x.Kind == "hardware"; }, Moment_), 42); if (id == "fans" || id == "cpu-uv" || id == "ram" && r.Cpu >= .3) return Share_(r.Cpu, Lang.T("do tempo com o processador no limite"), -1); if (id == "uv" || id == "oc" || id == "bar") return Share_(r.Gpu, Lang.T("do tempo com a placa no limite"), -1); if (id == "more") return Share_(r.Short, Lang.T("do tempo com menos de 1,5 GB livres"), -1);
             if (id == "clean" && t.Proof != null) { MatchCollection m = Regex.Matches(t.Proof, @"(\d{1,3})%"); if (m.Count >= 2) return Share_(int.Parse(m[0].Groups[1].Value) / 100.0, Lang.T("do jogo com a placa a 82 °C ou mais"), int.Parse(m[1].Groups[1].Value) / 100.0); } return null;
         }
 

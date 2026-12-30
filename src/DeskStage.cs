@@ -34,6 +34,11 @@ namespace BoxBox
             Canvas c = new Canvas(); c.Width = 190; c.Height = 78; Rectangle body = Box_(c, 1, 1, 188, 76, 9, new SolidColorBrush(Shell)); body.Stroke = new SolidColorBrush(Seam); body.StrokeThickness = 2; double[][] lines = { new double[] { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 }, new double[] { 1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5 }, new double[] { 2, 1, 1, 1, 1, 1, 1, 1, 1, 2 }, new double[] { 1.5, 1, 1, 5, 1, 1, 1.5 } };
             for (int r = 0; r < lines.Length; r++) { double x = 9; foreach (double w in lines[r]) { double wide = w * 172 / 12; Box_(c, x, 9 + r * 15.5, wide - 3, 12.5, 3, glow[Math.Min(2, (int)((x + wide / 2 - 9) / (172 / 3.0)))]); x += wide; } } return c;
         }
+        /// The three parts of the keyboard as an effect has them at one moment, for a picture that does not move: the colours that pass, each in its place.
+        static Rgb[] Still_(EffectInfo e, EffectSettings s)
+        {
+            Only(); if (e.Id == "wave" || e.Id == "keys") return new Rgb[] { Rgb.Hsv(.96, .82, 1), Rgb.Hsv(.12, .9, 1), Rgb.Hsv(.52, .8, 1) }; List<Rgb> l = new List<Rgb>(); Rgb c; foreach (string x in s.Colors) if (Rgb.TryHex(x, out c)) l.Add(c); if (l.Count == 0) l.Add(Rgb.Hsv(.12, .9, 1)); return new Rgb[] { l[0], l[1 % l.Count], l[2 % l.Count] };
+        }
         void WireStage()
         {
             mouseView = new Viewbox(); mouseView.Width = 124 * MapScale; mouseView.Height = 204 * MapScale; mouseView.Child = mouseDraw; Canvas.SetTop(mouseView, MapTop); Get<Viewbox>("MicBig").Child = micDraw; Get<Viewbox>("KeysSmall").Child = SmallKeys_(); Get<Viewbox>("MouseSmall").Child = DrawMouse(false); Get<Viewbox>("MicSmall").Child = DrawMic(false);
@@ -76,7 +81,7 @@ namespace BoxBox
         /// The works of the button being changed, right under the drawing where it was pressed.
         void ButtonBox()
         {
-            StackPanel to = Get<StackPanel>("MouseEdit"), all = new StackPanel(), body = new StackPanel(); TextBlock note = DeskWord(delegate { return deskNote; }), title = Big_("", 18, FontWeights.SemiBold), about = Small(""); Border card = Card_(all); card.Margin = new Thickness(0, 14, 0, 0); DockPanel head = new DockPanel(); Button shut = Act(Lang.T("Fechar"), delegate { Fold(); DeskFill(); }); shut.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(shut, Dock.Right); StackPanel words = new StackPanel(); words.Children.Add(title); words.Children.Add(about); about.TextWrapping = TextWrapping.Wrap; about.Margin = new Thickness(0, 2, 20, 4); head.Children.Add(shut); head.Children.Add(words); all.Children.Add(head); all.Children.Add(note); all.Children.Add(body); to.Children.Add(card);
+            StackPanel to = Get<StackPanel>("MouseEdit"), all = new StackPanel(), body = new StackPanel(); TextBlock note = DeskWord(delegate { return deskNote; }), title = Big_("", 18, FontWeights.SemiBold), about = Small(""); Border card = Card_(all); card.Margin = new Thickness(0, 14, 0, 0); DockPanel head = new DockPanel(); Button shut = Act(Lang.T("Fechar"), delegate { Fold(); DeskFill(); }); shut.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(shut, Dock.Right); StackPanel words = new StackPanel(); words.Children.Add(title); words.Children.Add(about); about.TextWrapping = TextWrapping.Wrap; about.Margin = new Thickness(0, 2, 20, 12); head.Children.Add(shut); head.Children.Add(words); all.Children.Add(head); all.Children.Add(note); all.Children.Add(body); to.Children.Add(card);
             WrapPanel two = Get<WrapPanel>("MouseLayers"); string layersFor = null; rows.Add(delegate
             {
                 int[] ids = Ids_; MouseSheet sheet = Commanding ? Choices : new MouseSheet(); bool layered = HasMouse && sheet.Second.Count > 0; foreach (Duty d in sheet.Duties.Values) layered |= HasMouse && d.Kind == "shift"; if (!layered && tier == 1) { tier = 0; Fold(); } string layers = layered + "|" + tier;
