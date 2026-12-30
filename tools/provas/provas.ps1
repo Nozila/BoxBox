@@ -1,4 +1,6 @@
 ﻿# As provas, item por item. As frases e os nomes são inventados. A IA é de mentira e roteirizada: o que se prova aqui é o programa.
+# A máquina é um Windows Server: o Paint dela é o do Windows 10, sem régua de espessura, e não há voz, placa de vídeo, conta nem aparelho. Isso só se vê no computador da pessoa.
+# "[só 75 98]" na mensagem do envio roda só esses itens; "[testes]" roda também os testes do programa.
 . "$PSScriptRoot\base.ps1"
 Diz "tela: $([Mao]::Tela(1920, 1080)), $([Windows.Forms.Screen]::PrimaryScreen.Bounds)"; Diz "Windows: $((Get-CimInstance Win32_OperatingSystem).Caption)"
 $ia = Servidor 8765; $outra = Servidor 11434; $isca = 'http://127.0.0.1:11434' # a segunda fica no endereço do Ollama: ninguém a escolheu, e ela não pode ser usada
