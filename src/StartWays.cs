@@ -7,6 +7,13 @@ using System.Windows.Media;
 
 namespace BoxBox
 {
+    /// How much of a whole, as a smooth line, and in it how much it already was.
+    public sealed class Pace_ : FrameworkElement
+    {
+        double part, was = -1; string ink = "Text"; public void Set(double share, double before, string color) { part = Math.Max(0, Math.Min(1, share)); was = before; ink = color; InvalidateVisual(); }
+        protected override void OnRender(DrawingContext d) { double w = ActualWidth, h = ActualHeight, r = h / 2; if (w < 10) return; d.DrawRoundedRectangle(TryFindResource("Track") as Brush, null, new Rect(0, 0, w, h), r, r); if (part > 0) d.DrawRoundedRectangle(TryFindResource(ink) as Brush, null, new Rect(0, 0, Math.Max(h, w * part), h), r, r); if (was > 0) d.DrawRoundedRectangle(TryFindResource("SoftText") as Brush, null, new Rect(0, 0, Math.Max(h, w * Math.Min(1, was)), h), r, r); }
+    }
+
     /// The start of the conversation, a hub: every place the agent reaches is tied to the field, each one with its reading and with what to ask of it.
     sealed partial class Ui
     {

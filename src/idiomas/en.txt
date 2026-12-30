@@ -9912,22 +9912,10 @@ A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here 
 Com o G HUB	With G HUB
 Este teclado não aceita luz pelo Box Box. A cor escolhida aqui vai para os outros aparelhos.	This keyboard does not take light from Box Box. The color you choose here goes to the other devices.
 Não encontrado	Not found
-O teclado, o mouse e o microfone num lugar só.	Keyboard, mouse and microphone in one place.
-Toque no botão do microfone para ligar e desligar o mudo.	Press the button on the microphone to mute and unmute it.
-Toque num botão do mouse, ou no nome dele, para trocar o que ele faz.	Press a mouse button, or its name, to change what it does.
-: o que ele faz	: what it does
-Enquanto o botão da segunda camada está preso.	While the second layer button is held.
 Mesma luz da mesa	Same light as the desk
-Segue o efeito do teclado, na mesma cor e ao mesmo tempo.	Follows the keyboard effect, in the same color and at the same time.
 Toque no teclado para acender.	Press the keyboard to turn it on.
 Toque no teclado para apagar.	Press the keyboard to turn it off.
-Um toque já vale. O que não é clique funciona com o Box Box aberto.	One press is enough. Anything other than a click works while Box Box is open.
-Comando e mira	Control and aim
-Luz só do mouse	Light of the mouse only
 De onde vem o som	Where the sound comes from
-Fone e aparelho	Headphones and device
-Mudo. Ninguém ouve você.	Muted. Nobody hears you.
-Outro programa manda nele agora.	Another program controls it now.
 Mais fluida	Smoother
 Pesa menos	Lighter to run
 A sua voz	Your voice
@@ -9936,19 +9924,14 @@ Por quanto tempo guardar, quanto espaço usar e quem pode ver.	How long to keep,
 Conferido e em ordem	Checked and in order
 Há 30 dias	30 days ago
 Quedas nos últimos 30 dias, dia a dia	Crashes in the last 30 days, day by day
-do tempo com menos de 1,5 GB livres	of the time with less than 1.5 GB free
-Melhor esperar	Better to wait
  e 1 que você já pegou	 and 1 you already have
  e {0} que você já pegou	 and {0} you already have
-O que mais ajuda vem primeiro. Nada é mudado sem você.	What helps most comes first. Nothing is changed without you.
 {0} instalados de {1}	{0} installed of {1}
 {0} instalado de {1}	{0} installed of {1}
 Não sei se houve quedas	I don't know if there were crashes
  nas contas: 	 in your accounts: 
 O calor da placa é lido à parte e aparece ao lado.	The heat of the card is read separately and shown beside it.
 Combinado: §task	All set: 
-Outros botões, fora do desenho	Other buttons, not in the drawing
-Botões deste mouse	Buttons on this mouse
 Conversas começadas aqui	Conversations started here
 Sem o jogo	Without it
 {0} livres em {1}	{0} free on {1}
@@ -9958,7 +9941,6 @@ As conversas anteriores que saíram desta tela.	Earlier conversations that left 
 Conversas que você teve com ele em outro programa.	Conversations you had with it in another program.
 Jogado	Played
 Comparar e repetir	Compare and repeat
-O código de outra cor, como 	The code of another color, such as 
 Código	Code
 Processador e placa	CPU and GPU
  minuto	 minute
@@ -10001,16 +9983,7 @@ Pedido em {0} dias perto deste horário	Asked on {0} days around this time
 Pedir	Ask
 Posso rodar os testes da padaria?	Can I run the bakery tests?
 Quem acompanha	Who follows
-Som que chegou nos últimos segundos	Sound that came in over the last few seconds
 Feito 	Done 
-Ao desligar	If you turn it off
-Ligue para voltar a comandar.	Turn it on to take control again.
-Estas páginas estão fora do menu. Voltam ao ligar.	These pages are out of the menu. They come back when you turn it on.
-Sem números sobre o jogo, sem gravação e sem modo de jogo.	No numbers over the game, no recording and no game mode.
-Eu paro de mexer em energia, ventoinhas, temperatura e carga. A faixa da barra de tarefas some.	I stop changing power, fans, temperature and charging. The taskbar strip goes away.
-As cores do teclado e dos aparelhos com luz deixam de seguir o Box Box.	The colors of the keyboard and of lit devices stop following Box Box.
-As páginas saem do menu. Os lembretes ainda tocam pelo Agente.	The pages leave the menu. Reminders still ring through the Agent.
-As páginas saem do menu e os lembretes param de tocar.	The pages leave the menu and reminders stop ringing.
 memória	memory
 memórias	memories
 tarefa ensinada	taught task
@@ -10021,8 +9994,6 @@ mudança	change
 mudanças	changes
 nota	note
 notas	notes
-item de compra	shopping item
-itens de compra	shopping items
 receita	recipe
 receitas	recipes
 A tela, os arquivos e o som dele, no navegador.	Its screen, files and sound, in the browser.
@@ -10062,7 +10033,6 @@ Ligar o Painel	Turn on the Panel
 Mais pelo Painel	More through the Panel
 Ver a tela, trocar arquivos e acompanhar as sessões de IA só funcionam por ele.	Seeing the screen, sharing files and following AI sessions only work through it.
 As partes do Box Box. Desligue as que você não usa.	The parts of Box Box. Turn off the ones you do not use.
-O atalho e a voz param de atender, e eu não uso mais programas por você.	The shortcut and the voice stop answering, and I no longer use programs for you.
 A de antes fica aqui depois de cada troca	The one before stays here after each change
 A mais nova	The latest one
 Ainda não saiu	Not out yet
@@ -10323,10 +10293,6 @@ Abrindo a página de novo	Opening the page again
 A nota ainda não tinha carregado.	The score had not loaded yet.
 Loja da Steam	Steam store
 Não deu desta vez.	It didn't work this time.
-de 60 minutos	of 60 minutes
-Falta tempo de jogo para recomendar	More play time is needed before recommending
-Nada a mudar aqui	Nothing to change here
-{0} h medidas em {1} partidas	{0} h measured in {1} matches
 Editor de fotos	Photo editor
 Onde cabe	Room on the disks
  linhas de execução	 threads
@@ -10491,7 +10457,7 @@ Com um jogo aberto eu não cubro a tela, para não mexer no teclado do jogo. O l
 Bloquear o Windows	Lock Windows
 Segue o mouse	Follows the mouse
 Mexeram: desconfia	Someone touched it: wary
-Senha errada: nega	Wrong password: no
+Nega a senha errada	Wrong password: no
 Muito tempo só: sono	Alone for long: sleepy
 Boceja	Yawns
 Dorme	Sleeps
@@ -10712,11 +10678,9 @@ Desenhei 	I drew
 Certo. Continuo de onde parei.	Okay. Picking up where I left off.
 o número coberto você pergunta para mim	ask me for the covered number
 Setor	Sector
-Páginas no menu	Pages in the menu
 página	page
 páginas	pages
 Não consegui contar	I could not count it
-Contando…	Counting…
 Tokens hoje	Tokens today
 Gasto hoje	Spent today
 Por convite	By invitation
@@ -10741,7 +10705,6 @@ Só avisos e SMS	Alerts only and SMS
 Conversar por um app que você já usa	Chat through an app you already use
 Um app nos dois aparelhos	An app on both devices
 Nada para instalar no celular	Nothing to install on the phone
-Continua guardado	Still kept
 Não deu para ler se ele está ligado. Tente de novo aqui em cima.	I could not read whether it is on. Try again just above.
 O que fica ao lado da conversa	What stands beside the conversation
 RAM em uso, de {0} GB	RAM in use, of {0} GB
@@ -10784,38 +10747,13 @@ marcado	set
 marcados	set
 conselho	tip
 conselhos	tips
-de 60 minutos de jogo medidos	of 60 minutes of play measured
-{0} do tempo com FPS preso	{0} of the time with capped FPS
 FPS solto	FPS not capped
-Quedas graves	Serious crashes
 em 30 dias	in 30 days
-do tempo segurando o jogo	of the time holding the game back
-Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
-A medida acima não pede ajuste. Se ela mudar, o conselho aparece aqui.	The measurement above asks for no change. If it changes, the tip shows up here.
-Nenhuma queda grave nos últimos 30 dias.	No serious crash in the last 30 days.
-Tela azul, driver da placa e falhas de peça, dia a dia.	Blue screens, graphics driver and hardware faults, day by day.
-O gráfico aparece depois da primeira partida medida.	The graph shows up after the first measured session.
-Não chegou ao limite nesta partida.	It did not reach the limit in this session.
-Marcado: {0} quase sem memória livre.	Marked: {0} with almost no free memory.
-Marcado: {0} com o FPS preso.	Marked: {0} with capped FPS.
-Marcado: {0} segurando o jogo.	Marked: {0} holding the game back.
-Minuto 	Minute 
-Pouca RAM abaixo desta linha	Low RAM below this line
 A tela vai a {0} Hz	The screen goes to {0} Hz
-Teto de {0} °C	Ceiling of {0} °C
-Quem segurou cada minuto	What held each minute back
-As linhas aparecem depois da primeira partida medida.	The lines show up after the first measured session.
-{0} de jogo em {1} partidas, da mais nova à mais velha	{0} of play in {1} sessions, newest first
-RAM quase cheia	RAM nearly full
 Queda	Crash
 processador a 	processor at 
 placa a 	graphics card at 
-E mais {0} partidas na conta	And {0} more sessions counted
 queda em 30 dias	crash in 30 days
-quedas em 30 dias	crashes in 30 days
-em que pode agir	where it can act
-Marcado: {0} a 82 °C ou mais.	Marked: {0} at 82 °C or more.
-Todos os conselhos	All tips
 Nenhum perfil ainda. O primeiro guarda tudo como está agora:	No profile yet. The first one keeps everything as it is now:
 Sem resposta. Tento de novo sozinho.	No answer. I try again by myself.
 Enquanto isso	Meanwhile
@@ -10858,8 +10796,6 @@ Pasta das medições	Measurements folder
 Escolher outra	Choose another
 Pasta do Box Box	Box Box folder
  livres em 	 free on 
-O que já dá para conferir hoje	What can be checked today
-Um jogo para começar a contar	A game to start the count
 aparelho na sua rede	device on your network
 aparelhos na sua rede	devices on your network
 Ainda não olhei a sua rede	I have not looked at your network yet
@@ -10867,12 +10803,7 @@ Nenhum respondeu como câmera. 	None answered as a camera.
 Um ou dois minutos, e nada sai do computador.	One or two minutes, and nothing leaves the computer.
 E os outros?	And the others?
 Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador.	Name, maker and open ports of each one. One or two minutes, and nothing leaves the computer.
-No cabo ou no receptor	By cable or receiver
-Ligue na USB, e ele aparece aqui sozinho.	Plug it into USB and it shows up here by itself.
 Por Bluetooth	By Bluetooth
-Só os que falam a língua da marca por ele.	Only those that speak the brand's language over it.
-Mouse de outra marca	Mouse of another brand
-Velocidade e botões ficam no Windows.	Speed and buttons are in Windows.
 Ligado, mas sem agir: ele precisa da temperatura, e ela não está chegando.	On, but idle: it needs the temperature, and none is coming in.
 O que ver	What to see
 Programas e portas	Programs and ports
@@ -11104,7 +11035,7 @@ Vistos por último	Seen last
 {0}, já passei de {4} em {1}. Quer uma dupla {3}?	{0}, I'm past {4} in {1}. Want to team up {3}?
 {0}, vi você em {1}. Já tenho {4} nele, bora junto {3}?	{0}, I saw you on {1}. I have {4} in it, play together {3}?
 {0}, tenho {4} de treino em {1}. Topa testar {3}?	{0}, I have {4} of practice in {1}. Want to test it {3}?
-{0}, faz {5} que eu não abro {1}. Volto {3} se você for.	{0}, I haven't opened {1} in {5}. I'll come back {3} if you're in.
+{0}, faz {5} que eu não abro {1}. Se você for, eu volto {3}.	{0}, I haven't opened {1} in {5}. If you're in, I'll come back {3}.
 {0}, ver você em {1} me deu vontade de voltar. Bora {3}?	{0}, seeing you on {1} made me want to go back. Play {3}?
 {0}, larguei {1} há {5}. Me puxa de volta {3}?	{0}, I dropped {1} {5} ago. Pull me back in {3}?
 {0}, eu tenho {1} e nunca abri. Me mostra {3}?	{0}, I own {1} and never opened it. Show me {3}?
@@ -11187,3 +11118,4 @@ O seu e, para escrever os convites, o dos seus amigos. Vão para a Steam, sem se
 Nenhum nome guardado	No names saved
 No disco, cifrado, fica só a que horas e em que jogo cada número apareceu.	On the disk, encrypted, only when and in which game each number showed up.
 Instalar {0}	Install {0}
+Um setor desligado some da janela e para de rodar. O que ele já guardou continua aqui e volta quando você ligar.	A part you turn off disappears from the window and stops running. What it already saved stays here and comes back when you turn it on.

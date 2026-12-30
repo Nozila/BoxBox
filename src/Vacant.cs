@@ -98,10 +98,6 @@ namespace BoxBox
         {
             StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 16, 0, 0); for (int i = 0; i < all.Length; i++) { string[] f = all[i]; if (f == null) continue; if (s.Children.Count > 0) s.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); if (signs != null) { FrameworkElement g = Drawn__(signs[i], 20, f.Length > 2 ? "Text" : "SoftText"); g.VerticalAlignment = VerticalAlignment.Top; g.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(g); } TextBlock n = Small(f[0]); n.Width = 128; n.TextWrapping = TextWrapping.Wrap; n.Margin = new Thickness(0, 0, 14, 0); d.Children.Add(n); TextBlock v = new TextBlock(); v.Text = Tied(f[1]); v.TextWrapping = TextWrapping.Wrap; v.ToolTip = f[1]; if (f.Length > 2) v.FontWeight = FontWeights.SemiBold; d.Children.Add(v); s.Children.Add(d); } return s;
         }
-        FrameworkElement Named__(FrameworkElement picture, string name, string about)
-        {
-            DockPanel d = new DockPanel(); picture.VerticalAlignment = VerticalAlignment.Top; picture.Margin = new Thickness(0, 0, 18, 0); d.Children.Add(picture); StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Large_(name, 25); t.TextWrapping = TextWrapping.Wrap; t.MaxHeight = 60; t.ToolTip = name; s.Children.Add(t); if (about != null) { TextBlock m = Small(about); m.Margin = new Thickness(0, 3, 0, 0); s.Children.Add(m); } d.Children.Add(s); return d;
-        }
         void Choose_(string what, string v, Action again) { chose_[what] = v; again(); }
         static string Since_(DateTime at, DateTime now) { return Long((int)Math.Max(60, (now - at).TotalSeconds)); }
         internal static string Short__(string s) { s = System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\((?:R|TM)\)", " "), @"NVIDIA GeForce |AMD Radeon |AMD |Intel | Laptop GPU| CPU.*$| \d+-Core Processor|\d+th Gen ", " "); return System.Text.RegularExpressions.Regex.Replace(s, @"\s+", " ").Trim(); }
