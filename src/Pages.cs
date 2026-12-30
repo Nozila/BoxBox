@@ -14,6 +14,16 @@ namespace BoxBox
     /// The window, second part: monitors, benchmark, driver and recommended graphics.
     sealed partial class Ui
     {
+        // ---- monitors
+        void Monitors(Stats s, bool live)
+        {
+            bool play = s.Game != null; Func<int, int[]> old = delegate(int i) { return s.Past != null && s.Past.Length > i ? s.Past[i] : null; }; Get<Spark>("CpuSpark").Set(old(4), s.CpuHot ? "Hot" : "Cpu"); Get<Spark>("GpuSpark").Set(old(5), s.Near ? "Hot" : "Gpu"); Say("CpuModel", cpuName); Say("GpuModel", gpuName);
+            Say("CpuClock", s.CpuMhz > 0 ? Num(s.CpuMhz / 1000, "0.00") + " GHz" : "–"); Say("CpuPower", s.CpuWatts > 0 ? Num(s.CpuWatts, "0") + " W" : "–"); Say("CpuLoad", s.CpuUse < 0 ? "–" : Num(s.CpuUse, "0") + "%"); Say("CpuFan", s.FanCpu < 0 ? "–" : s.FanCpu == 0 ? Lang.T("Parada") : Num(s.FanCpu, "0"));
+            Say("GpuClock", s.GpuMhz > 0 ? Num(s.GpuMhz / 1000, "0.00") + " GHz" : "–"); Say("GpuPower", s.GpuWatts > 0 ? Num(s.GpuWatts, "0") + " W" : "–"); Say("GpuLoad", s.GpuUse < 0 ? "–" : Num(s.GpuUse, "0") + "%"); Say("GpuFan", s.FanGpu < 0 ? "–" : s.FanGpu == 0 ? Lang.T("Parada") : Num(s.FanGpu, "0"));
+            Say("CoreText", s.Core < 0 ? "–" : Num(s.Core, "0") + "%"); Get<Cores>("CoreBars").Set(s.Cores); double full = s.VideoTotal > 0 ? s.VideoUsed / s.VideoTotal : 0, used = s.TotalGb - s.FreeGb; Say("VideoText", s.VideoTotal > 0 ? Num(s.VideoUsed, "0.0") + Lang.T(" de ") + Num(s.VideoTotal, "0.0") + " GB" : "–"); Get<Meter>("VideoMeter").Set(full, full >= .95 ? "Hot" : "Gpu");
+            double force = Facts.Load(s.GpuUse, s.GpuMhz, book.Facts.Best); Say("VideoNote", play && force >= 0 ? Lang.T("Usando ") + Percent(force) + Lang.T(" da força que ela já mostrou aqui") : full <= 0 ? Lang.T("Este driver não informa") : full >= .95 ? Lang.T("Quase cheia") : Num(s.VideoTotal - s.VideoUsed, "0.0") + Lang.T(" GB livres")); Say("RamText", s.FreeGb < 0 ? "–" : Num(used, "0.0") + Lang.T(" de ") + Num(s.TotalGb, "0.0") + " GB"); Get<Meter>("RamMeter").Set(s.TotalGb > 0 ? used / s.TotalGb : 0, s.FreeGb >= 0 && s.FreeGb < Stats.LowMemory ? "Hot" : "Accent"); Say("RamNote", s.FreeGb < 0 ? Lang.T("Sem leitura") : play && s.Heavy.Count > 0 ? Lang.T("Fora o jogo: ") + string.Join(", ", s.Heavy.ToArray()) : Num(s.FreeGb, "0.0") + Lang.T(" GB livres"));
+            Say("BatteryText", s.Unplugged ? Lang.T("Na bateria") : s.Charge > 0 ? Lang.T("Na tomada, até ") + s.Charge + "%" : Lang.T("Na tomada")); Tint("BatteryText", s.Unplugged ? "Hot" : "SoftText"); Holder(s, live);
+        }
         string cpuName = "", gpuName = "";
         /// "12th Gen Intel(R) Core(TM) i5-12500H" -> "Core i5-12500H"
         internal static string Short(string n) { if (n == null) return ""; n = System.Text.RegularExpressions.Regex.Replace(n, @"\((R|TM|C)\)|\d+th Gen|Intel|AMD|NVIDIA|GeForce|Laptop GPU|CPU|Processor|\d+-Core|@.*$", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase); return System.Text.RegularExpressions.Regex.Replace(n, @"\s+", " ").Trim(); }

@@ -32,6 +32,24 @@ namespace BoxBox
         }
     }
 
+    /// The heat both chips share, split by who is making it.
+    public sealed class HeatRing : FrameworkElement
+    {
+        double share = .5; bool known;
+        public void Set(double cpu, bool real) { if (Math.Abs(cpu - share) < .004 && real == known) return; share = cpu; known = real; InvalidateVisual(); }
+        protected override void OnRender(DrawingContext d)
+        {
+            const double thick = 9, gap = 12; double r = Math.Min(ActualWidth, ActualHeight) / 2 - thick / 2 - 1; Point c = new Point(ActualWidth / 2, ActualHeight / 2); if (r < 10) return; d.DrawEllipse(null, new Pen(TryFindResource("Fill") as Brush, thick), c, r, r); d.PushOpacity(known ? 1 : .35);
+            double cpu = Math.Max(24, Math.Min(336, 360 * share)); Arc(d, c, r, 180 - cpu / 2 + gap / 2 + 90, cpu - gap, "Cpu", thick); Arc(d, c, r, cpu / 2 - 180 + gap / 2 + 90 + 180 - 180, 360 - cpu - gap, "Gpu", thick); d.Pop();
+        }
+        /// Angles run clockwise from the top. The processor is on the left, like its numbers.
+        void Arc(DrawingContext d, Point c, double r, double from, double sweep, string color, double thick)
+        {
+            Func<double, Point> at = delegate(double a) { a = a * Math.PI / 180; return new Point(c.X + r * Math.Sin(a), c.Y - r * Math.Cos(a)); }; Pen p = new Pen(TryFindResource(color) as Brush, thick); p.StartLineCap = p.EndLineCap = PenLineCap.Round;
+            PathFigure f = new PathFigure(); f.StartPoint = at(from); f.Segments.Add(new ArcSegment(at(from + sweep), new Size(r, r), 0, sweep > 180, SweepDirection.Clockwise, true)); PathGeometry g = new PathGeometry(); g.Figures.Add(f); d.DrawGeometry(null, p, g);
+        }
+    }
+
     /// Where the graphics chip is between a normal temperature and the one at which NVIDIA says it switches itself off.
     public sealed class Thermal : FrameworkElement
     {
