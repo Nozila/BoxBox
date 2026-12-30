@@ -133,7 +133,7 @@ namespace BoxBox
         void Company_(StackPanel to)
         {
             List<Pals.One> play = pals.Of("play"), on = pals.Of("on"), off = pals.Of("off"); if (pals.List.Count == 0) { Put_(to, State_("\uE716", Lang.T("Nenhum amigo nesta conta"), Lang.T("Quando você adicionar alguém na Steam, aparece aqui."), Strong_(Lang.T("Adicionar um amigo"), delegate { if (!example) Open(AddPal); }))); return; }
-            List<KeyValuePair<string, List<Pals.One>>> tables = Tables(play); double wide = to.ActualWidth, room = PalRoom_; if (wide < 1) wide = Window.Width - 64;
+            if (BarePals_(to)) return; List<KeyValuePair<string, List<Pals.One>>> tables = Tables(play); double wide = to.ActualWidth, room = PalRoom_; if (wide < 1) wide = Window.Width - 64;
             Roomy_(to, tables, on); if (Tall_(to, wide) + 14 * Math.Max(0, to.Children.Count - 1) > room) { to.Children.Clear(); Tight_(to, tables, on, wide, room); } /* what decides is whether who is online still fits in what is seen first, and not how many they are */
             if (off.Count > 0) { StackPanel s = new StackPanel(); Button add = on.Count > 0 ? null : Act(Lang.T("Adicionar um amigo"), delegate { if (!example) Open(AddPal); }); s.Children.Add(Top_("Offline, " + off.Count, add)); FrameworkElement l = Away_(off); l.Margin = new Thickness(0, 10, 0, 0); s.Children.Add(l); Border b = Slab_(s); b.Padding = new Thickness(22, 17, 22, 14); Put_(to, b); }
             palWas.Clear(); foreach (Pals.One x in pals.List) palWas[x.Id] = x.State + x.Game;

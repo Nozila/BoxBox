@@ -98,8 +98,13 @@ namespace BoxBox
         }
         void ByHand()
         {
-            if (example) return; OpenFileDialog o = new OpenFileDialog(); o.Title = Lang.T("Escolher o programa do jogo"); o.Filter = Lang.T("Programas|*.exe"); if (o.ShowDialog(Window) != true) return; string exe = Path.GetFileName(o.FileName); config.Refused.Remove(exe); if (!config.Games.Contains(exe)) config.Games.Add(exe); Changed(false); Library.Forget(); Found f = Library.Identify(o.FileName, config.Games, config.Refused) ?? Library.Guess(o.FileName);
-            Installed.Entry e = new Installed.Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = f.App; e.Game.Path = o.FileName; onDisk[f.Key] = e; game = f.Key; shownGames = null; ShowGames();
+            if (example) return; OpenFileDialog o = new OpenFileDialog(); o.Title = Lang.T("Escolher o programa do jogo"); o.Filter = Lang.T("Programas|*.exe"); if (o.ShowDialog(Window) == true) Adopt_(o.FileName);
+        }
+        /// This program is a game: the person said so, by its file or by its window.
+        void Adopt_(string file)
+        {
+            string exe = Path.GetFileName(file); config.Refused.Remove(exe); if (!config.Games.Contains(exe)) config.Games.Add(exe); Changed(false); Library.Forget(); Found f = Library.Identify(file, config.Games, config.Refused) ?? Library.Guess(file);
+            Installed.Entry e = new Installed.Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = f.App; e.Game.Path = file; onDisk[f.Key] = e; game = f.Key; shownGames = null; ShowGames();
         }
         /// The hours the person told, over what Windows had counted.
         void Corrected() { foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null) g.Value.Correct(config.Game(g.Key)); }
