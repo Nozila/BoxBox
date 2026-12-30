@@ -198,9 +198,15 @@ namespace BoxBox
             if (Doze(k)) { nap.Enqueue(new short[][] { (short[])b.Clone(), raw }); return true; } Good(k, b, raw, false); return true;
         }
         void Take() { deep = true; if (small != null) small.Rest(); Shut(); shut = false; behind_.Clear(); skipped.Clear(); calm = spare = 0; last = ""; talking = false; before.Clear(); whole.Clear(); still = long_ = 0; }
+        int dull, asked; /* how many times in a row this computer was too slow for it */ const int Brief = 1300; // milliseconds the person may wait for it
+        /// The sentence that is ending, by the small one, which is only asked when the other two do not agree on a word that matters. null when it would make the person wait: after the first pieces it is known how long the whole would take, and a computer where that is always too much is only tried again now and then.
+        internal string Third()
+        {
+            if (whole.Count < 5 || whole.Count > 80 || dull >= 2 && ++asked % 20 != 0) return null; ILight s = rec; spare = 0; Stopwatch t = Stopwatch.StartNew(); string all = ""; int n = 0; s.Rest(); foreach (short[] x in whole) { if (s.Take(x)) all += " " + s.Whole(); if (++n >= 6 && t.ElapsedMilliseconds * whole.Count / n > Brief) { s.Rest(); dull++; all = null; break; } } if (all != null) { dull = 0; all = (all + " " + s.Rest()).Trim(); } if (Waiting > 5) { catching = true; behind = Waiting; } /* being behind now is not being slow */ return all;
+        }
         void Good(IFine k, short[] b, short[] raw, bool all) // all: said before it was ready, so everything is examined
         {
-            if (!all && !k.Talking && Flat) { skipped.Enqueue(raw); if (skipped.Count > Kept) skipped.Dequeue(); } else { while (skipped.Count > 0) k.Feed(skipped.Dequeue()); k.Feed(raw); }
+            Again.Third = Third; if (!all && !k.Talking && Flat) { skipped.Enqueue(raw); if (skipped.Count > Kept) skipped.Dequeue(); } else { while (skipped.Count > 0) k.Feed(skipped.Dequeue()); k.Feed(raw); }
             if (small != null && Apart && !k.Talking && ++spare >= Spare) { small.Dispose(); small = null; } whole.Add((short[])b.Clone()); if (!k.Talking && whole.Count > 5) whole.RemoveRange(0, whole.Count - 5); }
         /// It is ready: it hears everything since the beginning, faster than it was said, and what the small one wrote meanwhile is forgotten.
         void Replay(IFine k) { catching = true; behind = int.MaxValue / 2; waiting = false; owed.Clear(); owes = false; Take(); while (held.Count > 0 && !gone) { short[][] p = held.Dequeue(); Good(k, p[0], p[1], true); if (k.Talking) Trace.Voice++; } behind = Waiting; }
@@ -219,7 +225,7 @@ namespace BoxBox
         void Flush()
         {
             if (waiting) { for (int i = 0; i < 800 && opening && !gone; i++) Thread.Sleep(25); IFine k = keen; if (k != null) Replay(k); else Give(); } catching = false;
-            if (deep && keen != null) { keen.End(); whole.Clear(); return; } for (int i = 0; i < 10; i++) Little(new short[Slice], 0); string t = rec.Rest(); last = ""; talking = false; still = long_ = 0; Done(t);
+            if (deep && keen != null) { Again.Third = Third; keen.End(); whole.Clear(); return; } for (int i = 0; i < 10; i++) Little(new short[Slice], 0); string t = rec.Rest(); last = ""; talking = false; still = long_ = 0; Done(t);
         }
         /// The same words by several ways into the computer: how sure the better one is of each. It works only in the pauses, and whoever speaks goes first. null for the ones it could not look at.
         internal void Weigh(List<short[]> clips, Action<Weight[]> done)

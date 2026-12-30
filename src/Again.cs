@@ -98,8 +98,8 @@ namespace BoxBox
         internal static string Read(string old, List<float[]> sound)
         {
             Func<string, bool> want = Wanted; if (!Can || !want(old)) return old; if (old != "") Warm(old); Again a = null; for (int i = 0; i < 24; i++) { bool soon; lock (door) { a = one; soon = opening; } if (a != null || !soon) break; Thread.Sleep(50); } /* a little patience: it began to open at the first words */ if (a == null) return old; int n = 0; foreach (float[] f in sound) n += f.Length; float[] x = new float[n + Hearer.Rate / 2]; int at = 0; foreach (float[] f in sound) { f.CopyTo(x, at); at += f.Length; }
-            Stopwatch t = Stopwatch.StartNew(); string fresh = Latin(a.Hear(x)); used = DateTime.UtcNow; if (t.Elapsed.TotalSeconds > Math.Max(1.5, n * .6 / Hearer.Rate)) { if (++late >= 3) slow = true; } else late = 0; string kept = Pick(old, fresh); if (kept != old) kept = Doubt.Blend(old, kept, Doubt.Known); Doubt.Read(old, fresh, kept); return kept;
+            Stopwatch t = Stopwatch.StartNew(); string fresh = Latin(a.Hear(x)); used = DateTime.UtcNow; if (t.Elapsed.TotalSeconds > Math.Max(1.5, n * .6 / Hearer.Rate)) { if (++late >= 3) slow = true; } else late = 0; string kept = Pick(old, fresh); if (kept != old) kept = Doubt.Blend(old, kept, Doubt.Known); if (old != "" && Third != null && Doubt.Differ(old, kept)) kept = Doubt.Vote(old, kept, Third()); Doubt.Read(old, fresh, kept); return kept;
         }
-        static int late;
+        static int late; [ThreadStatic] internal static Func<string> Third; // what the small model writes of the same sentence, asked only when the other two do not agree
     }
 }
