@@ -8223,3 +8223,9 @@ Mostrar o arquivo	Show the file
 , na pasta do Box Box.	, in the Box Box folder.
 Usar uma cópia sua	Use a copy of yours
 Exportar e importar ficam em Ajustes.	Export and import are in Settings.
+O arquivo das memórias não abriu	The file with the memories did not open
+Ainda não sei	I do not know yet
+Também levo em conta	I also take into account
+com as suas palavras	in your own words
+Não ligada	Not connected
+Ligada, só para ler	Connected, read only
