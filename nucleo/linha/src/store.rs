@@ -1,0 +1,223 @@
+//! The files that more than one program of the house writes: `Store` of src/Library.cs. Each one waits for its turn, the new one is
+//! made beside and takes the place of the old one in one step, and who loses the race tries again a little later each time.
+use boxbox_sistema::turn::{self, Turn};
+use std::ffi::OsString;
+use std::fs::{copy, create_dir_all, hard_link, read, remove_file, rename, OpenOptions};
+use std::io::{Error, ErrorKind, Result, Write};
+use std::path::{absolute, Path, PathBuf};
+use std::thread::sleep;
+use std::time::Duration;
+
+/// The version before the last one, for what cannot be made again.
+pub const COPY: &str = ".copia";
+/// The new one, before it has its name.
+const NEW: &str = ".novo";
+/// Each try waits a little more than the one before, so that two that collide do not go on colliding.
+const TRIES: u64 = 11;
+const TURN: Duration = Duration::from_secs(5);
+
+/// The same name with this at the end.
+pub fn beside(file: &Path, end: &str) -> PathBuf {
+    let mut name = OsString::from(file);
+    name.push(end);
+    PathBuf::from(name)
+}
+
+/// The name of the turn of a file, that is the same in the C#.
+fn name(file: &Path) -> String {
+    let whole = absolute(file).unwrap_or_else(|_| file.to_owned());
+    let mut h: u64 = 14_695_981_039_346_656_037;
+    for c in whole.to_string_lossy().chars() {
+        let mut up = c.to_uppercase();
+        let c = up.next().filter(|_| up.next().is_none()).unwrap_or(c);
+        for unit in c.encode_utf16(&mut [0; 2]) {
+            h = (h ^ u64::from(*unit)).wrapping_mul(1_099_511_628_211);
+        }
+    }
+    format!("BoxBox.Guarda.{h:016x}")
+}
+
+/// Whoever does not get it in time goes without: a program that hangs does not stop the others from saving. Only for what is of
+/// the program: outside of Windows the turn is a file, and none is left beside a drawing in the folder of the person.
+fn held(file: &Path) -> Option<Turn> {
+    file.extension().filter(|e| ["json", "txt", "dat"].iter().any(|x| e.eq_ignore_ascii_case(x)))?;
+    turn::take(&name(file), &beside(file, ".guarda"), TURN).ok()
+}
+
+/// It begins and ends as JSON does. After a fall a file can come back with the right size and nothing inside.
+pub fn whole(text: &[u8]) -> bool {
+    let blank = |b: &&u8| !matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0xEF | 0xBB | 0xBF);
+    let ends = (text.iter().find(blank), text.iter().rfind(blank));
+    text.len() > 1 && matches!(ends, (Some(b'{'), Some(b'}')) | (Some(b'['), Some(b']')))
+}
+
+/// Somebody has it open at this very moment. Windows says it in more than one way.
+fn busy(e: &Error) -> bool {
+    cfg!(windows) && (e.kind() == ErrorKind::PermissionDenied || matches!(e.raw_os_error(), Some(32 | 33 | 1175..=1177)))
+}
+
+/// Tries again while it is only somebody else having it open.
+fn patient<T>(times: u32, wait: u64, mut what: impl FnMut() -> Result<T>) -> Result<T> {
+    let mut i = 0;
+    loop {
+        match what() {
+            Err(e) if busy(&e) && i < times => {
+                i += 1;
+                sleep(Duration::from_millis(wait));
+            }
+            r => return r,
+        }
+    }
+}
+
+/// What the file has. None when there is none. In the middle of a swap by another program it is not there for an instant, and
+/// when the computer fell in that instant, what was ready beside it takes the place.
+pub fn load(file: &Path) -> Result<Option<Vec<u8>>> {
+    for i in 0..25 {
+        match patient(20, 50, || read(file)) {
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            r => return r.map(Some),
+        }
+        if !beside(file, NEW).exists() && !beside(file, COPY).exists() {
+            return Ok(None);
+        }
+        if i < 24 {
+            sleep(Duration::from_millis(10));
+        }
+    }
+    let _turn = held(file);
+    let new = beside(file, NEW);
+    if !file.exists() && read(&new).is_ok_and(|b| whole(&b)) {
+        rename(&new, file)?;
+    }
+    match patient(20, 50, || read(file)) {
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        r => r.map(Some),
+    }
+}
+
+/// Writes beside and changes at once, so that the old one is never lost by half. `keep`: the one of before stays as the copy.
+pub fn put(file: &Path, what: &[u8], keep: bool) -> Result<()> {
+    if let Some(folder) = file.parent() {
+        create_dir_all(folder)?;
+    }
+    let _turn = held(file);
+    let mut i = 0;
+    while !once(file, what, keep, i == TRIES)? {
+        sleep(Duration::from_millis(2 + 3 * i));
+        i += 1;
+    }
+    Ok(())
+}
+
+/// False when somebody without a turn took the one that was ready: it has to be written again, unless what is there is already
+/// this.
+fn once(file: &Path, what: &[u8], keep: bool, last: bool) -> Result<bool> {
+    let new = beside(file, NEW);
+    let mut how = OpenOptions::new();
+    how.write(true).create(true).truncate(true);
+    // What the person asked for is only theirs.
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
+    let mut out = patient(100, 15, || how.open(&new))?;
+    let wrote = out.write_all(what).and_then(|()| out.sync_all());
+    drop(out);
+    if let Err(e) = wrote {
+        // Half a file does not stay taking room.
+        let _ = remove_file(&new);
+        return Err(e);
+    }
+    if keep && read(file).is_ok_and(|b| whole(&b)) {
+        // The old one gets a second name, and there is never a moment without the first.
+        let old = beside(file, COPY);
+        let _ = remove_file(&old);
+        if hard_link(file, &old).is_err() {
+            let _ = copy(file, &old);
+        }
+    }
+    match patient(20, 15, || rename(&new, file)) {
+        Ok(()) => Ok(true),
+        Err(_) if !new.exists() && read(file).is_ok_and(|b| b == what) => Ok(true),
+        Err(_) if !new.exists() && !last => Ok(false),
+        Err(e) => {
+            let _ = remove_file(&new);
+            Err(e)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn folder(name: &str) -> PathBuf {
+        let f = std::env::temp_dir().join(format!("boxbox-guarda-{name}-{}", std::process::id()));
+        create_dir_all(&f).expect("a folder");
+        f
+    }
+
+    /// What the C# makes of this path.
+    #[test]
+    fn the_turn_has_the_name_of_the_csharp() {
+        if cfg!(windows) {
+            assert_eq!(name(Path::new(r"C:\Lua Torta\conversa.json")), name(Path::new(r"c:\lua torta\CONVERSA.json")));
+        }
+        assert!(name(Path::new("a")).len() == 30 && name(Path::new("a")) != name(Path::new("b")));
+    }
+
+    #[test]
+    fn many_at_once_and_no_half_of_a_file() {
+        let folder = folder("disputa");
+        let file = folder.join("a.json");
+        let write = |who: usize| {
+            let file = file.clone();
+            std::thread::spawn(move || (0..15).all(|i| put(&file, format!("{{\"{who}\":\"{}\"}}", "x".repeat(i * 900)).as_bytes(), i % 2 == 0).is_ok()))
+        };
+        let hands: Vec<_> = (0..4).map(write).collect();
+        while hands.iter().any(|h| !h.is_finished()) {
+            assert!(load(&file).expect("it opens").is_none_or(|b| whole(&b)));
+        }
+        assert!(hands.into_iter().all(|h| h.join().expect("a hand")));
+        assert!(!beside(&file, NEW).exists() && read(beside(&file, COPY)).is_ok_and(|b| whole(&b)));
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    /// One that does not wait for its turn takes the new one away some times, and it is still written.
+    #[test]
+    fn who_loses_the_race_insists() {
+        let folder = folder("insiste");
+        let file = folder.join("a.json");
+        for i in 0..6 {
+            let new = beside(&file, NEW);
+            let thief = std::thread::spawn(move || {
+                let (mut taken, until) = (0, std::time::Instant::now() + Duration::from_millis(150));
+                while taken < 4 && std::time::Instant::now() < until {
+                    taken += usize::from(remove_file(&new).is_ok());
+                    std::thread::yield_now();
+                }
+            });
+            let what = format!("{{\"a\":{i}}}");
+            put(&file, what.as_bytes(), false).expect("it is written");
+            assert_eq!(read(&file).expect("it is there"), what.as_bytes());
+            thief.join().expect("a thief");
+        }
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
+    #[test]
+    fn what_a_fall_left_ready_takes_the_place() {
+        let folder = folder("queda");
+        let file = folder.join("a.json");
+        assert_eq!(load(&file).expect("it is not there"), None);
+        std::fs::write(beside(&file, NEW), "{\"a\":").expect("half");
+        assert_eq!(load(&file).expect("it is not there"), None);
+        std::fs::write(beside(&file, NEW), "{\"a\":1}").expect("whole");
+        assert_eq!(load(&file).expect("it opens").as_deref(), Some(&b"{\"a\":1}"[..]));
+        assert!(file.exists() && !beside(&file, NEW).exists());
+        put(&folder.join("casa.png"), b"png", false).expect("it is written");
+        assert!(!folder.join("casa.png.vez").exists());
+        put(&file, b"{\"a\":2}", true).expect("it is written");
+        assert_eq!(read(beside(&file, COPY)).expect("the one of before"), b"{\"a\":1}");
+        let _ = std::fs::remove_dir_all(folder);
+    }
+}
