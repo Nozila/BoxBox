@@ -8902,3 +8902,83 @@ Um aviso passou sem resposta, então espero pelo menos 	One notice went by witho
 {0} avisos passaram sem resposta, então espero pelo menos 	{0} notices went by without an answer, so I wait at least 
  entre um e outro. Volto aos poucos, e mais depressa quando você responde.	 between one and the next. I come back little by little, and faster when you answer.
 Voltar ao normal	Back to normal
+Resto do computador	Rest of the computer
+Tudo junto	Everything together
+Esta tela está em um formato de cor que ainda não sei gravar.	This screen is in a color format that I cannot record yet.
+A tela saiu do HDR no meio, então a gravação terminou.	The screen left HDR halfway through, so the recording ended.
+A placa não acompanhou a gravação em HDR.	The graphics card did not keep up with recording in HDR.
+Deixei a gravação mais leve neste jogo, para não tirar quadros dele.	I made the recording lighter in this game, so that it does not lose frames.
+Mais leve por minha conta neste jogo: a placa não dava conta de todas as imagens.	Made lighter by me in this game: the graphics card was not keeping up with every picture.
+Mais leve por minha conta neste jogo: do jeito escolhido, custava cerca de {0}% dos quadros.	Made lighter by me in this game: with your choices, it cost about {0}% of the frames.
+Medindo, {0} de até {1} comparações. Enquanto isso, a repetição alterna entre todas as imagens e metade delas.	Measuring, {0} of up to {1} comparisons. Meanwhile, the replay alternates between all the pictures and half of them.
+Ficar mais leve sozinho	Get lighter by itself
+Meço quanto a repetição tira de cada jogo. Se passar de 3% dos quadros, baixo os quadros do vídeo e, se precisar, a resolução.	I measure how much the replay takes from each game. If it goes over 3% of the frames, I lower the frame rate of the video and, if needed, its resolution.
+Nunca passa do que a tela mostra.	Never more than the screen shows.
+Os da tela	As the screen
+Guardar em HDR	Keep in HDR
+Só com a tela em HDR, e com HEVC ou AV1. Desligado, as cores viram as comuns, sem ficar lavadas, e o vídeo abre igual em tudo.	Only with the screen in HDR, and with HEVC or AV1. Turned off, the colors become ordinary ones without looking washed out, and the video looks the same everywhere.
+Conversas são o Discord, o WhatsApp e outros programas em que você está falando.	Conversations are Discord, WhatsApp and other programs you are talking in.
+Jogo e conversas	Game and conversations
+Só fica ligado com um jogo aberto, enquanto o gravador trabalha.	Only on with a game open, while the recorder is working.
+Uma faixa para cada som	One track for each sound
+O vídeo toca com tudo junto. As outras faixas servem para mexer depois, em um editor.	The video plays with everything together. The other tracks are there to be changed later, in an editor.
+Volume do jogo	Game volume
+Volume das conversas	Conversations volume
+Volume do resto	Volume of the rest
+Aqui as conversas ficam junto da música e dos avisos.	Here conversations stay together with music and alerts.
+Volume do microfone	Microphone volume
+Formato do vídeo	Video format
+H.264 abre em tudo. HEVC ocupa cerca de um terço a menos, e o AV1, quase a metade, mas o Windows pode pedir uma extensão e nem todo site aceita.	H.264 opens everywhere. HEVC takes about a third less space, and AV1 almost half, but Windows may ask for an extension and not every site accepts them.
+Esta placa não comprime neste formato.	This graphics card cannot compress in this format.
+Escolher vários	Choose several
+Para juntar ou apagar mais de um de uma vez	To join or delete more than one at once
+Nada com essas palavras	Nothing with those words
+Procurei “{0}” no jogo, no dia e no nome.	I looked for “{0}” in the game, the day and the name.
+Cortar	Trim
+Cortar 	Trim 
+Procurar nas gravações	Search the recordings
+Procurar por jogo, dia ou nome	Search by game, day or name
+Juntando 3 vídeos.	Joining 3 videos.
+Não entendi este vídeo: 	I could not understand this video: 
+O arquivo está aberto em outro programa ou saiu do lugar.	The file is open in another program or was moved.
+O Windows não deixou ler este vídeo.	Windows did not allow reading this video.
+Este vídeo é grande demais para cortar agora.	This video is too big to trim right now.
+Não dá para cortar este vídeo	This video cannot be trimmed
+Lendo o vídeo	Reading the video
+Procurando os pontos em que dá para cortar sem perder qualidade.	Looking for the points where it can be cut without losing quality.
+O começo anda de imagem inteira em imagem inteira, e por isso nada perde qualidade. O original continua na pasta.	The start moves from one whole picture to the next, so nothing loses quality. The original stays in the folder.
+Começo	Start
+Fica com {0}, cerca de {1}	It will have {0}, about {1}
+Este computador não mostra a imagem deste vídeo, mas o corte funciona do mesmo jeito.	This computer cannot show the picture of this video, but trimming works the same way.
+Começo do corte	Start of the trim
+Fim do corte	End of the trim
+Guardar o corte	Save the trim
+Cortando o vídeo.	Trimming the video.
+Corte guardado: 	Trim saved: 
+Últimos {0} s	Last {0} s
+Desistir	Give up
+Mandar para a Lixeira	Move to the Recycle Bin
+Juntar	Join
+Mandar {0} para a Lixeira?	Move {0} to the Recycle Bin?
+Toque no que quer escolher	Click what you want to choose
+Dá para trazer de volta pela Lixeira do Windows.	You can bring them back from the Windows Recycle Bin.
+Fotos dá para apagar. Só vídeos se juntam.	Photos can be deleted. Only videos can be joined.
+Juntar põe um depois do outro, do mais antigo para o mais novo, em um vídeo novo.	Joining puts one after the other, from the oldest to the newest, in a new video.
+Juntando {0} vídeos.	Joining {0} videos.
+Vídeo novo: 	New video: 
+Mandei {0} para a Lixeira.	Moved {0} to the Recycle Bin.
+Mandei {0} de {1} para a Lixeira. Os outros podem estar abertos em outro programa.	Moved {0} of {1} to the Recycle Bin. The others may be open in another program.
+Parei. Nada foi mudado.	Stopped. Nothing was changed.
+O disco não deixou guardar o vídeo novo. O original continua inteiro.	The disk did not allow saving the new video. The original is still whole.
+Faltou memória para juntar tudo. Escolha menos vídeos.	There was not enough memory to join everything. Choose fewer videos.
+Não há espaço no disco para o vídeo novo. O original continua inteiro.	There is no room on the disk for the new video. The original is still whole.
+corte	trim
+Estes vídeos foram gravados com tamanho ou qualidade diferentes, e juntar assim estragaria a imagem. Escolha os da mesma partida.	These videos were recorded with a different size or quality, and joining them like this would ruin the picture. Choose the ones from the same match.
+Um dos vídeos não tem o mesmo som dos outros, e não consegui completar com silêncio.	One of the videos does not have the same sound as the others, and I could not fill it with silence.
+junto	joined
+O vídeo mudou enquanto eu lia. Tente de novo.	The video changed while I was reading it. Try again.
+A placa não disse como abrir o vídeo dela.	The graphics card did not say how to open its video.
+O disco não acompanhou a gravação.	The disk did not keep up with the recording.
+Falta uma parte do programa para gravar esta tela.	A part of the program is missing to record this screen.
+Menos de {0}% dos quadros do jogo, medido com a repetição ligada.	Less than {0}% of the game's frames, measured with the replay on.
+Entre {0}% e {1}% dos quadros do jogo, medido com a repetição ligada.	Between {0}% and {1}% of the game's frames, measured with the replay on.
