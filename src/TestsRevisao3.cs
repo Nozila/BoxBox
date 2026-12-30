@@ -36,6 +36,13 @@ namespace BoxBox
             DateTime t = new DateTime(2026, 12, 26, 8, 0, 1); Diary d = new Diary(); Chore.Later_("amanhã às 8h abre o YouTube", d, At(t.AddHours(-14))); List<Chore> l = Chore.Due(d, t); if (l.Count == 1) { l[0].Run(Near_(d, t), true); l[0].Settle(d); } bool held = l.Count == 1 && d.Chores[0].On && d.Chores[0].Wait > 0;
             l = Chore.Due(d, t.AddHours(20)); Check("adiada por um jogo e o computador desligado: não roda horas depois", held && l.Count == 0 && d.Chores[0].Missed != null && !d.Chores[0].On && d.Chores[0].Wait == 0);
         }
+        /// The e-mail was shown, the talk went on to something else, and the yes was for that.
+        static void Yes_()
+        {
+            DateTime now = new DateTime(2026, 12, 26, 10, 0, 0); Diary d = new Diary(); d.Wish = Outbox.Order("ana@exemplo.com", "Ana", null, "Chego às oito. Me espera.", null, now); Around a = Near_(d, now.AddMinutes(3)); d.Heard(false, Outbox.Tell(d.Wish, false), now); d.Heard(false, "Quer que eu abra o bloco de notas?", now.AddMinutes(2));
+            Reply r = Plugs.Answer("pode fazer", d, a); Check("o sim para outra pergunta não manda o e-mail: ele é mostrado de novo", r != null && r.Later == null && r.Text.Contains("Me espera.") && r.Text.Contains("ana@exemplo.com") && d.Wish != null); if (r == null) return;
+            d.Heard(false, r.Text, now.AddMinutes(3)); r = Plugs.Answer("pode fazer", d, a); Check("e com ele à vista, o sim vale", r != null && r.Later != null && d.Wish == null);
+        }
         // ---- fim
     }
 }

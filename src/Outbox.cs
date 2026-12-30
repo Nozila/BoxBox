@@ -63,6 +63,12 @@ namespace BoxBox
         {
             object o = Read(w); string to = Ai.Get(o, "para") as string, name = Ai.Get(o, "nome") as string; return Lang.T("Este e-mail sai da sua conta, ") + Letters.Box.Address + Lang.T(":\n• Para: ") + (string.IsNullOrEmpty(name) || name == to ? to : name + ", " + to) + Lang.T("\n• Assunto: ") + Ai.Get(o, "assunto") + Lang.T("\n• Texto: “") + Ai.Get(o, "texto") + "”" + (outside ? Lang.T("\nEsta ideia veio depois de eu ler algo de fora. Só aceite se fizer sentido para você.") : "") + Lang.T("\nPara mandar, diga “pode fazer”.");
         }
+        /// Whether what was said last is this e-mail, with this address and these words.
+        internal static bool Shown(string said, Wish w)
+        {
+            object o = Read(w); string all = Bare(said); return all.Contains(Bare(Ai.Get(o, "para") as string)) && all.Contains(Bare(Ai.Get(o, "texto") as string));
+        }
+        static string Bare(string s) { StringBuilder b = new StringBuilder(); foreach (char c in s ?? "") if (char.IsLetterOrDigit(c)) b.Append(char.ToLowerInvariant(c)); return b.ToString(); }
         /// The person said yes to exactly that.
         internal static Reply Go(Wish w)
         {
