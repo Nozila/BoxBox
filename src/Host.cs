@@ -556,7 +556,7 @@ namespace BoxBox
             if (!first) { if (mode.StartsWith("--page=")) { Send_(mode.Substring(7)); return 0; } if (mode == "--quit") leave.Set(); else if (mode != "--tray") show.Set(); return 0; }
             if (mode == "--quit") return 0;
             Application.EnableVisualStyles(); SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-            Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self);
+            Before.Quit(); Before.Adopt(Path.GetDirectoryName(Install.Self)); Install.Keep(Install.Self); string mine_ = Path.GetDirectoryName(Install.Self); Crypt.All(mine_); Thread late_ = new Thread(delegate() { Crypt.Behind(mine_); }); late_.IsBackground = true; late_.Priority = ThreadPriority.BelowNormal; late_.Start();
             Host host = new Host(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "boxbox.json"), mode != "--tray", show, leave); string at = Path.GetDirectoryName(Install.Self); int to_ = mode.StartsWith("--page=") ? Array.IndexOf(Link.Pages, mode.Substring(7)) : -1; if (to_ >= 0) try { using (Link l = new Link("BoxBox", false)) l.Page = to_ + 1; } catch (FileNotFoundException) { } /* the same place when it was closed: the window reads it when it opens */ ThreadPool.QueueUserWorkItem(delegate { Renew.Clocked(at); });
             Application.Run(); GC.KeepAlive(host); GC.KeepAlive(one); return 0;
         }

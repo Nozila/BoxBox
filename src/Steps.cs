@@ -35,7 +35,7 @@ namespace BoxBox
         }
         internal string Hide(string s, int most)
         {
-            if (string.IsNullOrEmpty(s)) return null; List<string> l = new List<string>(secrets); l.Sort(delegate(string a, string b) { return b.Length.CompareTo(a.Length); }); foreach (string x in l) s = Regex.Replace(s, Regex.Escape(x), "••••", RegexOptions.IgnoreCase); s = Regex.Replace(s, @"\d(?:[ .-]?\d){12,18}", "••••"); /* a card */
+            if (string.IsNullOrEmpty(s)) return null; s = Secrets.Cover(s); List<string> l = new List<string>(secrets); l.Sort(delegate(string a, string b) { return b.Length.CompareTo(a.Length); }); foreach (string x in l) s = Regex.Replace(s, Regex.Escape(x), "••••", RegexOptions.IgnoreCase); s = Regex.Replace(s, @"\d(?:[ .-]?\d){12,18}", "••••"); /* a card */
             s = Regex.Replace(s, @"\b((?:" + Words + @")\b(?:\s*[:=]\s*|\s+(?:é|e|is)\s+)[""“]?)(?!você\b|sua?\b|your?\b)[^\s""”,;]+", "$1••••", RegexOptions.IgnoreCase); if (Regex.IsMatch(s, @"\b(?:" + Words + @"|c[oó]digos|verifica\w+|verification)\b", RegexOptions.IgnoreCase)) s = Regex.Replace(s, @"\d(?:[ -]?\d){2,}", "••••"); return Spot.Short(s, most);
         }
         /// What is secret in the request itself has to be known before the first step.
@@ -116,7 +116,7 @@ namespace BoxBox
         public static bool Keep(string folder, Journey j) { if (j.Steps.Count == 0) return false; bool ok = false; Journey copy = Journey.Parse(j.Json()); if (copy == null) return false; Locked(delegate { List<Journey> l = Load(folder); l.RemoveAll(delegate(Journey x) { return x.Id == j.Id; }); l.Add(copy); ok = Save(folder, l); }); return ok; }
         /// What the person erased from the conversation goes away from here too.
         public static void Drop(string folder, ICollection<string> ids) { if (ids.Count == 0 || !File.Exists(Path.Combine(folder, Name))) return; Locked(delegate { List<Journey> l = Load(folder); if (l.RemoveAll(delegate(Journey j) { return ids.Contains(j.Id); }) > 0) Save(folder, l); }); }
-        internal static Journey Reading(string folder) { try { string f = Path.Combine(folder, Live); return File.Exists(f) ? Journey.Parse(File.ReadAllText(f)) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+        internal static Journey Reading(string folder) { try { string f = Path.Combine(folder, Live); return File.Exists(f) ? Journey.Parse(Crypt.Text(f)) : null; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
         internal static void Gone(string folder) { try { File.Delete(Path.Combine(folder, Live)); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
