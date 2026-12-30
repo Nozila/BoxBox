@@ -8,7 +8,13 @@ namespace BoxBox
     static partial class Tests
     {
         static Gift Tool_(string name, string about, bool reads, params string[] asks) { Dictionary<string, object> p = Ai.Map(); foreach (string x in asks) p[x] = Ai.Map("type", "string"); return new Gift { Name = name, About = about, Reads = reads, Shape = Ai.Js().Serialize(Ai.Map("type", "object", "properties", p)) }; }
-        static void Vivo5_() { Calm_(); Tidy_(); Moments_(); Tired_(); }
+        static void Vivo5_() { Calm_(); Tidy_(); Moments_(); Tired_(); Waiting_(); }
+        /// The page: what waits for something to happen is never "now", and each place says how it is.
+        static void Waiting_()
+        {
+            DateTime now = new DateTime(2026, 12, 29, 15, 0, 0); Chore waits = new Chore { Text = "Quando o jogo fechar", Eye = "game|close" }, often = new Chore { Text = "De hora em hora", Every = 60, Next = Store.Stamp(now.AddMinutes(9)) }, today = new Chore { Text = "Hoje", Days = 127, Next = Store.Stamp(now.AddHours(3)) }; Check("“A seguir” é o que tem hora, depois o que se repete, e por último o que só espera", Ui.Due_(new List<Chore> { waits, often, today }) == today && Ui.Due_(new List<Chore> { waits, often }) == often && Ui.Due_(new List<Chore> { waits }) == waits); Check("o que só espera diz Esperando, e não Agora", Ui.Soon_(waits, now) == "Esperando" && Ui.Soon_(today, now) == "18:00" && Ui.Soon_(new Chore { Next = Store.Stamp(now) }, now) == "Agora");
+            Site home = new Site { Name = "casa", Marks = new List<string> { "a" } }; List<Chore> l = new List<Chore> { new Chore { Eye = "place|casa" }, new Chore { Eye = "place|casa", On = false } }; Check("cada lugar diz se o computador está lá e quem espera", Ui.PlaceSays(home, "a", l) == "O computador está aqui agora, 1 tarefa espera por ele" && Ui.PlaceSays(home, null, new List<Chore>()) == "1 rede conhecida" && Moments.Spell("escritorio") == "escritório");
+        }
         /// Calls that nobody answers get further apart, whatever each one is about, and come back little by little.
         static void Tired_()
         {
