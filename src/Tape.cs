@@ -42,7 +42,7 @@ namespace BoxBox
     /// One compressed picture or piece of sound. Times are in tenths of a millionth of a second, from the beginning of the tape.
     public sealed class Packet
     {
-        public long At, For, Decode = -1; public bool Key, Sound; public byte[] Data; internal Backlog.Chunk In; internal long Where; internal int Size;
+        public long At, For, Decode = long.MinValue; /* the order of undoing it, when it is not the order of seeing it */ public int Line; /* 0 the picture, then each line of sound */ public bool Key, Sound; public byte[] Data; internal Backlog.Chunk In; internal long Where; internal int Size;
         public byte[] Bytes() { return Data ?? In.Read(this); }
     }
 
@@ -110,13 +110,13 @@ namespace BoxBox
     /// Where the pictures come from.
     public interface ILens : IDisposable { int Wide { get; } int High { get; } string Chip { get; } /* 1 a new picture, 0 the same as before, -1 none yet */ int Look(int wait); }
     /// What compresses pictures or sound. Type is what the file has to know about it.
-    public interface ICoder : IDisposable { string Name { get; } bool Hardware { get; } object Type { get; } void Press(byte[] pcm, long at, long lasts, Action<Packet> give); void End(Action<Packet> give); }
+    public interface ICoder : IDisposable { string Name { get; } bool Hardware { get; } Mp4Kind Type { get; } void Press(byte[] pcm, long at, long lasts, Action<Packet> give); void End(Action<Packet> give); }
     /// The file being written.
     public interface IFilm : IDisposable { void Write(Packet p); long Bytes { get; } void Close(); }
     /// What brings sound: each piece goes to the line it was given.
     public interface IEar : IDisposable { string Problem { get; } void Drain(Action<short[], int> give); }
     /// Everything that touches Windows. The tests put another one in its place.
-    public interface IStudio { ILens Lens(IntPtr window); ICoder Coder(ILens lens, TapePlan plan); ICoder Voice(); IFilm Film(string file, object video, object sound, bool growing); IEar Ear(int kind, int process); void Photo(ILens lens, string file); bool Hardware(ILens lens, bool hevc); }
+    public interface IStudio { ILens Lens(IntPtr window); ICoder Coder(ILens lens, TapePlan plan); ICoder Voice(); IFilm Film(string file, Mp4Kind video, Mp4Kind[] sounds, bool growing); IEar Ear(int kind, int process); void Photo(ILens lens, string file); bool Hardware(ILens lens, bool hevc); }
     public sealed class TapeTrouble : Exception { public TapeTrouble(string say) : base(say) { } }
 
     /// Records: one line of pictures and one of sound, compressed once, that go to the last seconds and, when asked for, to a file.
@@ -159,15 +159,16 @@ namespace BoxBox
         }
         internal void Hear(long raw)
         {
-            bool off = resting || begin < 0; for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(short[] pcm, int count) { if (!off) mixer.Push(line, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), delegate(byte[] pcm, long at, long lasts) { voice.Press(pcm, at, lasts, Give); });
+            bool off = resting || begin < 0; for (int i = 0; i < ears.Count; i++) { int line = i; ears[i].Drain(delegate(short[] pcm, int count) { if (!off) mixer.Push(line, pcm, count, Time(raw)); }); } if (!off) mixer.Pull(Time(raw), delegate(byte[] pcm, long at, long lasts) { voice.Press(pcm, at, lasts, delegate(Packet p) { p.Line = 1; Give(p); }); });
         }
         void Give(Packet p) { lock (gate) { if (film != null) ToFilm(p); loop.Add(p); } }
         void ToFilm(Packet p) { if (filmFrom < 0) { if (p.Sound || !p.Key) return; filmFrom = p.At; } if (p.At < filmFrom) return; film.Write(Moved(p, filmFrom)); filmTo = Math.Max(filmTo, p.At + p.For); }
-        static Packet Moved(Packet p, long by) { Packet q = new Packet(); q.At = p.At - by; q.For = p.For; q.Decode = p.Decode < 0 ? -1 : p.Decode - by; q.Key = p.Key; q.Sound = p.Sound; q.Data = p.Bytes(); return q; }
+        static Packet Moved(Packet p, long by) { Packet q = new Packet(); q.At = p.At - by; q.For = p.For; q.Decode = p.Decode == long.MinValue ? p.Decode : p.Decode - by; q.Key = p.Key; q.Sound = p.Sound; q.Line = p.Line; q.Data = p.Bytes(); return q; }
+        Mp4Kind[] Sounds() { return voice == null ? new Mp4Kind[0] : new Mp4Kind[] { voice.Type }; }
         /// Starts a file. What was seen since the last whole picture goes in, so the video begins at once.
         public void Roll(string file)
         {
-            lock (gate) { if (film != null) return; Directory.CreateDirectory(Path.GetDirectoryName(file)); filmFrom = -1; filmTo = 0; filmFile = file; film = studio.Film(Half(file), coder.Type, voice == null ? null : voice.Type, true); Action done; foreach (Packet p in loop.Take(0, out done)) ToFilm(p); done(); }
+            lock (gate) { if (film != null) return; Directory.CreateDirectory(Path.GetDirectoryName(file)); filmFrom = -1; filmTo = 0; filmFile = file; film = studio.Film(Half(file), coder.Type, Sounds(), true); Action done; foreach (Packet p in loop.Take(0, out done)) ToFilm(p); done(); }
         }
         /// A file being written has another name, so that what is left after a power cut is recognized.
         public static string Half(string file) { return Path.Combine(Path.GetDirectoryName(file), Path.GetFileNameWithoutExtension(file) + Going + Path.GetExtension(file)); }
@@ -175,13 +176,13 @@ namespace BoxBox
         /// Ends the file and answers with its name; null when there was none, or nothing in it.
         public string Cut()
         {
-            lock (gate) { if (film == null) return null; IFilm f = film; string file = filmFile; bool any = filmFrom >= 0; film = null; halted = false; try { if (any) f.Close(); } finally { f.Dispose(); filmFrom = -1; } if (!any) { try { File.Delete(Half(file)); } catch (IOException) { } return null; } return Finish(file); }
+            IFilm f; string file; bool any, whole = false; lock (gate) { if (film == null) return null; f = film; file = filmFile; any = filmFrom >= 0; film = null; halted = false; filmFrom = -1; } /* what is still arriving does not wait for the disk */ string half = Half(file); if (!any) { f.Dispose(); try { File.Delete(half); } catch (IOException) { } return null; } try { f.Close(); whole = true; } catch (IOException) { } catch (TapeTrouble) { } finally { f.Dispose(); } if (!whole) Reels.Mend(half); return Finish(file);
         }
         static string Finish(string file) { string from = Half(file); try { File.Move(from, file); return file; } catch (IOException) { return File.Exists(from) ? from : null; } catch (UnauthorizedAccessException) { return from; } }
         /// Saves the last seconds. May take a moment: it reads and writes them all, so never from the thread that records.
         public string Keep(string file, int seconds)
         {
-            Action done; List<Packet> l = loop.Take(seconds * 10000000L, out done); try { if (l.Count == 0) return null; long from = l[0].At; Directory.CreateDirectory(Path.GetDirectoryName(file)); using (IFilm f = studio.Film(Half(file), coder.Type, voice == null ? null : voice.Type, false)) { foreach (Packet p in l) f.Write(Moved(p, from)); f.Close(); } return Finish(file); } finally { done(); }
+            Action done; List<Packet> l = loop.Take(seconds * 10000000L, out done); try { if (l.Count == 0) return null; long from = l[0].At; Directory.CreateDirectory(Path.GetDirectoryName(file)); using (IFilm f = studio.Film(Half(file), coder.Type, Sounds(), false)) { foreach (Packet p in l) f.Write(Moved(p, from)); f.Close(); } return Finish(file); } finally { done(); }
         }
         void Shut() { foreach (IEar e in ears) e.Dispose(); ears.Clear(); if (coder != null) coder.Dispose(); if (voice != null) voice.Dispose(); if (lens != null) lens.Dispose(); if (loop != null) loop.Dispose(); coder = voice = null; lens = null; }
         public void Dispose() { over = true; bool mine = Thread.CurrentThread == eye; if (eye != null && !mine) eye.Join(4000); if (ear != null) ear.Join(2000); Cut(); if (eye == null || mine || !eye.IsAlive) Shut(); }
@@ -202,10 +203,12 @@ namespace BoxBox
             List<Reel_> l = new List<Reel_>(); try { if (!Directory.Exists(home)) return l; List<string> folders = new List<string> { home }; folders.AddRange(Directory.GetDirectories(home)); foreach (string d in folders) foreach (string f in Directory.GetFiles(d)) { string kind = Path.GetExtension(f).ToLowerInvariant(); if (kind != ".mp4" && kind != ".png") continue; if (Path.GetFileNameWithoutExtension(f).EndsWith(Deck_.Going)) continue; FileInfo i = new FileInfo(f); Reel_ r = new Reel_(); r.File = f; r.Bytes = i.Length; r.When = i.LastWriteTime; r.Photo = kind == ".png"; r.Game = d == home ? "" : Path.GetFileName(d); l.Add(r); } } catch (IOException) { } catch (UnauthorizedAccessException) { }
             l.Sort(delegate(Reel_ a, Reel_ b) { return b.When.CompareTo(a.When); }); return l;
         }
-        /// What was being written when the computer went off. The file is made of parts that stand alone, so almost all of it plays; it gets its name back.
+        /// Gives the index to a file whose end never came. Without it most programs still play it, but moving to the middle takes long.
+        internal static void Mend(string file) { try { Mp4.Mend(file); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        /// What was being written when the computer went off. The file is made of parts that stand alone, so only the last second is lost; it gets its index and its name back.
         public static List<string> Rescue(string home)
         {
-            List<string> l = new List<string>(); try { if (!Directory.Exists(home)) return l; foreach (string d in Directory.GetDirectories(home)) foreach (string f in Directory.GetFiles(d, "*" + Deck_.Going + ".mp4")) { try { using (File.Open(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } string to = f.Replace(Deck_.Going + ".mp4", ".mp4"); if (File.Exists(to)) continue; if (new FileInfo(f).Length < 65536) continue; File.Move(f, to); l.Add(to); } catch (IOException) { } catch (UnauthorizedAccessException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
+            List<string> l = new List<string>(); try { if (!Directory.Exists(home)) return l; foreach (string d in Directory.GetDirectories(home)) foreach (string f in Directory.GetFiles(d, "*" + Deck_.Going + ".mp4")) { try { using (File.Open(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } Mend(f); string to = f.Replace(Deck_.Going + ".mp4", ".mp4"); if (File.Exists(to)) continue; if (new FileInfo(f).Length < 65536) continue; File.Move(f, to); l.Add(to); } catch (IOException) { } catch (UnauthorizedAccessException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
         }
         /// Is it really one of ours? Only what is inside the folder can be erased from the gallery.
         public static bool Mine(string home, string file) { try { string h = Path.GetFullPath(home).TrimEnd('\\') + "\\", f = Path.GetFullPath(file), k = Path.GetExtension(f).ToLowerInvariant(); return f.StartsWith(h, StringComparison.OrdinalIgnoreCase) && (k == ".mp4" || k == ".png"); } catch (ArgumentException) { return false; } catch (NotSupportedException) { return false; } catch (PathTooLongException) { return false; } }

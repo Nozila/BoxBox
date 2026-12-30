@@ -112,6 +112,6 @@ namespace BoxBox
     sealed class Studio : IStudio
     {
         public ILens Lens(IntPtr window) { return new ScreenLens(window); } public bool Hardware(ILens l, bool hevc) { return PictureCoder.Any(((IPicture)l).Luid, hevc) || hevc && PictureCoder.Any(((IPicture)l).Luid, false); }
-        public ICoder Coder(ILens l, TapePlan p) { return PictureCoder.Make(l, p, p.High > 720 || p.Fps > 30 || Hardware(l, p.Hevc)); } public ICoder Voice() { return new SoundCoder(); } public IFilm Film(string f, object v, object s, bool growing) { return new FilmFile(f, v, s, growing); } public IEar Ear(int kind, int process) { return new SoundEar(kind, process); } public void Photo(ILens l, string file) { ((ScreenLens)l).Photo(file); }
+        public ICoder Coder(ILens l, TapePlan p) { return PictureCoder.Make(l, p, p.High > 720 || p.Fps > 30 || Hardware(l, p.Hevc)); } public ICoder Voice() { return new SoundCoder(); } public IFilm Film(string f, Mp4Kind v, Mp4Kind[] s, bool growing) { return new Mp4Film(f, v, s, growing); } public IEar Ear(int kind, int process) { return new SoundEar(kind, process); } public void Photo(ILens l, string file) { ((ScreenLens)l).Photo(file); }
     }
 }
