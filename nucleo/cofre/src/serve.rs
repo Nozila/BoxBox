@@ -190,7 +190,8 @@ impl Service {
         let part = || ask.get(PART).and_then(|b| b.first()).and_then(|p| Part::of(*p)).ok_or(Fault::BadRequest);
         let question = ask.get(QUESTION).unwrap_or_default();
         let yes = ask.get(SIGNED).map(|s| Yes::Signed(s.to_vec())).or_else(|| ask.get(SAID).map(|s| Yes::Said(Secret::from(s))));
-        let said = || yes.as_ref().map(|y| (question, y)).ok_or(Fault::Unconfirmed);
+        // Only the person answers a question, so nobody else is told that one is missing.
+        let said = || if who == Who::Person { yes.as_ref().map(|y| (question, y)).ok_or(Fault::Unconfirmed) } else { Err(Fault::OnlyPerson) };
         match word.as_str() {
             "estado" => {
                 let s = held(&self.open);
