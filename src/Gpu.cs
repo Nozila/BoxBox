@@ -105,7 +105,11 @@ namespace BoxBox
     {
         public static int Run()
         {
-            GpuLink link; try { link = new GpuLink(GpuControl.Channel, false); } catch (FileNotFoundException) { try { link = new GpuLink(Before.Gpu, false); } catch (FileNotFoundException) { return 1; } }
+            GpuLink link = Asked(GpuControl.Channel) ?? Asked(Before.Gpu); if (link == null) return 1; /* nobody asks in this session */ using (FileStream one = Escort.Only(Setup.New)) { if (one == null) { link.Dispose(); return 3; } return Run(link); }
+        }
+        static GpuLink Asked(string name) { GpuLink l; try { l = new GpuLink(name, false); } catch (FileNotFoundException) { return null; } catch (UnauthorizedAccessException) { return null; } if (Escort.Asking(l)) return l; l.Dispose(); return null; }
+        static int Run(GpuLink link)
+        {
             FrameRing ring = null; try { ring = new FrameRing(FrameRing.Channel, false); } catch (FileNotFoundException) { try { ring = new FrameRing(Before.Frames, false); } catch (FileNotFoundException) { } }
             RealChip chip = new RealChip(); GpuHand hand = new GpuHand(chip, Deeds.Ordered, Path.Combine(Setup.New, "placa-em-uso.txt")); Frames frames = null; int game = 0; Stopwatch second = Stopwatch.StartNew(), clock = Stopwatch.StartNew(); Action listen = delegate
             {
@@ -141,10 +145,10 @@ namespace BoxBox
         {
             if (ts != null && !ThrottleStop.Valid(ts)) return 2;
             bool old = Directory.Exists(Before.Folder), cooling = false; string self = Assembly.GetExecutingAssembly().Location, folder = New, helper = Path.Combine(New, "BoxBox.exe"), was = Path.Combine(Before.Folder, @"ThrottleStop\ThrottleStop.exe"); Directory.CreateDirectory(folder); foreach (string t in new string[] { GpuTask, Before.GpuTask, Steward.Task }) Schtasks("/End /TN \"" + t + "\"");
-            if (!Put(self, helper, 10)) return 5;
+            if (!Put(self, helper, 10)) return 5; if (!Escort.Shut(folder)) return 8;
             string dll = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), @"ControlCenter\InsydeDCHU.dll"), own = Path.Combine(folder, "InsydeDCHU.dll"); foreach (string f in new string[] { "InsydeDCHU.dll", Firmware.Newer }) { string from = Path.Combine(Before.Folder, f), to = Path.Combine(folder, f); if (File.Exists(from) && !File.Exists(to)) File.Copy(from, to); } if (File.Exists(dll) && !File.Exists(own)) File.Copy(dll, own);
             string newer = NewerLibrary(); if (newer != null) try { File.Copy(newer, Path.Combine(folder, Firmware.Newer), true); } catch (IOException) { } catch (UnauthorizedAccessException) { } // in use, or not readable: only the battery limit depends on it
-            int r = Register(GpuTask, helper, "--gpu"); if (r != 0) return r; Steward.Settle(folder); /* from here on it renews itself */ if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
+            int r = 0; try { Steward.Register(GpuTask, Steward.Xml(helper, Escort.Mode, "PT0S", 5)); } catch (Exception) { return 6; } /* never again as the person */ Steward.Settle(folder); /* from here on it renews itself */ if (ts == null && File.Exists(was) && !File.Exists(ThrottleStop.Kept)) { ts = was; cooling = string.Equals(ThrottleStop.Running(), was, StringComparison.OrdinalIgnoreCase); }
             if (ts != null) r = ThrottleStop.Install(ts); if (r != 0) return r; if (old) { Before.Retire(Schtasks); if (cooling) RunTask(ThrottleStop.TaskName); } return 0;
         }
         /// A program that only keeps the old file open lets it change its name, and the new one takes the place. false: nothing changed.
@@ -185,7 +189,7 @@ namespace BoxBox
         /// Runs elevated, for the uninstaller: the two tasks and the folder that Prepare made. Returns 0 when nothing is left.
         public static int Clean()
         {
-            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName, Steward.Task }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); }
+            foreach (string t in new string[] { GpuTask, ThrottleStop.TaskName, Steward.Task }) { Schtasks("/End /TN \"" + t + "\""); Schtasks("/Delete /F /TN \"" + t + "\""); } Escort.End(Path.Combine(New, "BoxBox.exe"));
             if (Directory.Exists(Before.Folder)) Before.Retire(Schtasks); for (int i = 0; Directory.Exists(New); i++) try { Directory.Delete(New, true); } catch (IOException) { if (i == 20) return 5; Thread.Sleep(300); } catch (UnauthorizedAccessException) { if (i == 20) return 5; Thread.Sleep(300); } return 0;
         }
         public static bool RunTask(string task) { return Schtasks("/Run /TN \"" + task + "\"") == 0; }

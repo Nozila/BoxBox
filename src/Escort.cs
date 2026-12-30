@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+
+namespace BoxBox
+{
+    /// Between the task and the one that looks after the card. A task that runs as the person receives the variables the person can write (HKCU\Environment), and .NET obeys some of them before the first line of ours:
+    /// any ordinary program could have its own library loaded with permission. So the task runs as Windows itself, and this opens the helper in the session of who asked, still as Windows and with a list of variables made here.
+    static class Escort
+    {
+        public const string Mode = "--gpu-start"; const string Lock = "gpu.trava";
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Startup { public int Size; public string A, Desktop, Title; public int X, Y, W, H, Cw, Ch, Fill, Flags; public short Show, B; public IntPtr C, In, Out, Err; }
+        [StructLayout(LayoutKind.Sequential)] struct Born { public IntPtr Process, Thread; public int Id, ThreadId; } [StructLayout(LayoutKind.Sequential)] struct Right { public int Count; public long Id; public int State; } [StructLayout(LayoutKind.Sequential)] struct Seat { public int Id; public IntPtr Name; public int State; }
+        [DllImport("kernel32")] static extern IntPtr GetCurrentProcess(); [DllImport("kernel32")] static extern bool CloseHandle(IntPtr h); [DllImport("kernel32")] static extern uint WaitForSingleObject(IntPtr h, uint ms); [DllImport("kernel32")] static extern bool GetExitCodeProcess(IntPtr h, out int code); [DllImport("kernel32")] static extern int WTSGetActiveConsoleSessionId();
+        [DllImport("advapi32", SetLastError = true)] static extern bool OpenProcessToken(IntPtr p, uint access, out IntPtr token); [DllImport("advapi32", SetLastError = true)] static extern bool DuplicateTokenEx(IntPtr t, uint access, IntPtr a, int level, int kind, out IntPtr to); [DllImport("advapi32", SetLastError = true)] static extern bool SetTokenInformation(IntPtr t, int what, ref int value, int size);
+        [DllImport("advapi32", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool LookupPrivilegeValue(string s, string name, out long id); [DllImport("advapi32", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr t, bool none, ref Right r, int size, IntPtr was, IntPtr n);
+        [DllImport("advapi32", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool CreateProcessAsUser(IntPtr token, string exe, StringBuilder line, IntPtr a, IntPtr b, bool inherit, uint flags, byte[] block, string folder, ref Startup s, out Born p);
+        [DllImport("wtsapi32", EntryPoint = "WTSEnumerateSessionsW")] static extern bool Seats(IntPtr server, int zero, int version, out IntPtr list, out int count); [DllImport("wtsapi32")] static extern void WTSFreeMemory(IntPtr p); [DllImport("kernel32")] static extern bool SetDefaultDllDirectories(uint flags);
+
+        /// Started by the task. It stays while the helper is there, so that Windows does not start a second one.
+        internal static int Run()
+        {
+            using (WindowsIdentity me = WindowsIdentity.GetCurrent()) if (!me.IsSystem) return 1; try { SetDefaultDllDirectories(0xA00); } catch (EntryPointNotFoundException) { } string home = Setup.New, exe = Path.Combine(home, "BoxBox.exe"); if (!Steward.Firm(home)) return 2;
+            return Serve(Sessions(), delegate(int id) { return Open(id, exe, "\"" + exe + "\" --gpu", home, Block(Clean(home))); });
+        }
+        /// Whoever asked is found by trying: the helper leaves with 1 where nobody is asking. Any other answer ends the search.
+        internal static int Serve(IEnumerable<int> sessions, Func<int, int> open) { int r = 1; foreach (int id in sessions) if ((r = open(id)) != 1) return r; return r; }
+        /// Who has the screen first, then the others in use, then the ones left open. state: 0 in use, 4 left open.
+        internal static List<int> Order(IList<int[]> all, int front) { List<int> l = new List<int>(); foreach (int want in new int[] { 0, 4 }) { foreach (int[] s in all) if (s[1] == want && s[0] == front) l.Add(s[0]); foreach (int[] s in all) if (s[1] == want && s[0] != front) l.Add(s[0]); } return l; }
+        static List<int> Sessions() { List<int[]> l = new List<int[]>(); IntPtr p; int n; if (Seats(IntPtr.Zero, 0, 1, out p, out n)) try { for (int i = 0; i < n; i++) { Seat s = (Seat)Marshal.PtrToStructure(new IntPtr(p.ToInt64() + (long)i * Marshal.SizeOf(typeof(Seat))), typeof(Seat)); l.Add(new int[] { s.Id, s.State }); } } finally { WTSFreeMemory(p); } return Order(l, WTSGetActiveConsoleSessionId()); }
+
+        /// Made from what Windows itself answers, and not from what this process received. Only what a program needs to open.
+        internal static SortedDictionary<string, string> Clean(string home)
+        {
+            string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows), sys = Environment.SystemDirectory; SortedDictionary<string, string> d = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            d["SystemRoot"] = d["windir"] = win; d["SystemDrive"] = Path.GetPathRoot(win).TrimEnd('\\'); d["Path"] = sys + ";" + win; d["PATHEXT"] = ".COM;.EXE"; d["ComSpec"] = Path.Combine(sys, "cmd.exe"); d["OS"] = "Windows_NT"; d["NUMBER_OF_PROCESSORS"] = Environment.ProcessorCount.ToString(System.Globalization.CultureInfo.InvariantCulture); d["PROCESSOR_ARCHITECTURE"] = "AMD64";
+            d["ProgramData"] = d["ALLUSERSPROFILE"] = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData); d["ProgramFiles"] = d["ProgramW6432"] = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles); d["ProgramFiles(x86)"] = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86); d["CommonProgramFiles"] = d["CommonProgramW6432"] = Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles); d["TEMP"] = d["TMP"] = home; return d; // the temporary folder too is one that ordinary programs cannot write in
+        }
+        internal static byte[] Block(IDictionary<string, string> d) { StringBuilder b = new StringBuilder(); foreach (KeyValuePair<string, string> x in d) b.Append(x.Key).Append('=').Append(x.Value).Append('\0'); return Encoding.Unicode.GetBytes(b.Append('\0').ToString()); }
+
+        /// Opens it with the identity of this process in that session (-1: this one) and waits. -1: Windows did not let it.
+        internal static int Open(int session, string exe, string line, string folder, byte[] block)
+        {
+            IntPtr mine, token = IntPtr.Zero; if (!OpenProcessToken(GetCurrentProcess(), 0x2A, out mine)) return -1; try
+            {
+                if (!DuplicateTokenEx(mine, 0x2000000, IntPtr.Zero, 2, 1, out token)) return -1; if (session >= 0) { Right r = new Right { Count = 1, State = 2 }; if (LookupPrivilegeValue(null, "SeTcbPrivilege", out r.Id)) AdjustTokenPrivileges(mine, false, ref r, 0, IntPtr.Zero, IntPtr.Zero); if (!SetTokenInformation(token, 12, ref session, 4)) return -1; }
+                Startup s = new Startup { Desktop = session < 0 ? null : @"winsta0\default" }; s.Size = Marshal.SizeOf(s); Born p = new Born(); bool ok = false; foreach (uint away in new uint[] { 0x1000000, 0 }) if (ok = CreateProcessAsUser(token, exe, new StringBuilder(line), IntPtr.Zero, IntPtr.Zero, false, 0x8000400 | away, block, folder, ref s, out p)) break; if (!ok) return -1; // first out of the group of the task: a group of processes is of one session only
+                CloseHandle(p.Thread); try { int code; WaitForSingleObject(p.Process, uint.MaxValue); return GetExitCodeProcess(p.Process, out code) ? code : -1; } finally { CloseHandle(p.Process); }
+            }
+            finally { if (token != IntPtr.Zero) CloseHandle(token); CloseHandle(mine); }
+        }
+
+        /// One hand on the card at a time, also if the task was ended and started again. null: there is one already.
+        internal static FileStream Only(string home) { try { return new FileStream(Path.Combine(home, Lock), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None); } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+        /// Somebody in this session is asking now.
+        internal static bool Asking(GpuLink l) { int age = l.Age(GpuLink.HostBeat); return l[GpuLink.Leave] == 0 && age > -5000 && age < 12000; }
+        /// Only for the uninstaller: ending the task does not end who it opened in another session.
+        internal static void End(string helper)
+        {
+            try { Process.EnterDebugMode(); } catch (System.ComponentModel.Win32Exception) { } int me; using (Process p = Process.GetCurrentProcess()) me = p.Id;
+            foreach (Process p in Process.GetProcesses()) using (p) try { if (p.Id != me && string.Equals(ThrottleStop.PathOf(p.Id), helper, StringComparison.OrdinalIgnoreCase)) { p.Kill(); p.WaitForExit(3000); } } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+        }
+
+        // ---- the first yes
+        /// Who made the folder may be written as its owner, and the owner can always change the rules. false: it stays open to somebody who is not an administrator.
+        internal static bool Shut(string folder)
+        {
+            if (Steward.Firm(folder)) return true; SecurityIdentifier boss = new SecurityIdentifier("S-1-5-32-544"), sys = new SecurityIdentifier("S-1-5-18"), all = new SecurityIdentifier("S-1-5-32-545"); InheritanceFlags down = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit; string exe = Path.Combine(folder, "BoxBox.exe"); try
+            {
+                DirectorySecurity d = new DirectorySecurity(); d.SetAccessRuleProtection(true, false); d.SetOwner(boss); FileSecurity f = new FileSecurity(); f.SetAccessRuleProtection(true, false); f.SetOwner(boss); foreach (SecurityIdentifier who in new SecurityIdentifier[] { boss, sys, all }) { FileSystemRights may = who == all ? FileSystemRights.ReadAndExecute : FileSystemRights.FullControl; d.AddAccessRule(new FileSystemAccessRule(who, may, down, PropagationFlags.None, AccessControlType.Allow)); f.AddAccessRule(new FileSystemAccessRule(who, may, AccessControlType.Allow)); }
+                Directory.SetAccessControl(folder, d); File.SetAccessControl(exe, f);
+            }
+            catch (InvalidOperationException) { return false; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } return Steward.Firm(folder);
+        }
+    }
+}

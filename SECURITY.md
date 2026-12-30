@@ -6,6 +6,7 @@
 
 - O programa comum roda sem privilégio de administrador.
 - Uma parte pequena roda como administrador, em `C:\Program Files\BoxBox`, que programas comuns não conseguem alterar. Ela aceita só números dentro de limites fixos: clock e ajuste de tensão da placa, e contagem de FPS.
+- Quem abre essa parte é uma tarefa do próprio Windows, com uma lista de variáveis feita por ela. O que um programa comum grava nas variáveis do usuário, como `COR_PROFILER`, `COMPlus_*`, `PATH` e `TEMP`, não chega até lá.
 - Depois do primeiro sim, essa parte se atualiza sozinha. Os outros programas só conseguem pedir "veja se há versão nova", sem dizer qual, de onde nem para onde, e ela olha no máximo uma vez por hora. Quem baixa, confere e troca é uma tarefa que roda como o próprio Windows, fora do alcance das variáveis, do proxy, dos certificados e das pastas do usuário. Ela só aceita versão publicada neste repositório, maior que a instalada, por HTTPS em endereços do GitHub, com o SHA-256 igual ao da mesma publicação. Não troca com jogo aberto e volta para a anterior se a nova não responder. Quem controla a conta deste repositório controla essa atualização.
 - Não instala driver próprio e não entra no processo do jogo.
 - Comando no terminal nasce desligado. Ligado, cada um aparece inteiro e um sim vale para um comando.

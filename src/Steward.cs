@@ -140,7 +140,7 @@ namespace BoxBox
             ProcessStartInfo i = new ProcessStartInfo(exe, Alive) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe) }; try { using (Process p = Process.Start(i)) { if (p.WaitForExit(180000)) return p.ExitCode == Answer; try { p.Kill(); p.WaitForExit(5000); } catch (InvalidOperationException) { } return false; } } catch (System.ComponentModel.Win32Exception) { return false; }
         }
         /// The new one shows that it opens here and that its turn goes round, with no card behind it: nothing is ordered or even read from the card for this.
-        internal static int Live() { GpuHand hand = new GpuHand(new Nobody(), null, null); using (GpuLink l = new GpuLink("BoxBox.Parte." + Guid.NewGuid().ToString("N"), true)) { l[GpuLink.Leave] = 1; GpuServe.Run(l, hand, new Nobody(), delegate { return false; }, delegate { return false; }, delegate { }, delegate { return 0; }, delegate { }); } return hand.Any || Xml(@"C:\x.exe").Length == 0 ? 1 : Answer; }
+        internal static int Live() { GpuHand hand = new GpuHand(new Nobody(), null, null); using (GpuLink l = new GpuLink("BoxBox.Parte." + Guid.NewGuid().ToString("N"), true)) { l[GpuLink.Leave] = 1; GpuServe.Run(l, hand, new Nobody(), delegate { return false; }, delegate { return false; }, delegate { }, delegate { return 0; }, delegate { }); } return hand.Any || Xml(@"C:\x.exe", Mode, "PT1H", 7).Length == 0 ? 1 : Answer; }
         sealed class Nobody : IChip { public int Shift(int v) { return 0; } public int Limit(int v) { return 0; } public int Memory(int v) { return 0; } public int Watts(int v) { return 0; } public int Warm(int v) { return 0; } public int Blow(FanLine l) { return 0; } public void Calm() { } public bool Holds(string p) { return true; } public int Draw(string p) { return 0; } public int Undraw() { return 0; } public int Use() { return 0; } public void Close() { } }
 
         // ---- the note
@@ -149,20 +149,21 @@ namespace BoxBox
 
         // ---- made once, at the first yes
         /// As the system, and not as the person: what a person can change of their own Windows (variables, proxy, certificates) does not reach it.
-        internal static string Xml(string exe)
+        internal static string Xml(string exe, string mode, string limit, int priority)
         {
             return "<?xml version=\"1.0\" encoding=\"UTF-16\"?><Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Triggers/><Principals><Principal id=\"Author\"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals><Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>" +
-                "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><AllowStartOnDemand>true</AllowStartOnDemand><Enabled>true</Enabled><ExecutionTimeLimit>PT1H</ExecutionTimeLimit><Priority>7</Priority></Settings><Actions Context=\"Author\"><Exec><Command>" + System.Security.SecurityElement.Escape(exe) + "</Command><Arguments>" + Mode + "</Arguments><WorkingDirectory>" + System.Security.SecurityElement.Escape(Path.GetDirectoryName(exe)) + "</WorkingDirectory></Exec></Actions></Task>";
+                "<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><AllowStartOnDemand>true</AllowStartOnDemand><Enabled>true</Enabled><ExecutionTimeLimit>" + limit + "</ExecutionTimeLimit><Priority>" + priority + "</Priority></Settings><Actions Context=\"Author\"><Exec><Command>" + System.Security.SecurityElement.Escape(exe) + "</Command><Arguments>" + mode + "</Arguments><WorkingDirectory>" + System.Security.SecurityElement.Escape(Path.GetDirectoryName(exe)) + "</WorkingDirectory></Exec></Actions></Task>";
         }
         /// Windows and administrators do anything with the task; who is using the computer reads and starts it, and nothing else.
         internal const string Rules = "D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;0x1200a9;;;IU)";
+        /// Throws when Windows does not take it.
+        internal static void Register(string task, string xml) { object s = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")); Type y = s.GetType(); y.InvokeMember("Connect", BindingFlags.InvokeMethod, null, s, new object[0]); object top = y.InvokeMember("GetFolder", BindingFlags.InvokeMethod, null, s, new object[] { "\\" }); top.GetType().InvokeMember("RegisterTask", BindingFlags.InvokeMethod, null, top, new object[] { task, xml, 6, null, null, 5, Rules }); }
         /// Runs elevated, inside Prepare. Without it everything else still works, and the next version asks again.
         internal static void Settle(string folder)
         {
             try
             {
-                if (!Firm(folder)) { Gone(Path.Combine(folder, Name)); return; } object s = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service")); Type y = s.GetType(); y.InvokeMember("Connect", BindingFlags.InvokeMethod, null, s, new object[0]); object top = y.InvokeMember("GetFolder", BindingFlags.InvokeMethod, null, s, new object[] { "\\" });
-                top.GetType().InvokeMember("RegisterTask", BindingFlags.InvokeMethod, null, top, new object[] { Task, Xml(Path.Combine(folder, Exe)), 6, null, null, 5, Rules }); StewardNote n = Read(folder); Keep(folder, new StewardNote { From = n.From, To = n.To, When = n.When });
+                if (!Firm(folder)) { Gone(Path.Combine(folder, Name)); return; } Register(Task, Xml(Path.Combine(folder, Exe), Mode, "PT1H", 7)); StewardNote n = Read(folder); Keep(folder, new StewardNote { From = n.From, To = n.To, When = n.When });
             }
             catch (Exception) { Gone(Path.Combine(folder, Name)); }
         }
