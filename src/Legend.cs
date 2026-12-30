@@ -31,7 +31,7 @@ namespace BoxBox
         };
         FrameworkElement Dye(Brush solid, string resource, bool band)
         {
-            Border b = new Border(); b.Width = band ? 10 : 14; b.Height = band ? 20 : 14; b.CornerRadius = new CornerRadius(band ? 3 : 7); b.VerticalAlignment = VerticalAlignment.Top; b.HorizontalAlignment = HorizontalAlignment.Center; b.Margin = new Thickness(0, band ? 1 : 3, 0, 0); b.BorderThickness = new Thickness(1); b.SetResourceReference(Border.BorderBrushProperty, "Line"); if (resource != null) b.SetResourceReference(Border.BackgroundProperty, resource); else b.Background = solid; return b;
+            Border b = new Border(); b.Width = band ? 10 : 14; b.Height = band ? 20 : 14; b.CornerRadius = new CornerRadius(band ? 3 : 7); b.VerticalAlignment = VerticalAlignment.Top; b.HorizontalAlignment = HorizontalAlignment.Center; b.Margin = new Thickness(0, band ? 1 : 3, 0, 0); b.BorderThickness = new Thickness(1); b.SetResourceReference(Border.BorderBrushProperty, "Line"); SolidColorBrush flat = solid as SolidColorBrush; if (flat != null && !dark && Math.Min(flat.Color.R, Math.Min(flat.Color.G, flat.Color.B)) > 225) b.SetResourceReference(Border.BorderBrushProperty, "SoftText"); /* white on a white card needs its edge */ if (resource != null) b.SetResourceReference(Border.BackgroundProperty, resource); else b.Background = solid; return b;
         }
         void Meaning(Panel to, FrameworkElement dye, string name, string text)
         {
