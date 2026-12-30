@@ -35,18 +35,18 @@ namespace BoxBox
         internal static readonly IEasingFunction Soft = Frozen(new CubicEase()), Swift = Frozen(new QuinticEase()), Spring = Frozen(new BackEase { Amplitude = .35 });
         static IEasingFunction Frozen(EasingFunctionBase e) { e.Freeze(); return e; }
 
-        static DoubleAnimationUsingKeyFrames Late(double from, double to, int wait, int ms, IEasingFunction ease)
+        static DoubleAnimationUsingKeyFrames Late(double from, double to, int wait, int ms, IEasingFunction ease, double before)
         {
-            DoubleAnimationUsingKeyFrames a = new DoubleAnimationUsingKeyFrames(); a.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero))); if (wait > 0) a.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(wait)))); a.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(wait + ms)), ease)); a.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(a, 60); return a;
+            DoubleAnimationUsingKeyFrames a = new DoubleAnimationUsingKeyFrames(); a.KeyFrames.Add(new DiscreteDoubleKeyFrame(wait > 0 ? before : from, KeyTime.FromTimeSpan(TimeSpan.Zero))); if (wait > 0) a.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(wait)))); a.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(wait + ms)), ease)); a.FillBehavior = FillBehavior.Stop; Timeline.SetDesiredFrameRate(a, 60); return a;
         }
         static readonly DependencyProperty RunsProperty = DependencyProperty.RegisterAttached("Runs", typeof(Dictionary<DependencyProperty, object>), typeof(Glide));
         /// How many values are on their way now. With nothing moving it is zero, and nothing is left attached to what moved.
         internal static int Moving;
         internal static bool Runs(DependencyObject o, DependencyProperty p) { Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); return d != null && d.ContainsKey(p); }
         /// Goes to a value that the property already has under the movement. A new one takes the place of the old one.
-        internal static void Run(DependencyObject o, DependencyProperty p, double from, double to, int wait, int ms, IEasingFunction ease, Action done)
+        internal static void Run(DependencyObject o, DependencyProperty p, double from, double to, int wait, int ms, IEasingFunction ease, Action done, double before = double.NaN)
         {
-            Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); if (d == null) o.SetValue(RunsProperty, d = new Dictionary<DependencyProperty, object>()); object mine = new object(); if (!d.ContainsKey(p)) Moving++; d[p] = mine; ms = Fit(ms); DoubleAnimationUsingKeyFrames a = Late(from, to, Math.Min(wait, Most - ms), ms, ease ?? Swift);
+            Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); if (d == null) o.SetValue(RunsProperty, d = new Dictionary<DependencyProperty, object>()); object mine = new object(); if (!d.ContainsKey(p)) Moving++; d[p] = mine; ms = Fit(ms); DoubleAnimationUsingKeyFrames a = Late(from, to, Math.Min(wait, Most - ms), ms, ease ?? Swift, double.IsNaN(before) ? from : before);
             a.Completed += delegate { object last; if (!d.TryGetValue(p, out last) || last != mine) return; Halt(o, p); if (done != null) done(); }; ((IAnimatable)o).BeginAnimation(p, a);
         }
         internal static void Halt(DependencyObject o, DependencyProperty p) { Dictionary<DependencyProperty, object> d = (Dictionary<DependencyProperty, object>)o.GetValue(RunsProperty); if (d != null && d.Remove(p)) Moving--; ((IAnimatable)o).BeginAnimation(p, null); }
@@ -54,11 +54,11 @@ namespace BoxBox
         static TranslateTransform Shifter(FrameworkElement e) { TranslateTransform t = e.RenderTransform as TranslateTransform; if (t != null && !t.IsFrozen) return t; if (t == null && e.RenderTransform != null && e.RenderTransform != Transform.Identity) return null; t = t == null ? new TranslateTransform() : new TranslateTransform(t.X, t.Y); e.RenderTransform = t; return t; }
         static double Base(DependencyObject o, DependencyProperty p) { return (double)((IAnimatable)o).GetAnimationBaseValue(p); }
         /// Comes in from a little way off. The place it ends in is the one it already had. One that is still arriving is left alone: starting again would hide it twice.
-        public static void Come(FrameworkElement e, double x, double y, int wait, int ms, double from = 0)
+        public static void Come(FrameworkElement e, double x, double y, int wait, int ms, double from = 0, bool unseen = false)
         {
             if (!On || e == null || Runs(e, UIElement.OpacityProperty)) return; TranslateTransform t = Shifter(e); if (t == null) return; ms = Math.Min(ms, Long); double left = Base(t, TranslateTransform.XProperty), top = Base(t, TranslateTransform.YProperty); 
             BitmapCache c = null; double high = e.ActualHeight; if (high > 60 && high * e.ActualWidth < 1600000 && e.CacheMode == null) { c = new BitmapCache(VisualTreeHelper.GetDpi(e).DpiScaleX); c.SnapsToDevicePixels = true; e.CacheMode = c; } double half = c == null ? 0 : .49; /* a picture is put on whole points, always down: coming from the left or from above it would wait one point short and jump at the end */ if (x != 0) Run(t, TranslateTransform.XProperty, left + x, left + (x < 0 ? half : 0), wait, ms, Swift, null); if (y != 0) Run(t, TranslateTransform.YProperty, top + y, top + (y < 0 ? half : 0), wait, ms, Swift, null); // while it moves, a card is one picture: nothing inside it is drawn again. One much taller than the window would cost more memory than it saves
-            Run(e, UIElement.OpacityProperty, from, Base(e, UIElement.OpacityProperty), wait, ms, Swift, delegate { if (c != null && e.CacheMode == c) e.CacheMode = null; Frosted.Follow(false); }); // the glass was cut while the card was still on its way
+            Run(e, UIElement.OpacityProperty, from, Base(e, UIElement.OpacityProperty), wait, ms, Swift, delegate { if (c != null && e.CacheMode == c) e.CacheMode = null; Frosted.Follow(false); }, unseen ? 0 : from); // unseen: nothing of it until its turn comes. The glass was cut while the card was still on its way
         }
         static int entered; /// A page is arriving: what is filled inside it does not move again on its own.
         internal static void Arriving() { entered = Environment.TickCount; if (entered == 0) entered = 1; }
