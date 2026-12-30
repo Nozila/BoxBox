@@ -16,7 +16,8 @@ namespace BoxBox
             {
                 FakeCard c = new FakeCard { Off = 7 }; Func<string, ICardTune> open = delegate { return c; }; CardKeeper k = new CardKeeper(kept, "amd", open); Dictionary<string, int> want = new Dictionary<string, int> { { "clock", 2700 } }; k.Set(want, "", false); Check("clock arredondado pelo driver é aceito", k.Error == 0 && c.Now["clock"] == 2707); k.Set(null, "", false); Check("e volta ao original quando o jogo fecha", c.Now["clock"] == 2500 && !File.Exists(kept)); k.Set(want, "", false); new CardKeeper(kept, "amd", open).Restore(); Check("e também depois de uma queda", c.Now["clock"] == 2500 && !File.Exists(kept));
                 c.Off = 90; k = new CardKeeper(kept, "amd", open); k.Set(want, "", false); Check("valor longe do pedido é recusado e a placa volta de verdade", k.Error == -4 && c.Now["clock"] == 2500 && !File.Exists(kept));
-                // fim das voltas
+                Bent_ b = new Bent_ { Off = 45 }; Dictionary<string, int> line = new Dictionary<string, int> { { "v900", 60 } }; Func<bool> flat = delegate { return b.Line.TrueForAll(delegate(VoltPoint v) { return v.Shift == 0; }); }; k = new CardKeeper(kept, "intel", delegate { return b; }); k.Set(line, "", true); Check("curva que o driver guardou diferente é recusada e volta de verdade", k.Error == -4 && b.Bends == 2 && flat() && !File.Exists(kept));
+                b.Off = 20; k = new CardKeeper(kept, "intel", delegate { return b; }); k.Set(line, "", true); bool on = k.Error == 0 && b.Line[4].Shift == 80; k.Set(null, "", true); Check("curva guardada quase igual entra, e volta", on && flat() && !File.Exists(kept));
             }
             finally { Wipe(dir); }
         // fim de Returned_
