@@ -51,6 +51,7 @@ function run(argv) {
     var list = function (f) { return get(f, []); };
     var role = list(function () { return k.role(); }), sub = list(function () { return k.subrole(); });
     var name = list(function () { return k.title(); }), says = list(function () { return k.description(); });
+    var sort = list(function () { return k.roleDescription(); });
     var on = list(function () { return k.enabled(); }), focus = list(function () { return k.focused(); });
     var at_ = list(function () { return k.position(); }), size = list(function () { return k.size(); });
     var each = function (i) {
@@ -61,6 +62,7 @@ function run(argv) {
       var value = secret || !valued ? '' : get(function () { return k[i].value(); }, '');
       var page = role[i] === 'AXWebArea' ? get(function () { return k[i].attributes.byName('AXURL').value(); }, '') : '';
       out.push({ role: role[i] || '', sub: sub[i] || '', name: called, value: String(value).slice(0, 200), page: String(page),
+        bare: !name[i] && !!says[i] && says[i] === sort[i],
         on: on[i] !== false, focus: focus[i] === true, at: at_[i] || [], size: size[i] || [], path: path + i });
       walk(k[i], deep + 1, out, path + i + '/');
     };
@@ -112,6 +114,7 @@ function run(argv) {
 
   if (what === 'frente') {
     p.frontmost = true;
+    for (var f = 0; f < 20 && !p.frontmost(); f++) delay(0.05);
     get(function () { return w.actions.byName('AXRaise').perform(); }, 0);
     return end('ok');
   }
@@ -537,8 +540,10 @@ fn spot(x: &Json) -> Option<Spot> {
         "aba" => on.then_some("selecionado"),
         _ => None,
     };
-    let mut name = x.text("name");
-    if name.is_empty() && kind == "texto" {
+    // Who has no name is described by what it is, "text" or "button": that says nothing, except for the buttons of the window itself.
+    let bare = x.flag("bare") == Some(true) && !matches!(sub.as_str(), "AXCloseButton" | "AXMinimizeButton" | "AXZoomButton" | "AXFullScreenButton");
+    let mut name = if bare { String::new() } else { x.text("name") };
+    if kind == "texto" && !value.trim().is_empty() {
         name.clone_from(&value);
     }
     let secret = sub == "AXSecureTextField" || kind == "campo" && secret(&name);
@@ -1063,7 +1068,8 @@ mod tests {
         {"role":"AXTextField","sub":"","name":"","value":"Pão","on":true,"focus":true,"at":[1.5,2],"size":[3,4],"path":"0/1"},
         {"role":"AXTextField","sub":"AXSecureTextField","name":"Chave","value":"nunca vem","on":true,"focus":false,"at":[],"size":[],"path":"1"},
         {"role":"AXCheckBox","sub":"","name":"Fixar","value":"1","on":true,"focus":false,"at":[],"size":[],"path":"2"},
-        {"role":"AXStaticText","sub":"","name":"","value":"Falta o leite","on":true,"focus":false,"at":[],"size":[],"path":"3"}]},
+        {"role":"AXButton","sub":"","name":"button","value":"","bare":true,"on":true,"focus":false,"at":[],"size":[],"path":"2/0"},
+        {"role":"AXStaticText","sub":"","name":"text","value":"Falta o leite","bare":true,"on":true,"focus":false,"at":[],"size":[],"path":"3"}]},
         {"titulo":"Aviso","coisas":[{"role":"AXButton","sub":"","name":"Agora não","value":"","on":true,"focus":false,"at":[],"size":[],"path":"4/1"}]}]}"#;
 
     type Did = Rc<RefCell<Vec<String>>>;
