@@ -142,7 +142,7 @@ fn named(name: &str, stop: &Stop) -> Option<Engine> {
 }
 
 fn yes(said: &str) -> bool {
-    said.trim().eq_ignore_ascii_case("sim")
+    ["sim", "yes"].iter().any(|y| said.trim().eq_ignore_ascii_case(y))
 }
 
 /// It leaves the computer to a game that is open, unless the person said otherwise.
@@ -161,7 +161,9 @@ fn reserve(stop: &Stop) -> Option<Engine> {
 fn does(request: &str, only_plan: bool, with: Option<&mut Console<std::io::Stderr>>) -> End {
     let turned = if spoken() { english::turn(request) } else { None };
     let end = works(turned.as_deref().unwrap_or(request), only_plan, with);
-    End { says: crossed(&end.says), ..end }
+    // What to ask for is what the person wrote, and not how it was understood.
+    let says = turned.map_or_else(|| end.says.clone(), |t| end.says.replace(&format!("“{t}”"), &format!("“{request}”")));
+    End { says: crossed(&says), ..end }
 }
 
 /// Does the request, or only says how it would be done. `with`: whoever is already in the terminal, in a conversation.
@@ -455,7 +457,7 @@ fn tongue(to: Option<&str>) -> End {
             return no(&format!("Não consegui guardar o idioma: {e}"));
         }
     }
-    let says = if home::english(book.folder()) { "The conversation is in English. To change it: boxbox-linha idioma pt" } else { "A conversa está em português. Para mudar: boxbox-linha idioma en" };
+    let says = if home::english(book.folder()) { "The conversation is in English. To change it: boxbox-linha language pt" } else { "A conversa está em português. Para mudar: boxbox-linha idioma en" };
     End { good: true, ..no(says) }
 }
 

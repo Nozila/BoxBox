@@ -72,7 +72,7 @@ const HELP: &str = "Alguns exemplos do que eu entendo aqui:
 • Dinheiro: gastei 40 no mercado, quanto gastei este mês, orçamento de 2 mil, 15% de 340
 • Combinados: fiquei de mandar X sexta, meus combinados, cumpri X
 • Agenda: marca dentista terça às 15h, minha agenda de amanhã, resumo
-• Receitas: mande o endereço de uma, minhas receitas, cozinhar X, próximo, começa o timer
+• Receitas: minhas receitas, cozinhar X, próximo, começa o timer
 • Lembrar: o que a gente falou sobre X
 • Arquivos: organiza os downloads, acha o arquivo contrato, o que ocupa os vídeos, desfaz os arquivos
 • Com uma inteligência artificial: perguntas livres

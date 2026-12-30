@@ -135,10 +135,19 @@ fn in_english_nothing_comes_out_in_portuguese() {
         println!("== {}\n{}", args.join(" "), said.trim_end());
         // The names of the variables are the same in the two languages.
         let bad = |w: &str| w.contains(['ã', 'õ', 'ç', 'á', 'é', 'í', 'ó', 'ú', 'â', 'ê', 'ô']) || matches!(w.to_lowercase().as_str(), "nao" | "uma" | "para" | "com" | "este" | "esse" | "isso" | "pelo" | "diga" | "peça" | "nenhuma" | "nenhum" | "arquivo" | "desta" | "sem" | "ou" | "seu" | "sua");
-        if said.trim().is_empty() || said.split(|c: char| !c.is_alphanumeric()).any(bad) {
+        let common = |w: &&str| w.is_empty() || w.chars().any(char::is_lowercase);
+        if said.trim().is_empty() || said.split(|c: char| !c.is_alphanumeric()).filter(common).any(bad) {
             wrong.push(format!("{}: {}", args.join(" "), said.trim()));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
+    let out = program(&folder, &["plan", "open the calculator"]).output().expect("it runs");
+    assert!(String::from_utf8_lossy(&out.stdout).contains("ask: “open the calculator”"));
+    // A recipe, with the words that the answers tell to say.
+    std::fs::write(folder.join("conversa.json"), r#"{"Recipes":[{"Title":"Carrot cake","Needs":["3 carrots","A pinch of salt"],"Steps":["Mix it all.","Bake for 1 hour and 20 minutes."]}]}"#).expect("written");
+    for (said, back) in [("cook carrot cake", "Step 1 of 2. Mix it all."), ("ingredients", "3 carrots"), ("how much salt", "A pinch of salt."), ("next", "Say \"start the timer\""), ("start the timer", "Timer for 1 hour and 20 minutes"), ("step one", "Step 1 of 2"), ("I finished the recipe", "Recipe finished"), ("my reminders", "carrot cake")] {
+        let got = says(&folder, said);
+        assert!(got.contains(back), "{said}: {got}");
+    }
     let _ = std::fs::remove_dir_all(folder);
 }

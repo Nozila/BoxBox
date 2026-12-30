@@ -32,7 +32,10 @@ fn texts(j: &Json, name: &str) -> Vec<String> {
 
 /// The time a step asks for, in seconds, or 0: "asse por 40 minutos".
 pub fn wait(step: &str) -> i64 {
-    span(&read(step)).map(|x| x.0).filter(|s| (30..=6 * 3600).contains(s)).unwrap_or(0)
+    let time = |s: &str| span(&read(s)).map(|x| x.0).filter(|s| (30..=6 * 3600).contains(s));
+    // A recipe in English says it in English, whatever the language of the person is.
+    let turned = || rx!(r"(?i)\b(hour|minute|second)(s?)\b(?: and\b)?").change(step, |m| format!("{}{}", match group(m, 1).to_lowercase().as_str() { "hour" => "hora", "minute" => "minuto", _ => "segundo" }, group(m, 2)));
+    time(step).or_else(|| time(&turned())).unwrap_or(0)
 }
 
 impl Recipe {
@@ -156,6 +159,11 @@ fn cooking(d: &Diary, now: Moment) -> Option<(Option<Recipe>, usize)> {
     let r = all(d).into_iter().find(|r| r.title == said(s, "Title"));
     let last = r.as_ref().map_or(0, |r| r.steps.len() - 1);
     Some((r, s.count("Step").min(last)))
+}
+
+/// A recipe is being followed, and this is said to it in the words of someone that reads English.
+pub fn follows(d: &Diary, what: &str, now: Moment) -> bool {
+    cooking(d, now).is_some() && command(what).is_some()
 }
 
 fn stand(d: &mut Diary, at: Option<(&str, usize)>, now: Moment) {
@@ -418,7 +426,7 @@ mod tests {
 
     #[test]
     fn a_recipe_is_taken_from_a_page_and_followed() {
-        let now = Moment::stamped("2026-12-30T10:00:00").expect("a time");
+        let now = Moment::stamped("2026-12-30 10:00:00").expect("a time");
         let r = from_page(PAGE, "https://x").expect("a recipe");
         assert_eq!((r.title.as_str(), r.needs.len(), r.serves.as_str(), wait(&r.steps[1])), ("Bolo de cenoura", 3, "8 porções", 2400));
         let mut d = Diary::default();

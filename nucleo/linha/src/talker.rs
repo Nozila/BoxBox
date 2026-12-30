@@ -109,7 +109,7 @@ impl Talker<'_> {
             }
         }
         // The rules read Portuguese; what is kept, and what the AI reads, is what the person wrote.
-        let turned = if en() { english::turn(&what) } else { None };
+        let turned = if en() && !self.book.read().is_ok_and(|d| cook::follows(&d, &what, now)) { english::turn(&what) } else { None };
         let text = turned.as_deref().unwrap_or(&what);
         // "every day at 8 remind me to stretch": what comes after the time is still in English.
         let does = |s: &str| orders(s) || en() && (english::acts(s) || english::turn(s).is_some());
@@ -559,7 +559,7 @@ mod tests {
         assert_eq!(talk("tira o critério 1", 70, &[]), "Tirei o critério. O trabalho já servia como estava.\n\nCritérios deste trabalho:\n1. Tem plano para chuva. Está em: “Se chover, museu do bairro”\nPara mudar um, diga: troca o critério 2 por…");
         assert!(talk("tira o critério 1", 80, &[]).starts_with("É o único critério"));
         // A file that could not be made has nothing to be said of it.
-        let r = talk("cria outro documento com o roteiro", 90, &[points, "criar_documento {\"tipo\": \"xyz\", \"nome\": \"Passeio\", \"conteudo\": \"Sábado às 9h, feira do porto. Se chover, museu do bairro.\"}", good, "Não consegui criar o arquivo."]);
+        let r = talk("cria outro documento com o roteiro", 90, &[points, "criar_documento {\"tipo\": \"xyz\", \"nome\": \"Passeio\", \"conteudo\": \"Sábado às 9h, feira do porto. Domingo às 10h, trilha curta. Se chover, museu do bairro.\"}", good, "Não consegui criar o arquivo."]);
         assert_eq!(r, "Não consegui criar o arquivo.");
         // Who asked to spend little is not asked for more.
         talk("modo economia", 100, &[]);
