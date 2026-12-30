@@ -7967,3 +7967,13 @@ Baixar sozinho está desligado nos Ajustes. 	Automatic download is off in Settin
 Lista de onde ficam os salvos	List of save locations
 Baixa sozinha e se renova a cada duas semanas, da página do projeto Ludusavi no GitHub. É só texto, e nada seu é enviado.	Downloads by itself and renews every two weeks, from the Ludusavi project page on GitHub. It is only text, and nothing of yours is sent.
  O Windows remove na hora, e os salvos que ficam junto do jogo saem com ele. Antes, guardo uma cópia dos que eu achar.	 Windows removes it at once, and the saves that stay with the game leave with it. Before that, I keep a copy of the ones I find.
+Lido do Windows	Read from Windows
+, quase cheio	, almost full
+Abre os downloads dela.	Opens its downloads.
+Abre a biblioteca dela.	Opens its library.
+Abre o programa dela.	Opens its program.
+Ver direto na loja	See it in the store itself
+Os jogos estão em dia	The games are up to date
+Jogo para atualizar	Game to update
+Jogos para atualizar	Games to update
+ para baixar	 to download

@@ -101,11 +101,6 @@ namespace BoxBox
     sealed partial class Ui
     {
         List<string[]> limits; Loads.Load leaving;
-        void Limits_(StackPanel to)
-        {
-            if (limits == null) limits = example ? Rivals.Told : Rivals.Limits(); if (limits.Count == 0) return;
-            Part_(to, Lang.T("As outras lojas"), null, delegate(StackPanel s) { foreach (string[] l in limits) { if (s.Children.Count > 0) s.Children.Add(Rule()); DockPanel d = new DockPanel(); d.Margin = new Thickness(0, 9, 0, 9); TextBlock n = new TextBlock(); n.Text = l[0]; n.FontWeight = FontWeights.SemiBold; FrameworkElement w = Logo(l[0], n); w.Width = 150; d.Children.Add(w); string who = l[0]; int c = loads.FindAll(delegate(Loads.Load x) { return x.Source == who; }).Count; TextBlock t = Small((c > 0 ? Count(c, Lang.T("jogo instalado"), Lang.T("jogos instalados")) + ". " : "") + l[1]); t.LineHeight = 19; d.Children.Add(t); s.Children.Add(d); } });
-        }
         /// Some of these uninstallers do not ask anything, so the question is made here.
         void Leaving_(StackPanel to)
         {
