@@ -29,11 +29,11 @@ cloak:x2 pt
 cloak:light:h=1500 pt
 cloak:jeito=b:h=1000 pt
 cloak:preta:h=1000 pt
-cloak:descanso:open=*:camera:depois:h=2900
+cloak:descanso:open:camera:depois:h=2900
 cloak:descanso:mede:senha:h=1500 pt
-cloak:vazio:open=*:h=2000 pt
-cloak:falha:open=*:h=2000 pt
-cloak:lendo:open=*:h=2000 pt
+cloak:vazio:open:h=2000 pt
+cloak:falha:open:h=2000 pt
+cloak:lendo:open:h=2000 pt
 cloak:w=900:h=2000 pt
 controls:cap=pc:x2 pt
 menu pt
