@@ -118,7 +118,8 @@ namespace BoxBox
         {
             string s = After(text, "(?:pode )?(?:lembre-se|lembra|guarda|guarde|memoriza|memorize|aprende|aprenda) (?:de )?que"); if (!string.IsNullOrEmpty(s)) return new Reply(Learn(d, s, a.Now));
             s = After(text, "(?:eu )?moro em"); if (!string.IsNullOrEmpty(s) && s.Length <= 60) { d.City = Talk.Upper(s); d.Dirty = true; return new Reply(Lang.T("Certo, você mora em ") + d.City + Lang.T(". Uso isso para a previsão do tempo.")); }
-            s = After(text, "(?:esquece|esqueca|esquecer) (?:de )?(?:que|sobre|o|a)"); if (!string.IsNullOrEmpty(s)) { List<int> f = Recall.Find(s, d.Memories.ConvertAll(delegate(Jot x) { return x.Text; })); if (f.Count == 0) return new Reply(Lang.T("Não tenho nada guardado sobre isso.")); string gone = d.Memories[f[0]].Text; d.Memories.RemoveAt(f[0]); d.Dirty = true; return new Reply(Lang.T("Esqueci: ") + Talk.Lower(gone) + "."); }
+            if (d.Memories.Count > 0 && Regex.IsMatch(all, "^ (?:esquece|esqueca|esquecer|apaga|apague) tudo (?:sobre mim|(?:o )?que voce (?:sabe|lembra|guardou|aprendeu)(?: sobre mim| de mim)?) $")) { Reply w = new Reply(Lang.T("Isso não tem volta, então abri a memória: lá você vê tudo e apaga o que quiser.")); w.Page = "mind"; return w; }
+            s = After(text, "(?:esquece|esqueca|esquecer) (?:de )?(?:que|sobre|o|a)"); if (!string.IsNullOrEmpty(s)) { int f = Spoken(d, s); if (f < 0) return new Reply(Lang.T("Não tenho nada guardado sobre isso.")); string gone = d.Memories[f].Text; Forget(d, f); return new Reply(Lang.T("Esqueci: ") + Talk.Lower(gone) + "."); }
             if (Regex.IsMatch(all, "^ (?:o que voce (?:sabe|lembra)(?: sobre mim| de mim)?|minhas memorias|suas memorias) $")) return new Reply(d.Memories.Count == 0 ? Lang.T("Você ainda não me pediu para guardar nada. Diga, por exemplo: lembra que minha placa tem 6 GB.") : Lang.T("Eu sei que:") + Bullets(d.Memories, 8));
             s = After(text, "(?:o que voce (?:sabe|lembra) (?:sobre|do|da|de)|voce lembra (?:do|da|de|que|qual|quando|onde))"); if (!string.IsNullOrEmpty(s)) return Search(s, d);
             s = After(text, "(?:procura|procure|busca|busque|acha) (?:nas|em) (?:minhas )?(?:notas|anotacoes)(?: por| sobre)?"); if (!string.IsNullOrEmpty(s)) return Search(s, d);
@@ -126,10 +127,23 @@ namespace BoxBox
             s = After(text, "(?:pode |por favor )?(?:anota|anote|anotar)(?: ai| aqui| isso| pra mim| para mim)?(?: que)?"); if (s == null) return null; if (s == "") return new Reply(Lang.T("Anotar o quê? Escreva tudo junto: anota trocar a pasta térmica.")); d.Notes.Add(Make(s, a.Now)); d.Dirty = true; return new Reply(Lang.T("Anotado: ") + Talk.Lower(s) + ".");
         }
         /// Keeps something for good, in place of what it already knew about the same thing.
-        public static string Learn(Diary d, string s, DateTime now)
+        public static string Learn(Diary d, string s, DateTime now) { return Learn(d, s, now, true); }
+        /// asked: the person said to keep it. Without that, what was already erased or put right stays out.
+        internal static string Learn(Diary d, string s, DateTime now, bool asked)
         {
-            s = s.Trim(' ', '.'); Jot old = d.Memories.Find(delegate(Jot x) { return Recall.Alike(x.Text, s) >= .6; }); if (old != null) { old.Text = Talk.Upper(s); old.Time = Store.Stamp(now); } else d.Memories.Add(Make(s, now)); if (d.Memories.Count > 300) d.Memories.RemoveAt(0); d.Dirty = true; return old != null ? Lang.T("Atualizei o que eu sabia: ") + Talk.Lower(s) + "." : Lang.T("Guardei: ") + Talk.Lower(s) + ".";
+            s = s.Trim(' ', '.'); if (asked) Refusal.Lift(d, s); else if (Refusal.Has(d, s)) return Lang.T("Não guardei: a pessoa já apagou ou corrigiu isso."); Jot old = d.Memories.Find(delegate(Jot x) { return Kin(x.Text) == Kin(s) && (Recall.Alike(x.Text, s) >= .6 || Refusal.Topic(d, x.Text, s)); }); /* the same thing with another number, like the hours of the job, is the same memory */ if (old != null) { old.Text = Talk.Upper(s); old.Time = Store.Stamp(now); } else d.Memories.Add(Make(s, now)); if (d.Memories.Count > 300) d.Memories.RemoveAt(0); d.Dirty = true; return old != null ? Lang.T("Atualizei o que eu sabia: ") + Talk.Lower(s) + "." : Lang.T("Guardei: ") + Talk.Lower(s) + ".";
         }
+        /// Who it is about, besides the person: where the sister lives does not take the place of where the person lives.
+        static string Kin(string s) { List<string> l = new List<string>(); foreach (string w in Talk.Words(s ?? "")) if (Regex.IsMatch(w, "^(?:mae|pai|irma|irmao|filh[oa]|espos[oa]|marido|mulher|namorad[oa]|noiv[oa]|avo|ti[oa]|prim[oa]|sobrinh[oa]|sogr[oa]|cunhad[oa]|net[oa]|amig[oa]|chefe|vizinh[oa]|cachorr[oa]|gat[oa]|mother|father|sister|brother|son|daughter|wife|husband|friend|boss|dog|cat)s?$") && !l.Contains(w)) l.Add(w); l.Sort(StringComparer.Ordinal); return string.Join(" ", l.ToArray()); }
+        /// The memory a sentence speaks of: the one with most of its words. -1 when none has more than half of them, because erasing the wrong one is worse than asking again.
+        internal static int Spoken(Diary d, string s)
+        {
+            HashSet<string> want = Refusal.Words(s, d.Setup.Names()); want.Remove("-"); int best = -1, top = 0; for (int i = d.Memories.Count - 1; i >= 0; i--) { HashSet<string> has = Refusal.Words(d.Memories[i].Text, null); int n = 0; foreach (string w in want) if (has.Contains(w)) n++; if (n > top) { top = n; best = i; } } return top * 2 > want.Count ? best : -1;
+        }
+        /// Erased by the person: it does not come back by itself.
+        internal static void Forget(Diary d, int at) { Refusal.Note(d, d.Memories[at].Text); d.Memories.RemoveAt(at); d.Dirty = true; }
+        /// Put right by the person: the old words do not come back over the new ones.
+        internal static void Correct(Diary d, int at, string text, DateTime now) { string old = d.Memories[at].Text; Refusal.Lift(d, text); Refusal.Note(d, old); if (Refusal.Has(d, text)) Refusal.Lift(d, text); /* only the spelling changed */ d.Memories[at].Text = Talk.Upper(text.Trim()); d.Memories[at].Time = Store.Stamp(now); d.Dirty = true; }
         static Jot Make(string text, DateTime now) { Jot j = new Jot(); j.Text = Talk.Upper(text); j.Time = Store.Stamp(now); return j; }
         static string Bullets(List<Jot> l, int most) { string s = ""; for (int i = l.Count - 1; i >= Math.Max(0, l.Count - most); i--) s += "\n• " + l[i].Text; return l.Count > most ? s + Lang.T("\nE mais ") + (l.Count - most) + "." : s; }
         static Reply Search(string s, Diary d) { List<Jot> l = new List<Jot>(d.Memories); l.AddRange(d.Notes); List<int> f = Recall.Find(s, l.ConvertAll(delegate(Jot x) { return x.Text; })); if (f.Count == 0) return new Reply(Lang.T("Não achei nada sobre isso no que você guardou.")); string o = ""; for (int i = 0; i < f.Count && i < 4; i++) o += (f.Count > 1 ? "\n• " : "") + l[f[i]].Text; return new Reply(f.Count > 1 ? Lang.T("Achei:") + o : o + "."); }
