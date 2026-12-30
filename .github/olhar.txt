@@ -6,6 +6,7 @@ friends:muitos pt
 friends:muitos:x2 pt
 friends:muitos:s700 pt
 friends:comum:x2 pt
+friends:um pt
 friends:semconta pt
 friends:conta pt
 friends:lendo pt

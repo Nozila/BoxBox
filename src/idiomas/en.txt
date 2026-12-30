@@ -9675,8 +9675,9 @@ Quantos itens por dia, no máximo	How many items a day, at most
 item que nunca vendo	item I never sell
 itens que nunca vendo	items I never sell
 Se ninguém comprar, baixar o preço depois de	If no one buys, lower the price after
-Os caminhos que guardei e repito em segundos, sem gastar IA.	The paths I saved and repeat in seconds, without using AI.
-O atalho, o que faço por você e quem pensa por mim.	The shortcut, what I do for you and who thinks for me.
+O que repito em segundos, sem gastar IA.	What I repeat in seconds, without using AI.
+O atalho, o que faço e quem pensa por mim.	The shortcut, what I do and who thinks for me.
+Aprender sozinho§eu	Learn on my own
 O que eu posso guardar	What I may keep
 Depois de uma conversa, guardo o que vale para as próximas. Preciso de uma IA.	After a conversation, I keep what is useful for the next ones. I need an AI.
 O que eu aprendi a fazer	What I learned to do

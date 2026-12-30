@@ -71,10 +71,10 @@ namespace BoxBox
                 for (int k = 0; k < 2 && i + k < l.Count; k++) if (openThing == l[i + k].Id) { Border b = new Border(); b.CornerRadius = new CornerRadius(14); b.Padding = new Thickness(18, 14, 18, 14); b.Margin = new Thickness(0, 4, 0, 10); b.SetResourceReference(Border.BackgroundProperty, "Fill"); b.Child = Detail_(l[i + k]); s.Children.Add(b); }
             }
         }
-        /// Which cards go to the right (1) and which to the left (0) so that both sides end as near to each other as they can. The first one is always at the right, seen at once.
+        /// Which cards go to the right (1) and which to the left (0) so that both sides end as near to each other as they can. When the right one is empty, the first card is there, seen at once.
         internal static int[] Even_(double left, double right, double[] high)
         {
-            int n = high.Length, best = 0; double least = double.MaxValue; if (n > 12) n = 12; for (int m = 0; m < 1 << n; m++) { if (n > 0 && (m & 1) == 0) continue; double a = left, b = right; for (int i = 0; i < n; i++) if ((m >> i & 1) == 1) b += high[i]; else a += high[i]; double off = Math.Abs(a - b); if (off < least - 1) { least = off; best = m; } } int[] at = new int[high.Length]; for (int i = 0; i < at.Length; i++) at[i] = i < n ? best >> i & 1 : i % 2; return at;
+            int n = high.Length, best = 0; double least = double.MaxValue; if (n > 12) n = 12; for (int m = 0; m < 1 << n; m++) { if (n > 0 && right == 0 && (m & 1) == 0) continue; double a = left, b = right; for (int i = 0; i < n; i++) if ((m >> i & 1) == 1) b += high[i]; else a += high[i]; double off = Math.Abs(a - b); if (off < least - 1) { least = off; best = m; } } int[] at = new int[high.Length]; for (int i = 0; i < at.Length; i++) at[i] = i < n ? best >> i & 1 : i % 2; return at;
         }
         static double Tall_(StackPanel s, double wide) { double h = 0; foreach (UIElement e in s.Children) { e.Measure(new Size(wide, double.PositiveInfinity)); h += e.DesiredSize.Height; } return h; }
         /// The cards that are not the list, spread under the two columns. What is open in the list does not count, so that nothing jumps when a device opens.
