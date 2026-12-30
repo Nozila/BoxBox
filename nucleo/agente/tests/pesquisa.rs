@@ -115,7 +115,7 @@ const DAYS: &str = "em quantos dias cresce a alface? vê na internet";
 
 #[test]
 fn a_question_has_one_answer_and_where_it_came_from() {
-    let (end, open, asked) = run(DAYS, &[r#"{"buscas":["tempo para colher alface"]}"#, r#"{"achou":true,"resposta":"Em 45 dias, segundo a página 3.","fontes":["1"]}"#]);
+    let (end, open, asked) = run(DAYS, &[r#"{"buscas":["tempo para colher alface"]}"#, r#"{"achou":true,"resposta":"Em 45 dias, segundo a página 2.","fontes":["1"]}"#]);
     assert!(end.good, "{end:?}");
     assert!(open.len() == 2 && open.iter().all(|u| u.starts_with("https://www.google.com/search?q=")), "{open:?}");
     // The page of the number, and not the one that the AI said.
