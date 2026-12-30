@@ -105,6 +105,6 @@ namespace BoxBox
             string heard = !mic ? micLost != null ? Lang.T("Não consegui ler o microfone") : micLooked ? Lang.T("Nenhum microfone ligado") : Lang.T("Procurando o microfone") : micMuted || yetiNow != null && yetiNow.Muted == 1 ? Lang.T("Mudo", "state") : micLevel >= 0 ? Lang.T("Entrada em ") + micLevel + "%" : "";
             Spot_(spots[0], "Keys", HasBoard ? Lang.T("Teclado") : Lang.T("Luz da mesa"), light); Spot_(spots[1], "Mouse", mouse ? s.Name : "Mouse", moved); Spot_(spots[2], "Mic", mic ? micName : Lang.T("Microfone"), heard); Slats_();
         }
-        void Spot_(RadioButton b, string id, string name, string value) { Get<TextBlock>("Name" + id).Text = name; Get<TextBlock>("Says" + id).Text = value; b.ToolTip = name; AutomationProperties.SetName(b, name + (string.IsNullOrEmpty(value) ? "" : ", " + value)); }
+        void Spot_(RadioButton b, string id, string name, string value) { TextBlock n = Get<TextBlock>("Name" + id); n.Text = name; n.ToolTip = name; Get<TextBlock>("Says" + id).Text = value; b.ToolTip = name; AutomationProperties.SetName(b, name + (string.IsNullOrEmpty(value) ? "" : ", " + value)); }
     }
 }

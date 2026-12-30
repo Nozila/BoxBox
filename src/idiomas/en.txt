@@ -3409,7 +3409,7 @@ garoa	drizzle
 gastei 249,90 na steam	I spent 249.90 on Steam
 gastei 320 no mercado	I spent 320 on groceries
 gastei 40 no iFood	I spent 40 on Uber Eats
-Gastei 40 no iFood, põe café na lista, dentista segunda às 15h	Spent 40 on food, add coffee to the list, dentist Monday at 3pm
+Gastei 40 no iFood, põe café na lista, dentista às 15h	Spent 40 on food, add coffee to the list, dentist at 3pm
 gastei 40 no uber	I spent 40 on Uber
 gastei 86 no ifood	I spent 86 on food delivery
 ggml-org, do motor	ggml-org, from the engine
@@ -3549,7 +3549,7 @@ todo dia	every day
 todo dia {0}	on the {0} of every month
 todo dia 5 às 9h me lembra de pagar o aluguel	on the 5th of every month at 9 am remind me to pay the rent
 todo dia às 8h me diz o tempo	every day at 8 am tell me the weather
-Todo dia às 8h me diz o tempo, me avisa quando o dólar passar de 6	Every day at 8am tell me the weather, tell me when the dollar goes over 6
+Me diz o tempo às 8h, me avisa se o dólar passar de 6	Tell me the weather at 8am, tell me if the dollar goes over 6
 Tokens em 30 dias	Tokens in 30 days
 tomada	plugged in
 treinar no saco de pancada	train on the punching bag

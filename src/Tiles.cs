@@ -35,7 +35,7 @@ namespace BoxBox
         FrameworkElement Item_(FrameworkElement mark, string what, string aside, bool strong)
         {
             DockPanel d = new DockPanel(); d.Height = 25; if (mark != null) { mark.VerticalAlignment = VerticalAlignment.Center; mark.Margin = new Thickness(0, 0, 9, 0); d.Children.Add(mark); } if (!string.IsNullOrEmpty(aside)) { TextBlock a = Brief_(aside); a.VerticalAlignment = VerticalAlignment.Center; a.MaxWidth = 190; a.Margin = new Thickness(12, 0, 0, 0); DockPanel.SetDock(a, Dock.Right); d.Children.Add(a); }
-            TextBlock t = new TextBlock(); t.Text = what; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; if (strong) t.FontWeight = FontWeights.SemiBold; d.Children.Add(t); return d;
+            TextBlock t = new TextBlock(); t.Text = what; t.ToolTip = what; t.TextTrimming = TextTrimming.CharacterEllipsis; t.VerticalAlignment = VerticalAlignment.Center; if (strong) t.FontWeight = FontWeights.SemiBold; d.Children.Add(t); return d;
         }
         /// Words that stand by themselves begin with a capital, whatever they were written for.
         internal static string Up_(string s) { return string.IsNullOrEmpty(s) || !char.IsLower(s[0]) ? s : char.ToUpper(s[0], Lang.Culture) + s.Substring(1); }
