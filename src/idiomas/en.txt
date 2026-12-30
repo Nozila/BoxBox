@@ -10504,7 +10504,7 @@ Com um jogo aberto eu não cubro a tela, para não mexer no teclado do jogo. O l
 Bloquear o Windows	Lock Windows
 Segue o mouse	Follows the mouse
 Mexeram: desconfia	Someone touched it: wary
-Senha errada: nega	Wrong password: no
+Nega a senha errada	Wrong password: no
 Muito tempo só: sono	Alone for long: sleepy
 Boceja	Yawns
 Dorme	Sleeps
