@@ -11113,3 +11113,65 @@ Até 2 min	Up to 2 min
 Queda mais longa	Longest drop
 Os números são a ordem em que as câmeras viram, e não o caminho exato.	The numbers are the order in which the cameras saw, not the exact path.
 Processador, em média	Processor, on average
+Chaves e senhas	Keys and passwords
+Da IA, dos serviços e do celular	For AI, services and the phone
+Conversa e memórias	Conversation and memories
+O que você disse, notas, agenda e gastos	What you said, notes, calendar and spending
+Passos do agente	Agent steps
+O que ele fez, rotinas, buscas e desenhos	What it did, routines, searches and drawings
+E-mail, rede, câmeras, amigos e lojas	Email, network, cameras, friends and stores
+Fotos e vídeos das câmeras	Camera photos and videos
+Cada movimento, pelo tempo que você escolheu	Each movement, for as long as you chose
+Medidas e jogos	Measurements and games
+Temperatura, FPS e ajustes. Nada pessoal	Temperature, FPS and settings. Nothing personal
+Ainda nada	Nothing yet
+1 não abriu	1 did not open
+{0} não abriram	{0} did not open
+Texto comum	Plain text
+Falta cifrar {0}	{0} left to encrypt
+Cifrado	Encrypted
+Pasta ocorrencias	Folder ocorrencias
+ e mais {0}	 and {0} more
+Onde	Where
+Gravado	Saved
+Mostra os arquivos na pasta	Shows the files in the folder
+Quem lê o que está cifrado	Who can read what is encrypted
+Você, neste computador	You, on this computer
+Na sua conta do Windows, sem digitar nada.	In your Windows account, without typing anything.
+Outra conta, ou o disco em outro PC	Another account, or the disk in another PC
+Vê os arquivos, não o que está dentro.	Sees the files, not what is inside.
+Um programa aberto na sua conta	A program open in your account
+Consegue ler. O Windows não separa um do outro.	It can read. Windows does not separate one from another.
+Fechando a cópia	Closing the copy
+Pode continuar usando. Aviso quando terminar.	You can go on using it. I'll tell you when it's done.
+128 de 214 MB	128 of 214 MB
+Cópia guardada	Copy saved
+Está em D:\Cópias, com 214 MB. Guarde a senha em um lugar que não seja este computador.	It is in D:\Cópias, 214 MB. Keep the password somewhere other than this computer.
+Trocar pelo que está na cópia?	Replace with what is in the copy?
+É de 12/12 às 20:10. Ela entra no lugar do que está aqui, e o que você tem agora vai para a pasta copias.	It is from 12/12 at 20:10. It takes the place of what is here, and what you have now goes to the copias folder.
+Abrir uma cópia	Open a copy
+Cópia do Box Box 12-12.boxbox	Box Box copy 12-12.boxbox
+Senha da cópia	Password of the copy
+Essa senha não abre esta cópia. Nada mudou aqui.	That password does not open this copy. Nothing changed here.
+Antes de trocar qualquer coisa, eu mostro de quando ela é.	Before replacing anything, I show you when it is from.
+Cópia com senha	Copy with a password
+Reinstalou o Windows ou trocou de PC? Só ela abre de novo, com as chaves e a conversa.	Reinstalled Windows or changed PCs? Only this opens again, with the keys and the conversation.
+Repita a senha	Repeat the password
+Faltam 4 letras. A senha precisa de pelo menos 10.	4 characters short. The password needs at least 10.
+As duas senhas estão diferentes.	The two passwords are different.
+Ainda não há o que copiar.	There is nothing to copy yet.
+Pelo menos 10 letras. Eu não guardo a senha: sem ela, ninguém abre a cópia.	At least 10 characters. I don't keep the password: without it, nobody opens the copy.
+Fazer a cópia	Make the copy
+O Windows não deixou ler a pasta do Box Box agora.	Windows did not allow reading the Box Box folder right now.
+Olhando a pasta do Box Box…	Looking at the Box Box folder…
+Nada seu foi gravado ainda. Quando for, fica só neste computador.	Nothing of yours has been saved yet. When it is, it stays only on this computer.
+Só neste computador: {0} em {1}	Only on this computer: {0} in {1}
+Não consegui olhar a pasta	I could not look at the folder
+O que está nela continua como estava.	What is in it stays as it was.
+{0} não abriu	{0} did not open
+Foi cifrado por outra conta do Windows ou em outro computador. Não apaguei nada: ele abre lá, ou use uma cópia com senha.	It was encrypted by another Windows account or on another computer. I erased nothing: it opens there, or use a copy with a password.
+O que eu guardo	What I keep
+Cifrado para a sua conta	Encrypted for your account
+Em texto comum, de propósito	In plain text, on purpose
+Onde ficam os seus dados	Where your data is
+Senha	Password
