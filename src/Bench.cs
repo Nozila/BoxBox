@@ -114,9 +114,10 @@ namespace BoxBox
     /// The window: the benchmark before the first test. The same table that the comparison fills, with its places still open.
     sealed partial class Ui
     {
+        string shownBlank; internal static string BlankKey_(Config c) { return Hud.Say(c.Hud.KeyTest) + "|" + c.Has("pc"); }
         void TestBlank_()
         {
-            StackPanel to = Get<StackPanel>("TestEmptyTiles"); to.Children.Clear(); string key = Hud.Say(config.Hud.KeyTest); Grid g = new Grid(); foreach (double w in new double[] { 1.25, 1, 1 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) });
+            StackPanel to = Get<StackPanel>("TestEmptyTiles"); to.Children.Clear(); shownBlank = BlankKey_(config); string key = Hud.Say(config.Hud.KeyTest); Grid g = new Grid(); foreach (double w in new double[] { 1.25, 1, 1 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) });
             Action<FrameworkElement, int, int> put = delegate(FrameworkElement e, int row, int column) { while (g.RowDefinitions.Count <= row) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); Grid.SetRow(e, row); Grid.SetColumn(e, column); g.Children.Add(e); };
             string[] when = { Lang.T("Antes"), Lang.T("Depois") }, how = { Lang.T("Com o jogo aberto, toque em Gravar teste") + (key == "" ? "." : Lang.T(" ou aperte ") + key + Lang.T(" sem sair dele.")), Lang.T("Mude uma coisa só e grave de novo, no mesmo lugar do jogo.") }; for (int i = 0; i < 2; i++) { StackPanel s = new StackPanel(); s.Margin = new Thickness(0, 0, 24, 18); s.Children.Add(Large_(when[i], 28)); TextBlock t = Small(how[i]); t.LineHeight = 19; t.Margin = new Thickness(0, 4, 0, 0); s.Children.Add(t); put(s, 0, i + 1); }
             string[][] rows = { new string[] { Lang.T("Média de FPS"), Lang.T("E os 1% e 0,1% mais lentos.") }, new string[] { Lang.T("Engasgos"), Lang.T("Com o tempo de cada quadro.") }, new string[] { Lang.T("Calor e consumo"), Lang.T("Do processador e da placa, com clock e uso.") } }; for (int r = 0; r < rows.Length; r++)
