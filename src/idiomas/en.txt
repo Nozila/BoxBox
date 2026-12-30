@@ -10276,3 +10276,5 @@ De {0} para {1}	From {0} to {1}
 Programas de fundo	Background programs
 Dá para mudar cada um depois, nesta mesma página.	You can change each one later, on this same page.
 Deixar assim	Set it like this
+De {0} GB	Of {0} GB
+Jogou em	Last played

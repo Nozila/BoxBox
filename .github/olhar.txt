@@ -86,6 +86,11 @@ games:vazio pt
 bench pt
 tasks pt
 machine pt
+# sem nada, com o Windows ou a procura falhando e ainda lendo
+games:vazio:falha:jeito=a:x2 pt
+games:vazio:falha:jeito=b:x2 pt
+games:vazio:lendo:jeito=a:x2 pt
+games:vazio:lendo:jeito=b:x2 pt
 # a escolha mudada
 bench:vazio:jeito=b:escolha=bench=power:x2 pt
 machine:vazio:jeito=b:escolha=machine=calm:x2 pt
