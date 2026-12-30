@@ -1,28 +1,24 @@
 # uma cena por linha; depois dela, as línguas (sem nada: pt e en)
 # antes: e4be8ea
 hud
-hud:o1 pt
 hud:o2 pt
 hud:o3 pt
-hud:o4
-hud:o3:light pt
-hud:light pt
-hud:x2 pt
-hud:o3:x2 pt
-hud:w=900:h=620 pt
-hud:o2:w=1920:h=1040 pt
+hud:o3:cores
+hud:o2:avisos
+hud:o2:atalhos
+hud:o2:atalhos:x2 pt
+hud:o2:cores:x2 pt
+hud:o4 pt
+hud:o4:w=900:h=620 pt
 games:bfsel
-games:bfsel:x2 pt
-games:bfsel:light pt
-games:bfsel:w=900:h=620 pt
-games:bfsel:w=1920:h=1040 pt
-games:bfsel:mudo pt
 games pt
-games:gta pt
-machine:aponta
-machine:aponta:x2 pt
+games:bfsel:mudo pt
+games:bfsel:x2 pt
 machine pt
-day
-day:x2 pt
-day:w=900:h=620 pt
+machine:falha pt
+machine:aponta pt
+day pt
+day:new pt
+day:falha pt
+now pt
 now:larguras
