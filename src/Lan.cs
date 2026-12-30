@@ -16,8 +16,8 @@ namespace BoxBox
     /// A device of the house. Proof: what it did to be called what it is called; without one it has no kind.
     public sealed class Thing
     {
-        public string Id { get; set; } public string Mac { get; set; } public string Ip { get; set; } public string Name { get; set; } public string Nick { get; set; } public string Kind { get; set; } public string Proof { get; set; } public string Brand { get; set; } public string Model { get; set; } public string First { get; set; } public string Last { get; set; } public bool New { get; set; } public bool Sure { get; set; } /* the person said this relay is not a gate */ public bool Here { get; set; } public List<int> Open { get; set; } public Dictionary<string, string> Doors { get; set; } // Doors: how to talk to it, by kind of talk
-        public Thing() { Open = new List<int>(); Doors = new Dictionary<string, string>(); }
+        public string Id { get; set; } public string Mac { get; set; } public string Ip { get; set; } public string Name { get; set; } public string Nick { get; set; } public string Kind { get; set; } public string Proof { get; set; } public string Brand { get; set; } public string Model { get; set; } public string First { get; set; } public string Last { get; set; } public bool New { get; set; } public bool Sure { get; set; } /* the person said this relay is not a gate */ public bool Here { get; set; } public List<int> Open { get; set; } public List<string> Offers { get; set; } /* what it said it does on the network, in names a person knows */ public Dictionary<string, string> Doors { get; set; } // Doors: how to talk to it, by kind of talk
+        public Thing() { Open = new List<int>(); Offers = new List<string>(); Doors = new Dictionary<string, string>(); }
         public string Title { get { return Nick ?? Name ?? Model ?? (Brand != null ? Lang.T("Aparelho ") + Brand : Lang.T("Não identificado")); } }
         public string Door(string kind) { string s; return Doors.TryGetValue(kind, out s) ? s : null; }
     }
@@ -94,7 +94,7 @@ namespace BoxBox
     /// The network of the house: who is on it, by what each one says of itself. Only the network of this computer is looked at, at a light pace, and only after the person asks for the first time.
     public sealed class Lan
     {
-        public const string File_ = "rede.json"; public List<Thing> All { get; set; } public string Gate { get; set; } /* the router of the network the person asked to look at */ public int Every { get; set; } /* minutes between looks by itself; 0 never */ public string When { get; set; } public string Cut { get; set; } // Cut: why the last look stopped before the end
+        public const string File_ = "rede.json"; public List<Thing> All { get; set; } public string Gate { get; set; } /* the router of the network the person asked to look at */ public int Every { get; set; } /* minutes between looks by itself; 0 never */ public string When { get; set; } public string Cut { get; set; } public bool Blind { get; set; } /* the person does not want the way measured with the page closed */ public bool Around { get; set; } /* the person asked to see the other Wi-Fis */ // Cut: why the last look stopped before the end
         public Lan() { All = new List<Thing>(); }
         static string folder; internal static void Look(string where) { folder = where; } internal static string Folder { get { return folder; } } static readonly object gate = new object();
         static string At { get { return folder == null ? null : Path.Combine(folder, File_); } }
@@ -105,7 +105,7 @@ namespace BoxBox
         {
             get
             {
-                string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; Lan l = Ai.Js().Deserialize<Lan>(Store.Text(f)); if (l == null || l.All == null) break; l.All.RemoveAll(delegate(Thing t) { return t == null || t.Id == null || !Yard.Home(t.Ip); }); foreach (Thing t in l.All) { if (t.Open == null) t.Open = new List<int>(); if (t.Doors == null) t.Doors = new Dictionary<string, string>(); } return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new Lan();
+                string f = At; for (int i = 0; f != null && i < 4; i++) try { if (!File.Exists(f)) break; Lan l = Ai.Js().Deserialize<Lan>(Store.Text(f)); if (l == null || l.All == null) break; l.All.RemoveAll(delegate(Thing t) { return t == null || t.Id == null || !Yard.Home(t.Ip); }); foreach (Thing t in l.All) { if (t.Open == null) t.Open = new List<int>(); if (t.Offers == null) t.Offers = new List<string>(); if (t.Doors == null) t.Doors = new Dictionary<string, string>(); } return l; } catch (IOException) { Thread.Sleep(30); } catch (UnauthorizedAccessException) { break; } catch (ArgumentException) { break; } catch (InvalidOperationException) { break; } return new Lan();
             }
         }
         /// The window and the program near the clock write the same file, so each one waits for its turn.
@@ -193,7 +193,14 @@ namespace BoxBox
             if (t.Open.Contains(554) || t.Open.Contains(8554)) { t.Doors["rtsp"] = t.Open.Contains(554) ? "554" : "8554"; is_("maybe", Lang.T("Tem aberta a porta ") + t.Doors["rtsp"] + Lang.T(", usada por câmeras. Pode ser uma.")); } if (t.Open.Contains(37777) || t.Open.Contains(34567)) is_("maybe", Lang.T("Tem aberta a porta ") + (t.Open.Contains(37777) ? "37777" : "34567") + Lang.T(", usada por câmeras. Pode ser uma."));
             if (c.Net != null) is_("computer", Lang.T("Respondeu com nome de rede do Windows.")); if (c.Has("_smb") || c.Has("_workstation")) is_("computer", said + Lang.T("de arquivos.")); if (c.Has("_companion-link")) is_("apple", said + Lang.T("dos aparelhos da Apple."));
             if (own == "Amazon") is_("amazon", Lang.T("O endereço físico é da Amazon: Echo, Fire TV ou Kindle.")); else if (own != null && t.Kind == null) t.Proof = Lang.T("Só se sabe a marca, pelo começo do endereço físico."); else if (t.Kind == null) t.Proof = Invented(t.Mac) ? Lang.T("Deve ser um celular ou notebook: os novos escondem a marca.") : Lang.T("Está na rede, mas não disse o que é.");
-            string dig = c.N("_googlecast._tcp"); t.Name = Yard.Clean(c.CameraName ?? c.Plug ?? c.T("_googlecast._tcp fn") ?? c.N("_airplay._tcp") ?? c.N("_amzn-wplay._tcp") ?? c.N("_androidtvremote2._tcp") ?? c.Friendly ?? c.N("_hap._tcp") ?? c.N("_ipp._tcp") ?? c.N("_wled._tcp") ?? c.N("_smb._tcp") ?? c.N("_companion-link._tcp") ?? c.N("_http._tcp") ?? dig ?? c.Net ?? c.Router ?? c.Page); t.Brand = Yard.Clean(c.Maker) ?? own; t.Model = Yard.Clean(c.Model ?? md ?? apple);
+            string dig = c.N("_googlecast._tcp"); t.Name = Yard.Clean(c.CameraName ?? c.Plug ?? c.T("_googlecast._tcp fn") ?? c.N("_airplay._tcp") ?? c.N("_amzn-wplay._tcp") ?? c.N("_androidtvremote2._tcp") ?? c.Friendly ?? c.N("_hap._tcp") ?? c.N("_ipp._tcp") ?? c.N("_wled._tcp") ?? c.N("_smb._tcp") ?? c.N("_companion-link._tcp") ?? c.N("_http._tcp") ?? dig ?? c.Net ?? c.Router ?? c.Page); t.Brand = Yard.Clean(c.Maker) ?? own; t.Model = Yard.Clean(c.Model ?? md ?? apple); t.Offers = Offers_(t, c);
+        }
+
+        /// What it can be used for from here, by what it announced and by the doors that answered.
+        static List<string> Offers_(Thing t, Clues c)
+        {
+            List<string> l = new List<string>(); Action<bool, string> put = delegate(bool has, string name) { if (has && !l.Contains(name)) l.Add(name); }; put(t.Door("onvif") != null, "ONVIF"); put(t.Door("rtsp") != null || c.Has("_rtsp"), "RTSP"); put(c.Has("_googlecast"), "Google Cast"); put(c.Has("_airplay") || c.Has("_raop"), "AirPlay"); put(t.Door("av") != null, "DLNA"); put(c.Has("_spotify-connect"), "Spotify Connect"); put(c.Has("_ipp") || c.Has("_printer"), Lang.T("Impressão")); put(c.Has("_smb"), Lang.T("Arquivos")); put(c.Has("_hap"), "Apple Casa"); put(c.Has("_matter"), "Matter"); put(c.Has("_amzn-alexa"), "Alexa"); put(t.Door("igd") != null, "UPnP"); put(t.Door("tr64") != null, "TR-064");
+            foreach (string[] x in new string[][] { new string[] { "hue", "Philips Hue" }, new string[] { "shelly", "Shelly" }, new string[] { "wled", "WLED" }, new string[] { "tasmota", "Tasmota" }, new string[] { "kasa", "Kasa" }, new string[] { "yeelight", "Yeelight" }, new string[] { "roku", "Roku" } }) put(t.Door(x[0]) != null, x[1]); put(t.Open.Contains(8123), "Home Assistant"); put(t.Open.Contains(80) || t.Open.Contains(443) || t.Open.Contains(8080), Lang.T("Página própria")); return l;
         }
 
         // ---- the look around
@@ -234,7 +241,7 @@ namespace BoxBox
             news = new List<Thing>(); if (Interlocked.CompareExchange(ref busy, 1, 0) != 0) return Lang.T("Já estou olhando a rede."); try
             {
                 Stop = false; Done = 0; if (game()) return Lang.T("Com um jogo aberto eu não olho a rede. Tente quando fechar."); Subnet net = Subnet.Now(); if (net == null) return Lang.T("Não achei uma rede de casa: confira o cabo ou o Wi-Fi."); if (net.Category == 0 && !open) return Public; Air air = new Air(net.Mine); List<Thing> l = Scan(net, air, delegate { return Stop || game(); }, delegate(int p) { Done = Math.Max(Done, p); });
-                if (l == null) { string why = game() ? Lang.T("Parei porque um jogo abriu.") : Lang.T("Parei no meio, como você pediu."); Edit(delegate(Lan w) { w.Cut = why; }); return why; } byte[] m = air.Mac(net.Gate); string router = m == null ? net.Gate.ToString() : Mac_(m); List<Thing> n = news; bool ok = Edit(delegate(Lan w) { n.AddRange(Merge(w, l, router, DateTime.Now)); }); return ok ? null : Lang.T("Não consegui gravar. Tente de novo.");
+                if (l == null) { string why = game() ? Lang.T("Parei porque um jogo abriu.") : Lang.T("Parei no meio, como você pediu."); Edit(delegate(Lan w) { w.Cut = why; }); return why; } byte[] m = air.Mac(net.Gate); string router = m == null ? net.Gate.ToString() : Mac_(m); List<Thing> n = news; bool ok = Edit(delegate(Lan w) { if (w.Gate != router) Nerve.Forget(); /* the story kept was of another network */ n.AddRange(Merge(w, l, router, DateTime.Now)); }); return ok ? null : Lang.T("Não consegui gravar. Tente de novo.");
             }
             finally { busy = 0; }
         }
