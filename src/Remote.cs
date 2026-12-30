@@ -276,7 +276,7 @@ namespace BoxBox
         /// The picture is taken when there is somebody to take it to: there is no queue, and what leaves is always the newest. null: the session is over, or too many requests at once.
         internal byte[] Look(object body, string k)
         {
-            Times time = Int(body, "v") < 2 ? null : new Times { Came = Tenths(), Now = Tenths }; bool film = time != null && Int(body, "h") == 1; int round = Int(body, "k"), which = Int(body, "m"); for (int was; round > (was = Thread.VolatileRead(ref asked)); ) if (Interlocked.CompareExchange(ref asked, round, was) == was) { nudge.Set(); break; } Heard(round, Int(body, "a")); if (Interlocked.Increment(ref looking) > Ahead) { Interlocked.Decrement(ref looking); return null; } try
+            if (!Now(k)) return null; /* one of the page of before says nothing about the count of the new one, not even that it asked */ Times time = Int(body, "v") < 2 ? null : new Times { Came = Tenths(), Now = Tenths }; bool film = time != null && Int(body, "h") == 1; int round = Int(body, "k"), which = Int(body, "m"); for (int was; round > (was = Thread.VolatileRead(ref asked)); ) if (Interlocked.CompareExchange(ref asked, round, was) == was) { nudge.Set(); break; } Heard(round, Int(body, "a")); if (Interlocked.Increment(ref looking) > Ahead) { Interlocked.Decrement(ref looking); return null; } try
             {
                 using (Pixels.Real()) lock (eyes)
                 {

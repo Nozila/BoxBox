@@ -64,7 +64,7 @@ namespace BoxBox
         internal static void Tidy(Cam c)
         {
             string shy = Yard.Shies(c.Ip); bool tells = Tells(c.Stream) || Tells(c.Big) || Tells(c.Shot) || Tells(c.Mjpeg); if (shy == null && !tells) return; Cam kept = Now.Find(c.Id); if (kept == null) return; tells = Tells(kept.Stream) || Tells(kept.Big) || Tells(kept.Shot) || Tells(kept.Mjpeg); if (kept.Shy == shy && !tells) return;
-            if (tells) { string[] k = Secret(c.Id); Cam real = Whole(kept); if (!Secret(c.Id, k[0], k[1], Veil(real))) return; } Edit(delegate(Cams x) { Cam y = x.Find(c.Id); if (y == null) return; y.Shy = shy ?? y.Shy; Veil(y); });
+            if (tells) { string[] k = Secret(c.Id); Cam real = Whole(kept); if (!Secret(c.Id, k[0], k[1], Veil(real))) return; } Edit(delegate(Cams x) { Cam y = x.Find(c.Id); if (y == null) return; y.Shy = shy ?? y.Shy; Veil(y); }); if (tells) try { File.Delete(At + Store.Copy); } catch (IOException) { } catch (UnauthorizedAccessException) { } /* the version of before had the password in plain sight */
         }
         internal static bool Drop(string id) { Secret(id, null, null); return Edit(delegate(Cams c) { c.All.RemoveAll(delegate(Cam x) { return x.Id == id; }); }); }
     }
