@@ -60,17 +60,5 @@ namespace BoxBox
         {
             if (example) return; jumping = key; jumpAt = DateTime.Now; if (!Start(key)) { jumping = null; Fail_(Lang.T("O Windows não conseguiu abrir este jogo. Abra pela loja dele.")); } jumpKey = null; Jump_(last);
         }
-
-        // ---- the page of performance: the same instrument, with the heat of the two chips
-        void HeatSee_(Stats s)
-        {
-            Func<double, double> part = delegate(double t) { return t <= 0 ? -1 : Math.Max(.03, Math.Min(1, (t - 30) / 75)); }; Action<string, double, double, double> say = delegate(string at, double t, double mhz, double w) { Say(at, t > 0 ? Num(t, "0") + "°" : "–"); string more = (mhz > 0 ? Ghz(mhz) : "") + (w > 0 ? (mhz > 0 ? ", " : "") + Num(w, "0") + " W" : ""); Say(at + "Text", more == "" ? Lang.T("Sem leitura") : more); };
-            Get<Duo>("HeatDuo").Set(part(s.CpuTemp), part(s.GpuTemp), s.CpuHot ? "Hot" : "Cpu", s.Near ? "Hot" : "Gpu", config.Thermostat ? (config.Ceiling - 30) / 75.0 : 0); say("HeatLeft", s.CpuTemp, s.CpuMhz, s.CpuWatts); say("HeatRight", s.GpuTemp, s.GpuMhz, s.GpuWatts); AutomationProperties.SetName(Get<Duo>("HeatDuo"), Lang.T("Processador") + ": " + Get<TextBlock>("HeatLeft").Text + ". " + Lang.T("Placa de vídeo") + ": " + Get<TextBlock>("HeatRight").Text + ".");
-        }
-        /// What the chosen step of each scale does, and how the fans are now.
-        void Notes_(Stats s)
-        {
-            string fans = s.FanCpu > 0 ? Num(s.FanCpu, "#,0") + (s.FanGpu > 0 ? Lang.T(" e ") + Num(s.FanGpu, "#,0") : "") + " rpm" : s.FanCpu == 0 ? Lang.T("paradas agora") : ""; Say("FanText", Up_(fans)); /* only what is measured: what each choice does is written in it */
-        }
     }
 }

@@ -10129,3 +10129,9 @@ A janela da frente é protegida, então fui direto ao que o pedido precisa.	The 
 Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
+Menos ruído, menos força	Less noise, less power
+Poupa a bateria	Saves battery
+Para vídeo e uso leve	For video and light use
+Toda a força, mais ruído	Full power, more noise
+O notebook decide	The laptop decides
+Máximo só com um jogo aberto	Max only with a game open
