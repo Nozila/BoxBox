@@ -8743,7 +8743,6 @@ Ver a lista	See the list
 Coloque um jogo na lista de desejos da GOG e ele aparece aqui com o preço.	Put a game on your GOG wish list and it shows up here with its price.
 Perguntando à GOG.	Asking GOG.
 A da Epic fica de fora: ela só abre com a sua conta conectada, e o Box Box não pede a sua senha.	Epic's is left out: it only opens with your account signed in, and Box Box doesn't ask for your password.
-Acompanhei {0} deste jogo, mas sem o FPS: nas partidas medidas ele não informou os quadros ao Windows, o que é comum em jogo online com anti-cheat. Temperatura, clock e uso eu medi. Sem FPS eu não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	I followed {0} of this game, but without FPS: in the matches measured it didn't report its frames to Windows, which is common in online games with anti-cheat. I did measure temperature, clock and usage. Without FPS I don't recommend settings. To measure, play 5 minutes of the campaign or of the game's own performance test, if it has one.
 O processador segura o jogo em {0} do tempo, com {1} FPS para uma meta de {2}. Esta opção é trabalho dele: um nível abaixo sobra processador para o jogo, sem tirar força dele. Grave um teste antes e outro depois.	The processor holds the game back {0} of the time, with {1} FPS for a goal of {2}. This option is the processor's work: one level lower leaves more processor for the game, without taking away any of its power. Record a test before and another after.
 Feitas	Done
 Mover	Move
@@ -9497,8 +9496,6 @@ Distância e quantidade de personagens pesam nele. Resolução, quase nada.	View
 Esta partida não guardou os quadros.	This session has no frame record.
 Este jogo não deixa contar os quadros	This game doesn't let me count frames
 Jogando há {0}	Playing for {0}
-Limite da placa	Limited by the card
-Limite do processador	Limited by the CPU
 Livres de {0} GB	Free of {0} GB
 Medindo	Measuring
 O jogo rende menos assim	Games run slower like this
@@ -9509,7 +9506,7 @@ Preciso de pelo menos um minuto de jogo medido.	I need at least one measured min
 Processador e placa se revezaram.	The processor and the card took turns.
 Resolução, sombras e efeitos pesam nela.	Resolution, shadows and effects weigh on it.
 Sem engasgos	No stutters
-Ventoinha a {0}	Fan at {0}
+Ventoinha a {0} rpm	Fan at {0} rpm
 Ventoinha parada	Fan stopped
 paradas agora	stopped now
 falta 1 partida para comparar o processador	1 more session to compare the processor
@@ -9559,14 +9556,8 @@ O que eu guardo para você?	What should I keep for you?
 Leio o arquivo outra vez agora.	I read the file again now.
 Que horas são em Tóquio?	What time is it in Tokyo?
 Acompanhadas aqui	Followed here
-Processador, pico de {0}°	Processor, peak {0}°
-Placa, pico de {0}°	Graphics card, peak {0}°
-GHz no processador	GHz on the processor
- min com leitura	 min of readings
 O processador ficou no teto de calor em {0} do tempo	The processor sat at its heat ceiling {0} of the time
 Nesses momentos a placa tinha folga. Sem o FPS não dá para dizer quanto isso custou.	The card had room to spare then. Without the FPS there is no telling how much it cost.
-A placa ficou cheia em {0} do tempo	The card was full {0} of the time
-Ela trabalhou a 95% ou mais. Sem o FPS não dá para dizer quanto isso custou.	It ran at 95% or more. Without the FPS there is no telling how much it cost.
 Este jogo não informou o FPS ao Windows	This game did not report its FPS to Windows
 Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver. É comum em jogo online com anti-cheat.	To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one. It's common in online games with anti-cheat.
 Ainda não acompanhei nenhuma partida dele aqui. As horas acima vêm da loja.	I haven't followed a match of it here yet. The hours above come from the store.
@@ -9591,12 +9582,6 @@ Placa segurou	Card held it
 Processador, em média	Processor, on average
 Placa, em média	Card, on average
 É comum em jogo online com anti-cheat. O calor eu medi.	That's common in online games with anti-cheat. I did measure the heat.
-, em média	, on average
-. Pico de {0}°	. Peak {0}°
-Medidos, de {0} acompanhadas	Measured, out of {0} followed
-Medidas	Measured
-Uso da placa, em média	Card use, on average
-Memória de vídeo, no pico	Video memory, at its peak
 A placa passou de 95% de uso em {0} do tempo	The card went over 95% use {0} of the time
 Nesses momentos ela estava no máximo. Sem o FPS não dá para dizer quanto isso custou.	It was at its limit then. Without the FPS there is no telling how much it cost.
  com leitura	 of readings
@@ -9608,3 +9593,11 @@ Para a casa	For the house
 Para o bolso	For your wallet
 Quanto gastei este mês?	How much did I spend this month?
 Conte do seu jeito	Say it your way
+Acompanhei {0} deste jogo sem o FPS, e sem ele não recomendo ajuste. Para medir, jogue 5 minutos da campanha ou do teste de desempenho do próprio jogo, se ele tiver.	I followed {0} of this game without the FPS, and without it I don't recommend settings. To measure, play 5 minutes of the campaign or of the game's own benchmark, if it has one.
+Em média, pico de {0}°	On average, peak {0}°
+Em média	On average
+De medição	Measured
+Em {0} de jogo aqui	In {0} played here
+No pico	At its peak
+Minhas receitas	My recipes
+Paguei 120 de internet	Paid 120 for internet

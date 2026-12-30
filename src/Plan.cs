@@ -60,9 +60,9 @@ namespace BoxBox
         static string[][] Watched_(Watched s, int played)
         {
             List<string[]> l = new List<string[]>(); if (s == null) { l.Add(new string[] { Long(played), Lang.T("Acompanhadas aqui") }); return l.ToArray(); }
-            int read = (int)(s.Minutes * 60); Func<string, double, double, string> top = delegate(string name, double mean, double most) { return name + Lang.T(", em média") + (most - mean >= 1.5 ? string.Format(Lang.T(". Pico de {0}°"), Num(most, "0")) : ""); }; /* how long every number beside it was read for; the mean and the peak only when they are two different numbers */
-            l.Add(new string[] { Long(read), read < played * .9 ? string.Format(Lang.T("Medidos, de {0} acompanhadas"), Long(played)) : Lang.T("Medidas") }); if (s.CpuTemp > 0) l.Add(new string[] { Num(s.CpuTemp, "0") + "°", top(Lang.T("Processador"), s.CpuTemp, s.CpuTop) }); if (s.GpuTemp > 0) l.Add(new string[] { Num(s.GpuTemp, "0") + "°", top(Lang.T("Placa"), s.GpuTemp, s.GpuTop) });
-            if (s.GpuUse > 0) l.Add(new string[] { Num(s.GpuUse, "0") + "%", Lang.T("Uso da placa, em média") }); if (s.Video > 0) l.Add(new string[] { Num(s.Video, "0.0") + " GB", Lang.T("Memória de vídeo, no pico") }); return l.ToArray();
+            int read = (int)(s.Minutes * 60); Func<string, double, double, string> top = delegate(string name, double mean, double most) { return name + "\n" + (most - mean >= 1.5 ? string.Format(Lang.T("Em média, pico de {0}°"), Num(most, "0")) : Lang.T("Em média")); }; /* how long every number beside it was read for; the mean and the peak only when they are two different numbers */
+            l.Add(new string[] { Long(read), read < played * .9 ? Lang.T("De medição") + "\n" + string.Format(Lang.T("Em {0} de jogo aqui"), Long(played)) : Lang.T("De medição") }); if (s.CpuTemp > 0) l.Add(new string[] { Num(s.CpuTemp, "0") + "°", top(Lang.T("Processador"), s.CpuTemp, s.CpuTop) }); if (s.GpuTemp > 0) l.Add(new string[] { Num(s.GpuTemp, "0") + "°", top(Lang.T("Placa"), s.GpuTemp, s.GpuTop) });
+            if (s.GpuUse > 0) l.Add(new string[] { Num(s.GpuUse, "0") + "%", Lang.T("Uso da placa") + "\n" + Lang.T("Em média") }); if (s.Video > 0) l.Add(new string[] { Num(s.Video, "0.0") + " GB", Lang.T("Memória de vídeo") + "\n" + Lang.T("No pico") }); return l.ToArray();
         }
         /// What can be said without the frames, and how to get them.
         static List<Finding> Mute_(Watched s)
