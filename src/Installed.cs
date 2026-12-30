@@ -138,6 +138,9 @@ namespace BoxBox
             troubles = bad;
         }
         internal bool faked; string troubleFile; string[] troubles = new string[0];
+        /// It was on the screen and the person moved on: that is having seen it. A window hidden by a new error does not count, or its report would go away unseen.
+        bool troubleRead;
+        void TroubleLeft_() { if (troubleRead && Window.IsVisible) { troubleRead = false; Seen(); } }
         void Seen()
         {
             if (example) return; try { string crash = Path.Combine(Folder, "erro-da-janela.txt"); if (File.Exists(crash)) { string old = Path.Combine(Folder, "erro-da-janela-visto.txt"); File.Copy(crash, old, true); File.Delete(crash); } else foreach (string b in troubles) { File.Copy(b, b + "-visto", true); File.Delete(b); } } catch (IOException) { } catch (UnauthorizedAccessException) { } Trouble();
@@ -145,7 +148,7 @@ namespace BoxBox
         void WireBlanks()
         {
             WireHours();            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
-            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Get<Button>("TroubleDone").Click += delegate { Seen(); }; Blanks(); Trouble();
+            Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Window.Closing += delegate { if (page == "now") TroubleLeft_(); }; Blanks(); Trouble();
         }
         /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.
         public static Window Oops(string error, Action again)

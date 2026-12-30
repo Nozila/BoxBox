@@ -192,7 +192,7 @@ namespace BoxBox
         void Page(string to)
         {
             to = Known(to); string left = page; bool moved = page != to; page = to; if (moved) Glide.Arriving(); string tab = TabOf(to); stayed[tab] = to; loading = true; loading = false; Marks_(); if (moved) { dayReply = dayAsked = null; shownTalk = null; mindNote = null; mindEdit = null; if (to == "talk") TalkHome(false); }
-            foreach (string p in Names) Named(p).Visibility = If(p == to); numbers = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud" || to == "reels"; Reads_(); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; Tucks_(); Sought_(); if (moved) Refresh_(); if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
+            foreach (string p in Names) Named(p).Visibility = If(p == to); numbers = Live(to) && to != "day" && to != "tasks" && to != "mind" || to == "hud" || to == "reels"; Reads_(); tick = 0; Show(); ShowStats(link.Stats); ShowBook(); Scenery(moved); Slide(moved); Live(Window.IsActive); told = -1; Tucks_(); Sought_(); if (moved && left == "now") TroubleLeft_(); if (moved) Refresh_(); if (moved && to == "talk" && Window.IsActive) Window.Dispatcher.BeginInvoke(new Action(delegate { Get<TextBox>("Ask").Focus(); }), System.Windows.Threading.DispatcherPriority.Input);
             if (!moved || !Moves) return;
             Glide.Enter(Named(to), Side_(left, to));
         }
