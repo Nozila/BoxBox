@@ -25,7 +25,7 @@ namespace BoxBox
         /// The plan with as much detail as fits in the number of lines a person has the patience to watch.
         internal static Easel Plan(Bitmap picture) { return Plan(picture, Color.Empty, false); }
         /// key: the color that stands for what must not be touched. covered: the sheet is not white, so white has to be painted too.
-        internal static Easel Plan(Bitmap picture, Color key, bool covered) { Easel e = null; int[][] tries = { new int[] { 32, 8 }, new int[] { 18, 14 }, new int[] { 12, 24 }, new int[] { 8, 0 } }; foreach (int[] t in tries) { e = new Easel(); e.Make(picture, t[0], t[1], key, covered); if (e.Count <= Most && e.Full <= Most * 3 / 2) break; } return e; }
+        internal static Easel Plan(Bitmap picture, Color key, bool covered) { Easel e = null; int[][] tries = { new int[] { 38, 8 }, new int[] { 18, 14 }, new int[] { 12, 24 }, new int[] { 8, 0 } }; foreach (int[] t in tries) { e = new Easel(); e.Make(picture, t[0], t[1], key, covered); if (e.Count <= Most && e.Full <= Most * 3 / 2) break; } return e; }
         byte[] label; Color[] ink; int[] made, core; /* core: the same as made, but only where the color is certain, in the middle of each line: the edge of a brush is soft, and a bucket goes through what is soft */ bool pours;
         void Make(Bitmap from, int colors, int thin, Color key, bool covered)
         {
