@@ -533,13 +533,13 @@ namespace BoxBox
         /// Reading the graphics chip wakes it, so it stops only after two minutes far from the limit.
         internal static bool Stays(bool was, bool hot, double cool) { return hot || was && cool < 120; }
         bool careful, fell; DateTime askedFell; internal bool IsCareful { get { return careful; } }
-        /// With no game open, a chip that already fell on this computer works at the clock of the stability mode while the AI uses it. In a game, who decides is the game.
+        /// With no game open, a chip that already fell on this computer works at the clock of the stability mode while the AI uses it. In a game, who decides is the game. The clock comes back like after one: only with the card at rest.
         internal void Brake(bool ai, DateTime now)
         {
             if (yielded) { if (careful && !ai) { careful = false; due = gameId == 0; calm = -1; } else if (careful) Hold_(); return; }
             bool tuning = Tuning != null && Tuning(); if (ai && Math.Abs((now - askedFell).TotalMinutes) >= 5) { askedFell = now; fell = Motor.Fallen(folder, now); }
             if (ai && fell && gameId == 0 && !tuning && control.Ready) { careful = true; control.More(0, 0); control.Want(0, GpuLimits.Steady, 0); if (control.Error != 0) problem = Lang.T("O driver da NVIDIA recusou o ajuste (código ") + control.Error + Lang.T("). A placa está no original."); return; }
-            if (!careful) return; careful = false; if (gameId == 0 && !tuning) { if (Presence_.Crowd()) { due = true; calm = -1; } else control.Release(); }
+            if (!careful) return; careful = false; if (gameId == 0 && !tuning) { due = true; calm = -1; }
         }
         /// The choices of the person for the processor, only with a game open. Sent when they change, never again and again.
         void Choose() { if (Choices == null || refusedCpu != null && refusedCpu == Wanted.Sign()) return; CpuSetup c = Wanted; if (Choices.Set(c)) { refusedCpu = null; if (session != null) session.CpuSign = session.CpuSign == null || session.CpuSign == c.Sign() ? c.Sign() : "misto"; } else { refusedCpu = c.Sign(); problem = Lang.T("O Windows não aceitou os ajustes do processador. Ficou tudo como estava."); } }

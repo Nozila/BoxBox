@@ -4267,6 +4267,8 @@ A IA está na placa de vídeo	The AI is on the graphics card
 É o mais rápido. Se a placa cair com a IA ligada, ela passa sozinha para o processador.	This is the fastest. If the card crashes with the AI on, it moves to the processor on its own.
 A placa caiu com a IA ligada em 	The card crashed with the AI on, on 
 . No processador a IA responde mais devagar e não encosta na placa.	. On the processor the AI answers more slowly and doesn't touch the card.
+A placa já caiu neste computador, e sem a permissão do Windows não consigo limitar o clock dela enquanto a IA trabalha. No processador é mais devagar e mais seguro.	The card has already crashed on this computer, and without permission from Windows I can't limit its clock while the AI works. The processor is slower and safer.
+A placa já caiu neste computador, e desta vez o limite de clock não respondeu ou havia um jogo aberto. Por segurança a IA ficou no processador, e tenta a placa de novo quando reabrir.	The card has already crashed on this computer, and this time the clock limit didn't respond or a game was open. To be safe, the AI stayed on the processor, and it will try the card again when it reopens.
 Foi você que escolheu. Ela responde mais devagar e não encosta na placa.	You chose this. It answers more slowly and doesn't touch the card.
  Por isso a IA passou para o processador. Dá para voltar em Ajustes, Voz e IA.	 That's why the AI moved to the processor. You can go back in Settings, Voice and AI.
 Estudando como desenhar 	Studying how to draw 
