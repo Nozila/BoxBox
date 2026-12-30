@@ -27,6 +27,8 @@ namespace BoxBox
         internal static bool Fits(double v, double from, double to) { return v >= from && v <= to; }
         /// Watts that the card can really use. A card that is waking up has answered 590 W here, and it takes 85: one such reading between two good ones is left out, and so is anything far above its own limit (0: not known).
         internal static double Sane(double[] past, double v, double limit) { if (!Fits(v, 0, limit > 0 ? limit * 2 : 1000)) return -1; double a = past[0], b = past[1]; past[0] = b; past[1] = v; return b < 0 ? v : a < 0 ? Math.Min(b, v) : Math.Max(Math.Min(a, b), Math.Min(Math.Max(a, b), v)); }
+        /// The limit of the card in watts. In a laptop the driver does not tell the one that can be set, only the one in force and the largest it takes. 0: nobody knows.
+        internal static double Ceiling(uint inForce, uint set, uint most) { uint v = Math.Max(inForce, Math.Max(set, most)); return v < 5000 || v > 1000000 ? 0 : v / 1000.0; }
         /// Loaded only from the folder of Windows, where the driver leaves it, so a file with the same name next to a game is never picked up.
         [DllImport("kernel32", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr LoadLibraryEx(string name, IntPtr none, uint flags); [DllImport("kernel32", CharSet = CharSet.Ansi, ExactSpelling = true)] static extern IntPtr GetProcAddress(IntPtr m, string name); [DllImport("kernel32")] static extern bool FreeLibrary(IntPtr m);
         internal static IntPtr Load(string name) { return LoadLibraryEx(name, IntPtr.Zero, 0x800); } internal static void Free(IntPtr m) { if (m != IntPtr.Zero) FreeLibrary(m); }
