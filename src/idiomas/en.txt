@@ -7679,7 +7679,6 @@ Quando ela parar, o pedido para junto e diz o motivo. Ponha outra abaixo para as
 Chamar de volta agora: 	Call back now: 
 Subir na fila: 	Move up in the queue: 
 Descer na fila: 	Move down in the queue: 
-Teto e permissões: 	Ceiling and permissions: 
 Tirar da fila: 	Remove from the queue: 
 Seu teto: 	Your ceiling: 
  por dia, 	 per day, 
@@ -8315,3 +8314,14 @@ foi a que melhor usou o computador no nosso teste, entre as que cabem.	it used t
 Este arquivo não vem da conta de quem fez o modelo. Não baixei.	This file does not come from the account of who made the model. I did not download it.
 , a recomendada para o seu computador	, the one recommended for your computer
 Baixar e usar	Download and use
+Boa para começar: tem chave gratuita, e é a única com busca na web e voz natural. Nem tão boa para usar o dia todo de graça: a chave gratuita tem limite por dia.	Good to begin with: it has a free key, and is the only one with web search and a natural voice. Not so good for free use all day: the free key has a daily limit.
+Boa para o que é particular e para quando falta internet. Nem tão boa em placa com pouca memória, onde fica lenta, nem durante um jogo.	Good for what is private and for when there is no internet. Not so good on a card with little memory, where it gets slow, nor during a game.
+Boa para trocar de modelo sem criar outra conta: é o serviço que informa o preço de cada resposta. Nem tão boa para quem não quer pagar por uso.	Good for changing models without making another account: it is the service that tells the price of each answer. Not so good for who does not want to pay per use.
+Boa para quem já tem crédito na API da OpenAI. A assinatura do ChatGPT não vale aqui.	Good for who already has credit in the OpenAI API. The ChatGPT subscription does not count here.
+Boa para respostas rápidas. Nem tão boa para conversas longas na conta gratuita, que tem limite por minuto.	Good for fast answers. Not so good for long conversations on the free account, which has a limit per minute.
+Boa para comparar modelos feitos para agentes com uma chave só. Nem tão boa para quem não quer pagar por uso.	Good for comparing models made for agents with a single key. Not so good for who does not want to pay per use.
+Boa para quem já assina. É feita para agentes de programação: confira nas regras deles se o seu uso cabe.	Good for who already subscribes. It is made for coding agents: check in their rules whether your use fits.
+Boa para quem já tem modelos nele. Nem tão boa durante um jogo: o Box Box não consegue tirar ele da placa.	Good for who already has models in it. Not so good during a game: Box Box cannot take it off the card.
+Boa para um serviço seu ou da sua empresa. O Box Box não conhece os limites nem o preço dele.	Good for a service of yours or of your company. Box Box does not know its limits or its price.
+Usando o computador, a ordem automática terminou 85 de 100 pedidos no nosso teste, em telas de exemplo, e em 2 disse que terminou sem ter terminado.	Using the computer, the automatic order finished 85 of 100 requests in our test, on example screens, and in 2 it said it had finished without having.
+Para que serve, teto e permissões: 	What it is for, ceiling and permissions: 

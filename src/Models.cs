@@ -25,6 +25,25 @@ namespace BoxBox
             new Maker("ollama", Lang.T("Ollama, neste computador"), "http://localhost:11434/v1/", null, true, Lang.T("Nada sai do computador. Usa a placa de vídeo enquanto responde.")),
             new Maker("lmstudio", Lang.T("LM Studio, neste computador"), "http://localhost:1234/v1/", null, true, Lang.T("Nada sai do computador. Ligue o servidor local no LM Studio.")),
             new Maker("other", Lang.T("Outro endereço"), "", null, false, Lang.T("Qualquer serviço que fale o formato da OpenAI.")) };
+        /// What each one is good for and what it is not, in facts that can be checked: how it charges, what goes with it, what it lacks here. A number only where it was measured.
+        static readonly Dictionary<string, string> Uses = new Dictionary<string, string> {
+            { "gemini", Lang.T("Boa para começar: tem chave gratuita, e é a única com busca na web e voz natural. Nem tão boa para usar o dia todo de graça: a chave gratuita tem limite por dia.") },
+            { Motor.Id, Lang.T("Boa para o que é particular e para quando falta internet. Nem tão boa em placa com pouca memória, onde fica lenta, nem durante um jogo.") },
+            { "openrouter", Lang.T("Boa para trocar de modelo sem criar outra conta: é o serviço que informa o preço de cada resposta. Nem tão boa para quem não quer pagar por uso.") },
+            { "openai", Lang.T("Boa para quem já tem crédito na API da OpenAI. A assinatura do ChatGPT não vale aqui.") },
+            { "groq", Lang.T("Boa para respostas rápidas. Nem tão boa para conversas longas na conta gratuita, que tem limite por minuto.") },
+            { "opencode", Lang.T("Boa para comparar modelos feitos para agentes com uma chave só. Nem tão boa para quem não quer pagar por uso.") },
+            { "opencode-go", Lang.T("Boa para quem já assina. É feita para agentes de programação: confira nas regras deles se o seu uso cabe.") },
+            { "ollama", Lang.T("Boa para quem já tem modelos nele. Nem tão boa durante um jogo: o Box Box não consegue tirar ele da placa.") },
+            { "lmstudio", Lang.T("Boa para quem já tem modelos nele. Nem tão boa durante um jogo: o Box Box não consegue tirar ele da placa.") },
+            { "other", Lang.T("Boa para um serviço seu ou da sua empresa. O Box Box não conhece os limites nem o preço dele.") } };
+        [ScriptIgnore] public string Suits { get { return Uses[Id]; } }
+        /// How one place of the line did in our test. The program only has the measure of the automatic order of Gemini and of some models of this computer.
+        internal static string Tested(Place x)
+        {
+            if (x.Maker == Motor.Id) { Gguf g = Array.Find(Gguf.Shelf_, delegate(Gguf y) { return y.Id == x.Model; }); return g == null ? Lang.T("Ainda não testado usando o computador.") : g.Worth; }
+            return x.Maker == "gemini" && x.Model == null ? Lang.T("Usando o computador, a ordem automática terminou 85 de 100 pedidos no nosso teste, em telas de exemplo, e em 2 disse que terminou sem ter terminado.") : Lang.T("Ainda não testado usando o computador.");
+        }
         public static Maker Get(string id) { return Array.Find(All, delegate(Maker m) { return m.Id == id; }) ?? All[0]; }
     }
 
