@@ -26,6 +26,7 @@ namespace BoxBox
             finally { Midst.Leaving = false; Wipe(dir); }
             Table("tarefa cortada que pode ser refeita sozinha", new string[] { "Me diz o tempo|sim", "Resume as notícias|sim", "Organiza os downloads|não", "Me diz o tempo e manda para a Ana|não", "Abre o YouTube|não", "Apaga o teclado|não" }, delegate(string x) { return Midst.Harmless(x) ? "sim" : "não"; });
             Diary e = new Diary(); DateTime t = new DateTime(2026, 12, 26, 8, 0, 1); foreach (string x in new string[] { "Me diz o tempo", "Organiza os downloads" }) e.Chores.Add(new Chore { Id = x, Text = x, Days = 127, At = 480, Next = "2026-12-27 08:00:00", Began = Store.Stamp(t) }); Chore.Wake(e, t.AddMinutes(3)); Check("ao reabrir, a que só consulta é refeita e a que mexe em algo espera a pessoa", e.Chores[0].Missed == null && Store.Time(e.Chores[0].Next) == t.AddMinutes(3) && e.Chores[1].Missed != null && e.Chores[1].Result.StartsWith("Parou no meio"));
+            Company game = new Company(); game.Game = true; Nudge urgent = new Nudge { Key = "bateria 1", Rank = 3, Text = "x" }; List<Nudge> one = new List<Nudge> { urgent }; Check("com jogo aberto e de madrugada, nem o urgente puxa assunto", Senses.Choose(one, new Diary(), game, t) == null && Senses.Choose(one, new Diary(), new Company(), t.Date.AddHours(3)) == null && Senses.Choose(one, new Diary(), new Company(), t) == urgent);
         }
     }
 }
