@@ -148,7 +148,7 @@ namespace BoxBox
         /// Does it. busy: a game is open, and whatever needs the screen waits for it to close.
         public Outcome Run(Around a, bool busy)
         {
-            Outcome o = new Outcome(); Last = Store.Stamp(a.Now); a.Alone = true; bool ends = false, first = Wait == 0; if (Once != null) On = true; try
+            Outcome o = new Outcome(); Last = Store.Stamp(a.Now); a.Alone = a.Lent = true; bool ends = false, first = Wait == 0; if (Once != null) On = true; try
             {
                 string todo = Text; if (Eye != null) { string got = Pending; if (got == null) { got = Waits ? News : Peek(out ends); Fails = Wait = 0; } else { string[] eye = Eye.Split('|'); ends = eye[0] == "rate" || eye[0] == "page" && eye[2] != ""; } if (string.IsNullOrEmpty(Then) || got == null) { if (ends || One && got != null) On = false; if (Waits) Pending = null; o.Say = got == null || !Waits ? got : got + "."; if (Waits) Result = o.Say; return o; } Pending = got; /* it happened: from here on it is not looked for again until it is answered */ todo = Then; } string say = Reminder(todo); DateTime at = Store.Time(Took); if (say != null && Eye == null && first && !Often && at != DateTime.MinValue && (a.Now - at).TotalMinutes >= 2) say += Lang.T(" Era ") + Clock.When(at, a.Now) + "."; if (say == null)
                 {

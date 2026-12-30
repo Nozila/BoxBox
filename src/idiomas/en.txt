@@ -9425,3 +9425,4 @@ Estes preços já têm horas. Veja a leva de novo.	These prices are hours old. L
 A regra não anuncia de novo por 30 dias.	The rule will not list it again for 30 days.
 A regra mudou depois desta leva. Veja os preços de novo.	The rule changed after this load. Look at the prices again.
 A conta aberta na Steam não é mais a mesma. Não mudei nada.	The account open in Steam is not the same any more. I changed nothing.
+Só você pode me contar isso, numa conversa.	Only you can tell me that, in a conversation.
