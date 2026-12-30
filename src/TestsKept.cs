@@ -9,6 +9,18 @@ namespace BoxBox
     {
         /// Fails until it is told to stop: for how long it waits before trying again.
         sealed class Deaf_ : Courier { internal int Tried, Cut; internal double Told; internal string At; internal Deaf_(Mail m) : base(new Phone { Id = "surdo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { Interlocked.Increment(ref Tried); if (At != null) { Rest("GET", At, null, null, 60000, true); return; } throw new PhoneError(0, "caiu", Told, false); } protected override void Post(Slip s) { } public override void Check() { } }
+        /// Says what it was told to say, for as many times as asked, and keeps what went.
+        sealed class Mute_ : Courier { internal int Code, Times, Tried; internal bool Torn; internal readonly List<string> Went = new List<string>(); internal Mute_(Mail m) : base(new Phone { Id = "mudo", On = true, To = "1", User = "1" }, m) { } protected override void Run() { } public override void Check() { } protected override void Post(Slip s) { string t = s.Text; s.Part(delegate { Tried++; if (Torn && t == "rasgada") throw new IOException("x"); if (Times > 0 && !s.Notice) { Times--; throw new PhoneError(Code, "x", 0, false); } lock (Went) Went.Add(t); }); } }
+        static void Long_T()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-longe-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<int, double> gap = Courier.Gap; Mail m = null; Mute_ c = null; try
+            {
+                Doubts.Look(dir); Courier.Gap = delegate { return .01; }; m = new Mail(delegate { return new Around(); }, delegate { return false; }, delegate { return false; }); c = new Mute_(m) { Code = 0, Times = 30 }; Mute_ d = c; Func<int> n = delegate { lock (d.Went) return d.Went.Count; }; c.Say(new Slip { Text = "Beber água", At = DateTime.Now.AddMinutes(-20) }); Check("muito tempo sem internet: a mensagem não some, e a hora dela aparece uma vez", Soon_(delegate { return n() == 1; }, 8000) && d.Tried == 31 && d.Went[0].EndsWith("Beber água") && d.Went[0].Split('(').Length == 2);
+                c.Code = 500; c.Times = 9; c.Say(new Slip { Text = "recusada" }); c.Say(new Slip { Text = "seguinte" }); Check("recusada muitas vezes: não segura as outras, e ele diz que não foi", Soon_(delegate { return n() == 3; }, 8000) && d.Went.Contains("seguinte") && d.Went.Exists(delegate(string s) { return s.Contains("Não consegui mandar"); }) && !d.Went.Contains("recusada")); Check("e ela ainda pode ir", c.Resend("manda de novo") && Soon_(delegate { return n() == 4; }, 5000) && d.Went[3] == "recusada" && !c.Resend("manda de novo"));
+                c.Torn = true; c.Say(new Slip { Text = "rasgada" }); c.Say(new Slip { Text = "depois" }); Check("arquivo que não abre não derruba o programa nem a fila", Soon_(delegate { return n() == 6; }, 5000) && d.Went.Contains("depois"));
+            }
+            finally { Courier.Gap = gap; if (c != null) c.Dispose(); if (m != null) m.Dispose(); Wipe(dir); }
+        }
         static bool Soon_(Func<bool> yes, int ms) { for (int i = 0; i < ms / 20; i++) { if (yes()) return true; Thread.Sleep(20); } return yes(); }
         /// Sleeping, waking, and another user of Windows.
         static void Woke_T()
