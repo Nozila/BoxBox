@@ -1583,6 +1583,13 @@ nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Títul
 nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título" => apareceu: “Rascunho apagado”	Editor|campo:Título|botão:Fechar
 nada	parte esquecida	muda o título	clicar "Título"	Editor|campo:Título|botão:Fechar
 nada	parte esquecida	muda o título para Horta e apaga o rascunho	clicar "Título"	Editor|campo:Título|botão:Fechar|texto:Rascunho de ontem
+# o que a IA diz no fim: “já estava” responde pela parte em que ninguém mexeu, e dizer que fez não é ter feito
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Mudei o título, e o modo noturno já estava ligado.
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Troquei o título. O resto já estava assim.
+nada	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Title changed; night mode was already on.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	O título já estava certo.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Feito.
+liga o modo noturno	parte esquecida	coloca Horta no título e liga o modo noturno	clicar "Título"	Editor|campo:Título|botão:Fechar	Mudei o título e liguei o modo noturno.
 # o caminho mais curto: a barra do navegador, a tela do ajuste e a busca de um site
 https://exemplo.com/horta	para onde a barra vai	exemplo.com/horta
 https://exemplo.com/a?b=1	para onde a barra vai	https://exemplo.com/a?b=1

@@ -1987,8 +1987,8 @@ impl<'a> Agent<'a> {
     /// It says that it is done.
     fn ready(&mut self, mind: &dyn Mind, t: &mut Thinking, page: &Page, s: Line, a: &mut Answered) -> Result<Next, Halt> {
         let (request, asking) = (self.request.clone(), asks(&self.request));
-        let open = parts::left(&request, &self.done, &self.told, &self.look.sight, s.text.as_deref().unwrap_or(""));
-        if let Some(part) = open.filter(|p| self.peeked.insert(format!("parte {p}"))) {
+        let (open, said) = (parts::left(&request, &self.done, &self.told, &self.look.sight), s.text.as_deref().unwrap_or(""));
+        if let Some(part) = open.filter(|p| !parts::was(&request, p, said) && self.peeked.insert(format!("parte {p}"))) {
             return Ok(self.wait(t, format!("quis terminar -> nada do que foi feito nem da tela fala desta parte do pedido: “{}”", short(&part, 80))));
         }
         let mut text = s.text.filter(|t| !asking || !hollow(t)).unwrap_or_default();

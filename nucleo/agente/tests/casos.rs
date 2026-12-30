@@ -425,7 +425,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let l: Vec<String> = s(1).split('|').map(str::to_owned).collect();
             let done: Vec<steps::Line> = l.iter().filter_map(|x| steps::Line::parse(x.split(" => ").next()?)).collect();
             let done: Vec<steps::Line> = done.into_iter().map(|x| steps::Line { id: None, ..x }).collect();
-            parts::left(s(0), &done, &l, &screen(2), "")
+            parts::left(s(0), &done, &l, &screen(2)).filter(|p| !parts::was(s(0), p, s(3)))
         }
         "para onde a barra vai" => direct::goes(s(0)),
         "aba própria" => {

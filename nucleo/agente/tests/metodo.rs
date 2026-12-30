@@ -125,6 +125,14 @@ fn the_part_that_nobody_touched_is_told() {
 }
 
 #[test]
+fn a_part_that_was_already_so_is_not_pushed() {
+    let screen = Fake::new(vec![window("app.exe", "Editor", &["campo:Título", "botão:Fechar", "texto:a", "texto:b"])]);
+    let says = ["escrever 1 \"Título\" | Horta", "pronto Mudei o título, e o modo noturno já estava ligado."];
+    let (_, heard) = turns(screen, "coloca Horta no título e liga o modo noturno", &says);
+    assert!(!heard.iter().any(|h| h.contains("fala desta parte do pedido")), "{heard:?}");
+}
+
+#[test]
 fn it_waits_for_the_page_and_not_for_ever() {
     // This one never finishes coming: it is thought about as it is, after a while.
     let screen = Fake::new(vec![window("app.exe", "Horta", &["texto:Carregando", "texto:a", "texto:b", "texto:c"])]);
