@@ -8982,3 +8982,22 @@ O disco não acompanhou a gravação.	The disk did not keep up with the recordin
 Falta uma parte do programa para gravar esta tela.	A part of the program is missing to record this screen.
 Menos de {0}% dos quadros do jogo, medido com a repetição ligada.	Less than {0}% of the game's frames, measured with the replay on.
 Entre {0}% e {1}% dos quadros do jogo, medido com a repetição ligada.	Between {0}% and {1}% of the game's frames, measured with the replay on.
+Não consegui voltar para o pincel.	I couldn't go back to the brush.
+Não entendi em que parte do desenho mexer. Diga o nome dela.	I didn't understand which part of the drawing to change. Say its name.
+Tem mais de uma coisa com esse nome no desenho: 	There is more than one thing with that name in the drawing: 
+Diga qual: a da esquerda, a da direita, a maior, ou todas.	Say which one: the one on the left, the one on the right, the biggest, or all of them.
+Não achei isso no desenho que está na folha: 	I didn't find that in the drawing on the page: 
+O que eu tenho nele: 	What I have in it: 
+Não mexi em nada.	I changed nothing.
+Não entendi para onde levar.	I didn't understand where to move it.
+Isso já está nesse canto do desenho, então não mexi em nada.	That is already in that corner of the drawing, so I changed nothing.
+Isso já está no maior ou no menor tamanho que cabe na folha, então não mexi em nada.	That is already the largest or smallest size that fits on the page, so I changed nothing.
+Desenhando a parte nova	Drawing the new part
+Não consegui desenhar isso. Não mexi em nada.	I couldn't draw that. I changed nothing.
+Não achei essa cor no desenho, então não mexi em nada.	I didn't find that color in the drawing, so I changed nothing.
+Isso é o desenho inteiro. Se quer a folha em branco, peça uma folha nova.	That is the whole drawing. If you want a blank page, ask for a new page.
+Não achei nada separado para mexer nesse desenho. Não mexi em nada.	I didn't find anything separate to change in this drawing. I changed nothing.
+Isso já está assim no desenho, então não mexi em nada.	That is already like this in the drawing, so I changed nothing.
+Não tenho guardado como essa folha era antes, então não mexi em nada.	I have no copy of how this page was before, so I changed nothing.
+Pronto, o desenho voltou a ser como era antes.	Done, the drawing is back to how it was.
+Pronto, mudei só o que você pediu no desenho, e o resto ficou como estava.	Done, I changed only what you asked in the drawing, and the rest stayed as it was.
