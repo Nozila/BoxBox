@@ -1,15 +1,17 @@
 'use strict';
 // The conversations that Claude, Codex and Antigravity keep on the computer, in one place. Asked only while this page is open, and everything arrives already without what looks like a key or a password.
 const STATE = { work: 'Trabalhando', wait: 'Esperando você', done: 'Terminou', bad: 'Parou com erro', '': 'Sem sinal' }, CODE = 'm8.500 8-4.500 4 4.500 4M15.500 8l4.500 4-4.500 4M13.500 5.500l-3 13';
-let seats = null, seat = null, seatOf = null, seatBad = '', seatTick = 0, seatDraft = '', seatBusy = false, seatNew = false;
+let seats = null, seat = null, seatOf = null, seatBad = '', seatTick = 0, seatDraft = '', seatBusy = false, seatNew = false, seatWide = null;
 /** Looks again in four seconds, and only if the page is still the one on the screen. */
 function seatLook() { clearTimeout(seatTick); seatTick = 0; if (page !== 'sessions' || document.hidden || off || !$('pair').hidden) return; seatTick = setTimeout(seatAsk, 4000); }
 async function seatAsk() {
   clearTimeout(seatTick); seatTick = -1; const id = seatOf; try {
     const r = await send(id ? '/api/session?id=' + id + (seat && seat.id === id ? '&m=' + seat.mark : '') : '/api/sessions'); if (seatOf !== id) return; if (id && (r.status === 403 || r.status === 404)) { seatOf = seat = null; seatAsk(); return; } if (!r.ok) throw new Error(r.status);
-    const j = await r.json(); if (!id) seats = j; else if (!j.same) seat = j; seatBad = '';
+    const j = await r.json(); if (!id) seats = j; else if (!j.same) { const x = seatView(); if (j.ask && !(seat && seat.ask && seat.ask.n === j.ask.n) || seat && x.scrollHeight - x.scrollTop - x.clientHeight < 90) seatNew = true; seat = j; } seatBad = '';
   } catch (e) { if (e.message === 'pair') { seatTick = 0; return; } if (seatOf !== id) return; seatBad = e.message; } if (state && page === 'sessions') sessions(); seatLook();
 }
+/** What scrolls: the whole page, or its right side when the phone lies down. */
+const seatView = () => $('sessions').querySelector('.right') || $('sessions');
 const seatFail = title => failed_(title, (/^\d+$/.test(seatBad) ? L('O computador respondeu com um erro.') : L('O computador não respondeu.')) + L(' Continuo tentando sozinho.'), () => { seatBad = ''; sessions(); seatAsk(); });
 function seatOpen(id) { seatOf = id; seat = null; seatDraft = ''; seatNew = true; if (!wide()) $('sessions').scrollTop = 0; sessions(); seatAsk(); }
 /** How long ago, because what matters here is whether it has just happened. */
@@ -27,10 +29,10 @@ function seatList() {
   if (mine.some(x => !x.state || x.state === 'work')) out.push(el('p', 'sub note', L('Sem sinal: o arquivo da conversa não diz se ela terminou. Um pedido de permissão pode aparecer como Trabalhando.'))); if (seatBad) out.unshift(el('p', 'sub note', L('Não consegui atualizar agora. Continuo tentando sozinho.'))); return out;
 }
 function sessions() {
-  if (!seatTick) seatAsk(); const to = $('sessions'), two = wide(); to.classList.toggle('two', two && !!seats && !!seats.on);
+  if (!seatTick) seatAsk(); const to = $('sessions'), two = wide(); if (two !== seatWide) { seatWide = two; seatNew = true; } /* turned: the end of the conversation stays on the screen */ to.classList.toggle('two', two && !!seats && !!seats.on);
   if (!seats || !seats.on || !two && !seatOf) { page_('sessions', ['all', seats, seatBad, seatTool, Math.floor(Date.now() / 60000)], () => !seats ? seatBad ? [seatFail(L('Não consegui ler as sessões'))] : wait_() : !seats.on ? [empty(CODE, L('As sessões de IA estão desligadas'), L('Ligue no computador, em Ajustes, Conexões: Ver as sessões de IA pelo painel. Aqui aparecem as conversas do Claude, do Codex e do Antigravity, com o estado de cada uma e as últimas mensagens.'))] : seatList()); return; }
   page_('sessions', [two && seats, two && seatTool, seatOf, seat, seatBad, seatBusy, two, Math.floor(Date.now() / 60000)], () => { const pane = (n, all) => { const d = el('div', 'pane ' + n); d.dataset.scroll = n === 'left' ? n : 'talk' + seatOf; d.append(...all.filter(Boolean)); return d; }; return two ? [pane('left', seatList()), pane('right', seatOf ? seatOne(true) : [empty(CODE, L('Escolha uma conversa'), L('As últimas mensagens dela aparecem aqui.'))])] : seatOne(false); });
-  if (seat && seatNew) { seatNew = false; const x = two ? to.querySelector('.right') : to; x.scrollTop = x.scrollHeight; }
+  if (seat && seatNew) { seatNew = false; const x = seatView(), q = x.querySelector('.seatask'); x.scrollTop = x.scrollHeight; /* a question longer than the screen opens at its beginning: nobody allows what was not read */ if (q) x.scrollTop -= Math.max(0, x.getBoundingClientRect().top + 76 - q.getBoundingClientRect().top); }
 }
 function seatOne(two) {
   const back = el('button', 'round'), top = el('div', 'seattop'), w = el('div'); back.append(icon(DRAW.back)); back.setAttribute('aria-label', L('Todas as sessões')); back.onclick = () => { seatOf = seat = null; $('sessions').scrollTop = 0; sessions(); seatAsk(); }; if (!two) top.append(back); top.append(w); if (!seat) return [top, ...(seatBad ? [seatFail(L('Não consegui ler esta conversa'))] : wait_())];
@@ -46,7 +48,7 @@ function seatWrite() {
 /** A question of the agent, as it came. The number goes along, so that a late touch never answers the next one. */
 function seatQuery(q) {
   const id = seatOf, c = card(head(q.title)), give = async more => { if (seatBusy) return; seatBusy = true; sessions(); try { const r = await send('/api/session', { id, n: q.n, ...more }), j = r.ok ? await r.json() : {}; if (j.ok) seatDraft = ''; else toast(r.ok ? j.why || L('Isso não está disponível agora.') : refused(r.status, '/api/session')); } catch (x) { if (x.doubt) toast(unsure('/api/session')); else if (x.message !== 'pair') toast(L('Não consegui falar com o computador.')); } seatBusy = false; if (seatOf === id) seatAsk(); };
-  c.classList.add('lit'); for (const [name, text] of q.lines) c.append(el('p', 'sub', name), el('p', 'line', text)); if (q.write) { const t = el('textarea'), b = el('button', 'act main', L('Responder')); t.rows = 2; t.maxLength = 4000; t.setAttribute('aria-label', q.title); t.dataset.keep = 'seat'; t.value = seatDraft; t.oninput = () => { seatDraft = t.value; b.disabled = seatBusy || !t.value.trim(); }; b.disabled = seatBusy || !seatDraft.trim(); b.onclick = () => give({ text: t.value.trim() }); c.append(t, b); }
+  c.classList.add('lit', 'seatask'); for (const [name, text] of q.lines) c.append(el('p', 'sub', name), el('p', 'line', text)); if (q.write) { const t = el('textarea'), b = el('button', 'act main', L('Responder')); t.rows = 2; t.maxLength = 4000; t.setAttribute('aria-label', q.title); t.dataset.keep = 'seat'; t.value = seatDraft; t.oninput = () => { seatDraft = t.value; b.disabled = seatBusy || !t.value.trim(); }; b.disabled = seatBusy || !seatDraft.trim(); b.onclick = () => give({ text: t.value.trim() }); c.append(t, b); }
   for (const o of q.options) { const b = el('button', 'act', o.name); b.disabled = seatBusy; b.onclick = () => give({ pick: o.id }); c.append(b); } return c;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state && page === 'sessions') seatAsk(); });
