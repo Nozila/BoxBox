@@ -69,6 +69,17 @@ namespace BoxBox
         {
             MouseState low = new MouseState { Percent = 6, Power = 0 }, cable = new MouseState { Percent = 6, Power = 1 }; Check("voltar ao original também espera o cabo quando a bateria está no fim", Mice.Weary("undo", low) != null && Mice.Weary("save", low) != null && Mice.Weary("undo", cable) == null && Mice.Weary("undo", new MouseState()) == null);
         }
+        /// A mouse that can stop in the middle of everything.
+        sealed class Snaps : Logi.IWire, Logi.IEar { public PretendGear G; public volatile bool Dead; public void Send(byte[] b) { if (Dead) throw new InvalidOperationException("teste"); G.Send(b); } public byte[] Hear(int ms) { return G.Hear(ms); } public void Close() { G.Close(); } public void Listen(Action<byte[]> a) { G.Listen(a); } }
+        /// The mouse went away with a button held: the key it was holding goes up.
+        static void Held2_()
+        {
+            PretendGear g = new PretendGear(0x2201, 0x8060, 0x8110); Snaps w = new Snaps { G = g }; List<Beat> sent = new List<Beat>(); Mice k = new Mice(null); k.Holding = k.Seldom = 60; k.Idle = delegate { return 0; }; k.Hub = delegate { return false; }; k.Find = delegate { return w.Dead ? null : MouseWire.Find(w); }; k.Doer.Send = delegate(Beat b) { lock (sent) sent.Add(b); }; Func<int, int> count = delegate(int kind) { lock (sent) return sent.FindAll(delegate(Beat b) { return b.Kind == kind; }).Count; }; try
+            {
+                MouseSetup u = Wish(1600, 1); u.Duties["4"] = Work("key", 0x41); k.Apply(u); bool ready = Soon(delegate { return g.Spy == 1; }); g.Says(0x8110, 0, 8); bool down = Soon(delegate { return count(Beat.Down) == 1; }); w.Dead = true; Check("mouse que some com um botão apertado não deixa a tecla presa", ready && down && Soon(delegate { return count(Beat.Up) == 1; }));
+            }
+            finally { k.Dispose(); }
+        }
         // ---- fim
     }
 }

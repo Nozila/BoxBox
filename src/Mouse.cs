@@ -253,14 +253,14 @@ namespace BoxBox
                 {
                     rang = false; bool ok; MouseState s; lock (hand) { mouse.Goal = Goal(); ok = w.On ? mouse.Take(sheet, open) : mouse.Free(); s = ok ? mouse.Read() : null; } if (s != null) { s.Sheet = w.On ? sheet.App : ""; s.Goal = spot; s.LowAt = w.LowAt; s.Others = others; s.Said = note; s.Memory = inner != null; s.Hours = drain.Take(s, Idle() < 60, DateTime.UtcNow, Folder == null ? null : Path.Combine(Folder, Ebb.Name)); string f = Note; s.Kept = f != null && File.Exists(f); } Shine_(w, s != null); due = clock.Elapsed.TotalMilliseconds + next;
                     if (s != null) { bad = 0; Tell(s); int bottom = s.Weak ? s.Percent <= 5 ? 2 : 1 : 0; if (bottom > said) { said = bottom; if (w.Low) Weak(s); } /* once when it is low and once when it is about to end */ else if (s.Power != 0 || s.Percent > s.LowAt + 7) said = 0; if (s.Power == 2) { if (!filled && w.Full) Ready(s); filled = true; } else if (s.Power == 0) filled = false; }
-                    else { s = last.Copy(); s.Where = "asleep"; Tell(s); if (++bad >= 40 || mouse.Gone) { kept = mouse.Was; keptName = mouse.Name; mouse.Close(); mouse = null; search = clock.Elapsed.TotalMilliseconds + 2000; } }
+                    else { s = last.Copy(); s.Where = "asleep"; Tell(s); if (++bad >= 40 || mouse.Gone) { doer.Loose(); /* the button that was held will never be told to go up */ kept = mouse.Was; keptName = mouse.Name; mouse.Close(); mouse = null; search = clock.Elapsed.TotalMilliseconds + 2000; } }
                 }
                 int wait = mouse == null ? open ? 3000 : w.On || ports ? Math.Min(next, 30000) : next : bad > 0 && w.On ? Math.Min(next, 1500) : next; if (bad > 0) due = 0; if (mouse != null && w.On && book.Sheets.Count > 0) wait = Math.Min(wait, 600); if (many && mouse != null) wait = Math.Min(wait, 150); /* another program may come to the front */ if (WaitHandle.WaitAny(bells, Math.Max(20, wait)) != WaitHandle.WaitTimeout) rang = true;
             }
             catch (Exception)
             {
                 // What broke is only this look at the mouse. What it had before is kept, to be given back when it answers again.
-                if (mouse != null) { if (mouse.Was != null) { kept = mouse.Was; keptName = mouse.Name; } try { mouse.Close(); } catch (Exception) { } } mouse = null; inner = null; rang = true; calm.Set(); search = clock.Elapsed.TotalMilliseconds + 3000; try { Tell(new MouseState { Where = "bad" }); } catch (Exception) { } wake.WaitOne(3000);
+                doer.Loose(); if (mouse != null) { if (mouse.Was != null) { kept = mouse.Was; keptName = mouse.Name; } try { mouse.Close(); } catch (Exception) { } } mouse = null; inner = null; rang = true; calm.Set(); search = clock.Elapsed.TotalMilliseconds + 3000; try { Tell(new MouseState { Where = "bad" }); } catch (Exception) { } wake.WaitOne(3000);
             }
             try { Drop(true); } catch (Exception) { } calm.Set();
         }
