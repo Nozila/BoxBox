@@ -1,4 +1,0 @@
-advice:corpo:h=1100:x2 pt
-advice:corpo:pro:h=1100:x2 pt
-advice:corpo:light:h=1100:x2 pt
-advice:corpo:w=900:h=900:x2 pt
