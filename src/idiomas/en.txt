@@ -11350,3 +11350,72 @@ Do notebook	Built in
 De fora	External
 Não sei se é o do notebook	Not sure if it is the laptop's
 Toque para ver	Tap to view
+Chaves e senhas	Keys and passwords
+Da IA, dos serviços e do celular	For AI, services and the phone
+Conversa e memórias	Conversation and memories
+Passos do agente	Agent steps
+Fotos e vídeos das câmeras	Camera photos and videos
+Medidas e jogos	Measurements and games
+Ainda nada	Nothing yet
+1 não abriu	1 did not open
+{0} não abriram	{0} did not open
+Texto comum	Plain text
+Falta cifrar {0}	{0} left to encrypt
+Cifrado	Encrypted
+Pasta ocorrencias	Folder ocorrencias
+ e mais {0}	 and {0} more
+Onde	Where
+Gravado	Saved
+Mostra os arquivos na pasta	Shows the files in the folder
+Quem lê o que está cifrado	Who can read what is encrypted
+Você, neste computador	You, on this computer
+Na sua conta do Windows, sem digitar nada.	In your Windows account, without typing anything.
+Outra conta, ou o disco em outro PC	Another account, or the disk in another PC
+Vê os arquivos, não o que está dentro.	Sees the files, not what is inside.
+Um programa aberto na sua conta	A program open in your account
+Consegue ler. O Windows não separa um do outro.	It can read. Windows does not separate one from another.
+Cópia guardada	Copy saved
+Trocar pelo que está na cópia?	Replace with what is in the copy?
+Abrir uma cópia	Open a copy
+Cópia do Box Box 12-12.boxbox	Box Box copy 12-12.boxbox
+Senha da cópia	Password of the copy
+Antes de trocar qualquer coisa, eu mostro de quando ela é.	Before replacing anything, I show you when it is from.
+Cópia com senha	Copy with a password
+Repita a senha	Repeat the password
+As duas senhas estão diferentes.	The two passwords are different.
+Ainda não há o que copiar.	There is nothing to copy yet.
+Fazer a cópia	Make the copy
+O Windows não deixou ler a pasta do Box Box agora.	Windows did not allow reading the Box Box folder right now.
+Olhando a pasta do Box Box…	Looking at the Box Box folder…
+Nada seu foi gravado ainda. Quando for, fica só neste computador.	Nothing of yours has been saved yet. When it is, it stays only on this computer.
+Não consegui olhar a pasta	I could not look at the folder
+O que está nela continua como estava.	What is in it stays as it was.
+{0} não abriu	{0} did not open
+Foi cifrado por outra conta do Windows ou em outro computador. Não apaguei nada: ele abre lá, ou use uma cópia com senha.	It was encrypted by another Windows account or on another computer. I erased nothing: it opens there, or use a copy with a password.
+O que eu guardo	What I keep
+Cifrado para a sua conta	Encrypted for your account
+Em texto comum, de propósito	In plain text, on purpose
+Onde ficam os seus dados	Where your data is
+Senha	Password
+Notas, agenda, gastos e o que falou	Notes, calendar and what you said
+O que fez, rotinas e buscas	What it did, routines, searches
+Casa, amigos e lojas	Home, friends and stores
+E-mail, rede, câmeras e contas	Email, network, cameras
+Cada movimento visto	Each movement seen
+Temperatura, FPS e ajustes	Temperature, FPS and settings
+Como guardo	How I keep it
+Guardados só neste computador: {0} em {1}	Kept only on this computer: {0} in {1}
+Reinstalou o Windows ou trocou de PC? Só ela abre de novo. As fotos e os vídeos não vão.	Reinstalled Windows or changed PCs? Only this opens again. Photos and videos don't go.
+Pelo menos 10 letras. Sem a senha, ninguém abre.	At least 10 characters. Without it, nobody opens it.
+Vai cifrado	Goes encrypted
+Fechando e conferindo a cópia…	Closing and checking the copy…
+Está em {0}, com {1}. Guarde a senha em um lugar que não seja este computador.	It is in {0}, {1}. Keep the password somewhere other than this computer.
+Não abriu aqui e ficou de fora: {0}.	Did not open here and was left out: {0}.
+Não consegui fazer a cópia. Nada mudou aqui.	I could not make the copy. Nothing changed here.
+É de {0}.	It is from {0}.
+12/12 às 20:10	12/12 at 20:10
+Ela não diz de quando é.	It does not say when it is from.
+Ela entra no lugar do que está aqui, e o que você tem agora vai para a pasta copias.	It takes the place of what is here, and what you have now goes to the copias folder.
+Abrindo e conferindo a cópia…	Opening and checking the copy…
+Falta 1 letra. A senha precisa de pelo menos {1}.	1 more character. The password needs at least {1}.
+Faltam {0} letras. A senha precisa de pelo menos {1}.	{0} more characters. The password needs at least {1}.
