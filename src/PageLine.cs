@@ -42,7 +42,7 @@ namespace BoxBox
         /// How much lower the pages start, so that nothing passes behind the line.
         static double Line_room { get { return Line_On ? Line_high : 0; } }
         /// With the big menu open the line is the first thing in it: the tiles start under it.
-        static double Line_in { get { return Line_On ? 34 : 0; } } static double Roof_ { get { return 61 + Line_in; } }
+        static double Line_in { get { return Line_On ? 38 : 0; } } static double Roof_ { get { return 61 + Line_in; } }
         string PageHere_ { get { return page == "settings" ? "#" + part : page; } }
 
         /// What is going on in a page now, short enough for the line: null when there is nothing the person would want to know from here.
