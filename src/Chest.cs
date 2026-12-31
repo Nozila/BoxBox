@@ -7,7 +7,7 @@ using System.Text;
 namespace BoxBox
 {
     /// What Windows closes only opens in this account of this computer. To take it to another one, or to come back after Windows is installed again, there has to be a copy that opens with a password of the person.
-    /// The password is not kept anywhere: who forgets it loses the copy. No screen uses this yet.
+    /// The password is not kept anywhere: who forgets it loses the copy. Copies.Pack and Copies.Unpack use it; the screen waits for the person to approve it.
     static class Chest
     {
         const string Mark = "BOXBOX-COPIA-1\n"; internal const int Shortest = 10; internal static int Rounds = 600000; const int Most = 5000000, Top = 15 + 4 + 16 + 16 + 32;
@@ -18,6 +18,7 @@ namespace BoxBox
         {
             IntPtr alg; int bad = BCryptOpenAlgorithmProvider(out alg, "SHA256", null, 8 /* HMAC */); if (bad != 0) throw new CryptographicException(bad); try { byte[] p = Encoding.UTF8.GetBytes((pass ?? "").Normalize(NormalizationForm.FormC)), k = new byte[size]; bad = BCryptDeriveKeyPBKDF2(alg, p, p.Length, salt, salt.Length, (ulong)rounds, k, k.Length, 0); Array.Clear(p, 0, p.Length); if (bad != 0) throw new CryptographicException(bad); return k; } finally { BCryptCloseAlgorithmProvider(alg, 0); }
         }
+        internal static bool Is(byte[] o) { return o != null && o.Length > 15 && Encoding.ASCII.GetString(o, 0, 15) == Mark; }
         static byte[] Half(byte[] k, int from) { byte[] b = new byte[32]; Buffer.BlockCopy(k, from, b, 0, 32); return b; }
         internal static byte[] Shut(byte[] data, string pass)
         {

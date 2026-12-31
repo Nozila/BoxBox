@@ -11137,3 +11137,9 @@ Pesquisar no navegador	Search in the browser
  não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
 Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
 O celular pede a este computador, que chama a IA e devolve a resposta. A chave não vai para o celular. Com ele desligado, a pergunta fica guardada e é respondida quando ele voltar.	The phone asks this computer, which calls the AI and returns the answer. The key does not go to the phone. When it is off, the question is kept and answered when it is back.
+A senha precisa de pelo menos {0} letras.	The password needs at least {0} characters.
+As medições passam de 600 MB. Apague as antigas e tente de novo.	The measurements are over 600 MB. Delete the old ones and try again.
+A cópia não abriu igual ao conferir, então não a guardei.	The copy did not open the same when checked, so I did not keep it.
+O Windows não conseguiu cifrar a cópia.	Windows could not encrypt the copy.
+Falta memória para fazer a cópia agora.	There is not enough memory to make the copy right now.
+Essa senha não abre esta cópia. Nada mudou aqui.	That password does not open this copy. Nothing changed here.
