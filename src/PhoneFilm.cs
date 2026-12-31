@@ -15,7 +15,7 @@ namespace BoxBox
     /// and nothing runs while it cannot be seen.
     public sealed class PhoneFilm : Grid
     {
-        const double Rest = 13; /* the second that is shown when nothing may move: the answer is on the screen */ internal static double At = -1; /// Only the pictures set it.
+        const double Rest = 6; /* the second that is shown when nothing may move: the answer is on the screen */ internal static double At = -1; /// Only the pictures set it.
         readonly string name; readonly Func<bool> free; readonly Border screen = new Border(), before = new Border(); readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Background); WriteableBitmap map; int[] ink; byte[] head = new byte[10], cut; int[] row; DeflateStream film; int left; ScrollViewer around; Window over;
         /// name: language and theme. free: whether something may move now.
         internal PhoneFilm(string name, double wide, Func<bool> free)
