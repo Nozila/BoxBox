@@ -182,7 +182,8 @@ def medicoes(r, a, cache):
     print('medicoes do programa: %d ja estavam numa nota, %d so existiam ali' % (casou, novas))
 
 def nova(a):
-    r = Registro(a.pasta); m = re.match(r'(\d+)-(\d\w?)', os.path.basename(a.prova)); b = ler(a.prova); cache = {}
+    if not os.path.exists(a.nota): print('registro: a medida nao deixou nota'); return
+    a.ajuste = None if a.ajuste in (None, '', 'normal') else a.ajuste; r = Registro(a.pasta); m = re.match(r'(\d+)-(\d\w?)', os.path.basename(a.prova)); b = ler(a.prova); cache = {}
     if a.execucao:
         t = os.path.join(a.pasta, 'execucoes.tsv'); cache = execucoes(a.pasta)
         if a.execucao not in cache:
@@ -191,8 +192,8 @@ def nova(a):
     quando = datetime.datetime.now().strftime('%Y-%m-%d %H:%M'); x = {'computador': agora_aqui()}
     v = prova(a.repo, m[1]) if m else None; x['prova_parte'] = impressao(b)[:12]
     if a.placa and os.path.exists(a.placa): # cada linha: hora, parte, clock, uso, temperatura e, quando houver, memoria usada
-        l = [y.split()[2].split(',') for y in open(a.placa, encoding='utf-8', errors='replace') if len(y.split()) > 2 and y.split()[1] == '%s-%s' % (m[1], m[2])]
-        n = [[int(z) if z.strip().isdigit() else 0 for z in y] for y in l[-1200:]]
+        l = [y.split()[2].split(',') for y in list(open(a.placa, encoding='utf-8', errors='replace'))[int(a.pula or 0):] if len(y.split()) > 2 and m and y.split()[1] == '%s-%s' % (m[1], m[2])] # so as linhas desta medida: a mesma parte ja pode ter sido medida antes
+        n = [[int(z) if z.strip().isdigit() else 0 for z in y] for y in l]
         if n: x['placa_durante'] = dict(clock_max=max(y[0] for y in n), temperatura_max=max(y[2] for y in n if len(y) > 2), **({'usada_mb': max(y[3] for y in n)} if len(n[0]) > 3 else {}))
     ok = nota(r, a.repo, cache, a.nota, a.modelo, m[1] if m else os.path.basename(a.prova), m[2] if m else None, a.execucao, a.ajuste, quando, extra=x, versao_prova=v)
     r.grava(); print('registro: ' + ('mais uma, %d no total' % len(r.l) if ok else 'nada novo nesta nota'))
@@ -264,7 +265,7 @@ def resumo(a):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); s = p.add_subparsers(dest='q', required=True)
     x = s.add_parser('passado'); x.add_argument('pasta'); [x.add_argument('--' + k, required=k != 'antigas') for k in ('agentes', 'medicoes', 'antigas', 'repo')]; x.set_defaults(f=passado)
-    x = s.add_parser('nova'); x.add_argument('pasta'); [x.add_argument('--' + k, required=k in ('nota', 'prova', 'modelo', 'repo')) for k in ('nota', 'prova', 'modelo', 'execucao', 'repo', 'ajuste', 'placa')]; x.set_defaults(f=nova)
+    x = s.add_parser('nova'); x.add_argument('pasta'); [x.add_argument('--' + k, required=k in ('nota', 'prova', 'modelo', 'repo')) for k in ('nota', 'prova', 'modelo', 'execucao', 'repo', 'ajuste', 'placa', 'pula')]; x.set_defaults(f=nova)
     x = s.add_parser('medida'); x.add_argument('pasta'); x.add_argument('--json', required=True); x.set_defaults(f=medida)
     x = s.add_parser('resumo'); x.add_argument('pasta'); x.add_argument('saida'); x.set_defaults(f=resumo)
     a = p.parse_args(); a.f(a)
