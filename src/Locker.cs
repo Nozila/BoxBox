@@ -45,7 +45,7 @@ namespace BoxBox
     {
         internal const string Pipe = "BoxBox.Cofre", Windows = "S-1-5-18", Person = "pessoa", Ai = "ia"; const int Most = 40 << 20;
         /// Off until the person turns it on.
-        internal static bool On;
+        internal static bool On = false;
         readonly NamedPipeClientStream pipe; readonly object gate = new object(); bool dead;
         Locker(NamedPipeClientStream p) { pipe = p; }
 
@@ -95,7 +95,7 @@ namespace BoxBox
             using (Missive s = Ask(new Missive("listar", who), 10000)) { foreach (byte[] v in s.All(Missive.View)) using (Missive a = Missive.Read(v)) { if (a == null) continue; Account x = new Account { Alias = a.Text(Missive.Alias), Name = a.Text(Missive.Name) }; foreach (byte[] p in a.All(Missive.Site)) x.Places.Add(Encoding.UTF8.GetString(p)); foreach (byte[] h in a.All(Missive.Part)) x.Has.Add(Encoding.UTF8.GetString(h)); to.Add(x); } return s.Text(Missive.Word); }
         }
         /// The parts of an account that open, and what the person is asked about.
-        internal const byte APassword = 1, ACode = 2, SomeNotes = 3, Shows = 1;
+        internal const byte APassword = 1, ACode = 2, SomeNotes = 3, Shows = 1, Enrolls = 8;
         static string Part_(byte part) { return part == APassword ? "senha" : part == ACode ? "codigo" : part == SomeNotes ? "notas" : "chave"; }
         /// Shows it to the person. sign: what the finger, the face or the PIN of Windows says about these bytes; null when the person gave up. The value is of who asked, that erases it.
         internal string Show(string alias, byte part, Func<byte[], byte[]> sign, out byte[] value)
@@ -110,7 +110,11 @@ namespace BoxBox
         internal string Code(string alias, out string code, out int good, out int left) { code = null; good = left = 0; using (Missive s = Ask(new Missive("codigo", Person).Put(Missive.Alias, alias), 5000)) { if (s.Text(Missive.Word) == "ok") { code = s.Text(Missive.Value); good = (int)s.Number(Missive.Good); left = (int)s.Number(Missive.Left); } return s.Text(Missive.Word); } }
         internal string Hide(string alias) { return Do(new Missive("esconder", Person).Put(Missive.Alias, alias)); }
         /// The key of the person, only the half that everybody may see, as PKCS#1.
-        internal string Enroll(byte[] pkcs1) { return Do(new Missive("confirmar-com", Person).Put(Missive.Known, new Missive().Put(1, pkcs1).Pack())); }
+        /// words: the code on paper, that comes when the chest is made, or the master password. Without them another program could be the first one to put its own key here.
+        internal string Enroll(byte[] pkcs1, byte[] words)
+        {
+            using (Missive q = Ask(new Missive("perguntar", Person).Put(Missive.Alias, "").Put(Missive.Act, new byte[] { Enrolls }).Put(Missive.About, ""), 10000)) { if (q.Text(Missive.Word) != "ok") return q.Text(Missive.Word); return Do(new Missive("confirmar-com", Person).Put(Missive.Known, new Missive().Put(1, pkcs1).Pack()).Put(Missive.Question, q.Get(Missive.Question)).Put(Missive.Said, (byte[])words.Clone()), 30000); }
+        }
         /// Before filling: is this account of this page, of every piece of page around the field, and is the field one for this? what: "usuario", "senha" or "codigo". The rule is only there, in nucleo/cofre: here is only said where the keyboard is. "ok" gives nothing: it is not a value nor a permission.
         internal string Fits(string who, string alias, string what, Stand at)
         {
