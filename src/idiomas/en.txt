@@ -9911,7 +9911,7 @@ A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here 
 Com o G HUB	With G HUB
 Este teclado não aceita luz pelo Box Box. A cor escolhida aqui vai para os outros aparelhos.	This keyboard does not take light from Box Box. The color you choose here goes to the other devices.
 Não encontrado	Not found
-Mesma luz da mesa	Same light as the desk
+Cada teclado com a sua luz e os seus ajustes.	Each keyboard with its own light and settings.
 Toque no teclado para acender.	Press the keyboard to turn it on.
 Toque no teclado para apagar.	Press the keyboard to turn it off.
 De onde vem o som	Where the sound comes from

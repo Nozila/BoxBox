@@ -194,7 +194,7 @@ namespace BoxBox
                 case "alerts": { List<Entry_> l = AllAlerts_(wide, Large__); if (l.Count == 0) return none; int full = l.Count < 3 && Needs_(AllAlerts_(wide, Small__), 2, wide, 0) == 2 ? 2 : Math.Max(3, Math.Min(4, Needs_(l, 3, wide, 0))); return Colonnade.Ask(1, full, Math.Max(full, Math.Min(4, Needs_(l, 5, wide, 0))), 2.6); }
                 case "reels": return reels == null || reels.Count == 0 ? none : Colonnade.Ask(1, 3, 3, 1.5);
                 case "controls": return lightNow < 0 && volumeNow < 0 ? none : Colonnade.Ask(1, 2, 2, 2.4);
-                case "desk": return plainBoard || !config.Has("keys") ? none : Colonnade.Ask(1, 3, 3, 4); /* at three lines the keys can be told apart */
+                case "desk": return plainBoard && !(pairMade && attached.Front != null && !attached.Front.Inside) || !config.Has("keys") ? none : Colonnade.Ask(1, 3, 3, 4); /* at three lines the keys can be told apart */
                 case "advice": { List<Tip> l = Tips_(); if (l == null || l.Count == 0) return none; int high = TipLines_(l[0], wide); return Colonnade.Ask(1, high, high, 1.6); }
                 case "memory": { DateTime end; int[] d = Falls_(30, out end); return Array.TrueForAll(d, delegate(int v) { return v == 0; }) ? none : Colonnade.Ask(1, 2, 3, 2); }
                 case "tasks": { List<Entry_> l = Chores_(); return l.Count == 0 ? none : AskList_(l, wide, 0, 2.2, 4); }

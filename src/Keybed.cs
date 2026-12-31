@@ -140,7 +140,7 @@ namespace BoxBox
         // ---- the point of view
         Point See(double x, double y, double z) { double u = y - board.Deep / 2, down = u * Math.Cos(Tilt) - z * Math.Sin(Tilt), near = u * Math.Sin(Tilt) + z * Math.Cos(Tilt), s = Far / (Far - near); return new Point(left + (x - board.Wide / 2) * s * k, top + down * s * k); }
         Rect Edge() { k = 1; left = top = 0; Rect r = Rect.Empty; foreach (double x in new double[] { -Rim, board.Wide + Rim }) foreach (double y in new double[] { -Rim, board.Deep + Lip }) foreach (double z in new double[] { -Thick, High }) r.Union(See(x, y, z)); return r; }
-        const double Beside = .7, Below = .95; double Above { get { return board.Apart ? .85 : .12; } } /* room for the light around it, in keys */
+        const double Beside = .7, Below = .95; double Above { get { return board.Apart ? .3 : .12; } } /* room for the light around it, in keys */
         /// As tall as the width asks for.
         internal double Tall(double wide) { double was = k, l = left, t = top; Rect r = Edge(); k = was; left = l; top = t; return wide / (r.Width + 2 * Beside) * (r.Height + Above + Below); }
         /// And as wide as the height lets it be.
@@ -179,19 +179,17 @@ namespace BoxBox
             using (DrawingContext d = under.RenderOpen())
             {
                 double wide = board.Wide, at = board.Deep + .75; for (int i = 0; i < 3; i++) { Point c = See(wide * (i + .5) / 3, at, -.8); d.DrawEllipse(zones[i].Halo, null, c, 5.4 * k, 1.75 * k); }
-                Point[] body = Flat(-Rim, -Rim, wide + 2 * Rim, board.Deep + Rim + Lip), foot = Seen(body, -Thick, .4), top_ = Seen(body, 0, .4); Geometry[] s = Sides(foot, top_); if (board.Apart) Cable(d); d.DrawGeometry(shellSide, null, s[1]); d.DrawGeometry(shellFront, null, s[0]); d.DrawGeometry(shellTop, shellLine, Whole(top_));
+                Point[] body = Flat(-Rim, -Rim, wide + 2 * Rim, board.Deep + Rim + Lip), foot = Seen(body, -Thick, .4), top_ = Seen(body, 0, .4); Geometry[] s = Sides(foot, top_); d.DrawGeometry(shellSide, null, s[1]); d.DrawGeometry(shellFront, null, s[0]); d.DrawGeometry(shellTop, shellLine, Whole(top_));
                 /* the light that gets out from under each key, weaker as it goes away from it */ foreach (Cap c in caps) for (int i = 0; i < 3; i++) { d.PushOpacity(i == 0 ? .28 : i == 1 ? .5 : .75); d.DrawGeometry(zones[c.In].Bleed, null, Whole(Seen(Inset(c.Of.Foot, i * .038 - .045, i * .038 - .045, i * .038 - .045), .01, .13))); d.Pop(); }
             }
             foreach (Cap c in caps) { if (sample) c.Sunk = c.To = SampleDown.Contains(c.Of.Scan) ? 1 : 0; /* the scene says it after the board was made */ Draw(c); } Tint();
         }
-        /// The cable that goes behind the desk: it is what says at once that this one is not part of a computer.
-        void Cable(DrawingContext d) { double x = board.Wide * .42; Point a = See(x, -Rim, -.5), b = See(x + .3, -Rim - 1.1, -.9); StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) { c.BeginFigure(a, false, false); c.QuadraticBezierTo(new Point(a.X, (a.Y + b.Y) / 2), b, true, false); } g.Freeze(); Pen p = new Pen(shellFront, .3 * k); p.StartLineCap = p.EndLineCap = PenLineCap.Round; p.Freeze(); d.DrawGeometry(null, p, g); }
         void Draw(Cap c)
         {
             if (k <= 0) return; using (DrawingContext d = c.See.RenderOpen())
             {
                 Zone z = zones[c.In]; double high = High - .30 * c.Sunk; Point[] low = Inset(c.Of.Foot, .055, .055, .055), up = Inset(c.Of.Foot, .13, .09, .15); Geometry[] s = Sides(Seen(low, .02, .12), Seen(up, high, .13)); d.DrawGeometry(z.Side, null, s[1]); d.DrawGeometry(z.Front, null, s[0]); Geometry top_ = Whole(Seen(up, high, .13)); bool fine = k > 11; d.DrawGeometry(capTop, fine ? capLine : null, top_); if (fine) d.DrawGeometry(capDish, null, Whole(Seen(Inset(up, .05, .05, .06), high, .10))); if (c.Sunk > 0) { d.PushOpacity(c.Sunk); d.DrawGeometry(z.Wash, null, top_); d.Pop(); }
-                if (c.Of.Scan == 0x39 || c.Of.Say == "") return; Rect b = new Rect(c.Of.Foot[0], c.Of.Foot[2]); double my = b.Top + b.Height * .47, size = (c.Of.Word ? .27 : .37) * (b.Height < .7 ? .74 : 1); Point at = See(c.Of.Mid, my, high), right = See(c.Of.Mid + 1, my, high), down = See(c.Of.Mid, my + 1, high); double real = size * (right.X - at.X);
+                if (c.Of.Scan == 0x39 || c.Of.Say == "") return; Rect b = new Rect(c.Of.Foot[0], c.Of.Foot[2]); double my = b.Top + b.Height * .47, size = (c.Of.Word ? .27 : .37) * (b.Height < .7 ? .74 : 1) * (board.Apart && c.Of.Say.Length > 3 && b.Width < 1.1 ? .8 : 1); Point at = See(c.Of.Mid, my, high), right = See(c.Of.Mid + 1, my, high), down = See(c.Of.Mid, my + 1, high); double real = size * (right.X - at.X);
                 if (real < 8.5) { double w = (c.Of.Word ? .19 : .11) * k, h = Math.Max(.8, .065 * k); d.DrawRoundedRectangle(z.Legend, null, new Rect(at.X - w, at.Y - h / 2, 2 * w, h), h / 2, h / 2); return; } /* too small to be read: only that it is lit */
                 if (face == null) face = new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal); FormattedText t = new FormattedText(c.Of.Say, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, 20, z.Legend); double u = size / 20; Matrix m = new Matrix((right.X - at.X) * u, (right.Y - at.Y) * u, (down.X - at.X) * u, (down.Y - at.Y) * u * 1.16, at.X, at.Y); MatrixTransform lie = new MatrixTransform(m); lie.Freeze(); d.PushTransform(lie); d.DrawText(t, new Point(-t.Width / 2, -t.Height / 2)); d.Pop();
             }
