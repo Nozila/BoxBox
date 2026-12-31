@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -78,6 +79,14 @@ namespace BoxBox
         internal static void Drift(long minute, out double x, out double y) { double a = minute * 2.399963, r = Math.Sqrt((minute % 13 + .5) / 13); x = Math.Cos(a) * r; y = Math.Sin(a) * r; }
     }
 
+    /// Whether Windows is locked, asked to Windows itself. The notice of it is lost when it was already locked before the cover came, or when the computer sleeps in between, and a cover that waits for it holds the hands of the person for nothing.
+    static class Bolted
+    {
+        [DllImport("wtsapi32", CharSet = CharSet.Unicode)] static extern bool WTSQuerySessionInformation(IntPtr server, int session, int what, out IntPtr data, out int n); [DllImport("wtsapi32")] static extern void WTSFreeMemory(IntPtr p);
+        /// null: Windows did not say.
+        internal static bool? Shut { get { IntPtr p = IntPtr.Zero; int n; try { if (!WTSQuerySessionInformation(IntPtr.Zero, -1, 25, out p, out n) || n < 20 || Marshal.ReadInt32(p) != 1) return null; int f = Marshal.ReadInt32(p, 16); return f == 0 ? true : f == 1 ? (bool?)false : null; } catch (DllNotFoundException) { return null; } catch (EntryPointNotFoundException) { return null; } finally { if (p != IntPtr.Zero) WTSFreeMemory(p); } } }
+    }
+
     /// What the cover does when something happens. It has no window and no clock of its own: both are told, and what it answers is done by whoever has them.
     sealed class Warden
     {
@@ -94,12 +103,20 @@ namespace BoxBox
         internal Do Lock(string why, DateTime now) { if (Locked && (now - asked).TotalSeconds < 3 && now >= asked) return Do.Nothing; Locked = true; if (tries++ == 0) lockedAt = now; asked = now; Why = why; return Do.Lock; }
         /// Windows says that this session was opened again: whoever did it knows the password of the account, or had nothing to know.
         internal Do Session(bool open, DateTime now) { if (!open) { Locked = true; asked = now; tries = 0; return Do.Nothing; } Locked = false; tries = 0; Wrong = 0; Why = "windows"; return Do.Open; }
+        bool seen; double openFor; DateTime last_;
+        /// What Windows says now, each second. Seen locked and then open is the same as the notice of it. Asked to lock and still open after some seconds, the cover goes back to answering: it stays there, and every way out works again.
+        internal Do Truth(bool? shut, DateTime now)
+        {
+            double passed = Math.Max(0, Math.Min(2, (now - last_).TotalSeconds)); last_ = now; if (shut == null) return Do.Nothing; if (shut.Value) { seen = true; openFor = 0; if (!Locked) { Locked = true; asked = now; } tries = 0; return Do.Nothing; }
+            if (seen) { seen = false; return Session(true, now); } if (!Locked) { openFor = 0; return Do.Nothing; } openFor += passed; if (openFor < 6) return Do.Nothing; Locked = false; openFor = 0; tries = 0; rest = now.AddSeconds(60); return Do.Nothing;
+        }
+        DateTime rest; /* a lock that Windows refused is not asked again before this */
         /// The lock was asked and never came: it is asked again, and after some tries the person is told, still covered.
         internal bool Stuck(DateTime now) { return Locked && tries > 3 && (now - lockedAt).TotalSeconds > 9; }
         /// dead: seconds without a sign of the program near the clock; hookGone: the keyboard is no longer held; outside: a hand reached the screen by a way that cannot be held; above: a program with more permission is in front; game: one was opened.
         internal Do Look(double dead, bool hookGone, bool outside, bool above, bool game, DateTime now)
         {
-            if (Locked) return Stuckless(now) ? Do.Nothing : Lock(Why, now); if (game) return Lock("game", now); if (hookGone) return Lock("hook", now); if (outside) return Lock("outside", now); if (above) return Lock("above", now); if (dead > 10) return Lock("host", now); return Do.Nothing;
+            if (Locked) return Stuckless(now) ? Do.Nothing : Lock(Why, now); if (game) return Lock("game", now); if (hookGone) return Lock("hook", now); if (outside) return Lock("outside", now); if (above) return Lock("above", now); if (dead > 10 && now >= rest) return Lock("host", now); return Do.Nothing;
         }
         bool Stuckless(DateTime now) { return tries == 0 || (now - asked).TotalSeconds < 3 && now >= asked; }
         /// Whether a picture is taken now. "touch" and "wrong" are the moments; "on" is once, when the cover comes.

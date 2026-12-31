@@ -432,7 +432,7 @@
         <Grid x:Name="DeskMic" Margin="0,14,0,0" Visibility="Collapsed"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions><StackPanel x:Name="MicLeft"/><StackPanel x:Name="MicRight" Grid.Column="2"/></Grid>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="AdvicePage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
-        <TextBlock x:Name="AdviceTitle" Text="Conselhos" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="AdviceText" Style="{StaticResource Soft}" FontSize="14.5" Margin="4,6,0,18"/>
+        <DockPanel><Decorator x:Name="AdviceBody" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="20,-16,18,10" Visibility="Collapsed"/><StackPanel VerticalAlignment="Bottom"><TextBlock x:Name="AdviceTitle" Text="Conselhos" Style="{StaticResource Title}" Margin="4,0,0,0"/><TextBlock x:Name="AdviceText" Style="{StaticResource Soft}" FontSize="14.5" Margin="4,6,0,18"/></StackPanel></DockPanel>
         <StackPanel x:Name="AdviceLeft"/><StackPanel x:Name="AdviceFine" Margin="0,14,0,0"/>
       </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="TasksPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
