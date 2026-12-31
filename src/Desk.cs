@@ -100,7 +100,7 @@ namespace BoxBox
         {
             WireSolids_(); WireStage(); Action was = Meter_; Meter_ = delegate { was(); Slats_(); };
             string[] ids = { "keys", "mouse", "mic" }; for (int i = 0; i < 6; i++) { string id = ids[i % 3]; (i < 3 ? Spots : WasSpots)[i % 3].Checked += delegate { if (loading || device == id) return; device = id; Show_(); Glide.Enter(Get<FrameworkElement>(id == "keys" ? "StageKeys" : id == "mouse" ? "DeskMouse" : "DeskMic"), 1); }; }
-            deskShow.Add(Show_); deskShow.Add(Followers_); deskShow.Add(PaintParts); deskShow.Add(Clear_);
+            deskShow.Add(Show_); deskShow.Add(Followers_); deskShow.Add(PaintParts); deskShow.Add(Clear_); if (Boards_On) PairOn_();
         }
         /// Which device is chosen, what each one says under its drawing, and the settings of the chosen one.
         void Show_()

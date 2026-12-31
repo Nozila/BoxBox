@@ -9901,7 +9901,7 @@ A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here 
 Com o G HUB	With G HUB
 Este teclado não aceita luz pelo Box Box. A cor escolhida aqui vai para os outros aparelhos.	This keyboard does not take light from Box Box. The color you choose here goes to the other devices.
 Não encontrado	Not found
-Mesma luz da mesa	Same light as the desk
+Cada teclado com a sua luz e os seus ajustes.	Each keyboard with its own light and settings.
 Toque no teclado para acender.	Press the keyboard to turn it on.
 Toque no teclado para apagar.	Press the keyboard to turn it off.
 De onde vem o som	Where the sound comes from
@@ -11257,3 +11257,23 @@ ferramenta para o Agente	tool for the Agent
 ferramentas para o Agente	tools for the Agent
 Ligados agora	Connected now
 Nada ainda. O celular é o melhor começo, e está aqui embaixo.	Nothing yet. The phone is the best start, and it is right below.
+Sem luz pelo Box Box	No light through Box Box
+Luz do próprio teclado	The keyboard's own light
+Cor própria	Own color
+Sem fio	Wireless
+Em uso agora	In use now
+Ligado, sem uso agora	Connected, not in use now
+Digite nele ou toque aqui	Type on it or tap here
+Luz deste teclado	Light of this keyboard
+Este teclado não aceita luz pelo Box Box	This keyboard doesn't take light from Box Box
+Ele continua com a luz que tem. O formato do desenho você ajusta ao lado.	It keeps the light it has. You can set the shape of the drawing beside this.
+Ligue Mesma cor em tudo	Turn on Same color everywhere
+Só assim o Box Box manda na luz de aparelhos de fora.	Only then does Box Box control the light of external devices.
+Igual à mesa	Like the desk
+Do teclado	The keyboard's
+Segue o efeito	Follows the effect
+Uma cor só dele	A color of its own
+Não mexo nela	I leave it alone
+Só muda o desenho.	Only changes the drawing.
+Sem números	No numbers
+Compacto	Compact
