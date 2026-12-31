@@ -29,7 +29,7 @@ namespace BoxBox
         }
         void WireStage()
         {
-            deskShow.Add(StageKeys_); deskShow.Add(Map_); Get<Grid>("StageMouse").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) Map_(); }; Get<Grid>("StageMic").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) MicWide_(e.NewSize.Width); }; Sway_(); Get<ScrollViewer>("DeskPage").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) Show_(); };
+            deskShow.Add(StageKeys_); deskShow.Add(Map_); ((FrameworkElement)((FrameworkElement)Get<Grid>("StageMouse").Parent).Parent).SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) Map_(); }; Get<Grid>("StageMic").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) MicWide_(e.NewSize.Width); }; Sway_(); Get<ScrollViewer>("DeskPage").SizeChanged += delegate(object o, SizeChangedEventArgs e) { if (e.WidthChanged) Show_(); };
         }
         /// The devices in a row over the chosen one: beside it they left the lower half of their column with nothing in it.
         void Rail_(int many)
@@ -45,7 +45,7 @@ namespace BoxBox
         void Map_()
         {
             Canvas map = Get<Canvas>("MouseMap"); bool has = HasMouse; int[] ids = has ? Ids_ : new int[0]; MouseSheet sheet = Commanding ? Choices : new MouseSheet(); Func<int, string> does = delegate(int v) { return tier == 0 ? DutyOf(sheet, v) : sheet.Second.ContainsKey(v.ToString()) ? sheet.For(v, true).Say() : Lang.T("O mesmo da primeira"); };
-            double all = Get<Grid>("StageMouse").ActualWidth; if (all < 100) all = 1150; string key = has + "|" + Math.Round(all / 8) + "|" + string.Join(",", Array.ConvertAll<int, string>(ids, delegate(int v) { return v + does(v); }));
+            double all = StageRoom_(); if (all < 100) all = 1150; string key = has + "|" + Math.Round(all / 8) + "|" + string.Join(",", Array.ConvertAll<int, string>(ids, delegate(int v) { return v + does(v); }));
             if (key != mapFor)
             {
                 mapFor = key; map.Children.Clear(); tags.Clear(); ties.Clear(); dots.Clear(); dotAt.Clear(); tieAt.Clear(); tieList.Clear(); double tag = all < 900 ? 150 : 186, wide = has ? Math.Max(330, Math.Min(620, all - 2 * tag - 8)) : Math.Min(520, all * .5), high = wide * 560 / 760, room = has ? Math.Min(1080, all) : wide, from = Math.Round((room - wide) / 2), top = Math.Round(-high * .13);
@@ -79,7 +79,9 @@ namespace BoxBox
         {
             Grid g = Get<Grid>("MouseDials"); g.Visibility = If(HasMouse); bool thin = all < 980; if (g.Tag is bool && (bool)g.Tag == thin) return; g.Tag = thin; g.ColumnDefinitions.Clear(); foreach (double w in thin ? new double[] { 1, 1.08 } : new double[] { 1.12, 1.06, .82 }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) }); for (int i = 0; i < g.Children.Count; i++) { FrameworkElement f = (FrameworkElement)g.Children[i]; bool under = thin && i == 2; Grid.SetColumn(f, under ? 0 : i); Grid.SetRow(f, under ? 1 : 0); Grid.SetColumnSpan(f, under ? 2 : 1); f.Margin = new Thickness(i == 0 || under ? 10 : 24, under ? 14 : 0, i == 2 || thin && i == 1 ? 10 : 24, 0); }
         }
-        void MicWide_(double all) { Grid g = Get<Grid>("StageMic"); double mid = !(micName != null) ? .9 : all < 980 ? .78 : .86; g.ColumnDefinitions[1].Width = new GridLength(mid, GridUnitType.Star); }
+        /// The room inside the card. The stage itself does not say it: once the drawing was laid wide, it never gets narrower than the drawing.
+        double StageRoom_() { Border card = (Border)((FrameworkElement)Get<Grid>("StageMouse").Parent).Parent; return card.ActualWidth - card.Padding.Left - card.Padding.Right - card.BorderThickness.Left - card.BorderThickness.Right; }
+        void MicWide_(double all) { Grid g = Get<Grid>("StageMic"); bool has = micName != null; double mid = !has ? 1 : all < 980 ? .78 : .86; g.ColumnDefinitions[0].Width = new GridLength(has ? 1 : .12, GridUnitType.Star); g.ColumnDefinitions[1].Width = new GridLength(mid, GridUnitType.Star); Border big = Get<Border>("MicBig"); big.Height = has ? 440 : 330; big.Margin = new Thickness(0, has ? -34 : 6, 0, has ? 0 : 6); }
         /// The name of a button and what it does; pressing it opens the works right under the drawing.
         Button Tag_(int id, string does, bool right, double wide)
         {

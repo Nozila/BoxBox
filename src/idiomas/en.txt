@@ -11195,3 +11195,7 @@ Câmera da garagem	Garage camera
 Procurar por mim	Find it for me
 Bom	Good
 Alto demais	Too loud
+Na USB ou na entrada de áudio	Over USB or in the audio input
+Ligue, e ele aparece aqui sozinho.	Plug it in and it shows up here by itself.
+Ligado, mas não aparece	Plugged in, but not showing
+Ele pode estar desativado no Windows.	It may be turned off in Windows.

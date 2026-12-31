@@ -144,7 +144,7 @@ namespace BoxBox
         /// What happened, how many times and in how long, out of a title that counts something. Null when it does not.
         internal static string[] Tally_(string title) { System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(title ?? "", @"^(.+?) (\d+ (?:vez|vezes|time|times)) ((?:em|in) \d+ (?:dias|days))\.?$"); return m.Success ? new string[] { m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value } : null; }
         /// The games by the last time they were played, without the one that is open.
-        List<string> Recent_() { List<string> l = new List<string>(); foreach (Session q in book.Sessions) if (q.Id != null && !l.Contains(q.Id) && book.Games.ContainsKey(q.Id) && (last.Game == null || q.Id != last.Key)) l.Add(q.Id); foreach (string k in onDisk.Keys) if (!l.Contains(k) && (last.Game == null || k != last.Key)) l.Add(k); return l; }
+        List<string> Recent_() { List<string> l = new List<string>(); foreach (Session q in book.Sessions) if (q.Id != null && !l.Contains(q.Id) && book.Games.ContainsKey(q.Id) && (last.Game == null || q.Id != last.Key)) l.Add(q.Id); foreach (string k in onDisk.Keys) if (!l.Contains(k) && (last.Game == null || k != last.Key)) l.Add(k); foreach (string k in book.Games.Keys) if (!l.Contains(k) && OnDisk_(k) && (last.Game == null || k != last.Key)) l.Add(k); return l; }
         List<Loads.Load> Old_() { return loads == null ? new List<Loads.Load>() : loads.FindAll(delegate(Loads.Load o) { return o.State == "old"; }); }
         /// What comes after the download that is going on.
         List<Entry_> Behind_(Loads.Load down)

@@ -8,6 +8,8 @@ def put(name,rgb,al,whole=False):
 one=lambda a:np.ones(a.shape+(3,),F)
 def L(n):
     q=np.load('out/'+n+'.npz'); d={k:q[k].copy() for k in q.files}; a=d['a']; h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; e=(1-sm(.80,.995,((np.abs(xx/(w-1)*2-1)**5+np.abs(yy/(h-1)*2-1)**5)**.2))).astype(F); solid=a[...,3]>.93 # nothing of the light or of the shadow reaches the border
+    if n[:3] in ('mic','cam'): # what stands on a foot keeps only the shadow near the foot: on a white page the far one was seen as two grey walls
+        ys,xs=np.where(solid); low=ys.max(); foot=xs[ys>low-(low-ys.min())*.10]; r=(foot.max()-foot.min())/2.; cx=(foot.max()+foot.min())/2.; far=np.sqrt(((xx-cx)/(r*1.75))**2+((yy-(low-r*.30))/(r*.80))**2); rim=blur(solid.astype(F),1)>.22; a[...,3]=np.where(rim,a[...,3],a[...,3]*(1-sm(.45,1.,far))*.8).astype(F)
     a[...,3]=np.where(solid,a[...,3],a[...,3]*e); d['g']=d['g']*np.where(solid,1,e); return d
 def moved(u,d,extra=0): # only what is different from the picture at rest
     x=np.abs(d['a'][...,:3]-u['a'][...,:3]).max(-1)*(d['a'][...,3]>.93); m=np.maximum((x>.012).astype(F),extra); return np.clip(blur(m,1)*2.4,0,1)*d['a'][...,3]
