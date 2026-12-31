@@ -23,15 +23,15 @@ def line_(ys,vs): # a smooth curve through points, as a table
     m=np.linalg.solve(A,r); t=np.linspace(ys[0],ys[-1],1200); i=np.clip(np.searchsorted(ys,t)-1,0,n-2); u,w=t-ys[i],ys[i+1]-t; hh=h[i]
     f=(m[i]*w**3+m[i+1]*u**3)/6/hh+(vs[i]/hh-m[i]*hh/6)*w+(vs[i+1]/hh-m[i+1]*hh/6)*u; return lambda y:np.interp(y,t,f).astype(F)
 # The studio: rectangles of light, each with where it is, which way it is wide, half its size and how strong. A rough thing sees them with soft edges.
-BOXES=[((-.30,.42,.86),(.80,.60,0),.75,.16,5.0),((.05,.62,.78),(.80,.60,0),.75,.05,3.5),((-.93,-.12,.34),(.12,-1,0),1.0,.075,2.6),((.80,.55,.22),(.55,-.80,0),1.1,.16,4.5),((-.25,-.90,.36),(1,-.28,0),.8,.06,1.6)]
+BOXES=[((-.30,.42,.86),(.80,.60,0),.75,.16,5.0),((.05,.62,.78),(.80,.60,0),.75,.05,3.5),((-.93,-.12,.34),(.12,-1,0),1.0,.075,2.6),((.80,.55,.22),(.55,-.80,0),1.1,.16,4.5),((-.25,-.90,.36),(1,-.28,0),.8,.06,1.6),((-.86,.48,.14),(.48,.86,0),.7,.07,3.2)]
 def env(r,rough):
     z=r[...,2]; out=.035+.13*sm(-.2,1,z)-.03*sm(.1,-.4,z)
     for at,wide,hw,hh,s in BOXES:
         c=norm(np.array(at,F)); w=np.array(wide,F); w=norm(w-c*(w@c)); u=np.cross(c,w).astype(F); q=(r*c).sum(-1); k=1/np.maximum(q,.05); a=np.abs((r*w).sum(-1)*k); b=np.abs((r*u).sum(-1)*k); e=rough*.75+.012; out=out+s*(q>0)*sm(hw+e,hw-e,a)*sm(hh+e,hh-e,b)*(hh/(hh+rough*.32))
     return out
-KEY,FILL=norm(np.array([-.42,.30,.86],F)),norm(np.array([.55,-.70,.45],F))
-def shade(n,v,alb,rough,spec,metal,ao,sun):
-    d=np.clip((n*KEY).sum(-1),0,1)*1.55*sun+np.clip((n*FILL).sum(-1),0,1)*.30+.34*(n[...,2]*.5+.5); c=np.clip(-(v*n).sum(-1),0,1); r=v+2*c[...,None]*n; fr=np.where(metal>0,metal+(1-metal)*(1-c)**5,F(.055)+.945*(1-c)**5*(1-rough)**1.5*.75); return alb*d*ao+env(r,rough)*fr*spec*(.35+.65*ao)*(.45+.55*sun)
+KEY,FILL=norm(np.array([-.42,.30,.86],F)),norm(np.array([.55,-.70,.45],F)); KICK=norm(np.array([-.50,-.82,.12],F)) # kick: a low light from behind, that parts a dark thing from a dark page
+def shade(n,v,alb,rough,spec,metal,ao,sun,seen=None,kick=0): # seen: how much of the studio reaches the skin where it mirrors; without it, guessed from the light
+    d=np.clip((n*KEY).sum(-1),0,1)*1.55*sun+np.clip((n*FILL).sum(-1),0,1)*.30+.34*(n[...,2]*.5+.5)+kick*np.clip((n*KICK).sum(-1),0,1); c=np.clip(-(v*n).sum(-1),0,1); r=v+2*c[...,None]*n; fr=np.where(metal>0,metal+(1-metal)*(1-c)**5,F(.055)+.945*(1-c)**5*(1-rough)**1.5*.75); return alb*d*ao+env(r,rough)*fr*spec*((.35+.65*ao)*(.45+.55*sun) if seen is None else seen*(.3+.7*ao))
 def march(fn,o,d,t0,t1,n,k=.75):
     """Goes as far as the shape says it can; what is thin is not stepped over."""
     m=o.shape[0]; t=np.full(m,t0,F); hit=np.zeros(m,bool); live=np.arange(m)
@@ -51,6 +51,14 @@ def sunny(fn,p,n,to=KEY,far=9,steps=26,k=9): # soft shadow
     t=np.full(len(p),.05,F); s=np.ones(len(p),F); q=p+n*.03
     for i in range(steps): f=fn(q+to*t[:,None]); s=np.minimum(s,np.clip(k*f/t,0,1)); t+=np.clip(f,.05,.7)
     return s*s*(3-2*s)
+def mirrored(fn,p,n,v): # how open the way is where the skin mirrors
+    return .12+.88*sunny(fn,p,n,to=v-2*(v*n).sum(-1,keepdims=True)*n,steps=20,k=5)
+def poly(x,y,pts): # how far from a flat outline; less than zero is inside
+    P=np.array(pts,F); d=np.full(x.shape,1e9,F); s=np.ones(x.shape,F); j=len(P)-1
+    for i in range(len(P)):
+        ex,ey=P[j]-P[i]; wx,wy=x-P[i][0],y-P[i][1]; t=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1); d=np.minimum(d,(wx-ex*t)**2+(wy-ey*t)**2)
+        a,b,c=y>=P[i][1],y<P[j][1],ex*wy>ey*wx; s=np.where((a&b&c)|(~a&~b&~c),-s,s); j=i
+    return s*np.sqrt(d)
 def tone(c): return np.clip(c,0,None)**F(1/2.05)
 def down(a,s): h,w=a.shape[:2]; return a.reshape(h//s,s,w//s,s,-1).mean((1,3))
 def blur(a,r):
