@@ -11380,6 +11380,7 @@ Placa de 	Card with
 Sem placa de vídeo para a IA, 	No graphics card for AI, 
 Para que	What for
 Recomendada para o seu computador	Recommended for your computer
+Recomendada para usar o computador	Recommended for using the computer
 Modelos	Models
 Também cabem	These fit too
 Ainda sem medida	Not measured yet
@@ -11414,7 +11415,7 @@ Todas na mesma prova	All in the same test
  pedidos, 	 requests, 
  s por pedido	 s per request
 Os mesmos pedidos e a mesma versão do Box Box, a 	The same requests and the same version of Box Box, 
-. Em vermelho, disse pronto sem estar. O Box Box mudou depois, e esta prova não foi refeita com todas.	. In red, it said done when it was not. Box Box has changed since, and this test was not repeated with all of them.
+. O Box Box mudou depois, e esta prova não foi refeita com todas.	. Box Box has changed since, and this test was not repeated with all of them.
 Sem nota	No rating
 Quem usou	People who used it
 dados de exemplo	sample data

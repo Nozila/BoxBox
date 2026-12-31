@@ -24,7 +24,7 @@
             new Sheet { Id = "gpt-oss-20b", Name = "gpt-oss 20B", By = "OpenAI", License = "Apache 2.0", Print = "27cd6c432c76" },
         };
         /// The one test that several did with the same 20 requests and the same version of the program: model, finished, said to be finished without being, seconds for each request.
-        internal const string SameVersion = "4.5.1", SameDay = "28/12"; internal const int SameOf = 20;
+        internal const string SameVersion = "4.5.1", SameDay = "28/12", SameDayEn = "Dec 28"; internal const int SameOf = 20;
         internal static readonly Match[] Same = {
             new Match { Id = "fara-4b", Done = 13, False = 3, Seconds = 26.2 },
             new Match { Id = "qwen3.5-4b", Done = 9, False = 7, Seconds = 25.8 },
