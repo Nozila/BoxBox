@@ -1,2 +1,0 @@
-machine:jeito-linha:h=760:s260:x2 pt
-machine:jeito-linha:light:w=900:h=700:s260:x2 pt
