@@ -81,7 +81,8 @@ namespace BoxBox
         }
         /// The room inside the card. The stage itself does not say it: once the drawing was laid wide, it never gets narrower than the drawing.
         double StageRoom_() { Border card = (Border)((FrameworkElement)Get<Grid>("StageMouse").Parent).Parent; return card.ActualWidth - card.Padding.Left - card.Padding.Right - card.BorderThickness.Left - card.BorderThickness.Right; }
-        void MicWide_(double all) { Grid g = Get<Grid>("StageMic"); bool has = micName != null; double mid = !has ? 1 : all < 980 ? .78 : .86; g.ColumnDefinitions[0].Width = new GridLength(has ? 1 : .12, GridUnitType.Star); g.ColumnDefinitions[1].Width = new GridLength(mid, GridUnitType.Star); Border big = Get<Border>("MicBig"); big.Height = has ? 440 : 330; big.Margin = new Thickness(0, has ? -34 : 6, 0, has ? 0 : 6); }
+        readonly List<FrameworkElement> micSlides = new List<FrameworkElement>(); /* the two of the stage: beside their names, or with less room both under them */
+        void MicWide_(double all) { foreach (FrameworkElement f in micSlides) f.Width = all < 980 ? 240 : 184; Grid g = Get<Grid>("StageMic"); bool has = micName != null; double mid = !has ? 1 : all < 980 ? .78 : .86; g.ColumnDefinitions[0].Width = new GridLength(has ? 1 : .12, GridUnitType.Star); g.ColumnDefinitions[1].Width = new GridLength(mid, GridUnitType.Star); Border big = Get<Border>("MicBig"); big.Height = has ? 440 : 330; big.Margin = new Thickness(0, has ? -34 : 6, 0, has ? 0 : 6); }
         /// The name of a button and what it does; pressing it opens the works right under the drawing.
         Button Tag_(int id, string does, bool right, double wide)
         {
