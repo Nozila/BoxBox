@@ -194,7 +194,7 @@ Não há conta, anúncio nem coleta de dados. O que ele mede e o que você anota
 
 Quando você usa uma IA da internet, vão para ela a sua pergunta e o que for preciso para responder. Com um modelo no próprio PC, não vai nada. O detalhe de cada caso está em [PRIVACY.md](PRIVACY.md), e a divisão de permissões em [SECURITY.md](SECURITY.md).
 
-Os seus arquivos ficam cifrados no disco, e só a sua conta do Windows abre: conversas, memórias, tarefas, gastos e chaves. Fotos e vídeos das câmeras ainda não. Senha ou código dito em uma conversa é reconhecido e não fica escrito. [O que protege e o que não protege](docs/SEGURANCA.md).
+Os seus arquivos ficam cifrados no disco, e só a sua conta do Windows abre: conversas, memórias, tarefas, gastos e chaves. Fotos e vídeos das câmeras também. Senha ou código dito em uma conversa é reconhecido e não fica escrito. [O que protege e o que não protege](docs/SEGURANCA.md).
 
 Em Ajustes, você guarda uma cópia de tudo em um arquivo: conversas, memórias, tarefas, partidas e ajustes. Chaves, senhas e o ajuste da placa de vídeo não vão junto. O arquivo não é cifrado, então guarde em um lugar seu.
 

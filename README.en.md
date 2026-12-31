@@ -97,7 +97,7 @@ It asks before sending, publishing, deleting or installing. It refuses passwords
 
 No account, no ads, no data collection. What it measures and what you write stay on your computer. When you use an AI on the internet, your question and whatever is needed to answer it are sent there. With a model on your own PC, nothing leaves it. Every case is described in [PRIVACY.md](PRIVACY.md), in Portuguese.
 
-Your files are encrypted on the disk, and only your Windows account opens them: conversations, memories, tasks, expenses and keys. Camera pictures and videos are not included yet. A password or code said in a conversation is recognized and not written down.
+Your files are encrypted on the disk, and only your Windows account opens them: conversations, memories, tasks, expenses and keys. Camera pictures and videos are too. A password or code said in a conversation is recognized and not written down.
 
 In Settings you can save a copy of everything in one file: conversations, memories, tasks, matches and settings. Keys, passwords and the graphics card tuning are left out. The file isn't encrypted, so keep it somewhere only you can reach.
 
