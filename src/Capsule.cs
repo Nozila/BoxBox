@@ -109,6 +109,7 @@ namespace BoxBox
         const double Tail_ = 72; /// The white drop behind the chosen word goes to the new one and pulls its tail along.
         void Slide(bool moving)
         {
+            PageLine_();
             if (!moving && part_ == null) { Glide.Halt(Capsule, FrameworkElement.WidthProperty); Capsule.Width = Shut_wide; } /* the first measure is made before the window has its letters */
             Button to = ways_.Find(delegate(Button b) { return (string)b.Tag == Lit_; }); foreach (Button b in ways_) { AutomationProperties.SetItemStatus(b, b == to ? Lang.T("selecionada") : ""); } if (to == null) return;
             StackPanel nav = Get<StackPanel>("Nav"); nav.UpdateLayout(); if (to.ActualWidth < 1) return; double x = to.TransformToAncestor(nav).Transform(new Point()).X, w = to.ActualWidth; Border drop = Get<Border>("Slide"); TranslateTransform t = (TranslateTransform)Window.FindName("SlideAt"); double from = t.X, wide = drop.ActualWidth; Glide.Halt(t, TranslateTransform.XProperty); Glide.Halt(drop, FrameworkElement.WidthProperty); t.X = x; drop.Width = w; StackPanel inked = Get<StackPanel>("Inked"); RectangleGeometry hole = new RectangleGeometry(new Rect(x, 0, w, nav.ActualHeight), 20, 20); inked.Clip = hole; if (!moving || !Moves || wide < 1 || Math.Abs(from - x) < 1 && Math.Abs(wide - w) < 1) return;
@@ -279,7 +280,7 @@ namespace BoxBox
         void Zoom_(double window)
         {
             if (window < 1) return; double z = Shrunk_(window); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
-            if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0], 0, 0); under_.StartPoint = new Point(0, at[1]); under_.EndPoint = new Point(0, at[2]); }
+            if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0] + Line_room, 0, 0); under_.StartPoint = new Point(0, Line_On ? at[2] - 50 / z : at[1]); /* with the line of pages, what scrolls is gone before it gets behind the words */ under_.EndPoint = new Point(0, at[2]); }
             double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); if (last != null && last.Game == null && !last.Tuning && config.Has("games")) Say("StatusTitle", CornerWords_); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
         }
         void Again_() { if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }
