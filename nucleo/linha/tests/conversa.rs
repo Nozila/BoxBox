@@ -193,7 +193,7 @@ fn engine(says: impl Fn(&str) -> &'static str + Send + 'static) -> (u16, std::sy
 fn who_talks_badly_gives_its_place() {
     let folder = folder("fala");
     let (screen, asked) = engine(|_| "assim, em geral,, em geral, em geral, a luz, em geral, travel, citation needed, em geral, em5");
-    let (talks, _) = engine(|b| if b.contains("Austrália") { "A capital é Canberra, e o Brasil tem 26 estados." } else if b.contains("Nino") { "O gato se chama Nino." } else if b.contains("quinta-feira") { "Sexta-feira." } else { "A luz do sol se espalha no ar, e a parte azul se espalha mais por 10 minutos." });
+    let (talks, _) = engine(|b| if b.contains("Austrália") { "A capital é Canberra, e o Brasil tem 26 estados." } else if b.contains("Nino") { "O gato se chama Nino." } else if b.contains("depois de quinta-feira") { "Sexta-feira." } else { "A luz do sol se espalha no ar, e a parte azul se espalha mais por 10 minutos." });
     let own = folder.join("dados");
     let data = if cfg!(windows) { own.join("Box Box") } else if cfg!(target_os = "macos") { own.join("Library/Application Support/Box Box") } else { own.join("boxbox") };
     std::fs::create_dir_all(&data).expect("a folder");
