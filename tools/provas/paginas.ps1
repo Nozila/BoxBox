@@ -7,6 +7,8 @@ using System; using System.Collections.Generic; using System.Diagnostics; using 
 public class Coisa { public string Nome, Tipo, Id, Valor, Estado, Janela; public bool Fora, Pode, Foco; public System.Windows.Rect R; public AutomationElement E; public string Chave { get { return Tipo + "|" + (Tipo == "ListItem" || Tipo == "TabItem" || Nome.Length < 13 ? Nome : System.Text.RegularExpressions.Regex.Replace(Nome, @"\d+", "#")); } } }
 public static class Olho
 {
+    [DllImport("user32")] static extern bool SystemParametersInfo(uint a, uint b, IntPtr c, uint d); /// O Windows do GitHub vem com as animações desligadas, e aí o programa fica parado de propósito.
+    public static void Anima() { SystemParametersInfo(0x1043, 0, new IntPtr(1), 3); }
     [DllImport("user32")] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint ms, out IntPtr r);
     /// Quanto a janela demorou, no pior momento, para responder ao Windows durante este tempo.
     public static int Pior(IntPtr h, int ms) { Stopwatch all = Stopwatch.StartNew(); int worst = 0; IntPtr r; while (all.ElapsedMilliseconds < ms) { Stopwatch w = Stopwatch.StartNew(); SendMessageTimeout(h, 0, IntPtr.Zero, IntPtr.Zero, 0, 15000, out r); worst = Math.Max(worst, (int)w.ElapsedMilliseconds); Thread.Sleep(10); } return worst; }
@@ -60,6 +62,7 @@ function Mudou($a, $b) {
   $wa = @($a.L | ForEach-Object Janela | Select-Object -Unique); $wn = @($b.L | ForEach-Object Janela | Select-Object -Unique | Where-Object { $wa -notcontains $_ }); if ($wn.Count) { $r += "janela nova: $((@($wn | ForEach-Object { ($_ -split '\|')[0] })) -join ', ')" }
   $ar = @($b.F.Keys | Where-Object { $a.F[$_] -ne $b.F[$_] -and -not $QUIETOS.Contains($_) }); if ($ar.Count) { $r += "gravou: $(($ar | Select-Object -First 4) -join ', ')" }; $de = @($a.F.Keys | Where-Object { -not $b.F.ContainsKey($_) -and -not $QUIETOS.Contains($_) }); if ($de.Count) { $r += "apagou: $(($de | Select-Object -First 4) -join ', ')" }
   $pr = @($b.P | Where-Object { $a.P -notcontains $_ -and ($_ -split '\|')[0] -notmatch $RUIDO }); if ($pr.Count) { $r += "abriu: $((@($pr | ForEach-Object { $i = ($_ -split '\|')[1]; $l = "$((Get-CimInstance Win32_Process -Filter "ProcessId=$i" -ErrorAction SilentlyContinue).CommandLine)"; $u = [regex]::Match($l, '(https?|ms-[a-z]+):[^"\s]+').Value; "$(($_ -split '\|')[0])$(if ($u) { " $u" })" } | Select-Object -Unique -First 4)) -join ', ')" ; $pr | Where-Object { ($_ -split '\|')[0] -match $MEUS } | ForEach-Object { Stop-Process -Id ($_ -split '\|')[1] -Force -ErrorAction SilentlyContinue } }
+  if (-not $r.Count) { $ya = @{}; $a.L | Where-Object { $_.Nome -and -not $_.R.IsEmpty } | ForEach-Object { $ya[$_.Chave] = $_.R.Y }; $s = @($b.L | Where-Object { $_.Nome -and -not $_.R.IsEmpty -and $ya.ContainsKey($_.Chave) -and [Math]::Abs($ya[$_.Chave] - $_.R.Y) -gt 20 }); if ($s.Count -gt 3) { $r += "rolou a página" } }
   if ($b.Porta -gt $a.Porta) { $r += "chamou: $((Le-Arquivo $PORTAS).Substring($a.Porta).Trim() -replace '\s+', ' ')" }; if ($b.Ap -gt $a.Ap) { $r += "aparelho recebeu: $(((Le-Arquivo $APARELHOS).Substring($a.Ap).Trim() -split "`n" | Select-Object -First 3) -join ', ')" }; if ($b.C -ne $a.C) { $r += "copiou: $($b.C.Substring(0, [Math]::Min(80, $b.C.Length)))" }
   , $r
 }
@@ -87,6 +90,12 @@ function Tabula($pagina) {
   $falta = @($quer | Where-Object { -not $foi.Contains($_) }); if ($preso -ge 4) { Vale "[$pagina] Tab não fica preso" $false "parou em $antes" }; Vale "[$pagina] Tab alcança tudo" ($falta.Count -eq 0) "$($quer.Count) coisas e $listas escolhas, $n toques$(if ($falta.Count) { '; faltou: ' + (($falta | Select-Object -First 8) -join '; ') })"
 }
 $TABELA = New-Object Collections.ArrayList
+# A janela de escolher arquivo e o modo de ensinar ficam por cima de tudo: sem sair deles, o resto da prova clica no lugar errado.
+function Sai-De-Cima($l) {
+  $r = @(); if (@($l | Where-Object { $_.Nome -match '^(Address: |File name:|Filename|Folder:|&Help$)' }).Count) { $r = 'abriu a janela de escolher arquivo'; for ($i = 0; $i -lt 6 -and @(Tudo | Where-Object { $_.Nome -match '^(Address: |File name:|Filename|Folder:|&Help$)' }).Count; $i++) { [Mao]::Aperta(0x1B); Start-Sleep -Milliseconds 700 } }
+  elseif (@($l | Where-Object { $_.Nome -match '^Estou vendo' }).Count) { $r = 'começou a aprender olhando'; $c = @(Tudo | Where-Object { $_.Nome -eq 'Cancelar' -and $_.Tipo -eq 'Button' -and $_.Pode })[0]; if ($c) { try { $c.E.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { } ; [void](Assenta 400 3000) } }
+  $r
+}
 function Percorre($pagina, [int]$fundo = 2, [int]$minutos = 7, $pula = '^(Baixar|Instalar o|Atualizar|Desinstalar)') {
   $w = [Diagnostics.Stopwatch]::StartNew(); Volta-A $pagina; Foto "$PARTE_-$pagina"; $base = @(Tudo); $nomes = @($base | Where-Object { $_.Nome } | ForEach-Object { Normal $_.Nome } | Select-Object -Unique); Linha "== $pagina`: $(@(Clicaveis $base).Count) coisas de clicar"
   $deinicio = @($base | Where-Object { ($_.Tipo -eq 'ListItem' -or $_.Tipo -eq 'TabItem') -and $_.Estado -match 'True' } | ForEach-Object Chave) # a página lembra a aba: o que era da primeira só volta com ela
@@ -97,12 +106,13 @@ function Percorre($pagina, [int]$fundo = 2, [int]$minutos = 7, $pula = '^(Baixar
     $a = Retrato; $qual = { @((Tudo) | Where-Object { $_.Chave -eq $alvo -and $_.Pode -and -not $_.R.IsEmpty })[0] }; $x = @($a.L | Where-Object { $_.Chave -eq $alvo -and $_.Pode -and -not $_.R.IsEmpty })[0]; if (-not $x) { $x = Espera $qual 4 }; if (-not $x -and -not $pai) { foreach ($e in @(Tudo | Where-Object { $deinicio -contains $_.Chave -and $_.Estado -notmatch 'True' })) { [void](Toca $e); [void](Assenta 400 4000) }; $x = & $qual }; if ($x) { $a = Retrato } else { [void]$TABELA.Add("$pagina`t$pai`t$alvo`t-`tnão estava mais lá`t"); $aqui = ''; continue }
     $como = Toca $x; $pior = Assenta; $b = Retrato; $m = Mudou $a $b; $n++; if (-not $m.Count -and $como -eq 'mouse' -and $x.Tipo -eq 'Button') { try { $x.E.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); [void](Assenta); $c = Retrato; $m2 = Mudou $a $c; if ($m2.Count) { $m = @("O CLIQUE DO MOUSE NÃO CHEGOU; pela acessibilidade: $($m2 -join '; ')"); $b = $c } } catch { } }
     if (-not $m.Count -and ($x.Tipo -eq 'ListItem' -or $x.Tipo -eq 'TabItem' -or $x.Tipo -eq 'RadioButton') -and $x.Estado -match 'True') { $m = @('já era a escolhida') }
+    $cima = Sai-De-Cima $b.L; if ($cima) { $m = @($m) + $cima }
     $efeito = $(if ($m.Count) { $m -join '; ' } else { 'NADA' }); [void]$TABELA.Add("$pagina`t$pai`t$alvo`t$como`t$efeito`t$pior"); Diz "   $alvo -> $($efeito.Substring(0, [Math]::Min(150, $efeito.Length))) ($pior ms)"
     if (-not (Ids).Count) { Vale "[$pagina] o programa continua aberto depois de $alvo" $false; Abre $pagina; $aqui = ''; continue }
     foreach ($e in @(Get-ChildItem $CASA -Filter 'erro*.txt' -ErrorAction SilentlyContinue)) { Vale "[$pagina] sem erro depois de $alvo" $false ((Le-Arquivo $e.FullName) -replace '\s+', ' ').Substring(0, 300); Move-Item $e.FullName "$SAIDA\$pagina-$n-$($e.Name)" -Force }
-    if ($caminho.Count -lt $fundo) { foreach ($c in Clicaveis $b.L) { if ($visto.Add($c.Chave)) { $fila.Enqueue(@($caminho) + $c.Chave) } } }
+    if ($caminho.Count -lt $fundo -and -not $cima) { foreach ($c in Clicaveis $b.L) { if ($visto.Add($c.Chave)) { $fila.Enqueue(@($caminho) + $c.Chave) } } }
     # janela nova por cima: fecha com Esc antes de seguir
-    if ($m -match 'janela nova') { [Mao]::Aperta(0x1B); Start-Sleep -Milliseconds 500 }; $igual = (Normal (($a.L | ForEach-Object { $_.Chave }) -join '|')) -eq (Normal (($b.L | ForEach-Object { $_.Chave }) -join '|')); $aqui = $(if ($igual) { "=$pai" } else { '' })
+    if ($m -match 'janela nova') { [Mao]::Aperta(0x1B); Start-Sleep -Milliseconds 500 }; $igual = -not $cima -and (Normal (($a.L | ForEach-Object { $_.Chave }) -join '|')) -eq (Normal (($b.L | ForEach-Object { $_.Chave }) -join '|')); $aqui = $(if ($igual) { "=$pai" } else { '' })
   }
   if ($fila.Count) { Linha "      [$pagina] faltaram $($fila.Count) por tempo: $((@($fila | ForEach-Object { $_[-1] }) | Select-Object -First 12) -join '; ')" }
   Volta-A $pagina; $fim = @(Tudo | Where-Object { $_.Nome } | ForEach-Object { Normal $_.Nome } | Select-Object -Unique); $perdeu = @($nomes | Where-Object { $fim -notcontains $_ }); Linha "      [$pagina] $n cliques em $([int]$w.Elapsed.TotalSeconds) s; no fim, $($perdeu.Count) textos do começo não estão mais: $(($perdeu | Select-Object -First 10) -join ' / ')"
@@ -113,7 +123,7 @@ function Custo([int]$seg = 10) { $a = Cpu; $w = [Diagnostics.Stopwatch]::StartNe
 function Acho($rx, $tipo) { @(Tudo | Where-Object { $_.Nome -match $rx -and (-not $tipo -or $_.Tipo -eq $tipo) -and $_.Pode })[0] }
 $PARTE_ = $env:PARTE; $ia = Servidor 8765
 try {
-  Monta-Mentira; Casa-Nova $DEMENTIRA; . "$AQUI\paginas-$PARTE_.ps1"
+  [Olho]::Anima(); Monta-Mentira; Casa-Nova $DEMENTIRA; . "$AQUI\paginas-$PARTE_.ps1"
 } catch { Vale 'a prova foi até o fim' $false "$($_.Exception.Message) em $($_.InvocationInfo.ScriptName | Split-Path -Leaf) linha $($_.InvocationInfo.ScriptLineNumber)"; try { Foto "$PARTE_-parou" } catch { } }
 finally { Guarda "tabela-$PARTE_.txt" ($TABELA -join "`r`n"); if ([Olho]::Recusas.Count) { Linha "não se deixaram ler: $(@([Olho]::Recusas.Keys) -join '; ')" }; Guarda "resultado.txt" ($LINHAS -join "`r`n"); foreach ($e in @(Get-ChildItem $CASA -Filter 'erro*.txt' -ErrorAction SilentlyContinue)) { Copy-Item $e.FullName "$SAIDA\$PARTE_-$($e.Name)" }; try { Fecha } catch { }; Stop-Process -Id $ia.Id -ErrorAction SilentlyContinue; if ($falsos) { Stop-Process -Id $falsos.Id -ErrorAction SilentlyContinue } }
 exit $(if ($FALHAS) { 1 } else { 0 })
