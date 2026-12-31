@@ -1,0 +1,13 @@
+machine:h=900:x2 pt
+machine:h=900:x2:jeito-linha=a pt
+machine:h=900:x2:jeito-linha=b pt
+games:h=900:x2:jeito-linha=a pt
+games:h=900:x2:jeito-linha=b pt
+machine:h=900:w=900:x2:jeito-linha=a pt
+machine:h=900:w=900:x2:jeito-linha=b pt
+machine:h=900:x2:light:jeito-linha=a pt
+machine:h=900:x2:light:jeito-linha=b pt
+games:h=900:w=900:x2:jeito-linha=a en
+games:h=900:w=900:x2:jeito-linha=b en
+settings:h=900:x2:jeito-linha=a pt
+settings:h=900:x2:jeito-linha=b pt

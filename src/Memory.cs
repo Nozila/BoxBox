@@ -296,7 +296,7 @@ namespace BoxBox
             if (shifted > 0) l.Add(Say(98, "bad", Lang.T("A placa caiu ") + Times(shifted) + Lang.T(" com undervolt"), Lang.T("O Box Box baixa o valor a cada queda. Se repetir, deixe a placa no original.")));
             Dictionary<string, int> disks = new Dictionary<string, int>(), took = new Dictionary<string, int>(); foreach (Failure f in month) { string d = Disk(f, games); if (d == null) continue; int n; disks.TryGetValue(d, out n); disks[d] = n + 1; if (f.Name != null) { took.TryGetValue(d, out n); took[d] = n + 1; } }
             foreach (KeyValuePair<string, int> d in disks) if (d.Key != "" && d.Value >= 2) l.Add(Say(95, "bad", Lang.T("O disco ") + d.Key + Lang.T(" parou de responder ") + Times(d.Value) + Lang.T(" em 30 dias"), (took.ContainsKey(d.Key) ? Lang.T("Em ") + took[d.Key] + Lang.T(" delas um jogo fechou junto. ") : "") + Lang.T("As vezes em que ele foi tirado não entram nesta conta. Troque o cabo, use outra porta USB direto no computador e faça uma cópia do que for importante."), "disk:" + d.Key));
-            int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Lang.T("O Windows não registrou o motivo. Vale lembrar se foi tela preta, bateria ou o botão segurado."), "black"));
+            int black = month.FindAll(delegate(Failure f) { return f.Kind == "black"; }).Count; if (black >= 2) l.Add(Say(70, "warn", Lang.T("O computador apagou sem aviso ") + Times(black), Suited.Black(Suited.Here), "black"));
             foreach (string key in Keys(sessions))
             {
                 List<Session> of = sessions.FindAll(delegate(Session s) { return s.Id == key; }); string name = of[0].Title(); List<Moment> m; if (moments == null || !moments.TryGetValue(key, out m)) m = new List<Moment>();
@@ -317,7 +317,7 @@ namespace BoxBox
         {
             List<Session> s = of.FindAll(delegate(Session x) { return x.Seconds >= 600; }); if (s.Count < 6) return; double newFps = 0, oldFps = 0, newHeat = 0, oldHeat = 0; int a = 0, b = 0; // newest first
             for (int i = 0; i < s.Count && i < 9; i++) if (i < 3) { newFps += s[i].Fps; newHeat += s[i].GpuTemp; a++; } else { oldFps += s[i].Fps; oldHeat += s[i].GpuTemp; b++; } newFps /= a; oldFps /= b; newHeat /= a; oldHeat /= b;
-            if (newHeat - oldHeat >= 5) l.Add(Say(66, "warn", name + Lang.T(" está esquentando mais que antes"), Lang.T("A placa subiu de ") + oldHeat.ToString("0") + Lang.T(" para ") + newHeat.ToString("0") + Lang.T(" °C nas últimas 3 partidas. Pode ser o ambiente, a mesa ou poeira nas ventoinhas.")));
+            if (newHeat - oldHeat >= 5) l.Add(Say(66, "warn", name + Lang.T(" está esquentando mais que antes"), Lang.T("A placa subiu de ") + oldHeat.ToString("0") + Lang.T(" para ") + newHeat.ToString("0") + Suited.Dust(Suited.Here)));
             if (oldFps > 20 && newFps < oldFps * .88) l.Add(Say(64, "warn", name + Lang.T(" perdeu FPS"), Lang.T("Foi de ") + oldFps.ToString("0") + Lang.T(" para ") + newFps.ToString("0") + Lang.T(" nas últimas 3 partidas. Vale conferir atualização do jogo, do driver ou mudança de gráficos.")));
         }
     }

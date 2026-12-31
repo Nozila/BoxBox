@@ -11567,3 +11567,62 @@ Todas as lojas	All stores
 no total	in total
 jogando agora	playing now
 3 grátis e 8 cartas para receber	3 free games and 8 cards to collect
+Não segura o processador.	Does not hold the processor back.
+O Windows não registrou o motivo. Vale lembrar se foi tela preta, falta de luz ou o botão segurado.	Windows did not record the reason. Try to remember if it was a black screen, a power cut or the button held down.
+ °C nas últimas 3 partidas. Pode ser o ambiente, o ar do gabinete ou poeira nas ventoinhas.	 °C in the last 3 matches. It may be the room, the airflow in the case or dust on the fans.
+BIOS só vale trocar se a nova corrige algo que você sente, e sem risco de faltar luz no meio.	A new BIOS is only worth it if it fixes something you notice, and with no risk of a power cut halfway.
+Leva uns 6 minutos, sem jogo. Confere a placa no original, procura, confirma o valor e mede se valeu.	Takes about 6 minutes, with no game open. Checks the card at stock, searches, confirms the value and measures if it was worth it.
+Faltou luz. Faça o teste quando ela voltar.	The power went out. Run the test when it is back.
+Descansando enquanto ele está no no-break.	Resting while it runs on the UPS.
+no no-break	on the UPS
+O Windows não deixa copiar esta tela por esta placa. Com duas placas de vídeo, escolha para o Box Box, em Configurações do Windows, Tela, Elementos gráficos, a placa em que o monitor está ligado.	Windows does not allow copying this screen through this card. With two graphics cards, go to Windows Settings, Display, Graphics, and choose for Box Box the card the monitor is plugged into.
+Ventoinha, bateria e luzes ficam com o programa do fabricante	The fan, battery and lights stay with the maker's program
+Ventoinha e bateria ficam com o programa do fabricante	The fan and battery stay with the maker's program
+As ventoinhas ficam com o computador que hospeda este	The fans stay with the computer that hosts this one
+As ventoinhas ficam com o programa do fabricante	The fans stay with the maker's program
+). Por segurança, luzes, ventoinhas, modo de energia, bateria e termostato ficam desligados.	). To be safe, lights, fans, power mode, battery and thermostat stay off.
+Placa de vídeo, overlay e o resto dos ajustes, tudo junto.	Graphics card, overlay and the other settings, all together.
+Abrir o aparelho pode afetar a garantia.	Opening the device may affect the warranty.
+Abrir o computador pode afetar a garantia. Tire ele da tomada antes.	Opening the computer may affect the warranty. Unplug it first.
+O SSD, em muitos modelos. Memória, placa e processador costumam ser soldados.	The SSD, in many models. Memory, graphics and processor are usually soldered.
+Memória RAM e SSD, na maioria dos modelos. Placa e processador costumam ser soldados.	RAM and SSD, in most models. Graphics and processor are usually soldered.
+Nenhuma daqui. Memória e núcleos se mudam no computador que hospeda este.	None from here. Memory and cores are changed on the computer that hosts this one.
+Depende do modelo. Memória RAM e SSD são as mais comuns.	It depends on the model. RAM and SSD are the most common.
+No ThrottleStop, em FIVR, olhe se aparece Locked. Se aparecer, o caminho é a BIOS da placa-mãe. Se estiver livre, comece em −30 mV e desça de 10 em 10.	In ThrottleStop, under FIVR, see if it says Locked. If it does, the way is the motherboard BIOS. If it is free, start at −30 mV and go down 10 at a time.
+Tirar o no-break do caminho	Take the UPS out of the way
+Por uns dias, ligue o computador direto na parede, sem o no-break.	For a few days, plug the computer straight into the wall, without the UPS.
+Se as quedas vêm da troca entre a tomada e o no-break.	Whether the crashes come from switching between the wall and the UPS.
+Desligar quando faltar luz	Turn it off when the power goes out
+Por uns dias, desligue o computador assim que ele passar para o no-break.	For a few days, turn the computer off as soon as it switches to the UPS.
+Se as quedas vêm do no-break.	Whether the crashes come from the UPS.
+Estar no no-break	Being on the UPS
+Os 5 minutos depois de a luz cair ou voltar	The 5 minutes after the power goes out or comes back
+Hibernar sozinha	Hibernate by itself
+Hiberna só quando nada está em andamento.	Hibernates only when nothing is in progress.
+Teclado do tablet	Tablet keyboard
+Do tablet	Of the tablet
+Carga mínima	Lowest charge
+Hibernar no no-break	Hibernate on the UPS
+Hiberna só quando nada está em andamento, ou ao chegar na carga mínima.	Hibernates only when nothing is in progress, or at the lowest charge.
+Texto ou voz	Text or voice
+Hora marcada	On schedule
+O que eu sei	What I know
+IA no seu PC	AI on your PC
+Seus jogos	Your games
+Compare o FPS	Compare FPS
+Energia e calor	Power and heat
+Tela e som	Screen and sound
+Cobre a tela	Hides the screen
+O que melhorar	What to improve
+Quedas e causas	Crashes and why
+Agenda e notas	Plans and notes
+Quem está nela	Who is on it
+Imagem ao vivo	Live picture
+Abrir e guardar	Start and save
+O que ele pode	What it may do
+Celular e casa	Phone and home
+Ligar e desligar	Turn on and off
+aberto	open
+abertos	open
+para pegar	to claim
+Páginas desta parte	Pages of this part

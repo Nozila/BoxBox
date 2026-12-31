@@ -1,0 +1,33 @@
+name: Olhar
+# Só as cenas de .github/olhar.txt. Fica só neste ramo: tirar antes de juntar.
+on:
+  push: { branches: [linha-52], paths: ['src/**', '.github/**'] }
+permissions: { contents: read }
+concurrency: { group: "olhar-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  olhar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Fotos
+        shell: powershell
+        run: |
+          New-Item fotos -ItemType Directory | Out-Null
+          foreach ($t in Get-Content .github\olhar.txt -Encoding UTF8) { if (-not $t -or $t[0] -eq '#') { continue }; $c, $l = $t.Trim() -split '\s+'; $env:BOXBOX_TESTE_IDIOMA = $l; $f = "fotos\$($c -replace ':', '-').png"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }; if (-not (Test-Path $f)) { "faltou $c" } }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos, path: fotos, retention-days: 3 }
+  provar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testar
+        shell: powershell
+        run: |
+          .\build.ps1; $bad = 0; $run = @{}; $all = 1, 2, 3, 4, 5, 6, 9, 11, 13
+          foreach ($n in $all) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
+          foreach ($n in $all) { $p = $run[$n]; $p.WaitForExit(); if (Test-Path "relatorio-$n.txt") { $t = Get-Content "relatorio-$n.txt" -Encoding UTF8; $t | Where-Object { $_ -match '^FALHA' }; $t | Select-Object -Last 1 } else { "FALHA parte $n sem relatorio" }; "Parte ${n}: $($p.ExitCode)"; if ($p.ExitCode) { $bad++ } }
+          if ($bad) { exit 1 }

@@ -107,7 +107,7 @@ namespace BoxBox
             } return null;
         }
         internal bool InPlay { get { return Array.IndexOf(Playing, Kind) >= 0; } }
-        public string Title { get { string sign = Sign(); return sign != null ? sign : Kind == "ia" ? Value == "processador" ? Lang.T("A IA local no processador") : Lang.T("A IA local rodando na placa de vídeo") : Kind == "jogo" ? Lang.T("Estar com um jogo aberto") : Kind == "leitura" ? Lang.T("O Box Box lendo a placa de vídeo") : Value == "bateria" ? Lang.T("Estar na bateria") : Lang.T("Estar na tomada"); } }
+        public string Title { get { string sign = Sign(); return sign != null ? sign : Kind == "ia" ? Value == "processador" ? Lang.T("A IA local no processador") : Lang.T("A IA local rodando na placa de vídeo") : Kind == "jogo" ? Lang.T("Estar com um jogo aberto") : Kind == "leitura" ? Lang.T("O Box Box lendo a placa de vídeo") : Value == "bateria" ? Suited.Fed(Suited.Here.Portable, 0) : Lang.T("Estar na tomada"); } }
         public string Text { get { System.Globalization.CultureInfo br = Lang.Culture; return Lang.T("Estava ligado, ou tinha acabado de desligar, em ") + With + Lang.T(" de ") + Falls + Lang.T(" quedas que consegui acompanhar, e só em ") + Share.ToString(Share < .1 ? "0.0%" : "0%", br) + (Array.IndexOf(Playing, Kind) >= 0 ? Lang.T(" do tempo de jogo. ") : Lang.T(" do tempo. ")) + (Strong ? Lang.T("Por acaso isso quase não acontece: menos de 1 chance em ") + Math.Floor(1 / Math.Max(Chance, 1e-6)).ToString("N0", br) + "." : Lang.T("Ainda pode ser coincidência.")); } }
     }
 }

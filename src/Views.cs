@@ -82,7 +82,7 @@ namespace BoxBox
             b.Facts.Hz = Watcher.Fastest(); b.Facts.VideoTotal = Checkup.VideoMemory(); b.Facts.Laptop = WindowsPower.Portable;
             b.Think(DateTime.Now); if (Proving.Settle(b.Attempts, b.Ground, b.Weighed)) Proving.Save(folder, b.Attempts); return b;
         }
-        public void Think(DateTime now) { Insights = BoxBox.Insights.Find(Failures, Sessions, Moments, Learned, Games, now); Diagnosis = BoxBox.Diagnosis.Make(Failures, Usage.With(Sessions), Changes, now, Suspects); Ground = Ground.Of(Facts_, trail, alive, Failures, Changes, Sessions, Runs, Games, now); Ground.Suspects = Suspects; Ground.Laptop = WindowsPower.Portable; Ground.Nvidia = DriverProfile.Present; Cross.Add(Diagnosis, trail, alive, Failures, Sessions, Changes, Games, now, Ground); Crash.Add(Diagnosis, Crashes, trail, alive, Games, now); Weighed = Proving.WeighAll(Ground); Report(null); }
+        public void Think(DateTime now) { Insights = BoxBox.Insights.Find(Failures, Sessions, Moments, Learned, Games, now); Diagnosis = BoxBox.Diagnosis.Make(Failures, Usage.With(Sessions), Changes, now, Suspects); Ground = Ground.Of(Facts_, trail, alive, Failures, Changes, Sessions, Runs, Games, now); Ground.Suspects = Suspects; Ground.Laptop = WindowsPower.Portable; Ground.Folds = Chassis.Now.Folds; Ground.Nvidia = DriverProfile.Present; Cross.Add(Diagnosis, trail, alive, Failures, Sessions, Changes, Games, now, Ground); Crash.Add(Diagnosis, Crashes, trail, alive, Games, now); Weighed = Proving.WeighAll(Ground); Report(null); }
         /// goals: what the player asked for in each game, may be null.
         public void Report(Func<string, int> goals)
         {
