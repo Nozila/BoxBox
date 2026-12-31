@@ -23,7 +23,7 @@ namespace BoxBox
         /// Puts what was said in the line of what comes next. True when what is being done has to stop because of it. A change goes over the ones that were already made, and what was waiting its turn goes on waiting.
         internal static bool Take(string doing, string said, List<string> line)
         {
-            bool whole = said.Contains(Deed.Wrong); if (!whole && !Deed.Corrects(said) && !Deed.Amends(said)) { string p = Talk.Plain(said).Trim(); line.RemoveAll(delegate(string x) { return Talk.Plain(x).Trim() == p; }); line.Add(said); return false; }
+            string other = Deed.Rather(said); if (other != null && Sketch.Wanted(other) != null) { line.Insert(0, other); return true; } /* another drawing, and not a change in that one */ bool whole = said.Contains(Deed.Wrong); if (!whole && !Deed.Corrects(said) && !Deed.Amends(said)) { string p = Talk.Plain(said).Trim(); line.RemoveAll(delegate(string x) { return Talk.Plain(x).Trim() == p; }); line.Add(said); return false; }
             string first = Talk.Plain(Deed.First(whole ? said : doing) ?? "").Trim(); int at = line.FindIndex(delegate(string x) { return Talk.Plain(Deed.First(x)).Trim() == first; }); if (!whole) said = Deed.Mend(at >= 0 ? line[at] : doing, null, said); if (at >= 0) line.RemoveAt(at); line.Insert(0, said); return true;
         }
     }
