@@ -74,7 +74,7 @@ jobs:
           xdotool key Tab; xdotool type --delay 40 'anota trocar o vaso'; xdotool key Return; sleep 3
           import -window root fotos/escrita.png
           "$LINHA" tela 1 | tee fotos/lida.txt
-          xdotool windowquit "$w"; sleep 2; if kill "$at" 2>/dev/null; then echo "não fechou sozinha"; exit 1; fi
+          xdotool key alt+F4; sleep 2; if kill "$at" 2>/dev/null; then echo "não fechou sozinha"; exit 1; fi
           P
           xvfb-run -a -s "-screen 0 1280x860x24" dbus-run-session -- bash "$BOXBOX_PASTA/prova.sh"
           grep -q "Guardar" fotos/lida.txt

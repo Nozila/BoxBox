@@ -229,8 +229,6 @@ export component Dia inherits Window {
                                 horizontal-stretch: 1;
                                 min-width: 0px;
                                 preferred-width: 0px;
-                                accessible-role: text;
-                                accessible-label: tile.word + ", " + tile.first + " " + tile.more;
                                 VerticalLayout {
                                     padding: 10px;
                                     padding-top: 7px;
@@ -294,8 +292,7 @@ export component Dia inherits Window {
                         row: root.wide ? 0 : i;
                         col: root.wide ? i : 0;
                         alignment: start;
-                        horizontal-stretch: 1;
-                        preferred-width: 0px;
+                        width: root.wide ? (root.room - 48px - 68px) / 3 : root.room - 48px;
                         Words {
                             text: idea.head;
                             font-size: 17px;
