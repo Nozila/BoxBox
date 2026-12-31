@@ -16,6 +16,20 @@ namespace BoxBox
         {
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); Func<bool> home = Doorman.Home_; Func<string, byte[], string> judge = Sentry.Judge; try { Lan.Look(dir); Thinker.Look(dir); Hostile_(); Latches_(); Footage_(); KeptCams_(); AskedCams_(); Scenery_(); Tardy_(); Relays_(); } finally { Lan.Look(null); Thinker.Look(null); Doorman.Home_ = home; Sentry.Judge = judge; forget = false; Smart.Port = ""; Telly.Plain = false; Yard.Fresh("127.0.0.1"); Wipe(dir); }
         }
+        /// Whoever reads while another part writes the same list, again and again, always finds it. Three ways of reading, each with its own count, to know which of them saw nothing. BOXBOX_TESTE_CORRIDA: how many times it is written.
+        static void Race_()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()), was = Lan.Folder; Directory.CreateDirectory(dir); try
+            {
+                Lan.Look(dir); int times; if (!int.TryParse(Environment.GetEnvironmentVariable("BOXBOX_TESTE_CORRIDA"), out times)) times = 200; string file = Path.Combine(dir, Incidents.File_); Incidents.Add(new Incident { Id = "20260520-090000-0a0a0a0a", Cam = "0a0a0a0a", Name = "Portão", At = "2026-05-20 09:00:00", Until = "2026-05-20 09:01:00" }, null);
+                int wrote = 0; bool stop = false; int[] looks = new int[3], hole = new int[3]; string why = ""; List<Thread> all = new List<Thread>(); Func<int, bool> look = delegate(int k) { if (k == 0) return Incidents.All.Count == 1; if (k == 1) return Store.There(file); try { return Store.Text(file).Length > 2; } catch (IOException e) { why = e.GetType().Name; return false; } catch (UnauthorizedAccessException e) { why = e.GetType().Name; return false; } };
+                for (int i = 0; i < 3; i++) { int k = i; Thread t = new Thread(delegate() { while (!Volatile.Read(ref stop)) { looks[k]++; if (!look(k)) hole[k]++; if (k == 1) Thread.Sleep(0); } }); t.IsBackground = true; t.Start(); all.Add(t); }
+                for (int i = 0; i < times; i++) { string say = "volta " + i; if (Incidents.Edit(delegate(List<Incident> l) { if (l.Count == 1) l[0].Say = say; })) wrote++; } Volatile.Write(ref stop, true); foreach (Thread t in all) t.Join(20000);
+                string[] name = { "a lista", "se existe", "o texto" }; string told = ""; for (int i = 0; i < 3; i++) told += name[i] + ": " + hole[i] + " de " + looks[i] + "; "; Check("lida sem parar enquanto é gravada, a lista está sempre lá (" + told + "gravou " + wrote + " de " + times + (why == "" ? "" : ", " + why) + ")", hole[0] + hole[1] + hole[2] == 0 && Array.TrueForAll(looks, delegate(int n) { return n > 0; })); Check("e nenhuma volta apaga o que estava nela", Incidents.All.Count == 1);
+                foreach (string e in new string[] { "", ".novo" }) { string gone = Path.Combine(dir, "nada" + e.Length + ".json"); if (e != "") File.WriteAllText(gone + e, "["); System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); bool there = Store.There(gone); Check("o que não existe continua não existindo, sem demora (" + w.ElapsedMilliseconds + " ms)", !there && w.ElapsedMilliseconds < 3000); }
+            }
+            finally { Lan.Look(was); try { Directory.Delete(dir, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        }
         static string Disk_() { string all = ""; foreach (string f in Directory.GetFiles(Lan.Folder)) all += Encoding.UTF8.GetString(Crypt.Bytes(f)); /* also what is inside the closed ones: a password has a place of its own */ return all; }
         static bool CamThrows_(Action a) { try { a(); return false; } catch (CamTrouble) { return true; } }
         /// Devices that mean harm, or that are only broken.
