@@ -1,0 +1,27 @@
+name: Corrida
+# A mesma prova de ler enquanto se grava, muitas vezes: com o conserto e, para comparar, com os arquivos de antes dele. Só quando a mensagem do envio pede: [corrida].
+on:
+  push: { branches: [agente-erros] }
+permissions: { contents: read }
+jobs:
+  correr:
+    if: contains(github.event.head_commit.message, '[corrida]')
+    strategy: { fail-fast: false, matrix: { como: [antes, depois] } }
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Os arquivos de antes
+        if: matrix.como == 'antes'
+        shell: powershell
+        run: git checkout 7053fb0d~1 -- src/Library.cs src/Doorman.cs src/HomeScenes.cs src/Sentry.cs
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Correr
+        shell: powershell
+        env: { BOXBOX_TESTE_CORRIDA: '3000' }
+        run: |
+          $bad = 0; foreach ($i in 1..5) { $p = Start-Process .\BoxBox.exe -ArgumentList '--test',"corrida-$i.txt",24 -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(400000)) { $p.Kill(); $bad++; "volta $i não terminou" }; if ($p.ExitCode) { $bad++ }; if (Test-Path "corrida-$i.txt") { Get-Content "corrida-$i.txt" -Encoding UTF8 } }
+          "voltas ruins: $bad de 5"; if ($bad) { exit 1 }
