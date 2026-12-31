@@ -399,7 +399,7 @@ namespace BoxBox
 
         Result Work(string curve)
         {
-            Result r = new Result(); r.Curve = curve; if (OnBattery) { r.Text = Lang.T("Ligue o carregador para fazer o teste."); return r; }
+            Result r = new Result(); r.Curve = curve; if (OnBattery) { r.Text = Suited.Power(Suited.Here); return r; }
             string name = "BoxBox.Load." + Guid.NewGuid(); Nvidia read = new Nvidia(); Process load = null; DateTime from = DateTime.UtcNow; int good = 0; bool failed = false;
             using (GpuLink l = new GpuLink(name, true)) try
             {
