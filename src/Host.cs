@@ -251,13 +251,13 @@ namespace BoxBox
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
         void Renew_()
         {
-            string home = Path.GetDirectoryName(file); if (config.Updates == 2 || renewing || monitor.Held || Covered) return; bool alone = config.Updates == 0, open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } bool calm = Renew.Calm(monitor.Held, open, Reach.Busy || Speech.Busy, Sensors.IdleSeconds()); renewing = true; ThreadPool.QueueUserWorkItem(delegate
+            string home = Path.GetDirectoryName(file); if (config.Updates == 2 || renewing || monitor.Held || Covered) return; bool alone = config.Updates == 0; Func<bool> calm = delegate { bool open = false; try { Process w = window; open = w != null && !w.HasExited; } catch (InvalidOperationException) { } return Renew.Calm(monitor.Held, open, Reach.Busy || Speech.Busy, Sensors.IdleSeconds(), Covered); }; bool first = calm(); renewing = true; ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
                     Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || Renew.Same(r.Version, r.Refused)) return;
                     if (!alone) { if (had != r.Version) { string v = r.Version; ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o Box Box ") + v + Lang.T(". Para atualizar, abra Ajustes, Sobre.")); }, null); } return; }
-                    if (Renew.Fetch(home, null) == null && calm && !monitor.Held && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
+                    if (Renew.Fetch(home, null) == null && first && calm()) Renew.Go(home, false); /* asked again: the download takes minutes, and the cover may have gone up meanwhile */
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } finally { renewing = false; }
             });
