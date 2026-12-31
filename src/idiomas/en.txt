@@ -11567,3 +11567,4 @@ Todas as lojas	All stores
 no total	in total
 jogando agora	playing now
 3 grátis e 8 cartas para receber	3 free games and 8 cards to collect
+Mesma luz da mesa	Same light as the desk
