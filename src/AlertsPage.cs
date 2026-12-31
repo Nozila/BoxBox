@@ -68,7 +68,7 @@ namespace BoxBox
         /// When the readings do not answer, the same things can still be seen where Windows shows them.
         Border Windows_()
         {
-            return Exits_(Lang.T("Dá para ver direto no Windows"), 2, Exit_("\uE7F4", Lang.T("Tela"), Lang.T("Resolução e taxa de atualização."), delegate { Settings_("ms-settings:display-advanced"); }), Exit_("\uEDA2", Lang.T("Armazenamento"), Lang.T("Quanto cada disco tem livre."), delegate { Settings_("ms-settings:storagesense"); }), Exit_("\uE895", "Windows Update", Lang.T("Atualizações e drivers que esperam."), delegate { Settings_("ms-settings:windowsupdate"); }), Exit_("\uE945", Lang.T("Energia"), Lang.T("Modo de energia e bateria."), delegate { Settings_("ms-settings:powersleep"); }));
+            return Exits_(Lang.T("Dá para ver direto no Windows"), 2, Exit_("\uE7F4", Lang.T("Tela"), Lang.T("Resolução e taxa de atualização."), delegate { Settings_("ms-settings:display-advanced"); }), Exit_("\uEDA2", Lang.T("Armazenamento"), Lang.T("Quanto cada disco tem livre."), delegate { Settings_("ms-settings:storagesense"); }), Exit_("\uE895", "Windows Update", Lang.T("Atualizações e drivers que esperam."), delegate { Settings_("ms-settings:windowsupdate"); }), Exit_("\uE945", Lang.T("Energia"), desktop ? Lang.T("Modo de energia e suspensão.") : Lang.T("Modo de energia e bateria."), delegate { Settings_("ms-settings:powersleep"); }));
         }
         static Ledger SampleLedger()
         {
