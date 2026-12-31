@@ -4347,7 +4347,6 @@ Medi, e este computador não acompanha a fala com ele: quem ouve é o leve. Meç
 Treinado para usar telas: clicar, escrever e navegar. Entende imagens. Reduzido por outra pessoa e conferido com o original da Microsoft.	Trained to use screens: click, type and browse. Understands images. Reduced by someone else and checked against Microsoft's original.
 Trocar o driver da NVIDIA não resolveu	Changing the NVIDIA driver didn't solve it
 A placa caiu com versões diferentes: 	The graphics card crashed with different versions: 
-. O que ainda pode ser: o driver da placa integrada, em notebooks, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.	. What it can still be: the driver of the integrated graphics, on laptops, the BIOS, the power or the card itself. If the first two are already up to date, it's time for a repair shop.
  Não é uma versão do driver da NVIDIA: a placa já caiu com 	 It isn't one version of the NVIDIA driver: the card has already crashed with 
  e com 	 and with 
 Jogos que fecham sozinhos: 	Games that close by themselves: 
@@ -11163,3 +11162,21 @@ Você escolheu este tipo	You chose this type
 Tela do computador	Computer screen
 Teclado do notebook	Laptop keyboard
 Teclado externo	External keyboard
+). Por segurança, luzes, ventoinhas, modo de energia e termostato ficam desligados.	). For safety, lights, fans, power mode and thermostat stay off.
+Tela, memória, placa, discos e Windows	Screen, memory, graphics card, drives and Windows
+Perguntei pela tela, memória, placa e discos, e não veio resposta. Isso não quer dizer que haja um defeito.	I asked about the screen, memory, graphics card and drives, and got no answer. That doesn't mean something is broken.
+As ventoinhas do gabinete ficam com a placa-mãe	The case fans stay with the motherboard
+Mais alta deixa tudo mais fluido.	Higher makes everything smoother.
+Quando faltar luz	When the power goes out
+O que cada perfil guarda.	What each profile keeps.
+O que cada perfil guarda, e qual entra quando falta luz.	What each profile keeps, and which one comes in when the power goes out.
+Sem luz: 	Without power: 
+Modo de energia e suspensão.	Power mode and sleep.
+. O que ainda pode ser: o driver da placa integrada, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.	. What it can still be: the driver of the integrated graphics, the BIOS, the power or the card itself. If you have already updated the first two, it's time for a repair shop.
+. O que ainda pode ser: a BIOS, a fonte de energia, os cabos dela na placa ou a própria placa. Se já conferiu os três primeiros, é hora da assistência.	. What it can still be: the BIOS, the power supply, its cables on the card or the card itself. If you have already checked the first three, it's time for a repair shop.
+Por uns dias, desligue o computador quando parar de usar.	For a few days, shut the computer down when you stop using it.
+No-break em 	UPS at 
+%, e sem luz. Salve o que estiver aberto.	%, and without power. Save what is open.
+No no-break	On the UPS
+Faltou luz. Salve o jogo antes que ele acabe.	The power went out. Save the game before the UPS runs out.
+Salve e desligue antes que o no-break acabe.	Save and shut down before the UPS runs out.

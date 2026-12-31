@@ -64,6 +64,9 @@ namespace BoxBox
         /// Only for the pictures and the tests: a computer that is not this one.
         internal static void Pretend(Chassis c) { lock (gate) { here = c; chosen = ""; } }
 
+        /// The computers of the pictures: a notebook, and a desktop put together piece by piece.
+        internal static Chassis Sample(bool tower) { return Judge(tower ? new Traits { Case = 3, Role = 1, Maker = "ASUS", Model = "System Product Name" } : new Traits { Case = 10, Role = 2, Cell = true, Lid = true, Inner = true, Pad = true, Maker = "Lua Torta", Model = "Modelo 15" }); }
+
         // ---- what changes with the kind
         /// It goes with the person: a screen, a battery and a keyboard of its own. When nobody knows, whoever has a battery is treated as one that has.
         public bool Portable { get { return Kind == "notebook" || Kind == "tablet" || Kind == "handheld" || Kind == "unknown" && Of.Cell; } }

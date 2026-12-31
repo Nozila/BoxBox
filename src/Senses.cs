@@ -157,7 +157,7 @@ namespace BoxBox
         public double Left { get { if (seen.Count < 2) return -1; double m = (seen[seen.Count - 1].Key - seen[0].Key).TotalMinutes; int gone = seen[0].Value - now; return m < 8 || gone < 2 ? -1 : now * m / gone; } }
         internal string Say(DateTime t)
         {
-            if (now < 0) return null; double left = Left; if (left >= 0 && left <= 30) return Lang.T("Bateria em ") + now + Lang.T("%. No ritmo dos últimos ") + (seen[seen.Count - 1].Key - seen[0].Key).TotalMinutes.ToString("0") + Lang.T(" minutos, acaba em uns ") + left.ToString("0") + Lang.T(" minutos."); return left < 0 && now <= 10 ? Lang.T("Bateria em ") + now + Lang.T("%, e fora da tomada.") : null;
+            if (now < 0) return null; double left = Left; if (left >= 0 && left <= 30) return (Chassis.Now.Backup ? Lang.T("No-break em ") : Lang.T("Bateria em ")) + now + Lang.T("%. No ritmo dos últimos ") + (seen[seen.Count - 1].Key - seen[0].Key).TotalMinutes.ToString("0") + Lang.T(" minutos, acaba em uns ") + left.ToString("0") + Lang.T(" minutos."); return left < 0 && now <= 10 ? Chassis.Now.Backup ? Lang.T("No-break em ") + now + Lang.T("%, e sem luz. Salve o que estiver aberto.") : Lang.T("Bateria em ") + now + Lang.T("%, e fora da tomada.") : null;
         }
     }
 
