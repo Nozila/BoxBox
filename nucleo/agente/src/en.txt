@@ -877,6 +877,18 @@ Os combinados sem dia ficam aqui até você riscar.	Promises without a date stay
 Pôr na lista	Add to the list
 Pôr na lista, como pão, café	Add to the list, like bread, coffee
 Tentar de novo	Try again
+Para não esquecer	So you don't forget
+Dentista segunda às 15h	Dentist Monday at 3 pm
+me lembra de pausar em 40 minutos	remind me to take a break in 40 minutes
+fiquei de mandar o contrato sexta	I promised to send the contract on Friday
+Para a casa	For the house
+põe café e leite na lista	add coffee and milk to the list
+anota trocar a pasta térmica	note replace the thermal paste
+Minhas receitas	My recipes
+Para o bolso	For your wallet
+gastei 40 no iFood	I spent 40 on Uber Eats
+Paguei 120 de internet	Paid 120 for internet
+Quanto gastei este mês?	How much did I spend this month?
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.

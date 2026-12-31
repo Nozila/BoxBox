@@ -136,6 +136,9 @@ export component Round inherits Press {
 export component Field inherits Rectangle {
     in property <string> hint;
     in-out property <string> text <=> input.text;
+    /// Another number in it calls the cursor here.
+    in property <int> calls;
+    changed calls => { input.focus(); }
     callback sent();
     forward-focus: input;
     border-radius: 18px;

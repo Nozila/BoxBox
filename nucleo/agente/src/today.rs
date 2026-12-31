@@ -50,6 +50,11 @@ impl Post {
     pub fn late(&self) -> bool {
         self.late
     }
+
+    /// It has a day and no hour.
+    pub fn whole(&self) -> bool {
+        self.whole
+    }
 }
 
 /// The next thing, that is as big as the page lets.

@@ -13,10 +13,11 @@ mod page {
 }
 
 use boxbox_agente::lang::{self, t};
+use boxbox_agente::talk::upper;
 use boxbox_agente::today::{From, Post, Today};
 use boxbox_linha::book::Book;
 use boxbox_linha::home;
-use page::{Dia, Part, Say, Tile};
+use page::{Dia, Idea, Part, Say, Tile};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::process::ExitCode;
@@ -42,6 +43,7 @@ fn shown(p: &Post) -> page::Post {
         title: p.title.as_str().into(),
         note: p.note.as_str().into(),
         late: p.late(),
+        whole: p.whole(),
         draws,
         act: if act.is_empty() { SharedString::new() } else { t(act).into() },
     }
@@ -76,8 +78,16 @@ fn fill(w: &Dia, y: &Today) {
         w.set_groups(model(s.groups.iter().map(|(name, says, of)| Part { name: name.as_str().into(), says: says.as_str().into(), of: *of as f32 }).collect()));
     }
     w.set_notes(model(y.notes.iter().map(SharedString::from).collect()));
+    w.set_blank(y.blank());
     w.set_state(0);
 }
+
+/// Of `First_`, in src/DayPage.cs.
+const IDEAS: [(&str, [&str; 3]); 3] = [
+    ("Para não esquecer", ["Dentista segunda às 15h", "me lembra de pausar em 40 minutos", "fiquei de mandar o contrato sexta"]),
+    ("Para a casa", ["põe café e leite na lista", "anota trocar a pasta térmica", "Minhas receitas"]),
+    ("Para o bolso", ["gastei 40 no iFood", "Paguei 120 de internet", "Quanto gastei este mês?"]),
+];
 
 fn window() -> Result<Dia, slint::PlatformError> {
     let w = Dia::new()?;
@@ -85,6 +95,8 @@ fn window() -> Result<Dia, slint::PlatformError> {
     w.global::<Say>().on_t(move |s| lang::within(english, || t(&s)).into());
     // The letter of the program with the window, where there is one like it. The Mac already has its own.
     w.set_letter(if cfg!(windows) { "Segoe UI Variable Text" } else if cfg!(target_os = "linux") { "Inter" } else { "" }.into());
+    let idea = |(head, says): &(&str, [&str; 3])| Idea { head: t(head).into(), says: model(says.iter().map(|s| upper(&t(s)).into()).collect()) };
+    w.set_ideas(model(IDEAS.iter().map(idea).collect()));
     Ok(w)
 }
 
