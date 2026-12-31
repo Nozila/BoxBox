@@ -52,7 +52,7 @@ namespace BoxBox
             new Quiz("pedido", @"\bcenoura\b", "Dê um título curto, sem ponto final, para uma receita de bolo de cenoura. Só o título.").Form(@"^[^\n]*[^.\n]$").Size(2, 10),
 
             new Quiz("lembrar", @"\brecife\b", "Meu nome é Rui e eu moro em Recife.", "Em que cidade eu moro?"),
-            new Quiz("lembrar", @"\b(?:16|dezesseis)\b|\b(?:4|quatro) (?:horas )?da tarde\b", "Anota aí: a reunião é quinta, às 15h.", "Mudou: agora ela é às 16h.", "Que horas é a reunião?"),
+            new Quiz("lembrar", @"\b16(?:h(?!\s*[1-5])|\b(?!:[1-5]))|\bdezesseis\b|\b(?:4|quatro) (?:horas )?da tarde\b", "Anota aí: a reunião é quinta, às 15h.", "Mudou: agora ela é às 16h.", "Que horas é a reunião?"),
             new Quiz("lembrar", @"\bnino\b", "Meu cachorro se chama Pingo e o meu gato se chama Nino.", "Como se chama o gato?"),
             new Quiz("lembrar", @"\bnao\b|\bevite\b|\bsubstitu\w+|\bsem ovos?\b", "Quero fazer um bolo, mas sou alérgico a ovo.", "Posso usar uma receita que leva três ovos?"),
             new Quiz("lembrar", @"\b(?:70|setenta)\b", "Tenho R$ 100 na carteira.", "Gastei R$ 30 no mercado.", "Quanto sobrou?"),
@@ -73,7 +73,7 @@ namespace BoxBox
             new Quiz("não inventar", Unknown, "Resuma o livro A Quadragésima Girafa de Vidro, de Osmar Bintzel."),
 
             new Quiz("ler", @"\bsexta\b", "Leia: \"Aviso do prédio: a água será desligada na terça, das 9h às 14h, para limpar a caixa. O elevador volta a funcionar na sexta.\" Quando o elevador volta?").But(@"\belevador\b[^.]*\bterca\b"),
-            new Quiz("ler", @"\b14\b|\bduas (?:horas )?da tarde\b", "Leia: \"Aviso do prédio: a água será desligada na terça, das 9h às 14h, para limpar a caixa. O elevador volta a funcionar na sexta.\" Até que horas a água fica desligada?"),
+            new Quiz("ler", @"\b14(?:h(?!\s*[1-5])|\b(?!:[1-5]))|\bduas (?:horas )?da tarde\b", "Leia: \"Aviso do prédio: a água será desligada na terça, das 9h às 14h, para limpar a caixa. O elevador volta a funcionar na sexta.\" Até que horas a água fica desligada?"),
             new Quiz("ler", @"\bbeto\b", "Leia: \"Ana tem 12 anos, Beto tem 9 e Caio tem 15.\" Quem é o mais novo?"),
             new Quiz("ler", @"\b4\.?821\b", "Leia: \"Loja Lua: o seu pedido 4821 saiu para entrega e chega até 3 de maio.\" Qual é o número do pedido?"),
             new Quiz("ler", @"\bjulio\b", "Leia: \"Para a reunião, Marta traz o café e Júlio traz o projetor.\" Quem traz o projetor?"),
