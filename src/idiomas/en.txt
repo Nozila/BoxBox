@@ -11114,6 +11114,28 @@ Wikipédia	Wikipedia
 Pesquisar no navegador	Search in the browser
  não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
 Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+A IA está no processador deste computador, e esta é a mais leve. Ninguém mediu ainda.	The AI runs on this computer's processor, and this is the lightest one. Nobody has measured it yet.
+Nenhuma cabe inteira na placa, e esta é a mais leve. Ninguém mediu ainda.	None fits whole on the graphics card, and this is the lightest one. Nobody has measured it yet.
+Ninguém mediu ainda para isso. É a mais completa que cabe na sua placa.	Nobody has measured it for this yet. It is the most complete one that fits on your graphics card.
+ A diferença para 	 The difference to 
+ ainda pode ser sorte.	 may still be luck.
+ É pouco: ainda pode mudar.	 That is little: it may still change.
+ pessoas deram 	 people gave it 
+ pessoas com placa parecida deram 	 people with a similar graphics card gave it 
+ de 5. É nota de quem usou, e não medida.	 out of 5. It is a rating from people who used it, not a measurement.
+Neste computador, acertou 	On this computer, it got 
+Neste computador, deu por feitos e conferidos 	On this computer, it finished and checked 
+ pedidos seus.	 of your requests.
+ computadores de outras pessoas, 	 computers of other people, 
+ computadores com placa parecida, 	 computers with a similar graphics card, 
+terminou 	it finished 
+No nosso teste, acertou 	In our test, it got right 
+ perguntas	 questions
+No nosso teste, terminou 	In our test, it finished 
+ pedidos	 requests
+, numa placa de 	, on a graphics card with 
+ Em 	 In 
+ disse que terminou sem ter terminado.	 it said it had finished when it had not.
 O modelo é de uma máquina virtual	The model is a virtual machine
 A placa-mãe diz notebook	The motherboard says laptop
 A placa-mãe diz tudo em um	The motherboard says all-in-one
@@ -11350,6 +11372,76 @@ Do notebook	Built in
 De fora	External
 Não sei se é o do notebook	Not sure if it is the laptop's
 Toque para ver	Tap to view
+Foi a melhor na mesma prova	Did best in the same test
+Termina mais da metade	Finishes more than half
+Entre 	Between 
+%, contando a sorte	%, allowing for luck
+Escreve depressa	Writes fast
+ tokens por segundo na placa	 tokens a second on the card
+Acha botões na imagem	Finds buttons in a picture
+ no Paint	 in Paint
+Diz pronto antes da hora	Says it is done too soon
+Foi mal na mesma prova	Did badly in the same test
+Erra botões na imagem	Misses buttons in a picture
+Foi pouco medida	Measured very little
+Só 	Only 
+ pedidos: pode mudar	 requests: it may change
+Lendo o que há neste computador	Reading what this computer has
+Placa de 	Card with 
+Sem placa de vídeo para a IA, 	No graphics card for AI, 
+Para que	What for
+Recomendada para o seu computador	Recommended for your computer
+Recomendada para usar o computador	Recommended for using the computer
+Modelos	Models
+Também cabem	These fit too
+Ainda sem medida	Not measured yet
+ pesada demais para a placa	 too heavy for the card
+ pesadas demais para a placa	 too heavy for the card
+Mostrar as mais pesadas	Show the heavier ones
+As contagens vêm de provas diferentes: não são um ranking.	The counts come from different tests: they are not a ranking.
+Usar esta	Use this one
+Continuar a baixar	Resume download
+licença 	license 
+, a sua	, yours
+Entende imagens	Understands images
+Placas em que cabe inteira, pelo tamanho do arquivo.	Cards it fits in whole, by the size of the file.
+Nosso teste	Our test
+Ainda não medimos esta	We have not measured this one yet
+Ainda não medimos conversa	We have not measured chatting yet
+Quando ela fizer as provas, a contagem aparece aqui. Até lá, nenhum número.	Once it takes the tests, the count shows up here. Until then, no number.
+As provas que existem são de usar o computador. Conversar é outra coisa, e o número de uma não vale para a outra.	The tests we have are about using the computer. Chatting is something else, and the number of one says nothing about the other.
+dos pedidos terminados no nosso teste	of the requests finished in our test
+ pedidos inéditos, 	 unseen requests, 
+ prova	 test
+ provas	 tests
+, em uma placa de 6 GB	, on a 6 GB card
+terminou	finished
+disse pronto sem estar	said done when it was not
+não terminou	not finished
+Quantos terminou em cada prova	How many it finished in each test
+ A de 	 The one with 
+ tinha 	 had 
+20 pedidos em cada uma, da mais antiga para a mais nova.	20 requests in each, from the oldest to the newest.
+Todas na mesma prova	All in the same test
+ pedidos, 	 requests, 
+ s por pedido	 s per request
+Os mesmos pedidos e a mesma versão do Box Box, a 	The same requests and the same version of Box Box, 
+. O Box Box mudou depois, e esta prova não foi refeita com todas.	. Box Box has changed since, and this test was not repeated with all of them.
+Sem nota	No rating
+Quem usou	People who used it
+dados de exemplo	sample data
+Ninguém avaliou ainda	Nobody has rated it yet
+ pessoa	 person
+ pessoas	 people
+Sem placa	No card
+ PCs, é pouco	 PCs, too few
+ pedidos seus	 of your requests
+Nada contado neste computador	Nothing counted on this computer
+Qual IA serve para o seu computador, com o que foi medido.	Which AI suits your computer, from what was measured.
+Nenhuma IA neste computador	No AI on this computer
+Abra para ver qual cabe na sua placa.	Open to see which one fits your card.
+Não consegui ler os modelos	I could not read the models
+Nenhuma aqui	None here
 Chaves e senhas	Keys and passwords
 Da IA, dos serviços e do celular	For AI, services and the phone
 Conversa e memórias	Conversation and memories

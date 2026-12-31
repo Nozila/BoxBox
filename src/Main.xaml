@@ -457,6 +457,10 @@
         <StackPanel Margin="4,0,0,18"><TextBlock Text="Testes" Style="{StaticResource Title}"/><TextBlock x:Name="TrialText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0"/></StackPanel>
         <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions><StackPanel x:Name="TrialLeft"/><StackPanel x:Name="TrialRight" Grid.Column="2"/></Grid>
       </StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="ModelsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
+        <DockPanel Margin="4,0,0,18"><StackPanel x:Name="ModelsTools" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="24,0,0,0"/><StackPanel><TextBlock Text="Modelos" Style="{StaticResource Title}"/><TextBlock x:Name="ModelsText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel></DockPanel>
+        <Grid x:Name="ModelsGrid"/>
+      </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="NetPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <DockPanel Margin="4,0,0,18"><WrapPanel x:Name="NetTools" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="24,7,0,0"/><StackPanel><TextBlock x:Name="NetTitle" Text="Rede de casa" Style="{StaticResource Title}"/><TextBlock x:Name="NetText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel></DockPanel>
         <!-- The way to the internet over everything; under it who is at home, and what can be set beside it. -->
