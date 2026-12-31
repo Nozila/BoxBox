@@ -2,7 +2,7 @@ name: Olhar os ajustes
 on:
   push: { branches: [ajustes-51, visual-linha-menu] }
 permissions: { contents: read }
-concurrency: { group: olhar-${{ github.ref_name }}, cancel-in-progress: true }
+concurrency: { group: "olhar-${{ github.ref_name }}", cancel-in-progress: true }
 jobs:
   olhar:
     runs-on: windows-latest
