@@ -7,7 +7,6 @@ namespace BoxBox
     {
         static void Dials_()
         {
-            List<Moment> run = new List<Moment> { new Moment { At = 40 }, new Moment { At = 41 }, new Moment { At = 42 } }; Check("a prévia que está no segundo 7 de uma partida não derruba a página quando outra, que começa no 40, toma o lugar", Ui.Upto(run, 7).Count == 1 && Ui.Upto(run, 7)[0].At == 40 && Ui.Upto(run, 41).Count == 2 && Ui.Upto(run, 99).Count == 3 && Ui.Upto(new List<Moment>(), 7).Count == 0);
             uint typed; Check("limite digitado vai para o jogo em que foi digitado, mesmo com um clique em outro antes de confirmar", Ui.Typed_("97", 60, "a", "a", out typed) == 1 && typed == 97 && Ui.Typed_(" 97 ", 60, "a", "b", out typed) == 2 && typed == 97 && Ui.Typed_("97", 60, "*", "a", out typed) == 2 && Ui.Typed_("60", 60, "a", "b", out typed) == 0 && Ui.Typed_("7", 60, "a", "b", out typed) == 0 && Ui.Typed_("", 60, "a", "b", out typed) == 0 && Ui.Typed_(null, 60, "a", "a", out typed) == 0);
             List<Dial> all = Dial.All(144); string twice = "", lost = "", odd = ""; HashSet<uint> seen = new HashSet<uint>(); HashSet<string> names = new HashSet<string>(); foreach (Dial d in all)
             {

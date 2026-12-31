@@ -56,7 +56,7 @@ namespace BoxBox
         {
             if (d == null || d.Good || string.IsNullOrEmpty(d.Request)) return; TextBox box = Get<TextBox>("Ask"); string half = d.Half, again = Deed.First(d.Request); bool asks = half != null && !string.IsNullOrEmpty(d.Question), fresh = Fresh_(d, Moment_), goes = half != null && fresh; string what = Talk.Lower(Spot.Short(Which.Cover(again), 40));
             Button go = goes && !asks ? Main_(Lang.T("Continuar: ") + what, delegate { AskFor(ends ? Lang.T("Continua") : again); }) : Act(asks && fresh && ends ? Lang.T("Responder") : Lang.T("Pedir de novo"), delegate { if (!asks || !fresh || !ends) box.Text = again; box.Focus(); box.CaretIndex = box.Text.Length; }); go.ToolTip = Which.Cover(again); go.Margin = new Thickness(0, 0, 12, 0); w.Children.Insert(0, go); if (half == null) return;
-            TextBlock t = Small(half); t.VerticalAlignment = VerticalAlignment.Center; t.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); t.Margin = new Thickness(0, 0, 14, 0); w.Children.Insert(1, t);
+            TextBlock t = Small(half); t.VerticalAlignment = VerticalAlignment.Center; t.SetResourceReference(TextBlock.ForegroundProperty, "Hot"); t.Margin = new Thickness(0, 0, 14, 0); w.Children.Add(t); /* at the end: in a narrow window it is the words that go to the next line, and never a button by itself */
         }
 
         /// An answer that did not come: the question goes again with one click, instead of being written again.

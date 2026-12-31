@@ -27,7 +27,7 @@ namespace BoxBox
         bool desktop;
         internal void Desktop() { desktop = true; Get<ListBoxItem>("FailureMine").Content = Computer; Get<Border>("BatteryCard").Visibility = Visibility.Collapsed; foreach (ListBoxItem i in Get<ListBox>("FanMode").Items) if ((string)i.Tag == "0") BoxBox.Tile.SetNote(i, FanDecides(true)); }
         /// Who drives the fans when nobody asks for anything.
-        internal static string FanDecides(bool desk) { return desk ? Lang.T("A placa-mãe decide") : Lang.T("O notebook decide"); }
+        internal static string FanDecides(bool desk) { return desk ? Lang.T("Placa-mãe decide") : Lang.T("Notebook decide"); }
         void WireElsewhere()
         {
             if (example && Grand) Desktop(); if (!example) { noNvidia = !DriverProfile.Present; if (!WindowsPower.Portable) Desktop(); }
