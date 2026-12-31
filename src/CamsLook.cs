@@ -86,7 +86,7 @@ namespace BoxBox
         }
         FrameworkElement[] Doing_(Incident x)
         {
-            Button off = Act(Lang.T("Apagar esta"), delegate { if (example) return; Unplay_(); incidentOpen = null; Saved_(Incidents.Drop(x.Id)); CamsFill(); }); if (!Filmed_(x)) return new FrameworkElement[] { off }; return new FrameworkElement[] { Act(Lang.T("Mostrar na pasta"), delegate { if (example) return; try { using (System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + Incidents.Video(x.Id) + "\"")) { } } catch (System.ComponentModel.Win32Exception) { seenSay = Lang.T("O Windows não abriu a pasta."); CamsFill(); } }), off };
+            Button off = Act(Lang.T("Apagar esta"), delegate { if (example) return; Unplay_(); incidentOpen = null; Saved_(Incidents.Drop(x.Id)); CamsFill(); }); bool film = Filmed_(x); if (!film && (example || Incidents.Look(x.Id) == null)) return new FrameworkElement[] { off }; return new FrameworkElement[] { Act(Lang.T("Salvar uma cópia"), delegate { if (!example) Copy_(x, film); }), off };
         }
         List<Incident> InDay_(string cam, out DateTime start) { string had = seenOf; seenOf = cam; try { return Shown_(out start); } finally { seenOf = had; } }
         /// What the cameras saw, the newest first, each one with its picture.

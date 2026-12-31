@@ -29,7 +29,7 @@ Este documento diz o que o Box Box grava, como guarda, por onde um segredo poder
 | Ajustes do programa | `boxbox.json`, `ia.json` | Texto comum |
 | Medidas e jogos | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (tempo de resposta da rede), `descanso-medido.json`, `historico/` e outros de desempenho | Texto comum |
 | Registros de erro e comandos | `erro-da-janela.txt`, `erro-do-agente.txt`, `leitura-repetida.txt`, `rastro.txt`, `comandos.txt` | Texto comum, com os segredos cobertos nos que levam texto |
-| Fotos e vídeos das câmeras | `ocorrencias/` | **Sem cifra** |
+| Fotos e vídeos das câmeras | `ocorrencias/` | Cifrado, também enquanto grava. Abre dentro do programa, e "Salvar uma cópia" faz um arquivo comum onde você escolher |
 
 **Por que alguns ficam em texto comum.** Temperaturas, quadros, consumo e quedas não falam da pessoa, e poder abri-los ajuda a entender um defeito. `boxbox.json` tem só ajustes e é lido antes de tudo, também pela parte com permissão. `ia.json` diz qual IA foi escolhida e não tem a chave. A lista de jogos mostra o que está instalado, o que qualquer programa já vê.
 
@@ -132,7 +132,7 @@ This document says what Box Box writes, how it is kept, where a secret could get
 | Program settings | `boxbox.json`, `ia.json` | Plain text |
 | Measurements and games | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (network response time), `descanso-medido.json`, `historico/` and other performance files | Plain text |
 | Error logs and commands | `erro-da-janela.txt`, `erro-do-agente.txt`, `leitura-repetida.txt`, `rastro.txt`, `comandos.txt` | Plain text, with secrets covered in the ones that carry text |
-| Camera photos and videos | `ocorrencias/` | **Not encrypted** |
+| Camera photos and videos | `ocorrencias/` | Encrypted, also while recording. They open inside the program, and "Save a copy" makes an ordinary file where you choose |
 
 **Why some stay in plain text.** Temperatures, frames, power use and crashes say nothing about the person, and being able to open them helps to understand a defect. `boxbox.json` has only settings and is read before anything else, also by the part with permission. `ia.json` says which AI was chosen and does not hold the key. The list of games shows what is installed, which any program can already see.
 

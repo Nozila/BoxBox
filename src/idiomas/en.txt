@@ -11143,3 +11143,9 @@ A cópia não abriu igual ao conferir, então não a guardei.	The copy did not o
 O Windows não conseguiu cifrar a cópia.	Windows could not encrypt the copy.
 Falta memória para fazer a cópia agora.	There is not enough memory to make the copy right now.
 Essa senha não abre esta cópia. Nada mudou aqui.	That password does not open this copy. Nothing changed here.
+Salvar uma cópia	Save a copy
+Vídeo|*.mp4	Video|*.mp4
+Foto|*.jpg	Photo|*.jpg
+Salvando a cópia…	Saving the copy…
+Cópia salva. Ela abre em qualquer programa, então guarde bem.	Copy saved. It opens in any program, so keep it safe.
+Um pedaço deste vídeo não abre.	A piece of this video does not open.
