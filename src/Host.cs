@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("5.1.0.0")]
+[assembly: AssemblyVersion("5.1.1.0")]
 
 namespace BoxBox
 {
@@ -46,7 +46,7 @@ namespace BoxBox
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Heading { get { return view.ReadByte(27); } } // the same, without taking it: a look is not an arrival
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "friends", "reels", "net", "cams", "trial", "cloak" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "friends", "reels", "net", "cams", "trial", "cloak", "models" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -245,7 +245,7 @@ namespace BoxBox
         void Fluent_()
         {
             Func<bool> still = delegate { return !quitting && !monitor.Held && !Reach.Busy && !Speech.Busy && !Chore.Busy && Sensors.IdleSeconds() >= 5 && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; }; if (Sensors.IdleSeconds() < 180 || !still()) return;
-            ThreadPool.QueueUserWorkItem(delegate { try { Fluent.Tend(delegate { double use = link.Stats.GpuUse; return still() && use < 20 && Monitor.Free() > 3 && !Handover.Game(Path.GetDirectoryName(file)); }, still); } catch (Exception) { } /* not measured now: another time */ });
+            ThreadPool.QueueUserWorkItem(delegate { try { Func<bool> start = delegate { double use = link.Stats.GpuUse; return still() && use < 20 && Monitor.Free() > 3 && !Handover.Game(Path.GetDirectoryName(file)); }; Fluent.Tend(start, still); } catch (Exception) { } /* not measured now: another time */ });
         }
         volatile bool renewing; bool renewTold;
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
