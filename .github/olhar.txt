@@ -1,0 +1,15 @@
+models:x2:h=1300
+models:um:x2:h=1300 pt
+models:um:light:x2:h=1300 pt
+models:muitos:x2:h=1300 pt
+models:um:w=900:h=1500:x2
+models:um:w=1920:h=1040
+models:light:w=1920:h=1040 pt
+models:um:light:w=900:h=1500:x2 pt
+models:parado:x2 pt
+models:conta:x2 pt
+models:vazio:x2:h=1100 pt
+models:lendo:x2:h=1100 pt
+models:falha:x2:h=1100 pt
+models:falha:light:w=900:h=1100 pt
+now:gta:pro:cap=agent
