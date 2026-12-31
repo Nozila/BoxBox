@@ -3,19 +3,19 @@ name: Páginas novas
 on:
   push: { branches: [provas-no-github] }
   workflow_dispatch:
-    inputs: { ref: { description: 'O que provar', default: visual-junto } }
+    inputs: { ref: { description: 'O que provar', default: conserto-501 } }
 permissions: { contents: read }
 concurrency: { group: paginas-novas, cancel-in-progress: true }
 jobs:
   paginas:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[paginas')
-    strategy: { fail-fast: false, matrix: { parte: [vazias, vazias2, vazias3, casa, conversa, overlay] } }
+    strategy: { fail-fast: false, matrix: { parte: [vazias, vazias2, vazias3, casa, conversa, overlay, ajustes] } }
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
-        with: { ref: "${{ inputs.ref || 'visual-junto' }}", path: visual }
+        with: { ref: "${{ inputs.ref || 'conserto-501' }}", path: visual }
       - name: Compilar
         shell: powershell
         run: cd visual; git log -1 --format=%h; .\build.ps1
