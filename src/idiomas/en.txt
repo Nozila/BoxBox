@@ -1168,7 +1168,6 @@ Conversa com o Box Box que roda no seu computador.	A chat with the Box Box runni
 Conversando com 	Chatting with 
 Converse, peça coisas e receba avisos. Leva uns 2 minutos.	Chat, ask for things and get alerts. Takes about 2 minutes.
 Copia a cor média do que aparece na tela principal.	Copies the average color of what's on the main screen.
-Copia a sua chave do Google Gemini para os aparelhos conectados, que perguntam direto ao Google.	Copies your Google Gemini key to the connected devices, which ask Google directly.
 Copiando	Copying
 Copiar	Copy
 Copiar o convite	Copy the invitation
@@ -2713,7 +2712,6 @@ Pouca RAM livre	Low free RAM
 Pouca folga	Little headroom
 Pouco jogado	Rarely played
 Prazer, 	Nice to meet you, 
-Precisa de uma chave do Google Gemini em Ajustes, Voz e IA.	Needs a Google Gemini key in Settings, Voice and AI.
 Precisa de você: quase desligando por calor, erro ou queda.	Needs you: close to a heat shutdown, an error or a crash.
 Precisa do 	Needs 
 Precisamos sair daqui antes que escureça.	We have to get out of here before dark.
@@ -11180,3 +11178,16 @@ No-break em 	UPS at
 No no-break	On the UPS
 Faltou luz. Salve o jogo antes que ele acabe.	The power went out. Save the game before the UPS runs out.
 Salve e desligue antes que o no-break acabe.	Save and shut down before the UPS runs out.
+O celular pede a este computador, que chama a IA e devolve a resposta. A chave não vai para o celular. Com ele desligado, a pergunta fica guardada e é respondida quando ele voltar.	The phone asks this computer, which calls the AI and returns the answer. The key does not go to the phone. When it is off, the question is kept and answered when it is back.
+A senha precisa de pelo menos {0} letras.	The password needs at least {0} characters.
+As medições passam de 600 MB. Apague as antigas e tente de novo.	The measurements are over 600 MB. Delete the old ones and try again.
+A cópia não abriu igual ao conferir, então não a guardei.	The copy did not open the same when checked, so I did not keep it.
+O Windows não conseguiu cifrar a cópia.	Windows could not encrypt the copy.
+Falta memória para fazer a cópia agora.	There is not enough memory to make the copy right now.
+Essa senha não abre esta cópia. Nada mudou aqui.	That password does not open this copy. Nothing changed here.
+Salvar uma cópia	Save a copy
+Vídeo|*.mp4	Video|*.mp4
+Foto|*.jpg	Photo|*.jpg
+Salvando a cópia…	Saving the copy…
+Cópia salva. Ela abre em qualquer programa, então guarde bem.	Copy saved. It opens in any program, so keep it safe.
+Um pedaço deste vídeo não abre.	A piece of this video does not open.

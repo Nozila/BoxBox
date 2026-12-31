@@ -154,14 +154,15 @@ namespace BoxBox
     /// The MP4 of Windows, for the cameras, which already come compressed. growing: made of parts that stand alone, so that a power cut takes only the last seconds. The recorder of games has its own, in Mp4.cs.
     sealed class FilmFile : IFilm
     {
-        Mf.IWriter w; readonly int video, sound = -1; long bytes; readonly object gate = new object();
-        public FilmFile(string file, object v, object s, bool growing)
+        Mf.IWriter w; readonly int video, sound = -1; long bytes; SafeFilm safe; IntPtr way; readonly object gate = new object();
+        /// secret: what is written never touches the disk open.
+        public FilmFile(string file, object v, object s, bool growing, bool secret = false)
         {
-            Mf.Start(); Mf.IAttr a; Mf.MFCreateAttributes(out a, 2); Mf.Put(a, Mf.Container, growing ? Mf.Parts : Mf.Mp4); Mf.Put(a, Mf.Calm, 1); try { Mf.MFCreateSinkWriterFromURL(file, IntPtr.Zero, a, out w); w.AddStream((Mf.IType)v, out video); w.SetInputMediaType(video, (Mf.IType)v, null); if (s != null) { w.AddStream((Mf.IType)s, out sound); w.SetInputMediaType(sound, (Mf.IType)s, null); } w.BeginWriting(); } catch (COMException e) { Dispose(); throw new TapeTrouble(Lang.T("Não consegui criar o vídeo: ") + e.Message); } finally { Mf.Free(a); }
+            Mf.Start(); if (secret) try { safe = SafeFilm.Make(file); way = Lent_.Bytes(safe); } catch (System.IO.IOException) { Dispose(); throw; } Mf.IAttr a; Mf.MFCreateAttributes(out a, 2); Mf.Put(a, Mf.Container, growing ? Mf.Parts : Mf.Mp4); Mf.Put(a, Mf.Calm, 1); try { Mf.MFCreateSinkWriterFromURL(secret ? null : file, way, a, out w); w.AddStream((Mf.IType)v, out video); w.SetInputMediaType(video, (Mf.IType)v, null); if (s != null) { w.AddStream((Mf.IType)s, out sound); w.SetInputMediaType(sound, (Mf.IType)s, null); } w.BeginWriting(); } catch (COMException e) { Dispose(); throw new TapeTrouble(Lang.T("Não consegui criar o vídeo: ") + e.Message); } finally { Mf.Free(a); }
         }
         public long Bytes { get { return Interlocked.Read(ref bytes); } }
         public void Write(Packet p) { lock (gate) { if (w == null || p.Sound && sound < 0) return; byte[] b = p.Bytes(); Mf.ISample s = Mf.Wrap(b, p.At, p.For); try { if (p.Key) Mf.Put(s, Mf.Clean, 1); if (p.Decode >= 0) { Guid k = Mf.Decode; ((Mf.IAttr)s).SetUINT64(ref k, p.Decode); } w.WriteSample(p.Sound ? sound : video, s); Interlocked.Add(ref bytes, b.Length); } finally { Mf.Free(s); } } }
         public void Close() { lock (gate) if (w != null) Mf.Need(w.End(), Lang.T("O vídeo não fechou")); }
-        public void Dispose() { lock (gate) { Mf.Free(w); w = null; } }
+        public void Dispose() { lock (gate) { Mf.Free(w); w = null; if (way != IntPtr.Zero) { Marshal.Release(way); way = IntPtr.Zero; } if (safe != null) { SafeFilm s = safe; safe = null; s.Dispose(); } } }
     }
 }

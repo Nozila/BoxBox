@@ -41,6 +41,8 @@ namespace BoxBox
         /// The words of any file of the program, closed or not. It opens the file the way the readers always did, so one in use is still one in use.
         internal static string Text(string file) { return Covers(file) ? Words(Open(File.ReadAllBytes(file))) : File.ReadAllText(file); }
         internal static byte[] Bytes(string file) { return Covers(file) ? Open(File.ReadAllBytes(file)) : File.ReadAllBytes(file); }
+        /// Any file that is going out by the hand of the person, closed or not. Foreign when it is of another account.
+        internal static byte[] Any(string file) { return Open(Raw(file)); }
         /// The words, without asking anybody to let go of the file.
         internal static string Peek(string file) { return Words(Open(Raw(file))); }
         internal static bool Closed(string file) { try { using (FileStream f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) { byte[] b = new byte[head.Length + 1]; int at = 0, n; while (at < b.Length && (n = f.Read(b, at, b.Length - at)) > 0) at += n; return at == b.Length && Is(b); } } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
@@ -103,7 +105,7 @@ namespace BoxBox
         /// What older versions left behind: the copies made at each update, and the one from before an import. There may be many, so this is done slowly and apart.
         internal static void Behind(string folder)
         {
-            try { foreach (string d in Directory.GetDirectories(folder, "versao-*")) { foreach (string f in Directory.GetFiles(d)) if (Covers(f)) Settled(f); Past.Settle(d); } string zip = Path.Combine(folder, "copias", "antes-de-importar.zip"); if (File.Exists(zip)) Copies.Settle(zip); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (InvalidDataException) { }
+            try { foreach (string d in Directory.GetDirectories(folder, "versao-*")) { foreach (string f in Directory.GetFiles(d)) if (Covers(f)) Settled(f); Past.Settle(d); } string zip = Path.Combine(folder, "copias", "antes-de-importar.zip"); if (File.Exists(zip)) Copies.Settle(zip); SafeFilm.Folder(Path.Combine(folder, Incidents.Photos)); } catch (IOException) { } catch (UnauthorizedAccessException) { } catch (InvalidDataException) { }
         }
     }
 

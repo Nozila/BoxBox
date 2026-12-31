@@ -29,7 +29,7 @@ Este documento diz o que o Box Box grava, como guarda, por onde um segredo poder
 | Ajustes do programa | `boxbox.json`, `ia.json` | Texto comum |
 | Medidas e jogos | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (tempo de resposta da rede), `descanso-medido.json`, `historico/` e outros de desempenho | Texto comum |
 | Registros de erro e comandos | `erro-da-janela.txt`, `erro-do-agente.txt`, `leitura-repetida.txt`, `rastro.txt`, `comandos.txt` | Texto comum, com os segredos cobertos nos que levam texto |
-| Fotos e vídeos das câmeras | `ocorrencias/` | **Sem cifra** |
+| Fotos e vídeos das câmeras | `ocorrencias/` | Cifrado, também enquanto grava. Abre dentro do programa, e "Salvar uma cópia" faz um arquivo comum onde você escolher |
 
 **Por que alguns ficam em texto comum.** Temperaturas, quadros, consumo e quedas não falam da pessoa, e poder abri-los ajuda a entender um defeito. `boxbox.json` tem só ajustes e é lido antes de tudo, também pela parte com permissão. `ia.json` diz qual IA foi escolhida e não tem a chave. A lista de jogos mostra o que está instalado, o que qualquer programa já vê.
 
@@ -68,7 +68,7 @@ Uma queda em qualquer ponto deixa pelo menos um dos dois inteiro, e a próxima a
 | IA da internet | Vai `[segredo-1]` no lugar do valor; na volta, o valor entra de novo aqui. Um modelo deste computador lê tudo |
 | Voz do Gemini | **O texto falado vai como é.** Se a resposta disser um código, ele vai |
 | Imagem da tela para a IA | **O que aparece na imagem não é coberto.** Campos de senha, bancos e telas de login não são lidos |
-| Painel do celular | Só com aparelho pareado. "Responder com IA pelo celular", se você ligar, copia a chave do Gemini para os aparelhos conectados |
+| Painel do celular | Só com aparelho pareado. O celular pede e este computador chama a IA: a chave nunca vai para o celular |
 | Outros programas (visita) | Chave própria, só em 127.0.0.1, e o texto passa pelo filtro mais severo |
 | Extensões (MCP) | Cada uma recebe só o que foi escrito na configuração dela |
 | Exportação | Sai em texto comum, para abrir em outro computador, com os segredos cobertos, também nas notas. As chaves não vão. **Guarde bem esse arquivo** |
@@ -83,6 +83,8 @@ Uma queda em qualquer ponto deixa pelo menos um dos dois inteiro, e a próxima a
 | Motor de IA e voz (`127.0.0.1`) | Chave criada a cada vez que abre |
 | Vídeo para a TV (rede de casa) | Só o endereço daquela TV, por um caminho sorteado, enquanto toca |
 | Celular direto (UDP) | Só o aparelho pareado, com cifra de ponta a ponta |
+
+**Se você já tinha ligado "Responder com IA pelo celular".** Até a versão 5.0.2, essa opção copiava a chave do Gemini para os aparelhos conectados. Na próxima vez que cada aparelho abrir o painel e falar com o computador, a cópia de lá é apagada. Um aparelho perdido, vendido ou que não abriu mais o painel pode ainda ter a chave: desconecte-o em Ajustes, Conexões, apague a chave antiga no Google AI Studio e crie outra. Apagar é o que o navegador permite: ele pode demorar a reaproveitar o espaço no disco do celular, então, na dúvida, troque a chave.
 
 Nenhum endereço que venha em um link é usado sem um toque seu: o convite do celular só preenche a tela, e quem entra é você.
 
@@ -99,7 +101,7 @@ Dois limites: o que `npx` ou `uvx` baixam a cada vez não entra na impressão, s
 
 ## O que a cópia com senha vai resolver
 
-O que o Windows cifra não abre em outro computador nem depois de reinstalar o Windows. Uma troca da senha do Windows feita à força, por um administrador, também pode impedir a abertura. A peça que cria uma cópia fechada por uma senha sua já existe no código (PBKDF2 com SHA-256, 600 mil voltas, e AES-256 com HMAC), mas ainda não há tela para usá-la. Quem esquecer essa senha perde a cópia.
+O que o Windows cifra não abre em outro computador nem depois de reinstalar o Windows. Uma troca da senha do Windows feita à força, por um administrador, também pode impedir a abertura. Fazer, conferir, abrir e trocar por uma cópia fechada com uma senha sua já funciona no código (PBKDF2 com SHA-256, 600 mil voltas, e AES-256 com HMAC): ela leva as chaves, a conversa, a casa, as contas e as medidas, e não leva as fotos e os vídeos das câmeras. Ainda não há tela para usá-la. Quem esquecer essa senha perde a cópia.
 
 ---
 
@@ -132,7 +134,7 @@ This document says what Box Box writes, how it is kept, where a secret could get
 | Program settings | `boxbox.json`, `ia.json` | Plain text |
 | Measurements and games | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (network response time), `descanso-medido.json`, `historico/` and other performance files | Plain text |
 | Error logs and commands | `erro-da-janela.txt`, `erro-do-agente.txt`, `leitura-repetida.txt`, `rastro.txt`, `comandos.txt` | Plain text, with secrets covered in the ones that carry text |
-| Camera photos and videos | `ocorrencias/` | **Not encrypted** |
+| Camera photos and videos | `ocorrencias/` | Encrypted, also while recording. They open inside the program, and "Save a copy" makes an ordinary file where you choose |
 
 **Why some stay in plain text.** Temperatures, frames, power use and crashes say nothing about the person, and being able to open them helps to understand a defect. `boxbox.json` has only settings and is read before anything else, also by the part with permission. `ia.json` says which AI was chosen and does not hold the key. The list of games shows what is installed, which any program can already see.
 
@@ -171,7 +173,7 @@ A crash at any point leaves at least one of the two whole, and the next start co
 | AI on the internet | `[segredo-1]` goes in place of the value; on the way back, the value is put in again here. A model on this computer reads everything |
 | Gemini voice | **The spoken text goes as it is.** If the answer says a code, it goes |
 | Screen image for the AI | **What appears in the image is not covered.** Password fields, banks and login screens are not read |
-| Phone panel | Only a paired device. "Answer with AI on the phone", if you turn it on, copies the Gemini key to the connected devices |
+| Phone panel | Only a paired device. The phone asks and this computer calls the AI: the key never goes to the phone |
 | Other programs (visit) | A key of its own, only on 127.0.0.1, and the text goes through the strictest filter |
 | Extensions (MCP) | Each one gets only what was written in its own settings |
 | Export | Goes out in plain text, so that it opens on another computer, with secrets covered, in notes too. Keys do not go. **Keep that file safe** |
@@ -186,6 +188,8 @@ A crash at any point leaves at least one of the two whole, and the next start co
 | AI and voice engine (`127.0.0.1`) | A key made each time it opens |
 | Video for the TV (home network) | Only the address of that TV, through a random path, while it plays |
 | Phone, direct (UDP) | Only the paired device, encrypted end to end |
+
+**If you had turned on "Answer with AI from the phone".** Up to version 5.0.2, that option copied the Gemini key to the connected devices. The next time each device opens the panel and talks to the computer, the copy there is erased. A device that was lost, sold or never opened the panel again may still have the key: disconnect it in Settings, Connections, delete the old key in Google AI Studio and create another. Erasing is what the browser allows: it may take a while to reuse the space on the phone's storage, so, when in doubt, change the key.
 
 No address that comes in a link is used without a tap of yours: the phone invitation only fills the screen, and you are the one who enters.
 
@@ -202,4 +206,4 @@ Two limits: what `npx` or `uvx` download each time is not in the fingerprint, on
 
 ## What the copy with a password will solve
 
-What Windows encrypts does not open on another computer, nor after Windows is reinstalled. A Windows password reset forced by an administrator can also keep it from opening. The part that makes a copy closed with a password of yours is already in the code (PBKDF2 with SHA-256, 600 thousand rounds, and AES-256 with HMAC), but there is no screen for it yet. Whoever forgets that password loses the copy.
+What Windows encrypts does not open on another computer, nor after Windows is reinstalled. A Windows password reset forced by an administrator can also keep it from opening. Making, checking, opening and restoring a copy closed with a password of yours already works in the code (PBKDF2 with SHA-256, 600 thousand rounds, and AES-256 with HMAC): it takes the keys, the conversation, the home, the accounts and the measurements, and not the camera photos and videos. There is no screen for it yet. Whoever forgets that password loses the copy.

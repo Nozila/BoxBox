@@ -56,7 +56,7 @@ namespace BoxBox
     sealed class Bundle
     {
         internal const string Edge = "----caixa7d91f0b2"; public string Field, File; public readonly Dictionary<string, string> Fields = new Dictionary<string, string>();
-        public byte[] Bytes() { using (MemoryStream m = new MemoryStream()) { Action<string> w = delegate(string s) { byte[] b = Encoding.UTF8.GetBytes(s); m.Write(b, 0, b.Length); }; foreach (KeyValuePair<string, string> f in Fields) w("--" + Edge + "\r\nContent-Disposition: form-data; name=\"" + f.Key + "\"\r\n\r\n" + f.Value + "\r\n"); w("--" + Edge + "\r\nContent-Disposition: form-data; name=\"" + Field + "\"; filename=\"" + Path.GetFileName(File).Replace("\"", "") + "\"\r\nContent-Type: application/octet-stream\r\n\r\n"); byte[] d = System.IO.File.ReadAllBytes(File); m.Write(d, 0, d.Length); w("\r\n--" + Edge + "--\r\n"); return m.ToArray(); } }
+        public byte[] Bytes() { using (MemoryStream m = new MemoryStream()) { Action<string> w = delegate(string s) { byte[] b = Encoding.UTF8.GetBytes(s); m.Write(b, 0, b.Length); }; foreach (KeyValuePair<string, string> f in Fields) w("--" + Edge + "\r\nContent-Disposition: form-data; name=\"" + f.Key + "\"\r\n\r\n" + f.Value + "\r\n"); w("--" + Edge + "\r\nContent-Disposition: form-data; name=\"" + Field + "\"; filename=\"" + Path.GetFileName(File).Replace("\"", "") + "\"\r\nContent-Type: application/octet-stream\r\n\r\n"); byte[] d = Crypt.Any(File); m.Write(d, 0, d.Length); w("\r\n--" + Edge + "--\r\n"); return m.ToArray(); } }
     }
 
     sealed class Raw { public byte[] Bytes; } // goes as it is

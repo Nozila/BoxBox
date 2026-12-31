@@ -110,9 +110,9 @@ namespace BoxBox
             if (Fake != null) return Fake; if (file == null) return null; try { if (!File.Exists(file)) return key = null; DateTime t = File.GetLastWriteTimeUtc(file); if (key == null || t != stamp) { key = Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(file), null, DataProtectionScope.CurrentUser)); stamp = t; } return key; } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } catch (CryptographicException) { return null; }
         }
         internal static Func<bool> Holds; public static bool Ready { get { return Holds != null ? Holds() : Thinker.Now.Seats().Exists(Thinker.Now.Able); } }
+        /// For what goes to the panel of the phone: the key leaves this computer only for the maker of the AI, and never by mistake inside something else.
+        internal static string Veil(string s) { string k = Key(); return string.IsNullOrEmpty(k) || k.Length < 8 || s == null ? s : s.Replace(k, Secrets.Dots); }
         /// Is there a key of Gemini? The natural voice and the search on the web are only with it, whoever does the thinking.
-        /// The key itself, only for the phones of the user and only when the user turned that on.
-        internal static string Lend() { string k = Key(); return string.IsNullOrEmpty(k) ? null : k; }
         public static bool Google { get { return !string.IsNullOrEmpty(Key()); } }
         /// Empty erases it. False when the disk refused.
         /// The one in use understands pictures. A model of this computer may only read text.

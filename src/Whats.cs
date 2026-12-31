@@ -98,7 +98,7 @@ namespace BoxBox
         public override void Typing() { if (open) try { Tell(Ai.Map("do", "typing")); } catch (PhoneError) { } }
         protected override void Post(Slip s)
         {
-            foreach (string t in Cut(Asked(s), 4000)) s.Part(delegate { Ask(Ai.Map("do", "say", "text", t), 60000); }); foreach (string f in s.Ready(20 << 20)) s.Part(delegate { Ask(Ai.Map("do", "file", "path", f, "name", Path.GetFileName(f)), 120000); });
+            foreach (string t in Cut(Asked(s), 4000)) s.Part(delegate { Ask(Ai.Map("do", "say", "text", t), 60000); }); foreach (string f in s.Ready(20 << 20)) s.Part(delegate { Ask(Crypt.Closed(f) ? Ai.Map("do", "file", "data", Convert.ToBase64String(Crypt.Any(f)), "name", Path.GetFileName(f)) /* it is closed on the disk, and the other process cannot open it */ : Ai.Map("do", "file", "path", f, "name", Path.GetFileName(f)), 120000); });
         }
         public override void Dispose()
         {

@@ -70,7 +70,7 @@ namespace BoxBox
         static void End(Ends q) { try { q.To.Close(); q.Wait(1500); } catch (IOException) { } catch (InvalidOperationException) { } }
         protected override void Post(Slip s)
         {
-            for (int i = 0; i < 40 && !open && !Over; i++) Thread.Sleep(50); if (!open) throw Gone(); foreach (string t in Cut(Asked(s), 1900)) s.Part(delegate { Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "message", t)); }); foreach (string f in s.Ready(90 << 20)) s.Part(delegate { Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "attachment", new object[] { f })); });
+            for (int i = 0; i < 40 && !open && !Over; i++) Thread.Sleep(50); if (!open) throw Gone(); foreach (string t in Cut(Asked(s), 1900)) s.Part(delegate { Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "message", t)); }); foreach (string f in s.Ready(90 << 20)) s.Part(delegate { Ask("send", Ai.Map("account", P.Extra, "noteToSelf", true, "attachment", new object[] { Crypt.Closed(f) ? "data:image/jpeg;filename=" + Path.GetFileName(f) + ";base64," + Convert.ToBase64String(Crypt.Any(f)) : f })); });
         }
         public override void Dispose() { base.Dispose(); Ends q; lock (turn) q = p; if (q != null) End(q); leash.Dispose(); }
     }
