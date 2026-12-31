@@ -11421,3 +11421,46 @@ Aperte um botão do mouse e a linha dele acende. O que não é clique é feito p
 Mostrar o outro	Show the other one
 Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.	Right now the mouse follows the other devices. To use this light, take it out of Same color on everything, just above.
 O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.	What each button does while the second layer button is held. A button with nothing here does the usual.
+Conta da Steam	Steam account
+e-mail	email
+código 	code 
+A Steam está com problema agora. Tente de novo daqui a pouco.	Steam is having trouble right now. Try again in a little while.
+A Steam demorou demais para responder. Tente de novo.	Steam took too long to answer. Try again.
+A conexão segura com a Steam falhou. Confira a data e a hora do computador e o antivírus.	The secure connection to Steam failed. Check the date and time of the computer and the antivirus.
+Não consegui contar de novo: 	I could not count again: 
+A Steam ainda não guardou jogos desta conta neste computador.	Steam has not kept any games of this account on this computer yet.
+Os jogos desta conta não abriram agora. Feche e abra esta página para tentar de novo.	The games of this account did not open now. Close and open this page to try again.
+A Steam não mostrou os itens de: 	Steam did not show the items of: 
+O resto está aqui.	The rest is here.
+Visão geral	Overview
+Cartas e mercado	Cards and market
+Perfil	Profile
+Nível 34 na Steam	Level 34 on Steam
+Partes do perfil	Parts of the profile
+ h	 h
+Instalada, sem conta ainda	Installed, no account yet
+Não abriu agora	Did not open now
+O seu perfil começa no primeiro jogo	Your profile starts with the first game
+Entre em uma loja que já está instalada. Os jogos, as horas e as conquistas que ela guarda aqui aparecem sozinhos.	Sign in to a store that is already installed. The games, hours and achievements it keeps here show up by themselves.
+Abrir a Epic	Open Epic
+Para começar de graça	To start for free
+3 jogos grátis para resgatar	3 free games to claim
+O primeiro sai do ar em 2 dias.	The first one goes away in 2 days.
+Um jogo que já está neste computador	A game that is already on this computer
+Escolha o programa dele, e eu começo a contar as horas.	Choose its program, and I start counting the hours.
+Continuar jogando	Keep playing
+Ontem, 1 h 40 min	Yesterday, 1 h 40 min
+Para receber	To collect
+3 jogos grátis	3 free games
+O primeiro sai do ar em 2 dias	The first one goes away in 2 days
+Cartas, vendas e carteira voltam quando ela responder. O resto do perfil continua aqui.	Cards, sales and wallet come back when it answers. The rest of the profile is still here.
+Carteira da Steam: 	Steam wallet: 
+8 cartas para cair	8 cards to drop
+12 cartas repetidas	12 duplicate cards
+Pelos preços que já vi, você recebe 	By the prices I have seen, you get 
+Ver os preços	See the prices
+Horas jogadas	Hours played
+Todas as lojas	All stores
+no total	in total
+jogando agora	playing now
+3 grátis e 8 cartas para receber	3 free games and 8 cards to collect

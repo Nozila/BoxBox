@@ -31,7 +31,7 @@ namespace BoxBox
         void Rule_Do_(Action<Rule_> change) { if (example) return; if (!Stall.Edit(Folder, delegate(Stall.Notes n) { change(n.Rule); })) steamNote = Stall.Unread_; load_ = null; shownSteam = null; Steam_(); }
         void Stalled_(string what, Func<string> work) { stallStop = false; stallDone = stallAll = 0; SteamDo_(what, work); }
         void Step_(int done, int all) { Window.Dispatcher.BeginInvoke(new Action(delegate { stallDone = done; stallAll = all; if (page == "loads" && steamOpen) Steam_(); })); }
-        void ReadLoot_() { string me = SteamMe_; lootAt = me; Stalled_("loot", delegate { try { List<Loot> l = Stall.Shelf(me, null, delegate { return stallStop; }); loots = l; lootNote = null; } catch (SteamNo e) { lootNote = e.Message; } return null; }); }
+        void ReadLoot_() { string me = SteamMe_; lootAt = me; Stalled_("loot", delegate { string why; SteamNo no; List<string> shut = new List<string>(); List<Loot> l = Tried_(delegate { return Stall.Shelf(me, null, delegate { return stallStop; }, shut); }, out why, out no); if (l != null) loots = l; lootNote = why; if (no != null) SteamWait_(no); return shut.Count == 0 ? null : Lang.T("A Steam não mostrou os itens de: ") + Talk.List(shut) + ". " + Lang.T("O resto está aqui."); }); }
         partial void MarketPart_(StackPanel to, ref bool drawn)
         {
             if (SteamMe_ == null) return; drawn = true; if (!example && loots != null && lootAt != SteamMe_) MarketAgain_(); /* what was read is of another account */ Stall.Notes n = Stall_(); if (n == null) { Put_(to, State_("\uE783", Lang.T("O registro das vendas não abriu"), Stall.Unread_, Strong_(Lang.T("Tentar de novo"), delegate { shownSteam = null; Steam_(); }))); return; }
