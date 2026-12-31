@@ -1,0 +1,25 @@
+# frente-aparelho: "novo" liga o desenho proposto; sem ele, como está hoje; pro:generic é o desktop de exemplo
+desk:corpos:h=900:x2 pt
+desk:corpos:h=900:light:x2 pt
+desk:novo:dois:h=1150:x2
+desk:novo:dois:h=1150:light:x2 pt
+desk:novo:dois:dentro:h=1500:x2 pt
+desk:novo:dois:dentro:h=1500:light:x2 pt
+desk:novo:tkl:propria:h=1150:x2 pt
+desk:novo:dois:w=900:h=620:x2 pt
+desk:novo:dois:w=1920:h=1080 pt
+desk:novo:pro:generic:h=1150:x2 pt
+desk:novo:pro:generic:h=1150:light:x2 pt
+desk:novo:pro:generic:w=900:h=620:x2 pt
+desk:h=1500:x2 pt
+desk:pro:generic:h=1500:x2 pt
+now:cap=pc:x2 pt
+now:novo:dois:cap=pc:x2 pt
+now:pro:generic:cap=pc:x2 pt
+now:novo:pro:generic:cap=pc:x2 pt
+machine:h=1500:x2 pt
+machine:pro:generic:h=1500:x2 pt
+controls:h=1500:x2 pt
+controls:pro:generic:h=1500:x2 pt
+memory:x=pc:x2 pt
+memory:pro:generic:x=pc:x2 pt
