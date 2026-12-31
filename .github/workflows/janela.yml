@@ -1,0 +1,108 @@
+name: janela
+on:
+  push:
+    branches: [frente-rust-20]
+    paths: ['nucleo/janela/**', 'nucleo/agente/src/today.rs', '.github/workflows/janela.yml']
+permissions:
+  contents: read
+concurrency:
+  group: janela-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  janela:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: nucleo/janela
+    env:
+      # Made up here, for files that are made up here.
+      BOXBOX_CHAVE_COFRE: aW52ZW50YWRhLWludmVudGFkYS1pbnZlbnRhZGEtMSE=
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy
+      - name: O que a tela do Linux precisa
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libfontconfig-dev libxkbcommon-x11-0 libgl1-mesa-dri libegl1 libgl1 fonts-inter fonts-noto-color-emoji xvfb xauth openbox xdotool imagemagick dbus at-spi2-core
+      - name: A lista exata das bibliotecas
+        run: test -f Cargo.lock || cargo generate-lockfile
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: janela-Cargo.lock
+          path: nucleo/janela/Cargo.lock
+      - run: cargo build --release --locked
+      - run: cargo test --release --locked
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+        if: ${{ !cancelled() }}
+      - name: O tamanho do programa
+        run: ls -l target/release/boxbox-janela*
+      - name: As fotos de cada momento, com um dia inventado
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          mkdir -p fotos
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1700x1000x24" target/release/boxbox-janela --fotos fotos; else target/release/boxbox-janela --fotos fotos; fi
+          ls -l fotos
+      - name: No Linux, aberta de verdade, com o que a linha de comando guardou e com o teclado
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        timeout-minutes: 20
+        run: |
+          (cd .. && cargo build --locked -p boxbox-linha)
+          export LINHA="$PWD/../target/debug/boxbox-linha" BOXBOX_PASTA="$(mktemp -d)" XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$(mktemp -d)" XDG_SESSION_TYPE=x11 LANG=C.UTF-8
+          unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+          "$LINHA" conversa "me lembra de regar a horta amanhã às 8"; "$LINHA" conversa "põe pão na lista"
+          cat > "$BOXBOX_PASTA/prova.sh" <<'P'
+          openbox & sleep 1
+          target/release/boxbox-janela & at=$!
+          sleep 6
+          import -window root fotos/aberta.png
+          t() { awk '{print $14 + $15}' /proc/$at/stat; }
+          a=$(t); sleep 20; b=$(t); echo "parada: $((b - a)) centésimos de processador em 20 s, $(awk '/VmRSS/ {print $2}' /proc/$at/status) kB de memória"
+          w=$(xdotool search --name '^Box Box$' | tail -1); xdotool windowactivate --sync "$w"; xdotool windowsize --sync "$w" 1100 760; xdotool getwindowgeometry "$w"
+          xdotool key Tab; xdotool type --delay 40 'anota trocar o vaso'; xdotool key Return; sleep 3
+          import -window root fotos/escrita.png
+          "$LINHA" tela 1 | head -60
+          xdotool windowclose "$w"; sleep 2; if kill "$at" 2>/dev/null; then echo "não fechou sozinha"; fi
+          P
+          xvfb-run -a -s "-screen 0 1280x860x24" dbus-run-session -- bash "$BOXBOX_PASTA/prova.sh"
+          "$LINHA" conversa "minhas notas" | tee notas.txt; grep -qi "trocar o vaso" notas.txt
+      - name: No Mac, aberta de verdade
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        timeout-minutes: 5
+        run: |
+          export BOXBOX_PASTA="$(mktemp -d)"
+          target/release/boxbox-janela & at=$!
+          sleep 8; ps -o rss=,time= -p $at; sleep 20; ps -o rss=,time= -p $at
+          screencapture -x fotos/aberta.png
+          kill $at
+      - name: No Windows, aberta de verdade
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        timeout-minutes: 5
+        shell: powershell
+        run: |
+          $env:BOXBOX_PASTA = "$env:RUNNER_TEMP\dia"; $null = New-Item -ItemType Directory -Force $env:BOXBOX_PASTA
+          $p = Start-Process .\target\release\boxbox-janela.exe -PassThru; Start-Sleep 8; $p.Refresh(); $a = $p.TotalProcessorTime.TotalMilliseconds; Start-Sleep 20; $p.Refresh()
+          "parada: $($p.TotalProcessorTime.TotalMilliseconds - $a) ms de processador em 20 s, $([int]($p.WorkingSet64 / 1MB)) MB de memória, janela: $($p.MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $s.Width, $s.Height
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$pwd\fotos\aberta.png")
+          $null = $p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { 'não fechou'; $p.Kill(); exit 1 }
+      - name: As bibliotecas dela, com a licença
+        if: ${{ !cancelled() }}
+        run: cargo tree --locked -e normal --prefix none -f '| {p} | {l} |' | sed -E 's/ \(\*\)$//' | grep '^| ' | grep -v '^| boxbox-' | sort -u | tee bibliotecas.txt
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: janela-${{ runner.os }}
+          path: |
+            nucleo/janela/fotos
+            nucleo/janela/bibliotecas.txt
+            nucleo/janela/target/release/boxbox-janela
+            nucleo/janela/target/release/boxbox-janela.exe

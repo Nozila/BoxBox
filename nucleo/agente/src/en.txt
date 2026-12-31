@@ -843,6 +843,40 @@ Certo. Continuo de onde parei.	Okay. Picking up where I left off.
 Nenhum e-mail novo	No new email
  e-mail não lido, de 	 unread email, from 
  e-mails não lidos, de 	 unread emails, from 
+Você prometeu	You promised
+Prometeram a você	They promised you
+Eu faço sozinho	I do this on my own
+O dia todo	All day
+Agora	Now
+Passou 	Went over by 
+ do orçamento de 	 of the budget of 
+Restam 	Left: 
+Atrasado	Overdue
+Sem data	No date
+Venceu 	Due 
+No dia	That day
+Dia todo	All day
+A seguir	Up next
+Apagar	Delete
+Cancelar	Cancel
+Conte acima o que não pode esquecer, do seu jeito.	Tell me above what you can't forget, in your own words.
+Dia livre	Free
+Fechar	Close
+Feito	Done
+Gastei 40 no iFood, põe café na lista, dentista às 15h	Spent 40 on food, add coffee to the list, dentist at 3pm
+Gastos do mês	Expenses this month
+Guardar	Save
+Lendo a sua agenda	Reading your calendar
+Leva alguns segundos.	Takes a few seconds.
+Limpar	Clear
+Nada com hora marcada	Nothing at a set time
+Nada marcado	Nothing scheduled
+Notas	Notes
+O que está guardado não abriu	Couldn't open what's saved
+Os combinados sem dia ficam aqui até você riscar.	Promises without a date stay here until you tick them off.
+Pôr na lista	Add to the list
+Pôr na lista, como pão, café	Add to the list, like bread, coffee
+Tentar de novo	Try again
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
@@ -1061,3 +1095,8 @@ A inteligência artificial não conseguiu dar uma resposta que faça sentido. Pe
 Este arquivo foi fechado por outra conta, ou em outro computador.	This file was closed by another account, or on another computer.
 O cofre do sistema não abriu agora, então não mexi no que está cifrado.	The keyring of the system did not open now, so I left alone what is encrypted.
 Atenção: não achei o cofre do sistema, então o que guardo de você fica em texto comum neste computador, só para a sua conta. No Linux, instale o secret-tool (libsecret-tools) e deixe o GNOME Keyring ou o KWallet aberto; no Mac, desbloqueie as Chaves.	Warning: I did not find the keyring of the system, so what I keep of you stays in plain text on this computer, only for your account. On Linux, install secret-tool (libsecret-tools) and leave GNOME Keyring or KWallet open; on the Mac, unlock the Keychain.
+Lembro 	Reminder 
+Isso eu ainda não faço por esta janela. No terminal, boxbox-linha conversa responde.	I can't do that from this window yet. In a terminal, boxbox-linha conversa answers.
+Riscar	Cross off
+comprado	bought
+comprados	bought
