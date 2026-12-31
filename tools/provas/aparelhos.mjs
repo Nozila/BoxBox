@@ -18,5 +18,5 @@ http.createServer(async (q, r) => {
 }).listen(80, '127.0.0.2');
 http.createServer((q, r) => { if (q.url === '/mexe') { mexe = Date.now() + 12000; return r.end('ok'); } foto(r); }).listen(8081, '127.0.0.1');
 const amigos = ['Marina', 'Rafa', 'Leo'].map((n, i) => `<div class="selectable friend_block_v2 persona offline" id="fr_${i}" data-steamid="7656119796026${5740 + i}"><div class="player_avatar"></div><div class="friend_block_content">${n}<br><span class="friend_small_text"></span></div></div>`).join('');
-https.createServer({ pfx: fs.readFileSync(`${pasta}/amigos.pfx`), passphrase: 'prova' }, (q, r) => { diz(`steam ${q.url}`); r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(`<html><div id="friends_list" class="profile_friends">${amigos}</div></html>`); }).listen(443, '127.0.0.1');
+https.createServer({ pfx: fs.readFileSync(`${pasta}/amigos.pfx`), passphrase: 'prova' }, (q, r) => { diz(`steam ${q.url}`); r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(`<html><div id="friends_list" class="profile_friends">${amigos}</div></html>`); }).listen(443, '0.0.0.0');
 fs.writeFileSync(`${pasta}/pronto.txt`, 'sim');
