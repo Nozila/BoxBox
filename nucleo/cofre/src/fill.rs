@@ -14,6 +14,9 @@ pub enum What {
 }
 
 impl What {
+    pub fn of(word: &str) -> Option<What> {
+        [What::User, What::Password, What::Code].into_iter().find(|w| w.word() == word)
+    }
     pub fn word(self) -> &'static str {
         match self {
             What::User => "usuario",
@@ -56,14 +59,18 @@ pub fn belongs(a: &Account, place: &Place) -> Result<()> {
     if good { Ok(()) } else { Err(Fault::NewPlace) }
 }
 
+/// Whether the field is one for this. One that has no size is not seen by the person either, and could not be covered in the picture.
+pub(crate) fn takes(what: What, field: &Field) -> Result<()> {
+    let kind = what == What::Code || (what == What::Password) == field.hidden;
+    if kind && !field.id.is_empty() && field.area.wide > 0 && field.area.high > 0 { Ok(()) } else { Err(Fault::WrongField) }
+}
+
 /// Looks at everything that has to be right before the value is even opened.
 pub(crate) fn ready(a: &Account, what: What, hands: &mut dyn Hands) -> Result<(Place, Field)> {
     let place = hands.place().ok_or(Fault::NoPlace)?;
     belongs(a, &place)?;
     let field = hands.field().ok_or(Fault::WrongField)?;
-    if (what == What::Password) != field.hidden && what != What::Code {
-        return Err(Fault::WrongField);
-    }
+    takes(what, &field)?;
     Ok((place, field))
 }
 

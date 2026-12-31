@@ -6,13 +6,17 @@ use crate::consent::{Act, Judge, Known, Question, Said};
 use crate::cover::{self, Area};
 use crate::fault::{Fault, Result};
 use crate::fields::Secret;
-use crate::fill::{self, Hands, What};
+use crate::fill::{self, Field, Hands, What};
 use crate::locks::{Cost, Way};
 use crate::log::{Line, Log};
 use crate::place::{Address, App, Place, Site};
 use crate::send::{self, Ask, Ready};
 use crate::totp::Totp;
+use std::collections::HashMap;
 use std::path::Path;
+
+/// For how long one yes keeps the code of an account in sight, in seconds.
+pub const SIGHT: u64 = 300;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Who {
@@ -70,12 +74,24 @@ pub struct Keeper {
     opens: Opens,
     /// The fields that have something of an account in them, on the screen.
     covered: Vec<(String, Area)>,
+    /// The codes that the person is looking at: since when, and until when.
+    sight: HashMap<String, (u64, u64)>,
+}
+
+/// A code that is in sight.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Seen {
+    pub code: Secret,
+    /// For how many seconds this one is still good.
+    pub good: u64,
+    /// In how many seconds it goes away, and another yes is needed.
+    pub left: u64,
 }
 
 impl Keeper {
     pub fn new(chest: Chest, uses: &Path, opens: Opens) -> Result<Keeper> {
         let log = Log::open(uses, chest.beside("uso")?);
-        Ok(Keeper { chest, judge: Judge::default(), log, opens, covered: Vec::new() })
+        Ok(Keeper { chest, judge: Judge::default(), log, opens, covered: Vec::new(), sight: HashMap::new() })
     }
     /// The words are the master password with this computer, a password alone, or the code on paper.
     pub fn words(device: Option<Box<dyn crate::locks::Device + Send>>) -> Opens {
@@ -137,6 +153,7 @@ impl Keeper {
             Some(said) => self.confirmed(Act::Enroll, "", "", said, now),
         };
         self.note(who, "trocar-confirmacao", "", "", r, now)?;
+        self.sight.clear();
         self.chest.change(|c| {
             c.known = vec![known];
             Ok(())
@@ -193,11 +210,13 @@ impl Keeper {
     pub fn change(&mut self, who: &Who, alias: &str, paper: Paper, said: Said, now: u64) -> Result<()> {
         let r = Keeper::person(who).and_then(|()| self.confirmed(Act::Change, alias, "", said, now));
         self.note(who, "mudar", alias, "", r, now)?;
+        self.sight.remove(alias);
         self.chest.change(|c| Keeper::write(c, alias, paper, now))
     }
     pub fn remove(&mut self, who: &Who, alias: &str, said: Said, now: u64) -> Result<()> {
         let r = Keeper::person(who).and_then(|()| self.confirmed(Act::Remove, alias, "", said, now));
         self.note(who, "apagar", alias, "", r, now)?;
+        self.sight.remove(alias);
         self.chest.change(|c| {
             c.all.retain(|a| a.alias != alias);
             Ok(())
@@ -245,7 +264,29 @@ impl Keeper {
     pub fn show(&mut self, who: &Who, alias: &str, part: Part, said: Said, now: u64) -> Result<Secret> {
         let r = Keeper::person(who).and_then(|()| self.confirmed(Act::Show, alias, part.word(), said, now));
         self.note(who, "mostrar", alias, "", r, now)?;
-        self.value(alias, part, now)
+        let v = self.value(alias, part, now)?;
+        // A code is gone before it is typed, so the yes is for the ones of the next minutes too. A password is asked for each time.
+        if part == Part::Code {
+            self.sight.insert(alias.to_owned(), (now, now.saturating_add(SIGHT)));
+        }
+        Ok(v)
+    }
+    /// The code of now, while the yes of the person lasts. Looking does not make it last longer, and a clock that went back ends it.
+    pub fn code(&mut self, who: &Who, alias: &str, now: u64) -> Result<Seen> {
+        Keeper::person(who)?;
+        let until = self.sight.get(alias).filter(|(from, until)| (*from..*until).contains(&now)).map(|(_, until)| *until);
+        let Some(until) = until else {
+            self.sight.remove(alias);
+            return Err(Fault::Unconfirmed);
+        };
+        let (code, good) = Totp::read(self.chest.take(alias, Part::Code)?.bytes())?.at(now);
+        Ok(Seen { code, good, left: until - now })
+    }
+    /// The person does not want to see it any more.
+    pub fn hide(&mut self, who: &Who, alias: &str) -> Result<()> {
+        Keeper::person(who)?;
+        self.sight.remove(alias);
+        Ok(())
     }
     pub fn copy(&mut self, who: &Who, alias: &str, part: Part, said: Said, board: &mut dyn Board, now: u64) -> Result<()> {
         let r = Keeper::person(who).and_then(|()| self.confirmed(Act::Copy, alias, part.word(), said, now));
@@ -313,6 +354,16 @@ impl Keeper {
     }
     pub fn covered(&self) -> &[(String, Area)] {
         &self.covered
+    }
+    /// The question before filling: is this account of this page, of every piece of page around the field, and is the field one for this?
+    /// It gives nothing back: where the field is was told by who asks, and that is not enough for giving a value.
+    pub fn fits(&self, who: &Who, alias: &str, what: What, places: &[Place], field: &Field) -> Result<()> {
+        self.may(who, alias)?;
+        if places.is_empty() {
+            return Err(Fault::NoPlace);
+        }
+        places.iter().try_for_each(|p| self.belongs(alias, p))?;
+        fill::takes(what, field)
     }
     /// For who knows of a place what the account knows, before asking the person.
     pub fn belongs(&self, alias: &str, place: &Place) -> Result<()> {

@@ -6,7 +6,7 @@ use crate::door::Door;
 use crate::fault::{Fault, Result};
 use crate::fields::{Fields, Secret};
 use crate::fill::{Field, Hands, What};
-use crate::keeper::{Board, Keeper, Paper, Who};
+use crate::keeper::{Board, Keeper, Paper, Who, SIGHT};
 use crate::locks::{Pretend, Way, QUICK};
 use crate::place::{App, Place, Site};
 use crate::scrub::shapes;
@@ -230,6 +230,51 @@ fn only_a_yes_of_the_person_shows_it() {
 }
 
 #[test]
+fn one_yes_shows_the_codes_of_five_minutes_and_not_one_second_more() {
+    let (room, f) = (Room::new("cinco"), Finger::new());
+    let (mut k, alias) = new(&room, &f);
+    let me = Who::Person;
+    let look = |k: &mut Keeper, now: u64| k.code(&me, &alias, now).map(|s| (s.code.text().unwrap_or_default().to_owned(), s.good, s.left));
+    let open = |k: &mut Keeper, now: u64| {
+        let (q, y) = yes(k, &f, Act::Show, &alias, "codigo", now);
+        k.show(&me, &alias, Part::Code, (&q, &y), now).expect("a yes")
+    };
+    assert_eq!(look(&mut k, 59), Err(Fault::Unconfirmed), "nobody said yes");
+    // The numbers of the RFC, that are of eight digits there.
+    assert_eq!(open(&mut k, 59).text(), Some("287082"));
+    assert_eq!(look(&mut k, 59), Ok(("287082".into(), 1, SIGHT)));
+    let next = look(&mut k, 60).expect("another code with the same yes");
+    assert_eq!((next.1, next.2), (30, 299));
+    assert_ne!(next.0, "287082");
+    assert_eq!(k.code(&Who::Ai, &alias, 60), Err(Fault::OnlyPerson));
+    assert_eq!(k.code(&Who::Program("boxbox".into()), &alias, 60), Err(Fault::OnlyPerson));
+    assert_eq!(look(&mut k, 59 + SIGHT - 1).map(|s| s.2), Ok(1), "looking many times does not make it last longer");
+    assert_eq!(look(&mut k, 59 + SIGHT), Err(Fault::Unconfirmed), "the end");
+    assert_eq!(look(&mut k, 60), Err(Fault::Unconfirmed), "and a clock that goes back does not open it again");
+
+    open(&mut k, 1000);
+    assert_eq!(look(&mut k, 999), Err(Fault::Unconfirmed), "a clock that went back");
+    open(&mut k, 1000);
+    assert_eq!((k.hide(&Who::Ai, &alias), k.hide(&me, &alias)), (Err(Fault::OnlyPerson), Ok(())));
+    assert_eq!(look(&mut k, 1001), Err(Fault::Unconfirmed), "the person closed it");
+    open(&mut k, 1000);
+    let (q, y) = yes(&mut k, &f, Act::Change, &alias, "", 1001);
+    k.change(&me, &alias, Paper { name: Some("Outra".into()), ..Paper::default() }, (&q, &y), 1001).expect("a yes");
+    assert_eq!(look(&mut k, 1002), Err(Fault::Unconfirmed), "the account is another one");
+
+    // The yes for the password or for copying is not a yes for this.
+    let (q, y) = yes(&mut k, &f, Act::Show, &alias, "senha", 2000);
+    k.show(&me, &alias, Part::Password, (&q, &y), 2000).expect("a yes");
+    let (q, y) = yes(&mut k, &f, Act::Copy, &alias, "codigo", 2000);
+    k.copy(&me, &alias, Part::Code, (&q, &y), &mut Paste(String::new()), 2000).expect("a yes");
+    assert_eq!(look(&mut k, 2001), Err(Fault::Unconfirmed));
+    assert_eq!(k.code(&me, "conta-que-nao-existe", 2001), Err(Fault::Unconfirmed));
+    // And the password is asked for each time, also with the code in sight.
+    open(&mut k, 3000);
+    assert_eq!(k.show(&me, &alias, Part::Password, (&q, &y), 3001), Err(Fault::Unconfirmed));
+}
+
+#[test]
 fn nothing_planted_is_in_a_file_or_in_the_list_of_uses() {
     let (room, f) = (Room::new("arquivos"), Finger::new());
     let (mut k, alias) = new(&room, &f);
@@ -364,6 +409,35 @@ fn all_of_it_through_messages() {
     let (ok, a) = ask(said("juntar", "pessoa").with(tag::NAME, "Horta").with(tag::SITE, "api.example.com").with(tag::PASSWORD, PASS).with(tag::KEY, KEY).with(tag::OTP, OTP), 2);
     let alias = a.text(tag::ALIAS);
     assert_eq!(ok, "ok");
+    // Before filling: the page, each piece of it and the field. Only a word comes back.
+    let at = |who: &str, signer: &str, top: &str, frames: &[&str], what: &str, hidden: u8, wide: i32| {
+        let area: Vec<u8> = [10, 10, wide, 20].iter().flat_map(|n: &i32| n.to_le_bytes()).collect();
+        let f = said("conferir", who).with(tag::ALIAS, &alias).with(tag::FILE, &chrome().file).with(tag::SIGNER, signer).with(tag::TOP, top).with(tag::WHAT, what);
+        let (word, back) = ask(frames.iter().fold(f, |f, x| f.with(tag::FRAME, x)).with(tag::FIELD, "42.7").with(tag::HIDDEN, [hidden]).with(tag::AREA, area), 2);
+        assert_eq!(back.pack().bytes().len(), 5 + word.len());
+        word
+    };
+    let (home, other, sign) = ("https://api.example.com/entrar", "https://example.org/", "Google LLC");
+    assert_eq!(at("ia", sign, home, &[home], "senha", 1, 90), "ok");
+    assert_eq!(at("ia", sign, home, &[home], "codigo", 0, 90), "ok");
+    for (word, why) in [
+        (at("ia", sign, home, &[home], "senha", 0, 90), "campo-errado"),
+        (at("ia", sign, home, &[home], "usuario", 1, 90), "campo-errado"),
+        (at("ia", sign, home, &[home], "senha", 1, 0), "campo-errado"),
+        (at("ia", sign, home, &[home], "chave", 1, 90), "pedido"),
+        (at("ia", "", home, &[home], "senha", 1, 90), "sem-lugar"),
+        (at("ia", sign, home, &[], "senha", 1, 90), "sem-lugar"),
+        (at("ia", sign, home, &[""], "senha", 1, 90), "sem-lugar"),
+        (at("ia", sign, "http://api.example.com/", &[home], "senha", 1, 90), "sem-lugar"),
+        (at("ia", sign, other, &[home], "senha", 1, 90), "lugar-novo"),
+        (at("ia", sign, home, &[other], "senha", 1, 90), "lugar-novo"),
+        // A page of somebody else, with something inside that says that it is a page of this account.
+        (at("ia", sign, home, &[home, other, home], "senha", 1, 90), "lugar-novo"),
+        (at("mcp:outra", sign, home, &[home], "senha", 1, 90), "sem-permissao"),
+    ] {
+        assert_eq!(word, why);
+    }
+    assert_eq!(ask(said("conferir", "ia").with(tag::ALIAS, &alias).with(tag::WHAT, "senha"), 2).0, "pedido");
     let mut all = Vec::new();
     for f in [
         said("listar", "ia"),
@@ -389,6 +463,16 @@ fn all_of_it_through_messages() {
     let q = ask(said("perguntar", "pessoa").with(tag::ALIAS, &alias).with(tag::ACT, [Act::Show as u8]).with(tag::ABOUT, "senha"), 4).1;
     let show = |words: &str| said("mostrar", "pessoa").with(tag::ALIAS, &alias).with(tag::PART, [1]).with(tag::QUESTION, q.get(tag::QUESTION).expect("a question")).with(tag::SAID, words);
     assert_eq!(ask(show("lua torta na horta"), 5).1.text(tag::VALUE), PASS);
+
+    let code = |who: &str, now: u64| ask(said("codigo", who).with(tag::ALIAS, &alias), now);
+    assert_eq!(code("pessoa", 5).0, "sem-confirmar");
+    let q = ask(said("perguntar", "pessoa").with(tag::ALIAS, &alias).with(tag::ACT, [Act::Show as u8]).with(tag::ABOUT, "codigo"), 5).1;
+    let show = said("mostrar", "pessoa").with(tag::ALIAS, &alias).with(tag::PART, [2]).with(tag::QUESTION, q.get(tag::QUESTION).expect("a question")).with(tag::SAID, "lua torta na horta");
+    assert_eq!(ask(show, 5).0, "ok");
+    let (word, back) = code("pessoa", 6);
+    assert_eq!((word.as_str(), back.text(tag::VALUE).len(), back.number(tag::GOOD), back.number(tag::LEFT)), ("ok", 6, Some(24), Some(299)));
+    assert_eq!((code("ia", 6).0.as_str(), code("boxbox", 6).0.as_str()), ("so-a-pessoa", "so-a-pessoa"));
+    assert_eq!((code("pessoa", 304).0.as_str(), code("pessoa", 305).0.as_str()), ("ok", "sem-confirmar"));
 
     assert_eq!(ask(said("trancar", "pessoa"), 6).0, "ok");
     assert_eq!(ask(said("listar", "pessoa"), 6).0, "trancado");

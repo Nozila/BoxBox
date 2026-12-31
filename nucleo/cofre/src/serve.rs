@@ -5,9 +5,11 @@ use crate::consent::{Act, Known, Yes};
 use crate::door::Door;
 use crate::fault::{Fault, Result};
 use crate::fields::{Fields, Secret};
+use crate::cover::Area;
+use crate::fill::{Field, What};
 use crate::keeper::{Keeper, Opens, Paper, Who};
 use crate::locks::{self, Cost, Device, Way};
-use crate::place::Site;
+use crate::place::{App, Place, Site};
 use crate::send::Ask;
 use crate::totp::{self, Totp};
 use crate::wire::{Piece, Road};
@@ -53,6 +55,20 @@ pub mod tag {
     pub const PAPER: u8 = 27;
     pub const HEADER: u8 = 28;
     pub const BEFORE: u8 = 29;
+    /// For how many seconds a code is still good, and in how many it goes out of sight.
+    pub const GOOD: u8 = 30;
+    pub const LEFT: u8 = 31;
+    /// The program where the field is, and who signed it.
+    pub const FILE: u8 = 32;
+    pub const SIGNER: u8 = 33;
+    /// The page, and each piece of page between it and the field.
+    pub const TOP: u8 = 34;
+    pub const FRAME: u8 = 35;
+    pub const FIELD: u8 = 36;
+    pub const HIDDEN: u8 = 37;
+    pub const WHAT: u8 = 38;
+    /// Left, top, wide and high, four bytes each.
+    pub const AREA: u8 = 39;
 }
 use tag::*;
 
@@ -234,6 +250,15 @@ impl Service {
                 k.enroll(&who, known, yes.as_ref().map(|y| (question, y)), now).map(|()| Fields::new())
             }
             "mostrar" => Ok(Fields::new().with(VALUE, k.show(&who, &alias, part()?, said()?, now)?.bytes())),
+            "codigo" => {
+                let s = k.code(&who, &alias, now)?;
+                Ok(Fields::new().with(VALUE, s.code.bytes()).with(GOOD, s.good.to_le_bytes()).with(LEFT, s.left.to_le_bytes()))
+            }
+            "esconder" => k.hide(&who, &alias).map(|()| Fields::new()),
+            "conferir" => {
+                let what = What::of(&ask.text(WHAT)).ok_or(Fault::BadRequest)?;
+                k.fits(&who, &alias, what, &places(ask), &field(ask)?).map(|()| Fields::new())
+            }
             "lugar-novo" => k.bind(&who, &alias, Site::new(&ask.text(SITE), false).ok_or(Fault::BadAddress)?, said()?, now).map(|()| Fields::new()),
             "permitir" => k.grant(&who, &alias, &ask.text(ABOUT), said()?, now).map(|()| Fields::new()),
             "tirar-permissao" => k.ungrant(&who, &alias, &ask.text(ABOUT), now).map(|()| Fields::new()),
@@ -286,6 +311,24 @@ impl Service {
             _ => Err(Fault::BadRequest),
         }
     }
+}
+
+/// One for each piece of page: all of them have to be of the account.
+fn places(ask: &Fields) -> Vec<Place> {
+    let app = App { file: ask.text(FILE), signer: ask.text(SIGNER) };
+    if ask.get(TOP).is_none() {
+        return vec![Place::App(app)];
+    }
+    // What is not text becomes nothing, and nothing is not an address.
+    let text = |b: &[u8]| std::str::from_utf8(b).unwrap_or_default().to_owned();
+    ask.all(FRAME).map(|f| Place::Page { browser: app.clone(), top: ask.text(TOP), frame: text(f) }).collect()
+}
+
+fn field(ask: &Fields) -> Result<Field> {
+    let b: &[u8; 16] = ask.get(AREA).and_then(|b| b.try_into().ok()).ok_or(Fault::BadRequest)?;
+    let [left, top, wide, high] = [0, 4, 8, 12].map(|i| i32::from_le_bytes([b[i], b[i + 1], b[i + 2], b[i + 3]]));
+    // Without being told, it is taken for one that shows its letters.
+    Ok(Field { id: ask.text(FIELD), hidden: ask.get(HIDDEN) == Some(&[1][..]), area: Area { left, top, wide, high } })
 }
 
 fn paper(ask: &Fields) -> Result<Paper> {
