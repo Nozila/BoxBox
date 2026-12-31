@@ -35,7 +35,7 @@ namespace BoxBox
         internal Vestry(Window owner, Action<string> told)
         {
             done = told; Owner = owner; Title = Lang.T("Entrar na Steam"); Width = 980; Height = 780; MinWidth = 520; MinHeight = 480; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; Resources = owner.Resources; /* a window does not see the colors of its owner by itself */ FontFamily = owner.FontFamily; FontSize = owner.FontSize; SetResourceReference(BackgroundProperty, "Body"); SetResourceReference(ForegroundProperty, "Text"); StackPanel s = new StackPanel(); s.Margin = new Thickness(18, 9, 18, 0); TextBlock t = new TextBlock(); t.Text = Lang.T("Esta é a página da Steam. O Box Box não vê a sua senha nem o seu código."); t.FontWeight = FontWeights.SemiBold; t.TextTrimming = TextTrimming.CharacterEllipsis; s.Children.Add(t); where.FontSize = 12.5; where.TextTrimming = TextTrimming.CharacterEllipsis; where.Text = Lang.T("Abrindo a página da Steam."); s.Children.Add(where); Content = s;
-            clock.Interval = TimeSpan.FromSeconds(1); clock.Tick += delegate { Look(); }; SizeChanged += delegate { Fit(); }; Closed += delegate { End(); };
+            clock.Interval = TimeSpan.FromSeconds(1); clock.Tick += delegate { Look(); }; SizeChanged += delegate { Fit(); }; Closing += delegate { Unseat_(); }; /* while its window still exists */ Closed += delegate { End(); };
         }
         /// null when the page is opening. Otherwise, why it cannot.
         internal string Begin()
@@ -45,7 +45,9 @@ namespace BoxBox
         }
         void Made(int bad, IntPtr world) { if (bad != 0 || world == IntPtr.Zero || !IsLoaded) { Broke(); return; } Frame_ f = new Frame_ { Do = Seated }; alive.Add(f); if (Fare.At<Seat>(world, 3)(world, new WindowInteropHelper(this).Handle, f) != 0) Broke(); }
         void Seated(int bad, IntPtr c) { if (bad != 0 || c == IntPtr.Zero || !IsLoaded) { Broke(); return; } frame = c; Marshal.AddRef(c); Fit(); if (Fare.At<Out>(c, 25)(c, out web) != 0 || web == IntPtr.Zero || Fare.At<Go>(web, 5)(web, Home) != 0) { Broke(); return; } clock.Start(); }
-        void Broke() { over = true; why = Lang.T("O WebView2 deste Windows não abriu."); Close(); }
+        void Broke() { over = true; why = Lang.T("O WebView2 deste Windows não abriu."); Leave_(); }
+        /// The browser calls from inside itself. To close it right there takes the program down with it, so the call returns first and the window closes after.
+        void Leave_() { clock.Stop(); Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { if (!ended) Close(); })); }
         void Fit() { if (frame == IntPtr.Zero) return; PresentationSource s = PresentationSource.FromVisual(this); FrameworkElement in_ = Content as FrameworkElement; if (s == null || s.CompositionTarget == null || in_ == null) return; System.Windows.Media.Matrix m = s.CompositionTarget.TransformToDevice; Box b; b.L = 0; b.T = (int)(Head * m.M22); b.R = (int)((in_.ActualWidth + 36) * m.M11); b.B = (int)((in_.ActualHeight + 9) * m.M22); Fare.At<Bounds>(frame, 6)(frame, b); }
         /// Only after the page left the door of Steam it is asked whether somebody is in, and only about the two sites of Steam.
         void Look()
@@ -54,8 +56,9 @@ namespace BoxBox
             Told_ t = new Told_ { Do = Got }; alive.Add(t); if (Fare.At<Tool>(web, 36)(web, "Network.getCookies", "{\"urls\":[\"https://steamcommunity.com/\",\"https://login.steampowered.com/\"]}", t) != 0) asked = false;
         }
         internal static List<Fare.Bit> Bits(string json) { List<Fare.Bit> l = new List<Fare.Bit>(); foreach (object c in Ai.List(Ai.Get(Fare.Tree(json), "cookies"))) { string host = Ai.Str(c, "domain"); if (Fare.Hers(host)) l.Add(new Fare.Bit { Name = Ai.Str(c, "name"), Value = Ai.Get(c, "value") as string, Host = host.TrimStart('.') }); } return l; }
-        void Got(int bad, string json) { asked = false; if (over || bad != 0 || !Fare.Enter(Bits(json), DateTime.Now)) return; over = true; why = null; Close(); }
-        void End() { clock.Stop(); if (ended) return; ended = true; if (frame != IntPtr.Zero) { Fare.At<Plain>(frame, 24)(frame); if (web != IntPtr.Zero) Marshal.Release(web); Marshal.Release(frame); frame = web = IntPtr.Zero; } DispatcherTimer t = new DispatcherTimer(); int tries = 0; t.Interval = TimeSpan.FromSeconds(2); t.Tick += delegate { if (Erase() || ++tries > 15) t.Stop(); }; t.Start(); /* the browser takes a moment to let the folder go */ done(why); }
+        void Got(int bad, string json) { asked = false; if (over || bad != 0 || !Fare.Enter(Bits(json), DateTime.Now)) return; over = true; why = null; Leave_(); }
+        void Unseat_() { over = true; clock.Stop(); IntPtr f = frame, w = web; frame = web = IntPtr.Zero; if (f == IntPtr.Zero) return; Fare.At<Plain>(f, 24)(f); if (w != IntPtr.Zero) Marshal.Release(w); Marshal.Release(f); }
+        void End() { clock.Stop(); if (ended) return; ended = true; Unseat_(); DispatcherTimer t = new DispatcherTimer(); int tries = 0; t.Interval = TimeSpan.FromSeconds(2); t.Tick += delegate { if (Erase() || ++tries > 15) t.Stop(); }; t.Start(); /* the browser takes a moment to let the folder go */ done(why); }
         /// What stayed behind when the program fell in the middle of a sign in. A recent one may be in use by a window that is open.
         internal static bool Stale(DateTime made, DateTime now) { return Math.Abs((now - made).TotalHours) >= 1; }
         internal static void Sweep() { try { if (Directory.Exists(Folder) && Stale(Directory.GetLastWriteTime(Folder), DateTime.Now)) Erase(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
