@@ -245,7 +245,7 @@ namespace BoxBox
         void Fluent_()
         {
             Func<bool> still = delegate { return !quitting && !monitor.Held && !Reach.Busy && !Speech.Busy && !Chore.Busy && Sensors.IdleSeconds() >= 5 && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Offline; }; if (Sensors.IdleSeconds() < 180 || !still()) return;
-            ThreadPool.QueueUserWorkItem(delegate { try { Fluent.Tend(delegate { double use = link.Stats.GpuUse; return still() && use < 20 && Monitor.Free() > 3 && !Handover.Game(Path.GetDirectoryName(file)); }, still); } catch (Exception) { } /* not measured now: another time */ });
+            ThreadPool.QueueUserWorkItem(delegate { try { Func<bool> start = delegate { double use = link.Stats.GpuUse; return still() && use < 20 && Monitor.Free() > 3 && !Handover.Game(Path.GetDirectoryName(file)); }; Fluent.Tend(start, still); } catch (Exception) { } /* not measured now: another time */ });
         }
         volatile bool renewing; bool renewTold;
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
