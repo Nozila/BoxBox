@@ -11138,3 +11138,28 @@ Wikipédia	Wikipedia
 Pesquisar no navegador	Search in the browser
  não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
 Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+O modelo é de uma máquina virtual	The model is a virtual machine
+A placa-mãe diz notebook	The motherboard says laptop
+A placa-mãe diz tudo em um	The motherboard says all-in-one
+A placa-mãe diz mini PC	The motherboard says mini PC
+A placa-mãe diz tablet	The motherboard says tablet
+A placa-mãe diz gabinete de mesa	The motherboard says desktop case
+Tem bateria própria	It has its own battery
+Não tem bateria própria: a que aparece é de um no-break	It has no battery of its own: the one that shows belongs to a UPS
+Não tem bateria	It has no battery
+Tem tampa	It has a lid
+A tela faz parte dele	The screen is part of it
+O modelo é de um portátil de jogo	The model is a gaming handheld
+Mini PC	Mini PC
+Tudo em um	All-in-one
+Portátil de jogo	Gaming handheld
+Tablet com teclado	Tablet with a keyboard
+Máquina virtual	Virtual machine
+Não sei	I don't know
+Portátil	Handheld
+O computador decide	The computer decides
+A placa-mãe decide	The motherboard decides
+Você escolheu este tipo	You chose this type
+Tela do computador	Computer screen
+Teclado do notebook	Laptop keyboard
+Teclado externo	External keyboard

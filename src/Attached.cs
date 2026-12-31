@@ -98,13 +98,13 @@ namespace BoxBox
         internal static Attached Here(ICollection<string> used)
         {
             Chassis c = Chassis.Now; Attached a; try { a = Sort(Things(), c.Portable, used); } catch (DllNotFoundException) { a = new Attached(); } catch (EntryPointNotFoundException) { a = new Attached(); }
-            try { a.Panes = Pane.All(); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } try { a.Sound = Ends.All(); } catch (COMException) { } catch (InvalidCastException) { }
+            try { a.Panes = Pane.All(); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } try { a.Sound = SoundEnds.All(); } catch (COMException) { } catch (InvalidCastException) { }
             a.Lid = c.Of.Lid; a.Ups = c.Of.Ups && !c.Of.Cell; a.Docked = c.Portable && GetSystemMetrics(0x2004) != 0; a.Slate = c.Kind == "tablet" && GetSystemMetrics(0x2003) == 0; a.Plugged = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline; return a;
         }
     }
 
     /// The places where the sound goes out and comes in, with the shape each one says it has.
-    static class Ends
+    static class SoundEnds
     {
         [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Finder { }
         [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IFinder { [PreserveSig] int All(int flow, int state, out IMany all); [PreserveSig] int Usual(int flow, int role, out IEnd end); [PreserveSig] int One(string id, out IEnd end); [PreserveSig] int Hear(INews who); [PreserveSig] int Leave(INews who); }
@@ -132,11 +132,11 @@ namespace BoxBox
     {
         [StructLayout(LayoutKind.Sequential)] struct Device { public ushort Page, Usage; public uint Flags; public IntPtr Target; } [DllImport("user32")] static extern bool RegisterRawInputDevices(Device[] d, uint n, uint size); [DllImport("user32")] static extern uint GetRawInputData(IntPtr h, uint command, byte[] data, ref uint size, uint header);
         [DllImport("user32", SetLastError = true)] static extern IntPtr RegisterPowerSettingNotification(IntPtr h, ref Guid what, uint flags); [DllImport("user32")] static extern bool UnregisterPowerSettingNotification(IntPtr h); static readonly Guid lid_ = new Guid("ba3e0f4d-b817-4094-a2d1-d56379e6a0f3");
-        Attached now = new Attached(); readonly HashSet<string> used = new HashSet<string>(); IntPtr last, lidAsk; string lastId; bool shut, reading, again, gone, listens; readonly DispatcherTimer rest = new DispatcherTimer(); HwndSource source; Window window; Ends.News news; internal int Reads; public bool Ready;
+        Attached now = new Attached(); readonly HashSet<string> used = new HashSet<string>(); IntPtr last, lidAsk; string lastId; bool shut, reading, again, gone, listens; readonly DispatcherTimer rest = new DispatcherTimer(); HwndSource source; Window window; SoundEnds.News news; internal int Reads; public bool Ready;
         public Attached Now { get { return now; } } public event Action Changed; internal Func<ICollection<string>, Attached> Ask = Attached.Here;
         internal Sockets() { rest.Interval = TimeSpan.FromMilliseconds(500); rest.Tick += delegate { rest.Stop(); Read(); }; }
         public void Follow(Window w) { window = w; if (new WindowInteropHelper(w).Handle != IntPtr.Zero) Begin(); else w.SourceInitialized += delegate { Begin(); }; w.Closed += delegate { Dispose(); }; w.Activated += delegate { Listen(true); }; w.Deactivated += delegate { Listen(false); }; }
-        void Begin() { if (source != null || gone) return; IntPtr h = new WindowInteropHelper(window).Handle; source = HwndSource.FromHwnd(h); if (source == null) return; source.AddHook(Heard); Guid g = lid_; lidAsk = RegisterPowerSettingNotification(h, ref g, 0); news = new Ends.News(delegate { window.Dispatcher.BeginInvoke(new Action(Soon)); }); Read(); if (window.IsActive) Listen(true); }
+        void Begin() { if (source != null || gone) return; IntPtr h = new WindowInteropHelper(window).Handle; source = HwndSource.FromHwnd(h); if (source == null) return; source.AddHook(Heard); Guid g = lid_; lidAsk = RegisterPowerSettingNotification(h, ref g, 0); news = new SoundEnds.News(delegate { window.Dispatcher.BeginInvoke(new Action(Soon)); }); Read(); if (window.IsActive) Listen(true); }
         /// Many messages come when one thing is connected, so it is read once, a moment after the last one.
         internal void Soon() { if (gone) return; rest.Stop(); rest.Start(); }
         void Listen(bool on) { if (listens == on || source == null) return; listens = on; Device d = new Device(); d.Page = 1; d.Usage = 6; d.Flags = on ? 0u : 1u; d.Target = IntPtr.Zero; RegisterRawInputDevices(new Device[] { d }, 1, (uint)Marshal.SizeOf(typeof(Device))); }
