@@ -82,7 +82,7 @@ Uma queda em qualquer ponto deixa pelo menos um dos dois inteiro, e a próxima a
 | Vídeo para a TV (rede de casa) | Só o endereço daquela TV, por um caminho sorteado, enquanto toca |
 | Celular direto (UDP) | Só o aparelho pareado, com cifra de ponta a ponta |
 
-**Se você já tinha ligado "Responder com IA pelo celular".** Até a versão 5.0.1, essa opção copiava a chave do Gemini para os aparelhos conectados. Na próxima vez que cada aparelho abrir o painel e falar com o computador, a cópia de lá é apagada. Um aparelho perdido, vendido ou que não abriu mais o painel pode ainda ter a chave: desconecte-o em Ajustes, Conexões, apague a chave antiga no Google AI Studio e crie outra. Apagar é o que o navegador permite: ele pode demorar a reaproveitar o espaço no disco do celular, então, na dúvida, troque a chave.
+**Se você já tinha ligado "Responder com IA pelo celular".** Até a versão 5.0.2, essa opção copiava a chave do Gemini para os aparelhos conectados. Na próxima vez que cada aparelho abrir o painel e falar com o computador, a cópia de lá é apagada. Um aparelho perdido, vendido ou que não abriu mais o painel pode ainda ter a chave: desconecte-o em Ajustes, Conexões, apague a chave antiga no Google AI Studio e crie outra. Apagar é o que o navegador permite: ele pode demorar a reaproveitar o espaço no disco do celular, então, na dúvida, troque a chave.
 
 Nenhum endereço que venha em um link é usado sem um toque seu: o convite do celular só preenche a tela, e quem entra é você.
 
@@ -185,7 +185,7 @@ A crash at any point leaves at least one of the two whole, and the next start co
 | Video for the TV (home network) | Only the address of that TV, through a random path, while it plays |
 | Phone, direct (UDP) | Only the paired device, encrypted end to end |
 
-**If you had turned on "Answer with AI from the phone".** Up to version 5.0.1, that option copied the Gemini key to the connected devices. The next time each device opens the panel and talks to the computer, the copy there is erased. A device that was lost, sold or never opened the panel again may still have the key: disconnect it in Settings, Connections, delete the old key in Google AI Studio and create another. Erasing is what the browser allows: it may take a while to reuse the space on the phone's storage, so, when in doubt, change the key.
+**If you had turned on "Answer with AI from the phone".** Up to version 5.0.2, that option copied the Gemini key to the connected devices. The next time each device opens the panel and talks to the computer, the copy there is erased. A device that was lost, sold or never opened the panel again may still have the key: disconnect it in Settings, Connections, delete the old key in Google AI Studio and create another. Erasing is what the browser allows: it may take a while to reuse the space on the phone's storage, so, when in doubt, change the key.
 
 No address that comes in a link is used without a tap of yours: the phone invitation only fills the screen, and you are the one who enters.
 
