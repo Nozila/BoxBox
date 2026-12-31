@@ -11398,7 +11398,7 @@ Reinstalou o Windows ou trocou de PC? Só ela abre de novo. As fotos e os vídeo
 Pelo menos 10 letras. Sem a senha, ninguém abre.	At least 10 characters. Without it, nobody opens it.
 Vai cifrado	Goes encrypted
 Fechando e conferindo a cópia…	Closing and checking the copy…
-Está em {0}, com {1}. Guarde a senha em um lugar que não seja este computador.	It is in {0}, {1}. Keep the password somewhere other than this computer.
+Está em {0}, com {1}. Guarde a senha em um lugar que não seja este computador.	Saved in {0}, {1}. Only your password opens it. Note it in another place, not on this computer.
 Não abriu aqui e ficou de fora: {0}.	Did not open here and was left out: {0}.
 Não consegui fazer a cópia. Nada mudou aqui.	I could not make the copy. Nothing changed here.
 É de {0}.	It is from {0}.
@@ -11408,3 +11408,16 @@ Ela entra no lugar do que está aqui, e o que você tem agora vai para a pasta c
 Abrindo e conferindo a cópia…	Opening and checking the copy…
 Falta 1 letra. A senha precisa de pelo menos {1}.	1 more character. The password needs at least {1}.
 Faltam {0} letras. A senha precisa de pelo menos {1}.	{0} more characters. The password needs at least {1}.
+Quem manda	In charge
+O próprio mouse	The mouse itself
+Mostrar os outros 	Show the other 
+Nível do microfone	Microphone level
+Mudo no Windows.	Muted in Windows.
+Chegando som agora.	Sound is coming in now.
+Sem som agora. O medidor só anda quando outro programa usa o microfone: o Box Box não liga ele para medir.	No sound right now. The meter only moves when another program is using the microphone: Box Box doesn't turn it on to measure.
+O mesmo que apertar o botão da frente: a luz dele fica vermelha.	The same as pressing the front knob: its light turns red.
+Controles do Blue Yeti X	Blue Yeti X controls
+Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto.	Press a mouse button and its row lights up. Anything other than a click is done by Box Box, while it's open.
+Mostrar o outro	Show the other one
+Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.	Right now the mouse follows the other devices. To use this light, take it out of Same color on everything, just above.
+O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.	What each button does while the second layer button is held. A button with nothing here does the usual.
