@@ -35,10 +35,12 @@ namespace BoxBox
     public sealed class Keypad
     {
         /// Which model it is, as in "vid_046d&pid_c33f". Two of the same model share it: what tells one from another is a serial number, and that is never asked.
-        public string Id = "", Name = ""; public bool Inside, Doubt, Air; internal readonly List<IntPtr> Parts = new List<IntPtr>(); // Doubt: may be only the buttons of a mouse or the empty plug of an old keyboard; Air: with no cable
+        public string Id = "", Name = "", Home = "desk"; public int Twin; public bool Inside, Doubt, Air; /* Home: "in" is a part of the notebook, "out" was connected to it, "doubt" is when the signs do not agree, and "desk" is any keyboard of a computer that has none of its own; Twin: 2 for the second one with the same name */ internal readonly List<IntPtr> Parts = new List<IntPtr>(); // Doubt: may be only the buttons of a mouse or the empty plug of an old keyboard; Air: with no cable
         /// The size it seems to have, by its own name: "tkl" without the numbers, "small" without the arrows block, "" when the name does not say.
         internal static string Guess(string name) { string s = (name ?? "").ToLowerInvariant(); return Regex.IsMatch(s, @"\btkl\b|tenkeyless|\b87\b|\b80 ?%") ? "tkl" : Regex.IsMatch(s, @"\b(?:60|61|63|64|65|66|67|68|75|84) ?%|\b(?:60|65|75) ?%|\bmini\b|\bcompact\b|\bnuphy\b") ? "small" : ""; }
-        public string Title { get { return Inside ? Lang.T("Teclado do notebook") : Name == "" ? Lang.T("Teclado externo") : Name; } }
+        public string Title { get { return (Inside ? Lang.T("Teclado do notebook") : Name != "" ? Name : Home == "doubt" ? Lang.T("Teclado") : Lang.T("Teclado externo")) + (Twin > 1 ? " " + Twin : ""); } }
+        /// Whose it is, in two words. "" where the question makes no sense, and the name is what tells one from another.
+        public string Place { get { return Home == "in" ? Lang.T("Do notebook") : Home == "out" ? Lang.T("De fora") : Home == "doubt" ? Lang.T("Não sei se é o do notebook") : ""; } }
     }
     public sealed class Earpiece { public string Name = "", Kind = "other"; public bool Hears, Main; } // Kind: phones, headset, mic, speakers, screen or other; Hears: the sound comes in
 
@@ -55,7 +57,7 @@ namespace BoxBox
         public bool Clamshell { get { return Lid && Shut && Outer; } }
 
         // ---- what Windows lists, with no key and no movement in it
-        internal sealed class Thing { public string Path = "", Box = "", Name = ""; public int Kind, Page, Usage, Keys; public bool Inside; public IntPtr Handle; } // Kind: 0 mouse, 1 keyboard, 2 anything else; Box: what is the same for all the parts of one device, kept only while they are put together
+        internal sealed class Thing { public string Path = "", Box = "", Name = "", Bus = ""; public int Kind, Page, Usage, Keys, Stay; /* Bus: acpi, i2c, usb, bt or root, by who is above it; Stay: 1 Windows says it never leaves, 2 it can be pulled out, 0 nobody said */ public bool Inside; public IntPtr Handle; } // Kind: 0 mouse, 1 keyboard, 2 anything else; Box: what is the same for all the parts of one device, kept only while they are put together
         internal static string Model(string path)
         {
             string s = (path ?? "").ToLowerInvariant(); Match m = Regex.Match(s, @"vid[_&](?:[0-9a-f]{2})?([0-9a-f]{4}).{1,2}pid[_&]([0-9a-f]{4})"); if (m.Success) return "vid_" + m.Groups[1].Value + "&pid_" + m.Groups[2].Value; m = Regex.Match(s, @"^\\\\\?\\([a-z]+)#([^#]+)"); return m.Success ? m.Groups[1].Value + "_" + m.Groups[2].Value : "";
@@ -63,31 +65,51 @@ namespace BoxBox
         /// "\\?\HID#VID_1&PID_2#7&3#{guid}" is, for the rest of Windows, "HID\VID_1&PID_2\7&3".
         internal static string Instance(string path) { string s = path ?? ""; if (s.StartsWith(@"\\?\") || s.StartsWith(@"\??\")) s = s.Substring(4); int g = s.LastIndexOf("#{", StringComparison.Ordinal); if (g > 0) s = s.Substring(0, g); return s.Replace('#', '\\'); }
         static readonly Regex unreal = new Regex(@"root#|rdp_|terminput|virtual|vhf|remote_", RegexOptions.IgnoreCase), says = new Regex(@"key|tecl|\bkb\b|board", RegexOptions.IgnoreCase), dull = new Regex(@"^(?:usb|hid|bluetooth|wireless|2\.4g?)?[ -]*(?:composite|input|receiver|wireless|usb|hid|keyboard|teclado|device|dongle|dispositivo)(?: (?:device|receiver|keyboard|de entrada usb))?$", RegexOptions.IgnoreCase);
-        /// Puts the parts together and says what each one is. used: the keyboards that already sent a key to this window.
-        internal static Attached Sort(List<Thing> all, bool portable, ICollection<string> used)
+        static readonly Regex radio = new Regex(@"receiver|receptor|wireless|sem fio|unifying|\bbolt\b|lightspeed|\b2\.4", RegexOptions.IgnoreCase), own_ = new Regex(@"built[- ]?in|internal|integrated|integrado|interno", RegexOptions.IgnoreCase);
+        static string BusOf(Thing t) { if (t.Bus != "") return t.Bus; string s = t.Path.ToLowerInvariant(); return s.Contains(@"\acpi#") ? "acpi" : s.Contains("bth") || s.Contains("00001812") ? "bt" : s.Contains("vid") ? "usb" : s.Contains(@"\hid#") ? "i2c" : ""; }
+        /// A part of the notebook, or something connected to it? No sign is enough alone: a maker may solder the keyboard to the USB, and an empty plug of an old keyboard looks like one that exists. On anything that is not surely a notebook or a tablet, none is ever called the one of the notebook.
+        internal static string HomeOf(Chassis c, Thing t)
         {
-            Attached a = new Attached(); Dictionary<string, Keypad> of = new Dictionary<string, Keypad>(); HashSet<string> mice = new HashSet<string>(), pads = new HashSet<string>(); Func<Thing, string> box = delegate(Thing t) { return t.Box != "" ? t.Box : Model(t.Path); };
+            if (c.Kind != "notebook" && c.Kind != "tablet" || !c.Sure && !c.Told && !c.Of.Cell && !c.Of.Lid) return "desk"; string bus = BusOf(t), name = t.Name ?? ""; if (bus == "bt") return "out"; int n = bus == "acpi" || bus == "i2c" ? 4 : 0; if (t.Inside) n += 3; else if (bus == "usb") n--; n += t.Stay == 1 ? 1 : t.Stay == 2 ? -2 : 0; if (own_.IsMatch(name)) n += 4; if (radio.IsMatch(name)) n -= 4;
+            if (n < 0 && !radio.IsMatch(name)) foreach (string w in Regex.Split((c.Of.Model ?? "").ToLowerInvariant(), "[^a-z]+")) if (w.Length > 3 && w != "notebook" && w != "laptop" && w != "gaming" && (c.Of.Maker ?? "").ToLowerInvariant().IndexOf(w, StringComparison.Ordinal) < 0 && Regex.IsMatch(name, @"\b" + w + @"\b", RegexOptions.IgnoreCase)) return "doubt"; /* it has the name of the notebook itself */
+            return n >= 3 ? "in" : n < 0 ? "out" : "doubt";
+        }
+        internal static Attached Sort(List<Thing> all, bool portable, ICollection<string> used) { return Sort(all, new Chassis { Kind = portable ? "notebook" : "desktop", Sure = true }, used); }
+        /// Puts the parts together and says what each one is. used: the keyboards that already sent a key to this window.
+        internal static Attached Sort(List<Thing> all, Chassis c, ICollection<string> used)
+        {
+            bool portable = c.Portable; HashSet<Keypad> wired = new HashSet<Keypad>(); Attached a = new Attached(); Dictionary<string, Keypad> of = new Dictionary<string, Keypad>(); HashSet<string> mice = new HashSet<string>(), pads = new HashSet<string>(); Func<Thing, string> box = delegate(Thing t) { return t.Box != "" ? t.Box : Model(t.Path); };
             foreach (Thing t in all) { if (unreal.IsMatch(t.Path)) continue; if (t.Kind == 2 && t.Page == 0x0D) { if (t.Usage == 5) { a.Pad |= t.Inside && portable; pads.Add(box(t)); } else if (t.Usage == 4) a.Touch = true; } }
             foreach (Thing t in all) { if (t.Kind != 0 || unreal.IsMatch(t.Path)) continue; if (t.Inside) { a.Pad |= portable; continue; } string b = box(t); if (!pads.Contains(b)) mice.Add(b); } a.Mice = mice.Count;
             foreach (Thing t in all)
             {
-                if (t.Kind != 1 || unreal.IsMatch(t.Path) || t.Keys > 0 && t.Keys < 30) continue; /* a few keys are the buttons of a case, a headset or a remote */ bool inside = t.Inside || t.Path.IndexOf(@"\ACPI#", StringComparison.OrdinalIgnoreCase) >= 0; string b = inside ? "inside" : box(t); Keypad k; if (!of.TryGetValue(b, out k)) { of[b] = k = new Keypad(); k.Inside = inside && portable; k.Id = inside ? "inside" : Model(t.Path); k.Air = !inside && Regex.IsMatch(t.Path, "bth|00001812", RegexOptions.IgnoreCase); k.Doubt = inside && !portable; a.Keyboards.Add(k); }
-                k.Parts.Add(t.Handle); string name = (t.Name ?? "").Trim(); if (!inside && k.Name == "" && !dull.IsMatch(name)) k.Name = name; if (!inside && mice.Contains(b) && !says.IsMatch(name)) k.Doubt = true;
+                if (t.Kind != 1 || t.Bus == "root" || unreal.IsMatch(t.Path) || t.Keys > 0 && t.Keys < 30) continue; /* a few keys are the buttons of a case, a headset or a remote */ string home = HomeOf(c, t), bus = BusOf(t); bool plug = bus == "acpi", inside = home == "in" || plug; string b = inside ? "inside" : t.Inside ? Model(t.Path) : box(t); /* everything the computer calls its own has the same box */ Keypad k; if (!of.TryGetValue(b, out k)) { of[b] = k = new Keypad(); k.Home = home; k.Inside = home == "in"; k.Id = inside ? "inside" : Model(t.Path); k.Doubt = plug && !portable; a.Keyboards.Add(k); }
+                k.Parts.Add(t.Handle); string name = (t.Name ?? "").Trim(); if (!inside && (bus == "bt" || radio.IsMatch(name))) k.Air = true; if (!inside && bus == "usb" && !radio.IsMatch(name)) wired.Add(k); if (!inside && k.Name == "" && !dull.IsMatch(name)) k.Name = name; if (!inside && mice.Contains(b) && !says.IsMatch(name)) k.Doubt = true;
             }
-            foreach (Keypad k in a.Keyboards) if (used != null && used.Contains(k.Id)) k.Doubt = false; return a;
+            foreach (Keypad k in a.Keyboards) if (used != null && used.Contains(k.Id)) k.Doubt = false;
+            if (c.Kind == "notebook" && !a.Keyboards.Exists(delegate(Keypad k) { return k.Home == "in"; })) foreach (Keypad k in wired) if (k.Home == "out" && !k.Doubt) k.Home = "doubt"; /* every notebook has a keyboard: when none was recognised, it may be one of these */
+            Dictionary<string, int> same = new Dictionary<string, int>(); foreach (Keypad k in a.Boards) { int n; string t = k.Title; same.TryGetValue(t, out n); same[t] = ++n; k.Twin = n; } return a;
         }
 
         // ---- asking
         [StructLayout(LayoutKind.Sequential)] struct Near { public IntPtr Device; public uint Kind; } [StructLayout(LayoutKind.Sequential)] struct Tag { public Guid Set; public uint Id; public Tag(string set, uint id) { Set = new Guid(set); Id = id; } }
         [DllImport("user32")] static extern uint GetRawInputDeviceList([Out] Near[] all, ref uint count, uint size); [DllImport("user32", CharSet = CharSet.Unicode, EntryPoint = "GetRawInputDeviceInfoW")] static extern uint NameOf(IntPtr device, uint what, StringBuilder to, ref uint size); [DllImport("user32", EntryPoint = "GetRawInputDeviceInfoW")] static extern uint FactsOf(IntPtr device, uint what, byte[] to, ref uint size); [DllImport("user32")] static extern int GetSystemMetrics(int n);
         [DllImport("cfgmgr32", CharSet = CharSet.Unicode)] static extern int CM_Locate_DevNode(out uint node, string id, int flags); [DllImport("cfgmgr32")] static extern int CM_Get_Parent(out uint node, uint of, int flags); [DllImport("cfgmgr32", CharSet = CharSet.Unicode)] static extern int CM_Get_Device_ID(uint node, StringBuilder to, int size, int flags); [DllImport("cfgmgr32", EntryPoint = "CM_Get_DevNode_PropertyW")] static extern int Property(uint node, ref Tag what, out uint type, byte[] to, ref uint size, uint flags);
-        static readonly Tag Local = new Tag("8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c", 4), Whole = new Tag("8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c", 2), Bus = new Tag("540b947e-8b40-45bc-a8a2-6a0b894cbda2", 4), Friendly = new Tag("a45c254e-df1c-4efd-8020-67d146a850e0", 14);
+        static readonly Tag Local = new Tag("8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c", 4), Whole = new Tag("8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c", 2), Bus = new Tag("540b947e-8b40-45bc-a8a2-6a0b894cbda2", 4), Friendly = new Tag("a45c254e-df1c-4efd-8020-67d146a850e0", 14), Leaves = new Tag("a45c254e-df1c-4efd-8020-67d146a850e0", 33);
         static byte[] Get(uint node, Tag what) { byte[] b = new byte[512]; uint n = 512, kind; return Property(node, ref what, out kind, b, ref n, 0) != 0 || n == 0 || n > 512 ? null : Cut(b, (int)n); } static byte[] Cut(byte[] b, int n) { byte[] r = new byte[n]; Array.Copy(b, r, n); return r; }
         static string Text(byte[] b) { return b == null ? "" : Encoding.Unicode.GetString(b).Split('\0')[0].Trim(); }
+        /// Who is above it says how it is connected, and the one that is on the cable says whether it can be pulled out.
+        static void Above(Thing t, uint node)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                StringBuilder id = new StringBuilder(260); if (CM_Get_Device_ID(node, id, 260, 0) != 0) return; string s = id.ToString().ToUpperInvariant(); t.Bus = s.StartsWith(@"ROOT\") ? "root" : s.StartsWith("BTH") ? "bt" : s.StartsWith(@"USB\") ? "usb" : s.StartsWith(@"ACPI\") ? i == 0 ? "acpi" : "i2c" : ""; if (t.Bus != "" && !(t.Bus == "usb" && s.Contains("&MI_"))) { byte[] b = Get(node, Leaves); if (b != null && b.Length == 4) { int v = BitConverter.ToInt32(b, 0); t.Stay = v == 1 ? 1 : v == 2 || v == 3 ? 2 : 0; } return; } uint up; if (CM_Get_Parent(out up, node, 0) != 0) return; node = up;
+            }
+        }
         /// The name the device says it has is in the part of it that is nearer to the cable.
         static void Look(Thing t)
         {
-            uint node; if (CM_Locate_DevNode(out node, Instance(t.Path), 0) != 0) return; byte[] own = Get(node, Local), box = Get(node, Whole); t.Inside = own != null && own[0] != 0; t.Box = box != null && box.Length == 16 ? new Guid(box).ToString() : ""; if (t.Kind != 1 || t.Inside) return;
+            uint node; if (CM_Locate_DevNode(out node, Instance(t.Path), 0) != 0) return; byte[] own = Get(node, Local), box = Get(node, Whole); t.Inside = own != null && own[0] != 0; t.Box = box != null && box.Length == 16 ? new Guid(box).ToString() : ""; if (t.Kind != 1) return; Above(t, node); if (t.Inside) return;
             for (int i = 0; i < 5; i++) { StringBuilder id = new StringBuilder(260); if (CM_Get_Device_ID(node, id, 260, 0) != 0) return; string s = id.ToString().ToUpperInvariant(); if (i > 0 && (s.StartsWith(@"USB\ROOT") || s.StartsWith(@"PCI\") || s.StartsWith(@"ACPI\") || s.StartsWith(@"BTHUSB") || s.StartsWith(@"BTH\MS_"))) return; string name = Text(Get(node, Bus)); if (name == "" && s.StartsWith("BTH")) name = Text(Get(node, Friendly)); if (name != "" && name.Length < 80 && !(s.StartsWith(@"USB\VID") && t.Name != "" && !dull.IsMatch(t.Name) && dull.IsMatch(name))) t.Name = name; if (s.StartsWith(@"USB\VID") && !s.Contains("&MI_")) return; uint up; if (CM_Get_Parent(out up, node, 0) != 0) return; node = up; }
         }
         static List<Thing> Things()
@@ -97,7 +119,7 @@ namespace BoxBox
         }
         internal static Attached Here(ICollection<string> used)
         {
-            Chassis c = Chassis.Now; Attached a; try { a = Sort(Things(), c.Portable, used); } catch (DllNotFoundException) { a = new Attached(); } catch (EntryPointNotFoundException) { a = new Attached(); }
+            Chassis c = Chassis.Now; Attached a; try { a = Sort(Things(), c, used); } catch (DllNotFoundException) { a = new Attached(); } catch (EntryPointNotFoundException) { a = new Attached(); }
             try { a.Panes = Pane.All(); } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { } try { a.Sound = SoundEnds.All(); } catch (COMException) { } catch (InvalidCastException) { }
             a.Lid = c.Of.Lid; a.Ups = c.Of.Ups && !c.Of.Cell; a.Docked = c.Portable && GetSystemMetrics(0x2004) != 0; a.Slate = c.Kind == "tablet" && GetSystemMetrics(0x2003) == 0; a.Plugged = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != System.Windows.Forms.PowerLineStatus.Offline; return a;
         }
