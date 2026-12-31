@@ -441,7 +441,7 @@ namespace BoxBox
         /// The letters in pieces: when the user starts typing or another window comes, it waits instead of mixing the two. A new line is Shift+Enter, which does not send a message.
         bool Type(string text)
         {
-            Yield(); if (!Front(target)) return false; IntPtr field = Classic(target); if (field != IntPtr.Zero && Insert(field, text)) return true; string was = Focused(); if (!Letters(text, 8, 12)) return false; if (was == null) return true; Thread.Sleep(60); string now = Focused(); if (!Garbled(was, now, text)) return true;
+            Yield(); if (!Front(target)) return false; IntPtr field = Classic(target); bool? put = field == IntPtr.Zero ? false : Insert_(field, text); if (put != false) return put == true; string was = Focused(); if (!Letters(text, 8, 12)) return false; if (was == null) return true; Thread.Sleep(60); string now = Focused(); if (!Garbled(was, now, text)) return true;
             for (int i = 0, all = Fingers.Letters(text); i < all; i++) { if (!Down(new int[] { 8 })) return false; if (i % 20 == 19) Thread.Sleep(20); } Thread.Sleep(150); if (Focused() != was) return false; if (!Letters(text, 1, 25)) return false; Thread.Sleep(150); return !Garbled(was, Focused(), text);
         }
         /// Some programs mix the letters up when they come too fast: the right amount of them arrives, but not the right ones.
@@ -456,9 +456,11 @@ namespace BoxBox
             int id; Typing t = new Typing(); t.Size = Marshal.SizeOf(typeof(Typing)); if (!GetGUIThreadInfo(GetWindowThreadProcessId(window, out id), ref t) || t.Focus == IntPtr.Zero || Root(t.Focus) != Root(window)) return IntPtr.Zero; StringBuilder b = new StringBuilder(120); GetClassName(t.Focus, b, 120); return Regex.IsMatch(b.ToString(), @"^(?:WindowsForms10\.)?(?:edit|richedit)", RegexOptions.IgnoreCase) ? t.Focus : IntPtr.Zero;
         }
         /// Where the cursor is, or in place of what is selected. It can be undone in the program, like anything typed.
-        internal static bool Insert(IntPtr field, string text)
+        internal static bool Insert(IntPtr field, string text) { return Insert_(field, text) == true; }
+        /// null: the program did not answer in time, so the text may still go in. Typing it again would write it twice.
+        static bool? Insert_(IntPtr field, string text)
         {
-            int style = GetWindowLong(field, -16); if ((style & 0x800) != 0 || (style & 0x20) != 0 || text.IndexOf('\n') >= 0 && (style & 4) == 0) return false; IntPtr was, now, x; if (Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out was) == IntPtr.Zero) return false; if (Tell(field, 0xC2, new IntPtr(1), Regex.Replace(text, @"\r\n?|\n", "\r\n"), 2, 3000, out x) == IntPtr.Zero) return false; return Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out now) != IntPtr.Zero && now != was;
+            int style = GetWindowLong(field, -16); if ((style & 0x800) != 0 || (style & 0x20) != 0 || text.IndexOf('\n') >= 0 && (style & 4) == 0) return false; IntPtr was, now, x; if (Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 2, 1500, out was) == IntPtr.Zero) return false; if (Tell(field, 0xC2, new IntPtr(1), Regex.Replace(text, @"\r\n?|\n", "\r\n"), 2, 3000, out x) == IntPtr.Zero && !IsWindow(field)) return false; for (int i = 0; i < 8; i++) { if (Tell(field, 0xE, IntPtr.Zero, IntPtr.Zero, 0, 1500, out now) != IntPtr.Zero) return now != was; /* it answers in order: this answer came after the text */ if (!IsWindow(field)) return false; } return null;
         }
         /// Types where the cursor is, whatever the window. Nothing else is touched.
         internal static bool Put(string text)

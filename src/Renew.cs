@@ -135,7 +135,7 @@ namespace BoxBox
         /// Time to ask again: once a day.
         internal static bool Due(Renewal r, DateTime now) { DateTime t = Store.Time(r.Looked); return t == DateTime.MinValue || t > now || (now - t).TotalHours >= 24; }
         /// It only goes in by itself with nobody at the computer and nothing going on.
-        internal static bool Calm(bool game, bool window, bool busy, double idle) { return !game && !window && !busy && idle >= 300; }
+        internal static bool Calm(bool game, bool window, bool busy, double idle, bool covered = false) { return !game && !window && !busy && idle >= 300 && !covered; /* closing under the cover would leave it alone with the mouse and the keyboard */ }
         /// The same, beside the name and the number, that already say which one this is.
         internal static string Stand(Renewal r, string mine, DateTime now) { return r.Version != null && Newer(r.Version, mine) ? Lang.T("Saiu a ") + r.Version + "." : Talk.Upper(Story(r, mine, now).Substring((Lang.T("Você usa a ") + mine).Length).TrimStart('.', ',', ' ')); }
         /// One line about where it stands.

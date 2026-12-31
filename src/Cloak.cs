@@ -157,6 +157,8 @@ namespace BoxBox
         internal bool Session { get { return this[13] != 0; } set { this[13] = value ? 1 : 0; } } /* Windows opened this session again */ internal int How { get { return this[14]; } set { this[14] = value; } } internal int Handed { get { return this[15]; } set { this[15] = value; } } /* when a hand last touched it */ internal bool Lulls { get { return this[16] != 0; } set { this[16] = value ? 1 : 0; } }
         internal string Text { get { byte[] b = new byte[Math.Max(0, Math.Min(900, v.ReadInt32(1024)))]; v.ReadArray(1028, b, 0, b.Length); return Encoding.UTF8.GetString(b); } set { byte[] b = Encoding.UTF8.GetBytes(value ?? ""); if (b.Length > 900) Array.Resize(ref b, 900); v.Write(1024, b.Length); v.WriteArray(1028, b, 0, b.Length); } }
         /// Seconds since a sign of life.
+        /// A cover that is up and alive is watched again however long this program was away: alone it holds the mouse and the keyboard with nobody to end it if it stops.
+        internal static bool Mine(int state, bool alive) { return state == Up && alive; }
         internal static double Since(int beat) { return unchecked(Environment.TickCount - beat) / 1000.0; }
         internal void Clean() { for (int i = 0; i < 20; i++) this[i] = 0; Count = How = -1; Text = ""; HostBeat = Environment.TickCount; }
         public void Dispose() { v.Dispose(); map.Dispose(); }

@@ -11,7 +11,7 @@ namespace BoxBox
     sealed partial class Ui
     {
         BoxBox.Rig rig; bool rigged, rigLost; string shownAdvice;
-        internal static bool Body_On; /* the computer beside the title of Advice: off until it is approved */
+        internal static bool Body_On = true;
         void AdviceBody_()
         {
             Decorator at = Get<Decorator>("AdviceBody"); string kind = Chassis.Now.Kind; bool on = Body_On && (kind == "notebook" || kind == "desktop" || kind == "aio" || kind == "mini"); at.Visibility = If(on); if (!on || at.Tag as string == kind) return; at.Tag = kind;

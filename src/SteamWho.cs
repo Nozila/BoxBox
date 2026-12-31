@@ -50,6 +50,6 @@ namespace BoxBox
         /// The picture of an account of this computer, whether or not it came into the Box Box.
         Border SeatFace_(string name, string id, double size) { return Portrait_(name, Pals.Good(id) ? SteamWho.Mark + id : null, size); }
         /// The picture of an account arrived: the page that is open shows it.
-        void Seated_() { if (page == "loads" && steamOpen) { shownSteam = null; Steam_(); } else if (page == "friends") { shownPals = null; Pals_(); } }
+        void Seated_() { if (page == "player") { shownSteam = null; PlayerNews_(); } else if (page == "friends") { shownPals = null; Pals_(); } }
     }
 }

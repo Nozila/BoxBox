@@ -46,7 +46,7 @@ namespace BoxBox
         /// A dot on the word of a part where something is waiting for the person.
         void Marks_()
         {
-            List<string[]> all = All_(); foreach (Button b in ways_) { string tab = (string)b.Tag; if (tab == "mine") continue; List<string> l = new List<string>(); foreach (string[] p in all) if (p[2] == tab) { string say = Going_(p[0]); if (say != null) l.Add(p[1] + ": " + say); } ((StackPanel)b.Content).Children[1].Visibility = If(l.Count > 0); string told_ = l.Count == 0 ? null : string.Join("\n", l.ToArray()); if ((b.ToolTip as string) != told_) b.ToolTip = told_; }
+            List<string[]> all = All_(); foreach (Button b in ways_) { string tab = (string)b.Tag; if (tab == "mine") continue; List<string> l = new List<string>(); foreach (string[] p in all) if (p[2] == tab) { string say = Going_(p[0]); if (say != null) l.Add(p[1] + ": " + say); } ((StackPanel)b.Content).Children[1].Visibility = If(l.Count > 0); string told_ = l.Count == 0 ? null : string.Join("\n", l.ToArray()); if ((b.ToolTip as string) != told_) b.ToolTip = told_; } PageLine_();
         }
         void Part(string p)
         {

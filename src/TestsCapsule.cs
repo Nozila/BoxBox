@@ -5,10 +5,16 @@ namespace BoxBox
 {
     static partial class Tests
     {
+        /// The line of pages under the menu: off until the person says yes, with a word for every page there can be, and always under the part it belongs to.
+        static void Line_()
+        {
+            Check("linha de páginas: a gaveta que a pessoa escolheu está ligada", Ui.LineDraft_ == "a"); string bare = ""; foreach (Area.Tab t in Area.Tabs) foreach (string[] p in t.Pages) if (p[0] != "hud" && (!Ui.LineWords_.ContainsKey(p[0]) || Ui.LineWords_[p[0]].Length > 17)) bare += " " + p[0]; foreach (string p in new string[] { "#general", "#agent", "#assist", "#links", "#areas" }) if (!Ui.LineWords_.ContainsKey(p)) bare += " " + p; Check("linha de páginas: cada página tem a sua frase curta" + bare, bare == "");
+            bool holds = true; for (double w = 900; w <= 1920; w += 60) foreach (double whole in new double[] { 260, 480, 617, 700, 860 }) for (double neck = w / 2 - 260; neck <= w / 2 + 270; neck += 40) { double at = Ui.LineFrom_(w, (w - 618) / 2, 618, whole, neck); holds &= at >= 0 && at + whole <= w && (whole >= 618 || at >= (w - 618) / 2 - .01 && at + whole <= (w + 618) / 2 + .01); } Check("linha de páginas: nunca sai da largura do menu nem da janela", holds);
+        }
         /// The menu: where the tiles go, what the search finds and what is kept of the choices of the person.
         static void Capsule_()
         {
-            Hub_();
+            Hub_(); Line_();
             bool even = true; foreach (double z in new double[] { 1, .85, 900 / Ui.Drawn_, .6 }) { double[] b = Ui.Beneath_(z); even &= Math.Abs(b[0] + 96 * z - 86) < .01 && Math.Abs(b[0] + b[2] * z - 90) < .01 && Math.Abs(b[0] + (b[1] + .66 * (b[2] - b[1])) * z - 56) < .01; } double[] whole = Ui.Beneath_(1); Check("janela pequena: a página começa abaixo do menu, e o que passa por baixo some no mesmo lugar", even && whole[0] == -10 && whole[1] == 0 && whole[2] == 100);
             { bool read = true, wide = true; for (double w = 900; w <= 1400; w += 20) { read &= Ui.Words_least * Ui.Shrunk_(w) >= 10.999; wide &= w / Ui.Shrunk_(w) >= 1060 && Ui.Shrunk_(w) <= 1; } Check("janela pequena: a menor letra das páginas nunca fica abaixo de 11 pontos", read && wide && Ui.Shrunk_(1240) == 1 && Ui.Shrunk_(1100) < 1); }
             Random dice = new Random(5); { bool even_ = true, order = true, fair = true, all_ = true; for (int n = 0; n < 600; n++)

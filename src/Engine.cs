@@ -87,7 +87,7 @@ namespace BoxBox
         static string Bios(string value) { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) return ((k == null ? null : k.GetValue(value) as string) ?? "").Trim(); }
         public static readonly string Maker = Bios("SystemManufacturer"), Model = Bios("SystemProductName"); public static readonly bool Known = Supports(Maker, Model);
         public static bool Supports(string maker, string model) { return Array.IndexOf(Tested, (maker ?? "").Trim().ToUpperInvariant() + "|" + (model ?? "").Trim().ToUpperInvariant()) >= 0; }
-        public static string Notice(string maker, string model) { return Lang.T("Ainda não testei o Box Box neste computador (") + (maker + " " + model).Trim() + (WindowsPower.Portable ? Lang.T("). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados.") : Lang.T("). Por segurança, luzes, ventoinhas, modo de energia e termostato ficam desligados.")); }
+        public static string Notice(string maker, string model) { return Lang.T("Ainda não testei o Box Box neste computador (") + (maker + " " + model).Trim() + Suited.Untested(Chassis.Now); }
     }
 
     /// Talks to the keyboard through the vendor library that is already installed with Control Center.

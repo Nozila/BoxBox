@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("5.1.1.0")]
+[assembly: AssemblyVersion("5.2.0.0")]
 
 namespace BoxBox
 {
@@ -46,7 +46,7 @@ namespace BoxBox
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Heading { get { return view.ReadByte(27); } } // the same, without taking it: a look is not an arrival
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "friends", "reels", "net", "cams", "trial", "cloak", "models" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "friends", "reels", "net", "cams", "trial", "cloak", "models", "player" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
@@ -251,13 +251,13 @@ namespace BoxBox
         /// Once a day asks for a newer version. By itself it only goes in with the window closed, no game and nobody at the computer.
         void Renew_()
         {
-            string home = Path.GetDirectoryName(file); if (config.Updates == 2 || renewing || monitor.Held || Covered) return; bool alone = config.Updates == 0, open = false; try { open = window != null && !window.HasExited; } catch (InvalidOperationException) { } bool calm = Renew.Calm(monitor.Held, open, Reach.Busy || Speech.Busy, Sensors.IdleSeconds()); renewing = true; ThreadPool.QueueUserWorkItem(delegate
+            string home = Path.GetDirectoryName(file); if (config.Updates == 2 || renewing || monitor.Held || Covered) return; bool alone = config.Updates == 0; Func<bool> calm = delegate { bool open = false; try { Process w = window; open = w != null && !w.HasExited; } catch (InvalidOperationException) { } return Renew.Calm(monitor.Held, open, Reach.Busy || Speech.Busy, Sensors.IdleSeconds(), Covered); }; bool first = calm(); renewing = true; ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
                     Renewal r = Renew.Read(home); string had = r.Version; if (Renew.Due(r, DateTime.Now)) { if (Renew.Look(home) != null) return; r = Renew.Read(home); } if (r.Version == null || !Renew.Newer(r.Version, Renew.Mine) || Renew.Same(r.Version, r.Refused)) return;
                     if (!alone) { if (had != r.Version) { string v = r.Version; ui.Post(delegate { if (!quitting) Tell(Lang.T("Saiu o Box Box ") + v + Lang.T(". Para atualizar, abra Ajustes, Sobre.")); }, null); } return; }
-                    if (Renew.Fetch(home, null) == null && calm && !monitor.Held && Sensors.IdleSeconds() >= 300) Renew.Go(home, false);
+                    if (Renew.Fetch(home, null) == null && first && calm()) Renew.Go(home, false); /* asked again: the download takes minutes, and the cover may have gone up meanwhile */
                 }
                 catch (IOException) { } catch (UnauthorizedAccessException) { } finally { renewing = false; }
             });

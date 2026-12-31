@@ -35,12 +35,12 @@ namespace BoxBox
     public sealed class Keypad
     {
         /// Which model it is, as in "vid_046d&pid_c33f". Two of the same model share it: what tells one from another is a serial number, and that is never asked.
-        public string Id = "", Name = "", Home = "desk"; public int Twin; public bool Inside, Doubt, Air; /* Home: "in" is a part of the notebook, "out" was connected to it, "doubt" is when the signs do not agree, and "desk" is any keyboard of a computer that has none of its own; Twin: 2 for the second one with the same name */ internal readonly List<IntPtr> Parts = new List<IntPtr>(); // Doubt: may be only the buttons of a mouse or the empty plug of an old keyboard; Air: with no cable
+        public string Id = "", Name = "", Home = "desk"; public int Twin; public bool Inside, Doubt, Air, Slab; /* Home: "in" is a part of the notebook, "out" was connected to it, "doubt" is when the signs do not agree, and "desk" is any keyboard of a computer that has none of its own; Twin: 2 for the second one with the same name */ internal readonly List<IntPtr> Parts = new List<IntPtr>(); // Doubt: may be only the buttons of a mouse or the empty plug of an old keyboard; Air: with no cable
         /// The size it seems to have, by its own name: "tkl" without the numbers, "small" without the arrows block, "" when the name does not say.
         internal static string Guess(string name) { string s = (name ?? "").ToLowerInvariant(); return Regex.IsMatch(s, @"\btkl\b|tenkeyless|\b87\b|\b80 ?%") ? "tkl" : Regex.IsMatch(s, @"\b(?:60|61|63|64|65|66|67|68|75|84) ?%|\b(?:60|65|75) ?%|\bmini\b|\bcompact\b|\bnuphy\b") ? "small" : ""; }
-        public string Title { get { return (Inside ? Lang.T("Teclado do notebook") : Name != "" ? Name : Home == "doubt" ? Lang.T("Teclado") : Lang.T("Teclado externo")) + (Twin > 1 ? " " + Twin : ""); } }
+        public string Title { get { return (Inside ? Slab ? Lang.T("Teclado do tablet") : Lang.T("Teclado do notebook") : Name != "" ? Name : Home == "doubt" ? Lang.T("Teclado") : Lang.T("Teclado externo")) + (Twin > 1 ? " " + Twin : ""); } }
         /// Whose it is, in two words. "" where the question makes no sense, and the name is what tells one from another.
-        public string Place { get { return Home == "in" ? Lang.T("Do notebook") : Home == "out" ? Lang.T("De fora") : Home == "doubt" ? Lang.T("Não sei se é o do notebook") : ""; } }
+        public string Place { get { return Home == "in" ? Slab ? Lang.T("Do tablet") : Lang.T("Do notebook") : Home == "out" ? Lang.T("De fora") : Home == "doubt" ? Lang.T("Não sei se é o do notebook") : ""; } }
     }
     public sealed class Earpiece { public string Name = "", Kind = "other"; public bool Hears, Main; } // Kind: phones, headset, mic, speakers, screen or other; Hears: the sound comes in
 
@@ -86,7 +86,7 @@ namespace BoxBox
                 if (t.Kind != 1 || t.Bus == "root" || unreal.IsMatch(t.Path) || t.Keys > 0 && t.Keys < 30) continue; /* a few keys are the buttons of a case, a headset or a remote */ string home = HomeOf(c, t), bus = BusOf(t); bool plug = bus == "acpi", inside = home == "in" || plug; string b = inside ? "inside" : t.Inside ? Model(t.Path) : box(t); /* everything the computer calls its own has the same box */ Keypad k; if (!of.TryGetValue(b, out k)) { of[b] = k = new Keypad(); k.Home = home; k.Inside = home == "in"; k.Id = inside ? "inside" : Model(t.Path); k.Doubt = plug && !portable; a.Keyboards.Add(k); }
                 k.Parts.Add(t.Handle); string name = (t.Name ?? "").Trim(); if (!inside && (bus == "bt" || radio.IsMatch(name))) k.Air = true; if (!inside && bus == "usb" && !radio.IsMatch(name)) wired.Add(k); if (!inside && k.Name == "" && !dull.IsMatch(name)) k.Name = name; if (!inside && mice.Contains(b) && !says.IsMatch(name)) k.Doubt = true;
             }
-            foreach (Keypad k in a.Keyboards) if (used != null && used.Contains(k.Id)) k.Doubt = false;
+            foreach (Keypad k in a.Keyboards) k.Slab = c.Kind == "tablet"; foreach (Keypad k in a.Keyboards) if (used != null && used.Contains(k.Id)) k.Doubt = false;
             if (c.Kind == "notebook" && !a.Keyboards.Exists(delegate(Keypad k) { return k.Home == "in"; })) foreach (Keypad k in wired) if (k.Home == "out" && !k.Doubt) k.Home = "doubt"; /* every notebook has a keyboard: when none was recognised, it may be one of these */
             Dictionary<string, int> same = new Dictionary<string, int>(); foreach (Keypad k in a.Boards) { int n; string t = k.Title; same.TryGetValue(t, out n); same[t] = ++n; k.Twin = n; } return a;
         }
