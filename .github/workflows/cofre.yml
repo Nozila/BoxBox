@@ -25,6 +25,13 @@ jobs:
         shell: powershell
         working-directory: .
         run: .\build.ps1
+      - name: O lado do Box Box, sem o cofre
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: powershell
+        working-directory: .
+        run: |
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','relatorio-1.txt','1' -PassThru -Wait
+          Get-Content relatorio-1.txt -Encoding UTF8 | Where-Object { $_ -match '^FALHA|cofre: |cobrir: |Locker_|TUDO OK' }; exit $p.ExitCode
       # Only here: the machine is thrown away afterwards. Nothing of this is ever done in the computer of somebody.
       - name: O cofre como o Windows, e um programa comum tentando ler
         if: ${{ !cancelled() && runner.os == 'Windows' }}
