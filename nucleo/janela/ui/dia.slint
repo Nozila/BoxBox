@@ -108,7 +108,7 @@ export component Dia inherits Window {
     in property <[string]> notes;
     in-out property <string> answer;
     in property <string> letter;
-    in-out property <length> scrolled <=> scroll.viewport-y;
+    in-out property <length> scrolled <=> scroll.content-y;
 
     callback say(string);
     callback put(string);
@@ -134,8 +134,8 @@ export component Dia inherits Window {
     scroll := Flickable {
         width: 100%;
         height: 100%;
-        viewport-width: self.width;
-        viewport-height: page.preferred-height;
+        content-width: self.width;
+        content-height: page.preferred-height;
         page := VerticalLayout {
             width: root.width;
             padding: root.edge;
