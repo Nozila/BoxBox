@@ -8,6 +8,7 @@ use crate::home;
 use crate::playing::Games;
 use crate::shops::{self, Shops};
 use crate::store;
+use crate::usher;
 use boxbox_agente::agent::Stop;
 use boxbox_agente::clock::Moment;
 use boxbox_agente::crossed::crossed;
@@ -37,11 +38,12 @@ pub const HELP: &str = "Outros programas deste computador perguntando ao Box Box
   boxbox-linha visita proibir <nome>      tira a permissão
   boxbox-linha visita chave               faz outra chave, e a de antes para de valer
   boxbox-linha visita abrir               fica atendendo nesta janela
+  boxbox-linha visita stdio               para o programa que só abre um comando, em vez de um endereço
   boxbox-linha visita desligar            desliga, e a chave para de valer
 
 Com boxbox-linha avisa aberto, ele também atende. Um lembrete pedido por outro programa só é marcado depois do seu “pode fazer”.";
 
-const FILE: &str = "visita-linha.json";
+pub const FILE: &str = "visita-linha.json";
 /// Not the one of the program with the window, that may be open too.
 pub const PORT: u16 = 8777;
 const TURN: &str = "BoxBox.Visita.Linha";
@@ -72,16 +74,26 @@ fn same(key: &str, kept: &str) -> bool {
 
 /// What the person decided, on the disk.
 #[derive(Clone)]
-struct Kept(PathBuf);
+pub struct Kept(pub PathBuf);
 
 impl Kept {
     /// None when it could not be read: then nobody is answered.
-    fn read(&self) -> Option<Porch> {
+    pub fn read(&self) -> Option<Porch> {
         match std::fs::read_to_string(&self.0) {
             Ok(s) => Porch::read(&s),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Some(Porch { port: PORT, ..Porch::default() }),
             Err(_) => None,
         }
+    }
+
+    /// Whether this is the key that was shown.
+    pub fn knows(&self, key: &str, p: &Porch) -> bool {
+        same(key, &p.mark)
+    }
+
+    /// Somebody is answering now.
+    pub fn open_now(&self) -> bool {
+        turn::take(TURN, &store::beside(&self.0, ".aberta"), Duration::ZERO).is_err()
     }
 
     fn edit(&self, change: impl FnOnce(&mut Porch)) -> Result<Porch, String> {
@@ -364,7 +376,7 @@ fn fresh() -> Result<String, String> {
 fn with_key(kept: &Kept) -> Result<String, String> {
     let key = fresh()?;
     let p = kept.edit(|p| (p.on, p.mark) = (true, mark(&key)))?;
-    Ok(format!("Cole isto no outro programa. A chave só aparece agora, e quem tiver ela pode perguntar o que você permitir.\n\n{}", setup(p.port, &key)))
+    Ok(format!("Cole isto no outro programa. A chave só aparece agora, e quem tiver ela pode perguntar o que você permitir.\n\n{}\n\nSe ele só abre um comando (stdio), cole este no lugar:\n\n{}", setup(p.port, &key), usher::setup(&key)))
 }
 
 fn state(p: &Porch) -> String {
@@ -383,6 +395,9 @@ fn state(p: &Porch) -> String {
 pub fn run(args: &[&str], book: &Book) -> Result<String, String> {
     if let ["abrir" | "open"] = args {
         return stays(book);
+    }
+    if let ["stdio" | "--mcp"] = args {
+        return usher::run(book);
     }
     act(args, &book.beside(FILE))
 }

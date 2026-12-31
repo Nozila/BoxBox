@@ -9,7 +9,7 @@ use boxbox_agente::places::{self, Place};
 use boxbox_agente::reflex::{self, Home};
 use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::{counsel, knobs, moments, played, porter, yonder, compass, aim, stores, term};
-use boxbox_agente::{agent, amid, deed, dross, guide, lesson, vigil, which, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
+use boxbox_agente::{agent, amid, deed, dross, guide, haste, lesson, vigil, which, album, anatomy, apps, artist, canvas, chat, checks, collage, cook, counted, course, craft, cutout, deck, detour, diary, direct, easel, english, facts, flair, fluent, gauge, gifts, goals, grain, hope, house, inquiry, keen, kit, landed, lang, letters, lists, mailman, mcp, method, mind, money, native, near, page, papers, parts, photo, post, preview, prices, proof, proofs, quota, ranks, rather, recall, redraw, retouch, runner, sequel, shapes, shelf, sight, steps, strokes, sums, svg, talk, tasks, tools, twice, veil, voice, yard};
 use boxbox_guarda::guard::{judge, presses, Area, Question, Sight, Spot, Step};
 
 /// `\n`, `\r`, `\t`, `\\` and `\uXXXX`.
@@ -964,6 +964,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),
+        "assunto" => Some(recall::subject(s(0))),
         "voz" => Some(voice::voice(s(0))),
         "de si" => yes(voice::own(s(0), &home(false))),
         "ordem" => yes(voice::acts(s(0), &home(false))),
@@ -1197,6 +1198,35 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
             let said = talked(&mut d, &mut now, s(2));
             Some(if what == "conversa" { said.join(" ¦ ") } else { dump(&d) })
         }
+        "onde parou" => {
+            let (now, mut d, home) = (moment("2026-12-30 09:00"), start_diary(s(0)), home(false));
+            let name = |d: &diary::Diary| {
+                let all = Json::read(&d.write()).expect("JSON");
+                let at = all.get("Talk").and_then(|l| l.list().iter().rev().find(|x| x.flag("Mine") == Some(true)).map(|x| x.text("Topic"))).unwrap_or_default();
+                all.get("Topics").and_then(|l| l.list().iter().find(|t| t.text("Id") == at).map(|t| t.text("Name"))).unwrap_or_default()
+            };
+            let all = s(1).split('¦').map(|x| {
+                let (says, into) = match deed::next(x.trim(), &mut d, now, &home) {
+                    Some(deed::Next::Says(says)) => (says, d.here()),
+                    Some(deed::Next::Opens { says, topic }) => (says, topic),
+                    _ => return none(),
+                };
+                for (mine, text) in [(true, x.trim()), (false, says.as_str())] {
+                    d.heard(mine, text, now, &diary::How { into: Some(&into), ..diary::How::default() });
+                }
+                format!("{says} [{}]", name(&d))
+            });
+            Some(all.collect::<Vec<_>>().join(" ¦ "))
+        }
+        "conversa bem" => {
+            if s(0) == "mal" {
+                let n: Vec<u32> = s(1).split('/').map(|n| n.parse().expect("a number")).collect();
+                return yes(fluent::Spoke { right: n[0], of: n[1], good: n[2], bad: n[3], ..fluent::Spoke::default() }.poor());
+            }
+            let mut l = s(1).split('¦').map(|x| x.trim().to_owned());
+            fluent::examine(&mut |_| l.next()).map(|n| n.to_string())
+        }
+        "demora" => yes(haste::long(s(0), false)),
         "toca" => {
             let (mut now, mut d, mut rung) = (moment(s(0)), start_diary(s(1)), std::collections::HashSet::new());
             let from = now;

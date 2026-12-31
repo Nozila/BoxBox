@@ -14,6 +14,8 @@ use std::time::{Duration, SystemTime};
 fn folder(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("boxbox-{name}-{}", std::process::id()));
     let _ = remove_dir_all(&root);
+    // An invented key, so that no test asks the keyring of this computer for one.
+    std::env::set_var("BOXBOX_CHAVE_COFRE", "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=");
     for f in ["Downloads", "Desktop", "Documents", "Pictures", "Videos", "Music", "lista"] {
         create_dir_all(root.join(f)).expect("a folder");
     }

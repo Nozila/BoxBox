@@ -118,6 +118,7 @@ mod tests {
             include_str!("deed.rs"),
             include_str!("dross.rs"),
             include_str!("guide.rs"),
+            include_str!("haste.rs"),
             include_str!("lesson.rs"),
             include_str!("vigil.rs"),
             include_str!("which.rs"),

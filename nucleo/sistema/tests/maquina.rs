@@ -40,13 +40,15 @@ fn a_busy_processor_is_seen() {
 /// and that every number is one that a computer can have.
 #[test]
 fn the_parts_are_read_or_said_to_be_unknown() {
-    let mut meter = Meter::open();
-    for _ in 0..2 {
-        thread::sleep(Duration::from_millis(300));
+    let (mut meter, mut busy) = (Meter::open(), None);
+    // A Mac may take more than a moment to count again.
+    for pause in [300, 1500] {
+        thread::sleep(Duration::from_millis(pause));
         let from = Instant::now();
         let r = meter.read();
         println!("{:?}: {r:?}", from.elapsed());
-        assert!(r.busy.is_some_and(|b| (0.0..=1.0).contains(&b)));
+        assert!(r.busy.is_none_or(|b| (0.0..=1.0).contains(&b)));
+        busy = r.busy;
         assert!(r.mhz.is_none_or(|m| m > 100.0 && m < 10_000.0) && r.celsius.is_none_or(|t| t > 0.0 && t < 151.0));
         for c in &r.cards {
             assert!(!c.name.is_empty() && c.busy.is_none_or(|b| (0.0..=1.0).contains(&b)) && c.memory.is_none_or(|m| m.total > 0 && m.free <= m.total));
@@ -56,4 +58,5 @@ fn the_parts_are_read_or_said_to_be_unknown() {
             assert!(percent.is_none_or(|p| p <= 100));
         }
     }
+    assert!(busy.is_some());
 }

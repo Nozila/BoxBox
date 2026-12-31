@@ -47,6 +47,14 @@ impl Engine {
         good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), sees: false, stop: Stop::default(), games: None })
     }
 
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    pub fn stop(&self) -> Stop {
+        self.stop.clone()
+    }
+
     /// Does not go on waiting for an answer after this is pressed.
     pub fn until(self, stop: &Stop) -> Engine {
         Engine { stop: stop.clone(), ..self }

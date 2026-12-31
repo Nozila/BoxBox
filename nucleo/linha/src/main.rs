@@ -8,7 +8,8 @@ use boxbox_agente::chat::today;
 use boxbox_agente::crossed::{crossed, speaks, spoken, English};
 use boxbox_agente::english;
 use boxbox_agente::deed;
-use boxbox_agente::{guide, lesson, routine, vigil};
+use boxbox_agente::fluent::Known;
+use boxbox_agente::{guide, haste, lesson, routine, vigil};
 use boxbox_agente::hands::{Click, Look, Lost, Place, Screen};
 use boxbox_agente::inquiry::Net;
 use boxbox_agente::kit::Found;
@@ -21,10 +22,12 @@ use boxbox_agente::relief::{Choice, Place as Seat};
 use boxbox_agente::sight::list;
 use boxbox_agente::tasks::Did;
 use boxbox_linha::book::Book;
+use boxbox_linha::chest;
 use boxbox_linha::console::{aside, shown, Console};
 use boxbox_linha::crew::Work;
 use boxbox_linha::engine::Engine;
 use boxbox_linha::errands;
+use boxbox_linha::fluency;
 use boxbox_linha::home;
 use boxbox_linha::ias;
 use boxbox_linha::keys::Ring;
@@ -481,17 +484,45 @@ fn thinks(system: &str, user: &str, stop: &Stop) -> Option<Result<String, String
     let engine = engine(stop, choice.as_ref().is_some_and(|c| c.in_game));
     let choice = choice.filter(|c| engine.is_none() || c.seats.iter().any(|p| p.maker == OWN));
     let (ring, tab) = (Ring::here(), Tab::at(file.as_deref().map(|f| f.with_file_name(tab::FILE))));
-    let line = choice.map(|c| Queue::new(c, engine.as_ref(), &ring, &tab, stop)).filter(Queue::ready);
-    let mind = line.as_ref().map(|q| q as &dyn Mind).or(engine.as_ref().map(|e| e as &dyn Mind))?;
-    if let Some(why) = mind.yields() {
+    let queue = |c: Choice| Queue::new(c, engine.as_ref(), &ring, &tab, stop);
+    let choice = choice.filter(|c| queue(c.clone()).ready()).or_else(|| engine.as_ref().map(|_| Choice::own()))?;
+    // The order of a conversation: who writes nonsense when it talks goes after the others.
+    let (spokes, all) = (fluency::read(), queue(choice.clone()));
+    let print = |p: &Seat| fluency::print(p, engine.as_ref().map(Engine::model));
+    let known = Known { choice: &choice, spokes: &spokes, print: &print, avoid: haste::avoided() };
+    let order = known.line(&|p| all.works(p));
+    if known.slow(&order.seats[0]) {
+        haste::slower();
+    }
+    let line = queue(order);
+    if let Some(why) = line.yields() {
         return Some(Err(why));
     }
     note("Pensando…");
-    let said = mind.tell(system, user, None, LONG).map_err(|e| e.0);
-    if let Some(said) = mind.note() {
-        note(&said);
+    let said = line.tell(system, user, None, LONG).map_err(|e| e.0);
+    if let Some(news) = line.last().filter(|_| said.is_ok()).and_then(|s| fluency::answered(&known, &s)) {
+        note(&news);
     }
     Some(said)
+}
+
+/// Asks the AIs of this computer what is known, to know whether they hold a conversation. By the person, now.
+fn measures() -> End {
+    let stop = Stop::default();
+    let choice = match ias::choice(home::file().as_deref()) {
+        Ok(choice) => choice,
+        Err(why) => return no(why),
+    };
+    let engine = engine(&stop, choice.as_ref().is_some_and(|c| c.in_game));
+    match fluency::measure(choice, engine.as_ref(), &stop) {
+        Ok(says) => End { good: true, ..no(&says) },
+        Err(why) => no(&why),
+    }
+}
+
+/// The same, when nobody needs the computer.
+fn tends(still: &(dyn Fn() -> bool + Sync)) {
+    fluency::tend(engine(&Stop::default(), false).as_ref(), still);
 }
 
 /// Whether there is any AI to ask.
@@ -537,9 +568,17 @@ fn tongue(to: Option<&str>) -> End {
     End { good: true, ..no(says) }
 }
 
+/// What is still in plain words from before is closed now. On Windows the program with the window does it.
+fn closes(book: &Book) {
+    if cfg!(not(windows)) {
+        lang::within(home::english(book.folder()), || chest::all(book.folder()));
+    }
+}
+
 /// The conversation: one sentence, or until the person leaves.
 fn talks(said: &str) -> End {
     let Some(book) = Book::here() else { return no("Não achei a sua pasta neste computador, e é nela que a conversa fica guardada.") };
+    closes(&book);
     within(&book.clone(), || {
         // The program closed in the middle of something the last time: that is told, and it only goes on when the person says so.
         if let Some(c) = home::file().and_then(|f| home::cut(&f, home::now())) {
@@ -560,11 +599,12 @@ fn talker<T>(book: Book, stop: &Stop, what: impl FnOnce(&Talker) -> T) -> T {
     let minded = || minded(stop);
     let drawer = errands::drawer(&book);
     let folder = book.clone();
+    let day = |city: &str| errands::day(&folder, stop, city);
     let mail = Mail::here(book.folder(), stop);
     let ground = Ground::here(book.folder(), stop);
     let links = Plugs::here(book.folder(), stop);
     let own = |what: &boxbox_agente::own::Own| errands::own(&folder, stop, what);
-    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, mail: &mail, yard: &ground, links: &links, stop: stop.clone(), minded: &minded, work: WORK };
+    let talker = Talker { book, think: &think, computer: &state, get: &get, search: &search, own: &own, drawer, mail: &mail, yard: &ground, links: &links, stop: stop.clone(), minded: &minded, day: &day, work: WORK };
     what(&talker)
 }
 
@@ -575,7 +615,7 @@ fn talk(book: Book, said: &str) -> End {
 }
 
 /// How a task is done when its time comes.
-const WORK: Work = Work { does: task, acts: |book, s| screen_work(s) && !yard::ours(book.folder(), s), turns: |book, g, stop| talker(book.clone(), stop, |t| t.turns(g, home::now())), get: errands::get, mail: |book, who, seen, stop| boxbox_agente::post::came(who, seen, &Mail::here(book.folder(), stop)).map_err(boxbox_agente::post::Fault::says) };
+const WORK: Work = Work { does: task, acts: |book, s| screen_work(s) && !yard::ours(book.folder(), s), turns: |book, g, stop| talker(book.clone(), stop, |t| t.turns(g, home::now())), get: errands::get, mail: |book, who, seen, stop| boxbox_agente::post::came(who, seen, &Mail::here(book.folder(), stop)).map_err(boxbox_agente::post::Fault::says), tends };
 
 /// In the thread of the tasks, with nobody to answer.
 fn task(book: &Book, todo: &str, stop: &Stop) -> Did {
@@ -591,6 +631,7 @@ fn task(book: &Book, todo: &str, stop: &Stop) -> Did {
 fn watches(how: &[String]) -> End {
     let folder = how.get(1).map(Path::new).filter(|p| p.is_absolute());
     let Some(book) = folder.map(Book::at).or_else(Book::here) else { return no("Não achei a sua pasta neste computador, e é nela que os avisos ficam guardados.") };
+    closes(&book);
     let what = match how.first().map(String::as_str) {
         None => |b: &Book| watch(b, WORK),
         Some(starts::ALONE) => |b: &Book| watch_alone(b, WORK),
@@ -674,6 +715,7 @@ fn main() -> ExitCode {
         Some((what, rest)) if what == "conversa" => talks(&rest.join(" ")),
         Some((what, rest)) if what == "avisa" && rest.len() < 3 => watches(rest),
         Some((what, rest)) if what == "idioma" && rest.len() < 2 => tongue(rest.first().map(String::as_str)),
+        Some((what, rest)) if what == "ia" && matches!(rest, [w] if w == "medir" || w == "measure") => measures(),
         Some((what, rest)) if what == "ia" => match ias::run(&rest.iter().map(String::as_str).collect::<Vec<_>>()) {
             Ok(says) => End { good: true, ..no(&says) },
             Err(why) => no(&why),

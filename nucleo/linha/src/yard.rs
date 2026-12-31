@@ -1,7 +1,7 @@
 //! The devices of the house: how they are talked to, and `boxbox-linha casa`. Only the ones that the person put in, by their address, or
 //! that the program with the window already knows: nothing is searched for in the network. The keys and passwords are only typed by the
 //! person, are in what the system keeps for this person, and go to curl through its input. The one of a camera never goes open.
-use crate::home;
+use crate::{home, store};
 use crate::keys::{Key, Keys, Ring, HOUSE};
 use crate::service::quoted;
 use crate::web::{curl, Came};
@@ -53,7 +53,7 @@ pub struct Ground {
 }
 
 fn file(at: &Path) -> Option<String> {
-    std::fs::read_to_string(at).ok()
+    store::text(at).ok()
 }
 
 /// It needs no screen: it is of the house.
@@ -159,7 +159,7 @@ impl Yard for Ground {
     fn edit(&self, change: &dyn Fn(&mut Lan)) -> bool {
         let at = self.folder.join(LAN);
         // What did not open is never written over.
-        let mut l = match std::fs::read_to_string(&at) {
+        let mut l = match store::text(&at) {
             Ok(s) => match Lan::read(&s) {
                 Some(l) => l,
                 None => return false,

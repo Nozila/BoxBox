@@ -1,7 +1,7 @@
 //! The box of e-mail of the person: the line to its servers, and `boxbox-linha email`. The line is closed to others by rustls, and who
 //! says that the server is really that one is the system. Where the box is stays in email.json, the same file of the program with the
 //! window; the password is in what the system keeps for this person, and is only typed by the person.
-use crate::home;
+use crate::{home, store};
 use crate::keys::{Key, Keys, Ring, MAIL};
 use boxbox_agente::agent::Stop;
 use boxbox_agente::json::Json;
@@ -139,7 +139,7 @@ fn closed(wire: Wire, host: &str, doors: &Doors) -> std::result::Result<Line, Op
 
 /// Where the box is, as the program with the window keeps it.
 fn kept(folder: &Path) -> Json {
-    std::fs::read_to_string(folder.join(FILE)).ok().and_then(|s| Json::read(s.trim_start_matches('\u{feff}'))).unwrap_or(Json::Null)
+    store::text(&folder.join(FILE)).ok().and_then(|s| Json::read(s.trim_start_matches('\u{feff}'))).unwrap_or(Json::Null)
 }
 
 pub struct Mail {
@@ -465,7 +465,7 @@ mod tests {
         let m = mail(&at, None, 1, 1);
         assert!(act(&[], &m, &typed).is_ok_and(|s| s.starts_with("O e-mail está ligado: lia@exemplo.com.") && !s.contains(PASS)));
         assert!(act(&["desligar"], &m, &typed).is_ok() && m.address().is_empty());
-        assert!(std::fs::read_to_string(at.join(FILE)).is_ok_and(|s| s.contains("Brief") && !s.contains("lia@")));
+        assert!(store::text(&at.join(FILE)).is_ok_and(|s| s.contains("Brief") && !s.contains("lia@")));
         assert_eq!(m.read(&Query::default()), Err(Fault::Told(OFF.to_owned())));
         assert!(act(&["ligar", "lia@hotmail.com"], &m, &typed).is_err_and(|e| e.starts_with("A Microsoft")) && act(&["ligar", "lia"], &m, &typed).is_err() && act(&["ligar", "lia@exemplo.com", "a b"], &m, &typed).is_err());
         let _ = std::fs::remove_dir_all(at);

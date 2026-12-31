@@ -8,7 +8,7 @@ use crate::json::Json;
 use crate::lang::t;
 use crate::page;
 use crate::rx::{group, rx};
-use crate::talk::{prefix, upper};
+use crate::talk::{list, prefix, upper};
 use crate::tr;
 use boxbox_guarda::text::{plain, short, units, words};
 
@@ -67,6 +67,25 @@ pub trait Post {
     fn read(&self, what: &Query) -> Result<Vec<Letter>, Fault>;
     /// Sends exactly this, and says how it ended.
     fn send(&self, data: &Json) -> String;
+}
+
+/// The line of the summary of the day: how many were not read yet, and from whom. None without e-mail, and when it does not answer.
+pub fn today(post: &dyn Post) -> Option<String> {
+    if post.address().is_empty() {
+        return None;
+    }
+    let l = post.read(&Query { about: None, fresh: true, days: 1, most: 30, after: 0 }).ok()?;
+    if l.is_empty() {
+        return Some(t("Nenhum e-mail novo"));
+    }
+    let mut who: Vec<String> = Vec::new();
+    for e in &l {
+        if who.len() < 3 && !who.contains(&e.from) {
+            who.push(e.from.clone());
+        }
+    }
+    let head = if l.len() == 1 { t(" e-mail não lido, de ") } else { t(" e-mails não lidos, de ") };
+    Some(format!("{}{head}{}", l.len(), list(&who)))
 }
 
 // ---- the servers

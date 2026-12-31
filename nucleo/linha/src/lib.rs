@@ -3,12 +3,14 @@
 
 pub mod bell;
 pub mod book;
+pub mod chest;
 pub mod console;
 pub mod crew;
 pub mod drawer;
 pub mod engine;
 pub mod errands;
 pub mod eyes;
+pub mod fluency;
 pub mod home;
 pub mod ias;
 pub mod keys;
@@ -34,6 +36,7 @@ pub mod store;
 pub mod tab;
 pub mod talker;
 pub mod terminal;
+pub mod usher;
 pub mod web;
 pub mod windows;
 pub mod yard;

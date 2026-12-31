@@ -60,11 +60,28 @@ pub fn rules(what: &str, d: &mut Diary, now: Moment, old: Old) -> Option<String>
         .or_else(|| dates(what, &all, d, now))
         .or_else(|| timers(what, &all, d, now))
         .or_else(|| calendar(&all, now))
-        .or_else(|| rx!(r"^ (?:bom dia|meu resumo|resumo|resumo do dia|o que tenho (?:pra )?hoje|me atualiza|briefing) $").hit(&all).then(|| summary(d, now)))
+        .or_else(|| dawn(what).then(|| summary(d, now, None)))
         .or_else(|| sums::answer(what))
         .or_else(|| greeting(&all, d, now))
         .or_else(|| rx!(r"^ (?:valeu|obrigado|obrigada|brigado|vlw|show|perfeito|boa) $").hit(&all).then(|| t("Por nada.")))
         .or_else(|| rx!(r"^ (?:ajuda|socorro|comandos|o que voce (?:faz|sabe fazer|entende|consegue fazer)|help) $").hit(&all).then(|| t(HELP)))
+        .or_else(|| rules(&bared(what)?, d, now, old))
+}
+
+/// The ways of asking for the summary of the day. With other words around, only what is of the day counts: "me dá um resumo" is of what was
+/// being talked about.
+pub fn dawn(what: &str) -> bool {
+    rx!(r"^ (?:(?:oi|ei|opa|por favor|box box|entao|agora) )*(?:bom dia|meu resumo|resumo|me atualiza|briefing|(?:(?:me|voce|vc|pode|poderia|consegue|quero|queria|preciso|gostaria de|da|dar|de|passa|passar|manda|mandar|mostra|mostrar|faz|fazer|monta|montar|conta|contar|diz|dizer|fala|falar|ver|le|ler|traz|qual e|cade) )*(?:o |um |meu )*resum(?:o|inho) (?:da manha|do dia|do meu dia|de hoje|da tarde|da noite|diario|matinal)(?: (?:de agora|de hoje|agora|por favor|pra mim|para mim|ai))*|(?:o que|oq) (?:e que )?(?:eu )?(?:tenho|tem) (?:(?:pra|para) )?(?:fazer |mim )?hoje|como (?:esta|ta|vai ser|e) (?:o )?meu dia(?: hoje)?) $").hit(&flat(what))
+}
+
+/// "me mostra a minha agenda de amanhã": what the program itself keeps is asked for in many ways, and none of them needs an AI. What is
+/// left is only what is asked for. None when it is nothing of that.
+pub fn bared(what: &str) -> Option<String> {
+    let shell = rx!(r"(?i)^\s*(?:(?:oi|ei|opa|por favor|pfv|box box|ent[aã]o|agora)[, ]+)*(?:(?:voc[eê]\s+|vc\s+)?(?:pode|consegue|quero|queria|preciso)\s+)?(?:me\s+)?(?:d[aá]|dar|diz|dizer|diga|fala|falar|fale|mostra|mostre|mostrar|ver|passa|l[eê]|leia|ler|conta|qual\s+[eé]|quais\s+s[aã]o|como\s+(?:est[aá]|t[aá]))\s+(?:(?:a[ií]|pra\s+mim|para\s+mim)\s+)?(?:(?:a|o|as|os)\s+)?(?=\S)").caps(what)?;
+    let core = &what[group(&shell, 0).len()..];
+    let core = rx!(r"(?i)\s*(?:por favor|pfv|agora|pra mim|para mim)\s*[.!?]*\s*$").swap(core, "");
+    let kept = rx!(r"^(?:(?:minha|minhas|meu|meus) )?(?:agenda|compromissos|lista de compras|tarefas|lembretes|alarmes|anotacoes|notas|gastos|previsao|clima)\b").hit(&plain(&core));
+    (kept && !core.contains(':') && words(&core).len() <= 7 && core != what).then_some(core)
 }
 
 const HELP: &str = "Alguns exemplos do que eu entendo aqui:
@@ -572,9 +589,10 @@ fn promises(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String>
         if let Some(f) = find(&done, &texts).first() {
             let p = &mut d.list_mut("Pacts")[open[*f]];
             p.put("Done", Json::Bool(true));
-            let says = tr!("Marquei como feito: {}.", lower(said(p, "What")));
+            let what = said(p, "What").to_owned();
+            quiet(d, &what);
             d.dirty = true;
-            return Some(says);
+            return Some(tr!("Marquei como feito: {}.", lower(&what)));
         }
     }
     let mine = after(what, rx!(r"^(?:(?:eu )?(?:fiquei de|prometi|combinei de|me comprometi a)) "));
@@ -589,6 +607,16 @@ fn promises(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String>
         return None;
     }
     Some(promise(d, &thing, mine.is_some(), due.map(|t| (t, timed)), now))
+}
+
+/// A promise kept takes its own reminder with it: nothing may ring about what is already done. `Diary.Settle`.
+fn quiet(d: &mut Diary, what: &str) {
+    let p = plain(what);
+    if p.is_empty() || d.list("Pacts").iter().any(|o| !is(o, "Done") && plain(said(o, "What")) == p) {
+        return;
+    }
+    let own = [p, plain(&tr!("Você ficou de {}", what)), plain(&tr!("Combinado: {}", what))];
+    d.list_mut("Alarms").retain(|a| said(a, "Kind") != "reminder" || !own.contains(&plain(said(a, "Text"))));
 }
 
 /// `due`: until when, and whether the hour was said.
@@ -833,8 +861,8 @@ fn calendar(all: &str, now: Moment) -> Option<String> {
     Some(tr!("{}. Cai {}{}.", says, t(if on == 0 || on == 6 { "num " } else { "numa " }), name))
 }
 
-/// The summary of the day: what is due, what is open and how the money goes.
-pub fn summary(d: &Diary, now: Moment) -> String {
+/// The summary of the day: what is due, what is open, how the money goes and what came in the e-mail.
+pub fn summary(d: &Diary, now: Moment, post: Option<&str>) -> String {
     let hello = match now.seconds_of_day() / 3600 {
         0..=4 => "Boa madrugada",
         5..=11 => "Bom dia",
@@ -863,6 +891,7 @@ pub fn summary(d: &Diary, now: Moment) -> String {
     if spent > Decimal::ZERO {
         l.push(tr!("Gastos do mês: {}{}", cash(spent), if budget > Decimal::ZERO { tr!(" de {}", cash(budget)) } else { String::new() }));
     }
+    l.extend(post.map(str::to_owned));
     let head = tr!("{}. Hoje é {}.", t(hello), long(now, false));
     if l.is_empty() { tr!("{} Nada marcado.", head) } else { l.iter().fold(head, |s, x| format!("{s}\n• {x}")) }
 }

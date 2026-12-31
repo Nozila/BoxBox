@@ -92,7 +92,7 @@ impl Bell {
         let left = self.book.edit(|d| {
             let loud = d.mode() != "quiet" && !d.asleep(now);
             let l = d.check(now, grace, rung);
-            told.extend(l.into_iter().map(|r| Notice { says: if let Rung::Says(s) = r { s } else { summary(d, now) }, loud }));
+            told.extend(l.into_iter().map(|r| Notice { says: if let Rung::Says(s) = r { s } else { summary(d, now, None) }, loud }));
             if !does {
                 return d.left(now);
             }
