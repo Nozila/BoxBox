@@ -44,7 +44,7 @@ namespace BoxBox
     sealed partial class Ui
     {
         /// The menu that waits for approval. Only the pictures turn it on.
-        internal static bool GamesDraft_; internal static bool Folded_(string page) { return GamesDraft_ && (page == "friends" || page == "reels"); }
+        internal static bool GamesDraft_ = true; internal static bool Folded_(string page) { return GamesDraft_ && (page == "friends" || page == "reels"); }
         Border playerHead_; string headSign_, shownPlayer, playNote_; bool steamKeep_; DateTime palsAt_; double playerWide_;
         static string[][] PlayerTabs_ { get { return new string[][] { new string[] { "player", Lang.T("Visão geral") }, new string[] { "games", Lang.T("Biblioteca") }, new string[] { "friends", Lang.T("Amigos") }, new string[] { "medals", Lang.T("Conquistas") }, new string[] { "cards", Lang.T("Cartas e mercado") }, new string[] { "free", Lang.T("Grátis") }, new string[] { "reels", Lang.T("Galeria") } }; } }
         /// Where a part of the profile is: a page of its own, or a part of the page of the profile.

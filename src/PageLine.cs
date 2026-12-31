@@ -36,7 +36,7 @@ namespace BoxBox
     /// The thin line under the menu: the names of the pages of the part that is open, each one click away. It is turned off until the person says yes to it.
     sealed partial class Ui
     {
-        internal static string LineDraft_ = ""; /* "a" or "b": only the pictures and the tests set it */ static bool Line_On { get { return LineDraft_ != ""; } }
+        internal static string LineDraft_ = "a"; /* the drawer that the person chose; "": none, "b": the other one, only for pictures and tests */ static bool Line_On { get { return LineDraft_ != ""; } }
         const double Line_high = 40, Line_top = 68; StackPanel line_; LineArt_ lineArt_; string lineFor_, lineTab_; static ControlTemplate lineLook_; readonly List<LineCell_> lineCells_ = new List<LineCell_>(); bool lineBusy_;
         sealed class LineCell_ { public string Id; public Button Face; public TextBlock Sign, Name, Tell; public FrameworkElement Dot; public bool Live; }
         /// How much lower the pages start, so that nothing passes behind the line.
