@@ -221,7 +221,7 @@ namespace BoxBox
         /// The lines that say how things are. When one of them says another thing it settles; readings and explanations just change.
         static bool Telling_(string n) { return n == "Headline" || n == "Detail" || n != "SettingTitle" && n.EndsWith("Title", StringComparison.Ordinal) || n.EndsWith("State", StringComparison.Ordinal) || n.EndsWith("Reply", StringComparison.Ordinal); }
         /// A number and its unit never end up on different lines.
-        static string Tied(string s) { return s == null ? "" : s.Replace(" °C", "\u00A0°\u2060C").Replace(" MHz", "\u00A0MHz").Replace(" GB", "\u00A0GB").Replace(" FPS", "\u00A0FPS").Replace(" Hz", "\u00A0Hz"); }
+        static string Tied(string s) { return s == null ? "" : s.Replace(" °C", "\u00A0°\u2060C").Replace(" MHz", "\u00A0MHz").Replace(" GB", "\u00A0GB").Replace(" FPS", "\u00A0FPS").Replace(" Hz", "\u00A0Hz").Replace(" h.", "\u00A0h.").Replace(" min", "\u00A0min"); }
         void Tint(string name, string brush) { Get<TextBlock>(name).SetResourceReference(TextBlock.ForegroundProperty, brush); }
         static string Num(double v, string format) { return v.ToString(format, Br); }
         static string Ghz(double mhz) { return Num(mhz / 1000, "0.0") + " GHz"; }
