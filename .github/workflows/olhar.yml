@@ -1,0 +1,26 @@
+name: Olhar
+# Só as cenas de .github/olhar.txt. Fica só neste ramo: tirar antes de juntar.
+on:
+  push: { branches: [visual-mesa-2], paths: ['src/**', '.github/**'] }
+permissions: { contents: read }
+concurrency: { group: "olhar-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  olhar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Fotos
+        shell: powershell
+        run: |
+          New-Item fotos -ItemType Directory | Out-Null
+          foreach ($t in Get-Content .github\olhar.txt -Encoding UTF8) { if (-not $t -or $t[0] -eq '#') { continue }; $c, $l = $t.Trim() -split '\s+'; $env:BOXBOX_TESTE_IDIOMA = $l; $f = "fotos\$($c -replace ':', '-').png"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }; if (-not (Test-Path $f)) { "faltou $c" } }
+      - name: Testes da mesa
+        shell: powershell
+        run: |
+          $bad = 0; foreach ($n in 1, 2, 3, 4, 5, 6, 9, 11, 13) { $p = Start-Process .\BoxBox.exe -ArgumentList '--test',"r$n.txt",$n -PassThru; $null = $p.Handle; $p.WaitForExit(); if (Test-Path "r$n.txt") { Get-Content "r$n.txt" -Encoding UTF8 | Where-Object { $_ -match '^FALHA' } }; "Parte ${n}: $($p.ExitCode)"; if ($p.ExitCode) { $bad++ } }; exit $bad
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos, path: fotos, retention-days: 3 }

@@ -2,7 +2,7 @@
 from trace import *
 SS=int(sys.argv[1]) if len(sys.argv)>1 else 1; Q=float(sys.argv[2]) if len(sys.argv)>2 else .5
 W,H=int(760*Q)*SS,int(560*Q)*SS
-cam=Cam([-23,-20.5,27],[.1,-.05,1.25],17.0,W,H)
+cam=Cam([-25,-18.4,26],[.1,-.1,1.3],16.6,W,H)
 down_=-1; only=None; phase=0.0 # which part is pressed, and where the wheel is
 WY,WR,WZ=3.95,1.16,2.22
 plate_z=line_([-1,0,2,4,5.4,6.6],[3.84,3.72,3.24,2.62,2.14,1.68]); deck_z=line_([-1.2,-.4,.6,2.5,4,5.2,6.6],[3.72,3.68,3.56,3.08,2.52,2.10,1.60])
@@ -72,6 +72,7 @@ def rows(y0,y1):
         c=shade(n,d[k],alb,rough,spec,metal,ao,sun,seen,.95)*1.12; out[k,:3]=tone(c[:,None]*np.array([.975,.99,1.035],F)); out[k,3]=1
         # the light: a line in the V where the deck goes into the palm, and what it washes
         v=np.abs(poly(a,y,COLLAR)); top=(z>3.2)&(y<.0)&(n[:,2]>.35); line=((w==SHELL)|(w==COLLAR_)|(w==CORE))*top*sm(.050,.026,v); wash=((w==SHELL)|(w==COLLAR_))*top*np.exp(-v/.12)*.22; well=(w==WHEEL)*~tyre*np.exp(-np.abs(r-WR+.24)/.05)*.75
+        c=np.abs(y+2.75+.62*a); mark=(w==SHELL)*sm(.085,.055,c)*sm(.66,.62,a); wash=np.maximum(wash,(w==SHELL)*np.exp(-c/.13)*.22*sm(.95,.55,a)); line=np.maximum(line,mark) # and a short V on the palm
         glow[k]=np.clip(np.maximum.reduce([line,wash,well]),0,1); dim=np.zeros(len(p),F)
         for i in range(5): q=bar(p,i); on=(w==DECK_)*sm(.012,-.012,q); step[k,i]=np.clip(on+(w==DECK_)*.28*np.exp(-np.maximum(q,0)/.05),0,1); dim=np.maximum(dim,on)
         dim=np.maximum(dim,line)[:,None]; out[k,:3]=out[k,:3]*(1-dim*.6)+dim*.6*np.array([.27,.275,.29],F) # unlit, the marks are still there

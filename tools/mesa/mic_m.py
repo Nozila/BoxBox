@@ -3,7 +3,7 @@ from trace import *
 SS=int(sys.argv[1]) if len(sys.argv)>1 else 1; Q=float(sys.argv[2]) if len(sys.argv)>2 else .5
 W,H=int(560*Q)*SS,int(760*Q)*SS
 cam=Cam([-22,-63,32.5],[0,-.1,11.1],21.6,W,H); PAGE=.63 # what the page draws on the desk is in measures of its own
-BOXES+=[((-.88,-.28,-.12),(0,0,1),1.3,.15,1.9),((.80,.52,-.12),(0,0,1),1.3,.10,3.0),((-.55,-.80,-.10),(0,0,1),1.3,.05,.5)] # two tall lights, one on each side: they draw the roundness of the body
+BOXES+=[((-.88,-.28,-.12),(0,0,1),1.3,.17,3.1),((.80,.52,-.12),(0,0,1),1.3,.11,4.6),((-.55,-.80,-.10),(0,0,1),1.3,.06,.8)] # two tall lights, one on each side: they draw the roundness of the body
 down_=-1; only=None; phase=0.0; N=10
 R=3.55; Z0,ZS,ZB,ZM,HT=4.7,7.1,16.75,17.75,5.3; RG=3.38; KZ=10.9; PIT=.262; WIRE=.062
 _f=np.linspace(0,np.pi/2,900); _c,_s=np.cos(_f),np.sin(_f); _q=((_c/RG)**2.6+(_s/HT)**2.6)**(-1/2.6); _r,_z=_q*_c,_q*_s; _a=np.concatenate([[0],np.cumsum(np.hypot(np.diff(_r),np.diff(_z)))]) # the outline of the head: radius, height and way along it, by angle
@@ -41,7 +41,7 @@ def rows(y0,y1):
     k=np.where(hit)[0]
     if len(k):
         p=o[k]+d[k]*t[k][:,None]; w=parts(p).argmin(0); n=grad(all_,p,.006); x,y,z=p[:,0],p[:,1],p[:,2]; r=np.sqrt(x*x+y*y); dk=np.sqrt(x*x+(z-KZ)**2); front=y<0; ao=hollow(all_,p,n); sun=.12+.88*sunny(all_,p,n); seen=mirrored(all_,p,n,d[k]); hh,hs=weave(p); deep=(w==HEAD)*sm(-.05,-.12,hh); ids[k]=np.array([0,0,0,1,0,0,0,0,0],np.uint8)[w]
-        alb=np.array([.050,.03,.017,.013,.016,.016,.012,.03,.006],F)[w]; rough=np.array([.26,.14,.50,.34,.42,.36,.46,.20,.7],F)[w]; spec=np.array([1.2,1.0,1.25,1.3,1.2,1.3,1.1,1.0,.4],F)[w]; metal=np.array([.46,.42,0,0,0,0,0,.40,0],F)[w]
+        alb=np.array([.050,.03,.024,.017,.024,.025,.014,.03,.006],F)[w]; rough=np.array([.26,.14,.50,.34,.42,.36,.46,.20,.7],F)[w]; spec=np.array([1.2,1.0,1.25,1.3,1.2,1.3,1.1,1.0,.4],F)[w]; metal=np.array([.46,.42,0,0,0,0,0,.40,0],F)[w]
         alb=np.where(deep>.5,.003,alb); spec=spec*(1-deep*.95); metal=metal*(1-deep); ao=np.where(w==HEAD,np.maximum(ao,.45),ao); sun=np.where(w==HEAD,np.maximum(sun,.45),sun); seen=np.where(w==HEAD,.75,seen)
         c=shade(n,d[k],alb,rough,spec,metal,ao,sun,seen,.5)*1.12; out[k,:3]=tone(c[:,None]*np.array([.985,.99,1.02],F)); out[k,3]=1
         # the light: a thin ring on the edge of the knob; around it, one dot for each step of the voice
