@@ -84,7 +84,12 @@ namespace BoxBox
             }
         }
         public void Heard(bool mine, string text, DateTime now) { Heard(mine, text, now, null); }
-        public void Heard(bool mine, string text, DateTime now, List<string> with) { Line l = new Line(); if (with != null && with.Count > 0) l.With = new List<string>(with); l.Mine = mine; if (!mine) { l.By = Relief.By(text); l.Out = Stranger.Is(text); Line said = Talk.FindLast(delegate(Line x) { return x.Mine; }); text = Clock.Human(text, said == null ? null : said.Text, now); } if (mine && Talk.Count > 0) { Line q = Talk[Talk.Count - 1]; if (!q.Mine && q.Text != null && q.Text.IndexOf('?') >= 0 && Math.Abs((now - Store.Time(q.Time)).TotalMinutes) < 10) text = Which.Veil(q.Text, text); } if (mine) text = Which.Cover(text); l.Text = text; l.Time = Store.Stamp(now); l.Topic = forced != null ? forced : mine ? BoxBox.Topic.Place(this, text, now, Quick) : Talk.Count > 0 && Math.Abs((now - Store.Time(Talk[Talk.Count - 1].Time)).TotalMinutes) < 300 ? BoxBox.Topic.Now(this) : BoxBox.Topic.Day; BoxBox.Topic.Said(this, l.Topic, text, now, mine); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
+        /// "Parei." from the conversation and "Parei. Nada mais vai ser feito." from the work are the same news, in whichever order they come: the one of the work stays, that carries what was done.
+        bool Twice_(string text, DateTime now)
+        {
+            string brief = Lang.T("Parei."), whole = Lang.T("Parei. Nada mais vai ser feito."); if (text != brief && text != whole) return false; int at = Talk.FindLastIndex(delegate(Line x) { return x.Mine; }); for (int i = Talk.Count - 1; i > at && i >= 0; i--) if ((Talk[i].Text == brief || Talk[i].Text == whole) && Math.Abs((now - Store.Time(Talk[i].Time)).TotalSeconds) < 20) { if (text == brief || Talk[i].Text == whole) return true; Talk.RemoveAt(i); Dirty = true; return false; } return false;
+        }
+        public void Heard(bool mine, string text, DateTime now, List<string> with) { if (!mine && Twice_(text, now)) return; Line l = new Line(); if (with != null && with.Count > 0) l.With = new List<string>(with); l.Mine = mine; if (!mine) { l.By = Relief.By(text); l.Out = Stranger.Is(text); Line said = Talk.FindLast(delegate(Line x) { return x.Mine; }); text = Clock.Human(text, said == null ? null : said.Text, now); } if (mine && Talk.Count > 0) { Line q = Talk[Talk.Count - 1]; if (!q.Mine && q.Text != null && q.Text.IndexOf('?') >= 0 && Math.Abs((now - Store.Time(q.Time)).TotalMinutes) < 10) text = Which.Veil(q.Text, text); } if (mine) text = Which.Cover(text); l.Text = text; l.Time = Store.Stamp(now); l.Topic = forced != null ? forced : mine ? BoxBox.Topic.Place(this, text, now, Quick) : Talk.Count > 0 && Math.Abs((now - Store.Time(Talk[Talk.Count - 1].Time)).TotalMinutes) < 300 ? BoxBox.Topic.Now(this) : BoxBox.Topic.Day; BoxBox.Topic.Said(this, l.Topic, text, now, mine); Talk.Add(l); if (Talk.Count > Lines) { Fallen.AddRange(Talk.GetRange(0, Talk.Count - Lines)); Talk.RemoveRange(0, Talk.Count - Lines); } Dirty = true; }
         string forced;
         /// What is being done from now on was asked by this sentence. Everything the work says goes to the conversation of the sentence, whatever is said elsewhere meanwhile.
         public void Begins(string request) { Line l = Sentence(request); Doing = l == null ? null : new Line { Mine = true, Text = l.Text, Time = l.Time, Topic = l.Topic ?? BoxBox.Topic.Day }; Dirty = true; }
@@ -105,6 +110,12 @@ namespace BoxBox
         public decimal Spent(string period, string group, DateTime now) { DateTime[] r = Purse.Range(period, now); decimal t = 0; foreach (Spend s in Money) { DateTime d = Store.Time(s.Time); if (!s.Earned && d >= r[0] && d < r[1] && (group == null || s.Group == group)) t += s.Value; } return t; }
         public List<Item> Missing { get { return Shopping.FindAll(delegate(Item i) { return !i.Done; }); } }
         public List<Alarm> Marks { get { return Alarms.FindAll(delegate(Alarm a) { return a.Kind != "morning"; }); } } // what the user marked, without the daily summary
+        /// A promise kept takes its own reminder with it: the page shows both as one line, and nothing may ring about what is already done.
+        public void Settle(Pact p)
+        {
+            p.Done = true; Dirty = true; string what = BoxBox.Talk.Plain(p.What); if (what == "") return; string[] said = { what, BoxBox.Talk.Plain(Lang.T("Você ficou de ") + p.What), BoxBox.Talk.Plain(Lang.T("Combinado: ") + p.What) };
+            if (!Open.Exists(delegate(Pact o) { return BoxBox.Talk.Plain(o.What) == what; })) Alarms.RemoveAll(delegate(Alarm a) { return a.Kind == "reminder" && Array.IndexOf(said, BoxBox.Talk.Plain(a.Text ?? "")) >= 0; });
+        }
         public List<Pact> Open { get { return Pacts.FindAll(delegate(Pact p) { return !p.Done; }); } }
         /// Keeps exactly one daily summary marked, at the hour the user chose.
         public void Daily(DateTime now)

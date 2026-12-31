@@ -59,6 +59,12 @@ namespace BoxBox
         static string By(double from, double to) { double p = (to / from - 1) * 100; return (p > 0 ? "+" : "−") + Math.Abs(p).ToString("0.#", Lang.Culture) + "%"; }
         static string N(double v) { return v.ToString("N0", Lang.Culture); } static string More(int n) { return n == 1 ? Lang.T("1 partida") : n + Lang.T(" partidas"); }
         public static string Title(Found f) { string on = (f.Mixed ? Lang.T(" com ") : Lang.T(" depois de ")) + (f.What.Length > 1 && char.IsUpper(f.What[0]) && !char.IsUpper(f.What[1]) ? char.ToLower(f.What[0]) + f.What.Substring(1) : f.What); return f.State == "more" ? f.Name + Lang.T(" ganhou processador") + on : f.State == "less" ? f.Name + Lang.T(" perdeu processador") + on : f.State == "same" ? f.Name + Lang.T(": sem diferença provada no processador") + on : f.Name + Lang.T(": ainda não dá para comparar o processador"); }
+        /// The same in one line, with the two numbers that matter; the whole reasoning is one touch away.
+        public static string Brief(Found f)
+        {
+            if (f.State == "wait") return f.Name + ": " + (Missing(f) == 1 ? Lang.T("falta 1 partida para comparar o processador") : string.Format(Lang.T("faltam {0} partidas para comparar o processador"), Missing(f))); string on = f.What.Length > 1 && char.IsUpper(f.What[0]) && !char.IsUpper(f.What[1]) ? char.ToLower(f.What[0]) + f.What.Substring(1) : f.What;
+            return f.State == "same" ? f.Name + ": " + Lang.T("nenhuma diferença provada com ") + on : f.Name + ": " + N(f.Clock0) + " → " + N(f.Clock1) + " MHz (" + By(f.Clock0, f.Clock1) + Lang.T(") com ") + on;
+        }
         public static string Text(Found f)
         {
             if (f.State == "wait") { List<string> l = new List<string>(); if (f.Before < Least) l.Add(More(Least - f.Before) + Lang.T(" sem a mudança")); if (f.After < Least) l.Add(More(Least - f.After) + Lang.T(" com ela")); return Lang.T("Mudança: ") + f.What + Lang.T(". Faltam ") + string.Join(Lang.T(" e "), l.ToArray()) + Lang.T(", de 10 minutos ou mais e sem limite de FPS."); }

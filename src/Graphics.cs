@@ -45,6 +45,8 @@ namespace BoxBox
         static Dictionary<string, string> Dictionary(string s) { Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (string p in s.Split(';')) { int c = p.IndexOf('='); d[p.Substring(0, c)] = p.Substring(c + 1); } return d; }
         public static string Word(string nv) { string w; return !Lang.En && nv != null && Words.TryGetValue(nv, out w) ? w : nv; }
 
+        /// The names of all of them, as the screen says them: each one has to exist in every language.
+        internal static List<string> Names() { List<string> l = new List<string>(); foreach (string[] t in new string[][] { Unreal, Frostbite, Blizzard, Bend, Rage, Source, Red }) foreach (string line in t) { string[] p = line.Split('|'); if (p[1] != "" && !l.Contains(p[1])) l.Add(p[1]); if (p[2] != "" && !l.Contains(p[2])) l.Add(p[2]); } return l; }
         // ---- what each game can say: key | name | group | who pays | NVIDIA's name | values, lightest first
         // values: "0:a,b" counts from zero, "!a,b" are Rockstar's own words, "=raw=a,raw=b" is a list, * in front means it is only shown.
         const string Levels = "0:Low,Medium,High", Four = "0:Low,Medium,High,Ultra", Switch = "0:Off,On";

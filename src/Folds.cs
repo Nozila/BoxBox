@@ -22,26 +22,30 @@ namespace BoxBox
             new string[] { "machine", "volts", Lang.T("Limite de energia e voltagem do processador"), "pl1 pl2 throttlestop" },
             new string[] { "controls", "presets", Lang.T("Opções dos perfis"), "tomada bateria viagem plug" },
             new string[] { "controls", "health", Lang.T("Saúde do computador"), "teste processador discos ssd planilhas historico csv strain disks sheets" },
+            new string[] { "cloak", "cloakshow", Lang.T("O que aparece nela"), "relogio recado nota andamento clock note" },
+            new string[] { "cloak", "cloakcam", Lang.T("Foto de quem mexer"), "webcam camera foto photo" },
+            new string[] { "cams", "camkeep", Lang.T("Guarda e privacidade"), "guardar dias espaço nuvem celular keep days space privacy" },
             new string[] { "advice", "reach-ready", Lang.T("Dá para mudar aqui"), "ajustes lista undervolt settings list" },
             new string[] { "advice", "reach-other", Lang.T("Fora do Box Box"), "bios xmp expo bar" },
             new string[] { "advice", "reach-no", Lang.T("Não dá neste computador"), "bloqueado locked" },
             new string[] { "memory", "weighed", Lang.T("O que estava presente nas quedas"), "causa suspeita cause suspect" },
             new string[] { "memory", "periods", Lang.T("Antes e depois de cada mudança"), "ritmo rhythm" },
             new string[] { "memory", "history", Lang.T("Todas as quedas"), "historico lista registro tela preta history black" },
+            new string[] { "memory", "lessons", Lang.T("O que já aprendi com as partidas"), "aprendizado previsao calor learning forecast" },
             new string[] { "memory", "checks", Lang.T("O que está em ordem"), "raio x bateria tela windows iniciar startup checks" },
             new string[] { "memory", "drivers", Lang.T("Drivers das peças"), "driver versao audio rede version" },
             new string[] { "memory", "maker", Lang.T("Fabricante e BIOS"), "modelo suporte serial model support" },
-            new string[] { "tasks", "skills", Lang.T("O que ele já sabe fazer"), "rotina ensinada ensinar repetir passos routine teach repeat" },
+            new string[] { "tasks", "skills", Lang.T("O que eu aprendi a fazer"), "rotina ensinada ensinar repetir passos routine teach repeat" },
             new string[] { "tasks", "files", Lang.T("Organizar arquivos"), "downloads pasta area trabalho desfazer mover files folder desktop undo" },
-            new string[] { "mind", "learned", Lang.T("O que ele aprendeu a fazer"), "rotina ensinada ensinar repetir passos tarefas routine teach repeat tasks" },
-            new string[] { "mind", "call", Lang.T("Chamar o agente"), "atalho parar mouse shortcut stop" },
+            new string[] { "mind", "learned", Lang.T("O que eu aprendi a fazer"), "rotina ensinada ensinar repetir passos tarefas routine teach repeat tasks" },
+            new string[] { "mind", "call", Lang.T("Como me chamar"), "atalho parar mouse shortcut stop" },
             new string[] { "#general", "dyes", Lang.T("O que cada cor quer dizer"), "cores legenda significado faixa pneu verde roxo colors meaning legend band" },
             new string[] { "#general", "kept", Lang.T("O que fica guardado"), "pasta dados privacidade folder data privacy" },
             new string[] { "#general", "about", Lang.T("Apresentação e apoio"), "volta cafe doar tour coffee donate" },
             new string[] { "#assist", "swap", Lang.T("Quando trocar"), "fila ordem limite demora reserva outra assume queue order switch fallback" },
             new string[] { "#assist", "manner", Lang.T("Jeito de falar"), "personalidade tom curto humor personality tone short" },
             new string[] { "#assist", "me", Lang.T("Você e o seu dia"), "nome apelido cidade orcamento resumo agenda ical economia name city budget calendar" },
-            new string[] { "#assist", "keeps", Lang.T("O que ele guarda das conversas"), "aprender historico privacidade apagar learn history privacy" },
+            new string[] { "#assist", "keeps", Lang.T("O que eu guardo das conversas"), "aprender historico privacidade apagar learn history privacy" },
             new string[] { "#assist", "mates", Lang.T("Seus assistentes"), "ajudantes criar helpers create" },
             new string[] { "#assist", "bill", Lang.T("Uso da IA"), "consultas tokens preco gasto cobranca calls price" },
             new string[] { "#assist", "listening", Lang.T("Ajustes de escuta"), "ouvido pronuncia ouvir listen hearing" },
@@ -54,7 +58,8 @@ namespace BoxBox
             new string[] { "#links", "music", "Spotify", "musica tocar playlist music play" },
             new string[] { "#links", "agents", Lang.T("Agentes de programação"), "agente codigo acp programar conversa coding agent" },
             new string[] { "#links", "tools", Lang.T("Ferramentas externas"), "mcp conexao plugin servidor tools server" },
-            new string[] { "#agent", "taught", Lang.T("O que ele já aprendeu"), "rotina ensinar tarefa repetir routine teach repeat" },
+            new string[] { "#links", "remote", Lang.T("Usar outro computador daqui"), "remoto convite notebook acesso remote invite laptop" },
+            new string[] { "#agent", "taught", Lang.T("O que eu aprendi a fazer"), "rotina ensinar tarefa repetir routine teach repeat" },
             new string[] { "#agent", "plays", Lang.T("Dentro dos jogos"), "farmar macro anti cheat offline gravar farm record" },
             new string[] { "#areas", "share", Lang.T("Tarefas ensinadas"), "exportar importar passar export import share" },
             new string[] { "#areas", "leave", Lang.T("Tirar o Box Box deste computador"), "desinstalar uninstall" } };
@@ -106,14 +111,14 @@ namespace BoxBox
         void Named_(Tucked x) { AutomationProperties.SetName(x.Head, Folds.All[(int)x.Row.Tag][2] + (x.Say.Text == "" ? "" : ": " + x.Say.Text) + ". " + (x.Open ? Lang.T("Aberto") : Lang.T("Fechado"))); }
         void Open_(Tucked x, bool open, bool move)
         {
-            if (x.Open == open) return; x.Open = open; double turned = open ? 180 : 0; RotateTransform r = x.Arrow.RenderTransform as RotateTransform; if (r == null || r.IsFrozen) x.Arrow.RenderTransform = r = new RotateTransform(0); double from = r.Angle; Glide.Halt(r, RotateTransform.AngleProperty); r.Angle = turned; if (move && Glide.On) { Glide.Shift(x.Row, delegate { x.Body.Visibility = If(open); }); Glide.Run(r, RotateTransform.AngleProperty, from, turned, 0, Glide.Long, Glide.Swift, null); if (open) Glide.Come(x.Body, 0, -Glide.Near, 0, Glide.Calm); } else x.Body.Visibility = If(open); Named_(x); if (open && !example && x.Opens != null) x.Opens(); Window.Dispatcher.BeginInvoke(new Action(delegate { Frosted.Follow(false); }), DispatcherPriority.Loaded);
+            if (x.Open == open) return; x.Open = open; double turned = open ? 180 : 0; RotateTransform r = x.Arrow.RenderTransform as RotateTransform; if (r == null || r.IsFrozen) x.Arrow.RenderTransform = r = new RotateTransform(0); double from = r.Angle; Glide.Halt(r, RotateTransform.AngleProperty); r.Angle = turned; if (move && Glide.On) { Glide.Shift(x.Row, delegate { x.Body.Visibility = If(open); }); Glide.Run(r, RotateTransform.AngleProperty, from, turned, 0, Glide.Long, Glide.Swift, null); if (open) Glide.Come(x.Body, 0, -Glide.Near, 0, Glide.Calm); } else x.Body.Visibility = If(open); Named_(x); if (x == agentsFold_) Window.Dispatcher.BeginInvoke(new Action(ShowAssist), DispatcherPriority.Loaded); /* the question above is asked in one place only */ if (open && !example && x.Opens != null) x.Opens(); Window.Dispatcher.BeginInvoke(new Action(delegate { Frosted.Follow(false); }), DispatcherPriority.Loaded);
         }
         /// For the pictures: "*" opens all of them.
         void Unfold_(string id) { opened_ = id; foreach (Tucked x in tucked) if (id == "*" || x.Id == id) Open_(x, true, false); }
         /// The words at the right follow what is true now.
         void Tucks_()
         {
-            string at = page == "settings" ? "#" + part : page; List<Border> seen = new List<Border>(), all = new List<Border>(); foreach (Tucked x in tucked) { if (x.Page != at) continue; string say = x.Now == null ? null : x.Now(); if (x.Say.Text != (say ?? "")) { x.Say.Text = say ?? ""; Named_(x); } if (!all.Contains(x.Rack)) all.Add(x.Rack); if (x.Row.Visibility == Visibility.Visible) seen.Add(x.Rack); } foreach (Border b in all) b.Visibility = If(seen.Contains(b));
+            string at = page == "settings" ? "#" + part : page; List<Border> seen = new List<Border>(), all = new List<Border>(); foreach (Tucked x in tucked) { if (x.Page != at) continue; string say = x.Now == null ? null : x.Now(); if (x.Say.Text != (say ?? "")) { x.Say.Text = say ?? ""; Named_(x); } if (!all.Contains(x.Rack)) all.Add(x.Rack); if (x.Row.Visibility == Visibility.Visible) seen.Add(x.Rack); } foreach (Border b in all) b.Visibility = If(seen.Contains(b)); Dim_();
         }
         /// Someone looked for it in the menu: the page opens with it in sight.
         void Sought_()
@@ -122,16 +127,25 @@ namespace BoxBox
         }
         void Reveal_(string id)
         {
-            Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
+            if (id == "checks") { MemoryPart("pc"); return; } /* the computer drawn at the top is the answer */ FrameworkElement seen_; if (spots_.TryGetValue(id, out seen_)) { Sight_(seen_); return; } /* it is never folded */ Tucked x = tucked.Find(delegate(Tucked y) { return y.Id == id; }); if (x == null || x.Row.Visibility != Visibility.Visible) return; if (page == "memory") MemoryPart(Array.IndexOf(OfParts, id) >= 0 ? "pc" : "falls"); Open_(x, true, true); x.Row.UpdateLayout(); DependencyObject o = x.Row; while (o != null && !(o is ScrollViewer)) o = VisualTreeHelper.GetParent(o); ScrollViewer v = o as ScrollViewer; if (v == null) return; try { v.ScrollToVerticalOffset(x.Row.TransformToAncestor((Visual)v.Content).Transform(new Point()).Y - 100); } catch (InvalidOperationException) { } x.Head.Focus();
         }
 
         // ---- two columns that end together
         readonly Dictionary<Grid, string> evened = new Dictionary<Grid, string>();
+        /// Two columns of cards that nearly end together do end together: the last card of the shorter one takes what is missing. A bigger difference stays as it is, because a card with a hole in it is worse.
+        void Flush_(Panel left, Panel right, double most)
+        {
+            Window.Dispatcher.BeginInvoke(new Action(delegate
+            {
+                if (left.ActualWidth < 60 || right.ActualWidth < 60) return; Border[] last = new Border[2]; double[] high = new double[2]; Panel[] both = { left, right }; for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e.Visibility == Visibility.Visible) last[i] = e as Border; foreach (Border b in last) if (b != null) b.MinHeight = 0;
+                left.UpdateLayout(); for (int i = 0; i < 2; i++) foreach (UIElement e in both[i].Children) if (e.Visibility == Visibility.Visible) high[i] += e.DesiredSize.Height; int less = high[0] < high[1] ? 0 : 1; double gap = high[1 - less] - high[less]; if (last[less] == null || gap < .5 || gap > most || Math.Abs(left.TranslatePoint(new Point(), right).X) < 60) return; last[less].MinHeight = last[less].ActualHeight + gap;
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
         /// Shares the cards between two columns by the height each one has now. Done again only when a card comes or goes, or when the window changes.
         void Even_(Grid g, params FrameworkElement[] cards)
         {
             if (g.ActualWidth < 100) return; StackPanel left = (StackPanel)g.Children[0], right = (StackPanel)g.Children[1]; List<FrameworkElement> l = new List<FrameworkElement>(); string key = Math.Round(g.ActualWidth / 30).ToString(); for (int i = 0; i < cards.Length; i++) if (cards[i].Visibility == Visibility.Visible) { l.Add(cards[i]); key += "|" + i; } string was; if (evened.TryGetValue(g, out was) && was == key) return; evened[g] = key;
-            double[] high = new double[l.Count]; for (int i = 0; i < high.Length; i++) { bool here = left.Children.Contains(l[i]); l[i].Measure(new Size((here ? left : right).ActualWidth, double.PositiveInfinity)); high[i] = l[i].DesiredSize.Height; } int[] at = Folds.Level(high); int[] n = new int[2]; bool same = true; for (int i = 0; i < l.Count; i++) { StackPanel to = at[i] == 0 ? left : right; same &= to.Children.Contains(l[i]) && to.Children.IndexOf(l[i]) >= n[at[i]]; n[at[i]] = to.Children.IndexOf(l[i]) + 1; } if (same) return; foreach (FrameworkElement e in cards) ((Panel)e.Parent).Children.Remove(e); for (int i = 0; i < l.Count; i++) (at[i] == 0 ? left : right).Children.Add(l[i]); foreach (FrameworkElement e in cards) if (e.Parent == null) left.Children.Add(e);
+            double[] high = new double[l.Count]; for (int i = 0; i < high.Length; i++) { bool here = left.Children.Contains(l[i]); l[i].Measure(new Size((here ? left : right).ActualWidth, double.PositiveInfinity)); high[i] = l[i].DesiredSize.Height; } int[] at = Folds.Level(high); int[] n = new int[2]; bool same = true; for (int i = 0; i < l.Count; i++) { StackPanel to = at[i] == 0 ? left : right; same &= to.Children.Contains(l[i]) && to.Children.IndexOf(l[i]) >= n[at[i]]; n[at[i]] = to.Children.IndexOf(l[i]) + 1; } Flush_(left, right, 60); if (same) return; foreach (FrameworkElement e in cards) ((Panel)e.Parent).Children.Remove(e); for (int i = 0; i < l.Count; i++) (at[i] == 0 ? left : right).Children.Add(l[i]); foreach (FrameworkElement e in cards) if (e.Parent == null) left.Children.Add(e);
         }
     }
 }

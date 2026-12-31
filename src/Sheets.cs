@@ -49,22 +49,22 @@ namespace BoxBox
         }
 
         // ---- Wikidata and Wikipedia
-        const string Data = "https://www.wikidata.org/w/api.php?format=json&action="; static string E(string s) { return Uri.EscapeDataString(s); }
+        internal const string Data = "https://www.wikidata.org/w/api.php?format=json&action="; internal static string E(string s) { return Uri.EscapeDataString(s); }
         /// Wikimedia asks each program to say its own name.
         internal static Func<string, string> Ask = delegate(string url)
         {
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; HttpWebRequest q = (HttpWebRequest)WebRequest.Create(url); q.Timeout = q.ReadWriteTimeout = 12000; q.UserAgent = "BoxBox/" + Renew.Mine; q.AllowAutoRedirect = false; q.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
             try { using (HttpWebResponse r = (HttpWebResponse)q.GetResponse()) { if (r.StatusCode != HttpStatusCode.OK) throw new InvalidOperationException("Wikimedia"); using (StreamReader s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) { char[] c = new char[4 << 20]; int n = s.ReadBlock(c, 0, c.Length); return new string(c, 0, n); } } } catch (WebException e) { throw new InvalidOperationException("Wikimedia", e); } catch (IOException e) { throw new InvalidOperationException("Wikimedia", e); }
         };
-        static object Told(string url, Func<string, string> ask) { object o = Json(ask(url)); if (!(o is Dictionary<string, object>) || Ai.Get(o, "error") != null) throw new InvalidOperationException("Wikimedia"); return o; }
+        internal static object Told(string url, Func<string, string> ask) { object o = Json(ask(url)); if (!(o is Dictionary<string, object>) || Ai.Get(o, "error") != null) throw new InvalidOperationException("Wikimedia"); return o; }
         /// The values of one property, the ones that were withdrawn left out. When some are marked as the best, only those.
         static List<object> Claims(object item, string p)
         {
             List<object> l = new List<object>(), best = new List<object>(); foreach (object c in Ai.List(Ai.Get(Ai.Get(item, "claims"), p))) { string rank = Ai.Str(c, "rank"); object v = Ai.Get(Ai.Get(Ai.Get(c, "mainsnak"), "datavalue"), "value"); if (v == null || rank == "deprecated") continue; l.Add(v); if (rank == "preferred") best.Add(v); } return best.Count > 0 ? best : l;
         }
         static string[] Tongues { get { return Lang.En ? new string[] { "en", "mul" } : new string[] { "pt-br", "pt", "mul", "en" }; } }
-        static string Label(object item, string part) { foreach (string t in Tongues) { string s = Ai.Str(Ai.Get(Ai.Get(item, part), t), "value"); if (s != "") return Folio.Words(s, 80); } return ""; }
-        static bool Called(object item, string want) { foreach (string t in new string[] { "pt-br", "pt", "en", "mul" }) { if (Bare(Ai.Str(Ai.Get(Ai.Get(item, "labels"), t), "value")) == want) return true; foreach (object a in Ai.List(Ai.Get(Ai.Get(item, "aliases"), t))) if (Bare(Ai.Str(a, "value")) == want) return true; } return false; }
+        internal static string Label(object item, string part) { foreach (string t in Tongues) { string s = Ai.Str(Ai.Get(Ai.Get(item, part), t), "value"); if (s != "") return Folio.Words(s, 80); } return ""; }
+        internal static bool Called(object item, string want) { foreach (string t in new string[] { "pt-br", "pt", "en", "mul" }) { if (Bare(Ai.Str(Ai.Get(Ai.Get(item, "labels"), t), "value")) == want) return true; foreach (object a in Ai.List(Ai.Get(Ai.Get(item, "aliases"), t))) if (Bare(Ai.Str(a, "value")) == want) return true; } return false; }
         /// The number GOG gives to a game is written beside its address there.
         static bool Numbered(object item, string id) { foreach (object c in Ai.List(Ai.Get(Ai.Get(item, "claims"), "P2725"))) foreach (object q in Ai.List(Ai.Get(Ai.Get(c, "qualifiers"), "P12727"))) if (Ai.Get(Ai.Get(q, "datavalue"), "value") as string == id) return true; return false; }
         /// The first day it came out, with only what is known of it: a day, a month or a year.

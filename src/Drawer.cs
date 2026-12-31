@@ -89,7 +89,7 @@ namespace BoxBox
             l.Sort(delegate(FileInfo a, FileInfo b) { return b.LastWriteTime.CompareTo(a.LastWriteTime); }); return l;
         }
         static string Short(string path) { return path.StartsWith(Home + "\\", StringComparison.OrdinalIgnoreCase) ? path.Substring(Home.Length + 1) : path; }
-        internal static string Size(long b) { return b >= 1L << 30 ? (b / (double)(1L << 30)).ToString("0.0", Talk.Br) + " GB" : b >= 1 << 20 ? (b / (double)(1 << 20)).ToString("0", Talk.Br) + " MB" : Math.Max(1, b >> 10) + " KB"; }
+        internal static string Size(long b) { return b >= 1L << 30 ? (b / (double)(1L << 30)).ToString(b >= 100L << 30 ? "0" : "0.0", Talk.Br) + " GB" : b >= 1 << 20 ? (b / (double)(1 << 20)).ToString("0", Talk.Br) + " MB" : Math.Max(1, b >> 10) + " KB"; }
         public static string Found(string words)
         {
             bool whole; List<FileInfo> l = Find(words, 6000, out whole); if (l.Count == 0) return Lang.T("Não achei nenhum arquivo com “") + words + Lang.T("” no nome nas suas pastas") + (whole ? "." : Lang.T(", mas são muitas e parei no meio. Diga mais uma palavra do nome.")); string s = l.Count == 1 ? Lang.T("Achei:") : Lang.T("Achei ") + l.Count + Lang.T(", os mais novos primeiro:"); for (int i = 0; i < l.Count && i < 5; i++) s += "\n• " + Short(l[i].FullName) + ", " + Size(l[i].Length) + ", " + l[i].LastWriteTime.ToString(Lang.F("dd/MM/yyyy"), Lang.Culture); return s;

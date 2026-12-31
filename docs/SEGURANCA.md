@@ -21,11 +21,13 @@ Este documento diz o que o Box Box grava, como guarda, por onde um segredo poder
 | Conversa, memórias, notas, agenda, gastos | `conversa.json`, `conversas-antigas.txt` | Cifrado |
 | Passos do agente e pedido em andamento | `passos.json`, `passos-agora.json`, `passos-no-meio.json`, `saiu-no-meio.txt` | Cifrado |
 | Rotinas, avisos, buscas, desenhos, arquivos mexidos, avaliações, jogadas | `rotinas.json`, `avisos.json`, `buscas.json`, `desenhos.json`, `desenho-antes.json`, `arquivos.json`, `avaliacoes.json`, `jogadas.json`, `mesa.json` | Cifrado |
+| A volta da capa de privacidade: o que houve enquanto você estava fora | `capa-volta.json` | Cifrado |
+| Senha da capa e a planta da casa | `capa.dat`, `planta.jpg` | Cifrado |
 | E-mail, casa, rede, câmeras, TVs | `email.json`, `casa.json`, `rede.json`, `portas.json`, `cenas.json`, `cameras.json`, `ocorrencias.json`, `tvs.json` | Cifrado |
-| Contas e amigos de lojas | `amigos.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Cifrado |
+| Contas e amigos de lojas, e a que horas o número de cada amigo aparece (sem o nome) | `amigos.json`, `amigos-horas.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Cifrado |
 | Cópias desses arquivos | `.copia`, `.invalido`, `.entre-versoes`, `versao-*`, `copias/antes-de-importar.zip` | Cifrado |
 | Ajustes do programa | `boxbox.json`, `ia.json` | Texto comum |
-| Medidas e jogos | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `historico/` e outros de desempenho | Texto comum |
+| Medidas e jogos | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (tempo de resposta da rede), `descanso-medido.json`, `historico/` e outros de desempenho | Texto comum |
 | Registros de erro e comandos | `erro-da-janela.txt`, `erro-do-agente.txt`, `leitura-repetida.txt`, `rastro.txt`, `comandos.txt` | Texto comum, com os segredos cobertos nos que levam texto |
 | Fotos e vídeos das câmeras | `ocorrencias/` | **Sem cifra** |
 
@@ -120,11 +122,13 @@ This document says what Box Box writes, how it is kept, where a secret could get
 | Conversation, memories, notes, calendar, spending | `conversa.json`, `conversas-antigas.txt` | Encrypted |
 | The agent's steps and the request in progress | `passos.json`, `passos-agora.json`, `passos-no-meio.json`, `saiu-no-meio.txt` | Encrypted |
 | Routines, alerts, searches, drawings, touched files, ratings, plays | `rotinas.json`, `avisos.json`, `buscas.json`, `desenhos.json`, `desenho-antes.json`, `arquivos.json`, `avaliacoes.json`, `jogadas.json`, `mesa.json` | Encrypted |
+| The return from the privacy cover: what happened while you were away | `capa-volta.json` | Encrypted |
+| The cover PIN and the floor plan of the home | `capa.dat`, `planta.jpg` | Encrypted |
 | Email, home, network, cameras, TVs | `email.json`, `casa.json`, `rede.json`, `portas.json`, `cenas.json`, `cameras.json`, `ocorrencias.json`, `tvs.json` | Encrypted |
-| Store accounts and friends | `amigos.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Encrypted |
+| Store accounts and friends, and at what time the number of each friend shows up (without the name) | `amigos.json`, `amigos-horas.json`, `desejos*.json`, `epic-contas.json`, `steam-*.json` | Encrypted |
 | Copies of those files | `.copia`, `.invalido`, `.entre-versoes`, `versao-*`, `copias/antes-de-importar.zip` | Encrypted |
 | Program settings | `boxbox.json`, `ia.json` | Plain text |
-| Measurements and games | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `historico/` and other performance files | Plain text |
+| Measurements and games | `partidas.json`, `jogos.json`, `falhas.json`, `consumo.json`, `uso.json`, `provas.json`, `pulso.txt` (network response time), `descanso-medido.json`, `historico/` and other performance files | Plain text |
 | Error logs and commands | `erro-da-janela.txt`, `erro-do-agente.txt`, `leitura-repetida.txt`, `rastro.txt`, `comandos.txt` | Plain text, with secrets covered in the ones that carry text |
 | Camera photos and videos | `ocorrencias/` | **Not encrypted** |
 

@@ -4,13 +4,26 @@
 
 ## O que vai dentro do programa
 
-No `BoxBox.exe` de hoje, feito em C#, só código deste repositório e os desenhos de lojas listados aqui, sem biblioteca nem fonte de terceiros. A linha de comando em Rust, para Linux e Mac, é montada pelos testes automáticos e ainda não é publicada. Ela leva as bibliotecas da lista mais abaixo.
+No `BoxBox.exe` de hoje, feito em C#, só código deste repositório e os desenhos de lojas e marcas listados aqui, sem biblioteca nem fonte de terceiros. A linha de comando em Rust, para Linux e Mac, é montada pelos testes automáticos e ainda não é publicada. Ela leva as bibliotecas da lista mais abaixo.
 
 | Item | Para quê | De onde |
 |---|---|---|
 | [Simple Icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0 1.0): Epic Games, Steam, GOG, itch.io, Ubisoft, EA, Battle.net, Humble Bundle, Alienware e Game Jolt | Mostrar de que loja é cada jogo grátis, em uma cor só, em `src/Shops.cs` | GitHub do projeto |
+| [Simple Icons](https://github.com/simple-icons/simple-icons) 16.42.0 (CC0 1.0): Gemini, Claude, Mistral, Qwen, Google, NVIDIA, Hugging Face, OpenRouter, OpenCode, Ollama, LM Studio, GitHub Copilot, Kimi, Cline, Cursor, WhatsApp, Telegram, Discord, ntfy, Matrix, Mattermost, Zulip, Signal, Spotify, Home Assistant, Tailscale, GitHub, Model Context Protocol, Apple e Android | Mostrar de quem é cada IA, agente e canal de conversa, em uma cor só, em `src/Brands.cs` | jsDelivr, pacote `simple-icons` |
+| [Lobe Icons](https://github.com/lobehub/lobe-icons) 1.107.0 (MIT, Copyright (c) 2023 LobeHub): OpenAI, Microsoft, IBM, Liquid AI, Groq, Junie, Kiro, Grok, OpenHands, Goose, Kilo, Amp, Devin, Qoder e CodeBuddy | O mesmo | jsDelivr, pacote `@lobehub/icons-static-svg` |
+| [Bootstrap Icons](https://github.com/twbs/icons) 1.13.2 (MIT, Copyright (c) 2019-2024 The Bootstrap Authors): Slack, Microsoft Teams e Windows | O mesmo | jsDelivr, pacote `bootstrap-icons` |
 
-A licença vale para o desenho, não para a marca: os logotipos pertencem aos donos. As outras lojas aparecem com uma sacola desenhada para este projeto e o nome delas.
+A licença vale para o desenho, não para a marca: os logotipos pertencem aos donos. Quem não tem desenho lá aparece com o ícone da função. As outras lojas aparecem com uma sacola desenhada para este projeto e o nome delas.
+
+<details><summary>Texto da licença MIT, que vale para Lobe Icons e Bootstrap Icons</summary>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+</details>
 
 As seis amostras de voz em `src/vozes` foram geradas por computador para este projeto, a partir de descrições escritas, sem gravar nem imitar uma pessoa, e seguem a mesma licença do código. A rede própria é uma implementação do padrão público [Noise](https://noiseprotocol.org/noise.html), escrita aqui.
 
@@ -128,7 +141,7 @@ O endereço, o tamanho e a impressão digital de cada arquivo ficam no código. 
 
 ## Serviços consultados
 
-A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/), com o crédito na tela. Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Cotações: AwesomeAPI.
+A lista de promoções menores vem do [GamerPower](https://www.gamerpower.com/), com o crédito na tela. Previsão do tempo: [Open-Meteo](https://open-meteo.com/). Cotações: AwesomeAPI. Perguntas de fato: [Wikidata](https://www.wikidata.org/) (CC0) e [Wikipédia](https://pt.wikipedia.org/) (CC BY-SA 4.0), com o endereço na resposta.
 
 ## Marcas
 

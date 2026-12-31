@@ -93,7 +93,7 @@ namespace BoxBox
         /// How long is left, in words.
         internal static string Left(Freebie g, DateTime now)
         {
-            DateTime t = BoxBox.Store.Time(g.Until); if (t == DateTime.MinValue) return Lang.T("Sem data de término informada"); double h = (t - now).TotalHours; string day = t.Date == now.Date ? Lang.T("hoje") : t.Date == now.Date.AddDays(1) ? Lang.T("amanhã") : t.ToString(Lang.F(g.Key ? "d 'de' MMM" : "d 'de' MMMM"), Lang.Culture).TrimEnd('.'); return (h < 48 ? Lang.T("Só até ") : Lang.En ? "Until " : Lang.T("Até ")) + day + (g.Official ? Lang.T(" às ") + (Lang.En ? Clock.Hour(t) : t.ToString(t.Minute == 0 ? "H'h'" : "H'h'mm", CultureInfo.InvariantCulture)) : "");
+            DateTime t = BoxBox.Store.Time(g.Until); if (t == DateTime.MinValue) return Lang.T("Sem prazo informado"); double h = (t - now).TotalHours; string day = t.Date == now.Date ? Lang.T("hoje") : t.Date == now.Date.AddDays(1) ? Lang.T("amanhã") : t.ToString(Lang.F(g.Key ? "d 'de' MMM" : "d 'de' MMMM"), Lang.Culture).TrimEnd('.'); return (h < 48 ? Lang.T("Só até ") : Lang.En ? "Until " : Lang.T("Até ")) + day + (g.Official ? Lang.T(" às ") + (Lang.En ? Clock.Hour(t) : t.ToString(t.Minute == 0 ? "H'h'" : "H'h'mm", CultureInfo.InvariantCulture)) : "");
         }
         /// The answer of the conversation.
         public static string Answer(DateTime now) { Gifts g = Read(Drawer.Folder); return Say(g.Old(now) ? Fresh(Drawer.Folder, now) : g, now); }
