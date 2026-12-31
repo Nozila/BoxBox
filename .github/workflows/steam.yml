@@ -17,7 +17,7 @@ jobs:
       - name: Abrir, entrar e fechar, muitas vezes
         shell: powershell
         run: |
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','entrada.txt',14 -PassThru -Wait; if (Test-Path entrada.txt) { Get-Content entrada.txt -Encoding UTF8 } else { 'FALHA caiu sem escrever o relatorio' }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','entrada.txt',21 -PassThru -Wait; if (Test-Path entrada.txt) { Get-Content entrada.txt -Encoding UTF8 } else { 'FALHA caiu sem escrever o relatorio' }
           "saiu com $($p.ExitCode)"; if ($p.ExitCode -or -not (Test-Path entrada.txt)) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime' } -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 1 }
       - name: A mesma prova com o código de antes, que deve cair
         if: always()
@@ -25,7 +25,7 @@ jobs:
         run: |
           # A janela se fechando de dentro do retorno do navegador, como na 5.0.4. Só informa: mostra que a prova de cima enxerga o defeito.
           $f = 'src\Vestry.cs'; $t = [IO.File]::ReadAllText($f); $n = $t.Replace('Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { if (!ended) Close(); }));', 'Close();').Replace('Closing += delegate { Unseat_(); };', ''); if ($n -eq $t) { 'o trecho mudou de lugar'; exit 0 }; [IO.File]::WriteAllText($f, $n); .\build.ps1
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','antes.txt',14 -PassThru -Wait; if (Test-Path antes.txt) { Get-Content antes.txt -Encoding UTF8 } else { 'caiu sem escrever o relatorio' }; "com o código de antes saiu com $($p.ExitCode)"
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','antes.txt',21 -PassThru -Wait; if (Test-Path antes.txt) { Get-Content antes.txt -Encoding UTF8 } else { 'caiu sem escrever o relatorio' }; "com o código de antes saiu com $($p.ExitCode)"
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 1 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 0
   testes:
     runs-on: windows-latest
