@@ -28,7 +28,7 @@ namespace BoxBox
         /// The three faces that are seen of a box: the left one, the one in front and the one on top.
         void Box(DrawingContext d, double x0, double x1, double y0, double y1, double z0, double z1, double round, Brush side, Brush front, Brush over)
         {
-            d.DrawGeometry(side, null, Plate(V(x0, y0, z0), V(0, y1 - y0, 0), V(0, 0, z1 - z0), Math.Min(.06, round))); d.DrawGeometry(front, null, Plate(V(x0, y1, z0), V(x1 - x0, 0, 0), V(0, 0, z1 - z0), Math.Min(.06, round))); d.DrawGeometry(over, rim, Plate(V(x0, y0, z1), V(x1 - x0, 0, 0), V(0, y1 - y0, 0), round));
+            d.DrawGeometry(side, null, Plate(V(x0, y0, z0), V(0, y1 - y0, 0), V(0, 0, z1 - z0), Math.Min(.06, round))); d.DrawGeometry(front, null, Plate(V(x0, y1, z0), V(x1 - x0, 0, 0), V(0, 0, z1 - z0), Math.Min(.06, round))); d.DrawGeometry(front, null, Plate(V(x0, y0, z1), V(x1 - x0, 0, 0), V(0, y1 - y0, 0), Math.Min(.06, round))); /* nothing is seen through the corners */ d.DrawGeometry(over, rim, Plate(V(x0, y0, z1), V(x1 - x0, 0, 0), V(0, y1 - y0, 0), round));
         }
         void Ring(DrawingContext d, Vector3 o, Vector3 u, Vector3 v, double r, Brush fill, Pen edge) { Point[] p = new Point[40]; for (int i = 0; i < 40; i++) { double a = i * Math.PI / 20; Vector3 q = o + u * (Math.Cos(a) * r) + v * (Math.Sin(a) * r); p[i] = See(q.X, q.Y, q.Z); } d.DrawGeometry(fill, edge, Shape(p)); }
         void Glow(DrawingContext d, double x, double y, double wide, double high, Color c) { Point p = See(x, y, 0); RadialGradientBrush b = new RadialGradientBrush(); b.GradientStops.Add(new GradientStop(Thin(c, .34), 0)); b.GradientStops.Add(new GradientStop(Thin(c, .12), .5)); b.GradientStops.Add(new GradientStop(Thin(c, 0), 1)); b.Freeze(); d.DrawEllipse(b, null, p, wide * k, high * k); }
@@ -41,7 +41,7 @@ namespace BoxBox
         void Notebook(DrawingContext d, Color[] l)
         {
             for (int i = 0; i < 3; i++) Glow(d, -5 + i * 5, 5.4, 5.5, 1.6, l[i]); const double lean = 17 * Math.PI / 180, high = 9.6; Vector3 up = V(0, -Math.Sin(lean), Math.Cos(lean)); Func<double, double, double, Vector3> on = delegate(double x, double t, double f) { return V(x, -5.1 + f, .5) + up * t; };
-            d.DrawGeometry(sideB, null, Plate(on(-8, 0, -.3), V(0, .3, 0), up * high, .05)); d.DrawGeometry(topB, null, Plate(on(-8, high, -.3), V(16, 0, 0), V(0, .3, 0), .05)); d.DrawGeometry(bedB, rim, Plate(on(-8, 0, 0), V(16, 0, 0), up * high, .5)); Picture(d, on(-7.6, .75, .01), V(15.2, 0, 0), up * 8.4);
+            d.DrawGeometry(topB, null, Plate(on(-8, 0, -.3), V(16, 0, 0), up * high, .5)); d.DrawGeometry(bedB, rim, Plate(on(-8, 0, 0), V(16, 0, 0), up * high, .5)); Picture(d, on(-7.6, .75, .01), V(15.2, 0, 0), up * 8.4);
             Box(d, -8, 8, -5.4, 5.6, 0, .55, .55, sideB, frontB, topB); d.DrawGeometry(bedB, null, Plate(V(-7.3, -4.4, .551), V(14.6, 0, 0), V(0, 5.6, 0), .25)); Keys(d, l, -7.2, 7.2, -4.3, 1.1, .551, 0, 18); d.DrawGeometry(boardB, rim, Plate(V(-3.1, 1.75, .551), V(5.2, 0, 0), V(0, 3.2, 0), .25));
         }
         /// What is on the screen: only a light, with nothing that could be taken for a real picture.
