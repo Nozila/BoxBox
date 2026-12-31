@@ -8,12 +8,14 @@ namespace BoxBox
     /// What the person chose for one of the things that follow the light. The same red is not the same in two different lamps, so each one can be brought closer to the others.
     public sealed class LampTaste
     {
-        public bool On { get; set; } public int Light { get; set; } /* percent */ public int Warm { get; set; } // -40 colder to 40 warmer
+        public bool On { get; set; } public int Light { get; set; } /* percent */ public int Warm { get; set; } /* -40 colder to 40 warmer */ public string Color { get; set; } // a colour of its own; empty: the one of the desk
         public LampTaste() { On = true; Light = 100; }
-        public void Repair() { Light = Math.Max(20, Math.Min(100, Light)); Warm = Math.Max(-40, Math.Min(40, Warm)); }
+        public void Repair() { Light = Math.Max(20, Math.Min(100, Light)); Warm = Math.Max(-40, Math.Min(40, Warm)); Rgb c; if (!Rgb.TryHex(Color ?? "", out c)) Color = null; }
         internal LampTaste Copy() { return (LampTaste)MemberwiseClone(); }
         internal Rgb Fit(Rgb c) { double k = Light / 100.0; return new Rgb(c.R * k * (Warm < 0 ? 1 + Warm / 100.0 : 1), c.G * k, c.B * k * (Warm > 0 ? 1 - Warm / 100.0 : 1)); }
         internal Rgb[] Fit(Rgb[] f) { Rgb[] n = new Rgb[f.Length]; for (int i = 0; i < f.Length; i++) n[i] = Fit(f[i]); return n; }
+        /// What it shows when the desk has these colours. Its own colour goes out together with the light of the desk.
+        internal Rgb[] Dress(Rgb[] f) { Rgb own; if (!Rgb.TryHex(Color ?? "", out own)) return Fit(f); Rgb[] n = new Rgb[f.Length]; bool lit = Array.Exists(f, delegate(Rgb c) { return Lamps.Word(c) != 0; }); for (int i = 0; i < n.Length; i++) n[i] = lit ? Fit(own) : new Rgb(); return n; }
         internal static void Repair(Dictionary<string, LampTaste> all) { foreach (string k in new List<string>(all.Keys)) if (all[k] == null || k.Length > 80 || all.Count > 40) all.Remove(k); else all[k].Repair(); }
     }
     /// One of them, for the window.

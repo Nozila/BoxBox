@@ -47,6 +47,14 @@ impl Engine {
         good.then(|| Engine { port, key: key.to_owned(), model: model.to_owned(), sees: false, stop: Stop::default(), games: None })
     }
 
+    pub fn model(&self) -> &str {
+        &self.model
+    }
+
+    pub fn stop(&self) -> Stop {
+        self.stop.clone()
+    }
+
     /// Does not go on waiting for an answer after this is pressed.
     pub fn until(self, stop: &Stop) -> Engine {
         Engine { stop: stop.clone(), ..self }
@@ -383,13 +391,13 @@ mod tests {
     /// A game that is open is not disturbed, and one that opens cuts what was being asked.
     #[test]
     fn a_game_comes_first() {
-        let e = Engine::new(1, "", "").expect("an engine").leaving(Games::new(|| true));
+        let e = Engine::new(1, "", "").expect("an engine").leaving(Games::new(|| Some(String::new())));
         assert_eq!((e.write("a", "b"), e.yields().as_deref()), (Err(fault(PLAYING)), Some(PLAYING)));
         let door = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a door");
         let (from, mut looks) = (Instant::now(), 0);
         let opens = Games::new(move || {
             looks += 1;
-            looks > 1
+            (looks > 1).then(String::new)
         });
         let e = Engine::new(door.local_addr().expect("an address").port(), "", "").expect("an engine").leaving(opens);
         assert_eq!(e.yields(), None);

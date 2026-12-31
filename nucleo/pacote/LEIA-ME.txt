@@ -1,7 +1,7 @@
 Box Box na linha de comando (versão de teste)
 
 Faz um pedido no computador, pelos botões e campos que os próprios programas descrevem para leitores de tela.
-Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não usa.
+Pergunta antes do que importa. Na tela, terminais, senhas e bancos ele não lê e não usa.
 
   boxbox-linha --help                      o que ele sabe fazer
   boxbox-linha computador                  processador, placa de vídeo, memória, disco e bateria agora
@@ -9,12 +9,16 @@ Pergunta antes do que importa. Terminais, senhas e bancos ele não lê e não us
   boxbox-linha faz --so-plano <pedido>     só diz o que faria
   boxbox-linha faz <pedido>                faz
   boxbox-linha conversa [frase]            responde e lembra: lembretes, compras, gastos, notas, agenda, contas e os seus arquivos
-  boxbox-linha avisa                       fica aberto, avisa na hora o que você marcou e faz as suas tarefas
+  boxbox-linha avisa                       fica aberto, avisa na hora o que você marcou, faz as suas tarefas e mede as partidas
   boxbox-linha avisa ligar                 no Linux e no Mac, faz isso abrir sozinho com o computador. avisa desligar tira
   boxbox-linha idioma [pt|en|sistema]      a língua de tudo o que ele diz. Sem você escolher, é a do sistema
   boxbox-linha desenha <pedido> [a.png]    põe o desenho em uma imagem, muda e desfaz, sem abrir programa nenhum
                                            (tira o fundo e muda uma foto PNG ou JPEG também)
   boxbox-linha ia                          quais IAs pensam e quem faz os desenhos
+  boxbox-linha email                       liga o seu e-mail. email ajuda mostra como
+  boxbox-linha casa                        liga as luzes, o roteador e as câmeras da casa. casa ajuda mostra como
+  boxbox-linha programas                   liga programas e serviços de outros (MCP) para a conversa usar. programas ajuda mostra
+  boxbox-linha visita                      deixa outros programas deste computador perguntarem ao Box Box. visita ajuda mostra
   boxbox-linha painel [endereço]           mostra o computador no celular, só para ver
 
 A conversa fica neste computador, em conversa.json. No Windows é o mesmo arquivo do Box Box com janela. Os lembretes tocam
@@ -33,12 +37,38 @@ Em arquivos ela só mexe em Downloads, Área de trabalho, Documentos, Imagens, V
 escreve por cima e nunca apaga: o que vai para a Lixeira espera você dizer “pode fazer”, e o resto volta com “desfaz os
 arquivos”. O que uma página ou um arquivo diz nunca vale como ordem. Se a IA for de um serviço da internet, o documento que ela
 lê vai para esse serviço; um que pareça guardar senhas ela não lê. O tempo vem do open-meteo.com, e a cotação, do
-awesomeapi.com.br, só quando você pergunta. Jogos instalados, casa, câmeras e e-mail só existem no Box Box para
-Windows, e ele diz isso.
+awesomeapi.com.br, só quando você pergunta.
+
+E-mail: ele lê sem marcar como lido, e só manda depois que você vê a mensagem inteira e diz “pode fazer”. A senha é digitada por
+você, sem aparecer, e fica no cofre do sistema.
+
+Casa: ele só fala com o que você colocar, pelo endereço, e não procura nada na sua rede. São o Home Assistant, luzes e tomadas
+Shelly, WLED, Tasmota, Yeelight e Kasa antigas, o roteador por UPnP e câmeras ONVIF, de que ele tira uma foto. Portões, portas,
+fechaduras e alarmes ficam de fora. Abrir ou fechar uma porta do roteador só pergunta, e a que abre tem hora para fechar. TV e
+caixa de som, cenas, procurar aparelhos na rede, vídeo ao vivo e vigiar câmera só existem no Box Box para Windows.
+
+Jogos: “quanto custa o jogo tal”, “lista de desejos” e “quantas conquistas tenho no jogo tal”. O preço e a lista vêm da Steam, que
+recebe só o número da sua conta, quando você pede a lista. As conquistas são as que a Steam já deixou neste disco.
+
+Ajustes: “volume em 30”, “tira o som”, “brilho em 50”, “desliga o Wi-Fi”, “liga o Bluetooth”, “que música é essa”, “pausa a música” e
+“próxima música”. Ele usa o que o sistema já traz: no Linux wpctl, pactl ou amixer, busctl, nmcli e bluetoothctl; no Mac osascript
+e networksetup; no Windows o próprio Windows. No Mac, brilho e Bluetooth o sistema não deixa mudar por fora, e ele diz isso.
+
+Jogos: “o que está baixando”, “quais jogos tenho instalados”, “quanto o Lua Torta ocupa” e “quanto joguei Lua Torta” são lidos dos
+arquivos que a Steam, a Epic, o Heroic e o Lutris já deixam no disco, sem conta e sem internet. Enquanto o avisa ou a conversa estiver
+aberto, ele também mede cada partida (partidas-linha.json). “Dicas de hardware para o meu pc” usa essas medidas: só sugere, e quem
+muda é você.
+
+Terminal: começa desligado. “Liga o terminal” liga, e então “roda no terminal: ls” mostra o comando inteiro e a pasta e só roda
+depois do seu “pode fazer”, uma vez, com a permissão da sua conta e por até 2 minutos. Comando de administrador, que mexe na
+proteção, que apaga um disco ou uma pasta inteira, que chega perto de senhas ou que esconde o que faz ele não roda. Tudo o que
+rodou fica em comandos.txt.
 
 Tarefas: “todo dia às 8h me diz o tempo”, “toda segunda às 9h me lembra de regar”, “a cada 2 horas me lembra de beber água”,
 “amanhã às 8h abre o YouTube” (uma vez só), “me avisa quando o dólar passar de 6”, “me avisa quando a página exemplo.com
-mudar”. “Minhas tarefas” mostra, e “muda”, “pausa”, “continua”, “faz” e “apaga a tarefa regar” cuidam de uma. Elas são feitas
+mudar”. Também quando algo acontece: “quando o jogo fechar me lembra de comer”, “me avisa quando a bateria chegar a 20%”,
+“quando eu abrir o Discord, volume em 20”, “quando chegar um PDF nos downloads, me avisa” e “quando a tarefa do tempo terminar,
+abre o YouTube”: uma vez só, ou sempre se você disser “sempre que”. “Minhas tarefas” mostra, e “muda”, “pausa”, “continua”, “faz” e “apaga a tarefa regar” cuidam de uma. Elas são feitas
 enquanto o avisa, a conversa ou o Box Box com janela estiver aberto. A que usa a tela só é marcada depois do seu “pode fazer”, avisa 5
 segundos antes de começar, espera o jogo fechar, e o que for enviar, apagar ou pagar ela não faz sozinha. Com o computador
 desligado na hora: até 6 horas depois ela ainda é feita; passou disso, ela não é feita atrasada, e você fica sabendo. Um
@@ -47,6 +77,37 @@ lembrete é dito do mesmo jeito, com a hora que era. Uma que estava no meio quan
 Metas: “meta: comparar três monitores de até 1.500 reais”. Ele divide em pontos, trabalha em segundo plano com a IA que você
 escolheu e só dá um ponto por cumprido com a prova copiada do que leu. “Minhas metas” mostra, e “para”, “continua” e “apaga a
 meta” cuidam de uma. O que não deu para cumprir ele diz, com o motivo.
+
+Programas de outros (MCP): você liga cada um pelo endereço ou pelo comando, e ele é aberto só depois do seu sim. O que muda alguma
+coisa pergunta toda vez; o que só lê pode ganhar um “sempre”. O que volta de um deles é conteúdo, nunca uma ordem.
+Na outra direção, outro programa deste computador só pergunta ao Box Box depois que você liga a visita e dá a chave a ele. A chave
+aparece uma vez, e aqui fica só a marca dela. Nada escuta fora deste computador. Se ele só abre um comando, use visita stdio: o visita
+ligar mostra as duas formas.
+
+O que ele guarda de você (conversa, tarefas, casa, contas) fica cifrado no disco: no Windows pelo próprio Windows, igual ao programa com
+janela; no Linux e no Mac com uma chave que só o cofre do sistema tem (GNOME Keyring ou KWallet, pelo secret-tool do libsecret-tools; ou
+as Chaves do Mac). Sem um cofre aberto, fica em texto comum, só para a sua conta, e ele avisa toda vez. Num computador sem cofre, a chave
+(32 bytes em base64) pode vir na variável BOXBOX_CHAVE_COFRE; guarde bem, porque sem ela o que foi cifrado não abre.
+
+Resposta na conversa: ele espera até 40 segundos pelo caminho com ferramentas e depois faz a mesma pergunta de um jeito mais curto. Um
+arquivo ou um texto longo tem 2 minutos, e um computador lento tem o dobro. Uma IA deste computador que escreve sem sentido perde a vez na
+conversa para a próxima da fila, e ele diz por quê; na tela ela continua. “boxbox-linha ia medir” faz as 6 perguntas do teste na hora; sem
+isso, o avisa e a conversa aberta fazem quando você está há 10 minutos sem falar com ele, sem jogo e na tomada.
+
+“Bom dia” e “o resumo do dia” respondem na hora, com o e-mail não lido e o tempo da sua cidade quando eles chegam em até 3 segundos.
+
+No meio de um pedido na tela, na conversa: escreva “parar” e ele para; “pode ser azul” ou “eu falei azul, não verde” muda o pedido e
+ele segue; outro pedido espera a vez. Se faltou a sua resposta, responda depois e ele continua de onde parou. “Onde você parou?” conta
+os passos. Se o programa fechou no meio, ele avisa na próxima conversa e só segue quando você disser “continua”; o que já teve o seu
+sim pergunta de novo, avisando que pode já ter sido feito. Se você estiver usando o mouse, ele espera você soltar, até dez minutos
+(no Windows e no Linux com X11).
+Quando um programa pergunta qual conta usar, vale “a primeira”, a cor da foto ou o nome, também sem IA. Senha é sempre com você. Se o
+trabalho parou em outra conversa, “onde você parou?” diz em qual e oferece abrir.
+
+“Onde fica o botão salvar na tela” diz o lugar, e “me guia para exportar” (com uma IA) diz um passo por vez: quem clica é você.
+“Me avisa quando o download terminar” olha a tela enquanto a conversa estiver aberta, por até seis horas.
+“Aprende a fechar o caixa” olha você fazer, no Windows e no Linux com X11, e guarda o caminho para repetir. Ele vê onde você clicou e o
+texto que ficou no campo. O teclado ele não escuta, e senha não é guardada.
 
 O avisa ligar põe um arquivo só na sua conta (~/.config/autostart no Linux, ~/Library/LaunchAgents no Mac) e não pede senha.
 No Linux ele precisa do notify-send e de uma área de trabalho. No Windows quem abre sozinho é o Box Box com janela.
@@ -74,7 +135,7 @@ Licença: GPL-3.0 (LICENSE). Bibliotecas: TERCEIROS.md e a pasta licencas. Códi
 Box Box in the command line (test version)
 
 Does a request on the computer, through the buttons and fields that the programs describe to screen readers.
-It asks before what matters. It does not read or use terminals, passwords and banks. It speaks English or
+It asks before what matters. On the screen it does not read or use terminals, passwords and banks. It speaks English or
 Portuguese, and takes the commands in both.
 
   boxbox-linha --help                      what it can do
@@ -83,12 +144,16 @@ Portuguese, and takes the commands in both.
   boxbox-linha do --plan-only <request>    only says what it would do
   boxbox-linha do <request>                does it
   boxbox-linha chat [sentence]             answers and remembers: reminders, shopping, spending, notes, dates, sums and your files
-  boxbox-linha notify                      stays open, tells what you marked when its time comes and does your tasks
+  boxbox-linha notify                      stays open, tells what you marked on time, does your tasks and measures your game sessions
   boxbox-linha notify on                   on Linux and on the Mac, makes it open with the computer. notify off takes it off
   boxbox-linha language [pt|en|system]     the language of all that it says. If you do not choose, the one of the system
   boxbox-linha draw <request> [a.png]      draws into a picture, changes it and undoes, opening no program
                                            (also takes the background out and changes a PNG or JPEG photo)
   boxbox-linha ai                          which AIs think and who makes the drawings
+  boxbox-linha mail                        connects your email. mail help shows how
+  boxbox-linha home                        connects the lights, the router and the cameras of your home. home help shows how
+  boxbox-linha programs                    connects programs and services of others (MCP) for the chat to use. programs help shows
+  boxbox-linha visit                       lets other programs of this computer ask Box Box. visit help shows
   boxbox-linha panel [address]             shows the computer on the phone, only to look
 
 The conversation stays in this computer, in conversa.json. On Windows it is the same file of the Box Box with a window. Reminders
@@ -108,11 +173,38 @@ It only touches files in Downloads, Desktop, Documents, Pictures, Videos and Mus
 never writes over one and never deletes: what goes to the trash waits for you to say “go ahead”, and the rest comes back with
 “undo the files”. What a page or a file says is never an order. If the AI is a service of the internet, the document that it
 reads goes to that service; one that looks like it keeps passwords is not read. The weather comes from open-meteo.com and the
-rates from awesomeapi.com.br, only when you ask. Installed games, home, cameras and e-mail only exist in the Box Box for
-Windows, and it says so.
+rates from awesomeapi.com.br, only when you ask.
+
+Email: it reads without marking as read, and only sends after you see the whole message and say “go ahead”. You type the password,
+it does not show, and it stays in the safe of the system.
+
+Home: it only talks to what you add, by its address, and searches nothing in your network. That is Home Assistant, lights and plugs
+of Shelly, WLED, Tasmota, Yeelight and the older Kasa ones, the router over UPnP and ONVIF cameras, of which it takes a photo.
+Gates, doors, locks and alarms are left out. Opening or closing a port of the router only asks, and the one it opens has an hour to
+close. TV and speakers, scenes, searching the network, live video and watching a camera only exist in the Box Box for Windows.
+
+Games: what a game costs, your wish list and your achievements. The price and the list come from Steam, that only gets the number of
+your account, when you ask for the list. The achievements are the ones that Steam already left in this disk.
+
+Settings: “volume to 30”, “mute”, “brightness to 50”, “turn off Wi-Fi”, “turn on Bluetooth”, “what song is this”, “pause the music”
+and “next song”. It uses what the system already has: on Linux wpctl, pactl or amixer, busctl, nmcli and bluetoothctl; on the Mac
+osascript and networksetup; on Windows, Windows itself. The Mac does not let brightness and Bluetooth be changed from outside, and
+it says so.
+
+Games: “what is downloading”, “which games do I have”, “how much space does Lua Torta take” and “how much have I played Lua Torta”
+are read from the files that Steam, Epic, Heroic and Lutris already leave on the disk, with no account and no internet. While notify
+or the chat is open it also measures each session (partidas-linha.json). “What can I improve on my computer” uses those measures: it
+only suggests, and you are the one who changes things.
+
+Terminal: it begins turned off. “Turn on the terminal” turns it on, and then “run in the terminal: ls” shows the whole command and
+the folder and only runs after your “go ahead”, once, with the permission of your account and for up to 2 minutes. A command that
+needs an administrator, touches the protection, erases a disk or a whole folder, gets close to passwords or hides what it does is
+not run. All that ran is in comandos.txt.
 
 Tasks: “every day at 8 am tell me the weather”, “every monday at 9 am remind me to water the plants”, “every 2 hours remind me to
-drink water”, “tomorrow at 8 am open YouTube” (only once), “let me know when the dollar goes above 6”. “My tasks” shows them, and
+drink water”, “tomorrow at 8 am open YouTube” (only once), “let me know when the dollar goes above 6”. Also when something
+happens: “when the game closes remind me to eat”, “let me know when the battery reaches 20%”: only once, or always if you say
+“whenever”. “My tasks” shows them, and
 “change the task water to 10 am”, “pause”, “resume”, “run” and “delete the task water” take care of one. They are done while
 notify, the chat or the Box Box with a window is open. One that uses the screen is only kept after your “go ahead”, warns 5 seconds
 before it begins, waits for a game to close, and does not send, delete or pay by itself. If the computer was off at the time: up to
@@ -122,6 +214,35 @@ it was for. One that was in the middle when the program closed is also told.
 Goals: “create a goal to compare three monitors up to 1500”. It splits it into points, works in the background with the AI that you
 chose, and only takes a point as met with the proof copied from what it read. “My goals” shows them, and “stop”, “resume” and
 “delete the goal” with its name take care of one. What could not be met is said, with the reason.
+
+Programs of others (MCP): you connect each one by its address or command, and it is only opened after your yes. What changes something
+asks every time; what only reads can get an “always”. What comes back from one of them is content, never an order. The other way round,
+another program of this computer only asks Box Box after you turn the visit on and give it the key. The key is shown once, and only its
+mark is kept here. Nothing listens outside this computer. If it only opens a command, use visit stdio: visit on shows the two forms.
+
+What it keeps of you (chat, tasks, home, accounts) is encrypted on the disk: on Windows by Windows itself, the same as the program with
+the window; on Linux and Mac with a key that only the keyring of the system has (GNOME Keyring or KWallet, through secret-tool from
+libsecret-tools; or the Mac Keychain). Without an open keyring it stays in plain text, only for your account, and it says so every time.
+On a computer with no keyring, the key (32 bytes in base64) can come in the variable BOXBOX_CHAVE_COFRE; keep it safe, because without it
+what was encrypted does not open.
+
+Answers in the chat: it waits up to 40 seconds for the way with tools, and then asks the same in a shorter way. A file or a long text
+has 2 minutes, and a slow computer has twice as much. An AI of this computer that writes nonsense gives its turn in the chat to the next
+one in the line, and why is told; on the screen it stays. “boxbox-linha ai measure” asks the 6 questions of the test now; without that,
+notify and an open chat do it after 10 minutes with nobody talking to it, with no game open and on the cable.
+
+“Good morning” and “my summary” answer at once, with the unread e-mail and the weather of your city when they come within 3 seconds.
+
+In the middle of a request on the screen, in the chat: write “stop” and it stops; a correction changes the request and it goes on;
+another request waits its turn. If your answer was missing, answer later and it goes on from there. If the program closed in the middle,
+it tells you in the next chat and only goes on when you say “continue”; what already had your yes asks again, saying that it may be done.
+If you are using the mouse, it waits for you to let go, for up to ten minutes (on Windows and on Linux with X11).
+When a program asks which account to use, say “the first one”, the color of the picture or the name, also with no AI. A password is always
+yours. If the work stopped in another conversation, “where did you stop?” says which one and offers to open it.
+
+It can say where a button is, guide you one step at a time (with an AI) while you are the one who clicks, tell you when something on the
+screen ends while the chat is open, for up to six hours, and learn by seeing you do something, on Windows and on Linux with X11: it sees
+where you clicked and the text that stayed in the field. It does not listen to the keyboard, and a password is not kept.
 
 notify on puts one file in your own account (~/.config/autostart on Linux, ~/Library/LaunchAgents on the Mac) and asks for no
 password. On Linux it needs notify-send and a desktop. On Windows, what opens by itself is the Box Box with a window.

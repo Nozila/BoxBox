@@ -17,13 +17,18 @@ mod picture;
 #[path = "desk/shell.rs"]
 mod shell;
 #[cfg(windows)]
+#[path = "desk/sound.rs"]
+mod sound;
+#[cfg(windows)]
 #[path = "desk/tree.rs"]
 mod tree;
 #[cfg(windows)]
 #[path = "desk/windows.rs"]
 mod windows;
 #[cfg(windows)]
-pub use windows::Desk;
+pub use sound::{loud, Sound};
+#[cfg(windows)]
+pub use windows::{running, Desk};
 #[cfg(any(windows, test))]
 mod kept;
 

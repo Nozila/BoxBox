@@ -15,28 +15,52 @@ namespace BoxBox
         /// A question and what was answered, which is what somebody remembers of a conversation.
         public sealed class Exchange { public DateTime At; public string Mine = "", Reply = ""; }
 
-        /// Puts the lines that fell off the conversation in the file. Past 24 MB, years of talk, the older half goes.
+        /// Puts the lines that fell off the conversation in the file. Past 24 MB, years of talk, the older half goes. What is written is closed by Windows, a piece in each line, so that the file can grow without being opened whole.
         /// False when the disk did not take them: then they stay in the conversation, and are not lost. The ones already there, from a time when only the conversation could not be written, do not go twice.
         public static bool Add(string folder, List<Line> lines)
         {
-            if (lines.Count == 0) return true; string f = Path.Combine(folder, Name); try
+            if (lines.Count == 0) return true; string f = Path.Combine(folder, Name); using (Store.Held(f)) try
             {
-                string end = End(f); JavaScriptSerializer j = Store.Js(); StringBuilder b = new StringBuilder(); foreach (Line l in lines) { string s = j.Serialize(l) + "\n"; if (end.IndexOf(s, StringComparison.Ordinal) < 0) b.Append(s); } if (b.Length == 0) return true; if (end != "" && !end.EndsWith("\n")) b.Insert(0, "\n"); /* the last time was cut in the middle: only that line is lost */
-                if (File.Exists(f) && new FileInfo(f).Length > Most) { string[] all = File.ReadAllLines(f); Store.Put(f, Lines(new List<string>(all).GetRange(all.Length / 2, all.Length - all.Length / 2)), false); } byte[] n = Encoding.UTF8.GetBytes(b.ToString()); using (FileStream o = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read)) { long was = o.Length; try { o.Write(n, 0, n.Length); o.Flush(true); } catch (IOException) { o.SetLength(was); throw; } } return true; /* it is on the disk before it leaves the conversation */
+                int small; bool torn; HashSet<string> there = End(f, out small, out torn); JavaScriptSerializer j = Store.Js(); List<string> fresh = new List<string>(); foreach (Line l in lines) if (!there.Contains(Key(l))) fresh.Add(j.Serialize(l)); if (fresh.Count == 0) return true;
+                if (File.Exists(f) && new FileInfo(f).Length > Most) { List<string> all = Open(f, true); Store.Put(f, Lines(all.GetRange(all.Count / 2, all.Count - all.Count / 2)), false); torn = false; } else if (small >= Loose) { Store.Put(f, Lines(Open(f, true)), false); torn = false; } byte[] n = Lines(fresh); if (torn) { byte[] cut = new byte[n.Length + 1]; cut[0] = 10; Buffer.BlockCopy(n, 0, cut, 1, n.Length); n = cut; } /* the last time was cut in the middle: only that line is lost */
+                using (FileStream o = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read)) { long was = o.Length; try { o.Write(n, 0, n.Length); o.Flush(true); } catch (IOException) { o.SetLength(was); throw; } } return true; /* it is on the disk before it leaves the conversation */
             } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
         }
-        static byte[] Lines(List<string> l) { return Encoding.UTF8.GetBytes(l.Count == 0 ? "" : string.Join("\n", l.ToArray()) + "\n"); }
-        /// The last piece of the file, enough to know what the last time left there.
-        static string End(string f) { if (!File.Exists(f)) return ""; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { s.Seek(-Math.Min(s.Length, 262144), SeekOrigin.End); using (StreamReader r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd(); } }
+        const int Loose = 150 /* small pieces at the end before they become a few large ones */, Piece = 65536; 
+        /// The lines as they go to the disk: closed, many in each piece. One that did not open here goes back exactly as it was.
+        static byte[] Lines(List<string> l)
+        {
+            StringBuilder all = new StringBuilder(), now = new StringBuilder(); Action close = delegate { if (now.Length > 0) all.Append(Crypt.Row(now.ToString())).Append('\n'); now.Length = 0; }; foreach (string s in l) { if (Crypt.IsRow(s)) { close(); all.Append(s).Append('\n'); continue; } if (now.Length > 0) now.Append('\n'); now.Append(s); if (now.Length > Piece) close(); } close(); return Encoding.ASCII.GetBytes(all.ToString());
+        }
+        /// Every line, open. keep: the pieces that do not open here come too, closed, for who is going to write the file again.
+        static List<string> Open(string f, bool keep) { List<string> l = new List<string>(); foreach (string s in File.ReadLines(f)) { string[] x = Crypt.Unrow(s); if (x != null) l.AddRange(x); else if (keep) l.Add(s); } return l; }
+        /// What makes two lines the same one. Never the text that .NET writes: the order of the properties in it changes while the program is open, when the memory is tidied up, and a line already there looked new and went twice.
+        internal static string Key(Line l) { return string.Join("\0", new string[] { l.Mine ? "1" : "0", l.Out ? "1" : "0", l.Text ?? "\u0001", l.Time ?? "\u0001", l.Topic ?? "\u0001", l.Steps ?? "\u0001", l.By ?? "\u0001", l.With == null ? "\u0001" : string.Join("\u0002", l.With.ToArray()) }); }
+        /// The last piece of the file, enough to know what the last time left there. small: how many closed pieces are in it; torn: it does not end where a line ends.
+        static HashSet<string> End(string f, out int small, out bool torn)
+        {
+            small = 0; torn = false; HashSet<string> had = new HashSet<string>(); if (!File.Exists(f)) return had; string tail; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { s.Seek(-Math.Min(s.Length, 262144), SeekOrigin.End); using (StreamReader r = new StreamReader(s, Encoding.UTF8)) tail = r.ReadToEnd(); }
+            torn = tail != "" && !tail.EndsWith("\n"); JavaScriptSerializer j = Store.Js(); foreach (string s in tail.Split('\n')) { if (Crypt.IsRow(s)) small++; string[] x = Crypt.Unrow(s.TrimEnd('\r')); if (x != null) foreach (string y in x) { if (y.Length < 5) continue; try { Line l = j.Deserialize<Line>(y); if (l != null) had.Add(Key(l)); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } return had;
+        }
+        static bool Closed(string f) { using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (StreamReader r = new StreamReader(s, Encoding.UTF8)) for (string x; (x = r.ReadLine()) != null; ) if (x.Length > 0 && !Crypt.IsRow(x)) return false; return true; }
+        /// The file from when it was in plain words, or with lines that an older version added: all of it closed, compared before the old one goes. True when nothing is left to do.
+        internal static bool Settle(string folder)
+        {
+            string f = Path.Combine(folder, Name); if (!File.Exists(f) && !File.Exists(f + Crypt.Old)) return true; using (Store.Held(f)) return Crypt.Settle(f, delegate(byte[] b) { return Lines(Split(b)); }, delegate(byte[] b) { return Encoding.UTF8.GetBytes(string.Join("\n", Split(b).ToArray())); }, Closed);
+        }
+        static List<string> Split(byte[] b) { List<string> l = new List<string>(); foreach (string s in Encoding.UTF8.GetString(b).Split('\n')) { string t = s.TrimEnd('\r'); if (t.Trim('\0', ' ', '\uFEFF') == "") continue; string[] x = Crypt.Unrow(t); if (x != null) l.AddRange(x); else l.Add(t); } return l; }
         public static List<Line> Load(string folder)
         {
-            List<Line> l = new List<Line>(); if (folder == null) return l; string f = Path.Combine(folder, Name); JavaScriptSerializer j = Store.Js(); try { if (File.Exists(f)) foreach (string s in File.ReadLines(f)) { if (s.Length < 5) continue; try { Line x = j.Deserialize<Line>(s); if (x != null && x.Text != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
+            List<Line> l = new List<Line>(); if (folder == null) return l; string f = Path.Combine(folder, Name); JavaScriptSerializer j = Store.Js(); try { if (File.Exists(f)) foreach (string s in Open(f, false)) { if (s.Length < 5) continue; try { Line x = j.Deserialize<Line>(s); if (x != null && x.Text != null) l.Add(x); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } catch (IOException) { } catch (UnauthorizedAccessException) { } return l;
         }
-        public static bool Erase(string folder) { try { List<string> gone = new List<string>(); foreach (Line x in Load(folder)) if (x.Steps != null) gone.Add(x.Steps); File.Delete(Path.Combine(folder, Name)); Journal.Drop(folder, gone); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
+        /// Every line in plain words, for the copy that goes to another computer.
+        internal static string Plain(string folder) { string f = Path.Combine(folder, Name); return File.Exists(f) ? string.Join("\n", Open(f, false).ToArray()) + "\n" : null; }
+        internal static byte[] Shut(string text) { return Lines(Split(Encoding.UTF8.GetBytes(text))); }
+        public static bool Erase(string folder) { try { List<string> gone = new List<string>(); foreach (Line x in Load(folder)) if (x.Steps != null) gone.Add(x.Steps); File.Delete(Path.Combine(folder, Name)); File.Delete(Path.Combine(folder, Name + Crypt.Between)); Journal.Drop(folder, gone); return true; } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; } }
         /// Takes one conversation out of the file.
         public static void Drop(string folder, string topic)
         {
-            string f = Path.Combine(folder, Name); if (topic == BoxBox.Topic.Day || !File.Exists(f)) return; string mark = "\"Topic\":\"" + topic + "\""; try { List<string> keep = new List<string>(); foreach (string s in File.ReadLines(f)) if (s.IndexOf(mark, StringComparison.Ordinal) < 0) keep.Add(s); Store.Put(f, Lines(keep), false); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            string f = Path.Combine(folder, Name); if (topic == BoxBox.Topic.Day || !File.Exists(f)) return; string mark = "\"Topic\":\"" + topic + "\""; using (Store.Held(f)) try { List<string> keep = new List<string>(); foreach (string s in Open(f, true)) if (s.IndexOf(mark, StringComparison.Ordinal) < 0) keep.Add(s); Store.Put(f, Lines(keep), false); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         public static long Size(string folder) { try { FileInfo f = new FileInfo(Path.Combine(folder, Name)); return f.Exists ? f.Length : 0; } catch (IOException) { return 0; } }
 

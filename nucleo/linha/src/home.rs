@@ -1,17 +1,18 @@
 //! What is kept in the folder of the person, and what their system says of itself.
-use crate::store;
-use boxbox_agente::agent::Stop;
-use boxbox_agente::clock::Moment;
+use crate::{chest, store};
+use boxbox_agente::agent::{Mark, Stop};
+use boxbox_agente::clock::{self, Moment};
+use boxbox_agente::deed;
 use boxbox_agente::direct::{self, Shops};
 use boxbox_agente::json::Json;
 use boxbox_agente::routine::{self, Routine};
 use boxbox_agente::twice::covered;
 use boxbox_guarda::text::plain;
-use boxbox_sistema::{place, vault};
+use boxbox_sistema::{place, turn, vault};
 use std::fs::{read, read_to_string, remove_file};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// The file of the ways that worked.
 pub fn file() -> Option<PathBuf> {
@@ -28,7 +29,7 @@ pub fn file() -> Option<PathBuf> {
 
 /// The ways that are there. None when the file is there and could not be read: then it stays as it is.
 pub fn ways(file: &Path) -> Option<Vec<Routine>> {
-    match read_to_string(file) {
+    match store::text(file) {
         Ok(text) => routine::load(&text),
         Err(e) if e.kind() == ErrorKind::NotFound => Some(Vec::new()),
         Err(_) => None,
@@ -37,7 +38,7 @@ pub fn ways(file: &Path) -> Option<Vec<Routine>> {
 
 /// How the sites that were used look for something. None when the file is there and could not be read.
 pub fn shops(ways: &Path) -> Option<Shops> {
-    match read_to_string(ways.with_file_name(direct::FILE)) {
+    match store::text(&ways.with_file_name(direct::FILE)) {
         Ok(text) => direct::load(&text),
         Err(e) if e.kind() == ErrorKind::NotFound => Some(Shops::new()),
         Err(_) => None,
@@ -71,18 +72,72 @@ pub fn try_later(ways: &Path, request: &str, now: Moment, trail: Option<&str>) -
     seal(&file, &Json::Map(all.map(|(n, v)| (n.to_owned(), v)).to_vec()).write())
 }
 
+/// Held while a request is being done, so that whoever finds the file knows whether somebody still is at it.
+const LIVE: &str = "BoxBox.Meio";
+
+/// How far a request is, written before and after each step. If the program closes in the middle, that is what is left.
+pub struct Journal {
+    file: PathBuf,
+    request: String,
+    _mine: turn::Turn,
+}
+
+impl Journal {
+    /// None when another request is being done now: the file is of that one.
+    pub fn begin(ways: &Path, request: &str) -> Option<Journal> {
+        let file = ways.with_file_name(TRIED);
+        std::fs::create_dir_all(file.parent()?).ok()?;
+        let mine = turn::take(LIVE, &file, Duration::ZERO).ok()?;
+        Some(Journal { file, request: covered(request), _mine: mine })
+    }
+
+    pub fn write(&self, m: &Mark) {
+        let texts = |l: &[String]| Json::List(l.iter().cloned().map(Json::Text).collect());
+        let all = [
+            ("Request", Json::Text(self.request.clone())),
+            ("Time", Json::Number(now().seconds() as f64)),
+            ("Trail", Json::Text(deed::trail(m.trail, m.open, m.agreed))),
+            ("Live", Json::Bool(true)),
+            ("Open", m.open.map_or(Json::Null, |s| Json::Text(covered(s)))),
+            ("Did", texts(m.did)),
+        ];
+        // Without it the work goes on the same: only a fall in the middle would not be told.
+        let _ = seal(&self.file, &Json::Map(all.map(|(n, v)| (n.to_owned(), v)).to_vec()).write());
+    }
+}
+
+/// What was left in the middle when the program closed.
+pub struct Cut {
+    pub request: String,
+    pub trail: String,
+    pub did: Vec<String>,
+    pub open: Option<String>,
+}
+
+/// None when nothing was, or somebody is still at it. It is told once.
+pub fn cut(ways: &Path, now: Moment) -> Option<Cut> {
+    let file = ways.with_file_name(TRIED);
+    let j = Json::read(&unseal(&file).ok()?).filter(|j| j.flag("Live") == Some(true))?;
+    let _mine = turn::take(LIVE, &file, Duration::ZERO).ok()?;
+    let at = j.get("Time").and_then(Json::number)?;
+    let c = Cut { request: j.text("Request"), trail: j.text("Trail"), did: j.get("Did").map_or(&[][..], Json::list).iter().filter_map(Json::str).map(str::to_owned).collect(), open: j.get("Open").and_then(Json::str).map(str::to_owned) };
+    try_later(ways, &c.request, Moment::since(at as i64), Some(&c.trail)).ok()?;
+    ((0..48 * 3600).contains(&(now.seconds() - at as i64)) && !c.request.is_empty()).then_some(c)
+}
+
 pub fn keep(file: &Path, ways: &[Routine]) -> std::io::Result<()> {
     write(file, routine::save(ways).as_bytes())
 }
 
 /// What [`seal`] wrote.
 pub fn unseal(file: &Path) -> std::io::Result<String> {
-    String::from_utf8(vault::open(&read(file)?)?).map_err(|_| ErrorKind::InvalidData.into())
+    let b = read(file)?;
+    String::from_utf8(if cfg!(windows) { vault::open(&b)? } else { chest::open(b)? }).map_err(|_| ErrorKind::InvalidData.into())
 }
 
-/// Writes what no other account of this computer may read.
+/// Writes what no other account of this computer may read. As the C# has it on Windows; on the others, as the files of the chest.
 pub fn seal(file: &Path, text: &str) -> std::io::Result<()> {
-    write(file, &vault::close(text.as_bytes())?)
+    write(file, &if cfg!(windows) { vault::close(text.as_bytes())? } else { chest::best(text.as_bytes())? })
 }
 
 /// Without a copy of the one of before: see [`store::put`].
@@ -103,6 +158,7 @@ pub fn now() -> Moment {
     let s = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let asked = || offset(&crate::screen::tool("/bin/date", &["+%z"], &["TZ"], 5, Stop::default().flag()).ok()?);
     let zone = if cfg!(windows) { place::offset() } else { asked() };
+    clock::zone(zone.unwrap_or(0));
     Moment::since(i64::try_from(s).unwrap_or(0) + zone.unwrap_or(0))
 }
 
@@ -157,6 +213,13 @@ fn tongue(folder: &Path) -> Option<bool> {
 /// How the money of the place is written, by the part of the locale that says where: "en_GB.UTF-8" is £.
 pub fn money() -> &'static str {
     sign(&locale("LC_MONETARY"))
+}
+
+/// "br": the country of the person, for the prices of the stores.
+pub fn land() -> String {
+    let l = locale("LC_MONETARY");
+    let place = l.split(['.', '@']).next().and_then(|l| l.split_once('_')).map_or("", |l| l.1).to_ascii_lowercase();
+    if place.len() == 2 && place.bytes().all(|b| b.is_ascii_lowercase()) { place } else { "us".to_owned() }
 }
 
 fn sign(l: &str) -> &'static str {
@@ -218,6 +281,25 @@ mod tests {
         assert_eq!((tried(&ways, "manda oi pro Leo", at), tried(&ways, "manda oi pra Ana", at.plus(901))), (String::new(), String::new()));
         try_later(&ways, "manda oi pra Ana", at, None).and_then(|()| try_later(&ways, "manda oi pra Ana", at, None)).expect("it is gone");
         assert_eq!(tried(&ways, "manda oi pra Ana", at), "");
+        let _ = std::fs::remove_dir_all(ways.parent().expect("a folder"));
+    }
+
+    #[test]
+    fn what_was_cut_is_told_once() {
+        let ways = std::env::temp_dir().join(format!("boxbox-caiu-{}", std::process::id())).join("rotinas.json");
+        let _ = std::fs::remove_dir_all(ways.parent().expect("a folder"));
+        assert!(cut(&ways, now()).is_none());
+        let j = Journal::begin(&ways, "manda oi pra Ana").expect("nobody is at it");
+        let (did, agreed) = (["abri Lua Torta".to_owned()], ["Clicar em “Enviar”?".to_owned()]);
+        j.write(&Mark { trail: "abrir lua torta", did: &did, open: Some("Clicando em Enviar"), agreed: &agreed });
+        // Somebody still is at it, and what it wrote is enough for a next try.
+        let other = ways.clone();
+        assert!(std::thread::spawn(move || Journal::begin(&other, "outro").is_none() && cut(&other, now()).is_none()).join().expect("another one"));
+        drop(j);
+        let c = cut(&ways, now()).expect("it was cut");
+        assert_eq!((c.request.as_str(), c.did.len(), c.open.as_deref()), ("manda oi pra Ana", 1, Some("Clicando em Enviar")));
+        assert!(deed::dangling(&c.trail) && c.trail.ends_with(deed::OPEN), "{}", c.trail);
+        assert_eq!((cut(&ways, now()).is_none(), tried(&ways, "manda oi pra Ana", now())), (true, c.trail));
         let _ = std::fs::remove_dir_all(ways.parent().expect("a folder"));
     }
 

@@ -445,7 +445,7 @@ namespace BoxBox
         internal static bool Listens(bool wanted, bool gone) { return wanted && !gone; }
         int Live()
         {
-            pulse.State = Pulse.Loading; pulse.Call = false; pulse.Fault = 0; Routes.Always = !once; pressed = once; had = pulse.Count; try { games = Shelf.In(folder); falls = Failures.Load(Path.Combine(folder, "falhas.json")); } catch (Exception) { } foreach (BlockingCollection<Action> q in new BlockingCollection<Action>[] { work, aside, titles }) { BlockingCollection<Action> mine = q; Thread t = new Thread(delegate() { foreach (Action a in mine.GetConsumingEnumerable()) try { a(); } catch (AiError) { } catch (Exception e) { Show(Lang.T("Algo deu errado: ") + e.Message); } }); t.IsBackground = true; t.Start(); }
+            pulse.State = Pulse.Loading; pulse.Call = false; pulse.Fault = 0; Routes.Always = !once; pressed = once; had = pulse.Count; try { games = Shelf.In(folder); falls = Failures.Load(Path.Combine(folder, "falhas.json")); } catch (Exception) { } foreach (BlockingCollection<Action> q in new BlockingCollection<Action>[] { work, aside, titles }) { BlockingCollection<Action> mine = q; Thread t = new Thread(delegate() { foreach (Action a in mine.GetConsumingEnumerable()) try { a(); } catch (AiError) { } catch (Exception e) { Show(Lang.T("Algo deu errado: ") + e.Message, true); } }); t.IsBackground = true; t.Start(); }
             if (once) lock (listener) listener.Call(DateTime.Now, 12); int beat = 0; while (!leaving)
             {
                 Thread.Sleep(200); DateTime now = DateTime.Now; Fade(now); Known(); Invited(now); if (++beat % 5 == 1) taken = Senses.Talking(); if (beat % 5 == 0) { gone = !Presence_.Here(); if (gone) pulse.State = Pulse.Off; Look(); if (link.Closing || !Alive(link.Host)) break; } if (beat % 300 == 2) ThreadPool.QueueUserWorkItem(delegate { try { meeting = Agenda.Busy(diary, DateTime.Now); } catch (Exception) { } }); bool ear = (diary.Setup.Ear || once) && Parcel.Ear; string want = diary.Setup.Listen;
@@ -460,7 +460,7 @@ namespace BoxBox
         void Unheard()
         {
             if (pulse.Count != had) { pressed = false; return; } if (weigh == 1) return; if (!rescued) { rescued = true; if (Compare(true)) { pulse.State = Pulse.Thinking; return; } } pressed = false; Hearer h = hearer; int state = pulse.State; if (state == Pulse.Thinking) pulse.State = Pulse.Listening; if (state == Pulse.Barred || state == Pulse.Broken) return; int fault = h == null ? state == Pulse.NoMic ? Audition.Silent : Audition.Opening : h.Trace.Fault; if (fault == Audition.Fine) return;
-            Note(h, fault); Routes r = routes; if (r != null && (fault == Audition.NoWords || fault == Audition.Hiss || fault == Audition.Silent)) { Ways l = Ways.Load(); if (l.Settled(r.Device, !once)) { l.Forget(r.Device); l.Save(); } } /* what was decided does not work any more: the next time it is measured again */ pulse.Fault = fault; Show(Audition.Say(fault));
+            Note(h, fault); Routes r = routes; if (r != null && (fault == Audition.NoWords || fault == Audition.Hiss || fault == Audition.Silent)) { Ways l = Ways.Load(); if (l.Settled(r.Device, !once)) { l.Forget(r.Device); l.Save(); } } /* what was decided does not work any more: the next time it is measured again */ pulse.Fault = fault; Show(Audition.Say(fault), true);
         }
         /// The same sentence by every way. rescue: nothing was understood, and the words of another way are used if they are good.
         bool Compare(bool rescue)
@@ -542,7 +542,7 @@ namespace BoxBox
         /// Says back what it understood and waits. Nothing was done yet.
         void Confirm(string text)
         {
-            string ask = Lang.T("Entendi “") + Spot.Short(text, 120) + Lang.T("”. É isso?"); doubted = text; doubtedAt = DateTime.Now; Show(ask); lock (listener) listener.Call(DateTime.Now, 15); int id = Interlocked.Increment(ref turn); work.Add(delegate { if (Hush || id != turn) return; pulse.State = Pulse.Speaking; talking = true; Speech.Say(ask, diary.Setup); talking = false; pulse.State = Pulse.Listening; doubtedAt = DateTime.Now; lock (listener) if (!listener.Awake(DateTime.Now.AddSeconds(10))) listener.Call(DateTime.Now, 12); });
+            string ask = Lang.T("Entendi “") + Spot.Short(text, 120) + Lang.T("”. É isso?"); doubted = text; doubtedAt = DateTime.Now; Show(ask, Mute_); lock (listener) listener.Call(DateTime.Now, 15); int id = Interlocked.Increment(ref turn); work.Add(delegate { if (Hush || id != turn) return; pulse.State = Pulse.Speaking; talking = true; Speech.Say(ask, diary.Setup); talking = false; pulse.State = Pulse.Listening; doubtedAt = DateTime.Now; lock (listener) if (!listener.Awake(DateTime.Now.AddSeconds(10))) listener.Call(DateTime.Now, 12); });
         }
         /// The last sentences of this person, for what they usually say.
         List<string> Lines() { List<string> l = new List<string>(); List<Line> t = diary.Talk; for (int i = Math.Max(0, t.Count - 600); i < t.Count; i++) if (t[i].Mine && t[i].Text != null) l.Add(t[i].Text); return l; }
@@ -564,8 +564,9 @@ namespace BoxBox
         /// The bar was asked, and is taken or never came: what is going on is told by the balloon instead, and so is an answer that was already given.
         void Unbarred(DateTime now)
         {
-            if (!barred || !Untold || !mind.Refused && (now - sentAt).TotalMilliseconds < Slow) return; barred = false; reminded = now; int s = mind.State; string said = s == Musing.Thinking ? "" : mind.Said, asked = mind.Asked, say = s == Musing.Hearing ? Lang.T("Estou ouvindo.") : said != "" ? said : asked == "" ? "" : Lang.T("Entendi “") + Spot.Short(asked, 120) + Lang.T("”. Diga “para” para eu parar."); ThreadPool.QueueUserWorkItem(delegate { Show(say); });
+            if (!barred || !Untold || !mind.Refused && (now - sentAt).TotalMilliseconds < Slow) return; barred = false; reminded = now; int s = mind.State; string said = s == Musing.Thinking ? "" : mind.Said, asked = mind.Asked, say = s == Musing.Hearing ? Lang.T("Estou ouvindo.") : said != "" ? said : asked == "" ? "" : Lang.T("Entendi “") + Spot.Short(asked, 120) + Lang.T("”. Diga “para” para eu parar."); bool last_ = said != "" && Mute_; ThreadPool.QueueUserWorkItem(delegate { Show(say, last_); });
         }
+        bool Mute_ { get { return diary.Setup.Voice == "off" || diary.Setup.Mode == "quiet"; } }
         /// What is going on, in the place where it is being shown.
         void Told(string text) { mind.Step = text; if (!barred) Show(text); }
         /// From time to time: over a game it says again that it is still thinking, and a call that nobody followed goes away.
@@ -577,7 +578,7 @@ namespace BoxBox
         /// It did not work out: the conversation keeps what was asked and why there is no answer.
         void Lost(Errand e, string say) { Edit(delegate(Diary d) { Keep_(d, e); e.Says(d, say, DateTime.Now, null); }); mind.Kept = true; Failed(say); }
         static void Keep_(Diary d, Errand x) { x.Keep(d, x.Text, DateTime.Now); }
-        void Failed(string say) { mind.End(Musing.Failed, say); if (!barred) Show(say); pulse.State = Pulse.Listening; }
+        void Failed(string say) { mind.End(Musing.Failed, say); if (!barred) Show(say, true); pulse.State = Pulse.Listening; }
         /// Everything asked by voice and not answered yet ends here: the AI is cut, nothing else is said or done, and the conversation says so. all: also what was waiting for its turn to be spoken. False when there was nothing to stop.
         bool Quit(bool all)
         {
@@ -598,7 +599,7 @@ namespace BoxBox
                 Told(r.Text); string got = null; Exception bad = null; Func<string> later = r.Later; ManualResetEventSlim ready = new ManualResetEventSlim(); /* let go by itself: whoever is thinking may outlive this wait */ ThreadPool.QueueUserWorkItem(delegate { try { got = e.Tether.Hold<string>(later); } catch (Exception x) { bad = x; } finally { ready.Set(); } });
                 for (int i = 0; i < 18 && !e.Over; i++) if (ready.Wait(100)) break; if (!ready.IsSet && !e.Over && !Hush && diary.Setup.Voice == "windows") Speech.Say(Lang.T("Deixa eu ver."), diary.Setup); while (!e.Over && !ready.Wait(100)) { } if (!e.End()) return; /* stopped, or part of a longer request: what it was finding is not wanted any more */ say = bad != null ? Lang.T("Não consegui a resposta agora. Tente de novo.") : got; Edit(delegate(Diary d) { e.Says(d, say, DateTime.Now, a.Made); }); if (bad != null) { Failed(say); return; }
             }
-            mind.Answer(say); if (!barred) Show(say); pulse.State = Pulse.Speaking; talking = diary.Setup.Follow; bool spoke = !Hush && Speech.Say(say, diary.Setup); talking = false; bool cut = spoke && Speech.Stop; lock (listener) if (!cut || !listener.Awake(DateTime.Now)) listener.Answered(DateTime.Now, diary.Setup.Follow, diary.Setup.Chat); /* whoever spoke over it already has the turn */ if (mind.State == Musing.Answering) mind.End(Musing.Done, null); pulse.State = Pulse.Listening; if (r.Later != null) aside.TryAdd(delegate { Ai.Learn(Make()); Topic.Baptize(Make()); });
+            mind.Answer(say); if (!barred) Show(say, Mute_); pulse.State = Pulse.Speaking; talking = diary.Setup.Follow; bool spoke = !Hush && Speech.Say(say, diary.Setup); talking = false; bool cut = spoke && Speech.Stop; lock (listener) if (!cut || !listener.Awake(DateTime.Now)) listener.Answered(DateTime.Now, diary.Setup.Follow, diary.Setup.Chat); /* whoever spoke over it already has the turn */ if (mind.State == Musing.Answering) mind.End(Musing.Done, null); pulse.State = Pulse.Listening; if (r.Later != null) aside.TryAdd(delegate { Ai.Learn(Make()); Topic.Baptize(Make()); });
         }
 
         // ---- what it notices by itself
@@ -611,11 +612,11 @@ namespace BoxBox
                 {
                     case "sum": Show(text); return; case "name": say = log = Lang.T("Falaram seu nome: “") + text + "”"; break; case "words": say = log = (r.Id == "ajuda" ? Lang.T("Alguém pediu ajuda: “") : r.Name + ": “") + text + "”"; break; case "meaning": say = log = Ai.Verify(r.Ask, near); break;
                     case "sale": Product p = diary.Setup.Products.Find(delegate(Product x) { return x.Name == diary.Setup.Selling; }); if (p != null) say = Ai.Tip(p, near); break;
-                    case "promise": Pact n = Ai.Promise(near, DateTime.Now); if (n == null || diary.Pacts.Exists(delegate(Pact x) { return (DateTime.Now - Store.Time(x.Time)).TotalHours < 6 && Recall.Alike(x.What, n.What) >= .5; })) return; Edit(delegate(Diary d) { log = Lang.T("Ouvi um combinado: ") + Talk.Lower(n.What) + ". " + Brain.Promise(d, n, DateTime.Now); d.Heard(false, log, DateTime.Now); }); Show(log); return;
+                    case "promise": Pact n = Ai.Promise(near, DateTime.Now); if (n == null || diary.Pacts.Exists(delegate(Pact x) { return (DateTime.Now - Store.Time(x.Time)).TotalHours < 6 && Recall.Alike(x.What, n.What) >= .5; })) return; Edit(delegate(Diary d) { log = Lang.T("Ouvi um combinado: ") + Talk.Lower(n.What) + ". " + Brain.Promise(d, n, DateTime.Now); d.Heard(false, log, DateTime.Now); }); Show(log, true); return;
                     case "fact": string c = Ai.Claim(near); if (c == null) return; Fact f = Ai.Check(c, DateTime.Now); if (f.Verdict != "false" && f.Verdict != "vague") return; say = "“" + f.Claim + "” " + f.Say; log = f.Full; break;
                 }
             }
-            catch (AiError e) { if (e.Code == 429 || e.Code == 401 || e.Code == 403) wait = DateTime.Now.AddMinutes(10); return; } if (string.IsNullOrEmpty(say)) return; if (log != null) Edit(delegate(Diary d) { d.Heard(false, log, DateTime.Now); }); Show(say); if (r.Kind != "sale" && !Hush) System.Media.SystemSounds.Exclamation.Play();
+            catch (AiError e) { if (e.Code == 429 || e.Code == 401 || e.Code == 403) wait = DateTime.Now.AddMinutes(10); return; } if (string.IsNullOrEmpty(say)) return; if (log != null) Edit(delegate(Diary d) { d.Heard(false, log, DateTime.Now); }); Show(say, true); if (r.Kind != "sale" && !Hush) System.Media.SystemSounds.Exclamation.Play();
         }
 
         // ---- captions
@@ -625,13 +626,14 @@ namespace BoxBox
             {
                 using (Hearer h = new Hearer(lang)) { h.Final = delegate(string t) { spoken = DateTime.Now; if (t.Length > 1) titles.TryAdd(delegate { Title(t, tongue); }); }; short[] b = new short[Hearer.Slice]; while (!leaving && !gone && diary.Setup.Listen == lang) { try { using (ISource s = Source(diary.Setup.Room)) while (!leaving && !gone && diary.Setup.Listen == lang && s.Read(b)) if (!Speech.Busy) h.Feed(b); } catch (IOException) { } if (!leaving && diary.Setup.Listen == lang) Thread.Sleep(1500); } }
             }
-            catch (InvalidOperationException) { Edit(delegate(Diary d) { d.Setup.Listen = null; d.Dirty = true; }); Show(Lang.T("O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA.")); }
+            catch (InvalidOperationException) { Edit(delegate(Diary d) { d.Setup.Listen = null; d.Dirty = true; }); Show(Lang.T("O pacote de voz não abriu. Baixe de novo em Ajustes, Voz e IA."), true); }
         }
         void Title(string text, Tongue from)
         {
-            string say = text; if (from.Id != Parcel.Own && Ai.Ready && DateTime.Now >= wait) try { say = Ai.Translate(text, Lang.T("português do Brasil"), from.Name); } catch (AiError e) { if (e.Code == 429 || e.Code == 401 || e.Code == 403) wait = DateTime.Now.AddMinutes(2); } Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Talk.Upper(say); j.Time = Store.Stamp(DateTime.Now); d.Captions.Add(j); if (d.Captions.Count > 200) d.Captions.RemoveRange(0, d.Captions.Count - 200); d.Show = j.Text; d.ShowTime = j.Time; d.Dirty = true; }); Order(6);
+            string say = text; if (from.Id != Parcel.Own && Ai.Ready && DateTime.Now >= wait) try { say = Ai.Translate(text, Lang.T("português do Brasil"), from.Name); } catch (AiError e) { if (e.Code == 429 || e.Code == 401 || e.Code == 403) wait = DateTime.Now.AddMinutes(2); } Edit(delegate(Diary d) { Jot j = new Jot(); j.Text = Secrets.Cover(Talk.Upper(say)); j.Time = Store.Stamp(DateTime.Now); d.Captions.Add(j); if (d.Captions.Count > 200) d.Captions.RemoveRange(0, d.Captions.Count - 200); d.Show = j.Text; d.Soft = true; d.ShowTime = j.Time; d.Dirty = true; }); Order(6);
         }
-        void Show(string text) { if (string.IsNullOrEmpty(text)) return; Edit(delegate(Diary d) { d.Show = text; d.ShowTime = Store.Stamp(DateTime.Now); d.Dirty = true; }); Order(6); }
+        /// A conversation by voice says something at every moment: what it heard, that it is thinking, the answer. None of that is a notice of Windows. Loud is for what nobody asked for and is worth stopping for, for what failed, and for the answer of who keeps the voice off.
+        void Show(string text, bool loud = false) { if (string.IsNullOrEmpty(text)) return; Edit(delegate(Diary d) { d.Show = text; d.Soft = !loud; d.ShowTime = Store.Stamp(DateTime.Now); d.Dirty = true; }); Order(6); }
         /// One order at a time: waits a little for the program near the clock to take the one before.
         void Order(int c) { lock (pulse) { for (int i = 0; i < 40 && link.Waiting != 0 && link.Waiting != c; i++) Thread.Sleep(50); link.Command = c; } }
         void Beep() { if (!Hush) System.Media.SystemSounds.Asterisk.Play(); }

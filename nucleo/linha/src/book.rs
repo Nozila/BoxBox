@@ -1,13 +1,14 @@
 //! conversa.json on the disk, the same file that the program with the window writes: one at a time, never over one that did not open,
 //! and what no longer fits goes to the file of old conversations before it leaves this one. `Diary.Edit` and `Past.Add` of the C#.
-use crate::{home, store};
+use crate::{chest, home, store};
 use boxbox_agente::diary::{Diary, FILE, PAST};
 use boxbox_agente::json::Json;
 use boxbox_agente::lang::t;
 use boxbox_agente::tr;
 use boxbox_sistema::registry::{self, Hive};
 use boxbox_sistema::turn;
-use std::fs::{copy, create_dir_all, metadata, read, remove_file, File, OpenOptions};
+use std::collections::HashSet;
+use std::fs::{create_dir_all, metadata, read, remove_file, File, OpenOptions};
 use std::io::{ErrorKind, Read, Result, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::thread::sleep;
@@ -15,6 +16,8 @@ use std::time::{Duration, SystemTime};
 
 /// Past this, years of talk, the older half goes.
 const MOST: u64 = 24 << 20;
+/// Small pieces at the end, before they become a few large ones.
+const LOOSE: usize = 150;
 const TURN: Duration = Duration::from_secs(15);
 
 #[derive(Debug, Clone)]
@@ -74,13 +77,12 @@ impl Book {
             }
             bytes = got;
         }
-        let before = || read(store::beside(&self.file, store::COPY)).ok().and_then(|b| sound(&b));
+        let before = || store::load(&store::beside(&self.file, store::COPY)).ok().flatten().and_then(|b| sound(&b));
         // The power went out while it was being written: the size is there and the words are not.
         if bytes.iter().all(|b| b.is_ascii_whitespace() || *b == 0) {
             return Ok(before().unwrap_or_default());
         }
-        let broken = store::beside(&self.file, store::BROKEN);
-        let kept = copy(&self.file, &broken).is_ok();
+        let kept = store::aside(&self.file);
         before().filter(|_| kept).ok_or_else(|| tr!("O arquivo da conversa está estragado, então não mexi nele: {}. Para começar outro, mude o nome desse", name))
     }
 
@@ -119,20 +121,22 @@ impl Book {
     /// conversation could not be written, do not go twice.
     fn add(&self, lines: &[Json]) -> Result<()> {
         let file = self.past();
+        let _turn = store::held(&file);
         let end = tail(&file)?;
-        let mut more: String = lines.iter().map(|l| l.write() + "\n").filter(|l| !end.contains(l.as_str())).collect();
-        if more.is_empty() {
+        let fresh: Vec<String> = lines.iter().filter(|l| !end.lines.contains(&same(l))).map(Json::write).collect();
+        if fresh.is_empty() {
             return Ok(());
         }
-        // The last time was cut in the middle: only that line is lost.
-        if !end.is_empty() && !end.ends_with('\n') {
-            more.insert(0, '\n');
+        let (big, mut torn) = (metadata(&file).is_ok_and(|m| m.len() > MOST), end.torn);
+        if big || end.pieces >= LOOSE {
+            let all = chest::unrowed(&String::from_utf8_lossy(&read(&file)?));
+            store::placed(&file, &chest::rows(&all[if big { all.len() / 2 } else { 0 }..])?, false)?;
+            torn = false;
         }
-        if metadata(&file).is_ok_and(|m| m.len() > MOST) {
-            let all = read(&file)?;
-            let half = all.len() / 2;
-            let from = all[half..].iter().position(|b| *b == b'\n').map_or(half, |i| half + i + 1);
-            store::put(&file, &all[from..], false)?;
+        let mut more = chest::rows(&fresh)?;
+        // The last time was cut in the middle: only that line is lost.
+        if torn {
+            more.insert(0, b'\n');
         }
         let mut how = OpenOptions::new();
         how.append(true).create(true);
@@ -140,7 +144,7 @@ impl Book {
         std::os::unix::fs::OpenOptionsExt::mode(&mut how, 0o600);
         let mut out = how.open(&file)?;
         let was = out.metadata()?.len();
-        let wrote = out.write_all(more.as_bytes()).and_then(|()| out.sync_all());
+        let wrote = out.write_all(&more).and_then(|()| out.sync_all());
         if wrote.is_err() {
             let _ = out.set_len(was);
         }
@@ -150,22 +154,42 @@ impl Book {
     /// Every old line. A piece that is not one is skipped.
     pub fn old(&self) -> Vec<Json> {
         let bytes = read(self.past()).unwrap_or_default();
-        let text = String::from_utf8_lossy(&bytes);
-        text.lines().filter_map(Json::read).filter(|l| l.get("Text").and_then(Json::str).is_some()).collect()
+        chest::unrowed(&String::from_utf8_lossy(&bytes)).iter().filter_map(|l| Json::read(l)).filter(|l| l.get("Text").and_then(Json::str).is_some()).collect()
     }
 }
 
-/// The last piece of the file, enough to know what the last time left there.
-fn tail(file: &Path) -> Result<String> {
+/// What makes two lines the same one: `Past.Key`. Never the text of it, because the C# changes the order of the names from one time to
+/// the next, and leaves out nothing where this one leaves out what is empty.
+fn same(line: &Json) -> Vec<String> {
+    let given = |n: &str| line.get(n).filter(|x| **x != Json::Null);
+    let yes = |n: &str| given(n).is_some_and(|x| *x == Json::Bool(true));
+    let words = ["Text", "Time", "Topic", "Steps", "By", "With"].map(|n| given(n).map_or("\u{1}".to_owned(), Json::write));
+    [yes("Mine"), yes("Out")].map(|x| x.to_string()).into_iter().chain(words).collect()
+}
+
+/// The last part of the file, open, enough to know what the last time left there.
+#[derive(Default)]
+struct End {
+    lines: HashSet<Vec<String>>,
+    /// How many closed pieces are in it.
+    pieces: usize,
+    /// It does not end where a line ends.
+    torn: bool,
+}
+
+fn tail(file: &Path) -> Result<End> {
     let mut f = match File::open(file) {
-        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(String::new()),
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(End::default()),
         f => f?,
     };
     let from = f.metadata()?.len().saturating_sub(262_144);
     f.seek(SeekFrom::Start(from))?;
     let mut b = Vec::new();
     f.read_to_end(&mut b)?;
-    Ok(String::from_utf8_lossy(&b).into_owned())
+    let text = String::from_utf8_lossy(&b);
+    let pieces = text.lines().filter(|l| chest::is_row(l)).count();
+    let lines = chest::unrowed(&text).iter().filter_map(|l| Json::read(l)).filter(|l| matches!(l, Json::Map(_))).map(|l| same(&l)).collect();
+    Ok(End { lines, pieces, torn: !b.is_empty() && !b.ends_with(b"\n") })
 }
 
 #[cfg(test)]
@@ -197,9 +221,9 @@ mod tests {
         let was = r#"{"Notes":[{"Text":"Regar","Time":"2026-01-01 08:00:00","Cor":"azul"}],"Setup":{"Wake":"Box Box","Volume":80,"Rules":[{"Id":"vendas","On":true}]},"Trip":null,"Shopping":[{"Name":"Café","Done":false,"Preço":12.50}],"Novo":{"a":[1,9007199254740993,"x\u0027y"]},"Budget":0}"#;
         write(folder.join(FILE), format!("\u{feff}{was}")).expect("written");
         assert_eq!(says(&book, "tira o café da lista").as_deref(), Some("Risquei café. Não falta mais nada."));
-        let now = std::fs::read_to_string(folder.join(FILE)).expect("read");
+        let now = store::text(&folder.join(FILE)).expect("read");
         assert_eq!(now, was.replace("\"Done\":false", "\"Done\":true").replace("12.50", "12.5").replace("\\u0027", "'"));
-        assert_eq!(read(folder.join("conversa.json.copia")).expect("the one of before"), format!("\u{feff}{was}").as_bytes());
+        assert_eq!(store::text(&folder.join("conversa.json.copia")).expect("the one of before"), format!("\u{feff}{was}"));
         // Nothing changed, and nothing is written.
         let mark = book.mark();
         assert_eq!((says(&book, "lista de compras").as_deref(), book.mark()), (Some("A lista de compras está vazia."), mark));
@@ -219,7 +243,7 @@ mod tests {
         write(folder.join("conversa.json.copia"), r#"{"Notes":[{"Text":"Antiga","Time":"2026-01-01 08:00:00"}]}"#).expect("written");
         assert_eq!(says(&book, "minhas notas").as_deref(), Some("Suas notas:\n• Antiga"));
         assert_eq!(says(&book, "anota regar").as_deref(), Some("Anotado: regar."));
-        assert_eq!(read(folder.join("conversa.json.invalido")).expect("kept"), b"{} x");
+        assert_eq!(store::text(&folder.join("conversa.json.invalido")).expect("kept"), "{} x");
         // Only zeros: the light went out.
         let _ = remove_file(folder.join("conversa.json.copia"));
         write(folder.join(FILE), [0; 300]).expect("written");
@@ -239,7 +263,7 @@ mod tests {
         for h in hands {
             h.join().expect("a hand");
         }
-        let d = Json::read(&std::fs::read_to_string(folder.join(FILE)).expect("read")).expect("JSON");
+        let d = Json::read(&store::text(&folder.join(FILE)).expect("read")).expect("JSON");
         assert_eq!(d.get("Notes").map(|n| n.list().len()), Some(48));
         let _ = std::fs::remove_dir_all(folder);
     }
@@ -259,11 +283,25 @@ mod tests {
         let first = book.old();
         book.add(&first[18..]).expect("nothing new");
         assert_eq!(book.old().len(), 20);
+        // Nor when the C# wrote it, with the names in another order and the empty ones there.
+        let was = r#"{"Out":false,"Steps":null,"Text":"às 7h","Topic":"dia","With":["a.txt"],"By":null,"Time":"2026-01-01 08:00:00","Mine":true}"#;
+        let same = r#"{"Mine":true,"Text":"\u00e0s 7h","Time":"2026-01-01 08:00:00","Topic":"dia","With":["a.txt"]}"#;
+        let other = r#"{"Mine":true,"Text":"às 7h","Time":"2026-01-01 08:00:00","Topic":"dia","With":["b.txt"]}"#;
+        for (l, many) in [(was, 21), (same, 21), (other, 22), (was, 22)] {
+            book.add(&[Json::read(l).expect("JSON")]).expect("written");
+            assert_eq!(book.old().len(), many, "{l}");
+        }
         let mut out = OpenOptions::new().append(true).open(book.past()).expect("open");
         out.write_all(b"{\"Mine\":tr").expect("half");
         drop(out);
         talk(60).expect("written");
-        assert_eq!(book.old().len(), 22);
+        assert_eq!(book.old().len(), 24);
+        // Nothing of it can be read on the disk, and many small pieces become a few.
+        assert!(!read(book.past()).expect("there").windows(6).any(|w| w == b"tomate"));
+        for i in 0..160 {
+            book.add(&[Json::read(&format!("{{\"Text\":\"linha {i}\",\"Mine\":true}}")).expect("JSON")]).expect("written");
+        }
+        assert!(book.old().len() == 184 && String::from_utf8_lossy(&read(book.past()).expect("there")).lines().count() < 60);
         let _ = std::fs::remove_dir_all(folder);
     }
 
@@ -274,7 +312,7 @@ mod tests {
         says(&book, "anota regar");
         assert!(folder.join("conversa.json.copia").exists());
         assert_eq!(says(&book, "esquece que minha chave fica no vaso").as_deref(), Some("Esqueci: minha chave fica no vaso."));
-        let now = std::fs::read_to_string(folder.join(FILE)).expect("read");
+        let now = store::text(&folder.join(FILE)).expect("read");
         assert!(!folder.join("conversa.json.copia").exists() && !now.contains("vaso") && now.contains("Refused"), "{now}");
         let _ = std::fs::remove_dir_all(folder);
     }

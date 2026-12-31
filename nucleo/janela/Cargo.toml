@@ -1,0 +1,28 @@
+# The window has its own workspace: Slint asks for a newer Rust than the command line, and none of its libraries goes with that one.
+[workspace]
+
+[package]
+name = "boxbox-janela"
+description = "Box Box with a window, for Windows, Linux and Mac: the page of the day"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+license = "GPL-3.0-only"
+repository = "https://github.com/Nozila/BoxBox"
+publish = false
+
+[dependencies]
+boxbox-agente = { path = "../agente" }
+boxbox-linha = { path = "../linha" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-skia", "accessibility"] }
+
+[build-dependencies]
+slint-build = "=1.19.1"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

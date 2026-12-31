@@ -41,7 +41,7 @@ jobs:
       - name: Rede e página do celular
         shell: powershell
         run: |
-          $i = 0; $run = foreach ($a in 'src\zap\teste.mjs', 'carteiro\teste-nuvem.mjs', 'carteiro\teste-fala.mjs', 'carteiro\teste-tela.mjs', 'carteiro\teste-conversa.mjs', 'carteiro\teste-pedido.mjs', 'carteiro\teste-queda.mjs', 'carteiro\teste-rosto.mjs', 'carteiro\teste-avisos.mjs', 'carteiro\teste-rede.mjs .\BoxBox.exe') { $i++; $p = Start-Process node -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "rede-$i.txt" -RedirectStandardError "rede-erro-$i.txt"; $null = $p.Handle; $p }
+          $i = 0; $run = foreach ($a in 'src\zap\teste.mjs', 'carteiro\teste-nuvem.mjs', 'carteiro\teste-fala.mjs', 'carteiro\teste-tela.mjs', 'carteiro\teste-conversa.mjs', 'carteiro\teste-pedido.mjs', 'carteiro\teste-queda.mjs', 'carteiro\teste-rosto.mjs', 'carteiro\teste-avisos.mjs', 'carteiro\teste-chave.mjs', 'carteiro\teste-rede.mjs .\BoxBox.exe') { $i++; $p = Start-Process node -ArgumentList $a -PassThru -NoNewWindow -RedirectStandardOutput "rede-$i.txt" -RedirectStandardError "rede-erro-$i.txt"; $null = $p.Handle; $p }
           $bad = 0; $i = 0; foreach ($p in $run) { $i++; if (-not $p.WaitForExit(180000)) { $p.Kill(); $bad = 1 } elseif ($p.ExitCode) { $bad = 1 }; Get-Content "rede-$i.txt", "rede-erro-$i.txt" -Encoding UTF8 }
           if ($bad) { exit 1 }
           Start-Process .\BoxBox.exe -ArgumentList '--painel','pagina-nova' -Wait
@@ -78,7 +78,7 @@ jobs:
       - name: O menu em uma janela de verdade
         shell: powershell
         run: |
-          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','menu.txt','now:gta:menu','0' -PassThru; $null = $p.Handle
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','menu.txt','now:menu','0' -PassThru; $null = $p.Handle
           if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou'; exit 1 }
           if (Test-Path menu.txt) { Get-Content menu.txt -Encoding UTF8 }; exit $p.ExitCode
       - name: A primeira vez de quem acabou de instalar

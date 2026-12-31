@@ -68,7 +68,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Cuida da casa.** "Apaga a luz da sala", pelo seu [Home Assistant](https://www.home-assistant.io) ou direto em lâmpadas e tomadas de algumas marcas. Fechaduras, alarmes e portões ficam de fora.
 - **Rede e câmeras.** Mostra quem está no seu Wi-Fi e as portas abertas no roteador, abre as câmeras da casa e avisa quando algo se mexe. Controla o volume e a pausa de TVs e caixas de som. Só olha a rede quando você pede, e as imagens ficam no seu computador, a não ser que você ligue o envio. Abre porta no roteador para um aparelho da casa, com hora para fechar, e manda um vídeo ou uma foto para a TV, sempre depois do seu sim.
 
-  ![Rede de casa: os aparelhos no Wi-Fi e as portas abertas no roteador](docs/telas/rede.png)
+  ![Rede de casa: o que está errado agora, o tempo de resposta e o sinal do Wi-Fi](docs/telas/rede.png)
 
   ![Câmeras: as imagens da casa lado a lado](docs/telas/cameras.png)
 
@@ -109,7 +109,7 @@ Aperte **Ctrl + Shift + Espaço**, ou diga "Box Box", e peça.
 - **Suas teclas.** Escolha uma tecla e o que ela pede, como "abre o Discord, volume em 20".
 - **Sua mesa.** Mouse, teclado e microfone em uma aba: botões, macros, sensibilidade e perfis por programa em mouses Logitech, a luz do teclado e os controles do Blue Yeti X.
 
-  ![Sua mesa: teclado, mouse e microfone desenhados, para escolher qual ajustar](docs/telas/mesa.png)
+  ![Sua mesa: o teclado em 3D com a luz escolhida, e os efeitos](docs/telas/mesa.png)
 
 - **Placa NVIDIA.** Clock, memória, limite de energia, undervolt, a curva de voltagem ponto a ponto e a das ventoinhas, sempre por você. Se o computador cair com a memória acelerada, ela volta ao original. Sem ajuste ligado, abrir ou fechar o Box Box não manda nada para a placa.
 - **Driver com motivo.** Lê as notas da NVIDIA, cruza com os seus jogos e quedas, e diz se vale trocar. Quem instala é você. Do fabricante do computador, abre a página oficial e compara a lista de drivers e BIOS que você copiar de lá.
@@ -193,6 +193,8 @@ Ele também pode falar com a **sua** voz. Você lê uma frase curta, a gravaçã
 Não há conta, anúncio nem coleta de dados. O que ele mede e o que você anota fica no seu computador.
 
 Quando você usa uma IA da internet, vão para ela a sua pergunta e o que for preciso para responder. Com um modelo no próprio PC, não vai nada. O detalhe de cada caso está em [PRIVACY.md](PRIVACY.md), e a divisão de permissões em [SECURITY.md](SECURITY.md).
+
+Os seus arquivos ficam cifrados no disco, e só a sua conta do Windows abre: conversas, memórias, tarefas, gastos e chaves. Fotos e vídeos das câmeras também. Senha ou código dito em uma conversa é reconhecido e não fica escrito. [O que protege e o que não protege](docs/SEGURANCA.md).
 
 Em Ajustes, você guarda uma cópia de tudo em um arquivo: conversas, memórias, tarefas, partidas e ajustes. Chaves, senhas e o ajuste da placa de vídeo não vão junto. O arquivo não é cifrado, então guarde em um lugar seu.
 

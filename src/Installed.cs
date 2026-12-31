@@ -26,7 +26,9 @@ namespace BoxBox
         }
         /// What is in a folder called Games and shows no sign of being one, like a small game made without an engine: name and program. Only the person knows, so they are asked and nothing is hidden in silence.
         internal static List<string[]> Doubts = new List<string[]>();
-        public static Dictionary<string, Entry> All(IList<string> added, IList<string> refused)
+        public static Dictionary<string, Entry> All(IList<string> added, IList<string> refused) { return All(added, refused, null); }
+        /// each: which of the places was just read, and what is known so far.
+        public static Dictionary<string, Entry> All(IList<string> added, IList<string> refused, Action<int, Dictionary<string, Entry>> each)
         {
             Dictionary<string, Entry> all = new Dictionary<string, Entry>(); HashSet<string> places = new HashSet<string>(StringComparer.OrdinalIgnoreCase); List<string[]> doubts = new List<string[]>();
             Action<string, string, string, string, string, string> put = delegate(string name, string source, string folder, string exe, string app, string open)
@@ -34,19 +36,26 @@ namespace BoxBox
                 if (string.IsNullOrEmpty(folder) || folder.Length < 4 || !Directory.Exists(folder) || name != null && Stores.IsMatch(name) || !places.Add(folder.TrimEnd('\\'))) return; if (exe == null || !File.Exists(exe)) exe = Biggest(folder); if (exe == null || Library.Program(exe) && !Mine(added, exe)) return; foreach (string r in refused) if (string.Equals(r, Path.GetFileName(exe), StringComparison.OrdinalIgnoreCase)) return;
                 Found f = Library.Identify(exe, added, refused) ?? (name == null || source == "pasta" ? null : new Found(name, source)); if (f == null && source == "pasta" && Library.Suspect(exe) && doubts.Count < 20) doubts.Add(new string[] { Library.Clean(name), exe }); if (f == null) return; /* a folder called Games does not make a game of what is inside */ Entry e = new Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = source == "pasta" || source == "Windows" ? f.Source : source; e.Game.App = app ?? f.App; e.Game.Path = exe; e.Open = open; if (!all.ContainsKey(f.Key)) all[f.Key] = e;
             };
+            Action<int> tell = delegate(int n) { if (each != null) each(n, new Dictionary<string, Entry>(all)); };
             string steam = Library.SteamFolder(); if (steam != null) Try(delegate { foreach (string lib in Libraries(steam)) Try(delegate { string apps = Path.Combine(lib, "steamapps"); if (Directory.Exists(apps)) foreach (string m in Directory.GetFiles(apps, "appmanifest_*.acf")) { string t = File.ReadAllText(m), id = Library.Field(t, "appid"), dir = Library.Field(t, "installdir"); if (id != null && dir != null) put(Library.Field(t, "name") ?? dir, "Steam", Path.Combine(apps, "common", dir), null, id, "steam://rungameid/" + id); } }); });
+            tell(0);
             Try(delegate { foreach (EpicHall.One x in EpicHall.All()) if (!x.Extra && x.Kind >= 0) put(x.Name, "Epic", x.Folder, x.Exe == null ? null : Path.Combine(x.Folder, x.Exe), null, EpicHall.Door(x, "launch&silent=true")); });
+            tell(1);
             Try(delegate { HashSet<string> kept = Doors.Kept(); using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\GOG.com\Games")) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) if (g != null && string.IsNullOrEmpty(g.GetValue("dependsOn") as string)) put(g.GetValue("gameName") as string, "GOG", g.GetValue("path") as string, g.GetValue("exe") as string, null, Doors.Gog(n, g.GetValue("path") as string, kept)); });
+            tell(2);
             foreach (DriveInfo d in DriveInfo.GetDrives()) Try(delegate
             {
                 if (!d.IsReady || d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable) return; string xbox = Path.Combine(d.Name, "XboxGames"); if (Directory.Exists(xbox)) foreach (string g in Directory.GetDirectories(xbox)) Try(delegate { string inside = Path.Combine(g, "Content"), about = Path.Combine(inside, "MicrosoftGame.config"), start = Path.Combine(inside, "gamelaunchhelper.exe"); if (!File.Exists(about)) return; System.Xml.XmlDocument x = new System.Xml.XmlDocument(); x.XmlResolver = null; x.Load(about); string e = Xbox(x); put(Path.GetFileName(g), "Xbox", inside, e == null ? null : Path.Combine(inside, e), null, File.Exists(start) ? start : null); });
             });
+            tell(3);
             Try(delegate { foreach (Loads.Load x in Rivals.All(false)) if (x.Source != "Xbox") put(x.Name, x.Source, x.Folder, null, null, Rivals.Play(x)); });
+            tell(4);
             foreach (DriveInfo d in DriveInfo.GetDrives()) Try(delegate
             {
                 if (!d.IsReady || d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable) return; foreach (string s in new string[] { "Epic Games", "Riot Games", "EA Games", "GOG Games", "Games", Lang.T("Jogos"), @"Program Files\EA Games", @"Program Files\Epic Games", @"Program Files (x86)\Origin Games" }) { string p = Path.Combine(d.Name, s); if (Directory.Exists(p)) foreach (string g in Directory.GetDirectories(p)) if (!Stores.IsMatch(Path.GetFileName(g))) put(Path.GetFileName(g), "pasta", g, null, null, null); }
             });
             foreach (RegistryKey root in new RegistryKey[] { Registry.LocalMachine, Registry.CurrentUser }) foreach (string at in new string[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" }) Try(delegate { using (RegistryKey k = root.OpenSubKey(at)) if (k != null) foreach (string n in k.GetSubKeyNames()) using (RegistryKey g = k.OpenSubKey(n)) { string who = g == null ? null : g.GetValue("Publisher") as string, name = who == null || !Makers.IsMatch(who) ? null : g.GetValue("DisplayName") as string; if (name != null) put(name, "Windows", (g.GetValue("InstallLocation") as string ?? "").Trim('"'), null, null, null); } });
+            tell(5);
             Doubts = doubts; return all;
         }
         static bool Mine(IList<string> added, string exe) { if (added != null) foreach (string a in added) if (string.Equals(a, Path.GetFileName(exe), StringComparison.OrdinalIgnoreCase)) return true; return false; }
@@ -70,8 +79,8 @@ namespace BoxBox
         bool searchLost, ownedLost; // the search broke in the middle: not the same as having no games
         void Search()
         {
-            if (example || searching) return; searching = searched = true; Get<Button>("SearchGames").Visibility = Visibility.Collapsed; /* it comes back only when this search fails */ Say("GamesBlankNote", Lang.T("Procurando nos discos.")); List<string> added = new List<string>(config.Games), refused = new List<string>(config.Refused);
-            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; bool lost = false, bare = false; try { l = Installed.All(added, refused); } catch (Exception) { lost = true; l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { bare = true; own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; searchedAt = DateTime.Now; Get<Button>("SearchGames").Visibility = If(lost); searchLost = lost; ownedLost = bare; if (!lost || onDisk.Count == 0) onDisk = l; if (!bare) Owned.Carry(own, titles, Owned.Shut); if (!bare || titles.Count == 0) Shelve(own, no); Say("GamesBlankNote", lost ? Lang.T("A procura parou no meio, então pode haver jogos que não vi. Procure de novo ou abra o jogo.") : l.Count == 0 ? Lang.T("Procurei na Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft e Battle.net e não achei nenhum.") : ""); shownGames = null; if (page == "games") ShowGames(); })); });
+            if (example || searching) return; searching = searched = true; seekStep = 0; seekSaw = new List<string[]>(); bool fresh = onDisk.Count == 0; List<string> added = new List<string>(config.Games), refused = new List<string>(config.Refused);
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate { Dictionary<string, Installed.Entry> l; bool lost = false, bare = false; try { l = Installed.All(added, refused, delegate(int n, Dictionary<string, Installed.Entry> some) { Window.Dispatcher.BeginInvoke(new Action(delegate { if (!searching) return; int had = 0; foreach (string[] x in seekSaw) had += int.Parse(x[1]); seekSaw.Add(new string[] { SeekPlaces[n], (some.Count - had).ToString() }); seekStep = n + 1; if (fresh && some.Count > onDisk.Count) { onDisk = some; ShowGamesAgain_(); } else if (page == "games") { Seeking_(); if (Get<ScrollViewer>("GamesBlank").Visibility == Visibility.Visible) BareShelf_(); } })); }); } catch (Exception) { lost = true; l = new Dictionary<string, Installed.Entry>(); } List<Owned.Title> own; int no = 0; try { own = Owned.All(out no); } catch (Exception) { bare = true; own = new List<Owned.Title>(); } Window.Dispatcher.BeginInvoke(new Action(delegate { searching = false; searchedAt = DateTime.Now; searchLost = lost; ownedLost = bare; if (!lost || onDisk.Count == 0) onDisk = l; if (!bare) Owned.Carry(own, titles, Owned.Shut); if (!bare || titles.Count == 0) Shelve(own, no); shownGames = null; if (page == "games") ShowGames(); else if (page == "loads") { shownLoads = null; Loads_(); } else if (page == "friends") Calls_(); else if (page == "bench" && chosen == null) TestBlank_(); })); });
         }
         /// How to start a game: by its store when it has one, otherwise by its own program. null when its disk is away.
         string Starter(string key, GameInfo g)
@@ -89,8 +98,13 @@ namespace BoxBox
         }
         void ByHand()
         {
-            if (example) return; OpenFileDialog o = new OpenFileDialog(); o.Title = Lang.T("Escolher o programa do jogo"); o.Filter = Lang.T("Programas|*.exe"); if (o.ShowDialog(Window) != true) return; string exe = Path.GetFileName(o.FileName); config.Refused.Remove(exe); if (!config.Games.Contains(exe)) config.Games.Add(exe); Changed(false); Library.Forget(); Found f = Library.Identify(o.FileName, config.Games, config.Refused) ?? Library.Guess(o.FileName);
-            Installed.Entry e = new Installed.Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = f.App; e.Game.Path = o.FileName; onDisk[f.Key] = e; game = f.Key; shownGames = null; ShowGames();
+            if (example) return; OpenFileDialog o = new OpenFileDialog(); o.Title = Lang.T("Escolher o programa do jogo"); o.Filter = Lang.T("Programas|*.exe"); if (o.ShowDialog(Window) == true) Adopt_(o.FileName);
+        }
+        /// This program is a game: the person said so, by its file or by its window.
+        void Adopt_(string file)
+        {
+            string exe = Path.GetFileName(file); config.Refused.Remove(exe); if (!config.Games.Contains(exe)) config.Games.Add(exe); Changed(false); Library.Forget(); Found f = Library.Identify(file, config.Games, config.Refused) ?? Library.Guess(file);
+            Installed.Entry e = new Installed.Entry(); e.Game = new GameInfo(); e.Game.Name = f.Name; e.Game.Source = f.Source; e.Game.App = f.App; e.Game.Path = file; onDisk[f.Key] = e; game = f.Key; shownGames = null; ShowGames();
         }
         /// The hours the person told, over what Windows had counted.
         void Corrected() { foreach (KeyValuePair<string, GameInfo> g in book.Games) if (g.Value != null) g.Value.Correct(config.Game(g.Key)); }
@@ -129,8 +143,6 @@ namespace BoxBox
         }
         void Blanks()
         {
-            Face f = new Face(); f.Width = f.Height = 84; f.HorizontalAlignment = HorizontalAlignment.Left; f.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(dark)); Get<Border>("GamesBlankFace").Child = f;
-            Tiles(Get<Panel>("GamesBlankTiles"), true, "\uE7FC", Lang.T("Abra qualquer jogo"), Lang.T("Ele entra aqui sozinho, mesmo sem loja e em disco externo."), "\uE9D9", Lang.T("Jogue uns minutos"), Lang.T("Eu meço cada quadro, o calor e quem está segurando o FPS."), "\uE713", Lang.T("Ajuste com base nisso"), Lang.T("Gráficos, driver e placa de cada jogo, com o que mudou de verdade."));
             TestBlank_();
         }
         /// Something that failed before and the person should know about. One at a time, the most important first.
@@ -152,7 +164,7 @@ namespace BoxBox
         }
         void WireBlanks()
         {
-            WireHours();            Get<Button>("SearchGames").Click += delegate { Search(); }; Get<Button>("ByHand").Click += delegate { ByHand(); }; Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
+            WireHours();            Get<Button>("ByHand2").Click += delegate { ByHand(); }; Get<Button>("PlayGame").Click += delegate { if (game != null) Start(game); };
             Get<Button>("TroubleOpen").Click += delegate { if (troubleFile != null) Open(troubleFile); }; Window.Closing += delegate { if (page == "now") TroubleLeft_(); }; Blanks(); Trouble();
         }
         /// The last thing the person sees when the window cannot go on. Built by hand, without the page that may be what broke.

@@ -1,5 +1,7 @@
 * text=auto
 *.ico binary
 *.wav binary
+*.filme binary
 src/painel/* -text
 carteiro/** -text
+.github/amostras.patch -text

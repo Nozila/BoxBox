@@ -1,0 +1,663 @@
+{
+ "gemini": {
+  "nome": "Gemini",
+  "fabricante": "Google",
+  "licenca": "serviço",
+  "fonte": "na internet",
+  "oficial": true,
+  "onde": "nuvem",
+  "papel": "testado",
+  "aviso": "a conta gratis troca de modelo sozinha: a nota nao diz qual respondeu cada passo"
+ },
+ "claude-haiku-5.5": {
+  "nome": "Claude Haiku 5.5",
+  "fabricante": "Anthropic",
+  "licenca": "serviço",
+  "fonte": "na internet",
+  "oficial": true,
+  "onde": "nuvem",
+  "papel": "testado"
+ },
+ "z-image-turbo": {
+  "nome": "Z-Image Turbo Q3_K_M",
+  "fabricante": "Tongyi-MAI",
+  "licenca": "Apache 2.0",
+  "fonte": "pagina nao anotada",
+  "oficial": false,
+  "papel": "testado",
+  "aviso": "o arquivo ja foi apagado, sem impressao guardada"
+ },
+ "bonsai-imagem": {
+  "nome": "Bonsai (imagem)",
+  "fabricante": "nao anotado",
+  "licenca": "nao anotada",
+  "fonte": "pagina nao anotada",
+  "oficial": false,
+  "papel": "testado",
+  "aviso": "o arquivo ja foi apagado, sem impressao guardada"
+ },
+ "nao-anotado": {
+  "nome": "Modelo não anotado",
+  "fabricante": "",
+  "licenca": "",
+  "fonte": "",
+  "oficial": false,
+  "papel": "testado"
+ },
+ "mage-4b": {
+  "nome": "Mage-VL Cowork 4B",
+  "fabricante": "Microsoft",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/ggml-org/Mage-VL-Cowork-GGUF",
+  "revisao": "bd54c175044fb33eeb70fbb58242233c61f6a390",
+  "oficial": true,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "Mage-VL-Cowork-Q4_K_M.gguf",
+    "bytes": 2716070080,
+    "sha256": "21bed9d46de020df340f94cb0a7090b8de7600b59ba9ce8a892f3df55c9a18da"
+   },
+   {
+    "nome": "mmproj-Mage-VL-Cowork-Q8_0.gguf",
+    "bytes": 354316160,
+    "sha256": "36e6269f4462e55b32744386685e00325a634fa6d5d485f9b91d59491810be21"
+   }
+  ],
+  "bytes": 3070386240,
+  "portugues": false
+ },
+ "fara-4b": {
+  "nome": "Fara 1.5 4B",
+  "fabricante": "Microsoft",
+  "licenca": "MIT",
+  "licenca_na_pagina": "mit",
+  "fonte": "https://huggingface.co/bartowski/Fara1.5-4B-GGUF",
+  "revisao": "b97f335231e01efbbad37bb89b5310340fc10735",
+  "oficial": "provado igual ao original da Microsoft",
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "Fara1.5-4B-Q4_K_M.gguf",
+    "bytes": 2884850784,
+    "sha256": "aedd3e6ed7071eb0941a9d86de0f35c16f76eedb9e15dbefa2b4a4e5e7838e51"
+   },
+   {
+    "nome": "mmproj-Fara1.5-4B-f16.gguf",
+    "bytes": 672423584,
+    "sha256": "373320845fb5539dd55a66d3faafcd8f123e83a7318334d557a04d604f5ef84d"
+   }
+  ],
+  "bytes": 3557274368,
+  "portugues": false
+ },
+ "qwen3.5-4b": {
+  "nome": "Qwen3.5 4B",
+  "fabricante": "Alibaba",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF",
+  "revisao": "8d43d974efc48399cb58957ad49c8b26bf5a109c",
+  "oficial": true,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "Qwen3.5-4B-Q4_K_M.gguf",
+    "bytes": 3032091584,
+    "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14"
+   },
+   {
+    "nome": "mmproj-Qwen3.5-4B-Q8_0.gguf",
+    "bytes": 366894560,
+    "sha256": "5a5ba634d46f9888599963bfc52194eadf099e1efdbee46d71957d911cf62654"
+   }
+  ],
+  "bytes": 3398986144,
+  "portugues": false
+ },
+ "holo-4b": {
+  "nome": "Holo 3.1 4B",
+  "fabricante": "H Company",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/mradermacher/Holo-3.1-4B-GGUF",
+  "revisao": "72283b3ae666b79a6408dfa69d8b38643dac7fa8",
+  "oficial": false,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "Holo-3.1-4B.Q4_K_M.gguf",
+    "bytes": 3066386464,
+    "sha256": "cfdd26e8e9ee34de0c052ea68fb5c61dd8f34986fa3e1b631e2bab6ab1b44ac9"
+   },
+   {
+    "nome": "Holo-3.1-4B.mmproj-Q8_0.gguf",
+    "bytes": 366895424,
+    "sha256": "5118fd0455a94250a52ef741d5c3c836a6187e0ca18f851caf4abd746769aeac"
+   }
+  ],
+  "bytes": 3433281888,
+  "portugues": false
+ },
+ "guiowl-4b": {
+  "nome": "GUI-Owl 1.5 4B",
+  "fabricante": "Alibaba (mPLUG)",
+  "licenca": "MIT",
+  "licenca_na_pagina": "mit",
+  "fonte": "https://huggingface.co/mradermacher/GUI-Owl-1.5-4B-Instruct-GGUF",
+  "revisao": "f77e8a457158e773d9f3135ff0cac5811878d3b7",
+  "oficial": false,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "GUI-Owl-1.5-4B-Instruct.Q4_K_M.gguf",
+    "bytes": 2497282208,
+    "sha256": "8e1793b69bb4064671ab6529b43f5b943850f73a9244ad139c16e93a44709232"
+   },
+   {
+    "nome": "GUI-Owl-1.5-4B-Instruct.mmproj-Q8_0.gguf",
+    "bytes": 453974336,
+    "sha256": "b705d940e9b7f212235a16c9c4b8cc9dd9053a1ccf549b99fc069a0ae694b073"
+   }
+  ],
+  "bytes": 2951256544,
+  "portugues": false
+ },
+ "venus-9b": {
+  "nome": "UI-Venus 2 9B",
+  "fabricante": "inclusionAI",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/bartowski/UI-Venus-2-9B-GGUF",
+  "revisao": "3d2022e8bbe1fb95f12ca530a9d6ef063807d593",
+  "oficial": false,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "UI-Venus-2-9B-IQ3_M.gguf",
+    "bytes": 4722533152,
+    "sha256": "1b324bf2842e7e8217bf5fc1d83a9ce9a7d803cbdafe7fe4f8279d47ddb31f63"
+   },
+   {
+    "nome": "mmproj-UI-Venus-2-9B-f16.gguf",
+    "bytes": 918165664,
+    "sha256": "6ef77c3bf87391664be7cd71c595352e7281dabe52f24e961e2deace550f3af2"
+   }
+  ],
+  "bytes": 5640698816,
+  "portugues": false,
+  "aviso": "o arquivo testado ja foi apagado: a impressao e a que a pagina mostra hoje"
+ },
+ "qwen3.5-9b": {
+  "nome": "Qwen3.5 9B",
+  "fabricante": "Alibaba",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF",
+  "revisao": "3885219b6810b007914f3a7950a8d1b469d598a5",
+  "oficial": false,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "Qwen3.5-9B-Q3_K_M.gguf",
+    "bytes": 4673643744,
+    "sha256": "8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393"
+   },
+   {
+    "nome": "mmproj-F16.gguf",
+    "bytes": 918166080,
+    "sha256": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f"
+   }
+  ],
+  "bytes": 5591809824,
+  "portugues": false,
+  "aviso": "o arquivo testado ja foi apagado: a impressao e a que a pagina mostra hoje"
+ },
+ "flux2-klein-4b": {
+  "nome": "FLUX.2 klein 4B",
+  "fabricante": "Black Forest Labs",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/unsloth/FLUX.2-klein-4B-GGUF",
+  "revisao": "a09d5bb51ac4000ccd9643d10e9db3ed14200508",
+  "oficial": false,
+  "papel": "testado",
+  "arquivos": [
+   {
+    "nome": "flux-2-klein-4b-Q4_K_M.gguf",
+    "bytes": 2604311104,
+    "sha256": "0b25d143c8469b342bc5af3bce92b783bf6b0636d285f7b2f75e38af63af9a15"
+   }
+  ],
+  "bytes": 2604311104,
+  "portugues": false,
+  "aviso": "usa tambem o Qwen3 4B, de 2,5 GB, para ler o pedido, e o VAE, de 168 MB"
+ },
+ "qwen3-1.7b": {
+  "nome": "Qwen3 1.7B",
+  "fabricante": "Alibaba",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
+  "revisao": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "Qwen3-1.7B-Q8_0.gguf",
+    "bytes": 1834426016,
+    "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a"
+   }
+  ],
+  "bytes": 1834426016,
+  "portugues": false
+ },
+ "ministral-3b": {
+  "nome": "Ministral 3 3B",
+  "fabricante": "Mistral",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF",
+  "revisao": "eb599d408350ea2bb60452cb86be7c7b2fc28227",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+    "bytes": 2147023008,
+    "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8"
+   },
+   {
+    "nome": "Ministral-3-3B-Instruct-2512-BF16-mmproj.gguf",
+    "bytes": 841501856,
+    "sha256": "70ca26e41ecea9da997e2887462ad68b848fbf64da011ff4107bbe7353519ee0"
+   }
+  ],
+  "bytes": 2988524864,
+  "portugues": true
+ },
+ "granite-3b": {
+  "nome": "Granite 4.2 3B",
+  "fabricante": "IBM",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF",
+  "revisao": "c40945d71cd90f249a56985e8155551a9188dc30",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "granite-4.2-3b-Q4_K_M.gguf",
+    "bytes": 2244011552,
+    "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5"
+   }
+  ],
+  "bytes": 2244011552,
+  "portugues": false
+ },
+ "gemma4-e2b": {
+  "nome": "Gemma 4 E2B",
+  "fabricante": "Google",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf",
+  "revisao": "675cff42a74c774d6cb76f76d8eacb49b48c9b93",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "gemma-4-E2B_q4_0-it.gguf",
+    "bytes": 3349516256,
+    "sha256": "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634"
+   },
+   {
+    "nome": "gemma-4-E2B-it-mmproj.gguf",
+    "bytes": 986833664,
+    "sha256": "021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14"
+   }
+  ],
+  "bytes": 4336349920,
+  "portugues": false
+ },
+ "gemma4-e4b": {
+  "nome": "Gemma 4 E4B",
+  "fabricante": "Google",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf",
+  "revisao": "4b4a2c1d584be7264f87aac328a1bc739ce81b6c",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "gemma-4-E4B_q4_0-it.gguf",
+    "bytes": 5154941280,
+    "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee"
+   },
+   {
+    "nome": "gemma-4-E4B-it-mmproj.gguf",
+    "bytes": 991552256,
+    "sha256": "7498a37cb619e55f2fcf87eb931f56e99389ed6d432e4c5c66110694c0d65578"
+   }
+  ],
+  "bytes": 6146493536,
+  "portugues": false
+ },
+ "qwen3-8b": {
+  "nome": "Qwen3 8B",
+  "fabricante": "Alibaba",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/Qwen/Qwen3-8B-GGUF",
+  "revisao": "7c41481f57cb95916b40956ab2f0b139b296d974",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "Qwen3-8B-Q4_K_M.gguf",
+    "bytes": 5027783488,
+    "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+   }
+  ],
+  "bytes": 5027783488,
+  "portugues": false
+ },
+ "ministral-8b": {
+  "nome": "Ministral 3 8B",
+  "fabricante": "Mistral",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+  "revisao": "0102285ad796bd99af90f58de616092e5630e970",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+    "bytes": 5198911904,
+    "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761"
+   },
+   {
+    "nome": "Ministral-3-8B-Instruct-2512-BF16-mmproj.gguf",
+    "bytes": 858283168,
+    "sha256": "e799380f596d152ff4026a72d409ecc89c96cd437676804bc3f2ab3bd6b486ec"
+   }
+  ],
+  "bytes": 6057195072,
+  "portugues": true
+ },
+ "granite-8b": {
+  "nome": "Granite 4.2 8B",
+  "fabricante": "IBM",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF",
+  "revisao": "40810e10af3567962da08f06a982d795f4238bd5",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "granite-4.2-8b-Q4_K_M.gguf",
+    "bytes": 5347917952,
+    "sha256": "16a9369d0805f80b7377d25d87f937a90c05dc04ad79173a52001e42c9aab311"
+   }
+  ],
+  "bytes": 5347917952,
+  "portugues": false
+ },
+ "gemma4-12b": {
+  "nome": "Gemma 4 12B",
+  "fabricante": "Google",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf",
+  "revisao": "29d097773436b69ff9feafd636ab4cf873786537",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "gemma-4-12b-it-qat-q4_0.gguf",
+    "bytes": 6975879296,
+    "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b"
+   },
+   {
+    "nome": "mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "bytes": 175115616,
+    "sha256": "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7"
+   }
+  ],
+  "bytes": 7150994912,
+  "portugues": false
+ },
+ "gpt-oss-20b": {
+  "nome": "gpt-oss 20B",
+  "fabricante": "OpenAI",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF",
+  "revisao": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+  "oficial": true,
+  "papel": "catálogo",
+  "arquivos": [
+   {
+    "nome": "gpt-oss-20b-MXFP4.gguf",
+    "bytes": 12109566624,
+    "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+   }
+  ],
+  "bytes": 12109566624,
+  "portugues": false
+ },
+ "lfm3-1.7b": {
+  "nome": "LFM3 1.7B",
+  "fabricante": "Liquid AI",
+  "licenca": "LFM 1.0 (de graça até 10 milhões de dólares de receita por ano)",
+  "licenca_na_pagina": "lfm1.0",
+  "fonte": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+  "revisao": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "LFM3-1.7B-Q4_K_M.gguf",
+    "bytes": 1099627808,
+    "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4"
+   }
+  ],
+  "bytes": 1099627808,
+  "portugues": true
+ },
+ "lfm3-vl-2b": {
+  "nome": "LFM3 VL 2B",
+  "fabricante": "Liquid AI",
+  "licenca": "LFM 1.0 (de graça até 10 milhões de dólares de receita por ano)",
+  "licenca_na_pagina": "lfm1.0",
+  "fonte": "https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF",
+  "revisao": "1add221a5ea6c047fcf1eaaf2d247939d7cf8849",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "LFM3-VL-2B-Q4_K_M.gguf",
+    "bytes": 1099627808,
+    "sha256": "56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb"
+   },
+   {
+    "nome": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+    "bytes": 203031872,
+    "sha256": "c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab"
+   }
+  ],
+  "bytes": 1302659680,
+  "portugues": true
+ },
+ "granite-vision-4b": {
+  "nome": "Granite Vision 5.0 4B",
+  "fabricante": "IBM",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b-GGUF",
+  "revisao": "ece35908dd121d0c881e24aab3808aac13653b67",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "granite-vision-5.0-4b-Q4_K_M.gguf",
+    "bytes": 2099508800,
+    "sha256": "8cb1bfa5965ae5c5693c3d648287f512c70319a2c3fc56841c4abea7247622f9"
+   },
+   {
+    "nome": "mmproj-model-bf16.gguf",
+    "bytes": 1164118464,
+    "sha256": "1b407f55d5659e6e50e58c02540b47b956d60b20b369460341b3003eec0127ef"
+   }
+  ],
+  "bytes": 3263627264,
+  "portugues": false
+ },
+ "qwen3-vl-4b": {
+  "nome": "Qwen3-VL 4B",
+  "fabricante": "Alibaba",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF",
+  "revisao": "1cd86afb9a95c410a6038ab3b40d8b578c892266",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+    "bytes": 2497281664,
+    "sha256": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a"
+   },
+   {
+    "nome": "mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf",
+    "bytes": 453974304,
+    "sha256": "30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d"
+   }
+  ],
+  "bytes": 2951255968,
+  "portugues": false
+ },
+ "bolt-e2b": {
+  "nome": "Nemotron 3.5 Bolt E2B",
+  "fabricante": "NVIDIA",
+  "licenca": "OpenMDW 1.1",
+  "licenca_na_pagina": "openmdw-1.1",
+  "fonte": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+  "revisao": "e665aaf067ff0afb75a3501ed94d9350432632fd",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
+    "bytes": 4094252352,
+    "sha256": "ca72b685d193c997f7a118aa00d95bf82b6ca69de7b91e540b4b602ac570c014"
+   },
+   {
+    "nome": "mmproj-e2b-bf16.gguf",
+    "bytes": 986834656,
+    "sha256": "6d5ecdca5a0691aa082b8eb9179df301771b5ab08c63dcca4cf0c3a30c320e34"
+   }
+  ],
+  "bytes": 5081087008,
+  "portugues": true
+ },
+ "bolt-e4b": {
+  "nome": "Nemotron 3.5 Bolt E4B",
+  "fabricante": "NVIDIA",
+  "licenca": "OpenMDW 1.1",
+  "licenca_na_pagina": "openmdw-1.1",
+  "fonte": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+  "revisao": "f42033d1f1cbbb6c01610ee05d33644e7a611f49",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+    "bytes": 6180446624,
+    "sha256": "813360d24b7a366bd376f6ad479d4064d33c00568a9ca69eee514832f31f6514"
+   },
+   {
+    "nome": "Nemotron-3.5-Bolt-E4B-mmproj-BF16.gguf",
+    "bytes": 991551840,
+    "sha256": "c63a6789192d19d8880b0a63c2d56cbda10a3e8f647ed3fd25deceb0bd00244b"
+   }
+  ],
+  "bytes": 7171998464,
+  "portugues": true
+ },
+ "qwen3-vl-8b": {
+  "nome": "Qwen3-VL 8B",
+  "fabricante": "Alibaba",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF",
+  "revisao": "f982a07559d4a2f6c8744d840bf6fccab30eea96",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+    "bytes": 5027784800,
+    "sha256": "67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2"
+   },
+   {
+    "nome": "mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "bytes": 752289728,
+    "sha256": "c6ba85508d82f42590e6eb77d5340369ab6fecf107a7561d809523d8aa5f3bfd"
+   }
+  ],
+  "bytes": 5780074528,
+  "portugues": false
+ },
+ "ministral-14b": {
+  "nome": "Ministral 3 14B",
+  "fabricante": "Mistral",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF",
+  "revisao": "74fac473c43357d7fb2671713608183cc72496d0",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
+    "bytes": 8239593024,
+    "sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613"
+   },
+   {
+    "nome": "Ministral-3-14B-Instruct-2512-BF16-mmproj.gguf",
+    "bytes": 879258784,
+    "sha256": "ab7616148b7081030fd38e410c9213ce8346a8b0588291c8ca279058e78cfae7"
+   }
+  ],
+  "bytes": 9118851808,
+  "portugues": true
+ },
+ "gemma4-26b": {
+  "nome": "Gemma 4 26B A4B",
+  "fabricante": "Google",
+  "licenca": "Apache 2.0",
+  "licenca_na_pagina": "apache-2.0",
+  "fonte": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+  "revisao": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+  "oficial": true,
+  "papel": "candidato",
+  "arquivos": [
+   {
+    "nome": "gemma-4-26B_q4_0-it.gguf",
+    "bytes": 14439363584,
+    "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+   },
+   {
+    "nome": "gemma-4-26B-it-mmproj.gguf",
+    "bytes": 1194828160,
+    "sha256": "a359953a076b877db30c31dbbb4c6d93b4a6e017ee5db5784247e4d4c0dd4f3b"
+   }
+  ],
+  "bytes": 15634191744,
+  "portugues": false
+ }
+}

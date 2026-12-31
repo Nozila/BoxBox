@@ -87,7 +87,7 @@ namespace BoxBox
         static string Bios(string value) { using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\BIOS")) return ((k == null ? null : k.GetValue(value) as string) ?? "").Trim(); }
         public static readonly string Maker = Bios("SystemManufacturer"), Model = Bios("SystemProductName"); public static readonly bool Known = Supports(Maker, Model);
         public static bool Supports(string maker, string model) { return Array.IndexOf(Tested, (maker ?? "").Trim().ToUpperInvariant() + "|" + (model ?? "").Trim().ToUpperInvariant()) >= 0; }
-        public static string Notice(string maker, string model) { return Lang.T("Ainda não testei o Box Box neste computador (") + (maker + " " + model).Trim() + Lang.T("). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados."); }
+        public static string Notice(string maker, string model) { return Lang.T("Ainda não testei o Box Box neste computador (") + (maker + " " + model).Trim() + (WindowsPower.Portable ? Lang.T("). Por segurança, cores do teclado, ventoinhas, modo de energia, bateria e termostato ficam desligados.") : Lang.T("). Por segurança, luzes, ventoinhas, modo de energia e termostato ficam desligados.")); }
     }
 
     /// Talks to the keyboard through the vendor library that is already installed with Control Center.
@@ -274,6 +274,7 @@ namespace BoxBox
         public int IdleMinutes { get; set; }    // 0 = never
         public bool Match { get; set; }         // other things with lights follow the keyboard; off until the person asks, because they may have their own colours
         public Dictionary<string, LampTaste> Lamps { get; set; } // which of them follow and how each one is corrected, by name
+        public Dictionary<string, string> Boards { get; set; } // the shape in which each keyboard from outside is drawn, by its model
         public MouseSetup Mouse { get; set; }   // what was chosen for the mouse; nothing is in force until the person turns it on
         public bool GameMode { get; set; }      // performance mode while a game is open
         public bool StartTs { get; set; }       // open the prepared ThrottleStop together with the game
@@ -300,6 +301,7 @@ namespace BoxBox
         public int GpuMemory { get; set; } public int GpuWatts { get; set; } public int GpuWarm { get; set; } /* °C the card of NVIDIA tries to stay under, 0 = as it came */ public bool DriverWatch { get; set; } public int Updates { get; set; } /* a new version of this program: 0 puts it in by itself, 1 only tells, 2 never asks */ // MHz more on the memory of the chip; share of its energy limit, 0 = all; ask once a week for a newer driver
         public List<Preset> Presets { get; set; } public string OnBattery { get; set; } public Preset Before { get; set; } public List<Combo> Combos { get; set; } // Before: how things were before the plug was pulled
         public TapeSetup Tape { get; set; } // recording of the games
+        public CloakSetup Cloak { get; set; } // the privacy cover
         public int Warmth { get; set; } public bool WarmNight { get; set; } public bool WinLock { get; set; } // tone of the screen, 0 neutral to 2
         public CpuSetup Cpu { get; set; }       // what Windows does with the processor while a game is open; empty = nothing is changed
         public CpuSetup CpuFor(string game) { GameProfile g = Game(game); return g != null && g.Cpu != null ? g.Cpu : Cpu; }
@@ -327,7 +329,7 @@ namespace BoxBox
         {
             if (Areas == null) return this; Config c = Clone(); if (!Has("games") || !Has("pc")) { c.Cpu = new CpuSetup(); foreach (GameProfile g in c.Profiles.Values) { g.Cpu = null; g.Card = null; } } if (!Has("games")) { c.Overlay = 0; c.Tape = new TapeSetup(); c.GameMode = c.GpuTune = c.Steady = c.StartTs = false; } if (!Has("pc")) { c.Thermostat = c.Strip = c.WinLock = false; c.Warmth = 0; c.FanMode = 0; c.PowerMode = c.Charge = -1; c.Mouse = new MouseSetup { Low = false }; } return c;
         }
-        public Config() { Cpu = new CpuSetup(); CardSet = new Dictionary<string, int>(); GpuCurve = GpuCurveOk = GpuFans = ""; GpuCurveBad = new List<string>(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
+        public Config() { Cloak = new CloakSetup(); Cpu = new CpuSetup(); CardSet = new Dictionary<string, int>(); GpuCurve = GpuCurveOk = GpuFans = ""; GpuCurveBad = new List<string>(); Effect = "wave"; On = true; Fps = 15; Level = 4; PowerMode = Charge = -1; Strip = true; Palette = Shape = ""; TestSeconds = 60; Presets = new List<Preset>(); Combos = new List<Combo>(); GameMode = true; Thermostat = true; Ceiling = 95; Refused = new List<string>(); Calm = true; GpuTune = true; Games = new List<string>(); Profiles = new Dictionary<string, GameProfile>(); Effects = new Dictionary<string, EffectSettings>(); }
 
         public GameProfile Game(string key) { GameProfile g; return key != null && Profiles.TryGetValue(key.ToLowerInvariant(), out g) ? g : null; }
         /// Remembers a game the first time it opens. Returns true when something changed.
@@ -347,7 +349,7 @@ namespace BoxBox
 
         public void Repair()
         {
-            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (CardSet == null) CardSet = new Dictionary<string, int>(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Lamps == null) Lamps = new Dictionary<string, LampTaste>(); LampTaste.Repair(Lamps); if (Tape == null) Tape = new TapeSetup(); Tape.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
+            Updates = Math.Max(0, Math.Min(2, Updates)); if (Cpu == null) Cpu = new CpuSetup(); Cpu.Repair(); GpuCurve = VoltPlan.Clean(GpuCurve); GpuCurveOk = VoltPlan.Clean(GpuCurveOk); if (GpuCurveBad == null) GpuCurveBad = new List<string>(); GpuCurveBad.RemoveAll(string.IsNullOrEmpty); GpuFans = FanLine.Parse(GpuFans).Text; if (CardSet == null) CardSet = new Dictionary<string, int>(); if (Mouse == null) Mouse = new MouseSetup(); Mouse.Repair(); if (Lamps == null) Lamps = new Dictionary<string, LampTaste>(); LampTaste.Repair(Lamps); if (Tape == null) Tape = new TapeSetup(); Tape.Repair(); if (Cloak == null) Cloak = new CloakSetup(); Cloak.Repair(); if (Effects == null) Effects = new Dictionary<string, EffectSettings>();
             if (Pins != null) { List<string> kept = new List<string>(); foreach (string s in Pins) if (!string.IsNullOrEmpty(s) && s.Length <= 20 && !kept.Contains(s) && kept.Count < 24) kept.Add(s); Pins = kept; }
             if (Games == null) Games = new List<string>(); if (Presets == null) Presets = new List<Preset>(); Presets.RemoveAll(delegate(Preset p) { return p == null || string.IsNullOrEmpty(p.Name) || p.Name.Length > 40; }); if (Presets.Count > Preset.Most) Presets.RemoveRange(Preset.Most, Presets.Count - Preset.Most); if (Combos == null) Combos = new List<Combo>(); Combos.RemoveAll(delegate(Combo x) { return x == null || string.IsNullOrEmpty(x.Text) || x.Text.Length > 200; }); if (Combos.Count > 12) Combos.RemoveRange(12, Combos.Count - 12); Warmth = Math.Max(0, Math.Min(2, Warmth)); GpuMemory = GpuLimits.Memory(GpuMemory); GpuWarm = GpuLimits.Warm(GpuWarm); GpuWatts = GpuLimits.Watts(GpuWatts);
             if (Profiles == null) Profiles = new Dictionary<string, GameProfile>();
@@ -381,7 +383,7 @@ namespace BoxBox
 
         public static Config Load(string file)
         {
-            Store.Rescue(Path.GetDirectoryName(Path.GetFullPath(file))); bool open = true; try { if (Store.There(file)) return Store.Parsed<Config>(file, delegate(string s) { if (!Store.Sound(s)) throw new InvalidDataException(); return Parse(s); }); } catch (IOException) { open = false; } catch (UnauthorizedAccessException) { open = false; } catch (Exception) { try { File.Copy(file, file + ".invalido", true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+            Store.Rescue(Path.GetDirectoryName(Path.GetFullPath(file))); bool open = true; try { if (Store.There(file)) return Store.Parsed<Config>(file, delegate(string s) { if (!Store.Sound(s)) throw new InvalidDataException(); return Parse(s); }); } catch (IOException) { open = false; } catch (UnauthorizedAccessException) { open = false; } catch (Exception) { Store.Aside(file); }
             if (!open || File.Exists(file)) { try { if (Store.Whole(file + Store.Copy)) return Parse(File.ReadAllText(file + Store.Copy)); } catch (Exception) { } /* the settings of a moment before are better than none */ }
             Config c = Parse(""); c.Language = "auto"; return c;
         }

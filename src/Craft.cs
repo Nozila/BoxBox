@@ -23,6 +23,13 @@ namespace BoxBox
         internal static bool Off, Wide; // only to compare: without any of this, and without it but with the same room for the answer
         internal bool Sane { get { return !string.IsNullOrEmpty(Work) && Merits != null && Merits.Count > 0 && !Merits.Exists(delegate(Merit m) { return m == null || string.IsNullOrEmpty(m.Text); }); } }
 
+        /// Something to do on the screen, or a fact, has only one way of coming out right. A small model asks for the points even then, and the person waits for nothing.
+        internal static bool Fits(string request)
+        {
+            if (string.IsNullOrEmpty(request) || Papers.Wanted(request) || Brain.Writing(request)) return true; string p = Talk.Plain(request).Trim(); if (Regex.IsMatch(p, @"^(?:(?:e|mas|oi|ei|box box|me diz|me fala|sabe|voce sabe) )*(?:quant[oa]s?|quando|quem|onde|que (?:horas?|dia)|em que (?:ano|dia))\b") && Talk.Words(p).Count <= 20) return false;
+            return Reflex.Plan(request) == null && !(Reflex.Acts(request) && (Apps.Named(request).Count > 0 || Regex.IsMatch(p, @"\b(?:programas?|aplicativos?|apps?|janelas?|abas?|navegador|sites?|pagina|tela)\b")));
+        }
+
         // ---- what each trade never forgets
         /// The areas, wide on purpose. The AI says which one the request is in, and gets the line of that one, beside the points it made for the request. Nothing here decides if the work is good: that is still proved point by point.
         internal static readonly string[][] Trades = {

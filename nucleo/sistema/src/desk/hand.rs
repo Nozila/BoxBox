@@ -4,9 +4,9 @@ use std::mem::{size_of, zeroed};
 use windows_sys::Win32::Foundation::POINT;
 use windows_sys::Win32::System::SystemInformation::GetTickCount;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    GetLastInputInfo, SendInput, INPUT, INPUT_KEYBOARD, INPUT_MOUSE, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, LASTINPUTINFO,
+    GetAsyncKeyState, GetLastInputInfo, SendInput, INPUT, INPUT_KEYBOARD, INPUT_MOUSE, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, LASTINPUTINFO,
     MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MOVE, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP,
-    MOUSEEVENTF_VIRTUALDESK, MOUSEEVENTF_WHEEL,
+    MOUSEEVENTF_VIRTUALDESK, MOUSEEVENTF_WHEEL, VK_LBUTTON, VK_RBUTTON,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetSystemMetrics, SetCursorPos, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
@@ -233,6 +233,13 @@ impl Hand {
         let mut p = POINT { x: 0, y: 0 };
         // SAFETY: `p` is ours and lives through the call.
         (unsafe { GetCursorPos(&mut p) } != 0).then_some((p.x, p.y))
+    }
+
+    /// The first button of the mouse, and the second, whichever side each one is for this person. No key is asked about.
+    pub(super) fn buttons(&self) -> (bool, bool) {
+        // SAFETY: they take only numbers.
+        let (left, right, swapped) = unsafe { (GetAsyncKeyState(i32::from(VK_LBUTTON)) < 0, GetAsyncKeyState(i32::from(VK_RBUTTON)) < 0, GetSystemMetrics(SM_SWAPBUTTON) != 0) };
+        if swapped { (right, left) } else { (left, right) }
     }
 
     /// Puts it there at once, without anybody seeing it go.

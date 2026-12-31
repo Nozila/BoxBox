@@ -2,6 +2,7 @@
 //! left on, and the answer says who gave it and why. Relief and Thinker of src/Relief.cs and src/Models.cs, over the same file of
 //! choices. Nobody here has a key or a network: whoever does is behind [`Wire`].
 use crate::bill::{stamp, Bill, Rest, Usage};
+use crate::haste;
 use crate::json::Json;
 use crate::makers::{self, GEMINI, OWN};
 use crate::quota::{until, word, worth, Fail, Limit, Now, NEVER};
@@ -59,6 +60,7 @@ pub struct Swap {
     pub back: u8,
     agent: Option<String>,
     image: Option<String>,
+    talk: Option<String>,
 }
 
 impl Swap {
@@ -74,7 +76,18 @@ impl Swap {
             back: count("Back").min(3.0) as u8,
             agent: text("Agent"),
             image: text("Image"),
+            talk: text("Talk"),
         }
+    }
+
+    /// Another one may take a kind of request.
+    pub fn kind(&self) -> bool {
+        self.kind
+    }
+
+    /// Who the person put to talk.
+    pub fn talks(&self) -> Option<&String> {
+        self.talk.as_ref().filter(|_| self.kind)
     }
 
     pub fn on(&self, why: &str) -> bool {
@@ -155,6 +168,17 @@ impl Choice {
     /// The one of this computer knows what things are made of and draws them badly. With the key of a big one it is worth asking, once.
     pub fn offers(&self, able: &dyn Fn(&Place) -> bool) -> bool {
         self.draws.is_none() && self.seats[0].maker == OWN && able(&Place::new(GEMINI, None))
+    }
+
+    /// The AI of this computer that was named outside of the file, alone.
+    pub fn own() -> Choice {
+        Choice { seats: vec![Place::new(OWN, None)], bounds: Vec::new(), rules: Swap::read(None), address: String::new(), in_game: false, draws: None }
+    }
+
+    /// The same, in the order of the conversation: who works on the screen does not go first here.
+    pub fn talking(mut self, seats: Vec<Place>) -> Choice {
+        self.rules.agent = None;
+        Choice { seats, ..self }
     }
 
     /// Only this one, and nobody in its place: the person said yes to this one.
@@ -287,6 +311,9 @@ pub struct Said {
     pub who: String,
     pub why: Option<String>,
     pub stood: bool,
+    pub place: Place,
+    /// Tokens each second. 0 when nobody said.
+    pub speed: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -385,6 +412,10 @@ impl Relief<'_> {
             }
             go.append(&mut late);
             for (i, p) in go.iter().enumerate() {
+                // The time of the person is over, and this is not the fault of the next one.
+                if haste::left().is_err() {
+                    return Err(first.unwrap_or(Fail::new(-3)));
+                }
                 let (more, chief, mut give) = (i + 1 < go.len(), *p == line[0], *q);
                 if line.len() > 1 {
                     // A picture of the screen taken for the AI of this computer stays here: the spare one only gets the words.
@@ -472,7 +503,8 @@ impl Relief<'_> {
             got.slip.clone()
         };
         let who = if name == p.service() { name } else { format!("{name}, {}", p.service()) };
-        (got, Said { who, why, stood })
+        let speed = got.usage.wrote.filter(|_| got.ms > 0).map_or(0, |n| u32::try_from(n * 1000 / got.ms).unwrap_or(0));
+        (got, Said { who, why, stood, place: p.clone(), speed })
     }
 }
 

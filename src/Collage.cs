@@ -53,9 +53,9 @@ namespace BoxBox
             return b.Append("</svg>").ToString();
         }
         /// Asks for the pieces, and then only for the outlines that are not a simple shape. null when it could not.
-        internal static List<Piece> Think(string what, Func<bool> stop, Action<string> say)
+        internal static List<Piece> Think(string what, Func<bool> stop, Action<string> say, int tries = 2)
         {
-            List<Piece> l = null; for (int i = 0; i < 2 && (l == null || l.Count < 3); i++) { l = Read(Artist.Ask(Rule, "Desenhe: " + what, null, 1100)); if (stop()) return null; } if (l.Count < 3) return null; Outline(l, what, stop, say); return l;
+            List<Piece> l = null; for (int i = 0; i < tries && (l == null || l.Count < 3); i++) { l = Read(Artist.Ask(Rule, "Desenhe: " + what, null, 1100)); if (stop()) return null; } if (l.Count < 3) return null; Outline(l, what, stop, say); return l;
         }
         internal static void Outline(List<Piece> l, string what, Func<bool> stop, Action<string> say) { int free = 0; foreach (Piece p in l) if (p.Own == null && p.Kind.StartsWith("livre") && free++ < 3 && !stop()) { say(Lang.T("Recortando a peça: ") + p.Name); try { p.Own = Rim(Artist.Ask(Free, "O desenho é: " + what + "\nA peça é: " + p.Name + ", " + (p.W > p.H * 1.3 ? "mais larga do que alta" : p.H > p.W * 1.3 ? "mais alta do que larga" : "quase tão alta quanto larga"), null, 260)); } catch (AiError) { } } } // without an answer it is an oval, that is better than a hole
         internal const string Again = "\n\nA imagem mostra como ficou de verdade. Olhe a imagem: o que falta, o que está grande ou pequeno demais, o que está fora do lugar? Escreva de novo só as linhas erradas, inteiras e com o mesmo nome, e as peças que faltam. Para tirar uma peça: nome | fora. Se está bom, responda: bom";

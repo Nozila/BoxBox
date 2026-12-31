@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.IO;
 using System.Text.RegularExpressions;
 
@@ -20,6 +21,8 @@ namespace BoxBox
         }
         /// A work never ends in a conversation it did not begin in: what is said of it while it goes on stays with it. null when the sentence is not about it, or nothing is being done.
         static string Working(Diary d, string text, DateTime now) { return d.Doing == null || Math.Abs((now - Store.Time(d.Doing.Time)).TotalHours) > 12 || !Amid.Holds(text, Amid.State()) ? null : Of(d, d.Doing); }
+        /// The person accepted to go to another conversation: what they said, and the answer, go there too. It is worth for the next sentence only.
+        [ThreadStatic] static Diary taker; [ThreadStatic] static string taken; internal static void Takes(Diary d, string id) { taker = d; taken = id; }
         /// Where the last thing the user said is.
         public static string Now(Diary d) { for (int i = d.Talk.Count - 1; i >= 0; i--) if (d.Talk[i].Mine) return d.Talk[i].Topic ?? Day; return Day; }
 
@@ -39,12 +42,26 @@ namespace BoxBox
         /// quick: it was answered by a rule, like the time or a reminder, and does not deserve a conversation of its own.
         /// The clock does not decide: the same thing talked of a day later is still the same conversation, and another thing a minute later is another one.
         /// What the words alone do not settle stays marked, and the AI reads the conversations and decides before the answer.
-        public static string Place(Diary d, string text, DateTime now, bool quick)
+        public static string Place(Diary d, string text, DateTime now, bool quick) { bool set = quick || d.Into == New; string at = Worded(d, text, now, quick); return set ? at : Apart(d, text, now, at); }
+        /// What clearly has nothing to do with the open conversation leaves it at once, before any answer; an AI that can be trusted may still take it back.
+        /// With no AI that can be trusted to read the conversations, the doubt is settled here: by the words in common, by how long it has been quiet, and by whether the sentence stands by itself. What has nothing to do with the conversation of another day does not enter it.
+        static string Apart(Diary d, string text, DateTime now, string at)
         {
-            { string work = Working(d, text, now); if (work != null) { d.Into = null; d.Unsure = d.Aloud = false; return work; } } string into = d.Into, p = Talk.Plain(text ?? "").Trim(); d.Into = null; d.Unsure = false; if (into != null || quick) d.Aloud = false; List<string> says = Recall.Stems(text ?? ""); bool goes = Regex.IsMatch(p, Joins) || says.Count == 0, own = !goes && Alone(p, says.Count), acts = Reflex.Acts(text ?? "");
+            if (!d.Unsure || at == Day || !Ai.Ready) return at; bool sure = Fluent.Judges(); if (!sure) d.Unsure = false; Topic t = Get(d, at); if (t == null) return at; if (!sure) t.Doubt = null; if (t.Count == 0 || d.Setup.Mates.Exists(delegate(Mate m) { return m.Topic == at; })) return at;
+            string p = Talk.Plain(text ?? "").Trim(); List<string> says = Recall.Stems(text ?? ""); if (says.Count < 2 || Regex.IsMatch(p, Joins)) return at; List<string> hers = Recall.Stems(t.Name ?? ""), all = new List<string>(t.About); int n = 0; for (int i = d.Talk.Count - 1; i >= 0 && n < 30; i--) { if (d.Talk[i].Topic != at) continue; n++; List<string> s = Recall.Stems(d.Talk[i].Text ?? ""); all.AddRange(s); if (d.Talk[i].Mine) hers.AddRange(s); } if (n == 0) hers.AddRange(t.About);
+            if (Common(says, hers) > 0 || Common(says, all) > 1) return at; /* one word that only the answer had, as "water", ties nothing */ double quiet = (now - Store.Time(t.Time)).TotalHours; bool whole = Alone(Settled(p), says.Count), acts = Reflex.Acts(text ?? ""), old = quiet >= 12 || quiet >= 3 && Store.Time(t.Time).Date != now.Date;
+            if (!whole && !acts && !(old && Settled(p) == p && !Regex.IsMatch(p, Points) && (Regex.IsMatch(p, Starts) || Talk.Words(p).Count >= 5))) return at; int top; Topic back = Best(d, says, now, at, out top); if (back != null && top > 1) return back.Id; Topic made = Make(d, text, now); if (sure) made.Doubt = at; return made.Id;
+        }
+        const string Points = @"\b(?:isso|isto|esse|essa|esses|essas|ele|ela|eles|elas|dele|dela|deles|delas|disso|desse|dessa|nisso|nesse|nessa|ali|la|assim|aquele|aquela|it|that|this|them|there)\b";
+        /// "Qual é a capital da Austrália e quantas pessoas moram lá?": what "lá" points at is in the sentence itself, so it needs nothing from before.
+        static string Settled(string p) { Match m = Regex.Match(p, @"^(.+) (?:e|and) (.+)$"); return m.Success && Recall.Stems(m.Groups[1].Value).Count > 1 && !Regex.IsMatch(m.Groups[1].Value, Points) ? m.Groups[1].Value + " e " + Regex.Replace(m.Groups[2].Value, Points, "").Trim() : p; }
+        static string Worded(Diary d, string text, DateTime now, bool quick)
+        {
+            if (taker == d && taken != null) { string to = taken; taker = null; taken = null; if (Get(d, to) != null) { d.Into = null; d.Picked = d.Unsure = d.Aloud = false; return to; } }
+            { string work = Working(d, text, now); if (work != null) { d.Into = null; d.Picked = d.Unsure = d.Aloud = false; return work; } } string into = d.Into, p = Talk.Plain(text ?? "").Trim(); bool picked = d.Picked; d.Into = null; d.Picked = d.Unsure = false; if (into != null || quick) d.Aloud = false; List<string> says = Recall.Stems(text ?? ""); bool goes = Regex.IsMatch(p, Joins) || says.Count == 0, own = !goes && Alone(p, says.Count), acts = Reflex.Acts(text ?? "");
             if (into != null && into != New && (into == Day || Get(d, into) != null))
             {
-                { Line heard = d.Talk.Count == 0 ? null : d.Talk[d.Talk.Count - 1]; string there = heard == null || heard.Mine ? into : heard.Topic ?? Day; if (there != into && there != Day && Get(d, there) != null && !acts && !own && (goes || says.Count < 2) && (now - Store.Time(heard.Time)).TotalMinutes < 3) return there; } /* a short answer goes to who has just spoken, and not to the conversation that stayed on the screen */ Topic open = Get(d, into); if (quick || goes || open == null || open.Count == 0 || d.Setup.Mates.Exists(delegate(Mate m) { return m.Topic == into; })) return into; int c = Common(says, open.About), over = 0; Topic back = c > 0 || !acts && !own ? null : Best(d, says, now, into, out over); if (back != null && over > 1) { d.Unsure = !Strong(over, says); return back.Id; } /* there is already a conversation about it: another one would be the same thing twice */ d.Unsure = !Strong(c, says); if (c > 0 || !acts && !(own && Ai.Ready)) return into; Topic apart = Make(d, text, now); apart.Doubt = into; d.Unsure = true; return apart.Id;
+                { Line heard = d.Talk.Count == 0 ? null : d.Talk[d.Talk.Count - 1]; string there = heard == null || heard.Mine ? into : heard.Topic ?? Day; if (!picked && there != into && there != Day && Get(d, there) != null && !acts && !own && (goes || says.Count < 2) && (now - Store.Time(heard.Time)).TotalMinutes < 3) return there; } /* a short answer goes to who has just spoken, and not to the conversation that stayed on the screen; the one opened by hand after that is where the person is talking */ Topic open = Get(d, into); if (quick || goes || open == null || open.Count == 0 || d.Setup.Mates.Exists(delegate(Mate m) { return m.Topic == into; })) return into; int c = Common(says, open.About), over = 0; Topic back = c > 0 || !acts && !own ? null : Best(d, says, now, into, out over); if (back != null && over > 1) { d.Unsure = !Strong(over, says); return back.Id; } /* there is already a conversation about it: another one would be the same thing twice */ d.Unsure = !Strong(c, says); if (c > 0 || !acts && !(own && Ai.Ready)) return into; Topic apart = Make(d, text, now); apart.Doubt = into; d.Unsure = true; return apart.Id;
             }
             if (into == New) return Make(d, text, now).Id; bool home = into == Home, aloud = d.Aloud && into == null; d.Aloud = false; /* from the start screen nothing goes on by itself: only the subject brings an old conversation back */
             Line mine = d.Talk.FindLast(delegate(Line l) { return l.Mine; }), end = d.Talk.Count == 0 ? null : d.Talk[d.Talk.Count - 1]; string last = mine == null ? Day : mine.Topic ?? Day; double gap = end == null || mine == null ? 1e6 : Math.Max(0, (now - Store.Time(end.Time)).TotalMinutes); if (quick) return gap < 3 && !home ? last : Day; if (aloud) { Line near_ = d.Talk.FindLast(delegate(Line l) { return (l.Topic ?? Day) == last; }); if (near_ == null || (now - Store.Time(near_.Time)).TotalMinutes >= Warm) return Spoken(d, text, p, says, last, now); } if (gap >= 15 && Regex.IsMatch(p, Hello)) return Day;
@@ -77,13 +94,32 @@ namespace BoxBox
         static Topic Make(Diary d, string text, DateTime now)
         {
             // One question asked days ago and never touched again does not take a place in the list. What was said stays in the old conversations.
-            d.Topics.RemoveAll(delegate(Topic x) { return x.Count <= 2 && (now - Store.Time(x.Time)).TotalDays > 30; }); Topic t = new Topic(); t.Id = Guid.NewGuid().ToString("N").Substring(0, 8); t.Name = Cut(text); t.Time = Store.Stamp(now); d.Topics.Add(t); if (d.Topics.Count > Most) { d.Topics.Sort(delegate(Topic a, Topic b) { return string.CompareOrdinal(a.Time, b.Time); }); d.Topics.RemoveRange(0, d.Topics.Count - Most); } d.Dirty = true; return t;
+            d.Topics.RemoveAll(delegate(Topic x) { return x.Count <= 2 && (now - Store.Time(x.Time)).TotalDays > 30; }); Topic t = new Topic(); t.Id = Guid.NewGuid().ToString("N").Substring(0, 8); t.Name = Title(text); t.Time = Store.Stamp(now); d.Topics.Add(t); if (d.Topics.Count > Most) { d.Topics.Sort(delegate(Topic a, Topic b) { return string.CompareOrdinal(a.Time, b.Time); }); d.Topics.RemoveRange(0, d.Topics.Count - Most); } d.Dirty = true; return t;
         }
         /// A line was said in it.
         public static void Said(Diary d, string id, string text, DateTime now, bool mine = true)
         {
             Topic t = Get(d, id); if (t == null) return; t.Count++; t.Time = Store.Stamp(now); int left = mine ? Words : 8; /* a long answer would push out what the person said, which is how they come back to it */ foreach (string s in Recall.Stems(text ?? "")) if (left > 0 && s.Length > 2 && !Regex.IsMatch(s, @"^\d+$") && !t.About.Contains(s)) { t.About.Add(s); left--; } if (t.About.Count > Words) t.About.RemoveRange(Words / 2, t.About.Count - Words); // the first words say what it is about, and the last ones where it went
         }
+        /// The subject of a question in a few words, taken from the question itself: without the words that only ask, and without a mark at the end.
+        internal static string Title(string text)
+        {
+            string s = Regex.Replace(text ?? "", @"\s+", " ").Trim(), p = Talk.Plain(s); if (p.Length == s.Length) { Match m = Regex.Match(p, Asks_); if (m.Success && p.Length - m.Length > 3) { s = s.Substring(m.Length); p = p.Substring(m.Length); } m = Regex.Match(p, @"(?<=.{8})\s+(?:e|and)\s+(?=(?:quant[oa]s?|qual|quais|quem|onde|quando|como|what|who|how|where|when)\b)"); if (m.Success) s = s.Substring(0, m.Index); }
+            string got = Cut(s), full = got; if (got.Length > 48) { string k = ""; foreach (string w in got.TrimEnd('…').Split(' ')) { if ((k + " " + w).Length > 48) break; k = (k + " " + w).Trim(); } if (k != "") got = Cut(k); } got = Regex.Replace(got, @"[\s.,;:!?…(\[{\-–—/]+$", ""); return got.Length > 1 ? got : full;
+        }
+        const string Asks_ = @"^(?:(?:oi|ola|box|por favor|entao)[ ,]+)*(?:quanto tempo (?:leva|demora|dura)(?: (?:para|pra))?|(?:qual|quais)(?: (?:e|eh|sao|era|foi))?(?: (?:o|a|os|as))?|o que (?:e|eh|sao|significa)(?: (?:um|uma|o|a|os|as))?|me (?:da|de|diz|diga|passa|passe|mostra|conta|explica)(?: (?:o|a|os|as|um|uma))?|what(?: is|'s| are)?(?: the)?|how long does it take to|how do i)\s+";
+        /// A name that says nothing: broken writing, a piece of the form it was asked in, or names that nobody said in the conversation. said: what was said in it.
+        internal static bool Bad(string name, string said)
+        {
+            string n = (name ?? "").Trim(), p = Talk.Plain(n); if (n.Length < 2 || Regex.IsMatch(n, @"[_<>{}|=\\]|[,;:(\[/\-–—]$|^[^\p{L}\p{Nd}“""(]") || n.Split('(').Length != n.Split(')').Length || Regex.IsMatch(p, @"^(?:historico|conversas?|dialogo|chat|mensagens|assunto|conversation|history)\b|^(?:pessoa|assistente|usuario|nome|user|assistant)\b.{0,3}$|\b(?:citation needed|undefined|null)\b")) return true;
+            int k = Dross.Of(n, said, said); if (k != Dross.None && k != Dross.Query && k != Dross.Tongue) return true; /* a name is a few loose words, like a search */ List<string> heard = Recall.Stems(said ?? ""); if (heard.Count == 0 || Common(Recall.Stems(n), heard) > 0) return false; int own = 0; string[] w = n.Split(' '); foreach (string x in w) if (Regex.IsMatch(x, @"^\p{Lu}[\p{L}\p{Nd}]+")) own++; return own >= 3 && own == w.Length;
+        }
+        /// The names an AI that talks badly gave before, put right when the conversations are read. What the person named stays (Told is 0 there), and nothing that was said is touched. true: one of them changed.
+        internal static bool Mend(Diary d, string folder)
+        {
+            bool any = false; foreach (Topic t in d.Topics) { if (!t.Named || t.Told == 0) continue; string id = t.Id; if (!Bad(t.Name, null) && !Bad(t.Name, Spoken(d.Talk.FindAll(delegate(Line l) { return l.Topic == id; })))) continue; List<Line> all = Lines(d, id, folder); Line first = all.Find(delegate(Line l) { return l.Mine && !string.IsNullOrEmpty(l.Text); }); string name = first == null ? null : Title(first.Text); if (name == null || name == t.Name || !Bad(t.Name, Spoken(all))) continue; t.Name = name; t.Named = false; t.Told = 0; d.Dirty = any = true; } return any;
+        }
+        static string Spoken(List<Line> l) { StringBuilder b = new StringBuilder(); foreach (Line x in l) if (b.Length < 6000) b.Append(x.Text).Append('\n'); return b.ToString(); }
         const string Fill = @"^(?:(?:oi|ei|opa|por favor|pfv|box|cara|mano|entao|agora|e|ai|voce|vc|eu|me|pode|poderia|consegue|preciso|quero|queria|gostaria|ajuda|ajude|ajudar|a|o|as|os|de|do|da|que|um|uma|pra|para|mim|no|na|abre|abra|abrir|pesquisa|pesquise|pesquisar|procura|procure|busca|busque|faz|faca|fazer|cria|crie|criar|escreve|escreva|monta|monte|explica|explique|diz|diga|fala|fale|mostra|mostre|acessa|acesse|entra|entre|please|can|you|the|open|search|for|help|to|i|want|need|make|create|write|tell|show)\s+)+";
         /// A name cut from the first sentence, for while there is no better one.
         internal static string Cut(string text)
@@ -108,7 +144,7 @@ namespace BoxBox
         {
             if (!Ai.Ready || a.Read == null || a.Edit == null) return false; Diary d = a.Read(); if (!d.Unsure) return false; Line said = d.Talk.FindLast(delegate(Line l) { return l.Mine; }); if (said == null) return false; string at = said.Topic ?? Day, time = said.Time, text = said.Text; List<Topic> l_ = Among(d, at, time); if (l_.Count == 0) { a.Edit(delegate(Diary x) { x.Unsure = false; x.Dirty = true; }); return false; }
             string list = ""; for (int i = 0; i < l_.Count; i++) { string id = l_[i].Id, last = ""; List<Line> old = d.Talk.FindAll(delegate(Line l) { return l.Topic == id && l != said; }); for (int k = Math.Max(0, old.Count - 4); k < old.Count; k++) last += "\n  " + (old[k].Mine ? "pessoa: " : "assistente: ") + Spot.Short(old[k].Text, 130); double h = (a.Now - Store.Time(l_[i].Time)).TotalHours; list += (i + 1) + ". " + l_[i].Name + " (" + (h < 1 ? "agora há pouco" : h < 24 ? "há " + (int)h + " h" : "há " + (int)(h / 24) + " dia(s)") + ")" + (last == "" ? "\n  sobre: " + string.Join(" ", l_[i].About.GetRange(0, Math.Min(12, l_[i].About.Count)).ToArray()) : last) + "\n"; }
-            int n = Ai.Subject(list, Spot.Short(text, 300)); if (n < 0 || n > l_.Count) n = -1; string to = n > 0 ? l_[n - 1].Id : null; bool moved = false; a.Edit(delegate(Diary x) { x.Unsure = false; x.Dirty = true; if (n >= 0) moved = Move(x, time, text, to, a.Now); }); return moved;
+            int n = Fluent.Judges() ? Ai.Subject(list, Spot.Short(text, 300)) : -1; if (n < 0 || n > l_.Count) n = -1; string to = n > 0 ? l_[n - 1].Id : null; bool moved = false; a.Edit(delegate(Diary x) { x.Unsure = false; x.Dirty = true; if (n >= 0) moved = Move(x, time, text, to, a.Now); }); return moved;
         }
         /// The ones it could be: the one it is in, the one it left and the latest others.
         internal static List<Topic> Among(Diary d, string at, string time)
@@ -129,8 +165,8 @@ namespace BoxBox
         /// Gives a short name to the one that is still called by its first sentence. One at a time, and only after there is an answer.
         public static void Baptize(Around a)
         {
-            if (!Ai.Ready || a.Read == null) return; Diary d = a.Read(); if (d.Setup.Mode == "saver") return; if (Judge(a)) return; Topic t = d.Topics.FindLast(delegate(Topic x) { return x.Count >= 2 && (!x.Named || Strayed(d, x) || Regex.IsMatch(Talk.Plain(x.Name ?? ""), @"^historico (?:de|da) conversas?$")); }); if (t == null) return; string id = t.Id, talk = ""; List<Line> read = Lines(d, id, null); if (t.Named && read.Count > 8) read = read.GetRange(read.Count - 8, 8); foreach (Line l in read) if (talk.Length < 900) talk += (l.Mine ? "pessoa: " : "assistente: ") + Spot.Short(l.Text, 200) + "\n"; if (talk == "") return;
-            string name = Regex.Replace(Ai.Name(talk), @"[\r\n""“”.]+", " ").Trim(); a.Edit(delegate(Diary x) { Topic y = Get(x, id); if (y == null || y.Named && y.Name != t.Name) return; y.Named = true; y.Told = y.Count; if (name.Length > 2 && !Regex.IsMatch(Talk.Plain(name), @"^(?:historico|conversas?|dialogo|chat|mensagens|assunto|conversation|history)\b") && name.Length <= 40 && name.Split(' ').Length <= 6) y.Name = Talk.Upper(name); x.Dirty = true; });
+            if (a.Read == null || a.Edit == null) return; Diary d = a.Read(); if (Mend(d, Past.Folder)) { a.Edit(delegate(Diary x) { Mend(x, Past.Folder); }); d = a.Read(); } if (!Ai.Ready || d.Setup.Mode == "saver") return; if (Judge(a)) return; if (!Fluent.Judges()) return; /* the name from the question is better than one from who talks badly */ Topic t = d.Topics.FindLast(delegate(Topic x) { return x.Count >= 2 && (!x.Named || Strayed(d, x) || Regex.IsMatch(Talk.Plain(x.Name ?? ""), @"^historico (?:de|da) conversas?$")); }); if (t == null) return; string id = t.Id, talk = ""; List<Line> read = Lines(d, id, null); if (t.Named && read.Count > 8) read = read.GetRange(read.Count - 8, 8); foreach (Line l in read) if (talk.Length < 900) talk += (l.Mine ? "pessoa: " : "assistente: ") + Spot.Short(l.Text, 200) + "\n"; if (talk == "") return;
+            string name = Regex.Replace(Ai.Name(talk), @"[\r\n""“”.]+", " ").Trim(); a.Edit(delegate(Diary x) { Topic y = Get(x, id); if (y == null || y.Named && y.Name != t.Name) return; y.Named = true; y.Told = y.Count; if (name.Length > 2 && !Bad(name, talk) && name.Length <= 40 && name.Split(' ').Length <= 6) y.Name = Talk.Upper(name); x.Dirty = true; });
         }
     }
 }

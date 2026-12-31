@@ -70,7 +70,7 @@ namespace BoxBox
             lock (gate)
             {
                 Close(); Trouble = null; if (past.Count == 0) { Trouble = Lang.T("a câmera ainda não tinha mandado vídeo inteiro"); return -1; } if (!Room(Path.GetDirectoryName(to))) { Trouble = Lang.T("o disco está quase cheio"); return -1; } int w, h; byte[] head = Sps.Head(past.First.Value.Data, hevc, out w, out h); if (head == null) { Trouble = Lang.T("não entendi o vídeo desta câmera"); return -1; }
-                Mf.IType t = null; try { Directory.CreateDirectory(Path.GetDirectoryName(to)); Mf.Start(); t = Mf.Picture(Mf.Four(hevc ? "HEVC" : "H264"), w, h, 15); Guid k = Told; ((Mf.IAttr)t).SetBlob(ref k, head, head.Length); try { film = new FilmFile(to, t, null, true); /* in pieces: what was already written opens even if the light goes out */ } catch (TapeTrouble) { film = new FilmFile(to, t, null, false); } }
+                Mf.IType t = null; try { Directory.CreateDirectory(Path.GetDirectoryName(to)); Mf.Start(); t = Mf.Picture(Mf.Four(hevc ? "HEVC" : "H264"), w, h, 15); Guid k = Told; ((Mf.IAttr)t).SetBlob(ref k, head, head.Length); try { film = new FilmFile(to, t, null, true, true); /* in pieces: what was already written opens even if the light goes out */ } catch (TapeTrouble) { film = new FilmFile(to, t, null, false, true); } }
                 catch (Exception e) { if (!(e is TapeTrouble || e is COMException || e is IOException || e is UnauthorizedAccessException || e is InvalidCastException)) throw; Trouble = Lang.T("o Windows não gravou este vídeo"); film = null; Wipe(to); return -1; } finally { if (t != null) Mf.Free(t); }
                 file = to; clock = checked_ = 0; held = null; double before = (past.Last.Value.At - past.First.Value.At) / (double)Tick; foreach (Bit x in past) { Put(x); if (film == null) return -1; } return Math.Max(0, before);
             }
@@ -82,7 +82,7 @@ namespace BoxBox
         }
         void Close()
         {
-            FilmFile f = film; film = null; Bit last = held; held = null; if (f == null) return; try { if (last != null) f.Write(new Packet { At = clock, For = Tick / 15, Key = last.Key, Data = last.Data }); f.Close(); } catch (COMException) { } catch (TapeTrouble) { } finally { f.Dispose(); } file = null;
+            FilmFile f = film; film = null; Bit last = held; held = null; if (f == null) return; try { if (last != null) f.Write(new Packet { At = clock, For = Tick / 15, Key = last.Key, Data = last.Data }); f.Close(); } catch (COMException) { } catch (TapeTrouble) { } finally { try { f.Dispose(); } catch (IOException) { Trouble = Lang.T("o Windows não gravou este vídeo"); } } file = null;
         }
         public void End() { lock (gate) Close(); }
         static void Wipe(string f) { try { if (File.Exists(f)) File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
@@ -110,7 +110,7 @@ namespace BoxBox
                     }
                 }
             }
-            catch (InvalidDataException) { Trouble = Lang.T("Este vídeo ainda está sendo gravado, ou não ficou inteiro."); } catch (Exception) { Trouble = Lang.T("Este vídeo não abriu."); }
+            catch (InvalidDataException) { Trouble = Lang.T("Este vídeo ainda está sendo gravado, ou não ficou inteiro."); } catch (Foreign e) { Trouble = e.Message; } catch (Exception) { Trouble = Lang.T("Este vídeo não abriu."); }
         }
         public void Dispose() { lock (gate) off = true; wake.Set(); }
     }

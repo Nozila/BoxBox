@@ -11,7 +11,7 @@ namespace BoxBox
     {
         readonly string name, turn; readonly object gate = new object(); string folder; T cache; DateTime stamp;
         public Vault(string file, string mutex) { name = file; turn = mutex; }
-        public void Look(string f) { lock (gate) { folder = f; cache = null; } } string At { get { return folder == null ? null : Path.Combine(folder, name); } }
+        public void Look(string f) { lock (gate) { folder = f; cache = null; } } internal string Home { get { lock (gate) return folder; } } string At { get { return folder == null ? null : Path.Combine(folder, name); } }
         /// When it last changed; the smallest date when there is nothing.
         public DateTime Stamp { get { string f = At; try { return f != null && File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; } catch (IOException) { return DateTime.MinValue; } catch (UnauthorizedAccessException) { return DateTime.MinValue; } } }
         /// What is saved. While something else holds the file, the last good reading.

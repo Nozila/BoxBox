@@ -87,10 +87,13 @@ namespace BoxBox
             if (string.IsNullOrEmpty(rest)) return false; string p = string.Join(" ", Talk.Words(rest).ToArray()); if (p == "") return false; if (Cues.Stop(rest) || Course.Bye(rest) || Asks.IsMatch(p + " ") || Does.IsMatch(p) || Stands(rest, p)) return true; bool asked = Polite.IsMatch(p); p = Polite.Replace(p, ""); string[] w = p.Split(' '); if (Questions.IsMatch(p) || Does.IsMatch(p)) return true; if (w.Length < 2) return Orders.IsMatch(p) && rest.IndexOf(' ') < 0 || asked && Orders.IsMatch(p);
             if (w[0].EndsWith("r") && !asked) return Reflex.Acts(rest); /* "facilitar a vida" tells, it does not ask */ if (Regex.IsMatch(p, @"^vai? \p{L}+[aei]r\b")) return Orders.IsMatch(w[1]) && Reflex.Acts(string.Join(" ", w, 1, w.Length - 1)); /* "vai ficar bom" tells what will be */ if (Tells.IsMatch(p)) return Reflex.Acts(Regex.Replace(rest, @"\s+com\s.*$", "", RegexOptions.IgnoreCase)); /* "faz tudo junto com o jogo": "junto com" is no address */ if (Orders.IsMatch(w[0])) return !Regex.IsMatch(w[1], "^(?:e|muito|bem|mal|mais|demais|sempre|nunca|sentido|parte|tempo|falta|very|well|a lot)$"); return Reflex.Acts(rest) || rest.TrimEnd().EndsWith("?") && w.Length > 2;
         }
+        /// How it is or what it is doing, told to somebody else: "o Box Box tá mandando aviso demais. Resolve isso aí". The order at the end is for who is listening, not for it.
+        static readonly Regex Told = new Regex(@"^(?:ta|esta|tava|estava|ficou|fica|vive|anda|continua) (?:\p{L}+ndo|muito|meio|todo|toda|sem|com|bem|mal|bom|ruim|lento|travado|aberto|fechado)\b");
         /// Was the name said to call it, or is it only what is being talked of? before: the words in front of it; rest: what came after.
         /// busy: another program is listening to this microphone, so what is said is most likely for somebody else.
         static bool Called(string[] w, int at, int used, string rest, bool busy)
         {
+            if (Told.IsMatch(Talk.Plain(rest)) && !rest.TrimEnd().EndsWith("?")) return false;
             int free = 0; while (free < at && Hail.IsMatch(Key(w[free]))) free++; bool begins = free == at; if (begins && used == 2 && Key(w[at]) == "o" || at == 1 && w[0].Trim(',', '!').ToLower(Talk.Br) == "ô") return Clear(rest); if (begins) return !busy || Clear(rest); if (busy) return false;
             string last = w[at - 1], key = Key(last); bool pause = last.Length > 0 && ".!?…,;:".IndexOf(last[last.Length - 1]) >= 0; if (pause) return Clear(rest); return (Talk.In(key, "ei oi ok hey") || at <= 2 && !Binds.IsMatch(key)) && Clear(rest);
         }

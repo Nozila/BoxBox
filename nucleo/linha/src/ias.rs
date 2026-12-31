@@ -1,10 +1,12 @@
 //! `boxbox-linha ia`: who is in the line of AIs, how much each one was used, what its service said of the limits, and the changes to
 //! that. What nobody told is written as not told. A key is typed here and never written back.
+use crate::fluency;
 use crate::home;
 use crate::keys::{Key, Keys, Ring};
 use crate::queue::FILE;
 use crate::tab::{self, Tab};
 use boxbox_agente::bill::{tell, Bill};
+use boxbox_agente::fluent::Spoke;
 use boxbox_agente::json::Json;
 use boxbox_agente::makers::{self, ALL, OWN};
 use boxbox_agente::quota::{word, Limit};
@@ -22,6 +24,7 @@ pub const HELP: &str = "As IAs que pensam, em ordem: quando uma para, a próxima
   boxbox-linha ia imagem <lugar> sim       deixa mandar imagens da tela para ele, ou não
   boxbox-linha ia teto <lugar> <tokens>    para de usar ele no dia ao chegar nisso. 0 tira o teto
   boxbox-linha ia volta <lugar>            chama de volta quem está descansando
+  boxbox-linha ia medir                    faz 6 perguntas às IAs deste computador, para saber se conversam bem
   boxbox-linha ia desenho <lugar>          quem faz os desenhos. Com o mesmo no lugar, volta a ser quem pensa
   boxbox-linha ia endereco <https://...>   onde responde o serviço other
 
@@ -63,7 +66,7 @@ fn limit(q: &Limit, now: i64) -> String {
     format!("limite de {kind} {per}: {}, restam: {}, recomeça: {until}", n(q.most), n(q.left))
 }
 
-fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, now: i64) -> String {
+fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, talks: &dyn Fn(&Place) -> String, now: i64) -> String {
     let mut l = vec!["A fila das IAs:".to_owned()];
     for (i, p) in c.seats.iter().enumerate() {
         let (name, service) = (p.name(), p.service());
@@ -77,6 +80,7 @@ fn shown(c: &Choice, bill: &Bill, able: &dyn Fn(&Place) -> bool, now: i64) -> St
         }
         if c.here(&p.maker) {
             l.push("   Neste computador: nada sai dele".to_owned());
+            l.extend(Some(talks(p)).filter(|s| !s.is_empty()).map(|s| format!("   {s}")));
             continue;
         }
         let limits = bill.limits(&p.maker, p.model.as_deref(), now);
@@ -130,6 +134,7 @@ fn turned<'a>(args: &[&'a str]) -> Vec<&'a str> {
             "picture" => "imagem",
             "ceiling" => "teto",
             "back" => "volta",
+            "measure" => "medir",
             "drawing" => "desenho",
             "address" => "endereco",
             "help" => "ajuda",
@@ -176,7 +181,9 @@ fn act(args: &[&str], ways: &Path, keys: &dyn Keys, engine: &dyn Fn() -> bool) -
                 Some(m) => p.model.is_some() && (m.local || if m.id == "other" { c.home(m.id).is_some() } else { keys.get(m.id).is_some() }),
                 None => false,
             };
-            Ok(shown(&c, &tab.now(), &able, home::now().seconds()))
+            let (spokes, own) = (fluency::read(), std::env::var("BOXBOX_MOTOR_MODELO").ok());
+            let talks = |p: &Place| spokes.of(&p.key(), &fluency::print(p, own.as_deref())).map_or(String::new(), Spoke::row);
+            Ok(shown(&c, &tab.now(), &able, &talks, home::now().seconds()))
         }
         ["fila", all @ ..] if !all.is_empty() => {
             let mut seats: Vec<Place> = Vec::new();

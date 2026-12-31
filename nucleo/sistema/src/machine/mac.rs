@@ -66,19 +66,36 @@ fn clock() -> Option<f64> {
     (code == 0 && hertz > 0).then_some(hertz as f64 / 1e6)
 }
 
+pub(super) fn battery() -> super::Battery {
+    words::battery(&said("/usr/bin/pmset", &["-g", "batt"]))
+}
+
 pub(super) struct Meter {
     before: Option<Ticks>,
+    /// The last one that was known.
+    busy: Option<f64>,
 }
 
 impl Meter {
     pub(super) fn open() -> Meter {
-        Meter { before: ticks().ok() }
+        Meter { before: ticks().ok(), busy: None }
     }
 
     pub(super) fn read(&mut self) -> Reading {
-        let now = ticks().ok();
-        let busy = now.zip(std::mem::replace(&mut self.before, now)).and_then(|(now, before)| now.since(before));
+        let mut now = ticks().ok();
+        // Who reads only once has nothing from before to say, and waits for the count to move.
+        for _ in 0..25 {
+            if self.busy.is_some() || now.is_none() || now.map(|n| n.all) != self.before.map(|b| b.all) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            now = ticks().ok();
+        }
+        // The system does not count all the time: with nothing new, what was known goes on being the last there is.
+        if now.is_none() || now.map(|n| n.all) != self.before.map(|b| b.all) {
+            self.busy = now.zip(std::mem::replace(&mut self.before, now)).and_then(|(now, before)| now.since(before));
+        }
         let cards = words::cards(&said("/usr/sbin/ioreg", &["-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"]));
-        Reading { busy, mhz: clock(), celsius: None, fans: Vec::new(), cards, battery: words::battery(&said("/usr/bin/pmset", &["-g", "batt"])) }
+        Reading { busy: self.busy, mhz: clock(), celsius: None, fans: Vec::new(), cards, battery: battery() }
     }
 }

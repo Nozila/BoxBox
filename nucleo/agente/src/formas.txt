@@ -2,6 +2,18 @@
 # ordem: a primeira que serve decide. As de mudar uma tarefa, fazer agora
 # e fazer uma vez só na hora marcada só existem aqui. {1} é o primeiro grupo, e a letra depois dele diz como ele passa: t hora, a hora depois de "at",
 # c valor, i itens, l idioma, e em que idioma, m coisa do computador, p período, u medida, k moeda, w de quanto em quanto tempo, s ordem.
+(?:(?:set|put|turn) )?(?:the )?(?:volume|sound) (?:to |at |down to |up to )?(\d{1,3}) ?(?:%|percent)?	volume em {1}
+(?:turn|bring) (?:the )?(?:volume|sound) up|(?:turn|bring) up (?:the )?(?:volume|sound)|(?:raise|increase) (?:the )?(?:volume|sound)	aumenta o volume
+(?:turn|bring) (?:the )?(?:volume|sound) down|(?:turn|bring) down (?:the )?(?:volume|sound)|(?:lower|decrease|reduce) (?:the )?(?:volume|sound)	abaixa o volume
+mute(?: (?:the )?(?:volume|sound|computer|pc))?|turn off (?:the )?sound	tira o som
+unmute(?: (?:the )?(?:volume|sound|computer|pc))?|turn on (?:the )?sound	liga o som
+(?:(?:set|put|turn) )?(?:the )?(?:screen )?brightness (?:to |at |down to |up to )?(\d{1,3}) ?(?:%|percent)?	brilho em {1}
+(?:turn|bring) (?:the )?(?:screen )?brightness up|(?:turn|bring) up (?:the )?(?:screen )?brightness|(?:raise|increase) (?:the )?(?:screen )?brightness	aumenta o brilho
+(?:turn|bring) (?:the )?(?:screen )?brightness down|(?:turn|bring) down (?:the )?(?:screen )?brightness|(?:lower|decrease|reduce|dim) (?:the )?(?:screen )?brightness	abaixa o brilho
+(?:what's|what is|how loud is) (?:the |my )?(?:volume|sound)(?: level| at)?	qual o volume
+(?:what's|what is) (?:the |my )?(?:screen )?brightness(?: level| at)?	qual o brilho
+(?:turn|switch) (on|off) (?:the |my )?(wi-?fi|bluetooth)	{1m} o {2}
+(?:turn|switch) (?:the |my )?(wi-?fi|bluetooth) (on|off)	{2m} o {1}
 (?:when|once|after|as soon as) (?:the |my )?(?:task|routine) (.+?) (?:is done|is over|finishes|ends),? (.+)	quando a tarefa {1} terminar, {2}
 (?:whenever|every time|each time) (?:the |my )?(?:task|routine) (.+?) (?:is done|is over|finishes|ends),? (.+)	sempre que a tarefa {1} terminar, {2}
 (?:when|once|as soon as) (?:i (?:get|arrive|come|am|m)(?: back)? home),? (.+)	quando eu chegar em casa, {1}

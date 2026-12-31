@@ -48,6 +48,8 @@ pub struct Used {
     /// The code of the last refusal.
     pub last: i32,
     pub read: u64,
+    /// Of those, the ones it had read before and did not read again.
+    pub kept: u64,
     pub wrote: u64,
     pub ms: u64,
     pub cost: f64,
@@ -141,6 +143,7 @@ impl Bill {
                 fails: many(j, "Fails"),
                 last: number(j, "Last") as i32,
                 read: many(j, "In"),
+                kept: many(j, "Kept"),
                 wrote: many(j, "Out"),
                 ms: many(j, "Ms"),
                 cost: number(j, "Cost").max(0.0),
@@ -176,6 +179,7 @@ impl Bill {
                 ("Fails", n(u.fails)),
                 ("Last", whole(i64::from(u.last))),
                 ("In", n(u.read)),
+                ("Kept", n(u.kept)),
                 ("Out", n(u.wrote)),
                 ("Ms", n(u.ms)),
                 ("Cost", Json::Number(u.cost)),
@@ -261,6 +265,7 @@ impl Bill {
             s.calls += u.calls;
             s.fails += u.fails;
             s.read += u.read;
+            s.kept += u.kept;
             s.wrote += u.wrote;
             s.ms += u.ms;
             s.cost += u.cost;

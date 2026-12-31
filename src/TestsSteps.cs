@@ -7,7 +7,7 @@ namespace BoxBox
     static partial class Tests
     {
         /// What the person can follow while the agent works, and read again afterwards.
-        static void Steps_() { Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); try { Walked(); } finally { Apps.Source = had; Apps.Forget(); } }
+        static void Steps_() { Func<List<string[]>> had = Apps.Source; Apps.Source = delegate { return new List<string[]> { new string[] { "Bloco de Notas", "notepad" } }; }; Apps.Forget(); try { Walked(); Inner_(); } finally { Apps.Source = had; Apps.Forget(); } }
         static void Walked()
         {
             Func<Journey, string> tell = delegate(Journey j) { return string.Join(";", j.Steps.ConvertAll<string>(delegate(Stride s) { return s.Say + "=" + s.State + (s.Times > 1 ? "x" + s.Times : ""); }).ToArray()); };
@@ -27,7 +27,7 @@ namespace BoxBox
                     foreach (bool says in new bool[] { true, false })
                     {
                         bool why = says, good; int turn = 0; Screen_ h = new Screen_(); h.Now = Screen_.Of("app.exe", "Editor", "botão:Arquivo", "texto:a", "texto:b", "texto:c"); h.Next["clicar Arquivo"] = Screen_.Of("app.exe", "Editor", "botão:Exportar", "texto:a", "texto:b", "texto:c"); Runner.Stream = delegate(string sys, List<object> input, Action<string> line, Func<bool> stop) { turn++; if (turn == 1) { if (why) line("motivo Exportar costuma ficar em Arquivo"); line("clicar 1 \"Arquivo\""); } else line("pronto Achei."); return true; };
-                        Runner r = new Runner(h, "descobre como exporta nesse editor", null, new List<string>()); r.Patience = 60; r.Run(out good); Stride s = r.Walk.Steps.Find(delegate(Stride x) { return x.Say.Contains("Arquivo"); }); Check("motivo " + (why ? "é o que a IA deu" : "que a IA não deu fica vazio") + ": " + tell(r.Walk), s != null && !s.Rule && s.Why == (why ? "Exportar costuma ficar em Arquivo" : null) && s.Got != null && s.Got.Contains("Exportar") && !h.Acts.Exists(delegate(string x) { return x.Contains("motivo"); }));
+                        Runner r = new Runner(h, "descobre como exporta nesse editor", null, new List<string>()); r.Patience = 60; r.Run(out good); Stride s = r.Walk.Steps.Find(delegate(Stride x) { return x.Say.Contains("Arquivo"); }); Check("motivo " + (why ? "é o que a IA deu" : "que a IA não deu é dito assim, sem inventar") + ": " + tell(r.Walk), s != null && !s.Rule && s.Why == (why ? "Exportar costuma ficar em Arquivo" : Runner.Silent) && s.Got != null && s.Got.Contains("Exportar") && !h.Acts.Exists(delegate(string x) { return x.Contains("motivo"); }));
                     }
                 }
             }
@@ -39,6 +39,11 @@ namespace BoxBox
             {
                 Journey j = new Journey(); long at = 0; j.Clock = delegate { return at; }; Action<string, string> one = delegate(string say, string bad) { Stride s = j.Begin(say, null, false, null); at += 100; j.Ended(s, bad, null); }; one("Rolando a tela", null); one("Rolando a tela", null); one("Clicando em A", "não deu"); one("Clicando em A", "não deu"); one("Clicando em B", null); j.Caused("nada mudou na tela"); j.Skip("skip", "Clicando em B", null, false, "já tentei"); j.Skip("skip", "Clicando em B", null, false, "já tentei");
                 Check("repetido vira um passo só, contado: " + tell(j), tell(j) == "Rolando a tela=okx2;Clicando em A=failx2;Clicando em B=none;Clicando em B=skipx2" && j.Steps[0].Ms == 200 && j.Bad == 5); j.Finish("ok", "Pronto.", null); Check("sem prova na tela, não inventa uma", j.Proof == null);
+            }
+            // dates written the way of the machine
+            {
+                DateTime now_ = new DateTime(2026, 12, 30, 9, 0, 0); Table("data de máquina vira data de gente", new string[] { "Marina em 2026-12-31T19:00 e dentista em 2026-12-31 15:30:00.|Marina em 31/12 às 19:00 e dentista em 31/12 às 15:30.", "O prazo é 2026-12-31.|O prazo é 31/12.", "Foi em 2019-03-05|Foi em 05/03/2019", "o arquivo fotos-2026-12-31.zip e C:\\2026-12-31\\a|o arquivo fotos-2026-12-31.zip e C:\\2026-12-31\\a", "https://example.com/2026-12-31|https://example.com/2026-12-31", "`2026-12-31T19:00`|`2026-12-31T19:00`", "2026-13-45|2026-13-45" }, delegate(string x) { return Clock.Human(x, "e a agenda?", now_); });
+                Check("quem pediu o formato recebe o formato", Clock.Human("2026-12-31", "escreve amanhã em ISO", now_) == "2026-12-31"); Diary d_ = new Diary(); d_.Heard(true, "e a agenda?", now_); d_.Heard(false, "Marina, 2026-12-31T19:00", now_); Check("a conversa guarda a data de gente", d_.Talk[1].Text == "Marina, 31/12 às 19:00");
             }
             // secrets
             {

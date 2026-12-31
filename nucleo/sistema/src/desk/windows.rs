@@ -218,6 +218,11 @@ fn programs() -> HashMap<u32, String> {
     l
 }
 
+/// The programs that are running, each one once for each process, without ".exe".
+pub fn running() -> Vec<String> {
+    programs().into_values().collect()
+}
+
 /// How high a process is: 0x2000 for the ordinary ones, 0x3000 for administrator. `Level` of src/Fingers.cs.
 fn level(process: HANDLE) -> Option<u32> {
     let mut token = null_mut();
@@ -595,6 +600,10 @@ impl Desk {
         // The size, in place of what is chosen, and the size again.
         let Some(was) = tell(0xE, 0, null_mut(), 1500) else { return false };
         tell(0xC2, 1, wide.as_ptr().cast(), 3000).is_some() && tell(0xE, 0, null_mut(), 1500).is_some_and(|now| now != was)
+    }
+
+    pub fn buttons(&self) -> (bool, bool) {
+        self.hand.buttons()
     }
 
     pub fn calm(&self) -> bool {
