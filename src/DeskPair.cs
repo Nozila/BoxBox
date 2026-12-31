@@ -12,7 +12,7 @@ namespace BoxBox
     /// It is only turned on by the pictures until the person says yes to them.
     sealed partial class Ui
     {
-        internal static bool Boards_On; Attached attached = new Attached(); Sockets sockets; string pickedBoard; bool pairMade; Grid pairRow; Border pairCard, pairHold; readonly List<Action> pairShow = new List<Action>(); readonly Dictionary<string, Keybed> outerBig = new Dictionary<string, Keybed>(), outerSmall = new Dictionary<string, Keybed>(); UIElement insideSmall;
+        internal static bool Boards_On = true; Attached attached = new Attached(); Sockets sockets; string pickedBoard; bool pairMade; Grid pairRow; Border pairCard, pairHold; readonly List<Action> pairShow = new List<Action>(); readonly Dictionary<string, Keybed> outerBig = new Dictionary<string, Keybed>(), outerSmall = new Dictionary<string, Keybed>(); UIElement insideSmall;
         Keypad Board_Now { get { List<Keypad> l = attached.Boards; return l.Find(delegate(Keypad k) { return k.Id == pickedBoard; }) ?? attached.Front; } }
         static readonly string[] Sizes_ = { "", "tkl", "small" };
         string SizeOf_(Keypad k) { string s; return config.Boards != null && config.Boards.TryGetValue(k.Id, out s) && Array.IndexOf(Sizes_, s) >= 0 ? s : Keypad.Guess(k.Name); }

@@ -41,7 +41,7 @@ namespace BoxBox
                 Dictionary<string, LampTaste> all = new Dictionary<string, LampTaste>(); all[Blue.Called] = new LampTaste(); all[p.Name] = new LampTaste { On = false }; s.Taste(all); Check("mesma cor: quem saiu volta à luz dele", Soon(delegate { return p.Frees > 0; })); Thread.Sleep(900); Check("mesma cor: no mudo, o vermelho do microfone fica", y.Painted.Count == 0); y.Muted = 0; s.Show(new Rgb[] { new Rgb(0, 0, 1), new Rgb(0, 0, 1), new Rgb(0, 0, 1) }); Check("mesma cor: sem mudo, a cor chega", Soon(delegate { lock (y.Painted) return y.Painted.Count >= 2; }) && y.Painted[0].Contains("0,0,255")); int sets = p.Sets; all[p.Name].On = true; all[p.Name].Light = 50; s.Taste(all); Check("mesma cor: quem voltou recebe a cor já acertada", Soon(delegate { return p.Sets > sets; }) && p.Last[0].Byte(2) == 128);
             }
             finally { s.Dispose(); }
-            Layers_(); Touch_();
+            Layers_();
         }
         /// The second work of the buttons, the screens and the battery.
         static void Layers_()

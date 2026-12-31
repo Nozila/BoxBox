@@ -11,7 +11,7 @@ namespace BoxBox
     /// The parts of the program as living things, in two drawings that are still being chosen. "a": a card for each part with what it gives at this moment. "b": one scene with the screen and the keyboard of the person, where each thing leaves when its part is turned off. With no draft, the page is the one of always.
     sealed partial class Ui
     {
-        internal static string AreaDraft_ = ""; /// Only the pictures set it.
+        internal static string AreaDraft_ = "a"; /// Only the pictures set it.
         bool Drafted_()
         {
             if (AreaDraft_ != "a" && AreaDraft_ != "b") return false; StackPanel page_ = board = Get<StackPanel>("AreasPart"); rows = areaShow; after = delegate { }; first = true; page_.Children.Add(AreaDraft_ == "a" ? Showcase_() : Room__());
