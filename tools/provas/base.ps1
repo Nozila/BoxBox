@@ -25,6 +25,7 @@ public static class Mao {
   public static int Acesa() { if (ouve == null) { ouve = delegate(IntPtr c, uint t, IntPtr s) { if (s != IntPtr.Zero) tela = Marshal.ReadInt32(s, 20); return 0; }; Q p = new Q(); p.C = ouve; Guid g = new Guid("6fe69556-704a-47a0-8f24-c28d936fda47"); PowerSettingRegisterNotification(ref g, 2, ref p, out alca); Thread.Sleep(300); } return tela; }
   public static void Apaga() { PostMessage((IntPtr)0xFFFF, 0x112, (IntPtr)0xF170, (IntPtr)2); }
   public static void Mexe() { for (int i = 0; i < 6; i++) { mouse_event(1, i % 2 == 0 ? 12 : -12, 6, 0, IntPtr.Zero); Thread.Sleep(15); } }
+  public static void Tamanho(IntPtr h, int w, int a) { SetWindowPos(h, IntPtr.Zero, 0, 0, w, a, 0x16); }
   public static void Longe() { SetCursorPos(4, 4); }
   public static string Tela(int w, int h) { byte[] m = new byte[156]; BitConverter.GetBytes((short)156).CopyTo(m, 36); if (!EnumDisplaySettings(null, -1, m)) return "sem resposta"; BitConverter.GetBytes(w).CopyTo(m, 108); BitConverter.GetBytes(h).CopyTo(m, 112); BitConverter.GetBytes(0x180000).CopyTo(m, 40); return ChangeDisplaySettings(m, 0).ToString(); }
 }

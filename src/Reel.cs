@@ -26,12 +26,17 @@ namespace BoxBox
         readonly DispatcherTimer reel = new DispatcherTimer(), sheet = new DispatcherTimer(), road = new DispatcherTimer(); readonly Unfold fold = new Unfold(); Border[] scenes; bool painted, hudLive; int reelAt = -1; double phase;
         void WireReel(params Border[] where)
         {
-            scenes = where; reel.Tick += delegate { if (!Rolling()) { Cut(); return; } reel.Interval = TimeSpan.FromSeconds(Math.Max(1, H.Every)); if (!dragging) { reelAt += Math.Max(1, H.Every); Stage(); } }; sheet.Interval = TimeSpan.FromMilliseconds(30); sheet.Tick += delegate { bool here = page == "hud", more = false; if (fold.Moving) { fold.Step(); more = fold.Moving; if (here) Unroll(); } foreach (Wall_ w in walls) if (w.Fold.Moving) { w.Fold.Step(); more |= w.Fold.Moving; if (here) Hang_(w); } if (!more) sheet.Stop(); };
-            road.Interval = TimeSpan.FromMilliseconds(50); road.Tick += delegate { if (!Rolling()) { Cut(); return; } phase = (phase + .045) % 1; Brush b = Track(phase); foreach (Border x in scenes) x.Background = b; };
+            scenes = where; reel.Tick += delegate { if (!Rolling()) { Cut(); return; } reel.Interval = TimeSpan.FromSeconds(Math.Max(1, H.Every)); if (!dragging && InSight_(null)) { reelAt += Math.Max(1, H.Every); Stage(); } }; sheet.Interval = TimeSpan.FromMilliseconds(30); sheet.Tick += delegate { bool here = page == "hud", more = false; if (fold.Moving) { fold.Step(); more = fold.Moving; if (here) Unroll(); } foreach (Wall_ w in walls) if (w.Fold.Moving) { w.Fold.Step(); more |= w.Fold.Moving; if (here) Hang_(w); } if (!more) sheet.Stop(); };
+            road.Interval = TimeSpan.FromMilliseconds(50); road.Tick += delegate { if (!Rolling()) { Cut(); return; } if (!InSight_(null)) return; phase = (phase + .045) % 1; Brush b = Track(phase); foreach (Border x in scenes) if (InSight_(x)) x.Background = b; };
         }
         /// A game is open and counted: the numbers of the picture are its own.
         bool Raced_ { get { return last.Game != null && last.Fps > 0; } }
         /// Nothing runs in another page, with the window out of sight or covered, with a game open, or for who asked for less movement.
+        /// Whether this picture is in the part of the page that is being looked at. null: any of them. The road is painted twenty times a second, and nobody should pay for one that was scrolled away.
+        bool InSight_(FrameworkElement one)
+        {
+            ScrollViewer all = Get<ScrollViewer>("HudPage"); Rect seen = new Rect(0, 0, all.ActualWidth, all.ActualHeight); foreach (Border x in scenes) { if (one != null && x != one || !x.IsVisible) continue; try { if (x.TransformToAncestor(all).TransformBounds(new Rect(0, 0, x.ActualWidth, x.ActualHeight)).IntersectsWith(seen)) return true; } catch (InvalidOperationException) { } } return false;
+        }
         bool Rolling() { return page == "hud" && Window.IsVisible && Window.WindowState != WindowState.Minimized && !Raced_ && Glide.On; }
         /// Starts when the page opens, and again when what had stopped it is over.
         void Roll()

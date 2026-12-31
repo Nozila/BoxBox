@@ -21,7 +21,7 @@ namespace BoxBox
         }
         void Doors_(StackPanel to, Thing t)
         {
-            if (t.Kind == "camera" || t.Kind == "maybe") { Button see = Act(Lang.T("Ver esta câmera"), delegate { if (example) return; camAt = t.Ip; camDoor = t.Door("onvif"); camName = t.Nick ?? t.Name; camNew = true; camNote = null; shownCams = null; Page("cams"); }); see.HorizontalAlignment = HorizontalAlignment.Left; see.Margin = new Thickness(0, 6, 0, 4); to.Children.Add(see); }
+            if (t.Kind == "camera" || t.Kind == "maybe") { Button see = Act(Lang.T("Ver esta câmera"), delegate { if (example) return; camAt = t.Ip; camDoor = t.Door("onvif"); camName = t.Nick ?? t.Name; camUser = null; camNew = true; camNote = null; shownCams = null; Page("cams"); }); see.HorizontalAlignment = HorizontalAlignment.Left; see.Margin = new Thickness(0, 6, 0, 4); to.Children.Add(see); }
             if (t.Here) Remote_(to, t); Lend_(to, t); string way = Smart.Way(t); if (way != null && t.Here) Lamps_(to, t); string more = way == null ? Honest_(t) : null; if (more != null) to.Children.Add(Note_(more, null)); if (thingNote != null) to.Children.Add(Note_(thingNote, "Hot"));
         }
         /// What is seen but cannot be commanded from here, and what does it instead.

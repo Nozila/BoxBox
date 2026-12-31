@@ -10,11 +10,21 @@ namespace BoxBox
     /// The power mode of Windows itself (the one in its Settings). It exists on any computer and needs no driver and no permission.
     public static class WindowsPower
     {
-        [DllImport("powrprof")] static extern uint PowerSetActiveOverlayScheme(Guid scheme); [DllImport("powrprof")] static extern uint PowerGetEffectiveOverlayScheme(out Guid scheme);
+        [DllImport("powrprof")] static extern uint PowerSetActiveOverlayScheme(ref Guid scheme); [DllImport("powrprof")] static extern uint PowerGetEffectiveOverlayScheme(out Guid scheme);
         static readonly Guid[] Modes = { new Guid("961cc777-2547-4f9d-8174-7d86181b8a7a"), Guid.Empty, new Guid("ded574b5-45a0-4f42-8737-46345c09c238") };
         /// 0 efficiency, 1 balanced, 2 performance, -1 unknown.
-        public static int Mode { get { try { Guid g; if (PowerGetEffectiveOverlayScheme(out g) != 0) return -1; int at = Array.IndexOf(Modes, g); return at < 0 ? 1 : at; } catch (EntryPointNotFoundException) { return -1; } } }
-        public static bool Set(int mode) { try { return mode >= 0 && mode < 3 && PowerSetActiveOverlayScheme(Modes[mode]) == 0; } catch (EntryPointNotFoundException) { return false; } }
+        [DllImport("powrprof")] static extern uint PowerGetActiveScheme(IntPtr root, out IntPtr scheme); [DllImport("powrprof")] static extern uint PowerSetActiveScheme(IntPtr root, ref Guid scheme); [DllImport("kernel32")] static extern IntPtr LocalFree(IntPtr p); static readonly Guid Balanced = new Guid("381b4222-f694-41f0-9685-ff5bb260df2e");
+        static Guid Plan { get { IntPtr p; if (PowerGetActiveScheme(IntPtr.Zero, out p) != 0) return Guid.Empty; Guid g = (Guid)Marshal.PtrToStructure(p, typeof(Guid)); LocalFree(p); return g; } }
+        /// The old plans of the control panel decide by themselves: under them Windows says yes to a change of mode and changes nothing. -1: the plan leaves it to the mode.
+        internal static int Fixed(Guid plan) { return plan == new Guid("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c") || plan == new Guid("e9a42b02-d5df-448d-aa00-03f14749eb61") ? 2 : plan == new Guid("a1841308-3541-4fab-bc81-f71556f20b4a") ? 0 : -1; }
+        public static int Mode { get { int f = Fixed(Plan); if (f >= 0) return f; try { Guid g; if (PowerGetEffectiveOverlayScheme(out g) != 0) return -1; int at = Array.IndexOf(Modes, g); return at < 0 ? 1 : at; } catch (EntryPointNotFoundException) { return -1; } } }
+        /// True only when it can be read back afterwards: a yes from Windows is not proof.
+        public static bool Set(int mode)
+        {
+            if (mode < 0 || mode > 2) return false; if (Mode == mode) return true; Guid was = Plan; if (Fixed(was) >= 0) { Guid b = Balanced; if (PowerSetActiveScheme(IntPtr.Zero, ref b) != 0) return false; if (mode == 1 && Fixed(Plan) < 0 && Mode == 1) return true; }
+            try { Guid to = Modes[mode]; if (PowerSetActiveOverlayScheme(ref to) == 0) for (int i = 0; i < 6; i++) { if (Mode == mode) return true; System.Threading.Thread.Sleep(30); } } catch (EntryPointNotFoundException) { }
+            if (Fixed(was) >= 0) PowerSetActiveScheme(IntPtr.Zero, ref was); /* half of a change is worse than none */ return false;
+        }
         /// Whether it is a computer that goes with the person. A battery alone does not say it: the one of a no-break shows up the same way.
         public static bool Portable { get { return Chassis.Now.Portable; } }
     }
