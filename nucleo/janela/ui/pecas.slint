@@ -1,0 +1,202 @@
+// The pieces of every page. The sizes and the colors are the ones of the approved pages of src: Main.xaml and App.cs.
+export global Say {
+    /// The text in the language of the person: agente/src/lang.rs.
+    pure callback t(string) -> string;
+}
+
+export global Look {
+    in-out property <bool> dark: true;
+    out property <color> ink: dark ? #f5f5f7 : #17181b;
+    out property <color> soft: dark ? #abacb6 : #5b5c66;
+    out property <color> card: dark ? #ffffff0d : #ffffffb8;
+    out property <color> rim: dark ? #ffffff24 : #00000018;
+    out property <color> inner: dark ? #ffffff12 : #0000000a;
+    out property <color> over: dark ? #ffffff24 : #00000014;
+    out property <color> line: dark ? #ffffff17 : #00000016;
+    out property <color> track: dark ? #ffffff17 : #00000014;
+    out property <color> yellow: #ffd600;
+    out property <color> hot: dark ? #ff9d5c : #a8480a;
+    out property <color> bad: dark ? #ff6b6b : #b3261e;
+    out property <brush> body: dark ? @linear-gradient(180deg, #26272a 0%, #18191c 34%, #101113 100%) : @linear-gradient(180deg, #ffffff 0%, #eeeff2 40%, #e6e7eb 100%);
+    // What floats over the rest. The blur does the glass, and the color holds the contrast of the words.
+    out property <color> floating: dark ? #3a3b40cc : #ffffffcc;
+}
+
+export component Words inherits Text {
+    color: Look.ink;
+    font-size: 14.5px;
+    wrap: word-wrap;
+}
+
+export component Soft inherits Words {
+    color: Look.soft;
+    font-size: 13px;
+}
+
+/// A card. Behind it there is only one still light, so it does not pay for a blur that nobody would see: only what floats does.
+export component Card inherits Rectangle {
+    in property <string> name;
+    background: Look.card;
+    border-width: 1px;
+    border-color: Look.rim;
+    border-radius: 24px;
+    accessible-role: groupbox;
+    accessible-label: name;
+}
+
+export component Rule inherits Rectangle {
+    height: 1px;
+    background: Look.line;
+}
+
+/// What is pressed, with the mouse or with the keyboard.
+export component Press inherits Rectangle {
+    in property <string> says;
+    in property <bool> enabled: true;
+    out property <bool> has-hover: touch.has-hover;
+    callback pressed();
+    forward-focus: keys;
+    accessible-role: button;
+    accessible-label: says;
+    accessible-enabled: enabled;
+    accessible-action-default => {
+        if (root.enabled) { root.pressed(); }
+    }
+    keys := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") {
+                root.pressed();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.pressed(); }
+    }
+    @children
+    if keys.has-focus: Rectangle {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        border-radius: root.border-radius + 3px;
+        border-width: 2px;
+        border-color: Look.yellow;
+    }
+}
+
+export component Pill inherits Press {
+    in property <string> text;
+    in property <bool> main;
+    says: text;
+    height: 36px;
+    horizontal-stretch: 0;
+    border-radius: self.height / 2;
+    background: root.main ? (root.enabled ? Look.yellow : Look.inner) : self.has-hover ? Look.over : Look.inner;
+    border-width: root.main && root.enabled ? 0px : 1px;
+    border-color: Look.rim;
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 18px;
+        Words {
+            text: root.text;
+            font-weight: 600;
+            wrap: no-wrap;
+            color: root.main && root.enabled ? #141518 : root.enabled ? Look.ink : Look.soft;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+        }
+    }
+}
+
+/// A round one with a drawing. 0: take away; 1: done; 2: put.
+export component Round inherits Press {
+    in property <int> draws;
+    width: 34px;
+    height: 34px;
+    border-radius: 17px;
+    background: self.has-hover ? Look.over : Look.inner;
+    border-width: 1px;
+    border-color: Look.rim;
+    Path {
+        width: 12px;
+        height: 12px;
+        viewbox-width: 12;
+        viewbox-height: 12;
+        stroke: Look.ink;
+        stroke-width: 1.6px;
+        commands: root.draws == 0 ? "M 1.5 1.5 L 10.5 10.5 M 10.5 1.5 L 1.5 10.5" : root.draws == 1 ? "M 1 6.5 L 4.5 10 L 11 2.5" : "M 6 0.5 L 6 11.5 M 0.5 6 L 11.5 6";
+    }
+}
+
+export component Field inherits Rectangle {
+    in property <string> hint;
+    in-out property <string> text <=> input.text;
+    /// Another number in it calls the cursor here.
+    in property <int> calls;
+    changed calls => { input.focus(); }
+    callback sent();
+    forward-focus: input;
+    border-radius: 18px;
+    background: Look.inner;
+    border-width: input.has-focus ? 2px : 1px;
+    border-color: input.has-focus ? Look.yellow : Look.rim;
+    TouchArea {
+        mouse-cursor: MouseCursor.text;
+        clicked => { input.focus(); }
+    }
+    input := TextInput {
+        x: 18px;
+        width: parent.width - 36px;
+        height: parent.height;
+        color: Look.ink;
+        selection-background-color: Look.yellow;
+        selection-foreground-color: #141518;
+        font-size: 15px;
+        vertical-alignment: center;
+        single-line: true;
+        accessible-label: root.hint;
+        accepted => { root.sent(); }
+    }
+    if input.text == "": Text {
+        x: 18px;
+        width: parent.width - 36px;
+        text: root.hint;
+        color: Look.soft;
+        font-size: 15px;
+        vertical-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+}
+
+/// The one who keeps it: the two boxes inside the bands of a tyre. The drawing is the mark of the project, and nothing of it changes.
+export component Face inherits Rectangle {
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background: #2a2c36;
+    accessible-role: none;
+    for band in ["M 17.5 9.5 A 21.5 21.5 0 0 0 17.5 46.5", "M 38.5 9.5 A 21.5 21.5 0 0 1 38.5 46.5"]: Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 56;
+        viewbox-height: 56;
+        stroke: Look.yellow;
+        stroke-width: 5px;
+        commands: band;
+    }
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-width: 56;
+        viewbox-height: 56;
+        fill: #ffffff;
+        fill-rule: evenodd;
+        commands: "M 15.8 21 L 27 21 L 25 35 L 13.4 35 Z M 19 25 L 18 31 L 22 31 L 22.9 25 Z M 31.8 21 L 43 21 L 41 35 L 29.4 35 Z M 35 25 L 34 31 L 38 31 L 38.9 25 Z";
+    }
+}
