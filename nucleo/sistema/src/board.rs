@@ -3,12 +3,25 @@
 use std::io;
 use std::ptr::null_mut;
 use windows_sys::Win32::Foundation::{GlobalFree, HGLOBAL};
-use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardSequenceNumber, OpenClipboard, RegisterClipboardFormatW, SetClipboardData};
-use windows_sys::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
+use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW, SetClipboardData};
+use windows_sys::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE};
 
 const TEXT: u32 = 13;
 /// https://learn.microsoft.com/windows/win32/dataxchg/clipboard-formats: with zero in the last two, neither history nor cloud.
 const MARKS: [&str; 3] = ["ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"];
+/// Says that what is there is ours, and which one. The number that Windows counts does not serve: it still moves when the clipboard
+/// closes, and nothing would ever be taken away.
+const OURS: &str = "BoxBox.Cofre.Copia";
+pub type Token = [u8; 16];
+
+fn named(name: &str) -> io::Result<u32> {
+    let name: Vec<u16> = name.encode_utf16().chain([0]).collect();
+    // SAFETY: the name ends in zero and lives through the call.
+    match unsafe { RegisterClipboardFormatW(name.as_ptr()) } {
+        0 => Err(io::Error::last_os_error()),
+        n => Ok(n),
+    }
+}
 
 struct Open;
 impl Open {
@@ -57,42 +70,55 @@ fn give(format: u32, bytes: &[u8]) -> io::Result<()> {
 }
 
 /// What comes back is for `forget`. The marks go first: nobody sees the words without them.
-pub fn put(text: &str) -> io::Result<u32> {
+pub fn put(text: &str) -> io::Result<Token> {
+    let mut token = Token::default();
+    crate::random::fill(&mut token)?;
     let _open = Open::new()?;
     // SAFETY: it is open.
     if unsafe { EmptyClipboard() } == 0 {
         return Err(io::Error::last_os_error());
     }
     for mark in MARKS {
-        let name: Vec<u16> = mark.encode_utf16().chain([0]).collect();
-        // SAFETY: the name ends in zero and lives through the call.
-        let format = unsafe { RegisterClipboardFormatW(name.as_ptr()) };
-        if format == 0 {
-            return Err(io::Error::last_os_error());
-        }
-        give(format, &0u32.to_le_bytes())?;
+        give(named(mark)?, &0u32.to_le_bytes())?;
     }
+    give(named(OURS)?, &token)?;
     let mut words: Vec<u8> = Vec::with_capacity(text.len() * 2 + 2);
     text.encode_utf16().chain([0]).for_each(|c| words.extend_from_slice(&c.to_le_bytes()));
     let r = give(TEXT, &words);
     words.iter_mut().for_each(|b| *b = 0);
     std::hint::black_box(&words);
-    r?;
-    // SAFETY: it takes nothing.
-    Ok(unsafe { GetClipboardSequenceNumber() })
+    r.map(|()| token)
 }
 
-/// Empties it, only when nobody copied another thing after. True when it is not there any more.
-pub fn forget(count: u32) -> bool {
-    let Ok(_open) = Open::new() else { return false };
+/// The first bytes of what is there with this name. The clipboard has to be open.
+fn first<const N: usize>(_: &Open, format: u32) -> Option<[u8; N]> {
+    // SAFETY: it is open, so what comes lives until it is closed; no more is read than its own size.
+    unsafe {
+        let data = GetClipboardData(format);
+        if data.is_null() || GlobalSize(data) < N {
+            return None;
+        }
+        let at = GlobalLock(data).cast::<[u8; N]>();
+        if at.is_null() {
+            return None;
+        }
+        let b = at.read_unaligned();
+        GlobalUnlock(data);
+        Some(b)
+    }
+}
+
+/// Empties it, only when it still has what was put with this token. True when that is not there any more.
+pub fn forget(token: &Token) -> bool {
+    let (Ok(open), Ok(ours)) = (Open::new(), named(OURS)) else { return false };
     // SAFETY: it is open, so nobody changes it between the question and the answer.
-    unsafe { GetClipboardSequenceNumber() != count || EmptyClipboard() != 0 }
+    first::<16>(&open, ours).as_ref() != Some(token) || unsafe { EmptyClipboard() } != 0
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use windows_sys::Win32::System::DataExchange::{GetClipboardData, IsClipboardFormatAvailable};
+    use windows_sys::Win32::System::DataExchange::IsClipboardFormatAvailable;
 
     fn there(format: u32) -> bool {
         // SAFETY: it only takes a number.
@@ -103,23 +129,14 @@ mod tests {
     #[test]
     #[ignore = "it uses the clipboard of the computer"]
     fn the_real_clipboard_keeps_it_apart_and_lets_it_go() {
-        let count = put("Lua Torta, é").expect("it goes in");
+        let one = put("Lua Torta, é").expect("it goes in");
         assert!(there(TEXT));
         for mark in MARKS {
-            let name: Vec<u16> = mark.encode_utf16().chain([0]).collect();
-            let _open = Open::new().expect("it opens");
-            // SAFETY: the name ends in zero; the clipboard is open, and the four bytes are read before it closes.
-            let said = unsafe {
-                let data = GetClipboardData(RegisterClipboardFormatW(name.as_ptr()));
-                assert!(!data.is_null(), "{mark}");
-                let n = *GlobalLock(data).cast::<u32>();
-                GlobalUnlock(data);
-                n
-            };
-            assert_eq!(said, 0, "{mark}");
+            let open = Open::new().expect("it opens");
+            assert_eq!(first::<4>(&open, named(mark).expect("a name")), Some([0; 4]), "{mark}");
         }
-        let other = put("outra coisa").expect("it goes in");
-        assert!(forget(count) && there(TEXT), "what was copied after stays");
-        assert!(forget(other) && !there(TEXT));
+        let two = put("outra coisa").expect("it goes in");
+        assert!(forget(&one) && there(TEXT), "what was copied after stays");
+        assert!(forget(&two) && !there(TEXT), "and this one goes away");
     }
 }

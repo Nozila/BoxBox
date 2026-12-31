@@ -3,12 +3,12 @@
 if (-not $env:GITHUB_ACTIONS) { 'Só nas máquinas do GitHub.'; exit 1 }
 $ErrorActionPreference = 'Stop'; $script:bad = 0
 function Say($what, $ok) { $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $what; if (-not $ok) { $script:bad++ } }
-cargo build --locked --release -p boxbox-cofre; if ($LASTEXITCODE) { exit 1 }
+$ErrorActionPreference = 'Continue'; cargo build --locked --release -p boxbox-cofre; $ErrorActionPreference = 'Stop'; if ($LASTEXITCODE) { exit 1 }
 $safe = Join-Path $env:ProgramFiles 'BoxBox'; $loose = 'C:\Users\Public\solto'; $room = 'C:\ProgramData\BoxBox-Cofre'
 New-Item $safe, $loose -ItemType Directory -Force | Out-Null
 Copy-Item target\release\boxbox-cofre.exe, target\release\prova-do-cofre.exe $safe; Copy-Item target\release\prova-do-cofre.exe $loose
 & "$safe\boxbox-cofre.exe" chip
-& "$safe\boxbox-cofre.exe" servir 2>$null; Say 'aberto por uma pessoa, não serve' ($LASTEXITCODE -eq 3)
+cmd /c "`"$safe\boxbox-cofre.exe`" servir 2>nul"; Say 'aberto por uma pessoa, não serve' ($LASTEXITCODE -eq 3)
 
 # Somebody without permission arrived first and made the folder: it is not used.
 New-Item $room -ItemType Directory | Out-Null

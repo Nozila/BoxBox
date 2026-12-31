@@ -68,10 +68,10 @@ impl Device for Here {
 pub struct Clip;
 impl Board for Clip {
     fn put(&mut self, value: &Secret) -> Result<()> {
-        let count = board::put(value.text().ok_or(Fault::Broken)?).map_err(|e| system(&e))?;
+        let token = board::put(value.text().ok_or(Fault::Broken)?).map_err(|e| system(&e))?;
         std::thread::spawn(move || {
             std::thread::sleep(STAYS);
-            (0..20).any(|_| board::forget(count) || {
+            (0..20).any(|_| board::forget(&token) || {
                 std::thread::sleep(Duration::from_millis(500));
                 false
             })
