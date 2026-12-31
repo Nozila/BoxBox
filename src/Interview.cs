@@ -119,11 +119,11 @@ namespace BoxBox
             {
                 Other.Flying = delegate(HttpWebRequest q) { lock (door) fly = q; if (was != null) was(q); }; if (still != null) { Thread watch = new Thread(delegate() { while (!over) { if (!still()) { halt = true; HttpWebRequest q; lock (door) q = fly; if (q != null) q.Abort(); return; } Thread.Sleep(250); } }); watch.IsBackground = true; watch.Start(); }
                 Func<object[], string> ask = delegate(object[] talk) { try { return Dross.Bare(Ai.Said(Other.Call(Motor.Id, g.Id, System_, talk, null, null, 300, 40000))); } catch (AiError x) { if (Volatile.Read(ref halt)) return ""; if (x.Code != -2 && x.Code != -3) throw; return ""; } /* nothing, or too late, is a wrong answer */ };
-                done = Run(e, ask, delegate { return Volatile.Read(ref halt); }, told); return done;
+                done = Run(e, ask, delegate { return Volatile.Read(ref halt); }, delegate(Quiz q, string t, bool ok) { if (told != null) told(q, t, ok); int at = Array.IndexOf(All, q) + 1; if (at < All.Length && All[at].Area != q.Area) for (int i = 0; i < Rest / 100 && !Volatile.Read(ref halt); i++) Thread.Sleep(100); /* short parts: the card rests between them */ }); return done;
             }
             finally { over = true; Other.Flying = was; if (e.Of > had) { Gguf now = Gguf.Get(g.Id); e.Speed = now == null ? 0 : now.Speed; e.Where = Motor.Calm() ? "processador" : "placa"; e.App = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3); Keep(e); } }
         }
-        static readonly Dictionary<string, DateTime> tried = new Dictionary<string, DateTime>(); static int busy;
+        internal const int Rest = 4000; static readonly Dictionary<string, DateTime> tried = new Dictionary<string, DateTime>(); static int busy;
         /// Who is next: the one the person uses, and then the others that are already here. One that failed is only tried again after hours. null when all were asked, or when the program speaks another language.
         internal static Gguf Due(DateTime now, List<Gguf> here, string used)
         {
