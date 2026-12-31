@@ -74,6 +74,7 @@ De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade
 Aviso assim que acontecer.	I'll tell you as soon as it happens.
 Assim que acontecer, eu faço: 	As soon as it happens, I will: 
 Combinado. 	Done. 
+Combinado: 	Commitment: 
 aviso você	I'll tell you
 lembro você: 	I'll remind you: 
 eu faço: 	I'll do this: 
@@ -832,6 +833,16 @@ Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
 Pensando…	Thinking…
+Montando seu resumo…	Putting your summary together…
+Quer que eu abra essa conversa?	Do you want me to open that conversation?
+Abri a conversa. 	I opened the conversation. 
+Nesta conversa eu não fiz nada na tela. O último trabalho foi na conversa “	I haven't done anything on the screen in this conversation. The last work was in the conversation “
+Nesta conversa eu não travei em nada. O que parou foi na conversa “	I didn't get stuck on anything in this conversation. What stopped was in the conversation “
+o número coberto você pergunta para mim	ask me for the covered number
+Certo. Continuo de onde parei.	Okay. Picking up where I left off.
+Nenhum e-mail novo	No new email
+ e-mail não lido, de 	 unread email, from 
+ e-mails não lidos, de 	 unread emails, from 
 # daqui para baixo, o que só esta versão diz
 Esperando: 	Waiting: 
 Falta uma inteligência artificial. Para ligar uma, veja boxbox-linha ia.	An AI is missing. To set one up, see boxbox-linha ai.
@@ -1047,3 +1058,6 @@ Vou tentar de novo.	Trying again.
 Da outra vez o programa fechou no meio de “	Last time the program closed in the middle of “
 ”. Diga continua, e eu sigo daí.	”. Say continue, and I'll go on from there.
 A inteligência artificial não conseguiu dar uma resposta que faça sentido. Pergunte de outro jeito, ou use outra IA: veja boxbox-linha ia.	The AI couldn't give an answer that makes sense. Ask in another way, or use another AI: see boxbox-linha ai.
+Este arquivo foi fechado por outra conta, ou em outro computador.	This file was closed by another account, or on another computer.
+O cofre do sistema não abriu agora, então não mexi no que está cifrado.	The keyring of the system did not open now, so I left alone what is encrypted.
+Atenção: não achei o cofre do sistema, então o que guardo de você fica em texto comum neste computador, só para a sua conta. No Linux, instale o secret-tool (libsecret-tools) e deixe o GNOME Keyring ou o KWallet aberto; no Mac, desbloqueie as Chaves.	Warning: I did not find the keyring of the system, so what I keep of you stays in plain text on this computer, only for your account. On Linux, install secret-tool (libsecret-tools) and leave GNOME Keyring or KWallet open; on the Mac, unlock the Keychain.

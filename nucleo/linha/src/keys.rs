@@ -63,7 +63,7 @@ fn known(maker: &str) -> bool {
     let cam = || maker.strip_prefix("camera-").is_some_and(boxbox_agente::yard::home);
     // One of a program that the person connected: only on the systems where these are not in its own file.
     let plug = || cfg!(not(windows)) && maker.strip_prefix("programa-").is_some_and(|m| m.len() < 200 && m.contains('.') && m.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)));
-    [MAIL, HOUSE].contains(&maker) || cam() || plug() || maker != OWN && ALL.iter().any(|m| m.id == maker)
+    [MAIL, HOUSE, CHEST].contains(&maker) || cam() || plug() || maker != OWN && ALL.iter().any(|m| m.id == maker)
 }
 
 fn file(folder: &Path, maker: &str) -> PathBuf {
@@ -74,6 +74,9 @@ fn file(folder: &Path, maker: &str) -> PathBuf {
 pub const MAIL: &str = "email";
 /// And the key of Home Assistant, in the same place as the program with the window has it.
 pub const HOUSE: &str = "casa";
+
+/// The key of what is closed on the disk, where there is no DPAPI: see [`crate::chest`].
+pub const CHEST: &str = "cofre";
 
 /// Where the person and the password of the camera of this address are.
 pub fn camera(ip: &str) -> String {

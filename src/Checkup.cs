@@ -112,7 +112,7 @@ namespace BoxBox
         }
         static void Battery(Action<string, string, string, string, string, string, string, string> put)
         {
-            if (System.Windows.Forms.SystemInformation.PowerStatus.BatteryChargeStatus == System.Windows.Forms.BatteryChargeStatus.NoSystemBattery) return; string f = Path.Combine(Path.GetTempPath(), "boxbox-bateria-" + Process.GetCurrentProcess().Id + ".xml"); try
+            if (System.Windows.Forms.SystemInformation.PowerStatus.BatteryChargeStatus == System.Windows.Forms.BatteryChargeStatus.NoSystemBattery || Chassis.Now.Backup) return; /* the health of a no-break is not the one of the computer */ string f = Path.Combine(Path.GetTempPath(), "boxbox-bateria-" + Process.GetCurrentProcess().Id + ".xml"); try
             {
                 ProcessStartInfo i = new ProcessStartInfo("powercfg.exe", "/batteryreport /duration 1 /xml /output \"" + f + "\""); i.CreateNoWindow = true; i.UseShellExecute = false; using (Process p = Process.Start(i)) if (!p.WaitForExit(15000)) return; if (!File.Exists(f)) return; XmlDocument x = new XmlDocument(); x.XmlResolver = null; x.Load(f); double made = 0, full = 0; int cycles = 0;
                 foreach (XmlNode b in x.GetElementsByTagName("Battery")) foreach (XmlNode n in b.ChildNodes) { double v; if (!double.TryParse(n.InnerText, NumberStyles.Float, CultureInfo.InvariantCulture, out v)) continue; if (n.Name == "DesignCapacity") made += v; if (n.Name == "FullChargeCapacity") full += v; if (n.Name == "CycleCount") cycles = Math.Max(cycles, (int)v); } if (made <= 0 || full <= 0) return;

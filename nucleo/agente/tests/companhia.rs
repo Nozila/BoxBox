@@ -5,6 +5,7 @@ use boxbox_agente::clock::Moment;
 use boxbox_agente::fake::Fake;
 use boxbox_agente::lesson::{knows, Class, Press};
 use boxbox_agente::mind::{Fault, Mind, Query};
+use boxbox_agente::steps::Line;
 use boxbox_agente::{guide, vigil};
 use boxbox_guarda::guard::{Area, Sight, Spot};
 use std::cell::RefCell;
@@ -205,4 +206,28 @@ fn an_hour_of_another_place_is_told_in_the_one_of_here() {
     zone(-3 * 3600);
     assert_eq!(human("Começa em 2026-12-31T19:00Z.", "", day()), "Começa em 31/12 às 16:00.");
     assert_eq!(human("Começa em 2026-12-31T01:00+02:00.", "", day()), "Começa em 30/12 às 20:00.");
+}
+
+/// What was opened asks who is using it, and there is no AI at all: the person says it, and the place is opened again.
+#[test]
+fn the_account_is_chosen_without_an_ai() {
+    let one = |name: &str, x: i32| spot("item", name, (x, 100, 96, 96));
+    let desk = window("explorer.exe", "Área de trabalho", vec![spot("item", "Lixeira", (10, 10, 60, 60))]);
+    let ask = window("lua.exe", "Escolha uma conta", vec![spot("texto", "Quem está jogando?", (200, 40, 200, 20)), one("rafa", 200), one("marina", 400), spot("botão", "Fechar", (860, 0, 30, 30))]);
+    let shop = window("lua.exe", "Lua Torta", vec![spot("botão", "Loja", (10, 10, 80, 30)), spot("botão", "Biblioteca", (100, 10, 80, 30)), spot("texto", "Novidades da semana", (10, 80, 300, 30))]);
+    for (address, answers, good, did, asked) in [
+        ("lua", vec!["a segunda"], true, vec!["abrir lua", "clicar marina"], 1),
+        ("https://lua.example/loja", vec!["rafa"], true, vec!["abrir https://lua.example/loja", "clicar rafa", "abrir https://lua.example/loja"], 1),
+        // With nobody to say it, nothing is chosen.
+        ("lua", vec![], false, vec!["abrir lua"], 1),
+    ] {
+        let open = format!("abrir {address}");
+        let mut screen = Fake::new(vec![desk.clone(), ask.clone(), shop.clone()]).on(0, &open, 1).on(1, "clicar rafa", 2).on(1, "clicar marina", 2).on(2, &open, 2);
+        let (mut person, mut pace) = (Beside { answers, ..Beside::default() }, Still::default());
+        let plan = |_: &str, _: bool| Line::parse(&open).map(|l| vec![l]);
+        let mut agent = Agent::new("abre a loja da lua", day(), &mut screen, None, &mut person, &mut pace);
+        agent.plans = Some(&plan);
+        let end = agent.run();
+        assert_eq!((end.good, screen.done.iter().map(String::as_str).collect::<Vec<_>>(), person.asked.iter().filter(|q| q.contains("conta")).count()), (good, did, asked), "{address}: {end:?}");
+    }
 }

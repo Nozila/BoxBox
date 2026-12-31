@@ -49,7 +49,7 @@ namespace BoxBox
             finally { Curator.Crowd = had; }
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try { Ai.Use(dir); Gguf g = Own_T("mage-4b", 40); Curator.Did(g, true); Curator.Did(g, false); Curator.Did(null, true); List<Exam_> l = Curator.Mine(new List<Gguf>()); Check("o uso de verdade só guarda quantos", l.Count == 1 && l[0].Done == 1 && l[0].Of == 2); } finally { Wipe(dir); }
         }
-        /// BoxBox.exe --test report 24: the long talk with one model of the laboratory. BOXBOX_TESTE_MODELO, BOXBOX_TESTE_MODELOS as in part 16; BOXBOX_TESTE_SAIDA: where to write the result for the record.
+        /// BoxBox.exe --test report 25: the long talk with one model of the laboratory. BOXBOX_TESTE_MODELO, BOXBOX_TESTE_MODELOS as in part 16; BOXBOX_TESTE_SAIDA: where to write the result for the record.
         static void Exam_T()
         {
             string id = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELO"), to = Environment.GetEnvironmentVariable("BOXBOX_TESTE_SAIDA"), channel = Motor.Channel; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Motor.Channel = "BoxBox.Teste.Motor." + Guid.NewGuid(); Environment.SetEnvironmentVariable("BOXBOX_TESTE_CANAL", Motor.Channel); /* not the one the user has open */ string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); try

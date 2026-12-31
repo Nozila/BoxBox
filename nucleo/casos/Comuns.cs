@@ -127,6 +127,7 @@ namespace BoxBox
         {
             switch (what)
             {
+                case "assunto": return Topic.Title(a(0));
                 case "cursor na barra":
                     {
                         List<Step> done = new List<Step>(); foreach (string x in a(2).Split(';')) if (x != "") done.Add(Step.Parse(x));
@@ -294,6 +295,16 @@ namespace BoxBox
                         return string.Join(" ¦ ", o.ToArray());
                     }
                 case "conversa": case "caderno": { DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture); Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); List<string> said = Talked_(d, ref now, a(2)); return what == "conversa" ? string.Join(" ¦ ", said.ToArray()) : Dump_(d); }
+                case "onde parou":
+                    {
+                        DateTime now = new DateTime(2026, 12, 30, 9, 0, 0); Diary d = Diary.Parse(a(0)); List<string> o = new List<string>(); foreach (string x in a(1).Split('¦'))
+                        {
+                            Around r = new Around(); r.Now = now; r.Config = new Config(); r.Config.Repair(); string text = x.Trim(); Reply y = Brain.Takes(text, d, r) ?? Brain.Itself(text, d, r); if (y == null) { o.Add("nada"); continue; } d.Into = Topic.Now(d); d.Heard(true, text, now); d.Heard(false, y.Text, now); Topic at = Topic.Get(d, Topic.Now(d)); o.Add(y.Text + " [" + (at == null ? "" : at.Name) + "]");
+                        }
+                        return string.Join(" ¦ ", o.ToArray());
+                    }
+                case "conversa bem": if (a(0) == "mal") { string[] n = a(1).Split('/'); return Yes_(Fluent.Poor(new Spoke_ { Right = int.Parse(n[0]), Of = int.Parse(n[1]), Good = int.Parse(n[2]), Bad = int.Parse(n[3]) })); } else { string[] n = a(1).Split('¦'); int i = 0; return Fluent.Examine(delegate { return n[i++].Trim(); }, null).ToString(); }
+                case "demora": return Yes_(Haste.Big(a(0), new Around(), new Diary()));
                 case "toca":
                     {
                         DateTime now = DateTime.Parse(a(0), CultureInfo.InvariantCulture), from = now; Diary d = a(1) == "" ? new Diary() : Diary.Parse(a(1)); Talked_(d, ref now, a(2)); string at = Path.GetTempFileName(); try
@@ -442,7 +453,7 @@ namespace BoxBox
             List<string> o = new List<string>(); foreach (string part in all.Split('¦'))
             {
                 string x = part.Trim(); if (x == "") continue; System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(x, @"^\+(\d+) "); if (m.Success) { now = now.AddMinutes(int.Parse(m.Groups[1].Value)); x = x.Substring(m.Length); } bool free = x.StartsWith("? "); if (free) x = x.Substring(2);
-                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(Lang.En ? English.Turn(x) ?? x : x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
+                Around r = new Around(); r.Now = now; string says = "Certo."; if (!free) { Reply y = Brain.Rules(Lang.En ? English.Turn(x) ?? x : x, d, r) ?? Brain.Bared(Lang.En ? English.Turn(x) ?? x : x, d, r); says = y == null ? "nada" : y.Later != null ? y.Later() : y.Text; } d.Quick = !free; d.Heard(true, x, now); d.Heard(false, says, now); o.Add(says.Replace("\n", " / "));
             }
             return o;
         }
@@ -531,6 +542,18 @@ namespace BoxBox
         }
 
         /// How many were read, and every one that is different.
+        /// The two sides of the closed files: "fecha" writes a folder for nucleo/linha/tests/cofre.rs, "abre" reads what it left there.
+        public static string Chest_(string dir, string step)
+        {
+            string f = Path.Combine(dir, Diary.Name), home = Path.Combine(dir, "casa.json"), old = Path.Combine(dir, Past.Name); if (step == "fecha")
+            {
+                Store.Write(f, "{\"Notes\":[]}", true); Store.Write(f, "{\"Notes\":[{\"Text\":\"Regar a horta da Ana, às 7h\",\"Time\":\"2026-01-01 08:00:00\"}]}", true); Store.Write(home, "{\"Address\":\"http://127.0.0.1:1\",\"Nome\":\"Horta da Ana, às 7h\"}", true);
+                Past.Add(dir, new List<Line> { new Line { Text = "antiga 1, às 7h", Mine = true }, new Line { Text = "antiga 2" } }); File.AppendAllText(old, "{\"Mine\":true,\"Text\":\"de uma versão antiga\"}\n"); Past.Add(dir, new List<Line> { new Line { Text = "antiga 3" } }); return "ok    fechado";
+            }
+            List<string> bad = new List<string>(); foreach (string x in new string[] { f, f + Store.Copy, home, home + Store.Copy }) if (!Crypt.Closed(x) || !Store.Whole(x)) bad.Add(Path.GetFileName(x)); Diary d = Diary.Load(f); if (d.Notes.Count != 2 || !d.Notes.Exists(delegate(Jot n) { return n.Text == "Regar a horta da Ana, às 7h"; }) || !d.Notes.Exists(delegate(Jot n) { return Talk.Plain(n.Text).Contains("podar a couve"); })) bad.Add("notas");
+            if (!Store.Text(home).Contains("Feito aqui, às 8h") || !Crypt.Text(home + Store.Copy).Contains("Horta da Ana, às 7h")) bad.Add("casa"); List<Line> l = Past.Load(dir); if (l.Count < 11 || l[0].Text != "antiga 1, às 7h" || !l.Exists(delegate(Line x) { return x.Text == "pergunta 0"; }) || !l.Exists(delegate(Line x) { return x.Text == "resposta 0"; })) bad.Add("antigas: " + l.Count);
+            foreach (string s in File.ReadAllLines(old)) if (s != "" && !Crypt.IsRow(s) && !s.Contains("de uma versão antiga")) bad.Add("linha às claras"); return bad.Count == 0 ? "ok    o C# e o Rust abrem os arquivos cifrados um do outro, " + l.Count + " linhas antigas" : "FALHA cofre: " + string.Join(", ", bad.ToArray());
+        }
         public static string Common(string file)
         {
             Lang.Use("pt"); System.Threading.Thread.CurrentThread.CurrentCulture = new CultureInfo("pt-BR"); int read = 0, bad = 0; StringBuilder wrong = new StringBuilder();

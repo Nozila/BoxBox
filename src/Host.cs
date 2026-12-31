@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Agente, jogos e controle do computador")]
 [assembly: AssemblyProduct("Box Box")]
 [assembly: AssemblyCopyright("Copyright (C) 2026 Nozila. Licença GPL-3.0")]
-[assembly: AssemblyVersion("5.0.2.0")]
+[assembly: AssemblyVersion("5.0.3.0")]
 
 namespace BoxBox
 {
@@ -288,7 +288,7 @@ namespace BoxBox
             if (quitting) return; mail.Look(); bell.Stop(); DateTime now = DateTime.Now; if (ringing != null && now >= quiet) ringing = null; string where = Path.Combine(Path.GetDirectoryName(file), Diary.Name); double wait = ringing != null ? (quiet - now).TotalSeconds : -1; try
             {
                 if (!woke) { bool kept; string home = Path.GetDirectoryName(where); stopped = Midst.Stopped(home); if (File.Exists(where)) Diary.Edit(where, delegate(Diary d) { Chore.Wake(d, now, stopped != null); Goal.Wake(d, now, stopped); }, out kept); woke = true; Middle_(where); if (!Midst.Any(home)) stopped = null; Midst.Forget(home); } List<string> say = new List<string>(); Diary.News news; double left = Diary.Check(where, now, rung, say, out news); if (left >= 0) wait = wait < 0 ? left : Math.Min(wait, left); if (!config.Has("day") && !config.Has("agent")) { bell.Stop(); return; } if (say.Remove(Diary.Summary)) Morning(where, news.Aloud); if (news.Chores.Count > 0) Work_(where, news.Chores, news.Aloud); Look_(where, news.Aloud); if (news.Goal != null) Pursue(where, news.Goal, news.Aloud); if (news.Listening && config.Has("agent")) Listen();
-                if (seat.Away) { missed.Add(say); if (news.Show != null) missed.Add(new string[] { news.Show }); } if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else if (!seat.Away) System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (s == null || s.Game == null) Tell(Short(news.Show)); }
+                if (seat.Away) { missed.Add(say); if (news.Show != null && !news.Soft) missed.Add(new string[] { news.Show }); } if (say.Count > 0) { Over(say[say.Count - 1], now); wait = left >= 0 ? Math.Min(left, 20) : 20; string all = string.Join("\n", say.ToArray()); Tell(Short(all)); Away_(all, null, "day"); if (news.Aloud) Aloud(); else if (!seat.Away) System.Media.SystemSounds.Exclamation.Play(); } else if (news.Show != null) { Over(news.Show, now); wait = left >= 0 ? Math.Min(left, 20) : 20; Stats s = latest; if (!news.Soft && (s == null || s.Game == null)) Tell(Short(news.Show)); }
             }
             catch (IOException) { wait = 5; } catch (UnauthorizedAccessException) { wait = 60; }
             if (wait >= 0) { bell.Interval = (int)(Math.Min(60, Math.Max(.2, wait)) * 1000); bell.Start(); } // at most a minute, because a sleeping computer stops the count

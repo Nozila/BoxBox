@@ -247,6 +247,8 @@ pub struct Agent<'a> {
     twice: Twice,
     /// A code of the person was written.
     coded: bool,
+    /// Which account was already chosen, or asked.
+    chose: bool,
     just_opened: bool,
     /// How many times it looked at a picture from near.
     hunts: usize,
@@ -295,7 +297,6 @@ struct Thinking {
     stuck: usize,
     mute: usize,
     want: bool,
-    asked_account: bool,
     sought: bool,
     bad: Option<String>,
     known: HashSet<String>,
@@ -517,6 +518,7 @@ impl<'a> Agent<'a> {
             apps: Vec::new(),
             net: None,
             coded: false,
+            chose: false,
             look: Look::default(),
             serial: 0,
             seen_any: false,
@@ -711,12 +713,37 @@ impl<'a> Agent<'a> {
     }
 
     fn each(&mut self, plan: &[Line]) -> Result<Tried, Halt> {
-        for line in plan {
+        for (i, line) in plan.iter().enumerate() {
             if let Some(bad) = self.take(line.clone())? {
                 return Ok(Some(bad));
             }
+            if line.verb == "abrir" {
+                if let Some(bad) = self.account(line, plan.get(i + 1))? {
+                    return Ok(Some(bad));
+                }
+            }
         }
         Ok(None)
+    }
+
+    /// What was opened asks who is using it before showing anything. Then the place that was wanted is opened again, because it may be lost
+    /// on the way in. A way that already says which one goes on by itself. It needs no AI.
+    fn account(&mut self, line: &Line, next: Option<&Line>) -> Result<Tried, Halt> {
+        if self.chose {
+            return Ok(None);
+        }
+        let Ok(now) = self.screen.look() else { return Ok(None) };
+        if !accounts(&now.sight) || next.is_some_and(|n| n.verb == "clicar" && find(&now.sight, &n.target, "clicar").is_some()) {
+            return Ok(None);
+        }
+        self.look = now;
+        self.serial += 1;
+        self.seen_any = true;
+        self.chose = true;
+        if let Some(bad) = self.pick()? {
+            return Ok(Some(bad));
+        }
+        if line.target.find("://").is_some_and(|at| at > 0) { self.take(line.clone()) } else { Ok(None) }
     }
 
     /// Only the plan: what would be done, and nothing is. It looks at the screen, and this is all it does with it.
@@ -1232,7 +1259,7 @@ impl<'a> Agent<'a> {
     // ---- which account
 
     /// Chooses the account when the program asks for one. The password is never typed: it is of the person.
-    fn pick(&mut self, mind: &dyn Mind) -> Result<Tried, Halt> {
+    fn pick(&mut self) -> Result<Tried, Halt> {
         self.person.shows("Escolhendo a conta");
         let mut who = which::told(deed::first(&self.request));
         // The photos take longer than the words.
@@ -1259,7 +1286,7 @@ impl<'a> Agent<'a> {
                 };
                 who = answer;
             }
-            found = self.meant(mind, &who)?;
+            found = self.meant(&who)?;
             if found.is_some() {
                 break;
             }
@@ -1293,7 +1320,7 @@ impl<'a> Agent<'a> {
     }
 
     /// The one the person means, and its name when it has one.
-    fn meant(&mut self, mind: &dyn Mind, who: &str) -> Result<Option<(usize, String)>, Halt> {
+    fn meant(&mut self, who: &str) -> Result<Option<(usize, String)>, Halt> {
         if units(who) <= 40 {
             if let Some(x) = find(&self.look.sight, who, "clicar") {
                 return Ok(number(&self.look.sight, x).map(|i| (i - 1, x.name.clone())));
@@ -1320,7 +1347,8 @@ impl<'a> Agent<'a> {
                 return Ok(Some((i, get(&self.look.sight, i + 1).map_or(String::new(), |x| x.name.clone()))));
             }
         }
-        if row.len() < 2 || !mind.sees() || !self.lets(mind)? {
+        let Some(mind) = self.mind.filter(|m| row.len() > 1 && m.sees()) else { return Ok(None) };
+        if !self.lets(mind)? {
             return Ok(None);
         }
         // "a do gato": the AI looks at the photos and says the number.
@@ -1488,9 +1516,9 @@ impl<'a> Agent<'a> {
         if round > 0 || !self.seen_any || !self.done.is_empty() {
             self.settle()?;
         }
-        if !t.asked_account && accounts(&self.look.sight) {
-            t.asked_account = true;
-            if let Some(bad) = self.pick(mind)? {
+        if !self.chose && accounts(&self.look.sight) {
+            self.chose = true;
+            if let Some(bad) = self.pick()? {
                 if self.refused {
                     return Ok(Some(no(bad)));
                 }

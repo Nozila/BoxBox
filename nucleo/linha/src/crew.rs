@@ -21,11 +21,12 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Held while one is being done, so that two programs never use the screen at once, and whoever opens knows that nobody was cut.
 const DOING: &str = "BoxBox.Tarefas";
 const PURSUING: &str = "BoxBox.Metas";
+const TENDING: &str = "BoxBox.Medida.Linha";
 /// From the notice that the screen is going to be used to the first click.
 const WARNS: Duration = Duration::from_secs(5);
 
@@ -41,6 +42,8 @@ pub struct Work {
     pub get: fn(&str, &Stop) -> Result<String, String>,
     /// What came in the e-mail from somebody after the last one that was seen.
     pub mail: fn(&Book, &str, Option<u64>, &Stop) -> Result<Came, String>,
+    /// Measures how the AIs of this computer talk, for as long as it may go on.
+    pub tends: fn(&(dyn Fn() -> bool + Sync)),
 }
 
 pub struct Crew {
@@ -95,11 +98,13 @@ impl Crew {
         let ((to, todo), (more, far), (tells, from), stop) = (channel(), channel(), channel(), Stop::default());
         let also = tells.clone();
         let (eyes, blink, begins) = (book.clone(), stop.clone(), to.clone());
+        let (rest, halt) = (book.clone(), stop.clone());
         let own = vec![
             hand(book, &stop, (DOING, "tarefas"), todo, move |book, c, stop| one(book, c, work, stop, &tells)),
             // Apart, because one can take half an hour, and a task has its hour.
             hand(book, &stop, (PURSUING, "metas"), far, move |book, g, stop| pursue(book, g, work, stop, &also)),
             thread::spawn(move || hushed(|| within(home::english(eyes.folder()), || watch(&eyes, &blink, &begins)))),
+            thread::spawn(move || hushed(|| within(home::english(rest.folder()), || tends(&rest, work, &halt)))),
         ];
         Crew { to: Some((to, more)), from, stop, own }
     }
@@ -128,6 +133,27 @@ impl Drop for Crew {
         self.to = None;
         for own in self.own.drain(..) {
             let _ = own.join();
+        }
+    }
+}
+
+/// How long the conversation has to be quiet before the AI is asked anything that nobody asked, and how long between two tries.
+const QUIET: Duration = Duration::from_secs(600);
+const RETRY: Duration = Duration::from_secs(3600);
+
+/// When nobody talks for a while, what is not known of the AIs is measured. The first word of the person ends it.
+fn tends(book: &Book, work: Work, stop: &Stop) {
+    let (mut mark, mut since, mut wait) = (book.mark(), Instant::now(), QUIET);
+    while !stop.pressed() {
+        thread::sleep(Duration::from_secs(1));
+        let now = book.mark();
+        if now != mark {
+            (mark, since, wait) = (now, Instant::now(), QUIET);
+        } else if since.elapsed() >= wait && idle(book) && rests(book) {
+            if let Ok(_mine) = turn::take(TENDING, &book.beside("medida"), Duration::ZERO) {
+                (work.tends)(&|| !stop.pressed() && book.mark() == mark);
+            }
+            (since, wait) = (Instant::now(), RETRY);
         }
     }
 }
@@ -234,7 +260,7 @@ mod tests {
     #[test]
     fn a_task_is_done_and_told_once() {
         let book = ready("turma");
-        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts: |_, todo| acts(todo), turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()), mail: |_, _, _, _| Err(String::new()) };
+        let work = Work { does: |_, todo, _| Did::Acted(format!("Pronto, {todo}.")), acts: |_, todo| acts(todo), turns: |_, _, _| false, get: |_, _| Err("sem internet".to_owned()), mail: |_, _, _, _| Err(String::new()), tends: |_| {} };
         {
             let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
             assert_eq!(hears(&mut bell, &crew, 2), ["Hora da tarefa: abre o YouTube. Vou usar a tela.", "Fiz “abre o YouTube”: Pronto, Abre o YouTube."]);
@@ -267,6 +293,7 @@ mod tests {
             turns: |_, _, _| false,
             get: |_, _| Err(String::new()),
             mail: |_, _, _, _| Err(String::new()),
+            tends: |_| {},
         };
         {
             let (mut bell, crew) = (Bell::doing(book.clone()), Crew::new(&book, work));
