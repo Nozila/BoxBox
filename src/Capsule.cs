@@ -280,7 +280,7 @@ namespace BoxBox
         void Zoom_(double window)
         {
             if (window < 1) return; double z = Shrunk_(window); Glass.Zoom = z; Grid veil = Get<Grid>("Veil"); ScaleTransform was = veil.LayoutTransform as ScaleTransform; if (z >= 1) { if (was != null) veil.LayoutTransform = null; } else if (was == null || Math.Abs(was.ScaleX - z) > .001) veil.LayoutTransform = new ScaleTransform(z, z);
-            if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0] + Line_room, 0, 0); under_.StartPoint = new Point(0, at[1]); under_.EndPoint = new Point(0, at[2]); }
+            if (under_ != null && !under_.IsFrozen) { double[] at = Beneath_(z); veil.Margin = new Thickness(0, at[0] + Line_room, 0, 0); under_.StartPoint = new Point(0, Line_On ? at[2] - 50 / z : at[1]); /* with the line of pages, what scrolls is gone before it gets behind the words */ under_.EndPoint = new Point(0, at[2]); }
             double words = (window - Shut_wide) / 2 - 30 - 22 - 14; /* from the edge to the menu, without the margin, the dot and a gap */ Get<StackPanel>("StateAt").Visibility = If(words > 70); Get<StackPanel>("StateWords").MaxWidth = Math.Max(0, Math.Min(230, words)); if (last != null && last.Game == null && !last.Tuning && config.Has("games")) Say("StatusTitle", CornerWords_); // the limit is on the words: a row that is too wide would be cut in the middle of a letter
         }
         void Again_() { if (part_ == null) return; pulling = true; try { if (finding) Find_(); else Open_(part_); } finally { pulling = false; } }

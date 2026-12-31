@@ -1,5 +1,2 @@
 machine:jeito-linha:h=760:s260:x2 pt
 machine:jeito-linha:light:w=900:h=700:s260:x2 pt
-settings:areas:capas:h=1500 pt
-desk:novo:dois:h=1150 pt
-desk:corpos:h=900 pt
