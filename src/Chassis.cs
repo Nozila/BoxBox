@@ -68,6 +68,8 @@ namespace BoxBox
         /// It goes with the person: a screen, a battery and a keyboard of its own. When nobody knows, whoever has a battery is treated as one that has.
         public bool Portable { get { return Kind == "notebook" || Kind == "tablet" || Kind == "handheld" || Kind == "unknown" && Of.Cell; } }
         public bool Folds { get { return Kind == "notebook" || Kind == "tablet"; } }
+        /// The only battery there is belongs to a no-break.
+        public bool Backup { get { return Of.Ups && !Of.Cell; } }
         public bool HasCell { get { return Of.Cell; } }
         /// Opened by whoever has a screwdriver: every part can be changed, and the fans are of the board.
         public bool Tower { get { return Kind == "desktop"; } }

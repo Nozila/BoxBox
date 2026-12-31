@@ -11,12 +11,12 @@ namespace BoxBox
     public static class WindowsPower
     {
         [DllImport("powrprof")] static extern uint PowerSetActiveOverlayScheme(Guid scheme); [DllImport("powrprof")] static extern uint PowerGetEffectiveOverlayScheme(out Guid scheme);
-        [StructLayout(LayoutKind.Sequential)] struct Battery { public byte Plug, Flag, Percent, Saver; public int Left, Full; } [DllImport("kernel32")] static extern bool GetSystemPowerStatus(out Battery b);
         static readonly Guid[] Modes = { new Guid("961cc777-2547-4f9d-8174-7d86181b8a7a"), Guid.Empty, new Guid("ded574b5-45a0-4f42-8737-46345c09c238") };
         /// 0 efficiency, 1 balanced, 2 performance, -1 unknown.
         public static int Mode { get { try { Guid g; if (PowerGetEffectiveOverlayScheme(out g) != 0) return -1; int at = Array.IndexOf(Modes, g); return at < 0 ? 1 : at; } catch (EntryPointNotFoundException) { return -1; } } }
         public static bool Set(int mode) { try { return mode >= 0 && mode < 3 && PowerSetActiveOverlayScheme(Modes[mode]) == 0; } catch (EntryPointNotFoundException) { return false; } }
-        public static bool Portable { get { Battery b; return !GetSystemPowerStatus(out b) || (b.Flag & 128) == 0; } }
+        /// Whether it is a computer that goes with the person. A battery alone does not say it: the one of a no-break shows up the same way.
+        public static bool Portable { get { return Chassis.Now.Portable; } }
     }
 
     /// The window on computers that are not the one it was born on: other boards, other graphics chips, desktops.

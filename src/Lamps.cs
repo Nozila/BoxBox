@@ -97,7 +97,7 @@ namespace BoxBox
         }
         void Tell()
         {
-            List<LampSeen> all = new List<LampSeen>(); List<string> n = new List<string>(); bool open = false; foreach (Held h in held) { ILamp l = h.Lamp; if (all.Exists(delegate(LampSeen x) { return x.Name == l.Name; })) continue; bool follows = Of(l).On; open |= follows && l is Row; all.Add(new LampSeen { Name = l.Name, On = follows, Keeps = l.Keeps, Kind = l is Blue ? "mic" : l is Sonix || l is Via || l is Row && ((Row)l).Board ? "keys" : l is Logi ? "mouse" : "" }); if (follows) n.Add(l.Name); } seen = all.ToArray();
+            List<LampSeen> all = new List<LampSeen>(); List<string> n = new List<string>(); bool open = false; foreach (Held h in held) { ILamp l = h.Lamp; if (all.Exists(delegate(LampSeen x) { return x.Name == l.Name; })) continue; bool follows = Of(l).On; open |= follows && l is Row; all.Add(new LampSeen { Name = l.Name, On = follows, Keeps = l.Keeps, Kind = l is Blue ? "mic" : l is Sonix || l is Via || l is Row && ((Row)l).Board ? "keys" : l is Logi ? ((Logi)l).Kind : "" }); if (follows) n.Add(l.Name); } seen = all.ToArray();
             if (held.Count > 0) story = n.Count == 0 ? Lang.T("Nenhum aparelho escolhido para seguir a cor.") : Lang.T("Na mesma cor: ") + string.Join(", ", n.ToArray()) + "." + (open && Windows_() ? Lang.T(" A Iluminação Dinâmica do Windows também está ligada e disputa a cor. Desligue em Configurações, Personalização.") : "");
             else story = busy ? Lang.T("O Logitech G HUB está aberto e é ele que manda na luz. Feche o G HUB para o Box Box assumir.") : mute ? Lang.T("Um aparelho com luz foi encontrado, mas não respondeu.") : Lang.T("Nenhum aparelho que aceite cor foi encontrado. Alguns teclados não aceitam cor por Bluetooth, só pelo cabo ou pelo receptor.");
         }
@@ -130,8 +130,8 @@ namespace BoxBox
         /// The collection where long messages of HID++ go, of any thing of this maker: receiver or cable (FF00:2) and Bluetooth (FF43:202).
         internal static bool Speaks(Hid.Port p) { return p.Out == 20 && (p.Page == 0xFF00 && p.Usage == 2 || p.Page == 0xFF43 && p.Usage == 0x0202) && p.Path.IndexOf("046d", StringComparison.OrdinalIgnoreCase) >= 0; }
         const byte Mine = 0x0B, Static = 1, Cycle = 3, Breath = 0x0A, None = 0xFF; readonly IWire wire; readonly byte who, feature, control, events; readonly bool old; readonly byte[] still, breath, cycle; bool taken;
-        public string Name { get; private set; } public double Gap { get { return .2; } } public bool Keeps { get { return false; } }
-        Logi(IWire w, byte id, byte f, bool older, byte c, byte e, byte[][] effects) { wire = w; who = id; feature = f; old = older; control = c; events = e; still = effects[0]; breath = effects[1]; cycle = effects[2]; Name = "Logitech"; }
+        public string Name { get; private set; } public string Kind { get; private set; } public double Gap { get { return .2; } } public bool Keeps { get { return false; } }
+        Logi(IWire w, byte id, byte f, bool older, byte c, byte e, byte[][] effects) { wire = w; who = id; feature = f; old = older; control = c; events = e; still = effects[0]; breath = effects[1]; cycle = effects[2]; Name = "Logitech"; Kind = "mouse"; }
         /// Where each zone keeps the steady colour, the breathing and the cycle of colours; null when the thing has no lights that take a colour.
         static byte[][] Effects(IWire w, byte id, byte f, bool old)
         {
@@ -166,7 +166,9 @@ namespace BoxBox
             }
             return l;
         }
-        void Called() { string s = Called(wire, who); if (s != null) Name = s; }
+        void Called() { string s = Called(wire, who); if (s != null) Name = s; Kind = Sort(wire, who); }
+        /// What it says it is: 0 a keyboard, 2 only the numbers of one, 8 a headset; a mouse when it does not answer, as most of them are.
+        internal static string Sort(IWire wire, byte who) { byte f = Index(wire, who, 5); byte[] p = f == 0 ? null : Ask(wire, who, f, 2); return p != null && (p[0] == 0 || p[0] == 2) ? "keys" : p != null && p[0] == 8 ? "" : "mouse"; }
         /// The name the thing gives itself, or null.
         internal static string Called(IWire wire, byte who) { byte f = Index(wire, who, 5); if (f == 0) return null; byte[] n = Ask(wire, who, f, 0); if (n == null) return null; StringBuilder s = new StringBuilder(); while (s.Length < n[0]) { byte[] p = Ask(wire, who, f, 1, (byte)s.Length); if (p == null) return null; int had = s.Length; foreach (byte c in p) if (s.Length < n[0] && c >= 32 && c < 127) s.Append((char)c); if (s.Length == had) return null; } return s.Length > 0 ? s.ToString() : null; }
         /// Whether the computer is still in charge of the light: a mouse that slept forgets it.
@@ -178,7 +180,7 @@ namespace BoxBox
         public bool Set(Rgb[] f)
         {
             // Asked again each time the whole colour is repeated: a mouse that slept forgets who was in charge.
-            Rgb c = f[f.Length - 1]; /* it sits to the right of the keyboard, so waves run into it */ if (!Take()) return false;
+            Rgb c = f[Kind == "keys" ? f.Length / 2 : f.Length - 1]; /* a mouse sits to the right of the keyboard, so waves run into it; another keyboard takes the middle */ if (!Take()) return false;
             for (byte z = 0; z < still.Length; z++) if (still[z] != None && !Put(z, still[z], Ten(c))) return false; return true;
         }
         /// An effect that the mouse runs by itself. A zone without that effect gets the steady colour. dark: off, because nobody is here.
