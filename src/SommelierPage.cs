@@ -11,8 +11,15 @@ namespace BoxBox
     sealed partial class Ui
     {
         BoxBox.Rig rig; bool rigged, rigLost; string shownAdvice;
+        internal static bool Body_On; /* the computer beside the title of Advice: off until it is approved */
+        void AdviceBody_()
+        {
+            Decorator at = Get<Decorator>("AdviceBody"); string kind = Chassis.Now.Kind; bool on = Body_On && (kind == "notebook" || kind == "desktop" || kind == "aio" || kind == "mini"); at.Visibility = If(on); if (!on || at.Tag as string == kind) return; at.Tag = kind;
+            Body3 b = new Body3(kind); b.Height = 104; b.Width = 168; b.Tyre.Dress(Form.Get(config.Shape), Palette.Get(config.Palette).For(true)); AutomationProperties.SetName(b, Chassis.Name(kind)); at.Child = b;
+        }
         void Advice_()
         {
+            AdviceBody_();
             if (example) { rig = SampleRig(); if (checks == null) checks = new List<Check>(); } else { if (checks == null) LookAround(); if (rig == null && !rigged) { rigged = true; ThreadPool.QueueUserWorkItem(delegate { BoxBox.Rig found = null; try { found = BoxBox.Rig.Here(); } catch (Exception) { found = new BoxBox.Rig(); } Window.Dispatcher.BeginInvoke(new Action(delegate { rigLost = found.Cpu == "" && found.Gpu == ""; rig = found; shownAdvice = null; if (page == "advice") Advice_(); })); }); } }
             StackPanel left = Get<StackPanel>("AdviceLeft"); bool waiting = rig == null || checks == null || Waits_; if (Fails_) rigLost = true; string key = waiting + "|" + rigLost + checksLost + bookLost + bookSeen + bookStamp + "|" + (checks == null ? -1 : checks.Count) + config.FanMode + config.GpuTune + config.GpuOffset + config.Ceiling + config.Thermostat + Moment_.ToString("ddHH"); if (key == shownAdvice) return; shownAdvice = key; left.Children.Clear();
             Reach_(null); ReachAt_(Get<StackPanel>("AdviceFine"), 0); if (waiting) { Say("AdviceText", Lang.T("Olhando as peças deste computador.")); Say("AdviceTitle", Lang.T("Lendo as peças e as partidas")); WayAdvice_(left, null, true); return; }
