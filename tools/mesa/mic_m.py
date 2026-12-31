@@ -2,7 +2,7 @@
 from trace import *
 SS=int(sys.argv[1]) if len(sys.argv)>1 else 1; Q=float(sys.argv[2]) if len(sys.argv)>2 else .5
 W,H=int(560*Q)*SS,int(760*Q)*SS
-cam=Cam([-22,-63,32.5],[0,-.1,11.1],21.6,W,H); PAGE=.63 # what the page draws on the desk is in measures of its own
+cam=Cam([-22,-63,32.5],[0,-.1,11.1],21.6,W,H); PAGE=.79 # what the page draws on the desk is in measures of its own
 BOXES+=[((-.88,-.28,-.12),(0,0,1),1.3,.17,3.1),((.80,.52,-.12),(0,0,1),1.3,.11,4.6),((-.55,-.80,-.10),(0,0,1),1.3,.06,.8)] # two tall lights, one on each side: they draw the roundness of the body
 down_=-1; only=None; phase=0.0; N=10
 R=3.55; Z0,ZS,ZB,ZM,HT=4.7,7.1,16.75,17.75,5.3; RG=3.38; KZ=10.9; PIT=.262; WIRE=.062
