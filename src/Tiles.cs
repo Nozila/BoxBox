@@ -201,6 +201,7 @@ namespace BoxBox
                 case "memory": { DateTime end; int[] d = Falls_(30, out end); return Array.TrueForAll(d, delegate(int v) { return v == 0; }) ? none : Colonnade.Ask(1, 2, 3, 2); }
                 case "tasks": { List<Entry_> l = Chores_(); return l.Count == 0 ? none : AskList_(l, wide, 0, 2.2, 4); }
                 case "mind": { List<Entry_> l = Recalled__(); return l.Count < 2 ? none : AskList_(l, wide, 0, 1.4); }
+                case "models": return Brain__() == null ? none : Colonnade.Ask(1, 1, 1, 1);
                 case "trial": { List<Entry_> l = Trials_(); return l.Count == 0 ? none : AskList_(l, wide, 0, 1.2); }
                 case "day": { List<Entry_> l = Ahead_(); bool purse = Purse_().Count > 0; if (l.Count == 0) return purse ? Colonnade.Ask(1, 2, 2, 2) : none; int least = Needs_(l, 3, wide, purse ? 52 : 0); return Colonnade.Ask(1, least, Math.Max(least, Needs_(l, 6, wide, purse ? 52 : 0)), 2.4); }
                 case "net": { List<Thing> l = House_(); return l == null ? none : l.Count == 0 ? Colonnade.Ask(1, 1, 1, 1) : Colonnade.Ask(1, l[0].New ? 3 : 2, l[0].New && l.Count > 1 ? 3 : 2, 1.6); }
@@ -311,6 +312,7 @@ namespace BoxBox
                 case "talk": return Talk_(x, wide, high, out key, out tell);
                 case "tasks": { List<Entry_> l = Chores_(); if (l.Count == 0) return null; tell = l.Count + " " + (l.Count == 1 ? Lang.T("tarefa marcada") : Lang.T("tarefas marcadas")); foreach (Entry_ e in l) key += e.Text + e.Lead; if (line) return Few_(l[0].Lead == "" || l[0].Lead == Lang.T("Esperando") || Often_(Due_(diary.Chores)) ? l.Count.ToString() : Lang.T("Próxima: ") + l[0].Lead.ToLower(Lang.Culture), null); x.Count = l.Count + " " + (l.Count == 1 ? Lang.T("marcada") : Lang.T("marcadas")); l[0].Strong = true; return Rows_(l, wide, high); }
                 case "mind": { int n = diary.Memories.Count; if (n == 0) return null; tell = n + " " + (n == 1 ? Lang.T("coisa que eu sei") : Lang.T("coisas que eu sei")); List<Entry_> l = Recalled__(); foreach (Entry_ e in l) key += e.Text; if (line) return Few_(n == 1 && Width__(l[0].Text, 13, false) < wide - 130 ? l[0].Text : n + " " + (n == 1 ? Lang.T("guardada") : Lang.T("guardadas")), null); x.Count = n + " " + (n == 1 ? Lang.T("guardada") : Lang.T("guardadas")); return Rows_(l, wide, high); }
+                case "models": { string who = Brain__(); if (who == null) return null; tell = Lang.T("Em uso") + ": " + who; key = who; return Few_(who, null); }
                 case "trial": { List<Entry_> l = Trials_(); if (l.Count == 0) return null; tell = l.Count + " " + (l.Count == 1 ? Lang.T("medição gravada") : Lang.T("medições gravadas")); foreach (Entry_ e in l) key += e.Text + e.Aside; if (line) return Few_(l.Count + " " + (l.Count == 1 ? Lang.T("gravada") : Lang.T("gravadas")), null); x.Count = l.Count.ToString(); return Rows_(l, wide, high); }
                 case "day": return Day_(x, wide, high, out key, out tell);
                 case "net":

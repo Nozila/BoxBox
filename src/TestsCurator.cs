@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -50,6 +50,15 @@ namespace BoxBox
             string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); Directory.CreateDirectory(dir); try { Ai.Use(dir); Gguf g = Own_T("mage-4b", 40); Curator.Did(g, true); Curator.Did(g, false); Curator.Did(null, true); List<Exam_> l = Curator.Mine(new List<Gguf>()); Check("o uso de verdade só guarda quantos", l.Count == 1 && l[0].Done == 1 && l[0].Of == 2); } finally { Wipe(dir); }
         }
         /// BoxBox.exe --test report 25: the long talk with one model of the laboratory. BOXBOX_TESTE_MODELO, BOXBOX_TESTE_MODELOS as in part 16; BOXBOX_TESTE_SAIDA: where to write the result for the record.
+        /// The page of the models shows the record, and nothing that is not in it.
+        static void Proved_()
+        {
+            Proved.Sheet f = Proved.Of("fara-4b"), m = Proved.Of("mage-4b"), none = Proved.Of("gemma4-e2b"); Check("modelos: a soma das provas é a do registro", f.Done == 195 && f.Of == 295 && f.False == 42 && m.Done == 115 && m.Of == 200 && m.False == 39);
+            Check("modelos: sem medida, nenhum ponto bom ou ruim", none.Of == 0 && Proved.Points(none).Count == 0 && Proved.Points(null).Count == 0);
+            string bad = ""; foreach (Gguf g in Gguf.Shelf_) if (Proved.Of(g) == null) bad += g.Id + " "; Check("modelos: cada um do catálogo tem a ficha do mesmo arquivo " + bad, bad == ""); Gguf other = new Gguf { Id = "fara-4b" }; other.Files.Add(new Slab { Name = "a.gguf", Bytes = 1, Print = new string('0', 64) }); Check("modelos: outro arquivo com o mesmo nome não herda a medida", Proved.Of(other) == null);
+            string odd = ""; foreach (Proved.Match x in Proved.Same) if (Proved.Of(x.Id) == null || x.Done + x.False > Proved.SameOf) odd += x.Id + " "; foreach (Proved.Sheet s in new Proved.Sheet[] { f, m, Proved.Of("qwen3.5-4b") }) for (int i = 0; i < s.Lists; i++) if (s.Runs[i, 1] + s.Runs[i, 3] > s.Runs[i, 2]) odd += s.Id + i + " "; Check("modelos: terminados e falsos cabem nos pedidos " + odd, odd == "");
+            List<Proved.Point_> l = Proved.Points(f); Check("modelos: os pontos de quem foi medido têm lado bom e lado ruim", l.Exists(delegate(Proved.Point_ p) { return p.Good; }) && l.Exists(delegate(Proved.Point_ p) { return !p.Good; }));
+        }
         static void Exam_T()
         {
             string id = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELO"), to = Environment.GetEnvironmentVariable("BOXBOX_TESTE_SAIDA"), channel = Motor.Channel; Gguf.Fake = Environment.GetEnvironmentVariable("BOXBOX_TESTE_MODELOS"); Motor.Channel = "BoxBox.Teste.Motor." + Guid.NewGuid(); Environment.SetEnvironmentVariable("BOXBOX_TESTE_CANAL", Motor.Channel); /* not the one the user has open */ string dir = Path.Combine(Path.GetTempPath(), "boxbox-teste-" + Guid.NewGuid()); try

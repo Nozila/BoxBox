@@ -11361,3 +11361,72 @@ Na USB ou na entrada de áudio	Over USB or in the audio input
 Ligue, e ele aparece aqui sozinho.	Plug it in and it shows up here by itself.
 Ligado, mas não aparece	Plugged in, but not showing
 Ele pode estar desativado no Windows.	It may be turned off in Windows.
+Foi a melhor na mesma prova	Did best in the same test
+Termina mais da metade	Finishes more than half
+Entre 	Between 
+%, contando a sorte	%, allowing for luck
+Escreve depressa	Writes fast
+ tokens por segundo na placa	 tokens a second on the card
+Acha botões na imagem	Finds buttons in a picture
+ no Paint	 in Paint
+Diz pronto antes da hora	Says it is done too soon
+Foi mal na mesma prova	Did badly in the same test
+Erra botões na imagem	Misses buttons in a picture
+Foi pouco medida	Measured very little
+Só 	Only 
+ pedidos: pode mudar	 requests: it may change
+Lendo o que há neste computador	Reading what this computer has
+Placa de 	Card with 
+Sem placa de vídeo para a IA, 	No graphics card for AI, 
+Para que	What for
+Recomendada para o seu computador	Recommended for your computer
+Modelos	Models
+Também cabem	These fit too
+Ainda sem medida	Not measured yet
+ pesada demais para a placa	 too heavy for the card
+ pesadas demais para a placa	 too heavy for the card
+Mostrar as mais pesadas	Show the heavier ones
+As contagens vêm de provas diferentes: não são um ranking.	The counts come from different tests: they are not a ranking.
+Usar esta	Use this one
+Continuar a baixar	Resume download
+licença 	license 
+, a sua	, yours
+Entende imagens	Understands images
+Placas em que cabe inteira, pelo tamanho do arquivo.	Cards it fits in whole, by the size of the file.
+Nosso teste	Our test
+Ainda não medimos esta	We have not measured this one yet
+Ainda não medimos conversa	We have not measured chatting yet
+Quando ela fizer as provas, a contagem aparece aqui. Até lá, nenhum número.	Once it takes the tests, the count shows up here. Until then, no number.
+As provas que existem são de usar o computador. Conversar é outra coisa, e o número de uma não vale para a outra.	The tests we have are about using the computer. Chatting is something else, and the number of one says nothing about the other.
+dos pedidos terminados no nosso teste	of the requests finished in our test
+ pedidos inéditos, 	 unseen requests, 
+ prova	 test
+ provas	 tests
+, em uma placa de 6 GB	, on a 6 GB card
+terminou	finished
+disse pronto sem estar	said done when it was not
+não terminou	not finished
+Quantos terminou em cada prova	How many it finished in each test
+ A de 	 The one with 
+ tinha 	 had 
+20 pedidos em cada uma, da mais antiga para a mais nova.	20 requests in each, from the oldest to the newest.
+Todas na mesma prova	All in the same test
+ pedidos, 	 requests, 
+ s por pedido	 s per request
+Os mesmos pedidos e a mesma versão do Box Box, a 	The same requests and the same version of Box Box, 
+. Em vermelho, disse pronto sem estar. O Box Box mudou depois, e esta prova não foi refeita com todas.	. In red, it said done when it was not. Box Box has changed since, and this test was not repeated with all of them.
+Sem nota	No rating
+Quem usou	People who used it
+dados de exemplo	sample data
+Ninguém avaliou ainda	Nobody has rated it yet
+ pessoa	 person
+ pessoas	 people
+Sem placa	No card
+ PCs, é pouco	 PCs, too few
+ pedidos seus	 of your requests
+Nada contado neste computador	Nothing counted on this computer
+Qual IA serve para o seu computador, com o que foi medido.	Which AI suits your computer, from what was measured.
+Nenhuma IA neste computador	No AI on this computer
+Abra para ver qual cabe na sua placa.	Open to see which one fits your card.
+Não consegui ler os modelos	I could not read the models
+Nenhuma aqui	None here
