@@ -11138,3 +11138,24 @@ Wikipédia	Wikipedia
 Pesquisar no navegador	Search in the browser
  não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
 Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+Ao desligar	When off
+O atalho e a voz param de atender, e eu não uso mais programas por você.	The shortcut and the voice stop answering, and I no longer use programs for you.
+Sem números sobre o jogo, sem gravação e sem modo de jogo.	No numbers over the game, no recording and no game mode.
+Eu paro de mexer em energia, ventoinhas, temperatura e carga. A faixa da barra de tarefas some.	I stop touching power, fans, temperature and charging. The taskbar strip goes away.
+As cores do teclado e dos aparelhos com luz deixam de seguir o Box Box.	The colours of the keyboard and of the devices with lights stop following Box Box.
+As páginas saem do menu. Os lembretes ainda tocam pelo Agente.	The pages leave the menu. Reminders still ring through the Agent.
+As páginas saem do menu e os lembretes param de tocar.	The pages leave the menu and reminders stop ringing.
+item de compra	shopping item
+itens de compra	shopping items
+Guardado: 	Kept: 
+Não consegui ler agora	I could not read it now
+Desligado, um setor sai do menu e para de rodar. O que ele guardou fica aqui e volta ao ligar.	A sector that is off leaves the menu and stops running. What it kept stays here and comes back with it.
+Páginas no menu	Pages in the menu
+ fora	 out
+RAM que eu uso agora	RAM I use now
+No menu: 	In the menu: 
+Fora do menu: 	Out of the menu: 
+Ainda sem resposta	No answer yet
+Os números do jogo aparecem aqui.	The numbers of the game show here.
+Tudo ligado	All on
+Desligue na cena o que você não usa. Sai daqui, sai do menu e para de rodar. O que já foi guardado fica e volta ao ligar.	Turn off in the scene what you do not use. It leaves here, leaves the menu and stops running. What was kept stays and comes back when you turn it on.

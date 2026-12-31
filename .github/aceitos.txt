@@ -1,0 +1,1 @@
+# Avisos de "Texto que não cabe" que podem ficar, um por linha: expressão regular, uma tabulação e o motivo. Sem motivo, não entra.
