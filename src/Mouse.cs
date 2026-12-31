@@ -333,8 +333,8 @@ namespace BoxBox
         internal void Close() { wire.Close(); }
     }
 
-    /// A microphone, or the headphone output of one, as Windows sees it. Any maker. Nothing here opens the microphone: the meter shows what
-    /// passes while some other program is using it.
+    /// A microphone, or the headphone output of one, as Windows sees it. Any maker. The meter shows what passes while some program is using it;
+    /// the microphone is opened from here only by Wake, when the person asks for the test.
     internal sealed class SoundEnd
     {
         [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Finder { }
@@ -345,7 +345,19 @@ namespace BoxBox
         [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IVolume { int A(); int B(); int C(); int D(); [PreserveSig] int Set(float v, IntPtr who); int F(); [PreserveSig] int Get(out float v); int H(); int I(); int J(); int K(); [PreserveSig] int Mute([MarshalAs(UnmanagedType.Bool)] bool m, IntPtr who); [PreserveSig] int Muted([MarshalAs(UnmanagedType.Bool)] out bool m); }
         [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IPeak { [PreserveSig] int Now(out float v); }
         [StructLayout(LayoutKind.Sequential)] struct Key { public Guid Set; public int Id; } [StructLayout(LayoutKind.Sequential)] struct Value { public short Kind, A, B, C; public IntPtr P, Q; } [DllImport("ole32.dll")] static extern int PropVariantClear(ref Value v);
-        public readonly string Name; readonly IVolume volume; readonly IPeak peak; SoundEnd(string n, IVolume v, IPeak p) { Name = n; volume = v; peak = p; }
+        public readonly string Name; readonly IVolume volume; readonly IPeak peak; readonly IEnd end; SoundEnd(string n, IVolume v, IPeak p, IEnd e) { Name = n; volume = v; peak = p; end = e; }
+        [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IClient { [PreserveSig] int Initialize(int share, uint flags, long length, long period, IntPtr format, IntPtr session); int A(); int B(); int C(); int D(); [PreserveSig] int Mix(out IntPtr format); int E(); [PreserveSig] int Start(); [PreserveSig] int Stop(); int F(); int G(); [PreserveSig] int Service(ref Guid id, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+        [ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ICapture { [PreserveSig] int Buffer(out IntPtr data, out uint frames, out uint flags, out ulong a, out ulong b); [PreserveSig] int Release(uint frames); [PreserveSig] int Next(out uint frames); }
+        IClient client; ICapture capture;
+        /// The test the person asked for: the microphone is turned on so that the meter of Windows has something to measure. The sound itself is thrown away without being looked at.
+        internal bool Wake()
+        {
+            if (client != null) return true; IntPtr f = IntPtr.Zero; IClient c = null; object o; try { c = Part(end, typeof(IClient)) as IClient; if (c == null || c.Mix(out f) != 0) return false; Guid id = typeof(ICapture).GUID; if (c.Initialize(0, 0, 10000000, 0, f, IntPtr.Zero) != 0 || c.Service(ref id, out o) != 0 || c.Start() != 0) return false; capture = (ICapture)o; client = c; return true; }
+            catch (COMException) { return false; } catch (InvalidComObjectException) { return false; } finally { if (f != IntPtr.Zero) Marshal.FreeCoTaskMem(f); if (client == null && c != null) Marshal.ReleaseComObject(c); }
+        }
+        /// Turns it off again: the sign of Windows that the microphone is in use goes away with it.
+        internal void Rest() { IClient c = client; ICapture k = capture; client = null; capture = null; if (c == null) return; try { c.Stop(); } catch (COMException) { } if (k != null) Marshal.ReleaseComObject(k); Marshal.ReleaseComObject(c); }
+        void Drain() { ICapture k = capture; if (k == null) return; for (int i = 0; i < 200; i++) { uint n, flags; IntPtr p; ulong a, b; if (k.Next(out n) != 0 || n == 0 || k.Buffer(out p, out n, out flags, out a, out b) != 0) return; k.Release(n); } }
         static object Part(IEnd d, Type t) { Guid g = t.GUID; object o; return d.Activate(ref g, 23, IntPtr.Zero, out o) == 0 ? o : null; }
         static string Called(IEnd d) { IStore s; if (d.Store(0, out s) != 0) return ""; Key k = new Key { Set = new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"), Id = 14 }; Value v; if (s.Get(ref k, out v) != 0) return ""; try { return v.Kind == 31 ? Marshal.PtrToStringUni(v.P) ?? "" : ""; } finally { PropVariantClear(ref v); } }
         internal static bool Ours(string name) { foreach (string w in new string[] { "yeti", "logitech", "blue snowball" }) if (name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return true; return false; }
@@ -355,7 +367,7 @@ namespace BoxBox
             try
             {
                 IFinder f = (IFinder)new Finder(); IMany l; IEnd one = null, d; string name = null; int n; if (f.All(input ? 1 : 0, 1, out l) == 0 && l.Count(out n) == 0) for (int i = 0; i < n; i++) if (l.Item(i, out d) == 0) { string s = Called(d); if (input ? Ours(s) : s.IndexOf("yeti", StringComparison.OrdinalIgnoreCase) >= 0) { if (one == null || s.IndexOf("yeti", StringComparison.OrdinalIgnoreCase) >= 0) { one = d; name = s; } } }
-                if (one == null && input && f.Usual(1, 0, out d) == 0) { one = d; name = Called(d); } if (one == null) return null; IVolume v = Part(one, typeof(IVolume)) as IVolume; return v == null ? null : new SoundEnd(name, v, Part(one, typeof(IPeak)) as IPeak);
+                if (one == null && input && f.Usual(1, 0, out d) == 0) { one = d; name = Called(d); } if (one == null) return null; IVolume v = Part(one, typeof(IVolume)) as IVolume; return v == null ? null : new SoundEnd(name, v, Part(one, typeof(IPeak)) as IPeak, one);
             }
             catch (COMException) { return null; } catch (InvalidCastException) { return null; }
         }
@@ -363,6 +375,6 @@ namespace BoxBox
         internal int Level { get { try { float v; return volume.Get(out v) == 0 ? (int)Math.Round(v * 100) : -1; } catch (COMException) { return -1; } catch (InvalidComObjectException) { return -1; } } }
         internal bool SetLevel(int v) { try { return volume.Set(Math.Max(0, Math.Min(100, v)) / 100f, IntPtr.Zero) == 0; } catch (COMException) { return false; } }
         internal bool Muted { get { try { bool m; return volume.Muted(out m) == 0 && m; } catch (COMException) { return false; } } } internal bool SetMuted(bool m) { try { return volume.Mute(m, IntPtr.Zero) == 0; } catch (COMException) { return false; } }
-        internal double Peak { get { try { float v; return peak != null && peak.Now(out v) == 0 ? Math.Max(0, Math.Min(1, (double)v)) : 0; } catch (COMException) { return 0; } } }
+        internal double Peak { get { try { float v; Drain(); return peak != null && peak.Now(out v) == 0 ? Math.Max(0, Math.Min(1, (double)v)) : 0; } catch (COMException) { return 0; } } }
     }
 }

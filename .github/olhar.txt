@@ -1,0 +1,41 @@
+# As cenas desta frente: mouse, microfone, menu Jogos e câmeras vazias. Uma por linha; sem língua, sai nas duas.
+# antes: eb168608
+desk:h=1100:x2 pt
+desk:mouse:h=1100:x2 en
+desk:mouse:light:h=1100:x2 pt
+desk:mouse:h=2200:x2 pt
+desk:mouse:edit:h=1400:x2 pt
+desk:mouse:asleep:x2 pt
+desk:mouse:lendo:x2 pt
+desk:mouse:falha:x2 pt
+desk:mouse:none:light:x2 pt
+desk:mouse:w=900:h=1100:x2 pt
+desk:mouse:w=1920:h=1040 pt
+desk:mic:teste:h=1100:x2
+desk:mic:teste:light:h=1100:x2 pt
+desk:mic:lendo:x2 pt
+desk:mic:falha:x2 pt
+desk:mic:w=900:h=1300:x2 pt
+desk:mic:w=1920:h=1040 pt
+desk:mic:h=2000:x2 pt
+now:cap=games:light:x2 pt
+now:gta:cheio:cap=games:x2 en
+now:gta:cap=games:x2:w=900:h=620 pt
+now:gta:cap=games:x2:w=1920:h=1040 pt
+now:new:cap=games:x2 pt
+now:vazio:cap=games:x2 pt
+now:lendo:cap=games:x2 pt
+now:falha:cap=games:x2 pt
+cams:vazio:x2 en
+cams:vazio:light:x2 pt
+cams:vazio:w=900:h=620:x2 pt
+cams:vazio:foco=procura:x2 pt
+cams:vazio:foco=achou:h=900:x2
+cams:vazio:foco=achou:light:h=900:x2 pt
+cams:vazio:foco=achou:w=900:h=900:x2 pt
+cams:vazio:foco=senha:h=900:x2 pt
+cams:vazio:foco=ninguem:x2 pt
+cams:vazio:foco=publica:x2 pt
+cams:vazio:foco=parou:x2 pt
+cams:vazio:foco=endereco:x2 pt
+cams:foco=nova:h=1400:x2 pt

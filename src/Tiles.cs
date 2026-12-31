@@ -72,6 +72,8 @@ namespace BoxBox
             UIElement u = o as UIElement; if (u == null) return false; if (o is Control && !(o is Label)) return true; bool live = false; foreach (object c in LogicalTreeHelper.GetChildren(o)) if (c is DependencyObject && Quiet_((DependencyObject)c)) live = true; if (!live) u.IsHitTestVisible = false; return live;
         }
 
+        /// A tall cover in a place that is wide: the upper part of it, which is where the faces are.
+        static ImageBrush High_(ImageSource s) { ImageBrush b = new ImageBrush(s); b.Stretch = Stretch.UniformToFill; b.AlignmentY = AlignmentY.Top; RenderOptions.SetBitmapScalingMode(b, BitmapScalingMode.HighQuality); b.Freeze(); return b; }
         // ---- what each tile asks for, and what it shows
         /// Something of a list. Lead: the hour, in a column of its own; Aside: the detail at the right.
         sealed class Entry_ { public FrameworkElement Mark; public string Lead, Text, Aside, Full, Ink; public bool Strong; public FrameworkElement Tail; /* Tail: drawings at the right, in the place of the words */ public double Room = 60; /* the column of the leads */ }
@@ -187,7 +189,7 @@ namespace BoxBox
                 case "now": if (s.Game != null) return Colonnade.Ask(2, 4, 4, 5); return Past_() == null ? none : Colonnade.Ask(1, 2, 3, 1.5);
                 case "machine": { if (!Warm_()) return none; int all = s.Ready && s.Mode >= 0 ? 4 : 3; return Colonnade.Ask(1, all, all == 4 ? 5 : all, s.Game == null ? 2.5 : 4); }
                 case "bench": return Tests_().Count == 0 ? none : Colonnade.Ask(1, 2, 2, 1.2);
-                case "games": { int n = Recent_().Count; return n == 0 ? none : Colonnade.Ask(1, n > 1 ? 3 : 2, n > 1 ? 3 : 2, 2); }
+                case "games": { int n = Recent_().Count; return n == 0 ? none : Colonnade.Ask(1, n > 1 ? 3 : 2, n > 1 ? 4 : 2, n > 1 ? 3.4 : 2); }
                 case "loads": { if (loads == null) return none; Loads.Load down = Down_; if (down == null) return Old_().Count == 0 ? none : Colonnade.Ask(1, 2, Old_().Count > 1 ? 3 : 2, 2); int more = Behind_(down).Count; return Colonnade.Ask(2, more > 0 ? 3 : 2, more > 0 ? 3 : 2, 3); }
                 case "friends": { List<Pals.One> on = Here_(); if (on.Count == 0) return none; List<Pals.One> play = on.FindAll(delegate(Pals.One o) { return o.State == "play"; }), idle = on.FindAll(delegate(Pals.One o) { return o.State != "play"; }); int tables = Tables(play).Count, most = tables == 0 || idle.Count == 0 && tables < 3 || tables == 1 && Crowd_(idle, wide, 2) == 1 ? 2 : 3; return Colonnade.Ask(1, most, most, 1.6); }
                 case "free": { List<Freebie> l = Free_(); return l == null || l.Count == 0 ? none : Colonnade.Ask(1, 2, 3, 2); }
@@ -247,14 +249,9 @@ namespace BoxBox
                     }
                 case "games":
                     {
-                        int all = Games_(); string told_ = Shelf__(); List<string> keys = Recent_(); key = told_ + string.Join(",", keys.ToArray()) + last.Game; if (all > 0) x.Count = told_; tell = x.Count; if (keys.Count == 0) return null; if (line) return Few_(x.Count, null); string first = keys[0]; GameInfo of = Of(first); string called = of.Name ?? first; DockPanel d = new DockPanel(); d.Height = 44; FrameworkElement cube = Badge(first, of, 44); cube.Margin = new Thickness(0, 0, 12, 0); d.Children.Add(cube);
-                        if (example || Starter(first, of) != null) { Button go = Round_("\uF5B0", Lang.T("Jogar ", "do") + called, true, delegate { if (!example) Start(first); Close_(); }); go.Margin = new Thickness(10, 0, 0, 0); DockPanel.SetDock(go, Dock.Right); d.Children.Add(go); } d.Children.Add(Pair_(called, Played_(first), 14.5)); if (size == 2 || keys.Count == 1) return Pile_(0, d);
-                        keys.RemoveAt(0); int most = (int)((wide + 10) / 52); if (keys.Count > most) keys = keys.GetRange(0, most); bool words = keys.Count < 3; double each = (wide - (keys.Count - 1) * 14) / keys.Count; List<FrameworkElement> row = new List<FrameworkElement>(); foreach (string k in keys)
-                        {
-                            string game_ = k; GameInfo g = Of(k); Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Padding = new Thickness(0); b.Cursor = System.Windows.Input.Cursors.Hand; Grid pic = new Grid(); pic.Children.Add(Badge(k, g, 42)); Border play = new Border(); play.CornerRadius = new CornerRadius(10); play.Background = new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)); TextBlock go = new TextBlock(); go.Text = "\uF5B0"; go.FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"); go.FontSize = 14; go.Foreground = Brushes.White; go.HorizontalAlignment = HorizontalAlignment.Center; go.VerticalAlignment = VerticalAlignment.Center; play.Child = go; play.Opacity = 0; pic.Children.Add(play); if (words) { DockPanel w = new DockPanel(); w.Width = each; pic.Width = 42; pic.Margin = new Thickness(0, 0, 10, 0); w.Children.Add(pic); w.Children.Add(Pair_(g.Name ?? k, Played_(k), 14)); b.Content = w; } else b.Content = pic;
-                            if (!example && Starter(k, g) == null) b.IsEnabled = false; b.ToolTip = Lang.T("Jogar ", "do") + (g.Name ?? k); AutomationProperties.SetName(b, Lang.T("Jogar ", "do") + (g.Name ?? k)); b.MouseEnter += delegate { Feel.SetShow(play, 1); }; b.MouseLeave += delegate { Feel.SetShow(play, 0); }; b.Click += delegate { if (!example) Start(game_); Close_(); }; row.Add(b);
-                        }
-                        return Pile_(10, d, Aside_(words ? 14 : (wide - keys.Count * 42) / Math.Max(1, most - 1) < 6 ? 6 : Math.Min(10, (wide - most * 42) / Math.Max(1, most - 1)), row));
+                        int all = Games_(); string told_ = Shelf__(); List<string> keys = Recent_(); key = told_ + string.Join(",", keys.ToArray()) + last.Game; if (all > 0) x.Count = told_; tell = x.Count; if (keys.Count == 0) return null; if (line) return Few_(x.Count, null); if (keys.Count > 24) keys = keys.GetRange(0, 24);
+                        List<Passing.One> games = keys.ConvertAll<Passing.One>(delegate(string k) { string at_ = k; GameInfo g = Of(k); Passing.One o = new Passing.One(); o.Key = k; o.Name = g.Name ?? k; o.About = Played_(k); o.Art = delegate { ImageSource art; return jacketArt.TryGetValue(at_, out art) && art != null ? High_(art) : null; }; o.Mark = delegate { return Badge(at_, g, 42); }; if (example || Starter(k, g) != null) o.Go = delegate { if (!example) Start(at_); Close_(); }; return o; });
+                        Passing shelf_ = Held_<Passing>(x, "shelf"); shelf_.May = delegate { return part_ != null && !finding && Window.IsVisible && Window.WindowState != WindowState.Minimized && Moves; }; foreach (string k in keys) { string at_ = k; ImageSource art; if (jacketArt.TryGetValue(k, out art) || coverAsked.Contains(k)) continue; List<Action> hang; if (!hung_.TryGetValue(k, out hang)) hung_[k] = hang = new List<Action>(); hang.Add(delegate { shelf_.Paint(at_); }); CoverAsk_(k, Of(k)); } shelf_.Fill(games, wide, high); return shelf_;
                     }
                 case "loads":
                     {

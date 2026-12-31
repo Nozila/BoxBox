@@ -1,0 +1,134 @@
+name: Olhar
+# Só as cenas pedidas em .github/olhar.txt, nas duas línguas, para conferir um desenho em poucos minutos. "[provar]" na mensagem roda também os testes; "[antes]" fotografa as de .github/pares.txt na versão da linha "# antes" da lista; "[filme]" filma a tela com a abertura, a troca de página e o menu.
+on:
+  push: { branches: ['visual-*'] }
+permissions: { contents: read }
+concurrency: { group: "olhar-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  olhar:
+    strategy: { fail-fast: false, matrix: { parte: [0, 1, 2] } } # a lista é comprida: cada computador fotografa um terço
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Fotos
+        shell: powershell
+        run: |
+          $all = @(Get-Content .github\pares.txt, .github\olhar.txt -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_[0] -ne '#' }); $todo = @()
+          foreach ($t in $all) { $p = $t -split '\s+'; foreach ($l in $(if ($p.Count -gt 1) { $p[1] -split ',' } else { 'pt', 'en' })) { $todo += ,@($l, $p[0]) } }
+          $mine = @(); for ($i = ${{ matrix.parte }}; $i -lt $todo.Count; $i += 3) { $mine += ,$todo[$i] }; $todo = $mine
+          foreach ($l in 'pt', 'en') { New-Item "fotos\$l" -ItemType Directory | Out-Null }
+          for ($i = 0; $i -lt $todo.Count; $i += 6) {
+            $run = foreach ($t in $todo[$i..([Math]::Min($i + 5, $todo.Count - 1))]) { $env:BOXBOX_TESTE_IDIOMA = $t[0]; $f = "fotos\$($t[0])\$($t[1] -replace ':', '-').png"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t[1],'0' -PassThru; $null = $p.Handle; $p }
+            foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } }
+          }
+          foreach ($t in $todo) { if (-not (Test-Path "fotos\$($t[0])\$($t[1] -replace ':', '-').png")) { "faltou $($t[0]) $($t[1])" } }
+      - name: O menu em uma janela de verdade
+        if: matrix.parte == 0
+        shell: powershell
+        run: |
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\menu.txt','now:menu','0' -PassThru; $null = $p.Handle
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); 'nao terminou'; $bad = 1 } elseif ($p.ExitCode) { $bad = 1; "saiu com $($p.ExitCode)"; if ($p.ExitCode -lt 0) { Start-Sleep 3; Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime' } -MaxEvents 1 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } } }
+          if (Test-Path fotos\menu.txt) { Get-Content fotos\menu.txt -Encoding UTF8 }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\volta.txt','now:walk','0' -PassThru; $null = $p.Handle
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); 'a volta nao terminou'; $bad = 1 } elseif ($p.ExitCode) { $bad = 1; "a volta saiu com $($p.ExitCode)"; Start-Sleep 3; Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = '.NET Runtime', 'Application Error' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } }
+          if (Test-Path fotos\volta.txt) { Get-Content fotos\volta.txt -Encoding UTF8 }; exit [int]$bad
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "fotos-${{ matrix.parte }}", path: fotos, retention-days: 3 }
+  antes:
+    if: contains(github.event.head_commit.message, '[antes]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: As cenas de pares.txt na versão da linha "# antes" da lista, com os mesmos dados de exemplo, para pôr lado a lado
+        shell: powershell
+        run: |
+          $pairs = @(Get-Content .github\pares.txt -Encoding UTF8 | ForEach-Object { ($_.Trim() -split '\s+')[0] } | Where-Object { $_ -and $_[0] -ne '#' }); $list = Get-Content .github\olhar.txt -Encoding UTF8; $ref = ($list | Where-Object { $_ -match '^# antes: (\w+)$' } | Select-Object -First 1) -replace '^# antes: ', ''; git checkout -q $ref; if ($LASTEXITCODE) { exit 1 }; .\build.ps1; if ($LASTEXITCODE) { exit 1 }
+          New-Item fotos\pt -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
+          for ($i = 0; $i -lt $pairs.Count; $i += 6) { $run = foreach ($c in $pairs[$i..([Math]::Min($i + 5, $pairs.Count - 1))]) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"fotos\pt\$($c -replace ':', '-').png",$c,'0' -PassThru; $null = $p.Handle; $p }; foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } } }
+          foreach ($c in $pairs) { if (-not (Test-Path "fotos\pt\$($c -replace ':', '-').png")) { "faltou $c" } }
+      - uses: actions/upload-artifact@v7
+        with: { name: antes, path: fotos, retention-days: 3 }
+  funcoes:
+    if: contains(github.event.head_commit.message, '[funcoes]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Os controles de cada página, na versão da linha "# antes" e nesta
+        shell: powershell
+        run: |
+          $list = Get-Content .github\olhar.txt -Encoding UTF8; $ref = ($list | Where-Object { $_ -match '^# antes: (\w+)$' } | Select-Object -First 1) -replace '^# antes: ', ''; git worktree add ..\antes $ref; if ($LASTEXITCODE) { exit 1 }; $list = @(Get-Content .github\pares.txt -Encoding UTF8) + $list
+          $utf = New-Object Text.UTF8Encoding $true; $extra = [IO.File]::ReadAllText("$pwd\.github\funcoes.cs"); $mark = 'File.WriteAllLines(png + ".txt", said.ToArray());'; $todo = @($list | ForEach-Object { ($_.Trim() -split '\s+')[0] } | Where-Object { $_ -and $_[0] -ne '#' } | ForEach-Object { ($_ -split ':' | Where-Object { $_ -notmatch '^(x2|light|s\d+|w=.*|h=.*)$' }) -join ':' } | Where-Object { $_ -notmatch 'larguras|cap=|find=|tour=' } | Select-Object -Unique); $env:BOXBOX_TESTE_IDIOMA = 'pt'; $home_ = "$pwd"
+          foreach ($v in @('antes', (Resolve-Path ..\antes).Path), @('depois', $home_)) {
+            $f = "$($v[1])\src\App.cs"; $t = [IO.File]::ReadAllText($f); if (-not $t.Contains($mark)) { "sem o ponto em $($v[0])"; exit 1 }; [IO.File]::WriteAllText($f, $t.Replace($mark, $mark + ' File.WriteAllLines(png + ".ctl", Funcoes_.All(back));'), $utf); $f = "$($v[1])\src\Engine.cs"; [IO.File]::WriteAllText($f, [IO.File]::ReadAllText($f) + "`r`n" + $extra, $utf)
+            & "$($v[1])\build.ps1"; if (-not (Test-Path "$($v[1])\BoxBox.exe")) { exit 1 }; $to = "$home_\funcoes\$($v[0])"; New-Item $to -ItemType Directory | Out-Null
+            for ($i = 0; $i -lt $todo.Count; $i += 6) { $run = foreach ($c in $todo[$i..([Math]::Min($i + 5, $todo.Count - 1))]) { $p = Start-Process "$($v[1])\BoxBox.exe" -ArgumentList '--shot',"`"$to\$($c -replace ':', '-').png`"",$c,'0' -PassThru; $null = $p.Handle; $p }; foreach ($p in $run) { if (-not $p.WaitForExit(90000)) { $p.Kill() } } }
+            Remove-Item "$to\*.txt"; "$($v[0]): $((Get-ChildItem $to -Filter *.ctl).Count) de $($todo.Count)"
+          }; exit 0
+      - uses: actions/upload-artifact@v7
+        with: { name: funcoes, path: funcoes, retention-days: 3 }
+  filme:
+    if: contains(github.event.head_commit.message, '[filme]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Filmar a tela
+        shell: powershell
+        timeout-minutes: 15
+        run: |
+          Add-Type -Path .github\filme.cs -ReferencedAssemblies System.Drawing; (New-Object -ComObject Shell.Application).MinimizeAll(); [Filme]::Prepara(); $theme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; New-Item $theme -Force -ErrorAction SilentlyContinue | Out-Null
+          foreach ($t in 'escuro', 'claro') {
+            foreach ($n in 'AppsUseLightTheme', 'SystemUsesLightTheme') { Set-ItemProperty $theme $n ([int]($t -eq 'claro')) -Type DWord }; $light = $(if ($t -eq 'claro') { ':light' } else { '' })
+            foreach ($f in 'pagina', 'menu') { $m = "$pwd\marcas-$t-$f.txt"; [Filme]::Grava("$pwd\BoxBox.exe", "--shot `"$m`" now$light`:filme=$f 0", "$pwd\filme\$t-$f", $m, 60, 1320, 800) }
+            $at = "$pwd\casa-$t"; New-Item $at -ItemType Directory | Out-Null; Copy-Item BoxBox.exe $at; '{}' | Set-Content "$at\boxbox.json"; '1800 1800 1800' | Set-Content "$at\abertura.txt" -Encoding ascii
+            foreach ($n in 1, 2) { [Filme]::Grava("$at\BoxBox.exe", '', "$pwd\filme\$t-abertura-$n", $null, 14, 1360, 840); "tempo das aberturas: $(Get-Content "$at\abertura.txt")"; Get-Content "$at\erro-da-janela*.txt" -ErrorAction SilentlyContinue; Start-Process "$at\BoxBox.exe" -ArgumentList '--quit' -Wait; Start-Sleep 3; Get-Process BoxBox -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 }
+          }; exit 0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: filme, path: filme, retention-days: 3 }
+  medir:
+    if: contains(github.event.head_commit.message, '[medir')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 40 }
+      - name: Compilar as duas
+        shell: powershell
+        run: |
+          .\build.ps1; if ('${{ github.sha }}' -and (git log -1 --format=%B | Out-String) -match '\[medir ([0-9a-f]{7,40})\]') { git worktree add ..\antes $Matches[1]; ..\antes\build.ps1 }; exit 0
+      - name: A primeira abertura do menu, no mesmo computador
+        shell: powershell
+        run: |
+          New-Item medidas -ItemType Directory | Out-Null
+          foreach ($n in 1..4) { foreach ($e in @('antes', '..\antes\BoxBox.exe', 'pronto'), @('frio', '.\BoxBox.exe', 'frio'), @('agora', '.\BoxBox.exe', 'pronto')) { if (-not (Test-Path $e[1])) { continue }; $f = "$pwd\medidas\$($e[0])-$n.txt"; $p = Start-Process $e[1] -ArgumentList '--shot',"`"$f`"","now:abre:$($e[2])",'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(120000)) { $p.Kill(); "$($e[0]) nao terminou"; $bad = 1 } elseif ($p.ExitCode) { $bad = 1 }; "== $($e[0]) $n, saiu com $($p.ExitCode)"; if (Test-Path $f) { Get-Content $f -Encoding UTF8 } } }; exit [int]$bad
+  provar:
+    if: contains(github.event.head_commit.message, '[provar]')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Testar
+        shell: powershell
+        run: |
+          $bad = 0; $run = @{}; $parts = 1, 2, 3, 4, 5, 6, 9, 11, 13
+          foreach ($n in $parts) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
+          foreach ($n in $parts) { $p = $run[$n]; $p.WaitForExit(); if (Test-Path "relatorio-$n.txt") { Get-Content "relatorio-$n.txt" -Encoding UTF8 | Where-Object { $_ -match '^FALHA' } } else { "FALHA parte $n caiu" }; "Parte ${n}: saiu com $($p.ExitCode)"; if ($p.ExitCode) { $bad++ } }
+          exit $bad
+      - name: Texto que não cabe
+        if: always()
+        shell: powershell
+        run: |
+          # reprova com qualquer aviso, menos os escritos em .github/aceitos.txt ("expressão    motivo"); tela que não mediu também reprova
+          $ok = @(Get-Content .github\aceitos.txt -Encoding UTF8 | Where-Object { $_.Trim() -and $_[0] -ne '#' } | ForEach-Object { ($_ -split '\t')[0] }); $bad = 0
+          foreach ($l in 'en', 'pt') { $env:BOXBOX_TESTE_IDIOMA = $l; foreach ($t in 'now:gta:pro:larguras:somenu', 'now:gta:cheio:larguras:somenu', 'now:new:larguras:somenu', 'now:larguras:somenu', 'now:falha:larguras:somenu') { $f = 'l.txt'; if (Test-Path $f) { Remove-Item $f }; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(200000)) { $p.Kill() }; "== $l $t"; if (-not (Test-Path $f)) { 'FALHA não mediu'; $bad++; continue }
+            foreach ($x in Get-Content $f -Encoding UTF8) { if ($x -notmatch '^\d+ \| ') { $x; continue }; $why = $ok | Where-Object { $x -match $_ } | Select-Object -First 1; if ($why) { "aceito: $x" } else { "FALHA $x"; $bad++ } } } }; "$bad sem motivo escrito"; exit [Math]::Min($bad, 1)

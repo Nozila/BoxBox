@@ -1,0 +1,8 @@
+# As mesmas cenas na versão de hoje (a linha "# antes" de olhar.txt) e nesta, para pôr lado a lado.
+desk:mouse:h=1100:x2 pt
+desk:mic:h=1100:x2 pt
+desk:mic:none:x2 pt
+desk:mouse:none:x2 pt
+now:gta:cap=games:x2 pt
+now:cap=games:x2 pt
+cams:vazio:x2 pt

@@ -3,7 +3,7 @@ from trace import *
 SS=int(sys.argv[1]) if len(sys.argv)>1 else 1; Q=float(sys.argv[2]) if len(sys.argv)>2 else .5
 W,H=int(760*Q)*SS,int(560*Q)*SS
 cam=Cam([-24,-19.5,25],[.1,-.1,1.35],17.6,W,H)
-down_=-1; phase=0.0 # which part is pressed, and where the wheel is
+down_=-1; only=None; phase=0.0 # which part is pressed, and where the wheel is
 wide=line_([-7,-6,-4.6,-2.8,-.8,1.2,3.2,5,6.2,7],[2.35,2.75,3.18,3.36,3.12,2.86,2.88,3.08,3.12,3.05]); tall=line_([-7,-6.2,-5.2,-3.8,-2,0,2,4,6,7],[1.05,1.75,2.62,3.45,3.98,3.92,3.42,2.82,2.22,1.95])
 G=.045; SP=.60; WY,WR,WZ=3.55,1.30,2.20
 def edge(y): return tall(y)-1.42-.05*sm(-1,5,y) # the line where the shell ends, from the nose to the tail
@@ -39,7 +39,7 @@ def all_(p): return parts(p).min(0)*.9
 FRAME,SHELL,LEFT,RIGHT,FWD,BACK,BONE,GRIP,WHEEL=range(9)
 STEPS=[.92-.27*i for i in range(5)] # the marks of the sensitivity, on the middle
 def rows(y0,y1):
-    yy,xx=np.mgrid[y0:y1,0:W].astype(F); d=cam.rays(xx+.5,yy+.5).reshape(-1,3); m=len(d); o=np.broadcast_to(cam.eye,d.shape); hit,t=march(all_,o,d,30,50,170); out=np.zeros((m,4),F); glow=np.zeros(m,F); step=np.zeros((m,5),F); ids=np.zeros(m,np.uint8)
+    x0,x1=only or (0,W); yy,xx=np.mgrid[y0:y1,x0:x1].astype(F); d=cam.rays(xx+.5,yy+.5).reshape(-1,3); m=len(d); o=np.broadcast_to(cam.eye,d.shape); hit,t=march(all_,o,d,30,50,170); out=np.zeros((m,4),F); glow=np.zeros(m,F); step=np.zeros((m,5),F); ids=np.zeros(m,np.uint8)
     k=np.where(hit)[0]
     if len(k):
         p=o[k]+d[k]*t[k][:,None]; w=parts(p).argmin(0); n=grad(all_,p); x,y,z=p[:,0],p[:,1],p[:,2]; a=np.abs(x); ao=hollow(all_,p,n); sun=.12+.88*sunny(all_,p,n)
@@ -57,8 +57,8 @@ def rows(y0,y1):
     if len(m_):
         tz=-o[m_,2]/np.minimum(d[m_,2],-1e-3); q=o[m_]+d[m_]*tz[:,None]; up=np.broadcast_to(np.array([0,0,1],F),q.shape); near=np.zeros(len(q),F); b=np.where((np.abs(q[:,0])<9)&(np.abs(q[:,1])<12))[0]; sh=np.zeros(len(q),F)
         if len(b): ao=hollow(all_,q[b],up[b],(.25,.6,1.2,2.2)); s=sunny(all_,q[b],up[b],far=9,k=3.2); s2=sunny(all_,q[b],up[b],to=norm(np.array([.35,-.35,.87],F)),k=2.2); sh[b]=1-(.25+.35*s+.40*s2)*(.25+.75*ao)
-        lift=q.copy(); lift[:,2]=1.2; far=np.maximum(all_(lift),0); out[m_,3]=np.clip(sh*.92,0,.92); glow[m_]=(.50*np.exp(-(far/1.0)**1.1)+.20*np.exp(-(far/3.0)**1.5))*(.18+.82*sm(-3.5,3,-(q[:,0]*.8+q[:,1]*.35)))
-    s=(y1-y0,W); return out.reshape(*s,4),glow.reshape(s),step.reshape(*s,5),ids.reshape(s)
+        lift=q.copy(); lift[:,2]=1.2; far=np.maximum(all_(lift),0); out[m_,3]=np.clip(sh*.92,0,.92); glow[m_]=(.50*np.exp(-(far/1.0)**1.1)+.20*np.exp(-(far/3.0)**1.5))*(.10+.90*sm(-1.2,3.4,-(q[:,0]*.95+q[:,1]*.10)))
+    s=(y1-y0,x1-x0); return out.reshape(*s,4),glow.reshape(s),step.reshape(*s,5),ids.reshape(s)
 POINTS={'ponto-esquerdo':(-1.75,3.9,None),'ponto-direito':(1.7,3.9,None),'ponto-roda':(0,WY,WZ+WR),'ponto-avancar':(None,2.5,-.48),'ponto-voltar':(None,.1,-.48)}
 def spots():
     l=[]
