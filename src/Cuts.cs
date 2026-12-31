@@ -13,6 +13,7 @@ namespace BoxBox
     /// Which words of a page do not fit where they are. It measures what WPF laid out, and nothing has to be on the screen.
     static class Cuts
     {
+        internal static bool Told; // a picture asked for the list
         const double Slack = 1.5; // a difference nobody sees
         static bool Icon(string s) { foreach (char c in s) if (!char.IsWhiteSpace(c) && (c < '\uE000' || c > '\uF8FF')) return false; return true; }
         static FormattedText Drawn(TextBlock t, string s) { return new FormattedText(s, Lang.Culture, t.FlowDirection, new Typeface(t.FontFamily, t.FontStyle, t.FontWeight, t.FontStretch), t.FontSize, Brushes.Black, 1); }
@@ -28,7 +29,7 @@ namespace BoxBox
         {
             string s = Said(t); if (s.Trim().Length < 2 || Icon(s) || t.ActualWidth < 1) return null; double have = t.ActualWidth - t.Padding.Left - t.Padding.Right, need = 0; bool wraps = t.TextWrapping != TextWrapping.NoWrap; string worst = "";
             foreach (string piece in wraps ? s.Split(' ', '\n') : s.Split('\n')) { double w = Wide(t, piece); if (w > need) { need = w; worst = piece; } }
-            if (need > have + Slack) { if (t.ToolTip != null) return null; return (wraps ? "palavra partida (" + worst + ")" : "cortado") + ", tem " + have.ToString("0") + " e precisa de " + need.ToString("0"); }
+            double loose = System.Windows.Documents.Typography.GetNumeralAlignment(t) == FontNumeralAlignment.Tabular ? Math.Max(Slack, need * .015) : Slack; /* figures of one width are laid out differently from how they are measured here */ if (need > have + loose) { if (t.ToolTip != null) return null; return (wraps ? "palavra partida (" + worst + ")" : "cortado") + ", tem " + have.ToString("0") + " e precisa de " + need.ToString("0"); }
             Geometry g = LayoutInformation.GetLayoutClip(t); if (g != null && (g.Bounds.Width < t.ActualWidth - Slack || g.Bounds.Height < t.ActualHeight - Slack)) return "coberto pela borda, mostra " + g.Bounds.Width.ToString("0") + " x " + g.Bounds.Height.ToString("0") + " de " + t.ActualWidth.ToString("0") + " x " + t.ActualHeight.ToString("0");
             if (wraps && s.Length <= 40 && s.IndexOf('\n') < 0 && Pressed(t) && !Note(t) && t.ActualHeight > 1.7 * Math.Max(double.IsNaN(t.LineHeight) ? 0 : t.LineHeight, t.FontSize * 1.33)) return "botão em " + Math.Round(t.ActualHeight / (t.FontSize * 1.33)) + " linhas"; return null;
         }
@@ -149,6 +150,7 @@ namespace BoxBox
         /// null when the white drop is exactly under the chosen word.
         string Dropped_() { Button on = ways_.Find(delegate(Button b) { return (string)b.Tag == Lit_; }); if (on == null) return null; double x = on.TranslatePoint(new Point(), Get<StackPanel>("Nav")).X, drop = ((TranslateTransform)Window.FindName("SlideAt")).X, wide = Get<Border>("Slide").ActualWidth; return Math.Abs(x - drop) > 1 || Math.Abs(wide - on.ActualWidth) > 1 ? "destaque fora da palavra: está em " + drop.ToString("0") + " com " + wide.ToString("0") + ", e ela em " + x.ToString("0") + " com " + on.ActualWidth.ToString("0") : null; }
         /// Goes through every page, every part of Settings and every part of the menu in the widths asked for, without a window, and writes what does not fit.
+        bool menuOnly_; /// Only the menu, when that is what changed.
         int Cuts_(string file, double[] widths)
         {
             preview.Stop(); Glide.Still = true; FrameworkElement root = Get<Grid>("Root"); Window.Content = null; Border back = new Border(); back.Child = root; back.Resources = Window.Resources; NameScope.SetNameScope(back, NameScope.GetNameScope(Window)); System.Windows.Documents.TextElement.SetFontFamily(back, Window.FontFamily); System.Windows.Documents.TextElement.SetFontSize(back, 14); List<string> said = new List<string>(); int seen = 0, bad = 0;
@@ -157,8 +159,8 @@ namespace BoxBox
                 Action settle = delegate { back.Measure(new Size(w, tall)); back.Arrange(new Rect(0, 0, w, tall)); back.UpdateLayout(); };
                 Action<int> wait = delegate(int ms) { System.Diagnostics.Stopwatch t = System.Diagnostics.Stopwatch.StartNew(); while (t.ElapsedMilliseconds < ms) { back.Dispatcher.Invoke(new Action(delegate { }), DispatcherPriority.ApplicationIdle); System.Threading.Thread.Sleep(10); } settle(); };
                 Action<string, FrameworkElement> take = delegate(string name, FrameworkElement at) { settle(); wait(180); settle(); seen++; List<string> calm = Cuts.All(at, at.ActualWidth); foreach (string line in calm) { bad++; said.Add(w.ToString("0") + " | " + name + " | " + line); } Action back_ = Swell_(at); if (back_ == null) return; settle(); wait(40); seen++; foreach (string line in Cuts.All(at, at.ActualWidth)) if (!calm.Contains(line) && Cuts.Moved(line)) { bad++; said.Add(w.ToString("0") + " | " + name + ":mudou | " + line); } back_(); settle(); };
-                settle(); Zoom_(w); settle(); List<string> pages = new List<string>(Names); pages.Remove("settings"); foreach (string p in pages) try { Page(p); take(p, Named(p)); } catch (Exception e) { bad++; said.Add(w.ToString("0") + " | " + p + " | não abriu: " + e.GetType().Name + " " + e.Message); }
-                foreach (string p in new string[] { "general", "agent", "assist", "links", "areas" }) { Part(p); Page("settings"); take("settings:" + p, Named("settings")); if (p != "areas") { Unfold_("*"); take("settings:" + p + ":aberto", Named("settings")); } }
+                settle(); Zoom_(w); settle(); List<string> pages = new List<string>(Names); if (menuOnly_) pages.Clear(); pages.Remove("settings"); foreach (string p in pages) try { Page(p); take(p, Named(p)); } catch (Exception e) { bad++; said.Add(w.ToString("0") + " | " + p + " | não abriu: " + e.GetType().Name + " " + e.Message); }
+                if (!menuOnly_) foreach (string p in new string[] { "general", "agent", "assist", "links", "areas" }) { Part(p); Page("settings"); take("settings:" + p, Named("settings")); if (p != "areas") { Unfold_("*"); take("settings:" + p + ":aberto", Named("settings")); } }
                 foreach (string line in Dots_(wait)) { bad++; said.Add(w.ToString("0") + " | menu:mudou | " + line); } seen++;
                 foreach (string id in new string[] { "mine", "agent", "games", "pc", "day", "settings" }) { Open_(id); take("menu:" + id, Capsule); } Close_(); settle();
             }

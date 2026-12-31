@@ -3,3 +3,4 @@
 *.wav binary
 src/painel/* -text
 carteiro/** -text
+.github/amostras.patch -text

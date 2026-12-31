@@ -58,9 +58,11 @@ namespace BoxBox
         const BindingFlags Any = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.InvokeMethod;
         internal static Type Win(string name) { return Type.GetType(name + ", " + name.Substring(0, name.LastIndexOf('.')) + ", ContentType=WindowsRuntime", true); }
         static Assembly Bridge { get { return Assembly.Load("System.Runtime.WindowsRuntime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"); } }
-        internal static object Wait(object doing, Type result)
+        internal static object Wait(object doing, Type result) { return WaitLong(doing, result, 20000); }
+        /// The same, for what waits for a person.
+        internal static object WaitLong(object doing, Type result, int most)
         {
-            foreach (MethodInfo m in Bridge.GetType("System.WindowsRuntimeSystemExtensions").GetMethods()) { ParameterInfo[] p = m.GetParameters(); if (m.Name != "AsTask" || p.Length != 1 || p[0].ParameterType.Name != (result == null ? "IAsyncAction" : "IAsyncOperation`1")) continue; Task t = (Task)(result == null ? m : m.MakeGenericMethod(result)).Invoke(null, new object[] { doing }); if (!t.Wait(20000)) throw new IOException("Windows took too long"); return result == null ? null : t.GetType().GetProperty("Result").GetValue(t, null); } throw new IOException("no bridge");
+            foreach (MethodInfo m in Bridge.GetType("System.WindowsRuntimeSystemExtensions").GetMethods()) { ParameterInfo[] p = m.GetParameters(); if (m.Name != "AsTask" || p.Length != 1 || p[0].ParameterType.Name != (result == null ? "IAsyncAction" : "IAsyncOperation`1")) continue; Task t = (Task)(result == null ? m : m.MakeGenericMethod(result)).Invoke(null, new object[] { doing }); if (!t.Wait(most)) throw new IOException("Windows took too long"); return result == null ? null : t.GetType().GetProperty("Result").GetValue(t, null); } throw new IOException("no bridge");
         }
         static object Ran(Stream s) { foreach (MethodInfo m in Bridge.GetType("System.IO.WindowsRuntimeStreamExtensions").GetMethods()) if (m.Name == "AsRandomAccessStream") return m.Invoke(null, new object[] { s }); throw new IOException("no bridge"); }
         static object Eyes() { return Win("Windows.Media.Ocr.OcrEngine").GetMethod("TryCreateFromUserProfileLanguages").Invoke(null, null); }
