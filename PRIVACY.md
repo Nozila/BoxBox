@@ -10,6 +10,7 @@ O Box Box acessa a internet quando você pede, liga ou abre algo que precisa del
 - **Procurar drivers**, em Desempenho. O pedido vai para o Windows Update e, em computador ou placa-mãe da ASUS ou da Lenovo, também para o site do fabricante, com o modelo do computador. Nada é baixado nem instalado.
 - **Previsão do tempo**, na conversa. O nome da cidade que você escreveu vai para o Open-Meteo.
 - **Cotação**, na conversa. A sigla da moeda vai para a AwesomeAPI.
+- **Pergunta de fato que a sua IA não respondeu**, como a capital de um país. Só o assunto (“Austrália”), nunca a frase, vai para a Wikidata e a Wikipédia, e a resposta mostra de onde veio. Acontece só se a sua fila já tem uma IA da internet: com tudo neste computador, nada sai. Pesquisar no navegador abre o Google com a pergunta, só quando você clica.
 - **Reconhecimento de voz**. O download vem do GitHub do Vosk e do site alphacephei.com. Depois disso funciona sem internet.
 - **Ouvido atento** e **reler a frase inteira**, opcionais. O download vem do NuGet, do GitHub do sherpa-onnx e do Hugging Face. Depois disso funciona sem internet: o som é examinado neste computador e jogado fora.
 - **Modelos de IA para este computador**, só os que você baixar em Ajustes, Voz e IA. O motor vem do GitHub do llama.cpp e os modelos vêm do Hugging Face, das contas dos próprios fabricantes. Ao procurar outros, o Box Box pede a lista dessas contas e filtra o nome aqui: o que você digitou não é enviado. Depois de baixado, o modelo funciona sem internet.

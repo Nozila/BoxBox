@@ -95,6 +95,6 @@ namespace BoxBox
             said.Insert(0, seen + " paradas, " + bad + " com problema"); System.IO.File.WriteAllLines(file, said.ToArray()); Glide.Still = still; Window.Close(); return bad;
         }
         /// Only when the person opened the window by themselves, and never on top of a problem that is asking for attention.
-        void FirstLap() { if (example || config.Tour >= TourNow || link.Page > 0) return; DispatcherTimer t = new DispatcherTimer(); t.Interval = TimeSpan.FromMilliseconds(900); t.Tick += delegate { t.Stop(); if (Window.IsVisible && Window.WindowState != WindowState.Minimized && config.Tour < TourNow) Tour(0); }; t.Start(); }
+        void FirstLap() { if (example || config.Tour >= TourNow || link.Heading > 0) return; DispatcherTimer t = new DispatcherTimer(); t.Interval = TimeSpan.FromMilliseconds(900); t.Tick += delegate { t.Stop(); if (Window.IsVisible && Window.WindowState != WindowState.Minimized && config.Tour < TourNow) Tour(0); }; t.Start(); }
     }
 }

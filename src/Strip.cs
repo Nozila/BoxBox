@@ -78,7 +78,7 @@ namespace BoxBox
         [DllImport("user32")] static extern bool TrackMouseEvent(ref Track t);
         [DllImport("gdi32")] static extern IntPtr CreateCompatibleDC(IntPtr d); [DllImport("gdi32")] static extern IntPtr SelectObject(IntPtr d, IntPtr o); [DllImport("gdi32")] static extern bool DeleteObject(IntPtr o); [DllImport("gdi32")] static extern bool DeleteDC(IntPtr d);
 
-        readonly SynchronizationContext ui; readonly Action open; readonly Action<bool> showing; readonly Action<Point> menu; readonly Hook watch; readonly IntPtr hook; readonly object gate = new object();
+        readonly SynchronizationContext ui; readonly Action open; readonly Action<bool> showing; readonly Action<Point> menu; readonly Hook watch, slid; readonly IntPtr hook; readonly object gate = new object();
         Config config; Stats stats; string shown; bool visible, over, light, disposed; volatile bool wanted; int themeAge; public int Draws;
         public bool Visible { get { return visible; } } public Action Switched; // another program came to the front
 
@@ -86,7 +86,8 @@ namespace BoxBox
         {
             ui = SynchronizationContext.Current; open = onOpen; menu = onRight; showing = onShowing;
             CreateParams p = new CreateParams(); p.Caption = Lang.T("Box Box na barra de tarefas"); p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x8000000 | 0x8; CreateHandle(p); // layered, no taskbar button, never takes the focus, on top
-            watch = delegate { Check(); if (Switched != null) Switched(); }; move.Tick += delegate { Frame(); }; Power(); hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
+            shell = RegisterWindowMessage("SHELLHOOK"); reborn = RegisterWindowMessage("TaskbarCreated"); ledge = new Ledge(delegate { ui.Post(delegate { Check(); }, null); }); RegisterShellHookWindow(Handle); slid = delegate(IntPtr h, uint e, IntPtr w, int o, int c, uint t, uint z) { if (o == 0 && w == held) Check(); };
+            watch = delegate { if (ledge.On) ledge.Ask(false); Check(); if (Switched != null) Switched(); }; move.Tick += delegate { Frame(); }; Power(); hook = SetWinEventHook(3, 3, IntPtr.Zero, watch, 0, 0, 0); // another window came to the front
         }
         /// Called by the monitor after each reading, on its own thread. Costs a few microseconds when nothing changed.
         public void Tick(Config c, Stats s) { lock (gate) { config = c; stats = s; Trend(s); } wanted = c.Strip; if (Eyes.Dark) return; /* nobody can see it; it is drawn again when the screen comes back */ string key; Rectangle at; bool on = Find(out at); key = on ? Key(at) : null; if (key != shown || on && Below()) ui.Post(delegate { Check(); }, null); }
@@ -101,17 +102,24 @@ namespace BoxBox
         bool Find(out Rectangle at)
         {
             at = Rectangle.Empty; if (!wanted) return false; IntPtr bar = FindWindow("Shell_TrayWnd", null); Box b, n; if (bar == IntPtr.Zero || !IsWindowVisible(bar) || !GetWindowRect(bar, out b)) return false; Rectangle screen = Screen.PrimaryScreen.Bounds;
-            if (b.R - b.L < b.B - b.T || b.T > screen.Bottom - 20 || Covered(screen)) return false; // vertical, hidden by auto-hide, or behind a full screen program
-            double k = GetDpiForWindow(bar) / 96.0; int left = (int)(12 * k), end = b.R, first = b.R, last = b.L; IntPtr start = FindWindowEx(bar, IntPtr.Zero, "Start", null), tray = FindWindowEx(bar, IntPtr.Zero, "TrayNotifyWnd", null), tasks = FindWindowEx(bar, IntPtr.Zero, "ReBarWindow32", null);
-            if (start != IntPtr.Zero && GetWindowRect(start, out n) && n.R > n.L) first = n.L; if (tasks != IntPtr.Zero && GetWindowRect(tasks, out n) && n.R > n.L) last = n.R; if (tray != IntPtr.Zero && GetWindowRect(tray, out n) && n.R > n.L) end = n.L;
-            int need = (int)(Wide * k), room = first - left - (int)(12 * k); if (Widgets) room = 0; if (room >= Least * k) at = Rectangle.FromLTRB(b.L + left, b.T, b.L + left + Math.Min(need, room), b.B); else { room = end - last - (int)(16 * k); if (room < Least * k) return false; int w = Math.Min(need, room); at = Rectangle.FromLTRB(end - w - (int)(8 * k), b.T, end - (int)(8 * k), b.B); } return true;
+            if (b.R - b.L < b.B - b.T || b.T > screen.Bottom - 20 || Covered(screen)) { ledge.On = false; return false; } // vertical, hidden by auto-hide, or behind a full screen program
+            IntPtr tray = FindWindowEx(bar, IntPtr.Zero, "TrayNotifyWnd", null); uint dpi = GetDpiForWindow(bar); string side = bar + "|" + b.L + "," + b.T + "," + b.R + "," + b.B + "|" + (tray != IntPtr.Zero && GetWindowRect(tray, out n) ? n.L : 0) + "|" + dpi + "|" + Widgets + habits; if (!ledge.On || side != asked) { asked = side; ledge.On = true; ledge.Ask(true); }
+            Ledge.Look l = ledge.Now; if (l == null && ledge.Mute && !widgets) { IntPtr start = FindWindowEx(bar, IntPtr.Zero, "Start", null); if (start == IntPtr.Zero || !GetWindowRect(start, out n) || n.R <= n.L) return false; l = new Ledge.Look { Bar = bar, Left = b.L, Right = b.R, End = b.R }; l.Taken.Add(new int[] { n.L, b.R }); } /* nobody tells where the icons are: only what is before all of them is known to be free */
+            if (l == null || l.Bar != bar || l.Left != b.L || l.Right != b.R) return false; int[] fit = Ledge.Fit(l, Steps, dpi / 96.0 * l.Ratio); if (fit == null) return false; at = Rectangle.FromLTRB(fit[0], b.T, fit[1], b.B); return true;
         }
-        const int Wide = 506, Least = 284; bool widgets; bool Widgets { get { Theme(); return widgets; } }
+        readonly Ledge ledge; string asked; IntPtr held, grip; readonly uint shell, reborn; internal string Looks { get { return ledge.Told; } }
+        [DllImport("user32")] static extern bool RegisterShellHookWindow(IntPtr h); [DllImport("user32")] static extern bool DeregisterShellHookWindow(IntPtr h); [DllImport("user32", CharSet = CharSet.Unicode)] static extern uint RegisterWindowMessage(string s); [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+        /// Follows the taskbar itself: it slides away, comes back and changes size without telling anybody else.
+        void Hold() { IntPtr bar = FindWindow("Shell_TrayWnd", null); if (bar == held || bar == IntPtr.Zero) return; held = bar; if (grip != IntPtr.Zero) UnhookWinEvent(grip); uint p, t = GetWindowThreadProcessId(bar, out p); grip = SetWinEventHook(0x800B, 0x800B, IntPtr.Zero, slid, p, t, 0); }
+        /// How wide it is with all the columns, and with one less each time: a column is whole or is not there.
+        internal static int[] Steps { get { int[] o = new int[Widths.Length]; int w = 10 + Badge; for (int i = 0; i < o.Length; i++) { w += Widths[i]; o[o.Length - 1 - i] = w; } return o; } }
+        bool widgets; string habits; bool Widgets { get { Theme(); return widgets; } }
         void Theme()
         {
             if (themeAge != 0 && unchecked(Environment.TickCount - themeAge) < 5000) return; themeAge = Environment.TickCount | 1;
             using (Microsoft.Win32.RegistryKey r = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")) light = r != null && r.GetValue("SystemUsesLightTheme") is int && (int)r.GetValue("SystemUsesLightTheme") == 1;
-            using (Microsoft.Win32.RegistryKey r = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced")) { object v = r == null ? null : r.GetValue("TaskbarDa"), a = r == null ? null : r.GetValue("TaskbarAl"); widgets = !(v is int && (int)v == 0) && !(a is int && (int)a == 0); }
+            using (Microsoft.Win32.RegistryKey r = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced")) { object v = r == null ? null : r.GetValue("TaskbarDa"), a = r == null ? null : r.GetValue("TaskbarAl"); habits = a + "," + v + "," + (r == null ? null : r.GetValue("TaskbarGlomLevel")); widgets = !(v is int && (int)v == 0) && !(a is int && (int)a == 0); }
+            using (Microsoft.Win32.RegistryKey r = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Search")) habits += "," + (r == null ? null : r.GetValue("SearchboxTaskbarMode")); // the search is an icon, a box or nothing
         }
         static bool Covered(Rectangle screen)
         {
@@ -123,7 +131,7 @@ namespace BoxBox
 
         public void Check()
         {
-            if (disposed) return; Rectangle at; bool on = Find(out at) && stats != null, entering = on && !visible; if (on != visible) { visible = on; if (!on) { ShowWindow(Handle, 0); shown = null; move.Stop(); still = Free(still); } if (showing != null) showing(on); } if (!on) return;
+            if (disposed) return; Hold(); Rectangle at; bool on = Find(out at) && stats != null, entering = on && !visible; if (on != visible) { visible = on; if (!on) { ShowWindow(Handle, 0); shown = null; move.Stop(); still = Free(still); } if (showing != null) showing(on); } if (!on) return;
             string key = Key(at); if (key == shown) { if (Below()) SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); return; } bool first = shown == null; shown = key; place = at; List<Active> l; string look; lock (gate) { mood = Mind.Glance(stats); idle = stats.Game == null; l = Now_(); look = config.Shape + config.Palette + mood; form = Form.Get(config.Shape); tone = Palette.Get(config.Palette); }
             bool moves = Moves, dressed = look != dress && dress != null; dress = look; if (moves && (first || Motion.Worth(list, l))) { was = first ? new List<Active>() : list; since.Restart(); go = 0; } else if (go >= 1) was = null; if (dressed && moves) blink.Restart(); list = l; still = Free(still);
             Paint(); ShowWindow(Handle, 8); SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); Next();
@@ -194,11 +202,12 @@ namespace BoxBox
 
         protected override void WndProc(ref Message m)
         {
+            if (ledge != null && shell != 0 && m.Msg == shell) { int what = m.WParam.ToInt32() & 0x7FFF; if (what == 1 || what == 2 || what == 13 || what == 16) { if (ledge.On) ledge.Ask(true); } } /* a program opened or closed */ else if (ledge != null && reborn != 0 && m.Msg == reborn) { held = IntPtr.Zero; ledge.On = false; Check(); } // the taskbar was born again
             if (m.Msg == 0x21) { m.Result = new IntPtr(3); return; } // a click must not take the focus from anyone
             if (m.Msg == 0x201 && Moves) { pressed.Restart(); Next(); } else if (m.Msg == 0x202) open(); else if (m.Msg == 0x205 && menu != null) menu(Cursor.Position);
             else if (m.Msg == 0x200 && !over) { over = true; Power(); Track t = new Track(); t.Size = Marshal.SizeOf(typeof(Track)); t.Flags = 2; t.Window = Handle; TrackMouseEvent(ref t); Check(); } else if (m.Msg == 0x2A3) { over = false; Check(); }
             base.WndProc(ref m);
         }
-        public void Dispose() { if (disposed) return; disposed = true; move.Dispose(); still = Free(still); UnhookWinEvent(hook); DestroyHandle(); }
+        public void Dispose() { if (disposed) return; disposed = true; move.Dispose(); still = Free(still); ledge.Dispose(); DeregisterShellHookWindow(Handle); if (grip != IntPtr.Zero) UnhookWinEvent(grip); UnhookWinEvent(hook); DestroyHandle(); }
     }
 }
