@@ -60,6 +60,9 @@ jobs:
             printf 'add-generic-password -U -s boxbox-prova -a prova -w "inventada=="\n' | security -i; echo "saiu com $?"
             security find-generic-password -s boxbox-prova -a prova -w || echo "não achou: $?"
             security delete-generic-password -s boxbox-prova -a prova > /dev/null || true
+            # This machine is thrown away: what the steps before left in the keyring is of nobody.
+            security delete-generic-password -s boxbox -a cofre > /dev/null 2>&1 && echo "havia uma chave, feita pelo próprio programa antes daqui"
+            rm -f "$HOME/Library/Application Support/Box Box/cofre-linha.txt"
             $prove; exit
           fi
           sudo apt-get install -y -q --no-install-recommends gnome-keyring libsecret-tools dbus

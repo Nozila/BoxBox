@@ -117,5 +117,11 @@ fn what_the_csharp_closed_opens_here_and_back() {
         book.edit(|d| (d.heard(true, &format!("pergunta {i}"), now.plus(i * 60), &how()), d.heard(false, &format!("resposta {i}"), now.plus(i * 60), &how()))).expect("it is written");
     }
     assert!(book.old().len() > 10);
+    // What the C# wrote does not go twice when it comes again from here.
+    let mut d = boxbox_agente::diary::Diary::default();
+    d.fallen = book.old();
+    let many = d.fallen.len();
+    book.edit(|now| now.fallen = d.fallen).expect("it is written");
+    assert_eq!(book.old().len(), many);
     store::put(&home, r#"{"Address":"http://127.0.0.1:2","Nome":"Feito aqui, às 8h"}"#.as_bytes(), true).expect("it is written");
 }

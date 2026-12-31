@@ -964,6 +964,7 @@ fn answer(what: &str, a: &[String]) -> Option<String> {
         }
         "sozinha" => yes(recall::alone(s(0))),
         "título" => Some(recall::title(s(0))),
+        "assunto" => Some(recall::subject(s(0))),
         "voz" => Some(voice::voice(s(0))),
         "de si" => yes(voice::own(s(0), &home(false))),
         "ordem" => yes(voice::acts(s(0), &home(false))),

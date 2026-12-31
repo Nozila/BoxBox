@@ -7,6 +7,7 @@ use boxbox_agente::lang::t;
 use boxbox_agente::tr;
 use boxbox_sistema::registry::{self, Hive};
 use boxbox_sistema::turn;
+use std::collections::HashSet;
 use std::fs::{create_dir_all, metadata, read, remove_file, File, OpenOptions};
 use std::io::{ErrorKind, Read, Result, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -122,8 +123,7 @@ impl Book {
         let file = self.past();
         let _turn = store::held(&file);
         let end = tail(&file)?;
-        let has = |l: &String| end.lines.contains(&format!("{l}\n"));
-        let fresh: Vec<String> = lines.iter().map(Json::write).filter(|l| !has(l)).collect();
+        let fresh: Vec<String> = lines.iter().filter(|l| !end.lines.contains(&same(l))).map(Json::write).collect();
         if fresh.is_empty() {
             return Ok(());
         }
@@ -158,10 +158,19 @@ impl Book {
     }
 }
 
+/// What makes two lines the same one: `Past.Key`. Never the text of it, because the C# changes the order of the names from one time to
+/// the next, and leaves out nothing where this one leaves out what is empty.
+fn same(line: &Json) -> Vec<String> {
+    let given = |n: &str| line.get(n).filter(|x| **x != Json::Null);
+    let yes = |n: &str| given(n).is_some_and(|x| *x == Json::Bool(true));
+    let words = ["Text", "Time", "Topic", "Steps", "By", "With"].map(|n| given(n).map_or("\u{1}".to_owned(), Json::write));
+    [yes("Mine"), yes("Out")].map(|x| x.to_string()).into_iter().chain(words).collect()
+}
+
 /// The last part of the file, open, enough to know what the last time left there.
 #[derive(Default)]
 struct End {
-    lines: String,
+    lines: HashSet<Vec<String>>,
     /// How many closed pieces are in it.
     pieces: usize,
     /// It does not end where a line ends.
@@ -179,7 +188,7 @@ fn tail(file: &Path) -> Result<End> {
     f.read_to_end(&mut b)?;
     let text = String::from_utf8_lossy(&b);
     let pieces = text.lines().filter(|l| chest::is_row(l)).count();
-    let lines = chest::unrowed(&text).iter().fold(String::new(), |all, l| all + l + "\n");
+    let lines = chest::unrowed(&text).iter().filter_map(|l| Json::read(l)).filter(|l| matches!(l, Json::Map(_))).map(|l| same(&l)).collect();
     Ok(End { lines, pieces, torn: !b.is_empty() && !b.ends_with(b"\n") })
 }
 
@@ -274,17 +283,25 @@ mod tests {
         let first = book.old();
         book.add(&first[18..]).expect("nothing new");
         assert_eq!(book.old().len(), 20);
+        // Nor when the C# wrote it, with the names in another order and the empty ones there.
+        let was = r#"{"Out":false,"Steps":null,"Text":"às 7h","Topic":"dia","With":["a.txt"],"By":null,"Time":"2026-01-01 08:00:00","Mine":true}"#;
+        let same = r#"{"Mine":true,"Text":"\u00e0s 7h","Time":"2026-01-01 08:00:00","Topic":"dia","With":["a.txt"]}"#;
+        let other = r#"{"Mine":true,"Text":"às 7h","Time":"2026-01-01 08:00:00","Topic":"dia","With":["b.txt"]}"#;
+        for (l, many) in [(was, 21), (same, 21), (other, 22), (was, 22)] {
+            book.add(&[Json::read(l).expect("JSON")]).expect("written");
+            assert_eq!(book.old().len(), many, "{l}");
+        }
         let mut out = OpenOptions::new().append(true).open(book.past()).expect("open");
         out.write_all(b"{\"Mine\":tr").expect("half");
         drop(out);
         talk(60).expect("written");
-        assert_eq!(book.old().len(), 22);
+        assert_eq!(book.old().len(), 24);
         // Nothing of it can be read on the disk, and many small pieces become a few.
         assert!(!read(book.past()).expect("there").windows(6).any(|w| w == b"tomate"));
         for i in 0..160 {
             book.add(&[Json::read(&format!("{{\"Text\":\"linha {i}\",\"Mine\":true}}")).expect("JSON")]).expect("written");
         }
-        assert!(book.old().len() == 182 && String::from_utf8_lossy(&read(book.past()).expect("there")).lines().count() < 60);
+        assert!(book.old().len() == 184 && String::from_utf8_lossy(&read(book.past()).expect("there")).lines().count() < 60);
         let _ = std::fs::remove_dir_all(folder);
     }
 

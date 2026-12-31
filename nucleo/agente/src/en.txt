@@ -74,6 +74,7 @@ De qual cidade? Diga “moro em Campinas” e peça de novo, ou escreva a cidade
 Aviso assim que acontecer.	I'll tell you as soon as it happens.
 Assim que acontecer, eu faço: 	As soon as it happens, I will: 
 Combinado. 	Done. 
+Combinado: 	Commitment: 
 aviso você	I'll tell you
 lembro você: 	I'll remind you: 
 eu faço: 	I'll do this: 

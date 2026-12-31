@@ -589,9 +589,10 @@ fn promises(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String>
         if let Some(f) = find(&done, &texts).first() {
             let p = &mut d.list_mut("Pacts")[open[*f]];
             p.put("Done", Json::Bool(true));
-            let says = tr!("Marquei como feito: {}.", lower(said(p, "What")));
+            let what = said(p, "What").to_owned();
+            quiet(d, &what);
             d.dirty = true;
-            return Some(says);
+            return Some(tr!("Marquei como feito: {}.", lower(&what)));
         }
     }
     let mine = after(what, rx!(r"^(?:(?:eu )?(?:fiquei de|prometi|combinei de|me comprometi a)) "));
@@ -606,6 +607,16 @@ fn promises(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String>
         return None;
     }
     Some(promise(d, &thing, mine.is_some(), due.map(|t| (t, timed)), now))
+}
+
+/// A promise kept takes its own reminder with it: nothing may ring about what is already done. `Diary.Settle`.
+fn quiet(d: &mut Diary, what: &str) {
+    let p = plain(what);
+    if p.is_empty() || d.list("Pacts").iter().any(|o| !is(o, "Done") && plain(said(o, "What")) == p) {
+        return;
+    }
+    let own = [p, plain(&tr!("Você ficou de {}", what)), plain(&tr!("Combinado: {}", what))];
+    d.list_mut("Alarms").retain(|a| said(a, "Kind") != "reminder" || !own.contains(&plain(said(a, "Text"))));
 }
 
 /// `due`: until when, and whether the hour was said.

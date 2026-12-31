@@ -4,7 +4,7 @@
 use crate::clock::Moment;
 use crate::diary::{is, map, said, text, time, Diary};
 use crate::json::Json;
-use crate::recall::{alone, stands, stems, title};
+use crate::recall::{alone, stands, stems, subject};
 use crate::rx::{group, rx, Rx};
 use boxbox_guarda::text::{plain, units, words};
 use std::collections::HashSet;
@@ -127,7 +127,7 @@ fn make(d: &mut Diary, what: &str, now: Moment) -> String {
     let l = d.list_mut("Topics");
     // One question asked weeks ago and never touched again does not take a place in the list.
     l.retain(|t| t.count("Count") > 2 || minutes(time(t, "Time"), now) <= 30.0 * 1440.0);
-    l.push(map([("Id", text(&id)), ("Name", Json::Text(title(what))), ("Time", Json::Text(now.stamp())), ("Count", Json::Number(0.0)), ("Named", Json::Bool(false)), ("About", Json::List(Vec::new()))]));
+    l.push(map([("Id", text(&id)), ("Name", Json::Text(subject(what))), ("Time", Json::Text(now.stamp())), ("Count", Json::Number(0.0)), ("Named", Json::Bool(false)), ("About", Json::List(Vec::new()))]));
     if l.len() > MOST {
         l.sort_by(|a, b| said(a, "Time").cmp(said(b, "Time")));
         l.drain(..l.len() - MOST);

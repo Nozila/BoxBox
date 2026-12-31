@@ -127,6 +127,7 @@ namespace BoxBox
         {
             switch (what)
             {
+                case "assunto": return Topic.Title(a(0));
                 case "cursor na barra":
                     {
                         List<Step> done = new List<Step>(); foreach (string x in a(2).Split(';')) if (x != "") done.Add(Step.Parse(x));

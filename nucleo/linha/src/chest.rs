@@ -20,10 +20,10 @@ const NEXT: &str = ".cofre";
 /// What two versions wrote at the same time and could not be put together.
 const BETWEEN: &str = ".entre-versoes";
 /// The ones of `Crypt.Names`, and the cameras of this program.
-const NAMES: [&str; 33] = [
+const NAMES: [&str; 35] = [
     "conversa.json", "passos.json", "passos-agora.json", "passos-no-meio.json", "saiu-no-meio.txt", "rotinas.json", "desenhos.json", "desenho-antes.json", "buscas.json",
     "arquivos.json", "jogadas.json", "mesa.json", "avaliacoes.json", "avisos.json", "email.json", "casa.json", "rede.json", "portas.json", "cenas.json", "cameras.json",
-    "ocorrencias.json", "tvs.json", "amigos.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json",
+    "ocorrencias.json", "tvs.json", "capa-volta.json", "amigos.json", "amigos-horas.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json",
     "steam-cartas.json", "steam-vendas.json", "steam-conquistas.json", "cameras-linha.json",
 ];
 const ENDS: [&str; 8] = [COPY, ".novo", store::BROKEN, ".invalido-antes", ".invalido-visto", BETWEEN, OLD, NEXT];
@@ -296,7 +296,14 @@ mod system {
     use std::io::Result;
 
     pub fn lock(b: &[u8]) -> Result<Option<Vec<u8>>> {
-        vault::close(b).map(Some).map_err(|_| not_now())
+        // A refusal of a moment is asked again before anybody hears of it.
+        for wait in [0, 40, 40] {
+            std::thread::sleep(std::time::Duration::from_millis(wait));
+            if let Ok(shut) = vault::close(b) {
+                return Ok(Some(shut));
+            }
+        }
+        Err(not_now())
     }
 
     /// When Windows opens what it has just closed, the fault is of the file and not of this moment.

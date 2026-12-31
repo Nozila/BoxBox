@@ -75,7 +75,41 @@ pub(crate) fn stands(p: &str, says: usize) -> bool {
     says >= 2 && words(p).len() >= 5 && !points && (p.ends_with('?') || asks())
 }
 
-/// A name for a conversation, cut from its first sentence, for while there is no better one: `Topic.Cut`.
+/// The subject of a question in a few words, taken from the question itself: without the words that only ask, and without a mark at the
+/// end. `Topic.Title`.
+pub fn subject(text: &str) -> String {
+    let mut s = rx!(r"\s+").swap(text, " ").trim().to_owned();
+    let mut p = plain(&s);
+    if units(&p) == units(&s) {
+        let asks = rx!(r"^(?:(?:oi|ola|box|por favor|entao)[ ,]+)*(?:quanto tempo (?:leva|demora|dura)(?: (?:para|pra))?|(?:qual|quais)(?: (?:e|eh|sao|era|foi))?(?: (?:o|a|os|as))?|o que (?:e|eh|sao|significa)(?: (?:um|uma|o|a|os|as))?|me (?:da|de|diz|diga|passa|passe|mostra|conta|explica)(?: (?:o|a|os|as|um|uma))?|what(?: is|'s| are)?(?: the)?|how long does it take to|how do i)\s+");
+        if let Some(n) = asks.caps(&p).map(|m| group(&m, 0).chars().count()).filter(|n| p.chars().count() - n > 3) {
+            s = s[prefix(&s, n).len()..].to_owned();
+            p = p[prefix(&p, n).len()..].to_owned();
+        }
+        let next = rx!(r"(?<=.{8})\s+(?:e|and)\s+(?=(?:quant[oa]s?|qual|quais|quem|onde|quando|como|what|who|how|where|when)\b)");
+        if let Some(at) = next.caps(&p).and_then(|m| m.get(0).map(|w| p[..w.start()].chars().count())) {
+            s = prefix(&s, at).to_owned();
+        }
+    }
+    let full = title(&s);
+    let mut got = full.clone();
+    if units(&got) > 48 {
+        let mut k = String::new();
+        for w in got.trim_end_matches('…').split(' ') {
+            if units(&k) + 1 + units(w) > 48 {
+                break;
+            }
+            k = format!("{k} {w}").trim().to_owned();
+        }
+        if !k.is_empty() {
+            got = title(&k);
+        }
+    }
+    let got = rx!(r"[\s.,;:!?…(\[{\-–—/]+$").swap(&got, "");
+    if units(&got) > 1 { got } else { full }
+}
+
+/// The same, cut from the first sentence and with the words that ask: `Topic.Cut`.
 pub fn title(text: &str) -> String {
     let whole = rx!(r"\s+").swap(text, " ").trim().to_owned();
     let p = plain(&whole);
