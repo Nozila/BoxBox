@@ -107,8 +107,7 @@ namespace BoxBox
         // ---- no camera yet: the page is already the way to put the first one
         void Start__(StackPanel left, double wide)
         {
-            if (camNew) { StackPanel f = new StackPanel(); NewCam(f); Border form = (Border)Loosen_(f)[0]; form.MaxWidth = 620; form.HorizontalAlignment = wide > 640 ? HorizontalAlignment.Left : HorizontalAlignment.Stretch; Put_(left, form); return; }
-            Put_(left, State_("\uE722", Lang.T("Nenhuma câmera ainda"), Lang.T("Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador."), Strong_(Lang.T("Colocar uma câmera"), delegate { camNew = true; camAt = camDoor = camName = camNote = null; CamsFill(); }), Act(Lang.T("Procurar na rede"), delegate { Page("net"); LookAt_(false); })));
+            Seeker_(left, wide);
         }
 
         // ---- a street and a yard that were drawn, so that nobody takes them for real ones

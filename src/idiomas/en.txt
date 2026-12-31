@@ -4582,13 +4582,11 @@ Informado pelo mouse	Reported by the mouse
 Estimado pela tensão, 	Estimated from the voltage, 
 Sensibilidade	Sensitivity
 Taxa de resposta	Report rate
-Quem manda	In charge
 Dormindo ou desligado. Estes são os últimos valores lidos.	Asleep or switched off. These are the last values read.
 Seguindo as suas escolhas.	Following your choices.
 Só acompanhando, sem mudar nada.	Only watching, changing nothing.
 Memória do mouse	Mouse memory
 Outro programa	Another program
-O próprio mouse	The mouse itself
 Box Box no comando do mouse	Box Box in charge of the mouse
 Vale enquanto o Box Box estiver aberto; ao fechar, o mouse volta ao que era. Enquanto isso, os botões de DPI do mouse deixam de trocar a sensibilidade.	Lasts while Box Box is open; when it closes, the mouse goes back to how it was. Meanwhile, the DPI buttons on the mouse stop changing the sensitivity.
 Sensibilidade em DPI	Sensitivity in DPI
@@ -4612,15 +4610,10 @@ Botões do mouse	Mouse buttons
 Algum botão precisa continuar sendo o clique esquerdo, e outro o direito. Passe o clique para outro botão antes.	One button has to stay as the left click, and another as the right click. Move the click to another button first.
 Botão 	Button 
 De fábrica: 	Factory: 
-Mostrar os outros 	Show the other 
-Nível do microfone	Microphone level
 Volume de entrada	Input volume
 O mesmo do Windows, para qualquer programa.	The same one Windows uses, for every program.
 Mudo no Windows	Mute in Windows
 Nenhum programa recebe som enquanto estiver ligado.	No program gets sound while this is on.
-Mudo no Windows.	Muted in Windows.
-Chegando som agora.	Sound is coming in now.
-Sem som agora. O medidor só anda quando outro programa usa o microfone: o Box Box não liga ele para medir.	No sound right now. The meter only moves when another program is using the microphone: Box Box doesn't turn it on to measure.
 Ligue um microfone na USB ou na entrada de áudio. Ele aparece aqui sozinho.	Plug a microphone into USB or the audio jack. It shows up here by itself.
 Nenhum microfone ligado	No microphone plugged in
 Procurando o microfone	Looking for the microphone
@@ -4629,7 +4622,6 @@ Pega a sala inteira.	Picks up the whole room.
 Pega a frente e as costas. Bom para entrevista.	Picks up front and back. Good for an interview.
 Separa esquerda e direita. Bom para instrumento.	Separates left and right. Good for an instrument.
 Mudo no aparelho	Mute on the device
-O mesmo que apertar o botão da frente: a luz dele fica vermelha.	The same as pressing the front knob: its light turns red.
 Cardioide	Cardioid
 Dois lados	Two sides
 Estéreo	Stereo
@@ -4644,7 +4636,6 @@ Conferir o microfone	Check the microphone
 Só lê: mostra o que ele respondeu e copia o texto. Não liga o microfone nem muda nada.	Read only: shows what it answered and copies the text. It doesn't turn the microphone on or change anything.
 Valem na hora, como girar o botão do aparelho. A cor das luzes e os efeitos de voz do G HUB ficam de fora: os efeitos rodam dentro do G HUB, e a cor de uma das luzes é a que avisa que está mudo.	They apply right away, like turning the device's own knob. The color of the lights and G HUB's voice effects are left out: the effects run inside G HUB, and the color of one of the lights is what tells you it's muted.
 Padrão de captação, ganho, fone e mudo do aparelho aparecem aqui quando um Blue Yeti X estiver ligado na USB.	Pickup pattern, gain, headphones and the device's own mute show up here when a Blue Yeti X is plugged into USB.
-Controles do Blue Yeti X	Blue Yeti X controls
 Mouse de exemplo sem fio	Sample wireless mouse
 Microfone de exemplo	Sample microphone
 Bateria do mouse em cerca de 	Mouse battery at about 
@@ -5459,7 +5450,6 @@ Agora o mouse segue a cor do teclado. Desligue Mouse e teclado na mesma cor, em 
 Uma vez no nível escolhido e outra em 5%. No jogo, aparece junto dos outros avisos.	Once at the chosen level and again at 5%. In a game, it appears with the other warnings.
 Avisar quando carregar	Tell me when it's charged
 Nível do aviso	Warning level
-Aperte um botão do mouse e a linha dele acende. O que não é clique é feito pelo Box Box, enquanto ele estiver aberto.	Press a mouse button and its row lights up. Anything other than a click is done by Box Box, while it's open.
 Botões	Buttons
 Trocar	Change
 Clique	Click
@@ -7526,7 +7516,6 @@ Para achar onde mais jogos guardam o progresso	To find where more games keep the
 Cerca de 3 MB, uma vez	About 3 MB, once
 bateria 	battery 
 Bateria 	Battery 
-Mostrar o outro	Show the other one
  não aceita uma conversa deste tamanho. Comece outra conversa, ou ponha na fila um modelo que aceite mais.	 can't take a conversation this long. Start another one, or add a model that takes more to the queue.
  chegou ao teto que você pôs para hoje. Dá para mudar na fila, em Ajustes, Voz e IA.	 reached the daily limit you set. You can change it in the queue, in Settings, Voice and AI.
 Nenhuma IA da sua fila pode receber esta imagem. Dá para permitir na fila, em Ajustes, Voz e IA.	No AI in your queue is allowed to receive this picture. You can allow it in the queue, in Settings, Voice and AI.
@@ -8310,9 +8299,7 @@ Reta	Straight
 Sobe e corta	Rise and cut
 Barbatana	Shark fin
 Começa devagar	Slow start
-Agora o mouse segue os outros aparelhos. Para usar esta luz, tire ele de Mesma cor em tudo, logo acima.	Right now the mouse follows the other devices. To use this light, take it out of Same color on everything, just above.
 Os dois cliques e o botão da segunda camada fazem o mesmo nas duas.	The two clicks and the second layer button do the same in both.
-O que cada botão faz enquanto o da segunda camada está preso. Quem não tiver nada aqui faz o de sempre.	What each button does while the second layer button is held. A button with nothing here does the usual.
 O mesmo da primeira	Same as the first
 Segunda camada	Second layer
 . Dura mais 	. Lasts another 
@@ -11277,3 +11264,78 @@ Não mexo nela	I leave it alone
 Só muda o desenho.	Only changes the drawing.
 Sem números	No numbers
 Compacto	Compact
+Outro programa manda nele agora.	Another program is in charge of it now.
+Como a sua voz chega	How your voice arrives
+Som que chegou nos últimos segundos	Sound that arrived in the last seconds
+Testar o microfone	Test the microphone
+Mudo. Ninguém ouve você.	Muted. Nobody hears you.
+Ligado só para este teste.	On only for this test.
+Outro programa está usando ele agora.	Another program is using it now.
+Desligado. O Box Box só liga ele quando você toca em testar.	Off. Box Box turns it on only when you press test.
+O Windows está com o microfone bloqueado para programas. É nas configurações dele que se libera.	Windows is keeping programs away from the microphone. It is allowed in the Windows settings.
+O Windows não deixou ligar o microfone. Feche o programa que está usando ele e tente de novo.	Windows did not let the microphone turn on. Close the program that is using it and try again.
+Tire do mudo para medir.	Unmute it to measure.
+Toque em testar e fale como você fala no jogo.	Press test and talk the way you do in a game.
+Fale alguma coisa. Se nada mexer, suba o volume de entrada.	Say something. If nothing moves, raise the input volume.
+Baixo. Chegue mais perto ou suba o volume.	Low. Get closer or raise the volume.
+Bom. Dá para ouvir bem e sobra folga para falar mais alto.	Good. You are heard well, with room left to speak louder.
+Alto demais. Abaixe o volume, senão a voz estoura.	Too loud. Lower the volume, or your voice will clip.
+Ligando…	Turning on…
+Parar o teste	Stop the test
+Só mede a altura. Nada é gravado, e o teste para sozinho.	It only measures loudness. Nothing is recorded, and the test stops by itself.
+Fone e aparelho	Headphones and device
+Comando e mira	Control and aim
+O código de outra cor, como 	The code of another colour, like 
+Luz só do mouse	Light of the mouse only
+Fora do desenho	Not in the drawing
+Botões deste mouse	Buttons of this mouse
+Taxa do mouse que está na sua mão	Rate of the mouse in your hand
+No cabo ou no receptor	By cable or receiver
+Ligue na USB, e ele aparece aqui sozinho.	Plug it in by USB and it shows up here by itself.
+Só os que falam a língua da marca por ele.	Only the ones that speak the brand's language over it.
+Mouse de outra marca	Mouse of another brand
+Velocidade e botões ficam no Windows.	Speed and buttons are set in Windows.
+Medindo agora: 	Measuring now: 
+Medida na sua mão: 	Measured in your hand: 
+Continue mexendo para medir.	Keep moving to measure.
+Mexa o mouse rápido para medir de verdade.	Move the mouse fast to measure the real one.
+: o que ele faz	: what it does
+Enquanto o botão da segunda camada está preso.	While the second layer button is held.
+Um toque já vale. O que não é clique funciona com o Box Box aberto.	One press is enough. What is not a click works while Box Box is open.
+Segue o efeito do teclado, na mesma cor e ao mesmo tempo.	Follows the keyboard effect, in the same colour and at the same time.
+Toque num botão do mouse, ou no nome dele, para trocar o que ele faz.	Press a button of the mouse, or its name, to change what it does.
+O teclado, o mouse e o microfone num lugar só.	The keyboard, the mouse and the microphone in one place.
+Toque no botão do microfone para ligar e desligar o mudo.	Press the knob of the microphone to mute and unmute.
+Já sei o endereço	I know the address
+Procurando câmeras na sua rede	Looking for cameras on your network
+Um ou dois minutos. Pode sair desta página, que eu continuo.	A minute or two. You can leave this page and I keep going.
+Achei uma câmera	I found a camera
+ câmeras	 cameras
+Falta só a senha, a mesma do aplicativo dela. Eu não tento nenhuma por conta própria.	Only the password is missing, the same one from its app. I never try any on my own.
+Nenhuma câmera respondeu	No camera answered
+Quase sempre é uma destas três coisas.	It is almost always one of these three things.
+A mesma rede	The same network
+A câmera e este computador precisam estar no mesmo roteador.	The camera and this computer have to be on the same router.
+ONVIF ou RTSP ligado	ONVIF or RTSP turned on
+Em muitas ele vem desligado. Fica nas configurações avançadas do aplicativo dela.	On many it comes turned off. It is in the advanced settings of its app.
+Câmera que só funciona na nuvem	Camera that only works in the cloud
+Essas não mostram a imagem para mais ninguém na casa.	Those show the picture to nobody else in the house.
+Eu acho a sua câmera	I will find your camera
+Colocar outra câmera	Add another camera
+Um toque e eu procuro na sua rede. Depois você só digita a senha dela.	One press and I search your network. Then you only type its password.
+Procurar câmeras	Find cameras
+Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+Pode ser uma câmera	It may be a camera
+Tem a porta de vídeo aberta.	Its video port is open.
+Usuário	User
+Ver a imagem	See the picture
+Nesta marca, o usuário é o da conta da câmera, criada no aplicativo em configurações avançadas. A senha fica cifrada neste computador.	For this brand, the user is the one of the camera account, created in the app under advanced settings. The password is kept encrypted on this computer.
+Já deixei admin, o usuário de quase todas. Troque se o seu for outro. A senha fica cifrada neste computador.	I already wrote admin, the user of almost all of them. Change it if yours is another. The password is kept encrypted on this computer.
+Câmera da garagem	Garage camera
+Procurar por mim	Find it for me
+Bom	Good
+Alto demais	Too loud
+Na USB ou na entrada de áudio	Over USB or in the audio input
+Ligue, e ele aparece aqui sozinho.	Plug it in and it shows up here by itself.
+Ligado, mas não aparece	Plugged in, but not showing
+Ele pode estar desativado no Windows.	It may be turned off in Windows.
