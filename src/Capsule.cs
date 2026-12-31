@@ -156,7 +156,7 @@ namespace BoxBox
         internal static double[] Melt__(double w, double h, double wide, double high) { if (wide < 1 || high < 1) return new double[] { 1, 0, 0, 0 }; double k = Math.Max(.1, Math.Min(1, (w - 24) / wide)), end = Math.Max(0, (h - 63) / k), left = end / high; return new double[] { k, Math.Max(0, end - Math.Min(Soft_, end * .6)), end, Math.Min(1, left * 2.2) }; }
         const double Soft_ = 64; void Gather_(double w, double h)
         {
-            StackPanel deck = Get<StackPanel>("Deck"); double[] m = Melt__(w, h, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = m[0]; deck.Opacity = m[3]; if (m[2] >= deck.ActualHeight) { deck.OpacityMask = null; return; }
+            StackPanel deck = Get<StackPanel>("Deck"); double[] m = Melt__(w, h - Line_in, deck.ActualWidth, deck.ActualHeight); ScaleTransform t = deck.RenderTransform as ScaleTransform; if (t == null || t.IsFrozen) { deck.RenderTransformOrigin = new Point(.5, 0); deck.RenderTransform = t = new ScaleTransform(); } t.ScaleX = t.ScaleY = m[0]; deck.Opacity = m[3]; if (m[2] >= deck.ActualHeight) { deck.OpacityMask = null; return; }
             LinearGradientBrush b = new LinearGradientBrush(Colors.Black, Colors.Transparent, new Point(0, m[1]), new Point(0, m[2])); b.MappingMode = BrushMappingMode.Absolute; b.Freeze(); deck.OpacityMask = b;
         }
         void Entire__() { StackPanel deck = Get<StackPanel>("Deck"); deck.RenderTransform = Transform.Identity; deck.Opacity = 1; deck.OpacityMask = null; }
