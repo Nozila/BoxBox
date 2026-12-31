@@ -1,2 +1,0 @@
-machine:pro:h=1100 pt
-advice:pro:h=1100 pt
