@@ -209,6 +209,20 @@ namespace BoxBox
         {
             int next = -1, left = at_once; using (ManualResetEvent done = new ManualResetEvent(false)) { for (int i = 0; i < at_once; i++) { Thread t = new Thread(delegate() { try { while (!halt()) { int n = Interlocked.Increment(ref next); if (n >= l.Count) break; try { go(l[n]); } catch (Exception) { } /* one device that answers nonsense must not take the program down */ } } finally { if (Interlocked.Decrement(ref left) == 0) done.Set(); } }, 262144); t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start(); } done.WaitOne(); }
         }
+        /// The router gives another address to a device whenever it wants. Before talking to one: is it still the same one there? If not, where is it now? null: it is where it was, or it is not in the house.
+        internal static string Moved(Subnet net, IAir air, Thing t)
+        {
+            IPAddress was; if (IPAddress.TryParse(t.Ip ?? "", out was)) { byte[] m = air.Mac(was); if (m != null && Mac_(m) == t.Mac) return null; } string at = null; Each(net.All(), 24, delegate { return at != null; }, delegate(IPAddress i) { if (i.Equals(net.Mine) || i.Equals(was)) return; byte[] m = air.Mac(i); if (m != null && Mac_(m) == t.Mac) at = i.ToString(); }); return at;
+        }
+        /// The same device in another address: what it said of itself goes along.
+        internal static void Put(Thing t, string ip) { string old = t.Ip; foreach (string k in new List<string>(t.Doors.Keys)) t.Doors[k] = Regex.Replace(t.Doors[k] ?? "", "(?<=://)" + Regex.Escape(old ?? "?") + "(?=[:/]|$)", ip); t.Ip = ip; t.Here = true; t.Last = Store.Stamp(DateTime.Now); }
+        static readonly Dictionary<string, DateTime> lost_ = new Dictionary<string, DateTime>();
+        /// Only in the network the person asked to look at, and only by the number the device was made with: one that changes it on purpose cannot be found by it.
+        internal static void Settle(Thing t)
+        {
+            IPAddress i; if (t.Mac == null || Invented(t.Mac) || IPAddress.TryParse(t.Ip ?? "", out i) && IPAddress.IsLoopback(i)) return; lock (lost_) { DateTime d; if (lost_.TryGetValue(t.Id, out d) && (DateTime.UtcNow - d).TotalSeconds < 20) return; } Subnet net = Subnet.Now(); if (net == null || net.Category == 0) return; Air air = new Air(net.Mine); byte[] gate = air.Mac(net.Gate); if ((gate == null ? net.Gate.ToString() : Mac_(gate)) != Now.Gate) return;
+            string at = Moved(net, air, t); if (at == null) { byte[] m = air.Mac(IPAddress.Parse(t.Ip)); if (m == null || Mac_(m) != t.Mac) lock (lost_) lost_[t.Id] = DateTime.UtcNow; return; } Put(t, at); string id = t.Id; Edit(delegate(Lan w) { Thing x = w.Find(id); if (x != null) Put(x, at); });
+        }
         internal static string Mac_(byte[] m) { return BitConverter.ToString(m).Replace('-', ':'); }
         /// Everybody that answers now. step: from 0 to 100. halt: a game was opened, or the person said to stop.
         internal static List<Thing> Scan(Subnet net, IAir air, Func<bool> halt, Action<int> step)
