@@ -117,7 +117,7 @@ jobs:
           name: Cargo.lock
           path: nucleo/Cargo.lock
       - name: O C# responde igual aos mesmos casos
-        if: always() && matrix.os == 'windows-latest' && (startsWith(github.ref, 'refs/heads/rust-') || startsWith(github.ref, 'refs/heads/frente-rust-'))
+        if: always() && matrix.os == 'windows-latest' && (startsWith(github.ref, 'refs/heads/rust-') || startsWith(github.ref, 'refs/heads/frente-'))
         working-directory: .
         shell: powershell
         # Comuns.cs is only compiled here: a new common case does not need a change in src.
