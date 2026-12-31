@@ -11140,7 +11140,7 @@ do tempo segurando o jogo	of the time holding the game back
 FPS preso em {0} do tempo	FPS capped {0} of the time
 Quedas graves	Serious crashes
 do tempo quase cheia	of the time almost full
-{0} h medidas em {1} partidas	{0} h measured in {1} matches
+{0} h medidas em {1} partidas	{0} h measured in {1} sessions
 Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
 Memória RAM livre	Free RAM
 O que foi medido	What was measured
@@ -11154,7 +11154,7 @@ Alto: o processador segurou	Tall: held by the processor
 Alto: a placa segurou	Tall: held by the graphics card
 Alto: RAM quase cheia	Tall: RAM almost full
 Alto: FPS preso	Tall: FPS capped
-E mais 1 partida na conta	Plus 1 more match in the total
+E mais 1 partida na conta	And 1 more session counted
 E mais {0} partidas na conta	And {0} more sessions counted
 Minuto 	Minute 
 RAM quase cheia	RAM nearly full

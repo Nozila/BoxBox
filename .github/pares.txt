@@ -1,4 +1,4 @@
 # atual e nova
-advice:h=1700:x2 pt
-advice:pro:h=1700:x2 pt
-advice:light:h=1700:x2 pt
+advice:h=1140:x2 pt
+advice:pro:h=1140:x2 pt
+advice:light:h=1140:x2 pt
