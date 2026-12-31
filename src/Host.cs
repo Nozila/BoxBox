@@ -46,7 +46,7 @@ namespace BoxBox
         /// Where the window should go, asked by the menu near the clock. Reading it clears it.
         public int Heading { get { return view.ReadByte(27); } } // the same, without taking it: a look is not an arrival
         public int Page { get { int p = view.ReadByte(27); if (p != 0) view.Write(27, (byte)0); return p; } set { view.Write(27, (byte)value); } }
-        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "friends", "reels", "net", "cams", "trial", "cloak", "models" };
+        public static readonly string[] Pages = { "now", "games", "bench", "memory", "machine", "keys", "settings", "hud", "talk", "assist", "day", "areas", "tasks", "alerts", "free", "advice", "controls", "mind", "desk", "loads", "friends", "reels", "net", "cams", "trial", "cloak", "models", "player" };
         public bool Watching { get { return view.ReadByte(25) != 0; } set { view.Write(25, (byte)(value ? 1 : 0)); changed.Set(); } }
         public Stats Stats
         {
