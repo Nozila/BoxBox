@@ -22,8 +22,9 @@ namespace BoxBox
         /// True only when it can be read back afterwards: a yes from Windows is not proof.
         public static bool Set(int mode)
         {
-            if (mode < 0 || mode > 2) return false; if (Mode == mode) return true; if (Fixed(Plan) >= 0) { Guid b = Balanced; if (PowerSetActiveScheme(IntPtr.Zero, ref b) != 0) return false; }
-            try { if (PowerSetActiveOverlayScheme(Modes[mode]) != 0) return false; for (int i = 0; i < 6; i++) { if (Mode == mode) return true; System.Threading.Thread.Sleep(30); } return false; } catch (EntryPointNotFoundException) { return false; }
+            if (mode < 0 || mode > 2) return false; if (Mode == mode) return true; Guid was = Plan; if (Fixed(was) >= 0) { Guid b = Balanced; if (PowerSetActiveScheme(IntPtr.Zero, ref b) != 0) return false; if (mode == 1 && Fixed(Plan) < 0 && Mode == 1) return true; }
+            try { if (PowerSetActiveOverlayScheme(Modes[mode]) == 0) for (int i = 0; i < 6; i++) { if (Mode == mode) return true; System.Threading.Thread.Sleep(30); } } catch (EntryPointNotFoundException) { }
+            if (Fixed(was) >= 0) PowerSetActiveScheme(IntPtr.Zero, ref was); /* half of a change is worse than none */ return false;
         }
         public static bool Portable { get { Battery b; return !GetSystemPowerStatus(out b) || (b.Flag & 128) == 0; } }
     }
