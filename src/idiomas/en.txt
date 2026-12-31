@@ -10693,7 +10693,7 @@ Conversa, desempenho, controles e o seu dia, no iPhone e no Android.	Chat, perfo
 Ligue aqui. Na primeira vez, preparar o caminho leva uns 5 minutos, de graça.	Turn it on here. The first time, setting up the way takes about 5 minutes, for free.
 Aponte a câmera do celular para o código que aparece.	Point the phone camera at the code that appears.
 Toque em Entrar. Se quiser, ponha na tela de início, como um app.	Tap Enter. If you like, add it to the home screen, like an app.
-Como o Painel aparece no celular	How the Panel looks on the phone
+O Painel sendo usado no celular, com dados de exemplo	The Panel being used on the phone, with example data
 Só avisos e SMS	Alerts only and SMS
 Conversar por um app que você já usa	Chat through an app you already use
 Um app nos dois aparelhos	An app on both devices

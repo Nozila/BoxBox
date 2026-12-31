@@ -128,3 +128,16 @@ jobs:
           $ok = @(Get-Content .github\aceitos.txt -Encoding UTF8 | Where-Object { $_.Trim() -and $_[0] -ne '#' } | ForEach-Object { ($_ -split '\t')[0] }); $bad = 0
           foreach ($l in 'en', 'pt') { $env:BOXBOX_TESTE_IDIOMA = $l; foreach ($t in 'now:gta:pro:larguras:somenu', 'now:gta:cheio:larguras:somenu', 'now:new:larguras:somenu', 'now:larguras:somenu', 'now:falha:larguras:somenu') { $f = 'l.txt'; if (Test-Path $f) { Remove-Item $f }; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$t,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(200000)) { $p.Kill() }; "== $l $t"; if (-not (Test-Path $f)) { 'FALHA não mediu'; $bad++; continue }
             foreach ($x in Get-Content $f -Encoding UTF8) { if ($x -notmatch '^\d+ \| ') { $x; continue }; $why = $ok | Where-Object { $x -match $_ } | Select-Object -First 1; if ($why) { "aceito: $x" } else { "FALHA $x"; $bad++ } } } }; "$bad sem motivo escrito"; exit [Math]::Min($bad, 1)
+  filmar:
+    if: contains(github.event.head_commit.message, '[filmar]')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: O painel do celular sendo usado, com um computador inventado
+        run: node carteiro/filme-celular.mjs filmes fotos
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: filmes, path: "filmes/painel-*", retention-days: 3 }

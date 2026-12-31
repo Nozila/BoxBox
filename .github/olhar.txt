@@ -40,3 +40,8 @@ settings:links:lendo:h=2000 pt
 settings:links:falha:h=2000 pt
 settings:links:teams:h=2000 pt
 settings:links:agentes:phone:h=2000 pt
+settings:links:quadro=1:h=2000:x2 pt
+settings:links:quadro=5:h=2000 pt
+settings:links:quadro=16:h=2000 pt
+settings:links:light:quadro=16:h=2000 pt
+settings:links:teams:h=2000:x2 pt
