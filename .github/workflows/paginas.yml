@@ -7,6 +7,12 @@ on:
 permissions: { contents: read }
 concurrency: { group: paginas-novas, cancel-in-progress: true }
 jobs:
+  energia:
+    if: contains(github.event.head_commit.message, '[energia')
+    strategy: { fail-fast: false, matrix: { em: [windows-latest, windows-11-arm] } }
+    runs-on: ${{ matrix.em }}
+    timeout-minutes: 5
+    steps: [{ uses: actions/checkout@v7 }, { shell: powershell, run: .\tools\provas\energia.ps1 }]
   paginas:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[paginas')
     strategy: { fail-fast: false, matrix: { parte: [vazias, vazias2, vazias3, casa, conversa, overlay, ajustes] } }
