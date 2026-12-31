@@ -189,10 +189,10 @@ namespace BoxBox
         }
         static readonly Dictionary<IntPtr, int> dumb = new Dictionary<IntPtr, int>(); // windows that did not draw themselves in time, and when
         /// The window draws itself, and one that is stuck never finishes: it gets two seconds and a half, and is left alone for a while after that.
-        static Bitmap Shot(IntPtr h, int wide, int high)
+        internal static Bitmap Shot(IntPtr h, int wide, int high)
         {
             if (h == IntPtr.Zero || wide < 50 || high < 50) return null;
-            return Drawn(h, delegate { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; }, 2500);
+            return Shroud.Over(h, Point.Empty, delegate { return Drawn(h, delegate { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; }, 2500); });
         }
         static readonly HashSet<IntPtr> stuck = new HashSet<IntPtr>(); // still at it: asking again would leave one more thread, with one more picture, waiting for the same window
         internal static Bitmap Drawn(IntPtr h, Func<Bitmap> draw, int ms)
@@ -222,7 +222,7 @@ namespace BoxBox
         }
         internal Spot Focus() { return Try<Spot>(delegate { Begin(); IUIAutomationElement e = ui.GetFocusedElementBuildCache(ask); return e == null || e.CachedControlType != 50004 && e.CachedControlType != 50030 && e.CachedControlType != 50003 ? null : Read(e); }, 500); }
         internal bool Same(object a, object b) { IUIAutomationElement x = a as IUIAutomationElement, y = b as IUIAutomationElement; if (x == null || y == null) return false; object r = Try<object>(delegate { return ui.CompareElements(x, y) != 0 ? "sim" : null; }, 400); return r != null; }
-        internal string Value(object of) { IUIAutomationElement e = of as IUIAutomationElement; return e == null ? null : Try<string>(delegate { IUIAutomationValuePattern v = e.GetCurrentPattern(Value_) as IUIAutomationValuePattern; return v == null ? null : v.CurrentValue ?? ""; }, 500); }
+        internal string Value(object of) { IUIAutomationElement e = of as IUIAutomationElement; return e == null ? null : Try<string>(delegate { if (Shroud.Hides(e)) return null; IUIAutomationValuePattern v = e.GetCurrentPattern(Value_) as IUIAutomationValuePattern; return v == null ? null : v.CurrentValue ?? ""; }, 500); }
         internal bool Focused(object of) { IUIAutomationElement e = of as IUIAutomationElement; return e != null && Try<object>(delegate { return e.CurrentHasKeyboardFocus != 0 ? "sim" : null; }, 400) != null; }
         internal object AddressBar(IntPtr h) { return Try<object>(delegate { Begin(); IUIAutomationElementArray a = ui.ElementFromHandle(h).FindAllBuildCache(TreeScope.TreeScope_Descendants, ui.CreatePropertyCondition(Kind, 50004), ask); for (int i = 0; i < Math.Min(60, a.Length); i++) { IUIAutomationElement e = a.GetElement(i); if (Regex.IsMatch(Talk.Plain(e.CachedName ?? ""), @"\b(?:enderec\w*|address|url|location)\b")) return e; } return null; }, 2500); }
         static Spot Read(IUIAutomationElement e)
@@ -230,7 +230,7 @@ namespace BoxBox
             try
             {
                 Spot p = new Spot(); string kind; if (!kinds.TryGetValue(e.CachedControlType, out kind)) return null; p.Kind = kind; p.Thing = e; p.Name = e.CachedName ?? ""; if (p.Name == "") p.Name = e.CachedHelpText ?? ""; if (kind == "texto") { if (p.Name.Trim() == "") return null; } else p.Secret = e.CachedIsPassword != 0;
-                p.Off = e.CachedIsEnabled == 0; p.Away = e.CachedIsOffscreen != 0; tagRECT r = e.CachedBoundingRectangle; p.X = r.left; p.Y = r.top; p.W = r.right - r.left; p.H = r.bottom - r.top; if (kind == "texto") return p; IUIAutomationValuePattern v = p.Secret || kind == "botão" ? null : Way<IUIAutomationValuePattern>(e, Value_); if (kind == "link") { if (v != null) p.Url = v.CachedValue; v = null; } if (v != null) { if (kind == "página" && v.CachedIsReadOnly == 0) p.Kind = "campo"; if (p.Kind == "campo" || kind == "lista" || kind == "controle") p.Value = v.CachedValue; } if (p.Kind == "página") return null;
+                p.Off = e.CachedIsEnabled == 0; p.Away = e.CachedIsOffscreen != 0; tagRECT r = e.CachedBoundingRectangle; p.X = r.left; p.Y = r.top; p.W = r.right - r.left; p.H = r.bottom - r.top; if (Shroud.Count > 0 && Shroud.Hides(new Rectangle(p.X, p.Y, p.W, p.H), kind == "campo" || kind == "controle" ? (Func<string>)delegate { return Doorstep.Id(e); } : null)) { if (kind == "texto") return null; p.Secret = true; } if (kind == "texto") return p; IUIAutomationValuePattern v = p.Secret || kind == "botão" ? null : Way<IUIAutomationValuePattern>(e, Value_); if (kind == "link") { if (v != null) p.Url = v.CachedValue; v = null; } if (v != null) { if (kind == "página" && v.CachedIsReadOnly == 0) p.Kind = "campo"; if (p.Kind == "campo" || kind == "lista" || kind == "controle") p.Value = v.CachedValue; } if (p.Kind == "página") return null;
                 if (kind == "caixa" || kind == "botão") { IUIAutomationTogglePattern t = Way<IUIAutomationTogglePattern>(e, Toggle_); if (t != null) { p.Mark = t.CachedToggleState == ToggleState.ToggleState_On ? "marcada" : "desmarcada"; return p; } } IUIAutomationSelectionItemPattern s = Way<IUIAutomationSelectionItemPattern>(e, Select_); if (s != null && s.CachedIsSelected != 0) { p.Mark = "selecionado"; return p; } IUIAutomationExpandCollapsePattern x = Way<IUIAutomationExpandCollapsePattern>(e, Expand_); if (x != null && x.CachedExpandCollapseState == ExpandCollapseState.ExpandCollapseState_Expanded) p.Mark = "aberto"; return p;
             }
             catch (COMException) { return null; } catch (InvalidOperationException) { return null; } catch (ArgumentException) { return null; }
@@ -290,7 +290,8 @@ namespace BoxBox
         {
             Glide(k[0].X, k[0].Y); Thread.Sleep(slow ? 80 : 25); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); if (!Send(new Input[] { down })) return false; try { Thread.Sleep(slow ? 90 : 30); foreach (Point p in k) { if (Halt()) break; Glide(p.X, p.Y); Thread.Sleep(slow ? 6 : 2); } if (!look && Halt()) Glide(k[0].X, k[0].Y); /* what was taken goes back */ Thread.Sleep(look ? 25 : 160); } finally { Free(new Input[] { up }); } Thread.Sleep(20); return true;
         }
-        static Bitmap Grab(Rectangle r) { Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); try { using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); return b; } catch (System.ComponentModel.Win32Exception) { b.Dispose(); return null; } }
+        static Bitmap Grab(Rectangle r) { return Shroud.Over(IntPtr.Zero, r.Location, delegate { return Grab_(r); }); }
+        static Bitmap Grab_(Rectangle r) { Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); try { using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); return b; } catch (System.ComponentModel.Win32Exception) { b.Dispose(); return null; } }
         [DllImport("user32")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint how);
         /// The windows of the agent itself, like its bar and the light around the screen, do not show up in the picture.
         static Bitmap Clean_(Rectangle r)
@@ -449,7 +450,7 @@ namespace BoxBox
         {
             if (was == null || now == null) return false; Func<string, string> flat = delegate(string s) { return Regex.Replace(s, @"\r\n?|\n", "\n"); }; was = flat(was); now = flat(now); text = flat(text); if (text.Length < 4 || now.Length != was.Length + text.Length || now.Contains(text)) return false; int at = 0; while (at < was.Length && was[at] == now[at]) at++; int bad = 0; for (int i = 0; i < text.Length && at + i < now.Length; i++) if (char.ToLowerInvariant(now[at + i]) != char.ToLowerInvariant(text[i])) bad++; return bad * 5 > text.Length;
         }
-        string Focused() { return Try<string>(delegate { Begin(); IUIAutomationElement f = ui.GetFocusedElement(); if (f == null || f.CurrentIsPassword != 0) return null; IUIAutomationValuePattern v = f.GetCurrentPattern(Value_) as IUIAutomationValuePattern; return v == null ? null : v.CurrentValue ?? ""; }, 700); }
+        string Focused() { return Try<string>(delegate { Begin(); IUIAutomationElement f = ui.GetFocusedElement(); if (f == null || f.CurrentIsPassword != 0 || Shroud.Hides(f)) return null; IUIAutomationValuePattern v = f.GetCurrentPattern(Value_) as IUIAutomationValuePattern; return v == null ? null : v.CurrentValue ?? ""; }, 700); }
         /// The field with the keyboard, when it is one of the old kinds of Windows: they take the whole text at once, exactly as it is.
         static IntPtr Classic(IntPtr window)
         {

@@ -2,7 +2,7 @@ name: cofre
 on:
   push:
     branches: [idiomas, frente-cofre-contas]
-    paths: ['nucleo/cofre/**', 'nucleo/sistema/**', 'nucleo/Cargo.*', '.github/workflows/cofre.yml']
+    paths: ['nucleo/cofre/**', 'nucleo/sistema/**', 'nucleo/Cargo.*', 'src/Locker.cs', 'src/Doorstep.cs', 'src/TestsLocker.cs', '.github/workflows/cofre.yml']
 permissions: { contents: read }
 concurrency: { group: 'cofre-${{ github.ref }}', cancel-in-progress: true }
 jobs:
@@ -20,6 +20,11 @@ jobs:
       - name: A área de transferência de verdade
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: cargo test --locked -p boxbox-sistema --lib -- --ignored --nocapture the_real_clipboard
+      - name: O Box Box, para falar com o cofre
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: powershell
+        working-directory: .
+        run: .\build.ps1
       # Only here: the machine is thrown away afterwards. Nothing of this is ever done in the computer of somebody.
       - name: O cofre como o Windows, e um programa comum tentando ler
         if: ${{ !cancelled() && runner.os == 'Windows' }}

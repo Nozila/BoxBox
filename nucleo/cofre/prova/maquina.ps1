@@ -29,6 +29,13 @@ function As-Person($file, $say) {
 }
 As-Person "$safe\prova-do-cofre.exe" 'guardar'
 As-Person "$loose\prova-do-cofre.exe" 'recusado'
+
+# The side of Box Box itself, in the folder that is protected, and a real browser with pages of this machine.
+if (Test-Path ..\BoxBox.exe) {
+  Copy-Item ..\BoxBox.exe $safe; New-SelfSignedCertificate -DnsName '*.example.com', 'example.org' -FriendlyName 'boxbox-prova' -CertStoreLocation Cert:\CurrentUser\My | Out-Null
+  $told = Join-Path (Get-Location) 'ligado.txt'; $k = Start-Process "$safe\BoxBox.exe" -ArgumentList '--test', "`"$told`"", '23' -PassThru; $null = $k.Handle
+  if (-not $k.WaitForExit(420000)) { $k.Kill(); Say 'o lado do Box Box terminou a tempo' $false } elseif (Test-Path $told) { Get-Content $told -Encoding UTF8; if ($k.ExitCode) { $script:bad++ } } else { Say "o lado do Box Box escreveu o que viu ($($k.ExitCode))" $false }
+} else { Say 'BoxBox.exe foi compilado' $false }
 @'
 param([int]$id, [string]$room)
 function Say($what, $ok) { $(if ($ok) { 'ok    ' } else { 'FALHA ' }) + $what }
