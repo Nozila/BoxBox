@@ -4,28 +4,39 @@ settings:areas:h=1500:x2 pt
 settings:areas:light:h=1500 pt
 settings:areas:w=900:h=1700 pt
 settings:areas:a=agent+games:h=1500 pt
-settings:areas:jeito-areas=a
-settings:areas:jeito-areas=b
-settings:areas:jeito-areas=a:h=1500:x2
-settings:areas:jeito-areas=b:h=1500:x2
-settings:areas:jeito-areas=a:light:h=1500:x2 pt
-settings:areas:jeito-areas=b:light:h=1500:x2 pt
-settings:areas:jeito-areas=a:w=900:h=1900 pt
-settings:areas:jeito-areas=b:w=900:h=1900 pt
-settings:areas:jeito-areas=a:w=1920:h=1040 pt
-settings:areas:jeito-areas=b:w=1920:h=1040 pt
-settings:areas:jeito-areas=a:a=agent+games:h=1500 pt
-settings:areas:jeito-areas=b:a=agent+games:h=1500 pt
-settings:areas:jeito-areas=a:a=day:h=1500 pt
-settings:areas:jeito-areas=b:a=day:h=1500 pt
-settings:areas:jeito-areas=b:light:a=pc+keys:h=1500 pt
-settings:areas:jeito-areas=a:vazio:h=1500 pt
-settings:areas:jeito-areas=b:vazio:h=1500 pt
-settings:areas:jeito-areas=a:lendo:h=1500 pt
-settings:areas:jeito-areas=b:lendo:h=1500 pt
-settings:areas:jeito-areas=a:falha:h=1500 pt
-settings:areas:jeito-areas=b:falha:h=1500 pt
-settings:links:h=2000:x2 pt
-settings:links:light:h=2000 pt
+settings:areas:jeito-areas=a:capas
+settings:areas:jeito-areas=b:capas
+settings:areas:jeito-areas=a:capas:h=1500:x2
+settings:areas:jeito-areas=b:capas:h=1500:x2
+settings:areas:jeito-areas=a:capas:light:h=1500:x2 pt
+settings:areas:jeito-areas=b:capas:light:h=1500:x2 pt
+settings:areas:jeito-areas=a:capas:w=900:h=1900 pt
+settings:areas:jeito-areas=b:capas:w=900:h=1900 pt
+settings:areas:jeito-areas=a:capas:w=1920:h=1040 pt
+settings:areas:jeito-areas=b:capas:w=1920:h=1040 pt
+settings:areas:jeito-areas=a:capas:a=agent+games:h=1500 pt
+settings:areas:jeito-areas=b:capas:a=agent+games:h=1500 pt
+settings:areas:jeito-areas=a:capas:a=day:h=1500 pt
+settings:areas:jeito-areas=b:capas:a=day:h=1500 pt
+settings:areas:jeito-areas=b:capas:light:a=pc+keys:h=1500 pt
+settings:areas:jeito-areas=a:capas:vazio:h=1500 pt
+settings:areas:jeito-areas=b:capas:vazio:h=1500 pt
+settings:areas:jeito-areas=a:capas:lendo:h=1500 pt
+settings:areas:jeito-areas=b:capas:lendo:h=1500 pt
+settings:areas:jeito-areas=a:capas:falha:h=1500 pt
+settings:areas:jeito-areas=b:capas:falha:h=1500 pt
+settings:links
+settings:links:h=2000:x2
+settings:links:light:h=2000:x2 pt
 settings:links:w=900:h=2400 pt
-settings:links:phone:h=2000:x2 pt
+settings:links:w=1920:h=1040 pt
+settings:links:phone:h=2000:x2
+settings:links:phone:light:h=2000 pt
+settings:links:phone:w=900:h=2400 pt
+settings:links:plugs:h=2000 pt
+settings:links:open:h=4200 pt
+settings:links:vazio:h=2000 pt
+settings:links:lendo:h=2000 pt
+settings:links:falha:h=2000 pt
+settings:links:teams:h=2000 pt
+settings:links:agentes:phone:h=2000 pt

@@ -11157,5 +11157,19 @@ No menu: 	In the menu:
 Fora do menu: 	Out of the menu: 
 Ainda sem resposta	No answer yet
 Os números do jogo aparecem aqui.	The numbers of the game show here.
-Tudo ligado	All on
+O seu menu	Your menu
 Desligue na cena o que você não usa. Sai daqui, sai do menu e para de rodar. O que já foi guardado fica e volta ao ligar.	Turn off in the scene what you do not use. It leaves here, leaves the menu and stops running. What was kept stays and comes back when you turn it on.
+1 celular	1 phone
+ celulares	 phones
+Só avisos	Alerts only
+Conversas e avisos	Conversations and alerts
+Conversas e avisos com 	Conversations and alerts with 
+Mensagens do seu celular	Messages of your phone
+Ler e responder com o seu sim	Reads, and answers with your yes
+Luzes e aparelhos da casa	Lights and devices of the house
+Música	Music
+Ferramentas para o Agente	Tools for the Agent
+ferramenta para o Agente	tool for the Agent
+ferramentas para o Agente	tools for the Agent
+Ligados agora	Connected now
+Nada ainda. O celular é o melhor começo, e está aqui embaixo.	Nothing yet. The phone is the best start, and it is right below.
