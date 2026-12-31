@@ -1,0 +1,21 @@
+name: Desenho do cofre
+# Só fotografa docs/desenhos/cofre/contas.html, para escolher o desenho. O programa não muda.
+on:
+  push: { branches: [cofre-desenho] }
+permissions: { contents: read }
+jobs:
+  fotos:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - shell: powershell
+        run: |
+          $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; New-Item fotos -ItemType Directory | Out-Null; $page = 'file:///' + ("$pwd\docs\desenhos\cofre\contas.html" -replace '\\', '/')
+          foreach ($s in 'preencher', 'preencher-lendo', 'preencher-digitando', 'preencher-pronto', 'preencher-diferente', 'preencher-falha', 'adicionar', 'vazio') {
+            foreach ($v in @('', 1320, 800, ''), @('-claro', 1320, 800, '&light=1'), @('-900', 900, 620, ''), @('-1920', 1920, 1080, '')) {
+              $p = Start-Process $edge -PassThru -ArgumentList '--headless=new', '--disable-gpu', '--no-first-run', "--user-data-dir=$pwd\perfil", '--hide-scrollbars', '--force-device-scale-factor=2', "--window-size=$($v[1]),$($v[2])", "--screenshot=$pwd\fotos\$s$($v[0]).png", "$page`?s=$s$($v[3])"; $null = $p.Handle; if (-not $p.WaitForExit(60000)) { $p.Kill(); "demorou $s$($v[0])" }
+            }
+          }
+          Start-Sleep 3; (Get-ChildItem fotos).Count
+      - uses: actions/upload-artifact@v7
+        with: { name: fotos, path: fotos, retention-days: 3 }
