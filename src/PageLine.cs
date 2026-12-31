@@ -91,7 +91,7 @@ namespace BoxBox
                 {
                     lineFor_ = now; line_.Children.Clear(); lineCells_.Clear(); foreach (string[] p in l) { LineCell_ x = LineCell(p[0], p[1]); lineCells_.Add(x); line_.Children.Add(x.Face); }
                 }
-                lineTab_ = tab; int step = 0; double wide; do { foreach (LineCell_ x in lineCells_) LineSay_(x, step); line_.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); wide = line_.DesiredSize.Width; } while (wide + 2 * LinePad_ > window - 32 && ++step < 4);
+                lineTab_ = tab; int step = 0; double wide; do { foreach (LineCell_ x in lineCells_) LineSay_(x, step); Stale_(line_); line_.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); wide = line_.DesiredSize.Width; } while (wide + 2 * LinePad_ > window - 32 && ++step < 4);
                 StackPanel nav = Get<StackPanel>("Nav"); nav.UpdateLayout(); double bar = Shut_wide, left = (window - bar) / 2, neck = window / 2; Button word = ways_.Find(delegate(Button b) { return (string)b.Tag == tab; }); if (word != null && word.ActualWidth > 0) neck = left + 7 + word.TransformToAncestor(nav).Transform(new Point()).X + word.ActualWidth / 2;
                 double whole = wide + 2 * LinePad_, from = Math.Round(LineFrom_(window, left, bar, whole, neck)), at = LinePad_, span = 0; List<double> seams = new List<double>(); double x_ = LinePad_; foreach (LineCell_ x in lineCells_) { double w = x.Face.DesiredSize.Width; if (x.Id == PageHere_) { at = x_; span = w; } if (x_ > LinePad_) seams.Add(x_); x_ += w; }
                 bool moves = Moves && was && Window.IsVisible; lineArt_.Seams = seams; Act_(LineArt_.FromProperty, from, moves); Act_(LineArt_.WideProperty, whole, moves); Act_(LineArt_.NeckProperty, neck, moves); Act_(LineArt_.AtProperty, at, moves); Act_(LineArt_.SpanProperty, span, moves); lineArt_.InvalidateVisual(); ((TranslateTransform)line_.RenderTransform).X = from + LinePad_;
@@ -99,6 +99,8 @@ namespace BoxBox
             }
             finally { lineBusy_ = false; }
         }
+        /// What changed inside does not reach the one outside until the next layout: measured before that, it would answer with the width of before.
+        static void Stale_(DependencyObject o) { UIElement u = o as UIElement; if (u != null) u.InvalidateMeasure(); for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) Stale_(VisualTreeHelper.GetChild(o, i)); }
         static double LinePad_ { get { return LineDraft_ == "b" ? 0 : 3; } }
         /// Under the word it belongs to, without leaving the width of the menu; a line wider than the menu stays in the middle of the window.
         internal static double LineFrom_(double window, double left, double bar, double whole, double neck) { return whole >= bar ? (window - whole) / 2 : Math.Max(left, Math.Min(left + bar - whole, neck - whole / 2)); }
