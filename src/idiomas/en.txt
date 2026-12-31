@@ -1985,7 +1985,6 @@ Média 41, 1% mais lentos 27. Salvo no Box Box.	Average 41, 1% low 27. Saved in 
 Média da partida	Session average
 Média de 	Average of 
 Média de FPS	Average FPS
-Média jogando	Average while playing
 Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro.	Average, 1% and 0.1% low, stutters and the time of each frame.
 Médio	Medium
 Músicas	Music
@@ -2040,7 +2039,6 @@ Nenhum por enquanto.	None for now.
 Nenhum programa pesado aberto.	No heavy programs open.
 Nenhum registro do Windows separa isso do driver. Se continuar caindo com outro driver e no modo estabilidade, sobra o hardware.	No Windows log separates this from the driver. If it keeps crashing with another driver and in stability mode, that leaves the hardware.
 Nenhuma	None
-Nenhuma medida pede ajuste	No measurement calls for tuning
 Nenhuma meta ainda. Diga, por exemplo: meta: comparar três monitores de até 1.500 reais.	No goals yet. Say, for example: goal: compare three monitors up to 1,500.
 Nenhuma partida ainda	No sessions yet
 Nenhuma partida gravada	No sessions recorded
@@ -3043,7 +3041,6 @@ Temperatura do processador	Processor temperature
 Temperatura máxima	Maximum temperature
 Temperatura não informada	Temperature not reported
 Temperatura, clock, consumo e uso do processador e da placa.	Temperature, clock, power and usage of the processor and the card.
-Temperatura, memória e limites estão dentro do esperado. Se algo mudar, aparece aqui.	Temperature, memory and limits are as expected. If anything changes, it shows up here.
 Temperaturas, energia, ventoinhas e quedas	Temperatures, power, fans and crashes
 Tempestade	Storm
 Tempo de cada quadro	Time of each frame
@@ -7110,10 +7107,6 @@ Um disco pede atenção	One disk needs attention
  discos pedem atenção	 disks need attention
 Disco saudável	Healthy disk
  discos saudáveis	 healthy disks
-Depois dela	After that one
-Depois dela, nesta ordem	After that one, in this order
-Quem segura os seus jogos	What holds your games back
-Do tempo jogando	Of the time playing
 Medido em	Measured over
 Tudo o que o próprio Box Box consegue ajustar.	Everything Box Box itself can adjust.
 Existe, mas quem muda é a BIOS ou o programa do fabricante.	It exists, but the BIOS or the maker's program changes it.
@@ -8213,7 +8206,6 @@ consultas hoje	queries today
 Consultas em 30 dias	Queries in 30 days
 Nenhuma consulta ainda	No queries yet
 Depois da primeira, aqui aparece quanto foi por dia e por modelo. O limite abaixo já vale.	After the first one, this shows how many there were per day and per model. The limit below already applies.
-medido de {0} de jogo	measured out of {0} of play
 Jogue com o Box Box aberto. Com esse tempo eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso.	Play with Box Box open. With that much time I'll know what holds your games back, the graphics card or the processor, and recommend from there.
 Ver no Windows	See in Windows
 Não consegui ler o volume, o Wi-Fi nem o Bluetooth. No Windows eles continuam mudando.	I couldn't read volume, Wi-Fi or Bluetooth. They can still be changed in Windows.
@@ -11191,3 +11183,42 @@ Foto|*.jpg	Photo|*.jpg
 Salvando a cópia…	Saving the copy…
 Cópia salva. Ela abre em qualquer programa, então guarde bem.	Copy saved. It opens in any program, so keep it safe.
 Um pedaço deste vídeo não abre.	A piece of this video does not open.
+de 60 minutos de jogo medidos	of 60 minutes of play measured
+Falta tempo de jogo para recomendar	More play time is needed before recommending
+O que já dá para conferir hoje	What can be checked today
+Um jogo para começar a contar	A game to start the count
+Nada a mudar aqui	Nothing to change here
+A medida abaixo não pede ajuste. Se ela mudar, o conselho aparece aqui.	The reading below asks for no change. If it moves, the advice shows up here.
+do tempo segurando o jogo	of the time holding the game back
+FPS preso em {0} do tempo	FPS capped {0} of the time
+Quedas graves	Serious crashes
+do tempo quase cheia	of the time almost full
+{0} h medidas em {1} partidas	{0} h measured in {1} sessions
+Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
+Memória RAM livre	Free RAM
+O que foi medido	What was measured
+Por quê	Why
+Nenhuma queda grave nos últimos 30 dias.	No serious crash in the last 30 days.
+Tela azul, driver da placa e falhas de peça, dia a dia.	Blue screens, graphics driver and hardware faults, day by day.
+O gráfico aparece depois da primeira partida medida.	The graph shows up after the first measured session.
+Quem segurou cada minuto	What held each minute back
+Alto: a 82 °C ou mais	Tall: at 82 °C or more
+Alto: o processador segurou	Tall: held by the processor
+Alto: a placa segurou	Tall: held by the graphics card
+Alto: RAM quase cheia	Tall: RAM almost full
+Alto: FPS preso	Tall: FPS capped
+E mais 1 partida na conta	And 1 more session counted
+E mais {0} partidas na conta	And {0} more sessions counted
+Minuto 	Minute 
+RAM quase cheia	RAM nearly full
+Não chegou ao limite nesta partida.	It did not reach the limit in this session.
+{0} de {1} a 82 °C ou mais.	{0} of {1} at 82 °C or more.
+{0} de {1} quase sem memória livre.	{0} of {1} with almost no free memory.
+{0} de {1} com o FPS preso.	{0} of {1} with the FPS capped.
+O processador segurou {0} de {1}.	The processor held it back for {0} of {1}.
+A placa segurou {0} de {1}.	The graphics card held it back for {0} of {1}.
+Pouca RAM abaixo desta linha	Low RAM below this line
+Teto de {0} °C	Ceiling of {0} °C
+Comece pelo 1. Nada é mudado sem você.	Start with number 1. Nothing is changed without you.
+Nada é mudado sem você.	Nothing is changed without you.
+média de {0} °C	{0} °C on average
