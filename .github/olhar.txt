@@ -1,0 +1,6 @@
+desk:mouse:h=1100:x2 pt
+desk:mic:h=1100:x2 pt
+desk:mouse:light:h=1100:x2 pt
+desk:mouse:w=900:h=900:x2 pt
+desk:mic:w=1920:h=1080 en
+advice:h=1100:x2 pt
