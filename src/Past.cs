@@ -21,7 +21,7 @@ namespace BoxBox
         {
             if (lines.Count == 0) return true; string f = Path.Combine(folder, Name); using (Store.Held(f)) try
             {
-                int small; bool torn; string end = End(f, out small, out torn); JavaScriptSerializer j = Store.Js(); List<string> fresh = new List<string>(); foreach (Line l in lines) { string s = j.Serialize(l); if (end.IndexOf(s + "\n", StringComparison.Ordinal) < 0) fresh.Add(s); } if (fresh.Count == 0) return true;
+                int small; bool torn; HashSet<string> there = End(f, out small, out torn); JavaScriptSerializer j = Store.Js(); List<string> fresh = new List<string>(); foreach (Line l in lines) if (!there.Contains(Key(l))) fresh.Add(j.Serialize(l)); if (fresh.Count == 0) return true;
                 if (File.Exists(f) && new FileInfo(f).Length > Most) { List<string> all = Open(f, true); Store.Put(f, Lines(all.GetRange(all.Count / 2, all.Count - all.Count / 2)), false); torn = false; } else if (small >= Loose) { Store.Put(f, Lines(Open(f, true)), false); torn = false; } byte[] n = Lines(fresh); if (torn) { byte[] cut = new byte[n.Length + 1]; cut[0] = 10; Buffer.BlockCopy(n, 0, cut, 1, n.Length); n = cut; } /* the last time was cut in the middle: only that line is lost */
                 using (FileStream o = new FileStream(f, FileMode.Append, FileAccess.Write, FileShare.Read)) { long was = o.Length; try { o.Write(n, 0, n.Length); o.Flush(true); } catch (IOException) { o.SetLength(was); throw; } } return true; /* it is on the disk before it leaves the conversation */
             } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
@@ -34,11 +34,13 @@ namespace BoxBox
         }
         /// Every line, open. keep: the pieces that do not open here come too, closed, for who is going to write the file again.
         static List<string> Open(string f, bool keep) { List<string> l = new List<string>(); foreach (string s in File.ReadLines(f)) { string[] x = Crypt.Unrow(s); if (x != null) l.AddRange(x); else if (keep) l.Add(s); } return l; }
+        /// What makes two lines the same one. Never the text that .NET writes: the order of the properties in it changes while the program is open, when the memory is tidied up, and a line already there looked new and went twice.
+        internal static string Key(Line l) { return string.Join("\0", new string[] { l.Mine ? "1" : "0", l.Out ? "1" : "0", l.Text ?? "\u0001", l.Time ?? "\u0001", l.Topic ?? "\u0001", l.Steps ?? "\u0001", l.By ?? "\u0001", l.With == null ? "\u0001" : string.Join("\u0002", l.With.ToArray()) }); }
         /// The last piece of the file, enough to know what the last time left there. small: how many closed pieces are in it; torn: it does not end where a line ends.
-        static string End(string f, out int small, out bool torn)
+        static HashSet<string> End(string f, out int small, out bool torn)
         {
-            small = 0; torn = false; if (!File.Exists(f)) return ""; string tail; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { s.Seek(-Math.Min(s.Length, 262144), SeekOrigin.End); using (StreamReader r = new StreamReader(s, Encoding.UTF8)) tail = r.ReadToEnd(); }
-            torn = tail != "" && !tail.EndsWith("\n"); StringBuilder b = new StringBuilder(); foreach (string s in tail.Split('\n')) { if (Crypt.IsRow(s)) small++; string[] x = Crypt.Unrow(s.TrimEnd('\r')); if (x != null) foreach (string y in x) b.Append(y).Append('\n'); } return b.ToString();
+            small = 0; torn = false; HashSet<string> had = new HashSet<string>(); if (!File.Exists(f)) return had; string tail; using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) { s.Seek(-Math.Min(s.Length, 262144), SeekOrigin.End); using (StreamReader r = new StreamReader(s, Encoding.UTF8)) tail = r.ReadToEnd(); }
+            torn = tail != "" && !tail.EndsWith("\n"); JavaScriptSerializer j = Store.Js(); foreach (string s in tail.Split('\n')) { if (Crypt.IsRow(s)) small++; string[] x = Crypt.Unrow(s.TrimEnd('\r')); if (x != null) foreach (string y in x) { if (y.Length < 5) continue; try { Line l = j.Deserialize<Line>(y); if (l != null) had.Add(Key(l)); } catch (ArgumentException) { } catch (InvalidOperationException) { } } } return had;
         }
         static bool Closed(string f) { using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (StreamReader r = new StreamReader(s, Encoding.UTF8)) for (string x; (x = r.ReadLine()) != null; ) if (x.Length > 0 && !Crypt.IsRow(x)) return false; return true; }
         /// The file from when it was in plain words, or with lines that an older version added: all of it closed, compared before the old one goes. True when nothing is left to do.
