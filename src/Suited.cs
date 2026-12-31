@@ -18,6 +18,8 @@ namespace BoxBox
         internal static string Rest(Chassis c) { return Free(c) ? Lang.T("Descansando enquanto ele está na bateria.") : Lang.T("Descansando enquanto ele está no no-break."); }
         internal static string RestShort(Chassis c) { return Free(c) ? Lang.T("na bateria") : Lang.T("no no-break"); }
         internal static string TwoCards(Chassis c) { return Free(c) ? Lang.T("O Windows não deixa copiar esta tela por esta placa. Em notebooks com duas placas, escolha a placa econômica para o Box Box em Configurações do Windows, Tela, Elementos gráficos.") : Lang.T("O Windows não deixa copiar esta tela por esta placa. Com duas placas de vídeo, escolha para o Box Box, em Configurações do Windows, Tela, Elementos gráficos, a placa em que o monitor está ligado."); }
+        /// What may still be behind the falls of the card, when no driver explains them: only a case has cables from the power supply to the card.
+        internal static string Left(Chassis c) { return Free(c) ? Lang.T(". O que ainda pode ser: o driver da placa integrada, a BIOS, a energia ou a própria placa. Se já atualizou os dois primeiros, é hora da assistência.") : c.Kind == "mini" || c.Kind == "aio" ? Lang.T(". O que ainda pode ser: o driver da placa integrada, a BIOS, a fonte de energia ou a própria placa. Se já conferiu os três primeiros, é hora da assistência.") : Lang.T(". O que ainda pode ser: a BIOS, a fonte de energia, os cabos dela na placa ou a própria placa. Se já conferiu os três primeiros, é hora da assistência."); }
         /// Who has the fans, the battery and the lights of a computer that the program was not tested on.
         internal static string Others(Chassis c)
         {

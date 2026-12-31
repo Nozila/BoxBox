@@ -11626,3 +11626,4 @@ aberto	open
 abertos	open
 para pegar	to claim
 Páginas desta parte	Pages of this part
+. O que ainda pode ser: o driver da placa integrada, a BIOS, a fonte de energia ou a própria placa. Se já conferiu os três primeiros, é hora da assistência.	. What it can still be: the driver of the built-in graphics, the BIOS, the power supply or the card itself. If you already checked the first three, it is time for a repair shop.
