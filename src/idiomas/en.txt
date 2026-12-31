@@ -11180,3 +11180,23 @@ No-break em 	UPS at
 No no-break	On the UPS
 Faltou luz. Salve o jogo antes que ele acabe.	The power went out. Save the game before the UPS runs out.
 Salve e desligue antes que o no-break acabe.	Save and shut down before the UPS runs out.
+Sem luz pelo Box Box	No light through Box Box
+Luz do próprio teclado	The keyboard's own light
+Cor própria	Own color
+Sem fio	Wireless
+Em uso agora	In use now
+Ligado, sem uso agora	Connected, not in use now
+Digite nele ou toque aqui	Type on it or tap here
+Luz deste teclado	Light of this keyboard
+Este teclado não aceita luz pelo Box Box	This keyboard doesn't take light from Box Box
+Ele continua com a luz que tem. O formato do desenho você ajusta ao lado.	It keeps the light it has. You can set the shape of the drawing beside this.
+Ligue Mesma cor em tudo	Turn on Same color everywhere
+Só assim o Box Box manda na luz de aparelhos de fora.	Only then does Box Box control the light of external devices.
+Igual à mesa	Like the desk
+Do teclado	The keyboard's
+Segue o efeito	Follows the effect
+Uma cor só dele	A color of its own
+Não mexo nela	I leave it alone
+Só muda o desenho.	Only changes the drawing.
+Sem números	No numbers
+Compacto	Compact

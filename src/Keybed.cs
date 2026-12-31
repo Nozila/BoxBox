@@ -21,9 +21,9 @@ namespace BoxBox
         [DllImport("user32")] static extern uint GetRawInputDeviceList([Out] Near[] all, ref uint count, uint size);
         [DllImport("user32", CharSet = CharSet.Unicode)] static extern uint GetRawInputDeviceInfo(IntPtr device, uint what, byte[] data, ref uint size);
 
-        internal readonly List<Key> Keys = new List<Key>(); internal double Wide, Deep; internal string Shape; /* abnt, iso or ansi */ internal bool Numbers;
+        internal readonly List<Key> Keys = new List<Key>(); internal double Wide, Deep; internal string Shape; /* abnt, iso or ansi */ internal bool Numbers, Apart; /* a keyboard of its own, that is not in the body of a computer */
         const double Aisle = .2; /* between the letters and the numbers */
-        static readonly Dictionary<int, string> named = new Dictionary<int, string> { { 0x01, "Esc" }, { 0x0E, "←" }, { 0x0F, "Tab" }, { 0x3A, "Caps" }, { 0x1C, "Enter" }, { 0x2A, "Shift" }, { 0x36, "Shift" }, { 0x1D, "Ctrl" }, { 0x11D, "Ctrl" }, { -1, "Fn" }, { 0x15B, "Win" }, { 0x38, "Alt" }, { 0x138, "Alt" }, { 0x39, "" }, { 0x14B, "←" }, { 0x148, "↑" }, { 0x150, "↓" }, { 0x14D, "→" }, { 0x137, "Prt" }, { 0x152, "Ins" }, { 0x153, "Del" }, { 0x147, "Home" }, { 0x14F, "End" }, { 0x149, "PgUp" }, { 0x151, "PgDn" }, { 0x45, "Num" }, { 0x135, "/" }, { 0x37, "*" }, { 0x4A, "-" }, { 0x4E, "+" }, { 0x11C, "Enter" }, { 0x47, "7" }, { 0x48, "8" }, { 0x49, "9" }, { 0x4B, "4" }, { 0x4C, "5" }, { 0x4D, "6" }, { 0x4F, "1" }, { 0x50, "2" }, { 0x51, "3" }, { 0x52, "0" }, { 0x53, "," } };
+        static readonly Dictionary<int, string> named = new Dictionary<int, string> { { 0x01, "Esc" }, { 0x0E, "←" }, { 0x0F, "Tab" }, { 0x3A, "Caps" }, { 0x1C, "Enter" }, { 0x2A, "Shift" }, { 0x36, "Shift" }, { 0x1D, "Ctrl" }, { 0x11D, "Ctrl" }, { -1, "Fn" }, { 0x15B, "Win" }, { 0x38, "Alt" }, { 0x138, "Alt" }, { 0x39, "" }, { 0x14B, "←" }, { 0x148, "↑" }, { 0x150, "↓" }, { 0x14D, "→" }, { 0x137, "Prt" }, { 0x46, "Scr" }, { -2, "Pau" }, { 0x15D, "Menu" }, { 0x152, "Ins" }, { 0x153, "Del" }, { 0x147, "Home" }, { 0x14F, "End" }, { 0x149, "PgUp" }, { 0x151, "PgDn" }, { 0x45, "Num" }, { 0x135, "/" }, { 0x37, "*" }, { 0x4A, "-" }, { 0x4E, "+" }, { 0x11C, "Enter" }, { 0x47, "7" }, { 0x48, "8" }, { 0x49, "9" }, { 0x4B, "4" }, { 0x4C, "5" }, { 0x4D, "6" }, { 0x4F, "1" }, { 0x50, "2" }, { 0x51, "3" }, { 0x52, "0" }, { 0x53, "," } };
         /// For the pictures: the keyboard sold in Brazil, whatever the computer that takes them has.
         static readonly Dictionary<int, string> abnt = new Dictionary<int, string> { { 0x29, "'" }, { 0x0C, "-" }, { 0x0D, "=" }, { 0x1A, "´" }, { 0x1B, "[" }, { 0x27, "Ç" }, { 0x28, "~" }, { 0x2B, "]" }, { 0x33, "," }, { 0x34, "." }, { 0x35, ";" }, { 0x73, "/" }, { 0x56, "\\" } };
         const string Letters = "1234567890"; static readonly string[] plain = { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
@@ -54,6 +54,19 @@ namespace BoxBox
             row(4, 0, shape == "abnt" ? "2A:1.25 56 2C 2D 2E 2F 30 31 32 33 34 35 73 36:1.75" : shape == "iso" ? "2A:1.25 56 2C 2D 2E 2F 30 31 32 33 34 35 36:2.75" : "2A:2.25 2C 2D 2E 2F 30 31 32 33 34 35 36:2.75");
             row(5, 0, "1D:1.25 fn 15B 38:1.25 39:5.5 138 11D 14B 0 14D"); { double y = step + 4; put(0x148, 13, y, 1, .5); put(0x150, 13, y + .5, 1, .5); }
             if (numbers) { double x = 15 + Aisle; row(1, x, "45 135 37 4A"); row(2, x, "47 48 49"); row(3, x, "4B 4C 4D"); row(4, x, "4F 50 51"); row(5, x, "52:2 53"); put(0x4E, x + 3, step + 1, 1, 2); put(0x11C, x + 3, step + 3, 1, 2); }
+        }
+        /// A keyboard from outside. size: "" with everything, "tkl" without the numbers, "small" only the letters and the row of functions.
+        internal static Board_ Outer(string shape, string size, bool real) { return new Board_(shape, size ?? "", real, 0); }
+        Board_(string shape, string size, bool real, int none)
+        {
+            const double gap = .3, top = .92, step = 1.2; Apart = true; Shape = shape; Numbers = size == ""; double side = 15 + gap, block = side + 3 + gap; Wide = size == "small" ? 15 : size == "tkl" ? 18 + gap : block + 4; Deep = step + 5; IntPtr at = real ? GetKeyboardLayout(0) : IntPtr.Zero;
+            Action<int, double, double, double, double> put = delegate(int scan, double x, double y, double w, double d) { Add(scan, at, new Point[] { new Point(x, y), new Point(x + w, y), new Point(x + w, y + d), new Point(x, y + d) }, x + w / 2); };
+            Action<int, double, string> row = delegate(int line, double x, string keys) { double y = line == 0 ? 0 : step + line - 1; foreach (string k in keys.Split(' ')) { string[] p = k.Split(':'); double w = p.Length > 1 ? double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) : 1; int scan = p[0] == "pau" ? -2 : p[0] == "fn" ? -1 : Convert.ToInt32(p[0], 16); if (p[0] != "0") put(scan, x, y, w, line == 0 ? top : 1); x += w; } };
+            row(0, 0, "01 0 3B 3C 3D 3E 0:.5 3F 40 41 42 0:.5 43 44 57 58"); row(1, 0, "29 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E:2"); bool bent = shape != "ansi"; row(2, 0, "0F:1.5 10 11 12 13 14 15 16 17 18 19 1A 1B" + (bent ? "" : " 2B:1.5")); row(3, 0, "3A:1.75 1E 1F 20 21 22 23 24 25 26 27 28" + (bent ? " 2B" : " 1C:2.25"));
+            if (bent) { double y = step + 1; Add(0x1C, at, new Point[] { new Point(13.5, y), new Point(15, y), new Point(15, y + 2), new Point(13.75, y + 2), new Point(13.75, y + 1), new Point(13.5, y + 1) }, 14.3); }
+            row(4, 0, shape == "abnt" ? "2A:1.25 56 2C 2D 2E 2F 30 31 32 33 34 35 73 36:1.75" : shape == "iso" ? "2A:1.25 56 2C 2D 2E 2F 30 31 32 33 34 35 36:2.75" : "2A:2.25 2C 2D 2E 2F 30 31 32 33 34 35 36:2.75"); row(5, 0, "1D:1.25 15B:1.25 38:1.25 39:6.25 138:1.25 fn:1.25 15D:1.25 11D:1.25"); if (size == "small") return;
+            row(0, side, "137 46 pau"); row(1, side, "152 147 149"); row(2, side, "153 14F 151"); row(4, side, "0 148"); row(5, side, "14B 150 14D"); if (size == "tkl") return;
+            row(1, block, "45 135 37 4A"); row(2, block, "47 48 49"); row(3, block, "4B 4C 4D"); row(4, block, "4F 50 51"); row(5, block, "52:2 53"); put(0x4E, block + 3, step + 1, 1, 2); put(0x11C, block + 3, step + 3, 1, 2);
         }
         void Add(int scan, IntPtr at, Point[] foot, double mid) { string s; bool word = named.TryGetValue(scan, out s); if (!word && scan >= 0x3B && scan <= 0x44) { s = "F" + (scan - 0x3A); word = true; } if (scan == 0x57 || scan == 0x58) { s = "F" + (scan - 0x57 + 11); word = true; } if (!word) s = At(scan, at); Keys.Add(new Key { Scan = scan, Say = s ?? "", Foot = foot, Mid = mid, Word = word && s.Length > 1 }); }
         static string At(int scan, IntPtr layout)
@@ -100,12 +113,12 @@ namespace BoxBox
         }
         sealed class Cap { public Board_.Key Of; public DrawingVisual See = new DrawingVisual(); public int In; public double Sunk, To; }
 
-        const double Tilt = 41 * Math.PI / 180, Far = 30, High = .46, Thick = .75, Rim = .38, Lip = .5; /* in keys: how high a key stands, how thick the body is, and how much of it is seen around */
+        const double Tilt = 41 * Math.PI / 180, Far = 30, Rim = .38; double High { get { return board.Apart ? .62 : .46; } } double Thick { get { return board.Apart ? 1.15 : .75; } } double Lip { get { return board.Apart ? .38 : .5; } } /* in keys: how high a key stands, how thick the body is, and how much of it is seen around */
         internal static Func<Color[]> Lights; internal static Func<bool> On; /// Where the colours of this moment come from, and whether the light is on.
         internal static readonly HashSet<int> SampleDown = new HashSet<int>(); /// Only for the pictures: keys that are held down.
         readonly VisualCollection all; readonly DrawingVisual under = new DrawingVisual(); readonly Zone[] zones = { new Zone(), new Zone(), new Zone() }; readonly List<Cap> caps = new List<Cap>(); readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Render); Window over; Board_ board; double k, left, top, built; Typeface face; readonly bool sample; bool moving;
 
-        internal static bool Sampled; public Keybed() : this(Sampled ? Board_.Sample : Board_.Here, Sampled) { }
+        internal Func<Color[]> Own; internal bool Deaf; /* its own colours, and not the ones of the desk; and another keyboard is the one being used */ internal static bool Sampled; public Keybed() : this(Sampled ? Board_.Sample : Board_.Here, Sampled) { }
         internal Keybed(Board_ b, bool still)
         {
             board = b; sample = still; all = new VisualCollection(this); all.Add(under); List<Board_.Key> l = new List<Board_.Key>(b.Keys); double mid = b.Wide / 2; /* what is behind first, and in each row from the ends to the middle: the tops lean out over what is beside them */ l.Sort(delegate(Board_.Key x, Board_.Key y) { int c = Math.Round(x.Foot[0].Y, 2).CompareTo(Math.Round(y.Foot[0].Y, 2)); return c != 0 ? c : Math.Abs(y.Mid - mid).CompareTo(Math.Abs(x.Mid - mid)); });
@@ -119,15 +132,15 @@ namespace BoxBox
         /// How far down a key is, from 0 to 1; only the tests ask.
         internal double SunkAt(int scan) { foreach (Cap c in caps) if (c.Of.Scan == scan) return c.Sunk; return -1; }
         internal bool Runs { get { return timer.IsEnabled; } }
-        internal void Wake() { foreach (Cap c in caps) { double to = Pressed.Down.Contains(c.Of.Scan) ? 1 : 0; if (to != c.To) { c.To = to; moving = true; } } if (moving) Beat(); }
+        internal void Wake() { if (Deaf) return; foreach (Cap c in caps) { double to = Pressed.Down.Contains(c.Of.Scan) ? 1 : 0; if (to != c.To) { c.To = to; moving = true; } } if (moving) Beat(); }
         /// Goes down at once and comes back a little slower, as a key does.
         void Beat() { Tint(); if (!moving) return; moving = false; bool jump = !SystemParameters.ClientAreaAnimation; foreach (Cap c in caps) { if (c.Sunk == c.To) continue; c.Sunk = jump ? c.To : c.To > c.Sunk ? Math.Min(1, c.Sunk + .5) : Math.Max(0, c.Sunk - .28); moving |= c.Sunk != c.To; Draw(c); } }
-        internal void Tint() { Color[] now = Lights == null ? null : Lights(); bool on = On == null || On(); for (int i = 0; i < 3; i++) zones[i].Lit(now == null || now.Length == 0 ? Colors.Gray : now[Math.Min(i, now.Length - 1)], on && now != null); }
+        internal void Tint() { Color[] now = Own != null ? Own() : Lights == null ? null : Lights(); bool on = On == null || On(); for (int i = 0; i < 3; i++) zones[i].Lit(now == null || now.Length == 0 ? Colors.Gray : now[Math.Min(i, now.Length - 1)], on && now != null); }
 
         // ---- the point of view
         Point See(double x, double y, double z) { double u = y - board.Deep / 2, down = u * Math.Cos(Tilt) - z * Math.Sin(Tilt), near = u * Math.Sin(Tilt) + z * Math.Cos(Tilt), s = Far / (Far - near); return new Point(left + (x - board.Wide / 2) * s * k, top + down * s * k); }
         Rect Edge() { k = 1; left = top = 0; Rect r = Rect.Empty; foreach (double x in new double[] { -Rim, board.Wide + Rim }) foreach (double y in new double[] { -Rim, board.Deep + Lip }) foreach (double z in new double[] { -Thick, High }) r.Union(See(x, y, z)); return r; }
-        const double Beside = .7, Above = .12, Below = .95; /* room for the light around it, in keys */
+        const double Beside = .7, Below = .95; double Above { get { return board.Apart ? .85 : .12; } } /* room for the light around it, in keys */
         /// As tall as the width asks for.
         internal double Tall(double wide) { double was = k, l = left, t = top; Rect r = Edge(); k = was; left = l; top = t; return wide / (r.Width + 2 * Beside) * (r.Height + Above + Below); }
         /// And as wide as the height lets it be.
@@ -166,11 +179,13 @@ namespace BoxBox
             using (DrawingContext d = under.RenderOpen())
             {
                 double wide = board.Wide, at = board.Deep + .75; for (int i = 0; i < 3; i++) { Point c = See(wide * (i + .5) / 3, at, -.8); d.DrawEllipse(zones[i].Halo, null, c, 5.4 * k, 1.75 * k); }
-                Point[] body = Flat(-Rim, -Rim, wide + 2 * Rim, board.Deep + Rim + Lip), foot = Seen(body, -Thick, .4), top_ = Seen(body, 0, .4); Geometry[] s = Sides(foot, top_); d.DrawGeometry(shellSide, null, s[1]); d.DrawGeometry(shellFront, null, s[0]); d.DrawGeometry(shellTop, shellLine, Whole(top_));
+                Point[] body = Flat(-Rim, -Rim, wide + 2 * Rim, board.Deep + Rim + Lip), foot = Seen(body, -Thick, .4), top_ = Seen(body, 0, .4); Geometry[] s = Sides(foot, top_); if (board.Apart) Cable(d); d.DrawGeometry(shellSide, null, s[1]); d.DrawGeometry(shellFront, null, s[0]); d.DrawGeometry(shellTop, shellLine, Whole(top_));
                 /* the light that gets out from under each key, weaker as it goes away from it */ foreach (Cap c in caps) for (int i = 0; i < 3; i++) { d.PushOpacity(i == 0 ? .28 : i == 1 ? .5 : .75); d.DrawGeometry(zones[c.In].Bleed, null, Whole(Seen(Inset(c.Of.Foot, i * .038 - .045, i * .038 - .045, i * .038 - .045), .01, .13))); d.Pop(); }
             }
             foreach (Cap c in caps) { if (sample) c.Sunk = c.To = SampleDown.Contains(c.Of.Scan) ? 1 : 0; /* the scene says it after the board was made */ Draw(c); } Tint();
         }
+        /// The cable that goes behind the desk: it is what says at once that this one is not part of a computer.
+        void Cable(DrawingContext d) { double x = board.Wide * .42; Point a = See(x, -Rim, -.5), b = See(x + .3, -Rim - 1.1, -.9); StreamGeometry g = new StreamGeometry(); using (StreamGeometryContext c = g.Open()) { c.BeginFigure(a, false, false); c.QuadraticBezierTo(new Point(a.X, (a.Y + b.Y) / 2), b, true, false); } g.Freeze(); Pen p = new Pen(shellFront, .3 * k); p.StartLineCap = p.EndLineCap = PenLineCap.Round; p.Freeze(); d.DrawGeometry(null, p, g); }
         void Draw(Cap c)
         {
             if (k <= 0) return; using (DrawingContext d = c.See.RenderOpen())

@@ -274,6 +274,7 @@ namespace BoxBox
         public int IdleMinutes { get; set; }    // 0 = never
         public bool Match { get; set; }         // other things with lights follow the keyboard; off until the person asks, because they may have their own colours
         public Dictionary<string, LampTaste> Lamps { get; set; } // which of them follow and how each one is corrected, by name
+        public Dictionary<string, string> Boards { get; set; } // the shape in which each keyboard from outside is drawn, by its model
         public MouseSetup Mouse { get; set; }   // what was chosen for the mouse; nothing is in force until the person turns it on
         public bool GameMode { get; set; }      // performance mode while a game is open
         public bool StartTs { get; set; }       // open the prepared ThrottleStop together with the game

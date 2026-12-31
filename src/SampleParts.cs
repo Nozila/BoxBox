@@ -12,6 +12,7 @@ namespace BoxBox
         bool manyHands_; /* four agents at once, to see their marks side by side */ bool covers_; /* invented covers, to see a game that has its own picture */ string sampleAt, sampleNote; bool sampleDoubts;
         void SampleParts(List<string> w)
         {
+            if (w.Contains("novo")) SamplePair_(w); if (w.Contains("corpos")) SampleBodies_();
             foreach (string x in w)
             {
                 if (x == "somenu") menuOnly_ = true; if (x == "day" && diary.Money.Count > 0) { Only(); diary.Money.Add(new Spend { Value = 812.4m, Title = Lang.T("Mercado"), Group = "Mercado", Time = "2026-11-14 10:00:00" }); } if (x.StartsWith("aba=")) netTab = x[4] - '0'; if (x == "foco=dia") sampleDay_ = true; else if (x.StartsWith("foco=")) focus_ = x.Substring(5); if (x.StartsWith("hub=")) hubSample_ = x.Substring(4); if (x == "capa") covers_ = true; if (x == "capas") drawn_ = true; jacketArt.Clear(); coverAsked.Clear(); if (x == "agentes") manyHands_ = true; if (x.StartsWith("efeito=")) config.Effect = x.Substring(7); if (x.StartsWith("tom=")) config.Warmth = x[4] - '0'; if (x.StartsWith("aperta=")) foreach (string k in x.Substring(7).Split('+')) Keybed.SampleDown.Add(int.Parse(k)); if (x.StartsWith("perto=")) sampleNear_ = x.Substring(6); if (x == "casa") /* what a computer in real use shows: a big library, no match open, the card at rest, a long notice and only one game to update */
