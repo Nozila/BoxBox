@@ -62,6 +62,11 @@ def all_(p): return parts(p).min(0)*.85
 CORE,SHELL,LEFT,RIGHT,FWD,BACK,DECK_,FRAME,WHEEL,CAPS,COLLAR_=range(11)
 def bar(p,i): # the five marks of the sensitivity, leaning to the middle
     x,y=p[:,0],p[:,1]; k=i-2; return np.maximum(np.abs(x-k*(.175+.045*(y-.05)))-.045,np.abs(y-.06)-.30+.05*abs(k))
+MY,MR=-2.55,1.02 # where the brand is on the palm, and its size
+def brand(p): # the two bands of the tyre and the two boxes, read by whoever holds the mouse
+    x,y=p[:,0],p[:,1]-MY; q=np.hypot(x,y); band=np.maximum(np.abs(q-MR)-.105,(np.abs(np.arctan2(y,np.abs(x)))-.92)*MR)
+    u,v=np.abs(np.abs(x)-.315)-.115,np.abs(y)-.135; box=np.abs(np.hypot(np.maximum(u,0),np.maximum(v,0))+np.minimum(np.maximum(u,v),0)-.095)-.058
+    return np.minimum(band,box)
 def rows(y0,y1):
     x0,x1=only or (0,W); yy,xx=np.mgrid[y0:y1,x0:x1].astype(F); d=cam.rays(xx+.5,yy+.5).reshape(-1,3); m=len(d); o=np.broadcast_to(cam.eye,d.shape); hit,t=march(all_,o,d,30,50,190); out=np.zeros((m,4),F); glow=np.zeros(m,F); step=np.zeros((m,5),F); ids=np.zeros(m,np.uint8)
     k=np.where(hit)[0]
@@ -69,10 +74,10 @@ def rows(y0,y1):
         p=o[k]+d[k]*t[k][:,None]; w=parts(p).argmin(0); n=grad(all_,p); x,y,z=p[:,0],p[:,1],p[:,2]; a=np.abs(x); ao=hollow(all_,p,n); sun=.10+.90*sunny(all_,p,n); seen=mirrored(all_,p,n,d[k])
         ID=np.array([0,0,1,2,4,5,0,0,3,0,0],np.uint8); ids[k]=np.where((x>0)&((w==FWD)|(w==BACK)),0,ID[w]); r=np.sqrt((y-WY)**2+(z-WZ)**2); tyre=(w==WHEEL)&(a<.205)
         alb=np.array([.004,.017,.017,.017,.008,.008,.007,.014,.03,.010,.012],F)[w]; rough=np.array([.6,.60,.52,.52,.10,.10,.10,.46,.18,.16,.24],F)[w]; spec=np.array([.2,1.15,1.2,1.2,1.9,1.9,1.1,1.1,1.0,1.2,1.2],F)[w]; metal=np.where((w==WHEEL)&~tyre,.50,0); alb=np.where(tyre,.012,alb); rough=np.where(tyre,.45,rough); spec=np.where(tyre,.8,spec)
-        c=shade(n,d[k],alb,rough,spec,metal,ao,sun,seen,.95)*1.12; out[k,:3]=tone(c[:,None]*np.array([.975,.99,1.035],F)); out[k,3]=1
+        c=shade(n,d[k],alb,rough,spec,metal,ao,sun,seen,.95)*1.12; c=c+((w==SHELL)|(w==FRAME))*sm(1.2,-2.2,y)*(.012+.16*np.clip(1+(n*d[k]).sum(1),0,1)**2.6)*(.35+.65*ao); out[k,:3]=tone(c[:,None]*np.array([.975,.99,1.035],F)); out[k,3]=1
         # the light: a line in the V where the deck goes into the palm, and what it washes
         v=np.abs(poly(a,y,COLLAR)); top=(z>3.2)&(y<.0)&(n[:,2]>.35); line=((w==SHELL)|(w==COLLAR_)|(w==CORE))*top*sm(.050,.026,v); wash=((w==SHELL)|(w==COLLAR_))*top*np.exp(-v/.12)*.22; well=(w==WHEEL)*~tyre*np.exp(-np.abs(r-WR+.24)/.05)*.75
-        c=np.abs(y+2.75+.62*a); mark=(w==SHELL)*sm(.085,.055,c)*sm(.66,.62,a); wash=np.maximum(wash,(w==SHELL)*np.exp(-c/.13)*.22*sm(.95,.55,a)); line=np.maximum(line,mark) # and a short V on the palm
+        b=brand(p); on_=(w==SHELL)*(n[:,2]>.2); mark=on_*sm(.018,-.018,b); wash=np.maximum(wash,on_*.16*np.exp(-np.maximum(b,0)/.09)); line=np.maximum(line,mark) # and the brand on the palm
         glow[k]=np.clip(np.maximum.reduce([line,wash,well]),0,1); dim=np.zeros(len(p),F)
         for i in range(5): q=bar(p,i); on=(w==DECK_)*sm(.012,-.012,q); step[k,i]=np.clip(on+(w==DECK_)*.28*np.exp(-np.maximum(q,0)/.05),0,1); dim=np.maximum(dim,on)
         dim=np.maximum(dim,line)[:,None]; out[k,:3]=out[k,:3]*(1-dim*.6)+dim*.6*np.array([.27,.275,.29],F) # unlit, the marks are still there

@@ -1,7 +1,0 @@
-# As cenas desta frente. Tirar antes de juntar.
-desk:mouse:h=1100:x2 pt
-desk:mic:h=1100:x2 pt
-desk:mic:teste:h=1100:x2 pt
-desk:mouse:light:h=1100:x2 pt
-desk:mic:light:h=1100:x2 pt
-desk:mouse:edit:h=1400:x2 pt
