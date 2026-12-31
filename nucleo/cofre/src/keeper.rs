@@ -147,7 +147,7 @@ impl Keeper {
         Keeper::person(who)?;
         let first = self.chest.known.is_empty();
         let r = match said {
-            // With another way of proving who it is, the first one is not free either.
+            // With another way of proving who it is, the first one is not free either: whoever makes the chest has the code on paper in hand.
             None if first && self.chest.kinds().iter().all(|k| *k == 1) => Ok(()),
             None => Err(Fault::Unconfirmed),
             Some(said) => self.confirmed(Act::Enroll, "", "", said, now),
