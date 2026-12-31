@@ -11339,3 +11339,14 @@ Na USB ou na entrada de áudio	Over USB or in the audio input
 Ligue, e ele aparece aqui sozinho.	Plug it in and it shows up here by itself.
 Ligado, mas não aparece	Plugged in, but not showing
 Ele pode estar desativado no Windows.	It may be turned off in Windows.
+Jogo e computador	Games and computer
+Partidas, temperaturas e a luz do teclado.	Matches, temperatures and the keyboard light.
+Agente e rotina	Agent and routine
+Quem faz por você e o que lembra do seu dia.	What does things for you and what remembers your day.
+Dados e remoção	Data and removal
+O que é seu fica neste computador até você levar ou apagar.	What is yours stays on this computer until you take it or erase it.
+Segue o efeito escolhido em Sua mesa.	Follows the effect chosen in Your desk.
+Do notebook	Built in
+De fora	External
+Não sei se é o do notebook	Not sure if it is the laptop's
+Toque para ver	Tap to view
