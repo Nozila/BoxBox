@@ -260,18 +260,35 @@ namespace BoxBox
             List<Spot> no = l.FindAll(delegate(Spot p) { return p.Kind == "área"; }); if (no.Count == 0) return; Spot best = null; foreach (Spot p in no) { if (p.Away || (long)p.W * p.H * 6 < (long)s.Width * s.Height || p.H * 4 < s.Height) continue; int inside = 0; foreach (Spot x in l) if (x.Kind != "área" && x.Kind != "texto" && !x.Away && x.W > 1 && x.X >= p.X && x.Y >= p.Y && x.X + x.W <= p.X + p.W && x.Y + x.H <= p.Y + p.H) inside++; if (inside < 4 && (best == null || (p.Name != "") != (best.Name != "") ? best == null || p.Name != "" : (long)p.W * p.H > (long)best.W * best.H)) best = p; }
             l.RemoveAll(delegate(Spot p) { return p.Kind == "área" && p != best; }); if (best != null && best.Name == "") best.Name = "espaço livre";
         }
-        /// The mouse down, along the line, and up again, once for each stroke. For a drawing it then looks at whether the line is really there.
+        /// The mouse down, along the line, and up again, once for each stroke. On a sheet a stroke only counts when the sheet changed all along its way: a dot where it began is not a stroke.
         string Ink(Step s, Sight w)
         {
-            if (s.Ink == null || s.Ink.Count == 0) return Lang.T("Isso eu não sei fazer."); Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); int l = int.MaxValue, t = l, r = int.MinValue, b = r; foreach (List<Point> k in s.Ink) { if (!Shows(k[0].X, k[0].Y, w) || !Shows(k[k.Count - 1].X, k[k.Count - 1].Y, w)) return Lang.T("Tem outra janela na frente."); foreach (Point p in k) { l = Math.Min(l, p.X); t = Math.Min(t, p.Y); r = Math.Max(r, p.X); b = Math.Max(b, p.Y); } } Rectangle at = Rectangle.FromLTRB(l - 24, t - 24, r + 24, b + 24); bool look = s.Verb == "desenhar"; At was; GetCursorPos(out was);
-            using (Bitmap before = look ? Grab(at) : null)
+            if (s.Ink == null || s.Ink.Count == 0) return Lang.T("Isso eu não sei fazer."); bool look = s.Verb == "desenhar", sheet = look || Mixer(w) != null || Sketch.Tool(w, new HashSet<string>()) != null; if (sheet && s.Ink.TrueForAll(delegate(List<Point> k) { return Sketch.Still(k); })) return Sketch.Dot;
+            Yield(); if (!Front(w.Window)) return Lang.T("Não consegui trazer a janela para a frente."); foreach (List<Point> k in s.Ink) if (!Shows(k[0].X, k[0].Y, w) || !Shows(k[k.Count - 1].X, k[k.Count - 1].Y, w)) return Lang.T("Tem outra janela na frente."); Rectangle at = Sketch.Around(s.Ink); At was; GetCursorPos(out was);
+            timeBeginPeriod(1); try
             {
-                foreach (List<Point> k in s.Ink)
+                using (Bitmap before = look ? Grab(at) : null)
                 {
-                    if (Halt()) break; Glide(k[0].X, k[0].Y); Thread.Sleep(25); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); if (!Send(new Input[] { down })) return Refused; try { Thread.Sleep(30); foreach (Point p in k) { if (Halt()) break; Glide(p.X, p.Y); Thread.Sleep(1); } if (!look && Halt()) Glide(k[0].X, k[0].Y); /* what was taken goes back */ Thread.Sleep(look ? 25 : 160); } finally { Free(new Input[] { up }); } Thread.Sleep(20);
+                    int n = 0; foreach (List<Point> k in s.Ink)
+                    {
+                        List<List<Point>> one = new List<List<Point>> { k }; Rectangle box = Sketch.Around(one); for (int turn = 0; turn < 2; turn++)
+                        {
+                            if (Halt()) return null; if (n > 0 && (!Shows(k[0].X, k[0].Y, w) || Root(GetForegroundWindow()) != Root(w.Window))) return Lang.T("Tem outra janela na frente."); using (Bitmap had = sheet && !Sketch.Still(k) ? Grab(box) : null)
+                            {
+                                if (!Stroke(k, look, turn > 0)) return Refused; n++; if (had == null || Halt()) break; double hit = 0, spill = 0; for (int i = 0; i < 12 && hit < .5; i++) { Thread.Sleep(25); using (Bitmap now = Grab(box)) { if (now == null) { hit = 1; break; } Sketch.Judge(had, now, one, box.Location, out hit, out spill); } }
+                                Clocked("traço " + n + ", " + k.Count + " pontos, " + (hit * 100).ToString("0") + "% na folha, fora " + (spill * 100).ToString("0") + "%"); if (hit >= .5) break; if (turn > 0) return Sketch.Blank;
+                            }
+                        }
+                    }
+                    if (!look || Halt()) return null; Thread.Sleep(150); using (Bitmap after = Grab(at)) { if (before == null || after == null) return null; double all, out_; Sketch.Judge(before, after, s.Ink, at.Location, out all, out out_); return out_ > .6 ? Sketch.Flood : all < .5 ? Sketch.Blank : null; }
                 }
-                SetCursorPos(was.X, was.Y); if (!look || Halt()) return null; Thread.Sleep(250); using (Bitmap after = Grab(at)) { if (before == null || after == null) return null; double hit, spill; Sketch.Judge(before, after, s.Ink, at.Location, out hit, out spill); return spill > .6 ? Sketch.Flood : hit < .5 ? Sketch.Blank : null; }
             }
+            finally { timeEndPeriod(1); SetCursorPos(was.X, was.Y); }
+        }
+        /// slow: some programs lose what comes too soon after the button goes down.
+        bool Stroke(List<Point> k, bool look, bool slow)
+        {
+            Glide(k[0].X, k[0].Y); Thread.Sleep(slow ? 80 : 25); bool other = Swapped; Input down = new Input(), up = new Input(); down.MouseFlags = Fingers.Flag(false, false, other); up.MouseFlags = Fingers.Flag(false, true, other); if (!Send(new Input[] { down })) return false; try { Thread.Sleep(slow ? 90 : 30); foreach (Point p in k) { if (Halt()) break; Glide(p.X, p.Y); Thread.Sleep(slow ? 6 : 2); } if (!look && Halt()) Glide(k[0].X, k[0].Y); /* what was taken goes back */ Thread.Sleep(look ? 25 : 160); } finally { Free(new Input[] { up }); } Thread.Sleep(20); return true;
         }
         static Bitmap Grab(Rectangle r) { Bitmap b = new Bitmap(r.Width, r.Height, PixelFormat.Format24bppRgb); try { using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, System.Drawing.Point.Empty, r.Size); return b; } catch (System.ComponentModel.Win32Exception) { b.Dispose(); return null; } }
         [DllImport("user32")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint how);

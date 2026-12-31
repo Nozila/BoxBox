@@ -1,3 +1,0 @@
-# Uma cena por página, igual na versão de antes e nesta, com os mesmos dados de exemplo (.github/amostras.patch), para pôr lado a lado.
-advice:h=1700:x2 pt
-advice:vazio:h=1100:x2 pt

@@ -1986,7 +1986,6 @@ Média 41, 1% mais lentos 27. Salvo no Box Box.	Average 41, 1% low 27. Saved in 
 Média da partida	Session average
 Média de 	Average of 
 Média de FPS	Average FPS
-Média jogando	Average while playing
 Média, 1% e 0,1% mais lentos, engasgos e o tempo de cada quadro.	Average, 1% and 0.1% low, stutters and the time of each frame.
 Médio	Medium
 Músicas	Music
@@ -6742,11 +6741,9 @@ Copia, confere e depois apaga daqui.	Copies, checks, then deletes it from here.
 A conferência é feita na loja dela.	The check is done in its own store.
 Baixa de novo só o que faltar.	Downloads again only what's missing.
 Jogo de exemplo 	Sample game 
-Esquece a conta escolhida. Os nomes nunca foram guardados.	Forgets the chosen account. The names were never saved.
 Sem senha	No password
 Vai para a Steam só o número da conta.	Only the account number goes to Steam.
 Nada guardado	Nothing saved
-Os nomes ficam só nesta janela, enquanto ela está aberta.	The names stay only in this window, while it's open.
 Lista pública	Public list
 Só funciona quando o perfil deixa qualquer um ver os amigos.	It only works when the profile lets anyone see its friends.
 De quem são os amigos?	Whose friends?
@@ -7113,10 +7110,6 @@ Um disco pede atenção	One disk needs attention
  discos pedem atenção	 disks need attention
 Disco saudável	Healthy disk
  discos saudáveis	 healthy disks
-Depois dela	After that one
-Depois dela, nesta ordem	After that one, in this order
-Quem segura os seus jogos	What holds your games back
-Do tempo jogando	Of the time playing
 Medido em	Measured over
 Tudo o que o próprio Box Box consegue ajustar.	Everything Box Box itself can adjust.
 Existe, mas quem muda é a BIOS ou o programa do fabricante.	It exists, but the BIOS or the maker's program changes it.
@@ -8027,8 +8020,6 @@ Jogo para atualizar	Game to update
 Jogos para atualizar	Games to update
  para baixar	 to download
 O que sai deste computador	What leaves this computer
-Só o número da conta	Only the account number
-Vai para a Steam, sem senha.	It goes to Steam, with no password.
 A Steam só mostra os amigos desta conta para quem entra nela.	Steam only shows this account's friends to someone signed in to it.
 Como abrir a lista	How to make the list public
 Abra a privacidade na Steam, com esta conta.	Open privacy on Steam, with this account.
@@ -8218,7 +8209,6 @@ consultas hoje	queries today
 Consultas em 30 dias	Queries in 30 days
 Nenhuma consulta ainda	No queries yet
 Depois da primeira, aqui aparece quanto foi por dia e por modelo. O limite abaixo já vale.	After the first one, this shows how many there were per day and per model. The limit below already applies.
-medido de {0} de jogo	measured out of {0} of play
 Jogue com o Box Box aberto. Com esse tempo eu já sei quem segura os seus jogos, a placa ou o processador, e recomendo a partir disso.	Play with Box Box open. With that much time I'll know what holds your games back, the graphics card or the processor, and recommend from there.
 Ver no Windows	See in Windows
 Não consegui ler o volume, o Wi-Fi nem o Bluetooth. No Windows eles continuam mudando.	I couldn't read volume, Wi-Fi or Bluetooth. They can still be changed in Windows.
@@ -9914,22 +9904,10 @@ A luz escolhida aqui vale para tudo que segue a mesa.	The light you choose here 
 Com o G HUB	With G HUB
 Este teclado não aceita luz pelo Box Box. A cor escolhida aqui vai para os outros aparelhos.	This keyboard does not take light from Box Box. The color you choose here goes to the other devices.
 Não encontrado	Not found
-O teclado, o mouse e o microfone num lugar só.	Keyboard, mouse and microphone in one place.
-Toque no botão do microfone para ligar e desligar o mudo.	Press the button on the microphone to mute and unmute it.
-Toque num botão do mouse, ou no nome dele, para trocar o que ele faz.	Press a mouse button, or its name, to change what it does.
-: o que ele faz	: what it does
-Enquanto o botão da segunda camada está preso.	While the second layer button is held.
 Mesma luz da mesa	Same light as the desk
-Segue o efeito do teclado, na mesma cor e ao mesmo tempo.	Follows the keyboard effect, in the same color and at the same time.
 Toque no teclado para acender.	Press the keyboard to turn it on.
 Toque no teclado para apagar.	Press the keyboard to turn it off.
-Um toque já vale. O que não é clique funciona com o Box Box aberto.	One press is enough. Anything other than a click works while Box Box is open.
-Comando e mira	Control and aim
-Luz só do mouse	Light of the mouse only
 De onde vem o som	Where the sound comes from
-Fone e aparelho	Headphones and device
-Mudo. Ninguém ouve você.	Muted. Nobody hears you.
-Outro programa manda nele agora.	Another program controls it now.
 Mais fluida	Smoother
 Pesa menos	Lighter to run
 A sua voz	Your voice
@@ -9946,8 +9924,6 @@ Não sei se houve quedas	I don't know if there were crashes
  nas contas: 	 in your accounts: 
 O calor da placa é lido à parte e aparece ao lado.	The heat of the card is read separately and shown beside it.
 Combinado: §task	All set: 
-Outros botões, fora do desenho	Other buttons, not in the drawing
-Botões deste mouse	Buttons on this mouse
 Conversas começadas aqui	Conversations started here
 Sem o jogo	Without it
 {0} livres em {1}	{0} free on {1}
@@ -9957,7 +9933,6 @@ As conversas anteriores que saíram desta tela.	Earlier conversations that left 
 Conversas que você teve com ele em outro programa.	Conversations you had with it in another program.
 Jogado	Played
 Comparar e repetir	Compare and repeat
-O código de outra cor, como 	The code of another color, such as 
 Código	Code
 Processador e placa	CPU and GPU
  minuto	 minute
@@ -9967,7 +9942,6 @@ mais de uma mudança	more than one change
  No mesmo período mudou: 	 Also changed around the same time: 
 Não achei: esta tela não mostra isso.	I didn't find it: this screen doesn't show that.
 A janela da frente é protegida, então fui direto ao que o pedido precisa.	The window in front is protected, so I went straight to what the request needs.
- não conseguiu dar uma resposta que faça sentido. Pergunte de outro jeito, ou use outra IA em Ajustes, Voz e IA.	 couldn't give an answer that makes sense. Ask it another way, or use another AI in Settings, Voice and AI.
 Não entendi direito: “	I didn't quite get this: “
 ”. O que você quer que eu faça?	”. What would you like me to do?
 O que você quis dizer?	What did you mean?
@@ -10000,16 +9974,7 @@ Pedido em {0} dias perto deste horário	Asked on {0} days around this time
 Pedir	Ask
 Posso rodar os testes da padaria?	Can I run the bakery tests?
 Quem acompanha	Who follows
-Som que chegou nos últimos segundos	Sound that came in over the last few seconds
 Feito 	Done 
-Ao desligar	If you turn it off
-Ligue para voltar a comandar.	Turn it on to take control again.
-Estas páginas estão fora do menu. Voltam ao ligar.	These pages are out of the menu. They come back when you turn it on.
-Sem números sobre o jogo, sem gravação e sem modo de jogo.	No numbers over the game, no recording and no game mode.
-Eu paro de mexer em energia, ventoinhas, temperatura e carga. A faixa da barra de tarefas some.	I stop changing power, fans, temperature and charging. The taskbar strip goes away.
-As cores do teclado e dos aparelhos com luz deixam de seguir o Box Box.	The colors of the keyboard and of lit devices stop following Box Box.
-As páginas saem do menu. Os lembretes ainda tocam pelo Agente.	The pages leave the menu. Reminders still ring through the Agent.
-As páginas saem do menu e os lembretes param de tocar.	The pages leave the menu and reminders stop ringing.
 memória	memory
 memórias	memories
 tarefa ensinada	taught task
@@ -10020,8 +9985,6 @@ mudança	change
 mudanças	changes
 nota	note
 notas	notes
-item de compra	shopping item
-itens de compra	shopping items
 receita	recipe
 receitas	recipes
 A tela, os arquivos e o som dele, no navegador.	Its screen, files and sound, in the browser.
@@ -10061,7 +10024,6 @@ Ligar o Painel	Turn on the Panel
 Mais pelo Painel	More through the Panel
 Ver a tela, trocar arquivos e acompanhar as sessões de IA só funcionam por ele.	Seeing the screen, sharing files and following AI sessions only work through it.
 As partes do Box Box. Desligue as que você não usa.	The parts of Box Box. Turn off the ones you do not use.
-O atalho e a voz param de atender, e eu não uso mais programas por você.	The shortcut and the voice stop answering, and I no longer use programs for you.
 A de antes fica aqui depois de cada troca	The one before stays here after each change
 A mais nova	The latest one
 Ainda não saiu	Not out yet
@@ -10225,13 +10187,7 @@ Guarda foto e vídeo	Keeps photo and video
  e avisa só aqui.	 and alerts only here.
  e manda a foto ao celular.	 and sends the photo to the phone.
  e avisa no celular, sem foto.	 and alerts on the phone, without the photo.
-Não sabe o endereço?	Don't know the address?
-Câmeras na sua rede	Cameras on your network
 Funciona com	Works with
-Vídeo, giro e posições. Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras.	Video, turning and positions. Intelbras, Hikvision, Dahua, TP-Link Tapo and many others.
-Só o vídeo, quando a câmera dá um endereço que começa com rtsp.	Only the video, when the camera gives an address that starts with rtsp.
-Foto pela rede	Photo over the network
-Câmeras simples, que mostram uma foto em um endereço.	Simple cameras that show a photo at an address.
 Corredor lateral com nome comprido	Side corridor with a long name
 Sala	Living room
 Uma pessoa passando na calçada com um guarda-chuva aberto e uma sacola grande.	A person walking on the sidewalk with an open umbrella and a large bag.
@@ -10322,10 +10278,6 @@ Abrindo a página de novo	Opening the page again
 A nota ainda não tinha carregado.	The score had not loaded yet.
 Loja da Steam	Steam store
 Não deu desta vez.	It didn't work this time.
-de 60 minutos	of 60 minutes
-Falta tempo de jogo para recomendar	More play time is needed before recommending
-Nada a mudar aqui	Nothing to change here
-{0} h medidas em {1} partidas	{0} h measured in {1} matches
 Editor de fotos	Photo editor
 Onde cabe	Room on the disks
  linhas de execução	 threads
@@ -10352,20 +10304,11 @@ Mais jogados primeiro	Most played first
 Nenhuma conta lida neste computador	No account read on this computer
 Entre na Steam, na Epic ou em outra loja uma vez. Os seus jogos aparecem aqui, com o botão de instalar em cada um.	Sign in to Steam, Epic or another store once. Your games show up here, each with its install button.
 Abrir a 	Open 
-amigo offline	friend offline
-amigos offline	friends offline
  jogadas	 played
 Quem	Who
-Offline agora	Offline now
 Quando	When
-Bora jogar	Want to play
-Bora de {0}	Want to play {0}
  agora?	 now?
- às {0}?	 at {0}?
 A mensagem	The message
-O texto vai copiado. Na conversa que abre, cole e envie.	The text is copied. Paste and send it in the chat that opens.
-Copiar e abrir {0}	Copy and open {0}
-O Windows não deixou copiar ou abrir a Steam. Tente de novo.	Windows didn't let me copy it or open Steam. Try again.
 me diz o tempo	tell me the weather
 Previsão da sua cidade	The forecast for your city
 me lembra de fazer uma pausa	remind me to take a break
@@ -10499,7 +10442,7 @@ Com um jogo aberto eu não cubro a tela, para não mexer no teclado do jogo. O l
 Bloquear o Windows	Lock Windows
 Segue o mouse	Follows the mouse
 Mexeram: desconfia	Someone touched it: wary
-Senha errada: nega	Wrong password: no
+Nega a senha errada	Wrong password: no
 Muito tempo só: sono	Alone for long: sleepy
 Boceja	Yawns
 Dorme	Sleeps
@@ -10720,11 +10663,9 @@ Desenhei 	I drew
 Certo. Continuo de onde parei.	Okay. Picking up where I left off.
 o número coberto você pergunta para mim	ask me for the covered number
 Setor	Sector
-Páginas no menu	Pages in the menu
 página	page
 páginas	pages
 Não consegui contar	I could not count it
-Contando…	Counting…
 Tokens hoje	Tokens today
 Gasto hoje	Spent today
 Por convite	By invitation
@@ -10749,7 +10690,6 @@ Só avisos e SMS	Alerts only and SMS
 Conversar por um app que você já usa	Chat through an app you already use
 Um app nos dois aparelhos	An app on both devices
 Nada para instalar no celular	Nothing to install on the phone
-Continua guardado	Still kept
 Não deu para ler se ele está ligado. Tente de novo aqui em cima.	I could not read whether it is on. Try again just above.
 O que fica ao lado da conversa	What stands beside the conversation
 RAM em uso, de {0} GB	RAM in use, of {0} GB
@@ -10792,32 +10732,17 @@ marcado	set
 marcados	set
 conselho	tip
 conselhos	tips
-de 60 minutos de jogo medidos	of 60 minutes of play measured
 FPS solto	FPS not capped
-Quedas graves	Serious crashes
 em 30 dias	in 30 days
-do tempo segurando o jogo	of the time holding the game back
-Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
-Nenhuma queda grave nos últimos 30 dias.	No serious crash in the last 30 days.
-Tela azul, driver da placa e falhas de peça, dia a dia.	Blue screens, graphics driver and hardware faults, day by day.
-O gráfico aparece depois da primeira partida medida.	The graph shows up after the first measured session.
-Não chegou ao limite nesta partida.	It did not reach the limit in this session.
-Minuto 	Minute 
-Pouca RAM abaixo desta linha	Low RAM below this line
 A tela vai a {0} Hz	The screen goes to {0} Hz
-Teto de {0} °C	Ceiling of {0} °C
-Quem segurou cada minuto	What held each minute back
-RAM quase cheia	RAM nearly full
 Queda	Crash
 processador a 	processor at 
 placa a 	graphics card at 
-E mais {0} partidas na conta	And {0} more sessions counted
 queda em 30 dias	crash in 30 days
 Nenhum perfil ainda. O primeiro guarda tudo como está agora:	No profile yet. The first one keeps everything as it is now:
 Sem resposta. Tento de novo sozinho.	No answer. I try again by myself.
 Enquanto isso	Meanwhile
 Um jogo para gravar	A game to record
-Jogar {0} agora	Play {0} now
 Não consegui ler os testes	I could not read the tests
 Lendo os testes	Reading the tests
 O teste guarda estes números, junto com o FPS	The test keeps these numbers, along with the FPS
@@ -10856,21 +10781,11 @@ Pasta das medições	Measurements folder
 Escolher outra	Choose another
 Pasta do Box Box	Box Box folder
  livres em 	 free on 
-O que já dá para conferir hoje	What can be checked today
-Um jogo para começar a contar	A game to start the count
-aparelho na sua rede	device on your network
-aparelhos na sua rede	devices on your network
 Ainda não olhei a sua rede	I have not looked at your network yet
-Nenhum respondeu como câmera. 	None answered as a camera. 
 Um ou dois minutos, e nada sai do computador.	One or two minutes, and nothing leaves the computer.
 E os outros?	And the others?
 Nome, fabricante e porta aberta de cada um. Um ou dois minutos, e nada sai do computador.	Name, maker and open ports of each one. One or two minutes, and nothing leaves the computer.
-No cabo ou no receptor	By cable or receiver
-Ligue na USB, e ele aparece aqui sozinho.	Plug it into USB and it shows up here by itself.
 Por Bluetooth	By Bluetooth
-Só os que falam a língua da marca por ele.	Only those that speak the brand's language over it.
-Mouse de outra marca	Mouse of another brand
-Velocidade e botões ficam no Windows.	Speed and buttons are in Windows.
 Ligado, mas sem agir: ele precisa da temperatura, e ela não está chegando.	On, but idle: it needs the temperature, and none is coming in.
 O que ver	What to see
 Programas e portas	Programs and ports
@@ -11093,15 +11008,164 @@ O Windows não abriu agora o que esta conta cifrou.	Windows did not open what th
 Isto mudou depois que você aprovou, então não usei. Veja o que é e aperte Tentar de novo, se confiar.	This changed after you approved it, so I did not use it. See what it is and press Try again, if you trust it.
  para ver desse dia	 to review from that day
 Vistos por último	Seen last
+{0}, nós dois estamos em {1} esses dias. Bora junto {3}?	{0}, we're both on {1} these days. Play together {3}?
+{0}, vi que você também está em {1}. Fecha uma comigo {3}?	{0}, I saw you're on {1} too. One round with me {3}?
+{0}, chega de {1} cada um por si. Dupla {3}?	{0}, enough of {1} each on our own. Team up {3}?
+{0}, você tem {2} de {1} e eu só {4}. Me carrega {3}?	{0}, you have {2} in {1} and I only have {4}. Carry me {3}?
+{0}, com {2} de {1} nas costas, me ensina {3}?	{0}, with {2} of {1} behind you, teach me {3}?
+{0}, preciso de alguém bom em {1}, e as suas {2} dizem tudo. Topa {3}?	{0}, I need someone good at {1}, and your {2} say it all. Up for it {3}?
+{0}, já passei de {4} em {1}. Quer uma dupla {3}?	{0}, I'm past {4} in {1}. Want to team up {3}?
+{0}, vi você em {1}. Já tenho {4} nele, bora junto {3}?	{0}, I saw you on {1}. I have {4} in it, play together {3}?
+{0}, tenho {4} de treino em {1}. Topa testar {3}?	{0}, I have {4} of practice in {1}. Want to test it {3}?
+{0}, faz {5} que eu não abro {1}. Se você for, eu volto {3}.	{0}, I haven't opened {1} in {5}. If you're in, I'll come back {3}.
+{0}, ver você em {1} me deu vontade de voltar. Bora {3}?	{0}, seeing you on {1} made me want to go back. Play {3}?
+{0}, larguei {1} há {5}. Me puxa de volta {3}?	{0}, I dropped {1} {5} ago. Pull me back in {3}?
+{0}, eu tenho {1} e nunca abri. Me mostra {3}?	{0}, I own {1} and never opened it. Show me {3}?
+{0}, {1} está parado na minha biblioteca. Começo {3} com você?	{0}, {1} is sitting in my library. Shall I start {3} with you?
+{0}, vale começar {1}? Com você junto, eu abro {3}.	{0}, is {1} worth starting? If you join, I'll open it {3}.
+{0}, eu também joguei {1}. Em que parte você está?	{0}, I played {1} too. Which part are you on?
+{0}, sem contar o final: o que está achando de {1}?	{0}, no spoilers: how are you liking {1}?
+{0}, vi você em {1}. Vale eu começar o meu?	{0}, I saw you on {1}. Should I start mine?
+{0}, {1} está na minha fila. Começo hoje ou espero?	{0}, {1} is in my backlog. Start today or wait?
+{0}, {2} de {1} em duas semanas! O que te prendeu?	{0}, {2} of {1} in two weeks! What got you hooked?
+{0}, vi que você está em {1}. Vale a pena para eu pegar também?	{0}, I saw you're on {1}. Is it worth getting?
+{0}, {1} dá para jogar em dupla? Fiquei com vontade.	{0}, can two people play {1}? It got my attention.
+{0}, estou em {1} esses dias. Você joga?	{0}, I'm on {1} these days. Do you play it?
+{0}, falta gente para {1} {3}. Você tem?	{0}, I need people for {1} {3}. Do you have it?
+{0}, se você tiver {1}, me chama {3}.	{0}, if you have {1}, call me {3}.
+{0}, bora de {1} {3}?	{0}, {1} {3}?
+{0}, topa {1} {3}?	{0}, up for {1} {3}?
+{0}, bora jogar alguma coisa {3}?	{0}, want to play something {3}?
+{0}, qual é o jogo da vez aí?	{0}, what are you playing lately?
+{0}, me diz um jogo e eu entro {3}.	{0}, name a game and I'll join {3}.
+quando você entrar	when you get on
+às {0}	at {0}
+O perfil não diz o que joga.	The profile doesn't say what they play.
+{0} de {1} em duas semanas.	{0} of {1} in two weeks.
+Visto em {0} por aqui.	Seen here playing {0}.
+Você não tem.	You don't own it.
+Você tem {0}.	You have {0}.
+Você tem e nunca abriu.	You own it and never opened it.
+ semanas	 weeks
+ meses	 months
+ anos	 years
+Estratégia	Strategy
+Corrida	Racing
+Esportes	Sports
+Simulação	Simulation
+Parou há {0}, com {1}	Left {0} ago, at {1}
+ e {0} de {1} conquistas	 and {0} of {1} achievements
+. {0}, como {1}	. {0}, like {1}
+. {0}% gostaram na Steam	. {0}% liked it on Steam
+Suas partidas duram {0}: cabe {1}	Your sessions last {0}: it fits {1}
+Continue: {0} até agora, última vez {1}	Carry on: {0} so far, last played {1}
+{0}, como {1}, onde você tem {2}	{0}, like {1}, where you have {2}
+A Steam não mostrou o perfil agora.	Steam didn't show the profile just now.
+Lendo o que joga.	Reading what they play.
+Costuma estar online às {0}: {1} de {2} vezes que olhei.	Usually online at {0}: {1} of the {2} times I looked.
+A mensagem para 	The message for 
+Copiado. Na conversa que abriu, aperte Ctrl + V e Enter.	Copied. In the chat that opened, press Ctrl + V and Enter.
+O texto está copiado, mas o Windows não abriu a Steam.	The text is copied, but Windows didn't open Steam.
+Copiar e abrir a conversa	Copy and open the chat
+Escolher o jogo	Choose the game
+Trocar o jogo	Change the game
+Jogo do convite	Game of the invite
+Convites prontos	Invites ready to send
+Um texto para cada um. Confira, mude o que quiser e mande.	A message for each friend. Check it, change what you like and send it.
+Escrevendo os convites	Writing the invites
+Lendo no perfil público de cada amigo o que ele joga.	Reading what each friend plays on their public profile.
+A Steam não mostrou o que eles jogam agora. Tento de novo em 10 minutos, e os convites usam o que já sei.	Steam didn't show what they play just now. I'll try again in 10 minutes, and the invites use what I already know.
+Ainda não sei a que horas cada um entra. Olho a lista uma vez por hora, sem jogo aberto, e ponho a hora no convite quando souber.	I don't know yet when each one gets on. I check the list once an hour, with no game open, and add the time to the invite once I know.
+Convidar outro	Invite someone else
+Convidar	Invite
+antes de {0}, às {1}	before {0}, at {1}
+Para jogar sozinho agora	To play solo now
+Lendo a sua biblioteca	Reading your library
+Vendo quais dos seus jogos são de um jogador.	Checking which of your games are single-player.
+Nenhum jogo encontrado nas suas contas nem neste computador.	No games found in your accounts or on this computer.
+Ver os grátis de agora	See what's free now
+Para jogar agora	To play now
+Ver a biblioteca	See the library
+Da sua biblioteca, com modo de um jogador.	From your library, with a single-player mode.
+A Steam não disse quais dos seus jogos são de um jogador.	Steam didn't say which of your games are single-player.
+Buscar na biblioteca	Search the library
+Buscar na biblioteca, 1 jogo	Search the library, 1 game
+Buscar na biblioteca, {0} jogos	Search the library, {0} games
+Na sua conta, sem instalar	In your account, not installed
+Nenhum jogo com “{0}” na sua biblioteca.	No game with “{0}” in your library.
+Mais {0}. Escreva mais uma letra para achar.	{0} more. Type another letter to find it.
+Esquece a conta escolhida e as horas de cada amigo. Os nomes nunca foram guardados.	Forgets the chosen account and each friend's hours. The names were never saved.
+Só números de conta	Only account numbers
+O seu e, para escrever os convites, o dos seus amigos. Vão para a Steam, sem senha.	Yours and, to write the invites, your friends'. They go to Steam, with no password.
+Nenhum nome guardado	No names saved
+No disco, cifrado, fica só a que horas e em que jogo cada número apareceu.	On the disk, encrypted, only when and in which game each number showed up.
+Instalar {0}	Install {0}
+Um setor desligado some da janela e para de rodar. O que ele já guardou continua aqui e volta quando você ligar.	A part you turn off disappears from the window and stops running. What it already saved stays here and comes back when you turn it on.
+, em poucos traços	, in a few strokes
+, realista	, realistic
+, com muitos detalhes	, with a lot of detail
+. Falta: 	. Time left: 
+poucos segundos	a few seconds
+O traço saiu só como um ponto.	The stroke came out only as a dot.
+Não consegui montar esse desenho, então não risquei nada.	I could not put this drawing together, so I did not draw anything.
+Um clique na folha só deixaria um ponto, então não cliquei.	A click on the sheet would only leave a dot, so I did not click.
+Capital	Capital
+Moeda	Currency
+Idioma oficial	Official language
+Continente	Continent
+População	Population
+Altura	Height
+Área	Area
+Autor	Author
+Criador	Creator
+Direção	Directed by
+Composição	Composed by
+Invenção ou descoberta	Invented or discovered by
+Fundação	Founded by
+Procurando na Wikipédia…	Looking on Wikipedia…
+O resto da pergunta eu não achei lá.	I didn't find the rest of the question there.
+Wikipédia	Wikipedia
+, e 	, and 
+ está no limite de uso até 	 is at its usage limit until 
+Pesquisar no navegador	Search in the browser
+ não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
+Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+de 60 minutos de jogo medidos	of 60 minutes of play measured
+Falta tempo de jogo para recomendar	More play time is needed before recommending
+O que já dá para conferir hoje	What can be checked today
+Um jogo para começar a contar	A game to start the count
+Nada a mudar aqui	Nothing to change here
 A medida abaixo não pede ajuste. Se ela mudar, o conselho aparece aqui.	The reading below asks for no change. If it moves, the advice shows up here.
+do tempo segurando o jogo	of the time holding the game back
 FPS preso em {0} do tempo	FPS capped {0} of the time
+Quedas graves	Serious crashes
 do tempo quase cheia	of the time almost full
+{0} h medidas em {1} partidas	{0} h measured in {1} matches
+Toque em uma parte para ver o que foi medido nela	Touch a part to see what was measured in it
 Memória RAM livre	Free RAM
 O que foi medido	What was measured
 Por quê	Why
+Nenhuma queda grave nos últimos 30 dias.	No serious crash in the last 30 days.
+Tela azul, driver da placa e falhas de peça, dia a dia.	Blue screens, graphics driver and hardware faults, day by day.
+O gráfico aparece depois da primeira partida medida.	The graph shows up after the first measured session.
+Quem segurou cada minuto	What held each minute back
+Alto: a 82 °C ou mais	Tall: at 82 °C or more
+Alto: o processador segurou	Tall: held by the processor
+Alto: a placa segurou	Tall: held by the graphics card
+Alto: RAM quase cheia	Tall: RAM almost full
+Alto: FPS preso	Tall: FPS capped
 E mais 1 partida na conta	Plus 1 more match in the total
+E mais {0} partidas na conta	And {0} more sessions counted
+Minuto 	Minute 
+RAM quase cheia	RAM nearly full
+Não chegou ao limite nesta partida.	It did not reach the limit in this session.
 {0} de {1} a 82 °C ou mais.	{0} of {1} at 82 °C or more.
 {0} de {1} quase sem memória livre.	{0} of {1} with almost no free memory.
 {0} de {1} com o FPS preso.	{0} of {1} with the FPS capped.
 O processador segurou {0} de {1}.	The processor held it back for {0} of {1}.
 A placa segurou {0} de {1}.	The graphics card held it back for {0} of {1}.
+Pouca RAM abaixo desta linha	Low RAM below this line
+Teto de {0} °C	Ceiling of {0} °C
+Comece pelo 1. Nada é mudado sem você.	Start with number 1. Nothing is changed without you.
+Nada é mudado sem você.	Nothing is changed without you.
+média de {0} °C	{0} °C on average

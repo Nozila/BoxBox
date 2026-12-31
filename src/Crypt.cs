@@ -18,7 +18,7 @@ namespace BoxBox
         internal static readonly string[] Names = {
             "conversa.json", "passos.json", "passos-agora.json", "passos-no-meio.json", "saiu-no-meio.txt", "rotinas.json", "desenhos.json", "desenho-antes.json", "buscas.json", "arquivos.json", "jogadas.json", "mesa.json", "avaliacoes.json", "avisos.json", "email.json",
             "casa.json", "rede.json", "portas.json", "cenas.json", "cameras.json", "ocorrencias.json", "tvs.json", "capa-volta.json",
-            "amigos.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json", "steam-cartas.json", "steam-vendas.json", "steam-conquistas.json" };
+            "amigos.json", "amigos-horas.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json", "steam-cartas.json", "steam-vendas.json", "steam-conquistas.json" };
         static readonly HashSet<string> names = new HashSet<string>(Names, StringComparer.OrdinalIgnoreCase);
         /// The same file on its way, after an accident or from before.
         internal static readonly string[] Ends = { "", Store.Copy, ".novo", ".invalido", ".invalido-antes", ".invalido-visto", Between, Old, Next };
@@ -29,8 +29,9 @@ namespace BoxBox
         internal static Func<byte[], byte[]> Lock_ = delegate(byte[] b) { return ProtectedData.Protect(b, null, DataProtectionScope.CurrentUser); }, Open_ = delegate(byte[] b) { return ProtectedData.Unprotect(b, null, DataProtectionScope.CurrentUser); };
         internal static bool Is(byte[] b) { if (b == null || b.Length <= head.Length) return false; for (int i = 0; i < head.Length; i++) if (b[i] != head[i]) return false; return true; }
         /// Windows opens what it has just closed. When it does not, the fault is of this moment and not of the file.
-        static bool Works() { try { return Open_(Lock_(new byte[] { 7 }))[0] == 7; } catch (CryptographicException) { return false; } }
-        static byte[] Lock(byte[] b) { try { return Lock_(b); } catch (CryptographicException e) { throw new IOException(Lang.T("O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum."), e); } }
+        static bool Works() { for (int i = 0; ; i++) try { return Open_(Lock_(new byte[] { 7 }))[0] == 7; } catch (CryptographicException) { if (i == 2) return false; System.Threading.Thread.Sleep(40); } }
+        /// A refusal of a moment is asked again before anybody hears of it: opening already did that, and closing did not.
+        static byte[] Lock(byte[] b) { for (int i = 0; ; i++) try { return Lock_(b); } catch (CryptographicException e) { if (i < 2) { System.Threading.Thread.Sleep(40); continue; } throw new IOException(Lang.T("O Windows não conseguiu cifrar agora, então nada foi gravado em texto comum."), e); } }
         static byte[] Unlock(byte[] b) { for (int i = 0; ; i++) try { return Open_(b); } catch (CryptographicException e) { if (i < 2) { System.Threading.Thread.Sleep(40); continue; } if (!Works()) throw new IOException(Lang.T("O Windows não abriu agora o que esta conta cifrou."), e); throw new Foreign(e); } }
         internal static byte[] Shut(byte[] b) { byte[] c = Lock(b), r = new byte[head.Length + c.Length]; Buffer.BlockCopy(head, 0, r, 0, head.Length); Buffer.BlockCopy(c, 0, r, head.Length, c.Length); return r; }
         /// What was never closed comes back as it is. IOException: Windows did not open it now, and it is left alone. Foreign: it never will here.

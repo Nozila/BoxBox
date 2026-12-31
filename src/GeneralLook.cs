@@ -39,8 +39,17 @@ namespace BoxBox
     /// The first page of the settings. Each thing is shown where it happens: the taskbar, the way from one version to the next, what it does alone and what it takes from the computer.
     sealed partial class Ui
     {
-        /// Which of the drawings still being chosen is shown. Only the pictures change it.
-        static readonly Dictionary<string, string> ways__ = new Dictionary<string, string>(); /* the drawings still to be chosen, one name for each page: areas. A picture says "jeito-areas=b"; with nothing said it is the first */ internal static string Way__(string page) { string v; return ways__.TryGetValue(page, out v) ? v : "a"; } internal static void Way__(string page, string which) { ways__[page] = which; }
+        readonly Dictionary<string, FrameworkElement> spots_ = new Dictionary<string, FrameworkElement>();
+        /// Columns with a thin line between them, and a thin line between the parts of the same column. In a narrow window they go one under the other.
+        static Grid Map_(FrameworkElement[][] columns)
+        {
+            Grid g = new Grid(); List<Border> all = new List<Border>(); foreach (FrameworkElement[] c in columns) { StackPanel s = new StackPanel(); foreach (FrameworkElement e in c) { if (s.Children.Count > 0) { Border line = new Border(); line.Height = 1; line.Margin = new Thickness(0, 16, 0, 16); line.SetResourceReference(Border.BackgroundProperty, "Line"); s.Children.Add(line); } s.Children.Add(e); } Border b = new Border(); b.Child = s; b.SetResourceReference(Border.BorderBrushProperty, "Line"); all.Add(b); g.Children.Add(b); }
+            int had = 0; g.SizeChanged += delegate(object o, SizeChangedEventArgs e)
+            {
+                int n = e.NewSize.Width >= 640 ? all.Count : 1; if (n == had) return; had = n; g.ColumnDefinitions.Clear(); g.RowDefinitions.Clear(); for (int i = 0; i < all.Count; i++) if (n > 1) g.ColumnDefinitions.Add(new ColumnDefinition()); else g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                for (int i = 0; i < all.Count; i++) { Grid.SetColumn(all[i], n > 1 ? i : 0); Grid.SetRow(all[i], n > 1 ? 0 : i); all[i].BorderThickness = n == 1 ? new Thickness(0, i == 0 ? 0 : 1, 0, 0) : new Thickness(i == 0 ? 0 : 1, 0, 0, 0); all[i].Padding = n == 1 ? new Thickness(0, i == 0 ? 0 : 16, 0, i == all.Count - 1 ? 0 : 16) : new Thickness(i == 0 ? 0 : 20, 0, i == all.Count - 1 ? 0 : 20, 0); }
+            }; return g;
+        }
         void WireRenew()
         {
             StackPanel page_ = Get<StackPanel>("GeneralPart"); rows = renewShow; after = delegate { Changed(false); RenewFill(); }; Panel loose = Get<StackPanel>("GeneralLoose"); List<UIElement> named = new List<UIElement>(); foreach (UIElement e in loose.Children) named.Add(e); loose.Children.Clear(); page_.Children.Remove(loose); foreach (UIElement e in named) ((FrameworkElement)e).VerticalAlignment = VerticalAlignment.Center;
