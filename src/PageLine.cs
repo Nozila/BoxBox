@@ -41,6 +41,8 @@ namespace BoxBox
         sealed class LineCell_ { public string Id; public Button Face; public TextBlock Sign, Name, Tell; public FrameworkElement Dot; public bool Live; }
         /// How much lower the pages start, so that nothing passes behind the line.
         static double Line_room { get { return Line_On ? Line_high : 0; } }
+        /// With the big menu open the line is the first thing in it: the tiles start under it.
+        static double Line_in { get { return Line_On ? 34 : 0; } } static double Roof_ { get { return 61 + Line_in; } }
         string PageHere_ { get { return page == "settings" ? "#" + part : page; } }
 
         /// What is going on in a page now, short enough for the line: null when there is nothing the person would want to know from here.
@@ -80,18 +82,19 @@ namespace BoxBox
         {
             if (!Line_On || lineBusy_) return; Grid root = Get<Grid>("Root"); if (line_ == null)
             {
+                Get<FrameworkElement>("Deck").Margin = new Thickness(0, 14 + Line_in, 0, 0);
                 line_ = new StackPanel(); line_.Orientation = Orientation.Horizontal; line_.HorizontalAlignment = HorizontalAlignment.Left; line_.VerticalAlignment = VerticalAlignment.Top; line_.Margin = new Thickness(0, Line_top + LineArt_.Top, 0, 0); line_.RenderTransform = new TranslateTransform(); KeyboardNavigation.SetTabNavigation(line_, KeyboardNavigationMode.Once); KeyboardNavigation.SetDirectionalNavigation(line_, KeyboardNavigationMode.Cycle); System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(line_, true);
                 lineArt_ = new LineArt_(); lineArt_.Way = LineDraft_; lineArt_.IsHitTestVisible = false; lineArt_.VerticalAlignment = VerticalAlignment.Top; lineArt_.Height = LineArt_.Top + LineArt_.High; lineArt_.Margin = new Thickness(0, Line_top, 0, 0);
                 FrameworkElement shade = Get<FrameworkElement>("Shade"); foreach (FrameworkElement f in new FrameworkElement[] { lineArt_, line_ }) { if (Grid.GetRowSpan(shade) > 1) Grid.SetRowSpan(f, Grid.GetRowSpan(shade)); root.Children.Insert(root.Children.IndexOf(shade), f); } /* the big menu and its shade go over it */
             }
-            bool big = (part_ ?? soon_) != null, was = line_.IsVisible; line_.Visibility = lineArt_.Visibility = big ? Visibility.Hidden : Visibility.Visible; /* the big menu shows the same pages, with more: never the two at once */ if (big) return; double window = root.ActualWidth; if (window < 1) return;
+            string open = part_ ?? soon_; bool was = line_.IsVisible; double window = root.ActualWidth; if (window < 1) return; /* the click on a part shows its pages at once, over the panel that is still growing: before choosing one is when the person needs to know what there is */ Panel.SetZIndex(line_, open == null ? 0 : 6); Panel.SetZIndex(lineArt_, open == null ? 0 : 5);
             lineBusy_ = true; try
             {
-                string tab = TabOf(page), now = tab; List<string[]> l = Under(tab); foreach (string[] p in l) now += "|" + p[0] + p[1]; bool fresh = now != lineFor_, other = lineTab_ != null && lineTab_ != tab; if (fresh)
+                string tab = open ?? TabOf(page), now = tab; List<string[]> l = tab == "mine" ? List__(tab) : Under(tab); line_.Visibility = lineArt_.Visibility = If(l.Count > 0); if (l.Count == 0) return; double limit = open == null ? window - 32 : Panel_(window, Colonnade.Cols(window, List__(tab).Count, false, tab), false) - 24; foreach (string[] p in l) now += "|" + p[0] + p[1]; bool fresh = now != lineFor_, other = lineTab_ != null && lineTab_ != tab; if (fresh)
                 {
                     lineFor_ = now; line_.Children.Clear(); lineCells_.Clear(); foreach (string[] p in l) { LineCell_ x = LineCell(p[0], p[1]); lineCells_.Add(x); line_.Children.Add(x.Face); }
                 }
-                lineTab_ = tab; int step = 0; double wide; do { foreach (LineCell_ x in lineCells_) LineSay_(x, step); Stale_(line_); line_.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); wide = line_.DesiredSize.Width; } while (wide + 2 * LinePad_ > window - 32 && ++step < 4);
+                lineTab_ = tab; int step = 0; double wide; do { foreach (LineCell_ x in lineCells_) LineSay_(x, step); Stale_(line_); line_.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); wide = line_.DesiredSize.Width; } while (wide + 2 * LinePad_ > limit && ++step < 4);
                 StackPanel nav = Get<StackPanel>("Nav"); nav.UpdateLayout(); double bar = Shut_wide, left = (window - bar) / 2, neck = window / 2; Button word = ways_.Find(delegate(Button b) { return (string)b.Tag == tab; }); if (word != null && word.ActualWidth > 0) neck = left + 7 + word.TransformToAncestor(nav).Transform(new Point()).X + word.ActualWidth / 2;
                 double whole = wide + 2 * LinePad_, from = Math.Round(LineFrom_(window, left, bar, whole, neck)), at = LinePad_, span = 0; List<double> seams = new List<double>(); double x_ = LinePad_; foreach (LineCell_ x in lineCells_) { double w = x.Face.DesiredSize.Width; if (x.Id == PageHere_) { at = x_; span = w; } if (x_ > LinePad_) seams.Add(x_); x_ += w; }
                 bool moves = Moves && was && Window.IsVisible; lineArt_.Seams = seams; Act_(LineArt_.FromProperty, from, moves); Act_(LineArt_.WideProperty, whole, moves); Act_(LineArt_.NeckProperty, neck, moves); Act_(LineArt_.AtProperty, at, moves); Act_(LineArt_.SpanProperty, span, moves); lineArt_.InvalidateVisual(); ((TranslateTransform)line_.RenderTransform).X = from + LinePad_;
