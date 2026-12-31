@@ -11,9 +11,13 @@ jobs:
       - name: Compilar
         shell: powershell
         run: .\build.ps1
-      - name: Menu
+      - name: Fotos e menu
         shell: powershell
         run: |
-          $n = 0; foreach ($c in 'now:menu', 'now:menu:jeito-linha=') { $n++; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"menu$n.txt",$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(120000)) { $p.Kill() }; "=== $c saiu $($p.ExitCode)"; if (Test-Path "menu$n.txt") { (Get-Content "menu$n.txt" -Encoding UTF8) -join "`n" } else { 'sem arquivo' } }
-          Get-ChildItem . -Filter 'erro*' -Recurse | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Encoding UTF8 -TotalCount 40 }
-          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }
+          New-Item fotos -ItemType Directory | Out-Null; $env:BOXBOX_TESTE_IDIOMA = 'pt'
+          foreach ($c in 'now:x2:cap=games','now:w=900:h=700:x2:cap=games','machine:x2:cap=day','now:x2:light:cap=pc','machine:x2:cap=mine') { $f = "fotos\$($c -replace ':', '-').png"; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',$f,$c,'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill() }; "$c saiu $($p.ExitCode)" }
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"menu.txt",'now:menu','0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(120000)) { $p.Kill() }; "=== menu saiu $($p.ExitCode)"; if (Test-Path menu.txt) { (Get-Content menu.txt -Encoding UTF8 -Tail 2) -join "`n" }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 2 -ErrorAction SilentlyContinue | ForEach-Object { ($_.Message -split "`n")[0..8] -join "`n" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos, path: fotos, retention-days: 3 }
