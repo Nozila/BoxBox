@@ -11408,3 +11408,14 @@ Ela entra no lugar do que está aqui, e o que você tem agora vai para a pasta c
 Abrindo e conferindo a cópia…	Opening and checking the copy…
 Falta 1 letra. A senha precisa de pelo menos {1}.	1 more character. The password needs at least {1}.
 Faltam {0} letras. A senha precisa de pelo menos {1}.	{0} more characters. The password needs at least {1}.
+Conta da Steam	Steam account
+e-mail	email
+código 	code 
+A Steam está com problema agora. Tente de novo daqui a pouco.	Steam is having trouble right now. Try again in a little while.
+A Steam demorou demais para responder. Tente de novo.	Steam took too long to answer. Try again.
+A conexão segura com a Steam falhou. Confira a data e a hora do computador e o antivírus.	The secure connection to Steam failed. Check the date and time of the computer and the antivirus.
+Não consegui contar de novo: 	I could not count again: 
+A Steam ainda não guardou jogos desta conta neste computador.	Steam has not kept any games of this account on this computer yet.
+Os jogos desta conta não abriram agora. Feche e abra esta página para tentar de novo.	The games of this account did not open now. Close and open this page to try again.
+A Steam não mostrou os itens de: 	Steam did not show the items of: 
+O resto está aqui.	The rest is here.

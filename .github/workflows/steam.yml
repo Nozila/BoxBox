@@ -1,0 +1,44 @@
+name: Steam
+# A entrada na Steam com o WebView2 de verdade, em uma página de mentira deste computador emprestado, e os testes do programa. Nenhuma conta, nenhum pedido à Steam.
+on:
+  push: { branches: [conserto-steam] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "steam-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  entrada:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Abrir, entrar e fechar, muitas vezes
+        shell: powershell
+        run: |
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','entrada.txt',14 -PassThru -Wait; if (Test-Path entrada.txt) { Get-Content entrada.txt -Encoding UTF8 } else { 'FALHA caiu sem escrever o relatorio' }
+          "saiu com $($p.ExitCode)"; if ($p.ExitCode -or -not (Test-Path entrada.txt)) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime' } -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 1 }
+      - name: A mesma prova com o código de antes, que deve cair
+        if: always()
+        shell: powershell
+        run: |
+          # A janela se fechando de dentro do retorno do navegador, como na 5.0.4. Só informa: mostra que a prova de cima enxerga o defeito.
+          $f = 'src\Vestry.cs'; $t = [IO.File]::ReadAllText($f); $n = $t.Replace('Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { if (!ended) Close(); }));', 'Close();').Replace('Closing += delegate { Unseat_(); };', ''); if ($n -eq $t) { 'o trecho mudou de lugar'; exit 0 }; [IO.File]::WriteAllText($f, $n); .\build.ps1
+          $p = Start-Process .\BoxBox.exe -ArgumentList '--test','antes.txt',14 -PassThru -Wait; if (Test-Path antes.txt) { Get-Content antes.txt -Encoding UTF8 } else { 'caiu sem escrever o relatorio' }; "com o código de antes saiu com $($p.ExitCode)"
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error' } -MaxEvents 1 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }; exit 0
+  testes:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Testar
+        shell: powershell
+        run: |
+          $bad = 0; $run = @{}; $parts = 1, 2, 3, 4, 5, 6, 9, 11, 13
+          foreach ($n in $parts) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
+          foreach ($n in $parts) { $p = $run[$n]; $p.WaitForExit(); if (Test-Path "relatorio-$n.txt") { Get-Content "relatorio-$n.txt" -Encoding UTF8 | Where-Object { $_ -match '^FALHA' }; Get-Content "relatorio-$n.txt" -Encoding UTF8 -Tail 1 } else { "FALHA parte ${n} caiu sem escrever o relatorio" }; if ($p.ExitCode) { "parte $n saiu com $($p.ExitCode)"; $bad++ } }
+          exit $bad
