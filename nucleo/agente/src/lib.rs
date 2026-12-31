@@ -111,6 +111,7 @@ pub mod svg;
 pub mod talk;
 pub mod tasks;
 pub mod tools;
+pub mod today;
 pub mod topics;
 pub mod twice;
 pub mod veil;

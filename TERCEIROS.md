@@ -73,6 +73,10 @@ O código em `nucleo` usa estas bibliotecas, e elas passam a fazer parte de qual
 | zeroize 1.9.2 | Apache-2.0 OR MIT | Parte do rustls |
 <!-- fim -->
 
+### Na tela em Rust, que ainda não é publicada
+
+`nucleo/janela` é a primeira página de uma tela para Windows, Linux e Mac. Ela usa o [Slint](https://slint.dev) 1.19.1, pela GPL-3.0-only, que é uma das licenças que ele oferece, e desenha com o [Skia](https://skia.org), do Google (BSD de 3 cláusulas), que vem pronto do projeto [rust-skia](https://github.com/rust-skia/rust-skia) (MIT) na hora de compilar. A lista inteira, com a versão e a licença de cada uma, está em [nucleo/janela/BIBLIOTECAS.md](nucleo/janela/BIBLIOTECAS.md), e o teste automático falha se ela usar algo que não esteja lá. Nada disso entra na linha de comando.
+
 Onde há escolha, vale a MIT. As que não dão escolha, a ISC, a BSD de três cláusulas e a Apache 2.0, podem ser usadas em um programa com a GPL 3.0. Entra também a biblioteca padrão do [Rust](https://github.com/rust-lang/rust) (MIT ou Apache 2.0). O `Cargo.lock` cita outros pacotes que servem só para compilar ou para partes que o Box Box não liga; eles não vão no executável.
 
 Essas licenças pedem que o texto e os avisos de autoria acompanhem o programa. O teste automático junta os arquivos de licença de cada biblioteca em `licencas`, e o pacote da linha de comando leva os textos na pasta `licencas`.
