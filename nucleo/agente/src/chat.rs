@@ -590,7 +590,7 @@ fn promises(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String>
             let p = &mut d.list_mut("Pacts")[open[*f]];
             p.put("Done", Json::Bool(true));
             let what = said(p, "What").to_owned();
-            quiet(d, &what);
+            keeps(d, &what);
             d.dirty = true;
             return Some(tr!("Marquei como feito: {}.", lower(&what)));
         }
@@ -610,7 +610,7 @@ fn promises(what: &str, all: &str, d: &mut Diary, now: Moment) -> Option<String>
 }
 
 /// A promise kept takes its own reminder with it: nothing may ring about what is already done. `Diary.Settle`.
-fn quiet(d: &mut Diary, what: &str) {
+pub(crate) fn keeps(d: &mut Diary, what: &str) {
     let p = plain(what);
     if p.is_empty() || d.list("Pacts").iter().any(|o| !is(o, "Done") && plain(said(o, "What")) == p) {
         return;
