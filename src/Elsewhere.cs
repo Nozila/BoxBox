@@ -10,7 +10,7 @@ namespace BoxBox
     /// The power mode of Windows itself (the one in its Settings). It exists on any computer and needs no driver and no permission.
     public static class WindowsPower
     {
-        [DllImport("powrprof")] static extern uint PowerSetActiveOverlayScheme(Guid scheme); [DllImport("powrprof")] static extern uint PowerGetEffectiveOverlayScheme(out Guid scheme);
+        [DllImport("powrprof")] static extern uint PowerSetActiveOverlayScheme(ref Guid scheme); [DllImport("powrprof")] static extern uint PowerGetEffectiveOverlayScheme(out Guid scheme);
         [StructLayout(LayoutKind.Sequential)] struct Battery { public byte Plug, Flag, Percent, Saver; public int Left, Full; } [DllImport("kernel32")] static extern bool GetSystemPowerStatus(out Battery b);
         static readonly Guid[] Modes = { new Guid("961cc777-2547-4f9d-8174-7d86181b8a7a"), Guid.Empty, new Guid("ded574b5-45a0-4f42-8737-46345c09c238") };
         /// 0 efficiency, 1 balanced, 2 performance, -1 unknown.
@@ -23,7 +23,7 @@ namespace BoxBox
         public static bool Set(int mode)
         {
             if (mode < 0 || mode > 2) return false; if (Mode == mode) return true; Guid was = Plan; if (Fixed(was) >= 0) { Guid b = Balanced; if (PowerSetActiveScheme(IntPtr.Zero, ref b) != 0) return false; if (mode == 1 && Fixed(Plan) < 0 && Mode == 1) return true; }
-            try { if (PowerSetActiveOverlayScheme(Modes[mode]) == 0) for (int i = 0; i < 6; i++) { if (Mode == mode) return true; System.Threading.Thread.Sleep(30); } } catch (EntryPointNotFoundException) { }
+            try { Guid to = Modes[mode]; if (PowerSetActiveOverlayScheme(ref to) == 0) for (int i = 0; i < 6; i++) { if (Mode == mode) return true; System.Threading.Thread.Sleep(30); } } catch (EntryPointNotFoundException) { }
             if (Fixed(was) >= 0) PowerSetActiveScheme(IntPtr.Zero, ref was); /* half of a change is worse than none */ return false;
         }
         public static bool Portable { get { Battery b; return !GetSystemPowerStatus(out b) || (b.Flag & 128) == 0; } }
