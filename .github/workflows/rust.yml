@@ -133,7 +133,7 @@ jobs:
           if ($mine.Count -ne 6 -or ($mine | Where-Object { $_.Value.StartsWith('FALHA') })) { exit 1 }
       # A branch like these may change the C# too, and nobody else proves it before it is merged.
       - name: As provas do C# que não são do núcleo
-        if: runner.os == 'Windows' && startsWith(github.ref_name, 'frente-')
+        if: ${{ !cancelled() && runner.os == 'Windows' && startsWith(github.ref_name, 'frente-') }}
         shell: powershell
         working-directory: .
         run: |
