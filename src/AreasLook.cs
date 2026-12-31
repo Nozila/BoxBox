@@ -49,7 +49,7 @@ namespace BoxBox
             return l.Count == 0 ? "" : Lang.T("Guardado: ") + Talk.List(l);
         }
         int MenuPages_ { get { List<string> l = new List<string>(); foreach (Area.Tab t in Area.Tabs) foreach (string[] p in Area.Open(t, config, !plainBoard)) if (!l.Contains(p[0])) l.Add(p[0]); return l.Count; } }
-        int AwayPages_ { get { int n = 0; foreach (Area a in Area.All) if (!config.Has(a.Id)) n += Area.Away(a.Id, config, !plainBoard).Count; return n; } }
+        int AwayPages_ { get { List<string> l = new List<string>(); foreach (Area a in Area.All) if (!config.Has(a.Id)) foreach (string[] p in Area.Away(a.Id, config, !plainBoard)) if (!l.Contains(p[0])) l.Add(p[0]); return l.Count; } } /* some pages belong to two parts */
         DateTime selfAt_ = DateTime.MinValue; string selfSaid_ = "–";
         /// The memory of now, asked to Windows at most every four seconds.
         string SelfMemory_() { if (example) return AreaBlind_ ? "–" : Tied(Drawer.Size(148L << 20)); if ((DateTime.UtcNow - selfAt_).TotalSeconds < 4) return selfSaid_; selfAt_ = DateTime.UtcNow; long m; double c; selfSaid_ = Hoard.Self(out m, out c) ? Tied(Drawer.Size(m)) : "–"; return selfSaid_; }
