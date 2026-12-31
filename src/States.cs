@@ -55,7 +55,7 @@ namespace BoxBox
         Button Exit_(FrameworkElement mark, string title, string about, Action go)
         {
             Button b = new Button(); b.Style = (Style)Window.Resources["Row"]; b.Cursor = System.Windows.Input.Cursors.Hand; b.Padding = new Thickness(12, 10, 12, 11); DockPanel d = new DockPanel(); mark.Width = 24; mark.VerticalAlignment = VerticalAlignment.Center; mark.Margin = new Thickness(0, 0, 15, 0); d.Children.Add(mark); TextBlock at = Symbol("\uE76C", "SoftText"); at.FontSize = 12; at.Width = double.NaN; at.VerticalAlignment = VerticalAlignment.Center; at.Margin = new Thickness(14, 0, 0, 0); DockPanel.SetDock(at, Dock.Right); d.Children.Add(at);
-            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Label_(title, 14.5); s.Children.Add(t); if (about != null) { TextBlock m = Small(about); m.LineHeight = 19; m.Margin = new Thickness(0, 1, 0, 0); s.Children.Add(m); AutomationProperties.SetHelpText(b, about); } d.Children.Add(s); b.Content = d; AutomationProperties.SetName(b, title); b.Click += delegate { if (!example) go(); }; return b;
+            StackPanel s = new StackPanel(); s.VerticalAlignment = VerticalAlignment.Center; TextBlock t = Label_(title, 14.5); t.TextTrimming = TextTrimming.CharacterEllipsis; t.ToolTip = title; s.Children.Add(t); if (about != null) { TextBlock m = Small(about); m.LineHeight = 19; m.Margin = new Thickness(0, 1, 0, 0); s.Children.Add(m); AutomationProperties.SetHelpText(b, about); } d.Children.Add(s); b.Content = d; AutomationProperties.SetName(b, title); b.Click += delegate { if (!example) go(); }; return b;
         }
         Button Exit_(string glyph, string title, string about, Action go) { return Exit_(Symbol(glyph, "Text"), title, about, go); }
         /// The card with those ways, in one column or two. null when there is none, so that whoever stands beside it takes the room.
@@ -65,11 +65,6 @@ namespace BoxBox
         }
         /// Two columns where the right one has nothing to say: the left one takes the whole width, and no hole stays beside it.
         static void Whole_(FrameworkElement left, bool whole) { Grid g = left.Parent as Grid; if (g != null) Grid.SetColumnSpan(left, whole ? Math.Max(1, g.ColumnDefinitions.Count) : 1); }
-        /// The card of what comes next leaves when nothing could be read, and the one to write in takes its place.
-        static void Alone_(FrameworkElement next, bool alone)
-        {
-            Border b = next.Parent as Border; Grid g = b == null ? null : b.Parent as Grid; if (g == null) return; b.Visibility = If(!alone); foreach (UIElement e in g.Children) if (e != b) { Grid.SetColumn(e, alone ? 0 : 2); Grid.SetColumnSpan(e, alone ? 3 : 1); }
-        }
         string keptFile, keptBy = ""; int keptAt; bool keeping;
         /// Who has the file that did not open, said when Windows knows. It is asked away from the window, again every ten seconds, and told is called when the answer is another one.
         string Keeper_(string file, Action told)
@@ -81,7 +76,7 @@ namespace BoxBox
         void Shut_(StackPanel to, string title, Action again)
         {
             string file = example ? @"X:\exemplo\" + Diary.Name : DiaryFile, why = (talkTrouble ?? Lang.T("Outro programa está usando o arquivo da conversa. Eu tento de novo sozinho.")) + Keeper_(file, again) + Lang.T(" Nada foi apagado.");
-            Put_(to, Beside_(new double[] { 1.35, 1 }, State_("\uE783", title, why, Strong_(Lang.T("Tentar de novo"), delegate { if (example) return; diaryStamp = DateTime.MaxValue; shownTalk = null; TalkTick(); })), Exits_(Lang.T("O que dá para fazer"), 1, Exit_("\uE9D9", Lang.T("Gerenciador de Tarefas"), Lang.T("Para fechar o programa que está com o arquivo."), Tasks__), Exit_("\uE838", Lang.T("Mostrar o arquivo"), Diary.Name + Lang.T(", na pasta do Box Box."), delegate { Point_(file); }), Exit_("\uE777", Lang.T("Usar uma cópia sua"), Lang.T("Exportar e importar ficam em Ajustes."), delegate { Page("settings"); Part("areas"); }))));
+            Put_(to, Band__("\uE783", title, why, Strong_(Lang.T("Tentar de novo"), delegate { if (example) return; diaryStamp = DateTime.MaxValue; shownTalk = null; TalkTick(); }))); Put_(to, Exits_(Lang.T("O que dá para fazer"), 3, Exit_("\uE9D9", Lang.T("Gerenciador de Tarefas"), Lang.T("Para fechar o programa que está com o arquivo."), Tasks__), Exit_("\uE838", Lang.T("Mostrar o arquivo"), Diary.Name + Lang.T(", na pasta do Box Box."), delegate { Point_(file); }), Exit_("\uE777", Lang.T("Usar uma cópia sua"), Lang.T("Exportar e importar ficam em Ajustes."), delegate { Page("settings"); Part("areas"); })));
         }
         /// Shows a file inside its folder.
         void Point_(string file) { if (example) return; try { using (System.Diagnostics.Process.Start("explorer.exe", File.Exists(file) ? "/select,\"" + file + "\"" : "\"" + Path.GetDirectoryName(file) + "\"")) { } } catch (System.ComponentModel.Win32Exception) { Fail_(Lang.T("O Windows não abriu a pasta.")); } }

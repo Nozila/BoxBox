@@ -31,7 +31,7 @@ namespace BoxBox
         /// The one of the machine, unless there is something with the person going on.
         void Faces_(Mood feel, Mood voice)
         {
-            Mood m = voice != feel ? voice : Busy_(feel); Get<Face>("Badge").Mood = m; Get<Face>("HelloFace").Mood = m; if (told < 0) Get<Face>("Face").Mood = m;
+            Mood m = voice != feel ? voice : Busy_(feel); Get<Face>("Badge").Mood = m; Get<Face>("HelloFace").Mood = Blind_ ? Mood.Sheepish : m; if (told < 0) Get<Face>("Face").Mood = m;
         }
         /// The one beside what he says. The conversation is drawn again at each line, and the new face begins as the old one was, so that it is seen changing.
         Face Talker_(Mood mood)
