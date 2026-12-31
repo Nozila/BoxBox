@@ -8,7 +8,7 @@ namespace BoxBox
     {
         sealed class PaperScreens : IScreens
         {
-            public ushort[] C = Flat(); public int H, R = 144, F = 1; public bool NoHdr; public List<string> Did = new List<string>(); public static ushort[] Flat() { ushort[] c = new ushort[768]; for (int i = 0; i < 768; i++) c[i] = (ushort)(i % 256 * 257); return c; }
+            public int Bright = 80; public int Light(string s) { return Bright; } public bool Light(string s, int p) { Bright = p; Did.Add("brilho"); return true; } public ushort[] C = Flat(); public int H, R = 144, F = 1; public bool NoHdr; public List<string> Did = new List<string>(); public static ushort[] Flat() { ushort[] c = new ushort[768]; for (int i = 0; i < 768; i++) c[i] = (ushort)(i % 256 * 257); return c; }
             public string At(IntPtr w) { return "tela"; } public ushort[] Curve(string s) { return (ushort[])C.Clone(); } public bool Curve(string s, ushort[] c) { C = (ushort[])c.Clone(); Did.Add("cor"); return true; } public int Hdr(string s) { return NoHdr ? -1 : H; } public bool Hdr(string s, bool on) { H = on ? 1 : 0; Did.Add("hdr"); return true; } public int Hz(string s) { return R; } public bool Hz(string s, int hz) { if (hz != 60 && hz != 144) return false; R = hz; Did.Add("hz"); return true; } public int Fit(string s) { return F; } public bool Fit(string s, int how) { F = how; Did.Add("escala"); return true; } public int V; public bool Filter; public bool Vivid(int p, int left) { if (Filter) return false; V = p; Did.Add("viva"); return true; }
         }
         static void Tint_()

@@ -90,6 +90,8 @@ namespace BoxBox
         [DllImport("gdi32")] static extern bool SetDeviceGammaRamp(IntPtr dc, ushort[] ramp); [DllImport("user32")] static extern IntPtr GetDC(IntPtr h); [DllImport("user32")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
         /// How much of red, green and blue is left at a color temperature, 6500 being neutral.
         internal static double[] White(int k) { double t = k / 100.0, g = Math.Max(0, Math.Min(1, (99.4708025861 * Math.Log(t) - 161.1195681661) / 255)), b = t >= 66 ? 1 : t <= 19 ? 0 : Math.Max(0, Math.Min(1, (138.5177312231 * Math.Log(t - 10) - 305.0447927307) / 255)); return k >= 6500 ? new double[] { 1, 1, 1 } : new double[] { 1, g, b }; }
+        /// The three tones of the screen that can be chosen, in kelvin.
+        internal static int Tone(int warmth) { return warmth == 0 ? 6500 : warmth == 1 ? 4600 : 3400; }
         public static ushort[] Ramp(int k) { double[] w = White(k); ushort[] r = new ushort[768]; for (int c = 0; c < 3; c++) for (int i = 0; i < 256; i++) r[c * 256 + i] = (ushort)Math.Min(65535, i * 257 * w[c]); return r; }
         public static bool Warm(int k) { ushort[] r = Ramp(k); IntPtr dc = GetDC(IntPtr.Zero); try { return SetDeviceGammaRamp(dc, r); } finally { ReleaseDC(IntPtr.Zero, dc); } }
 

@@ -10,19 +10,19 @@ namespace BoxBox
     /// The two windows of the live screen, on a thread of their own that only exists while one of them does.
     sealed class Sill : ISill
     {
-        readonly Config config; readonly Wrist wrist; readonly object gate = new object(), one = new object(); Plate now;
+        readonly Config config; readonly Wrist wrist; readonly object one = new object(); readonly Held<Plate> held = new Held<Plate>();
         public Sill(Config c, Wrist w) { config = c; wrist = w; }
         /// False when Windows did not let the window appear: then nobody gets in.
         bool Open(Func<Plate> make) { lock (one) return Open_(make); } /* two at once would leave one of them forgotten on the screen */
         bool Open_(Func<Plate> make)
         {
-            Hide(); Plate p = null; using (ManualResetEvent up = new ManualResetEvent(false)) { bool gone = false; object turn = new object(); Thread t = new Thread(delegate() { try { using (Pixels.Real()) /* real pixels, so that it has the right place and size on a monitor of any scale */ { Plate mine = make(); mine.Shown += delegate { p = mine; bool late; lock (turn) { late = gone; if (!gone) up.Set(); } if (late) mine.Done(); /* nobody waits for it any more, and nobody else knows of it: it would stay on the screen */ }; Application.Run(mine); } } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } catch (ExternalException) { } catch (ArgumentException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start(); bool ok = up.WaitOne(5000); lock (turn) gone = true; if (!ok) { if (p != null) p.Done(); return false; } } lock (gate) now = p; return true;
+            Plate old; int mine_ = held.Begin(out old); if (old != null) old.Done(); Plate p = null; using (ManualResetEvent up = new ManualResetEvent(false)) { bool gone = false; object turn = new object(); Thread t = new Thread(delegate() { try { using (Pixels.Real()) /* real pixels, so that it has the right place and size on a monitor of any scale */ { Plate mine = make(); mine.Shown += delegate { p = mine; bool late; lock (turn) { late = gone; if (!gone) up.Set(); } if (late) mine.Done(); /* nobody waits for it any more, and nobody else knows of it: it would stay on the screen */ }; Application.Run(mine); } } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { } catch (ExternalException) { } catch (ArgumentException) { } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start(); bool ok = up.WaitOne(5000); lock (turn) gone = true; if (!ok) { if (p != null) p.Done(); return false; } } if (held.Keep(mine_, p)) return true; p.Done(); return false; /* it was sent away while it was coming in: a refusal in its first moment, or the phone giving up */
         }
         public bool Ask(string title, string who, string text, int seconds, Action<bool> answer) { return Open(delegate { return new Question(config, title, who, text, seconds, answer); }); }
         public bool Tell(string text, Action stop) { return Open(delegate { return new Notice(config, text, stop, null, null); }); }
         public bool Show(string who, Action stop, Action taken) { return Open(delegate { return new Notice(config, who + Lang.T(" está vendo e usando esta tela"), stop, taken, delegate { return wrist.Last; }); }); }
-        public void Hide() { Plate p; lock (gate) { p = now; now = null; } if (p != null) p.Done(); }
-        T On<T>(Func<T> f, T no) { Plate p; lock (gate) p = now; if (p == null) return no; try { return (T)p.Invoke(f); } catch (InvalidOperationException) { return no; } catch (ExternalException) { return no; } }
+        public void Hide() { Plate p = held.Drop(); if (p != null) p.Done(); }
+        T On<T>(Func<T> f, T no) { Plate p = held.Now; if (p == null) return no; try { return (T)p.Invoke(f); } catch (InvalidOperationException) { return no; } catch (ExternalException) { return no; } }
         [DllImport("user32", CharSet = CharSet.Unicode)] static extern uint RegisterClipboardFormat(string name);
         /// Only text. What a password manager marked as not to be read stays there.
         public string Read() { return On<string>(delegate { IDataObject d = Clipboard.GetDataObject(); if (d == null || d.GetDataPresent("ExcludeClipboardContentFromMonitorProcessing") || d.GetDataPresent("Clipboard Viewer Ignore")) return null; string s = d.GetData(DataFormats.UnicodeText) as string; return s == null ? null : s.Length > 20000 ? s.Substring(0, 20000) : s; }, null); }
@@ -34,12 +34,22 @@ namespace BoxBox
         /// For the switches of the settings: the agent, which can be asked from the phone, must not open this door for the phone.
         internal static bool Hand() { return Hand(Origin(), Reach.Busy); } internal static bool Hand(int origin, bool agent) { return origin == 1 || origin == 0 && !agent; }
 
+        /// The one window that is on the screen. Whoever sends it away may come before it is there: that counts too, and the window that arrives after it does not stay.
+        internal sealed class Held<T> where T : class
+        {
+            readonly object gate = new object(); T now; int turn;
+            internal int Begin(out T old) { lock (gate) { old = now; now = null; return ++turn; } } internal bool Keep(int mine, T p) { lock (gate) { if (turn != mine) return false; now = p; return true; } }
+            internal T Drop() { lock (gate) { T p = now; now = null; turn++; return p; } } internal T Now { get { lock (gate) return now; } }
+        }
+        /// For the tests, on a borrowed computer: a window told to leave before it exists. True when it leaves by itself.
+        internal static bool Early(Config c, int ms) { Thread t = new Thread(delegate() { using (Plate p = new Notice(c, "Box Box", delegate { }, null, null)) { p.Done(); Application.Run(p); } }); t.IsBackground = true; t.SetApartmentState(ApartmentState.STA); t.Start(); return t.Join(ms); }
+
         /// A small window over everything that never takes the keyboard, so that a key pressed in another program answers nothing here.
         abstract class Plate : System.Windows.Forms.Form
         {
             [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint how);
             [StructLayout(LayoutKind.Sequential)] struct Box { public int L, T, R, B; } [StructLayout(LayoutKind.Sequential)] struct At { public int X, Y; } [DllImport("user32")] static extern IntPtr GetForegroundWindow(); [DllImport("user32")] static extern bool GetWindowRect(IntPtr h, out Box b); [DllImport("user32")] static extern bool IsIconic(IntPtr h); [DllImport("user32")] static extern bool GetCursorPos(out At p); [DllImport("user32", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder b, int n);
-            protected readonly Skin K; protected float Z; protected string Home; /* the monitor it is on */ bool leaving, laid; protected readonly System.Windows.Forms.Timer Clock_ = new System.Windows.Forms.Timer(); protected int Beats;
+            protected readonly Skin K; protected float Z; protected string Home; /* the monitor it is on */ bool laid; volatile bool leaving; protected readonly System.Windows.Forms.Timer Clock_ = new System.Windows.Forms.Timer(); protected int Beats;
             protected Plate(Config c) { K = Palette.Get(c.Palette).Dark; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; TopMost = true; AutoScaleMode = AutoScaleMode.None; BackColor = Ink(K.Card); ForeColor = Color.White; Text = "Box Box"; DoubleBuffered = true; Clock_.Interval = 100; Clock_.Tick += delegate { Beats++; if (Beats % 10 == 0) Over(); Beat(); }; }
             /// The window in front, in real pixels. Empty when it is the desktop, the taskbar or nothing.
             static Rectangle Front_() { IntPtr h = GetForegroundWindow(); Box b; if (h == IntPtr.Zero || IsIconic(h) || !GetWindowRect(h, out b)) return Rectangle.Empty; System.Text.StringBuilder name = new System.Text.StringBuilder(64); GetClassName(h, name, 64); string n = name.ToString(); return n == "Progman" || n == "WorkerW" || n == "Shell_TrayWnd" || n == "Shell_SecondaryTrayWnd" ? Rectangle.Empty : Rectangle.FromLTRB(b.L, b.T, Math.Max(b.L, b.R), Math.Max(b.T, b.B)); }
@@ -56,9 +66,9 @@ namespace BoxBox
             protected static Color Ink(uint c) { return Color.FromArgb(unchecked((int)(0xFF000000 | c))); } protected int S(int n) { return (int)Math.Round(n * Z); }
             protected override bool ShowWithoutActivation { get { return true; } } protected override CreateParams CreateParams { get { CreateParams p = base.CreateParams; p.ExStyle |= 0x8000000 | 0x80 | 8; return p; } }
             void Over() { SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x13); } protected virtual void Beat() { } protected abstract void Closed_();
-            protected override void OnShown(EventArgs e) { base.OnShown(e); Over(); Clock_.Start(); }
+            protected override void OnShown(EventArgs e) { base.OnShown(e); if (leaving) { Close(); return; } Over(); Clock_.Start(); }
             /// From any thread.
-            public void Done() { try { BeginInvoke(new Action(delegate { leaving = true; Close(); })); } catch (InvalidOperationException) { } }
+            public void Done() { leaving = true; try { BeginInvoke(new Action(Close)); } catch (InvalidOperationException) { /* it is not there yet, and leaves as soon as it is, or it has already gone */ } }
             protected override void OnFormClosed(FormClosedEventArgs e) { base.OnFormClosed(e); Clock_.Dispose(); if (!leaving) Closed_(); }
             /// A click made by a program, ours or another one, does not open the door: only a real mouse, keyboard or finger.
             protected static bool Real() { return Origin() == 1; }
