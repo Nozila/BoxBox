@@ -9033,7 +9033,6 @@ A Steam mandou uma página que eu não conheço.	Steam sent a page I don't recog
 A Steam não mostrou o inventário.	Steam didn't show your inventory.
 Lendo as contas deste computador.	Reading the accounts on this computer.
 Para contar as cartas, a Steam precisa saber quem é você.	To count your cards, you need to be signed in to Steam.
- Em Downloads, abra Cartas, horas e mercado e entre na Steam.	 In Downloads, open Cards, hours and market and sign in to Steam.
 Nenhum jogo seu tem carta para cair agora.	None of your games have cards left to drop right now.
 Falta cair 1 carta: 	1 card left to drop: 
 Faltam cair 	Left to drop: 
@@ -9041,12 +9040,7 @@ Faltam cair 	Left to drop:
 Não consegui ler as contas da Steam deste computador.	I couldn't read the Steam accounts on this computer.
 Nenhum jogo que você já completou ganhou conquista nova, desde que comecei a acompanhar.	None of the games you've completed have added achievements since I started tracking.
 Ganharam conquista nova: 	New achievements in: 
-Mais da Steam	More from Steam
-Cartas, horas e mercado	Cards, hours and market
-Quais jogos ainda dão carta, conquistas novas, inventário e todas as contas deste computador.	Games that still drop cards, new achievements, your inventory and every account on this computer.
-Cartas, horas e mercado da Steam.	Steam cards, hours and market.
 Cartas, horas e mercado da Steam, na conta 	Steam cards, hours and market for 
-Voltar aos downloads	Back to downloads
 Cartas e horas	Cards and hours
 Contas	Accounts
 Sair da Steam	Sign out of Steam
@@ -9119,7 +9113,6 @@ Não achei esse jogo na sua conta da Steam: 	I couldn't find this game in your S
 as cartas de 	the cards for 
 as horas de 	the hours for 
 Pus na fila 	Added to the queue: 
-Falta só você ler o aviso e ligar, em Downloads, Cartas e horas.	Now just read the notice and turn it on, in Downloads, Cards and hours.
 Certo, na fila: 	All right, in the queue: 
 Paro na hora se um jogo abrir.	I stop right away if you open a game.
 A fila não abriu	Couldn't open the queue
@@ -11538,7 +11531,6 @@ O resto está aqui.	The rest is here.
 Visão geral	Overview
 Cartas e mercado	Cards and market
 Perfil	Profile
-Nível 34 na Steam	Level 34 on Steam
 Partes do perfil	Parts of the profile
  h	 h
 Instalada, sem conta ainda	Installed, no account yet
@@ -11547,23 +11539,65 @@ O seu perfil começa no primeiro jogo	Your profile starts with the first game
 Entre em uma loja que já está instalada. Os jogos, as horas e as conquistas que ela guarda aqui aparecem sozinhos.	Sign in to a store that is already installed. The games, hours and achievements it keeps here show up by themselves.
 Abrir a Epic	Open Epic
 Para começar de graça	To start for free
-3 jogos grátis para resgatar	3 free games to claim
-O primeiro sai do ar em 2 dias.	The first one goes away in 2 days.
 Um jogo que já está neste computador	A game that is already on this computer
 Escolha o programa dele, e eu começo a contar as horas.	Choose its program, and I start counting the hours.
 Continuar jogando	Keep playing
-Ontem, 1 h 40 min	Yesterday, 1 h 40 min
 Para receber	To collect
-3 jogos grátis	3 free games
-O primeiro sai do ar em 2 dias	The first one goes away in 2 days
-Cartas, vendas e carteira voltam quando ela responder. O resto do perfil continua aqui.	Cards, sales and wallet come back when it answers. The rest of the profile is still here.
-Carteira da Steam: 	Steam wallet: 
-8 cartas para cair	8 cards to drop
-12 cartas repetidas	12 duplicate cards
 Pelos preços que já vi, você recebe 	By the prices I have seen, you get 
 Ver os preços	See the prices
 Horas jogadas	Hours played
 Todas as lojas	All stores
 no total	in total
 jogando agora	playing now
-3 grátis e 8 cartas para receber	3 free games and 8 cards to collect
+lojas	stores
+As lojas não abriram agora	The stores did not open now
+Nada foi apagado. Os jogos voltam quando a leitura der certo.	Nothing was deleted. The games come back when the reading works.
+Os jogos daqui não vieram de nenhuma loja que eu conheço.	The games here did not come from any store I know.
+1 jogo grátis	1 free game
+jogos grátis	free games
+Sai do ar em 	Goes away in 
+O primeiro sai do ar em 	The first one goes away in 
+Abra um jogo, e ele fica aqui para você continuar.	Open a game, and it stays here for you to continue.
+Procurando jogos grátis	Looking for free games
+Não consegui ver os jogos grátis agora.	I could not check the free games now.
+Nenhum jogo grátis agora	No free game right now
+Quando sair um, ele aparece aqui.	When there is one, it shows up here.
+Entre para eu contar as que faltam	Sign in so I can count what is left
+Entrar	Sign in
+Cartas e vendas voltam quando ela responder. O resto do perfil continua aqui.	Cards and sales come back when it answers. The rest of the profile is still here.
+Contando as suas cartas	Counting your cards
+Pergunto à Steam uma página por vez.	I ask Steam one page at a time.
+1 carta para cair	1 card to drop
+ cartas para cair	 cards to drop
+Nenhuma carta para cair	No cards to drop
+Um jogo novo com cartas aparece aqui.	A new game with cards shows up here.
+Cartas repetidas	Duplicate cards
+Nenhuma carta repetida	No duplicate cards
+1 carta repetida	1 duplicate card
+ cartas repetidas	 duplicate cards
+Abra o mercado e eu conto as suas	Open the market and I count yours
+O que repetir aparece aqui.	Duplicates show up here.
+Ainda sem preço	No price yet
+Elas continuam no disco.	They are still on the disk.
+Ainda sem horas	No hours yet
+Conto a partir da próxima partida, em qualquer loja.	I count from the next match on, in any store.
+Contadas desde 	Counted since 
+As da Steam, em qualquer computador, e as partidas que eu contei neste, de todas as lojas.	The ones from Steam, on any computer, and the matches I counted on this one, from every store.
+As conquistas não abriram	The achievements did not open
+Nenhuma conquista ainda	No achievements yet
+As que você ganhar na Steam aparecem aqui.	The ones you earn on Steam show up here.
+Só leio as da Steam, e ela não está neste computador.	I only read the ones from Steam, and it is not on this computer.
+Em Amigos eu mostro como abrir.	In Friends I show how to open it.
+Os amigos voltam quando ela responder.	Your friends come back when it answers.
+Diga de qual conta da Steam são os amigos.	Say which Steam account the friends are from.
+online agora	online now
+Fora de jogo	Not in a game
+O que você joga, junto	What you play, together
+Escolha a conta para ver os amigos	Choose the account to see your friends
+ Em Jogos, Perfil, abra Cartas e mercado e entre na Steam.	 In Games, Profile, open Cards and market and sign in to Steam.
+Quais jogos ainda dão carta, e quanto falta em cada um.	Which games still drop cards, and how many are left in each one.
+Suas horas, conquistas, cartas e contas de todas as lojas.	Your hours, achievements, cards and accounts from every store.
+Nenhum jogo ainda	No games yet
+Abra para começar o seu perfil.	Open to start your profile.
+Não consegui ler as suas contas	I could not read your accounts
+Falta só você ler o aviso e ligar, em Perfil, Cartas e mercado.	Now just read the notice and turn it on, in Profile, Cards and market.

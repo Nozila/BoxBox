@@ -1,0 +1,27 @@
+# nome cena idioma
+perfil player:x2 pt
+perfil-vazio player:vazio:x2 pt
+perfil-lendo player:lendo:x2 pt
+perfil-falha player:falha:x2 pt
+perfil-falha-cartoes player:falha:cartoes:x2 pt
+perfil-sem-entrar player:semconta:x2 pt
+perfil-900 player:w=900:h=1100:x2 pt
+perfil-1920 player:w=1920:h=1080 pt
+perfil-claro player:light:x2 pt
+perfil-ingles player:x2 en
+perfil-ingles-900 player:w=900:h=1100:x2 en
+perfil-biblioteca games:x2 pt
+perfil-amigos friends:x2 pt
+perfil-conquistas player:steam:contas:x2 pt
+perfil-cartas player:steam:x2 pt
+perfil-mercado loads:steam:mercado:x2 pt
+perfil-gratis free:x2 pt
+perfil-galeria reels:x2 pt
+perfil-galeria-900 reels:w=900:h=620 pt
+downloads loads:x2 pt
+menu-atual now:x2:cap=games pt
+menu-atual-900 now:w=900:h=620:x2:cap=games pt
+menu-nova now:x2:jeito-menu:cap=games pt
+menu-nova-claro now:x2:light:jeito-menu:cap=games pt
+menu-nova-900 now:w=900:h=620:x2:jeito-menu:cap=games pt
+menu-nova-ingles now:x2:jeito-menu:cap=games en

@@ -379,6 +379,9 @@
       <ScrollViewer x:Name="LoadsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <StackPanel Margin="4,0,0,18"><TextBlock x:Name="LoadsTitle" Text="Downloads" Style="{StaticResource Title}"/><TextBlock x:Name="LoadsText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel><StackPanel x:Name="LoadsPart"/>
       </StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="PlayerPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
+        <StackPanel x:Name="PlayerTop" Margin="4,0,0,18" Visibility="Collapsed"><TextBlock x:Name="PlayerTitle" Style="{StaticResource Title}"/><TextBlock x:Name="PlayerText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel><StackPanel x:Name="PlayerPart"/>
+      </StackPanel></ScrollViewer>
       <ScrollViewer x:Name="FriendsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="30,96,34,26">
         <DockPanel Margin="4,0,0,18"><WrapPanel x:Name="FriendsTools" DockPanel.Dock="Right" MaxWidth="640" VerticalAlignment="Center" Margin="24,7,-7,0"/><StackPanel><TextBlock x:Name="FriendsTitle" Text="Amigos" Style="{StaticResource Title}"/><TextBlock x:Name="FriendsText" Style="{StaticResource Soft}" FontSize="14.5" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/></StackPanel></DockPanel><StackPanel x:Name="FriendsPart"/>
       </StackPanel></ScrollViewer>

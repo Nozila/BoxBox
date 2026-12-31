@@ -17,7 +17,7 @@ namespace BoxBox
         Gifts gifts; bool wanting, allGifts, giftLost; string shownGifts; WrapPanel shopRow; readonly Dictionary<string, ImageSource> covers = new Dictionary<string, ImageSource>(); readonly HashSet<string> asked = new HashSet<string>(); readonly Dictionary<string, Border> frames_ = new Dictionary<string, Border>(); string freeLead;
         void Seek(bool now)
         {
-            if (example || wanting || !now && !gifts.Old(DateTime.Now)) return; wanting = true; string at = Folder; ThreadPool.QueueUserWorkItem(delegate { Gifts g = null; try { g = Gifts.Fresh(at, DateTime.Now); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { wanting = false; giftLost = g == null; if (g != null) gifts = g; shownGifts = null; if (page == "free") Gifts_(); })); });
+            if (example || wanting || !now && !gifts.Old(DateTime.Now)) return; wanting = true; string at = Folder; ThreadPool.QueueUserWorkItem(delegate { Gifts g = null; try { g = Gifts.Fresh(at, DateTime.Now); } catch (Exception) { } Window.Dispatcher.BeginInvoke(new Action(delegate { wanting = false; giftLost = g == null; if (g != null) gifts = g; shownGifts = null; if (page == "free") Gifts_(); PlayerNews_(); })); });
         }
         /// The picture arrives later and fades in, in the frame that is on the page by then. Asked once each time the window is open.
         void Cover(string url, Border to, int wide)
