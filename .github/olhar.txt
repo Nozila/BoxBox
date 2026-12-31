@@ -1,4 +1,4 @@
-player:h=900 pt
 player:w=900:h=900 pt
+player:w=1100:h=700 pt
+games:w=900:h=900 en
 games:h=900 pt
-now:x2:cap=games pt
