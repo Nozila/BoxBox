@@ -1168,7 +1168,6 @@ Conversa com o Box Box que roda no seu computador.	A chat with the Box Box runni
 Conversando com 	Chatting with 
 Converse, peça coisas e receba avisos. Leva uns 2 minutos.	Chat, ask for things and get alerts. Takes about 2 minutes.
 Copia a cor média do que aparece na tela principal.	Copies the average color of what's on the main screen.
-Copia a sua chave do Google Gemini para os aparelhos conectados, que perguntam direto ao Google.	Copies your Google Gemini key to the connected devices, which ask Google directly.
 Copiando	Copying
 Copiar	Copy
 Copiar o convite	Copy the invitation
@@ -2713,7 +2712,6 @@ Pouca RAM livre	Low free RAM
 Pouca folga	Little headroom
 Pouco jogado	Rarely played
 Prazer, 	Nice to meet you, 
-Precisa de uma chave do Google Gemini em Ajustes, Voz e IA.	Needs a Google Gemini key in Settings, Voice and AI.
 Precisa de você: quase desligando por calor, erro ou queda.	Needs you: close to a heat shutdown, an error or a crash.
 Precisa do 	Needs 
 Precisamos sair daqui antes que escureça.	We have to get out of here before dark.
@@ -11138,3 +11136,4 @@ Wikipédia	Wikipedia
 Pesquisar no navegador	Search in the browser
  não conseguiu dar uma resposta que faça sentido	 couldn't give an answer that makes sense
 Serve qualquer câmera do seu Wi-Fi ou cabo que aceite ONVIF, RTSP ou foto pela rede: Intelbras, Hikvision, Dahua, TP-Link Tapo e muitas outras. A imagem fica neste computador.	Any camera on your Wi-Fi or cable that accepts ONVIF, RTSP or photos over the network works: Intelbras, Hikvision, Dahua, TP-Link Tapo and many others. The picture stays on this computer.
+O celular pede a este computador, que chama a IA e devolve a resposta. A chave não vai para o celular. Com ele desligado, a pergunta fica guardada e é respondida quando ele voltar.	The phone asks this computer, which calls the AI and returns the answer. The key does not go to the phone. When it is off, the question is kept and answered when it is back.
