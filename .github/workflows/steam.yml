@@ -42,3 +42,19 @@ jobs:
           foreach ($n in $parts) { $run[$n] = Start-Process .\BoxBox.exe -ArgumentList '--test',"relatorio-$n.txt",$n -PassThru; $null = $run[$n].Handle }
           foreach ($n in $parts) { $p = $run[$n]; $p.WaitForExit(); if (Test-Path "relatorio-$n.txt") { Get-Content "relatorio-$n.txt" -Encoding UTF8 | Where-Object { $_ -match '^FALHA' }; Get-Content "relatorio-$n.txt" -Encoding UTF8 -Tail 1 } else { "FALHA parte ${n} caiu sem escrever o relatorio" }; if ($p.ExitCode) { "parte $n saiu com $($p.ExitCode)"; $bad++ } }
           exit $bad
+  fotos: # o desenho do Perfil, só para aprovação: o programa não abre essa página
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        shell: powershell
+        run: .\build.ps1
+      - name: Fotos
+        shell: powershell
+        run: |
+          mkdir fotos | Out-Null; $l = @{ 'perfil-nova' = 'loads:perfil:x2'; 'perfil-nova-vazio' = 'loads:perfil:vazio'; 'perfil-nova-lendo' = 'loads:perfil:lendo'; 'perfil-nova-falha' = 'loads:perfil:falha'; 'perfil-nova-900' = 'loads:perfil:w=900'; 'perfil-nova-1920' = 'loads:perfil:w=1920:h=1080'; 'perfil-nova-claro' = 'loads:perfil:light'; 'perfil-nova-biblioteca' = 'games:perfil'; 'perfil-nova-amigos' = 'friends:perfil'; 'perfil-nova-gratis' = 'free:perfil'; 'perfil-nova-galeria' = 'reels:perfil'; 'perfil-nova-cartas' = 'loads:perfil:steam'; 'perfil-nova-conquistas' = 'loads:perfil:steam:contas'; 'perfil-nova-menu' = 'now:perfil:cap=games'; 'perfil-nova-menu-900' = 'now:perfil:cap=games:w=900'; 'perfil-atual' = 'loads:steam'; 'perfil-atual-contas' = 'loads:steam:contas'; 'perfil-atual-falha' = 'loads:steam:falha'; 'perfil-atual-vazio' = 'loads:steam:vazio'; 'perfil-atual-lendo' = 'loads:steam:lendo'; 'perfil-atual-downloads' = 'loads'; 'perfil-atual-biblioteca' = 'games'; 'perfil-atual-menu' = 'now:cap=games' }
+          $env:BOXBOX_TESTE_IDIOMA = ''; foreach ($k in $l.Keys) { $p = Start-Process .\BoxBox.exe -ArgumentList '--shot',"fotos\$k.png",$l[$k],'0' -PassThru; $null = $p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill(); "$k não terminou" } elseif ($p.ExitCode) { "$k saiu com $($p.ExitCode)" } }
+          $env:BOXBOX_TESTE_IDIOMA = 'en'; $p = Start-Process .\BoxBox.exe -ArgumentList '--shot','fotos\perfil-nova-ingles.png','loads:perfil','0' -PassThru -Wait
+      - uses: actions/upload-artifact@v7
+        with: { name: fotos, path: 'fotos/*.png', retention-days: 5 }
