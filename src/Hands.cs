@@ -192,7 +192,7 @@ namespace BoxBox
         internal static Bitmap Shot(IntPtr h, int wide, int high)
         {
             if (h == IntPtr.Zero || wide < 50 || high < 50) return null;
-            return Shroud.Over(h, Point.Empty, delegate { return Drawn(h, delegate { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; }, 2500); });
+            return Shroud.Over(h, System.Drawing.Point.Empty, delegate { return Drawn(h, delegate { Bitmap b = new Bitmap(wide, high, PixelFormat.Format24bppRgb); using (Graphics g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); bool ok; try { ok = PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } if (ok) return b; } b.Dispose(); return null; }, 2500); });
         }
         static readonly HashSet<IntPtr> stuck = new HashSet<IntPtr>(); // still at it: asking again would leave one more thread, with one more picture, waiting for the same window
         internal static Bitmap Drawn(IntPtr h, Func<Bitmap> draw, int ms)
