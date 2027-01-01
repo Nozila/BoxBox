@@ -8,8 +8,8 @@ using System.Text.RegularExpressions;
 
 namespace BoxBox
 {
-    /// One light, plug or relay. Bright: from 1 to 100, or -1 when it only goes on and off.
-    sealed class Switch_ { public string Id, Name; public bool On; public int Bright = -1; }
+    /// One light, plug or relay. Bright: from 1 to 100, or -1 when it only goes on and off. Color: 0..0xFFFFFF or -1. Temp: Kelvin (1700..6500) or -1. ColorMode: 1=RGB, 2=CT, 3=HSV, 0=unknown.
+    sealed class Switch_ { public string Id, Name; public bool On; public int Bright = -1, Color = -1, Temp = -1, ColorMode; }
 
     /// Accessories that answer to anybody in the house, by the way their makers document. The ones that only answer to the account of the maker stay out.
     static class Smart
@@ -51,7 +51,7 @@ namespace BoxBox
             Switch_ one = new Switch_ { Id = "0", Name = t.Title }; if (w == "wled") { object o = Ask(t, "GET", "/json/state", null); if (o == null) throw Silent; one.On = Ai.Yes(o, "on"); one.Bright = Part(Ai.Get(o, "bri"), 255); }
             else if (w == "shelly") { if (t.Door("shelly") == "1") { object o = Ask(t, "GET", "/status", null); object[] r = Ai.List(Ai.Get(o, "relays")), g = Ai.List(Ai.Get(o, "lights")); if (r.Length == 0 && g.Length == 0) return l; for (int i = 0; i < r.Length && i < 8; i++) l.Add(new Switch_ { Id = i.ToString(), Name = t.Title + (r.Length > 1 ? " " + (i + 1) : ""), On = Ai.Yes(r[i], "ison") }); if (r.Length == 0) l.Add(new Switch_ { Id = "light", Name = t.Title, On = Ai.Yes(g[0], "ison"), Bright = Ai.Get(g[0], "brightness") == null ? -1 : Part(Ai.Get(g[0], "brightness"), 100) }); return l; } Dictionary<string, object> all = Ask(t, "GET", "/rpc/Shelly.GetStatus", null) as Dictionary<string, object>; if (all == null) throw Silent; foreach (KeyValuePair<string, object> x in all) { Match m = Regex.Match(x.Key, @"^(switch|light):(\d)$"); if (m.Success) l.Add(new Switch_ { Id = x.Key, Name = t.Title, On = Ai.Yes(x.Value, "output"), Bright = m.Groups[1].Value == "light" ? Part(Ai.Get(x.Value, "brightness"), 100) : -1 }); } if (l.Count > 1) for (int i = 0; i < l.Count; i++) l[i].Name += " " + (i + 1); return l; }
             else if (w == "tasmota") one.On = (Ai.Get(Ask(t, "GET", "/cm?cmnd=Power", null), "POWER") as string ?? Ai.Get(Ask(t, "GET", "/cm?cmnd=Power1", null), "POWER1") as string) == "ON";
-            else if (w == "yeelight") { object[] r = Ai.List(Ai.Get(Bulb(t, "get_prop", "power", "bright"), "result")); if (r.Length < 2) throw Silent; one.On = r[0] as string == "on"; one.Bright = Part(int.Parse(Regex.Match(r[1] as string ?? "", @"^\d{1,3}|$").Value.PadLeft(1, '0')), 100); }
+            else if (w == "yeelight") { object[] r = Ai.List(Ai.Get(Bulb(t, "get_prop", "power", "bright", "color_mode", "rgb", "ct"), "result")); if (r.Length < 2) throw Silent; one.On = r[0] as string == "on"; one.Bright = Part(int.Parse(Regex.Match(r[1] as string ?? "", @"^\d{1,3}|$").Value.PadLeft(1, '0')), 100); if (r.Length >= 5) { int cm, rgb, ct; if (int.TryParse(r[2] as string ?? "", out cm) && cm >= 1 && cm <= 3) one.ColorMode = cm; if (int.TryParse(r[3] as string ?? "", out rgb) && rgb >= 0 && rgb <= 16777215) one.Color = rgb; if (int.TryParse(r[4] as string ?? "", out ct) && ct >= YeelightMinK && ct <= YeelightMaxK) one.Temp = ct; } }
             else { object s = Ai.Get(Ai.Get(Kasa(t, "{\"system\":{\"get_sysinfo\":{}}}"), "system"), "get_sysinfo"); if (s == null) throw Silent; one.On = Number(Ai.Get(s, "relay_state")) == 1; } l.Add(one); return l;
         }
         /// The names of the lamps stay with the bridge, so that a sentence can be understood without asking it again.
@@ -65,14 +65,74 @@ namespace BoxBox
             else if (w == "wled") { Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 255 / 100); Ask(t, "POST", "/json/state", s); }
             else if (w == "shelly") { Match m = Regex.Match(id, @"^(switch|light):(\d)$"); if (m.Success) Ask(t, "GET", "/rpc/" + (m.Groups[1].Value == "light" ? "Light" : "Switch") + ".Set?id=" + m.Groups[2].Value + "&on=" + (on ? "true" : "false") + (on && bright > 0 && m.Groups[1].Value == "light" ? "&brightness=" + bright : ""), null); else if (id == "light") Ask(t, "GET", "/light/0?turn=" + word + (on && bright > 0 ? "&brightness=" + bright : ""), null); else Ask(t, "GET", "/relay/" + id + "?turn=" + word, null); }
             else if (w == "tasmota") Ask(t, "GET", "/cm?cmnd=Power%20" + word, null);
-            else if (w == "yeelight") { object r = Bulb(t, "set_power", word, "smooth", 400); if (Ai.Get(r, "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); if (on && bright > 0) Bulb(t, "set_bright", bright, "smooth", 400); }
+            else if (w == "yeelight") { List<object[]> calls = new List<object[]> { new object[] { "set_power", word, "smooth", 400 } }; if (on && bright > 0) calls.Add(new object[] { "set_bright", bright, "smooth", 400 }); BulbRun(t, calls.ToArray()); }
             else if (Number(Ai.Get(Ai.Get(Ai.Get(Kasa(t, "{\"system\":{\"set_relay_state\":{\"state\":" + (on ? 1 : 0) + "}}}"), "system"), "set_relay_state"), "err_code") ?? 1) != 0) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido."));
+        }
+        internal const int YeelightMinK = 1700, YeelightMaxK = 6500;
+        /// Changes the RGB color of a Yeelight bulb (turns it on if needed). bright: 1 to 100, or -1 to leave unchanged. ms: transition duration (0 for sudden).
+        internal static void SetColor(Thing t, int r, int g, int b, int bright = -1, int ms = 400)
+        {
+            if (Way(t) != "yeelight") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            Lan.Settle(t);
+            r = Math.Max(0, Math.Min(255, r)); g = Math.Max(0, Math.Min(255, g)); b = Math.Max(0, Math.Min(255, b));
+            int rgb = Math.Max(1, (r << 16) | (g << 8) | b); // some Yeelight firmwares reject 0 as invalid params
+            string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);
+            List<object[]> calls = new List<object[]> { new object[] { "set_power", "on", effect, dur }, new object[] { "set_rgb", rgb, effect, dur } };
+            if (bright > 0) calls.Add(new object[] { "set_bright", Math.Min(100, bright), effect, dur });
+            BulbRun(t, calls.ToArray());
+        }
+        internal static void SetColor(Thing t, Rgb c, int bright = -1, int ms = 400) { SetColor(t, c.Byte(0), c.Byte(1), c.Byte(2), bright, ms); }
+        internal static void SetColor(Thing t, string hex, int bright = -1, int ms = 400) { Rgb c; if (!Rgb.TryHex(hex ?? "", out c)) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); SetColor(t, c, bright, ms); }
+        /// Changes the color temperature of a Yeelight bulb in Kelvin (clamped to 1700..6500 K). bright: 1 to 100, or -1 to leave unchanged. ms: transition duration (0 for sudden).
+        internal static void SetTemp(Thing t, int kelvin, int bright = -1, int ms = 400)
+        {
+            if (Way(t) != "yeelight") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            Lan.Settle(t);
+            kelvin = Math.Max(YeelightMinK, Math.Min(YeelightMaxK, kelvin));
+            string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);
+            List<object[]> calls = new List<object[]> { new object[] { "set_power", "on", effect, dur }, new object[] { "set_ct_abx", kelvin, effect, dur } };
+            if (bright > 0) calls.Add(new object[] { "set_bright", Math.Min(100, bright), effect, dur });
+            BulbRun(t, calls.ToArray());
+        }
+        /// Runs one or more Yeelight JSON-RPC commands on a single TCP connection, checking every answer for errors.
+        static object[] BulbRun(Thing t, params object[][] calls)
+        {
+            int port; if (!int.TryParse(t.Door("yeelight"), out port)) port = 55443;
+            object[] answers = new object[calls.Length];
+            try
+            {
+                using (TcpClient c = new TcpClient()) using (Stream s = Line_.Dial(c, t.Ip, port, false, 4000))
+                {
+                    for (int idx = 0; idx < calls.Length; idx++)
+                    {
+                        int id = idx + 1;
+                        string method = (string)calls[idx][0];
+                        object[] args = new object[calls[idx].Length - 1];
+                        Array.Copy(calls[idx], 1, args, 0, args.Length);
+                        byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Ai.Map("id", id, "method", method, "params", args)) + "\r\n");
+                        s.Write(b, 0, b.Length); s.Flush();
+                        object matched = null;
+                        for (int n = 0; n < 8; n++)
+                        {
+                            StringBuilder l = new StringBuilder(); int x;
+                            while ((x = s.ReadByte()) != 10) { if (x < 0 || l.Length > 8192) throw Silent; l.Append((char)x); }
+                            object o = Ai.Js().DeserializeObject(l.ToString());
+                            if (Ai.Get(o, "id") != null && Number(Ai.Get(o, "id")) == id) { matched = o; break; }
+                        }
+                        if (matched == null) throw Silent;
+                        if (Ai.Get(matched, "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido."));
+                        answers[idx] = matched;
+                    }
+                    return answers;
+                }
+            }
+            catch (HomeTrouble) { throw; } catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; } catch (SocketException) { throw Silent; }
         }
         /// One line of text there and one back. https://www.yeelight.com/download/Yeelight_Inter-Operation_Spec.pdf
         static object Bulb(Thing t, string what, params object[] with)
         {
-            int port; if (!int.TryParse(t.Door("yeelight"), out port)) port = 55443; try { using (TcpClient c = new TcpClient()) using (Stream s = Line_.Dial(c, t.Ip, port, false, 4000)) { byte[] b = Encoding.UTF8.GetBytes(Ai.Js().Serialize(Ai.Map("id", 1, "method", what, "params", with)) + "\r\n"); s.Write(b, 0, b.Length); for (int n = 0; n < 6; n++) { StringBuilder l = new StringBuilder(); int x; while ((x = s.ReadByte()) != 10) { if (x < 0 || l.Length > 8192) throw Silent; l.Append((char)x); } object o = Ai.Js().DeserializeObject(l.ToString()); if (Number(Ai.Get(o, "id")) == 1) return o; } throw Silent; } }
-            catch (IOException) { throw Silent; } catch (ArgumentException) { throw Silent; } catch (InvalidOperationException) { throw Silent; } catch (SocketException) { throw Silent; }
+            object[] call = new object[with.Length + 1]; call[0] = what; Array.Copy(with, 0, call, 1, with.Length);
+            return BulbRun(t, call)[0];
         }
         /// The old plugs of TP-Link hide the text with each letter of the one before.
         internal static byte[] Hide(string text) { byte[] b = Encoding.UTF8.GetBytes(text), r = new byte[b.Length + 4]; r[0] = (byte)(b.Length >> 24); r[1] = (byte)(b.Length >> 16); r[2] = (byte)(b.Length >> 8); r[3] = (byte)b.Length; byte k = 171; for (int i = 0; i < b.Length; i++) r[4 + i] = k = (byte)(b[i] ^ k); return r; }
