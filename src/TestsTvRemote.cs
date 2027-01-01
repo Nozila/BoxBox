@@ -223,6 +223,11 @@ namespace BoxBox
                         for (int i = 0; sameKeys && i < expectedKeys.Length; i++) sameKeys = keys[i] == expectedKeys[i] && dirs[i] == 3;
                         Check("handshake, ping, teclas, link de app e texto chegam certos", gotCode1 == 622 && gotActive == 622 && gotPing == 77 && sameKeys && gotAppLink == "https://example.com/app" && gotImeCounter == 3 && gotFieldCounter == 5 && gotText == "marina");
                     }
+                    using (X509Certificate2 stranger = TvRemote.MakeCert("TV-Sala")) using (FakeAtv fake = new FakeAtv(stranger, delegate(SslStream s, X509Certificate2 cli) { TvRemote.WriteFrame(s, new TvRemote.Proto().Sub(40, new TvRemote.Proto().Bool(1, true)).Done()); }))
+                    {
+                        Thing dev = new Thing { Id = "atv1", Ip = "127.0.0.1", Kind = "tv" }; dev.Doors["androidtv"] = fake.Port.ToString(); bool refused = false; try { using (TvRemote.Connect(dev, 5000)) { } } catch (HomeTrouble) { refused = true; }
+                        Check("outro aparelho no lugar da TV pareada é recusado", refused && TvRemote.ParseCode("+1AB0x") == null && TvRemote.ParseCode("12ab CD") != null);
+                    }
                 }
             }
             finally

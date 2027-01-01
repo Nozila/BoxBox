@@ -151,7 +151,9 @@ namespace BoxBox
                 return made;
             }
         }
-        internal static bool Paired(Thing t) { return t != null && t.Id != null && Pockets.Get(Slot, "paired:" + t.Id) == "1"; }
+        internal static bool Paired(Thing t) { return t != null && t.Id != null && Pockets.Get(Slot, "paired:" + t.Id) != null; }
+        /// The television that was paired is known by its own certificate. Another one in the same address is refused before anything is said to it.
+        internal static string Mark(X509Certificate2 c) { using (SHA256 h = SHA256.Create()) return Convert.ToBase64String(h.ComputeHash(c.RawData)); }
         internal static void Forget(string id) { if (id != null) Pockets.Put(Slot, "paired:" + id, null); }
 
         // ---- pairing secret: SHA-256(clientMod || clientExp || serverMod || serverExp || code[1..2])
@@ -165,13 +167,9 @@ namespace BoxBox
         internal static byte[] ParseCode(string code)
         {
             string s = (code ?? "").Replace(" ", "").Replace("-", "").Trim();
-            if (s.Length != CodeLength) return null;
+            if (!System.Text.RegularExpressions.Regex.IsMatch(s, "^[0-9A-Fa-f]{6}$")) return null;
             byte[] b = new byte[3];
-            for (int i = 0; i < 3; i++)
-            {
-                try { b[i] = Convert.ToByte(s.Substring(i * 2, 2), 16); }
-                catch (FormatException) { return null; }
-            }
+            for (int i = 0; i < 3; i++) b[i] = Convert.ToByte(s.Substring(i * 2, 2), 16);
             return b;
         }
         internal static byte[] Secret(X509Certificate2 clientCert, X509Certificate2 serverCert, byte[] codeBytes)
@@ -249,7 +247,7 @@ namespace BoxBox
                     int st = Proto.IntOf(ack, 2, 0);
                     if (st == StatusBadSecret) throw new HomeTrouble(Lang.T("O código não confere. Confira na tela da TV e tente de novo."));
                     if (st != StatusOk || !Proto.Has(ack, 41)) throw new HomeTrouble(Lang.T("A TV recusou o pareamento."));
-                    if (deviceId != null) Pockets.Put(Slot, "paired:" + deviceId, "1");
+                    if (deviceId != null && !Pockets.Put(Slot, "paired:" + deviceId, Mark(ServerCert))) throw new HomeTrouble(Lang.T("Não consegui guardar a chave."));
                 }
                 catch (Exception e) { throw Map(e); }
             }
@@ -475,14 +473,14 @@ namespace BoxBox
         internal static RemoteSession Connect(Thing t, int ms = 10000)
         {
             if (t == null) throw new ArgumentNullException("t");
-            Lan.Settle(t);
-            return Connect(t.Ip, PortOf(t, RemotePort), ms, null, false);
+            string mark = t.Id == null ? null : Pockets.Get(Slot, "paired:" + t.Id); if (mark == null) throw new HomeTrouble(Lang.T("O aparelho recusou a conversa.")); Lan.Settle(t);
+            return Connect(t.Ip, PortOf(t, RemotePort), ms, null, false, mark);
         }
         internal static RemoteSession Connect(string ip, int port, int ms)
         {
             return Connect(ip, port, ms, null, false);
         }
-        internal static RemoteSession Connect(string ip, int port, int ms, X509Certificate2 customCert, bool keepCert)
+        internal static RemoteSession Connect(string ip, int port, int ms, X509Certificate2 customCert, bool keepCert, string mark = null)
         {
             TcpClient tcp = new TcpClient();
             X509Certificate2 client = customCert ?? Cert(); bool owns = customCert == null || !keepCert;
@@ -490,6 +488,7 @@ namespace BoxBox
             try
             {
                 ssl = Dial(tcp, ip, port, client, ms, out server);
+                if (mark != null && Mark(server) != mark) throw new HomeTrouble(Lang.T("O aparelho recusou a conversa."));
                 RemoteSession s = new RemoteSession(tcp, ssl, client, owns, server);
                 s.Handshake();
                 return s;

@@ -96,7 +96,7 @@ namespace BoxBox
                     Check("conversa volta no Cast", Math.Abs(pos - 80) < .01);
                     ask("pula a música no chromecast da sala").Later();
                     Check("conversa pula para próxima faixa no Cast", idx == 1);
-                    ask("música anterior no chromecast da sala").Later();
+                    ask("volta a música no chromecast da sala").Later();
                     Check("conversa volta faixa anterior no Cast", idx == 0);
 
                     // Yeelight color and temperature

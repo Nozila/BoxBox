@@ -112,19 +112,19 @@ namespace BoxBox
         }
         static HomeAct Remote(string all)
         {
-            Match step = Regex.Match(all, @"^ (?:pode )?(avanca|avance|avancar|adianta|volta|volte|voltar|retrocede|retroceda)(?: (\d{1,4}) ?(?:s|seg|segundos?))? (?:n[ao] |d[ao] |a |o )?(.+?)" + Until);
-            if (step.Success)
-            {
-                List<Thing> cl = Lan.Now.All.FindAll(delegate(Thing t) { return t.Door("cast") != null && t.Here; });
-                Thing cOne = Named(cl, step.Groups[3].Value, delegate(Thing x) { return x.Title; });
-                if (cOne != null) { int sec = step.Groups[2].Success ? Math.Max(1, int.Parse(step.Groups[2].Value)) : 15; bool fwd = Regex.IsMatch(step.Groups[1].Value, "^(?:av|ad)"); return new HomeAct { Thing = cOne.Id, Name = cOne.Title, What = fwd ? "forward" : "rewind", Value = sec }; }
-            }
             Match skip = Regex.Match(all, "^ (?:pode )?(pula(?: a musica| o video| de faixa)?|proxima(?: musica| faixa)?|passa(?: a musica| de faixa)?|musica anterior|faixa anterior|volta(?: a musica| de faixa)) (?:n[ao] |d[ao] )?(.+?)" + Until);
             if (skip.Success)
             {
                 List<Thing> cl = Lan.Now.All.FindAll(delegate(Thing t) { return t.Door("cast") != null && t.Here; });
                 Thing cOne = Named(cl, skip.Groups[2].Value, delegate(Thing x) { return x.Title; });
                 if (cOne != null) { bool next = !Regex.IsMatch(skip.Groups[1].Value, "anterior|^volta"); return new HomeAct { Thing = cOne.Id, Name = cOne.Title, What = next ? "next" : "prev" }; }
+            }
+            Match step = Regex.Match(all, @"^ (?:pode )?(avanca|avance|avancar|adianta|volta|volte|voltar|retrocede|retroceda)(?: (\d{1,4}) ?(?:s|seg|segundos?))? (?:n[ao] |d[ao] |a |o )?(.+?)" + Until);
+            if (step.Success)
+            {
+                List<Thing> cl = Lan.Now.All.FindAll(delegate(Thing t) { return t.Door("cast") != null && t.Here; });
+                Thing cOne = Named(cl, step.Groups[3].Value, delegate(Thing x) { return x.Title; });
+                if (cOne != null) { int sec = step.Groups[2].Success ? Math.Max(1, int.Parse(step.Groups[2].Value)) : 15; bool fwd = Regex.IsMatch(step.Groups[1].Value, "^(?:av|ad)"); return new HomeAct { Thing = cOne.Id, Name = cOne.Title, What = fwd ? "forward" : "rewind", Value = sec }; }
             }
             Match v = Regex.Match(all, @"^ (?:pode )?(?:coloca|coloque|poe|bota|deixa) (?:o )?volume d[ao] (.+?) (?:em|a|pra|para) (\d{1,3})(?: por cento)?" + Until), m = Regex.Match(all, "^ (?:pode )?(aumenta|abaixa|diminui|pausa|pause|continua|liga|ligue|desliga|desligue|silencia) (?:o |a )?(?:volume d[ao] |som d[ao] )?(.+?)" + Until); if (!v.Success && !m.Success) return null; List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { return Telly.Can(t).Length > 0 && (t.Kind == "tv" || t.Kind == "speaker"); }); if (l.Count == 0) return null; string who = v.Success ? v.Groups[1].Value : m.Groups[2].Value; if (!Regex.IsMatch(" " + who + " ", " (?:tv|televisao|caixa|chromecast|som) ") && l.Find(delegate(Thing x) { return Talk.Plain(x.Title) == who; }) == null) return null; Thing one = Named(l, who, delegate(Thing x) { return x.Title; }); if (one == null) return null;
             if (v.Success) return new HomeAct { Thing = one.Id, Name = one.Title, What = "volume", Value = Math.Min(100, int.Parse(v.Groups[2].Value)) }; string verb = m.Groups[1].Value, what = verb.StartsWith("aum") ? "up" : verb.StartsWith("aba") || verb.StartsWith("dim") ? "down" : verb.StartsWith("pau") ? "pause" : verb == "continua" ? "play" : verb.StartsWith("des") ? "off" : verb.StartsWith("lig") ? "wake" : "mute"; return new HomeAct { Thing = one.Id, Name = one.Title, What = what };

@@ -1,4 +1,4 @@
-﻿# Builds BoxBox.exe with the C# compiler that ships with Windows. Nothing to install.
+# Builds BoxBox.exe with the C# compiler that ships with Windows. Nothing to install.
 $ErrorActionPreference = 'Stop'
 $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $refs = 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll', 'System.Web.Extensions.dll', 'System.Xml.dll', 'System.Management.dll', 'System.Xaml.dll', 'System.Security.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'System.Runtime.dll',

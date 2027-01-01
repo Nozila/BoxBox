@@ -11668,4 +11668,3 @@ O código não confere. Confira na tela da TV e tente de novo.	The code doesn't 
 A TV recusou o pareamento.	The TV refused pairing.
 Anterior	Previous
 : cor ajustada.	: color updated.
-Tocando	Playing
