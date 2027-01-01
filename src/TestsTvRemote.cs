@@ -61,6 +61,15 @@ namespace BoxBox
             try
             {
                 Lan.Look(dir); Thinker.Look(dir);
+                // 0. LAN discovery records the androidtv door and offer.
+                Clues cDef = new Clues(); cDef.Services.Add("_androidtvremote2._tcp");
+                Thing tDef = new Thing { Ip = "192.168.0.25" };
+                Lan.Tell(tDef, cDef, false, false);
+                Clues cPort = new Clues(); cPort.Services.Add("_androidtvremote2._tcp"); cPort.Text["port _androidtvremote2._tcp"] = "6470";
+                Thing tPort = new Thing { Ip = "192.168.0.26" };
+                Lan.Tell(tPort, cPort, false, false);
+                Check("descoberta registra porta e oferta do Android TV", tDef.Kind == "tv" && tDef.Door("androidtv") == "6466" && tDef.Offers.Contains("Android TV") && tPort.Door("androidtv") == "6470" && tPort.Offers.Contains("Android TV"));
+
                 // 1. Certificate generated once, stored encrypted, reused with the same thumbprint.
                 string thumb1, thumb2;
                 using (X509Certificate2 c1 = TvRemote.Cert()) thumb1 = c1.Thumbprint;
