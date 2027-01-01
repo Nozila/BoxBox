@@ -11666,3 +11666,4 @@ Falta só você ler o aviso e ligar, em Perfil, Cartas e mercado.	Now just read 
 Contas e horas	Accounts and hours
 O código não confere. Confira na tela da TV e tente de novo.	The code doesn't match. Check the TV screen and try again.
 A TV recusou o pareamento.	The TV refused pairing.
+Anterior	Previous
