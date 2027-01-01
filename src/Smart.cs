@@ -47,8 +47,8 @@ namespace BoxBox
         internal static List<Switch_> List(Thing t)
         {
             Lan.Settle(t);
-            List<Switch_> l = new List<Switch_>(); string w = Way(t); if (w == null || Waits(t)) return l; if (w == "hue") { Dictionary<string, object> d = Ask(t, "GET", "/api/" + Pockets.Get(Hue, t.Id) + "/lights", null) as Dictionary<string, object>; if (d == null) { Pockets.Put(Hue, t.Id, null); throw new HomeTrouble(Lang.T("A ponte Hue esqueceu este computador. Ligue de novo.")); } foreach (KeyValuePair<string, object> x in d) { if (!Regex.IsMatch(x.Key, @"^\d{1,4}$") || l.Count >= 100) continue; object s = Ai.Get(x.Value, "state"); l.Add(new Switch_ { Id = x.Key, Name = Yard.Clean(Ai.Get(x.Value, "name") as string) ?? x.Key, On = Ai.Yes(s, "on"), Bright = Ai.Get(s, "bri") == null ? -1 : Part(Ai.Get(s, "bri"), 254) }); } Learn(t, l); return l; }
-            Switch_ one = new Switch_ { Id = "0", Name = t.Title }; if (w == "wled") { object o = Ask(t, "GET", "/json/state", null); if (o == null) throw Silent; one.On = Ai.Yes(o, "on"); one.Bright = Part(Ai.Get(o, "bri"), 255); }
+            List<Switch_> l = new List<Switch_>(); string w = Way(t); if (w == null || Waits(t)) return l; if (w == "hue") { Dictionary<string, object> d = Ask(t, "GET", "/api/" + Pockets.Get(Hue, t.Id) + "/lights", null) as Dictionary<string, object>; if (d == null) { Pockets.Put(Hue, t.Id, null); throw new HomeTrouble(Lang.T("A ponte Hue esqueceu este computador. Ligue de novo.")); } foreach (KeyValuePair<string, object> x in d) { if (!Regex.IsMatch(x.Key, @"^\d{1,4}$") || l.Count >= 100) continue; object s = Ai.Get(x.Value, "state"); Switch_ sw = new Switch_ { Id = x.Key, Name = Yard.Clean(Ai.Get(x.Value, "name") as string) ?? x.Key, On = Ai.Yes(s, "on"), Bright = Ai.Get(s, "bri") == null ? -1 : Part(Ai.Get(s, "bri"), 254) }; string cm = Ai.Get(s, "colormode") as string; sw.ColorMode = cm == "ct" ? 2 : cm == "hs" || cm == "xy" ? 1 : 0; int ct = Number(Ai.Get(s, "ct")); if (Ai.Get(s, "ct") != null && ct >= 153 && ct <= 500) sw.Temp = (int)Math.Round(1000000.0 / ct); if (Ai.Get(s, "hue") != null && Ai.Get(s, "sat") != null) { Rgb c = Rgb.Hsv((Number(Ai.Get(s, "hue")) & 65535) / 65535.0, Math.Max(0, Math.Min(254, Number(Ai.Get(s, "sat")))) / 254.0, 1); sw.Color = c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2); } l.Add(sw); } Learn(t, l); return l; }
+            Switch_ one = new Switch_ { Id = "0", Name = t.Title }; if (w == "wled") { object o = Ask(t, "GET", "/json/state", null); if (o == null) throw Silent; one.On = Ai.Yes(o, "on"); one.Bright = Part(Ai.Get(o, "bri"), 255); object[] seg = Ai.List(Ai.Get(o, "seg")); if (seg.Length > 0) { object[] cols = Ai.List(Ai.Get(seg[0], "col")); object[] c0 = cols.Length > 0 ? Ai.List(cols[0]) : new object[0]; if (c0.Length >= 3) { int rr = Math.Max(0, Math.Min(255, Number(c0[0]))), gg = Math.Max(0, Math.Min(255, Number(c0[1]))), bb = Math.Max(0, Math.Min(255, Number(c0[2]))); one.Color = (rr << 16) | (gg << 8) | bb; one.ColorMode = 1; } } }
             else if (w == "shelly") { if (t.Door("shelly") == "1") { object o = Ask(t, "GET", "/status", null); object[] r = Ai.List(Ai.Get(o, "relays")), g = Ai.List(Ai.Get(o, "lights")); if (r.Length == 0 && g.Length == 0) return l; for (int i = 0; i < r.Length && i < 8; i++) l.Add(new Switch_ { Id = i.ToString(), Name = t.Title + (r.Length > 1 ? " " + (i + 1) : ""), On = Ai.Yes(r[i], "ison") }); if (r.Length == 0) l.Add(new Switch_ { Id = "light", Name = t.Title, On = Ai.Yes(g[0], "ison"), Bright = Ai.Get(g[0], "brightness") == null ? -1 : Part(Ai.Get(g[0], "brightness"), 100) }); return l; } Dictionary<string, object> all = Ask(t, "GET", "/rpc/Shelly.GetStatus", null) as Dictionary<string, object>; if (all == null) throw Silent; foreach (KeyValuePair<string, object> x in all) { Match m = Regex.Match(x.Key, @"^(switch|light):(\d)$"); if (m.Success) l.Add(new Switch_ { Id = x.Key, Name = t.Title, On = Ai.Yes(x.Value, "output"), Bright = m.Groups[1].Value == "light" ? Part(Ai.Get(x.Value, "brightness"), 100) : -1 }); } if (l.Count > 1) for (int i = 0; i < l.Count; i++) l[i].Name += " " + (i + 1); return l; }
             else if (w == "tasmota") one.On = (Ai.Get(Ask(t, "GET", "/cm?cmnd=Power", null), "POWER") as string ?? Ai.Get(Ask(t, "GET", "/cm?cmnd=Power1", null), "POWER1") as string) == "ON";
             else if (w == "yeelight") { object[] r = Ai.List(Ai.Get(Bulb(t, "get_prop", "power", "bright", "color_mode", "rgb", "ct"), "result")); if (r.Length < 2) throw Silent; one.On = r[0] as string == "on"; one.Bright = Part(int.Parse(Regex.Match(r[1] as string ?? "", @"^\d{1,3}|$").Value.PadLeft(1, '0')), 100); if (r.Length >= 5) { int cm, rgb, ct; if (int.TryParse(r[2] as string ?? "", out cm) && cm >= 1 && cm <= 3) one.ColorMode = cm; if (int.TryParse(r[3] as string ?? "", out rgb) && rgb >= 0 && rgb <= 16777215) one.Color = rgb; if (int.TryParse(r[4] as string ?? "", out ct) && ct >= YeelightMinK && ct <= YeelightMaxK) one.Temp = ct; } }
@@ -69,31 +69,82 @@ namespace BoxBox
             else if (Number(Ai.Get(Ai.Get(Ai.Get(Kasa(t, "{\"system\":{\"set_relay_state\":{\"state\":" + (on ? 1 : 0) + "}}}"), "system"), "set_relay_state"), "err_code") ?? 1) != 0) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido."));
         }
         internal const int YeelightMinK = 1700, YeelightMaxK = 6500;
-        /// Changes the RGB color of a Yeelight bulb (turns it on if needed). bright: 1 to 100, or -1 to leave unchanged. ms: transition duration (0 for sudden).
-        internal static void SetColor(Thing t, int r, int g, int b, int bright = -1, int ms = 400)
+        /// Approximates a color temperature in Kelvin (1700..6500 K) as an RGB color for devices without a white-temperature channel.
+        internal static Rgb KelvinRgb(int kelvin)
         {
-            if (Way(t) != "yeelight") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            double t = Math.Max(YeelightMinK, Math.Min(YeelightMaxK, kelvin)) / 100.0;
+            double g = Math.Max(0, Math.Min(255, 99.4708025861 * Math.Log(t) - 161.1195681661)) / 255.0;
+            double b = t <= 19 ? 0 : Math.Max(0, Math.Min(255, 138.5177312231 * Math.Log(t - 10) - 305.0447927307)) / 255.0;
+            return new Rgb(1, g, b);
+        }
+        static int Mired(int kelvin) { return Math.Max(153, Math.Min(500, (int)Math.Round(1000000.0 / Math.Max(YeelightMinK, Math.Min(YeelightMaxK, kelvin))))); }
+        /// Changes the RGB color of a Yeelight, Philips Hue or WLED light (turns it on if needed). id: light number for Hue, ignored for Yeelight/WLED.
+        internal static void SetColor(Thing t, string id, int r, int g, int b, int bright = -1, int ms = 400)
+        {
+            string w = Way(t); if (w != "yeelight" && w != "hue" && w != "wled") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
             Lan.Settle(t);
             r = Math.Max(0, Math.Min(255, r)); g = Math.Max(0, Math.Min(255, g)); b = Math.Max(0, Math.Min(255, b));
-            int rgb = Math.Max(1, (r << 16) | (g << 8) | b); // some Yeelight firmwares reject 0 as invalid params
-            string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);
-            List<object[]> calls = new List<object[]> { new object[] { "set_power", "on", effect, dur }, new object[] { "set_rgb", rgb, effect, dur } };
-            if (bright > 0) calls.Add(new object[] { "set_bright", Math.Min(100, bright), effect, dur });
-            BulbRun(t, calls.ToArray());
+            if (bright > 100) bright = 100;
+            if (w == "yeelight")
+            {
+                int rgb = Math.Max(1, (r << 16) | (g << 8) | b); // some Yeelight firmwares reject 0 as invalid params
+                string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);
+                List<object[]> calls = new List<object[]> { new object[] { "set_power", "on", effect, dur }, new object[] { "set_rgb", rgb, effect, dur } };
+                if (bright > 0) calls.Add(new object[] { "set_bright", bright, effect, dur });
+                BulbRun(t, calls.ToArray());
+                return;
+            }
+            if (w == "hue")
+            {
+                if (id == null || !Regex.IsMatch(id, @"^\d{1,4}$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+                string key = Pockets.Get(Hue, t.Id); if (key == null) throw new HomeTrouble(Lang.T("Ligue a ponte Hue antes, em Rede de casa."));
+                double h, s, v; new Rgb(r / 255.0, g / 255.0, b / 255.0).ToHsv(out h, out s, out v);
+                Dictionary<string, object> body = Ai.Map("on", true, "hue", (int)Math.Round(h * 65535) & 65535, "sat", Math.Max(0, Math.Min(254, (int)Math.Round(s * 254))));
+                if (bright > 0) body["bri"] = Math.Max(1, bright * 254 / 100);
+                object[] res = Ai.List(Ask(t, "PUT", "/api/" + key + "/lights/" + id + "/state", body));
+                if (res.Length > 0 && Ai.Get(res[0], "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido."));
+                return;
+            }
+            Dictionary<string, object> ws = Ai.Map("on", true, "seg", new object[] { Ai.Map("col", new object[] { new int[] { r, g, b } }) });
+            if (bright > 0) ws["bri"] = Math.Max(1, bright * 255 / 100);
+            Ask(t, "POST", "/json/state", ws);
         }
-        internal static void SetColor(Thing t, Rgb c, int bright = -1, int ms = 400) { SetColor(t, c.Byte(0), c.Byte(1), c.Byte(2), bright, ms); }
-        internal static void SetColor(Thing t, string hex, int bright = -1, int ms = 400) { Rgb c; if (!Rgb.TryHex(hex ?? "", out c)) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); SetColor(t, c, bright, ms); }
-        /// Changes the color temperature of a Yeelight bulb in Kelvin (clamped to 1700..6500 K). bright: 1 to 100, or -1 to leave unchanged. ms: transition duration (0 for sudden).
-        internal static void SetTemp(Thing t, int kelvin, int bright = -1, int ms = 400)
+        internal static void SetColor(Thing t, string id, Rgb c, int bright = -1, int ms = 400) { SetColor(t, id, c.Byte(0), c.Byte(1), c.Byte(2), bright, ms); }
+        internal static void SetColor(Thing t, string id, string hex, int bright = -1, int ms = 400) { Rgb c; if (!Rgb.TryHex(hex ?? "", out c)) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); SetColor(t, id, c, bright, ms); }
+        internal static void SetColor(Thing t, int r, int g, int b, int bright = -1, int ms = 400) { SetColor(t, null, r, g, b, bright, ms); }
+        internal static void SetColor(Thing t, Rgb c, int bright = -1, int ms = 400) { SetColor(t, null, c.Byte(0), c.Byte(1), c.Byte(2), bright, ms); }
+        internal static void SetColor(Thing t, string hex, int bright = -1, int ms = 400) { SetColor(t, null, hex, bright, ms); }
+        /// Changes the color temperature of a Yeelight, Philips Hue or WLED light in Kelvin (clamped to 1700..6500 K).
+        internal static void SetTemp(Thing t, string id, int kelvin, int bright = -1, int ms = 400)
         {
-            if (Way(t) != "yeelight") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            string w = Way(t); if (w != "yeelight" && w != "hue" && w != "wled") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
             Lan.Settle(t);
             kelvin = Math.Max(YeelightMinK, Math.Min(YeelightMaxK, kelvin));
-            string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);
-            List<object[]> calls = new List<object[]> { new object[] { "set_power", "on", effect, dur }, new object[] { "set_ct_abx", kelvin, effect, dur } };
-            if (bright > 0) calls.Add(new object[] { "set_bright", Math.Min(100, bright), effect, dur });
-            BulbRun(t, calls.ToArray());
+            if (bright > 100) bright = 100;
+            if (w == "yeelight")
+            {
+                string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);
+                List<object[]> calls = new List<object[]> { new object[] { "set_power", "on", effect, dur }, new object[] { "set_ct_abx", kelvin, effect, dur } };
+                if (bright > 0) calls.Add(new object[] { "set_bright", bright, effect, dur });
+                BulbRun(t, calls.ToArray());
+                return;
+            }
+            if (w == "hue")
+            {
+                if (id == null || !Regex.IsMatch(id, @"^\d{1,4}$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+                string key = Pockets.Get(Hue, t.Id); if (key == null) throw new HomeTrouble(Lang.T("Ligue a ponte Hue antes, em Rede de casa."));
+                Dictionary<string, object> body = Ai.Map("on", true, "ct", Mired(kelvin));
+                if (bright > 0) body["bri"] = Math.Max(1, bright * 254 / 100);
+                object[] res = Ai.List(Ask(t, "PUT", "/api/" + key + "/lights/" + id + "/state", body));
+                if (res.Length > 0 && Ai.Get(res[0], "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido."));
+                return;
+            }
+            Rgb c = KelvinRgb(kelvin);
+            Dictionary<string, object> ws = Ai.Map("on", true, "seg", new object[] { Ai.Map("col", new object[] { new int[] { c.Byte(0), c.Byte(1), c.Byte(2) } }) });
+            if (bright > 0) ws["bri"] = Math.Max(1, bright * 255 / 100);
+            Ask(t, "POST", "/json/state", ws);
         }
+        internal static void SetTemp(Thing t, int kelvin, int bright = -1, int ms = 400) { SetTemp(t, null, kelvin, bright, ms); }
         /// Runs one or more Yeelight JSON-RPC commands on a single TCP connection, checking every answer for errors.
         static object[] BulbRun(Thing t, params object[][] calls)
         {
