@@ -324,7 +324,7 @@ namespace BoxBox
             {
                 case "on": return Lang.T("ligando");
                 case "off": return Lang.T("desligando");
-                case "home": return Lang.T("início");
+                case "home": return Talk.Lower(Lang.T("Início"));
                 case "back": return Lang.T("voltar");
                 case "up": return Lang.T("seta para cima");
                 case "down": return Lang.T("seta para baixo");
@@ -333,7 +333,7 @@ namespace BoxBox
                 case "ok": return "OK";
                 case "vol_up": return Lang.T("volume aumentado");
                 case "vol_down": return Lang.T("volume diminuído");
-                case "mute": return Lang.T("mudo");
+                case "mute": return Talk.Lower(Lang.T("Mudo"));
                 default: return action;
             }
         }

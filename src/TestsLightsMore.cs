@@ -261,12 +261,13 @@ namespace BoxBox
                     Smart.SetColor(gv, "0", "#102030", 65);
                     Thread.Sleep(50);
                     List<Switch_> sw1 = Smart.List(gv);
+                    bool tinted = gvR == 16 && gvG == 32 && gvB == 48;
                     Smart.SetTemp(gv, "0", 4000, 45);
                     Thread.Sleep(50);
                     List<Switch_> sw2 = Smart.List(gv);
                     gvStop = true; th.Join(1000);
                     Check("Govee liga, lê estado, ajusta cor e temperatura",
-                        sw1.Count == 1 && sw1[0].On && sw1[0].Bright == 65 && gvR == 16 && gvG == 32 && gvB == 48 && sw2[0].Temp == 4000 && gvBri == 45);
+                        sw1.Count == 1 && sw1[0].On && sw1[0].Bright == 65 && tinted && sw2[0].Temp == 4000 && gvBri == 45);
                 }
 
                 // ---- 5. Nanoleaf HTTP mock with physical button pairing on 127.0.0.1
@@ -301,7 +302,7 @@ namespace BoxBox
                     bool waitsBefore = Smart.Waits(nl);
                     string err403 = Smart.Pair(nl);
                     buttonHeld = true;
-                    string paired = Smart.Pair(nl);
+                    string paired = Smart.Pair(nl); bool kept = !Smart.Waits(nl);
                     Smart.Set(nl, "0", true, 90);
                     Smart.SetColor(nl, "0", "#00FF00", 80);
                     Smart.SetTemp(nl, "0", 2700, 70);
@@ -310,7 +311,7 @@ namespace BoxBox
                     bool cleared = false;
                     try { Smart.List(nl); } catch (HomeTrouble) { cleared = Smart.Waits(nl); }
                     Check("Nanoleaf exige botão, salva token cifrado, controla e limpa em 401",
-                        waitsBefore && err403 != null && paired == null && !Smart.Waits(nl) && sw.Count == 1 && sw[0].On && sw[0].Bright == 70 && nlCt == 2700 && nlHue == 120 && cleared);
+                        waitsBefore && err403 != null && paired == null && kept && sw.Count == 1 && sw[0].On && sw[0].Bright == 70 && nlCt == 2700 && nlHue == 120 && cleared);
                 }
             }
             finally

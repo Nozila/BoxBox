@@ -161,7 +161,7 @@ namespace BoxBox
                             };
                             bool keysOk = gotKeys.Count == wantKeys.Length;
                             for (int i = 0; keysOk && i < wantKeys.Length; i++) keysOk = gotKeys[i] == wantKeys[i];
-                            Check("comandos pela conversa chegam certos na TV pareada", keysOk && gotApp == "https://www.youtube.com" && gotText == "Gato Preto");
+                            Check("comandos pela conversa chegam certos na TV pareada: " + string.Join(",", gotKeys.ConvertAll<string>(delegate(int k) { return k.ToString(); }).ToArray()) + " " + gotApp + " " + gotText, keysOk && gotApp == "https://www.youtube.com" && gotText == "Gato Preto");
                         }
                     }
                 }
