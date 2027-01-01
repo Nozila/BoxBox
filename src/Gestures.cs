@@ -390,6 +390,10 @@ namespace BoxBox
                 lastZoomDist = -1f;
             }
 
+            // Classify smoothed and raw poses early so a closed fist is never misread as a pinch.
+            Pose pose = ClassifyPose(h);
+            Pose rawPose = ClassifyPose(frame.Primary);
+
             // Pinch / Click / Drag tracking (only while active and not paused)
             if (Active && !Paused)
             {
@@ -432,7 +436,7 @@ namespace BoxBox
                     }
                     return None(t);
                 }
-                else if (t >= cooldownUntil && pinchRatio < PinchCloseRatio && !trembling && !nearFace)
+                else if (t >= cooldownUntil && pinchRatio < PinchCloseRatio && !trembling && !nearFace && pose != Pose.Fist && rawPose != Pose.Fist)
                 {
                     pinching = true;
                     dragging = false;
@@ -450,8 +454,6 @@ namespace BoxBox
                     return None(t);
                 }
             }
-
-            Pose pose = ClassifyPose(h);
 
             // Swipe tracking (open palm sweeping quickly left or right while active)
             if (Active && !Paused && pose == Pose.OpenPalm)
@@ -532,7 +534,7 @@ namespace BoxBox
             }
 
             // Continuous active gestures: Scroll (two fingers) and Point (index only)
-            if (Active && !Paused)
+            if (Active && !Paused && t >= cooldownUntil)
             {
                 if (pose == Pose.TwoFingers)
                 {
