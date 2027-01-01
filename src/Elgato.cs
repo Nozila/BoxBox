@@ -83,8 +83,8 @@ namespace BoxBox
                 else if (hue != null && sat != null)
                 {
                     sw.ColorMode = 1;
-                    double h = Math.Max(0, Math.Min(360, Convert.ToDouble(hue))) / 360.0;
-                    double s = Math.Max(0, Math.Min(100, Convert.ToDouble(sat))) / 100.0;
+                    double h = Math.Max(0, Math.Min(360, IntOf(hue, 0))) / 360.0;
+                    double s = Math.Max(0, Math.Min(100, IntOf(sat, 0))) / 100.0;
                     Rgb c = Rgb.Hsv(h, s, 1.0);
                     sw.Color = (c.Byte(0) << 16) | (c.Byte(1) << 8) | c.Byte(2);
                 }

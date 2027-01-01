@@ -306,7 +306,9 @@ namespace BoxBox
 
             Thing tv = PickTv(who);
             if (tv == null) return null;
-            if (!TvRemote.Paired(tv)) return new Reply(Unpaired(tv));
+            // What already worked without pairing goes on working the same way: the volume by Cast, waking by the network and going back in the video.
+            bool cast = tv.Door("cast") != null; if (cast && (action == "mute" || action.StartsWith("vol_"))) return null;
+            if (!TvRemote.Paired(tv)) return action == "on" || cast && action == "back" ? null : new Reply(Unpaired(tv));
 
             string chosen = action;
             return later(delegate

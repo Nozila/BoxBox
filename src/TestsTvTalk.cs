@@ -106,6 +106,15 @@ namespace BoxBox
                             Reply unpaired = say("abre o YouTube na TV da sala");
                             Check("TV sem parear explica como parear", unpaired != null && unpaired.Text.Contains("parear") && unpaired.Text.Contains("TV da sala"));
 
+                            Lan.Edit(delegate(Lan w) { foreach (Thing x in w.All) if (x.Door("androidtv") != null) x.Doors["cast"] = "8009"; });
+                            Check("sem parear, volume, mudo, ligar e voltar seguem pelo caminho de antes",
+                                TvTalk.Answer("aumenta o volume da TV da sala", " aumenta o volume da tv da sala ", d, a, HomeTalk.Later) == null &&
+                                TvTalk.Answer("silencia a TV da sala", " silencia a tv da sala ", d, a, HomeTalk.Later) == null &&
+                                TvTalk.Answer("liga a TV da sala", " liga a tv da sala ", d, a, HomeTalk.Later) == null &&
+                                TvTalk.Answer("volta na TV da sala", " volta na tv da sala ", d, a, HomeTalk.Later) == null &&
+                                TvTalk.Answer("desliga a TV da sala", " desliga a tv da sala ", d, a, HomeTalk.Later) != null);
+                            Lan.Edit(delegate(Lan w) { foreach (Thing x in w.All) x.Doors.Remove("cast"); });
+
                             // 3. Cancel pairing flow.
                             Reply pStart = say("parear a TV da sala");
                             Check("início de pareamento pede código de 6 caracteres", pStart != null && pStart.Text.Contains("6 caracteres") && TvTalk.HasPending);
