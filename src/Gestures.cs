@@ -118,6 +118,7 @@ namespace BoxBox
         bool pinchSawUnstable;
         long pinchStartMs;
         float pinchStartX, pinchStartY;
+        float pinchStartPalmX, pinchStartPalmY;
         float dragLastX, dragLastY;
 
         // Scroll state
@@ -320,6 +321,14 @@ namespace BoxBox
             }
 
             float dtSec = lastTimeMs < 0 ? 0.033f : (t - lastTimeMs) / 1000f;
+            if (lastTimeMs >= 0 && dtSec > 0.5f)
+            {
+                bool wasDragging = dragging;
+                float lx = dragLastX, ly = dragLastY;
+                ClearTracking();
+                dtSec = 0.033f;
+                if (wasDragging) return new GestureEvent { Kind = GestureKind.DragEnd, X = lx, Y = ly, TimeMs = t };
+            }
             HandPoint rawPalm = Palm(frame.Primary);
             if (hasFiltered && dtSec < 0.1f && Dist2(rawPalm, Palm(filtered)) > TeleportDist)
             {
@@ -338,11 +347,12 @@ namespace BoxBox
             float scale = Dist2(h[0], h[9]);
             if (scale < MinHandScale) return None(t);
 
-            float pinchRatio = Dist2(h[4], h[8]) / scale;
-
-            // Keep short sliding window (~300 ms) for tremor detection using RAW signal so high-frequency jitter is caught.
+            // Use raw pinch ratio so smoothing lag never eats brief valid clicks.
             float rawScale = Math.Max(MinHandScale, Dist2(frame.Primary[0], frame.Primary[9]));
             float rawPinch = Dist2(frame.Primary[4], frame.Primary[8]) / rawScale;
+            float pinchRatio = rawPinch;
+
+            // Keep short sliding window (~300 ms) for tremor detection using RAW signal so high-frequency jitter is caught.
             history.Enqueue(new Sample { T = t, X = rawPalm.X, Y = rawPalm.Y, Pinch = rawPinch });
             while (history.Count > 10 || (history.Count > 0 && t - history.Peek().T > 320)) history.Dequeue();
 
@@ -389,7 +399,7 @@ namespace BoxBox
                 if (pinching)
                 {
                     if (trembling || nearFace) pinchSawUnstable = true;
-                    float moved = (float)Math.Sqrt((tipX - pinchStartX) * (tipX - pinchStartX) + (tipY - pinchStartY) * (tipY - pinchStartY));
+                    float moved = (float)Math.Sqrt((palm.X - pinchStartPalmX) * (palm.X - pinchStartPalmX) + (palm.Y - pinchStartPalmY) * (palm.Y - pinchStartPalmY));
                     if (pinchRatio > PinchOpenRatio)
                     {
                         long held = t - pinchStartMs;
@@ -430,6 +440,8 @@ namespace BoxBox
                     pinchStartMs = t;
                     pinchStartX = tipX;
                     pinchStartY = tipY;
+                    pinchStartPalmX = palm.X;
+                    pinchStartPalmY = palm.Y;
                     dragLastX = tipX;
                     dragLastY = tipY;
                     scrolling = false;
