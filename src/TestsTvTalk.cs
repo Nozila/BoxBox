@@ -102,6 +102,8 @@ namespace BoxBox
                                 TvTalk.Answer("volta a música na TV da sala", " volta a musica na tv da sala ", d, a, HomeTalk.Later) == null &&
                                 TvTalk.Answer("aumenta o brilho da luz da sala", " aumenta o brilho da luz da sala ", d, a, HomeTalk.Later) == null);
 
+                            Check("volume e brilho da TV nunca mexem neste computador", Switches.Answer(" aumenta o volume da tv da sala ", null) == null && Switches.Answer(" abaixa o volume da televisao ", null) == null && Switches.Answer(" volume da tv em 30 ", null) == null);
+
                             // 2. Unpaired TV explains how to pair.
                             Reply unpaired = say("abre o YouTube na TV da sala");
                             Check("TV sem parear explica como parear", unpaired != null && unpaired.Text.Contains("parear") && unpaired.Text.Contains("TV da sala"));
