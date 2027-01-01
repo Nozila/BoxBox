@@ -11693,3 +11693,10 @@ Segure o botão de ligar no Nanoleaf por 5 segundos até piscar e tente de novo.
 O Nanoleaf esqueceu este computador. Pareie de novo segurando o botão dele.	The Nanoleaf forgot this computer. Pair again by holding its button.
 Respondeu como luz LIFX.	Answered as a LIFX light.
 Respondeu como luz Govee.	Answered as a Govee light.
+Já há lembretes de assunto demais. Apague um antes.	There are too many topic reminders already. Delete one first.
+Combinado. Quando você falar de 	Got it. When you mention 
+, eu te lembro: 	, I'll remind you: 
+Você não tem nenhum lembrete ligado a assunto.	You don't have any topic reminders yet.
+Seus lembretes por assunto:	Your topic reminders:
+Apaguei o lembrete sobre 	Deleted the reminder about 
+Lembrete sobre 	Reminder about 

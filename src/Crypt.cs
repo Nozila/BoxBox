@@ -16,7 +16,7 @@ namespace BoxBox
         internal const string Mark = "BOXBOX-COFRE-1", Old = ".antigo", Next = ".cofre", Between = ".entre-versoes"; static readonly byte[] head = Encoding.ASCII.GetBytes(Mark + "\n");
         /// What was said, what was done, who the person is, what is at home and in which accounts. Measurements, games and what Windows said when something fell stay as they are: docs/SEGURANCA.md says which and why.
         internal static readonly string[] Names = {
-            "conversa.json", "passos.json", "passos-agora.json", "passos-no-meio.json", "saiu-no-meio.txt", "rotinas.json", "desenhos.json", "desenho-antes.json", "buscas.json", "arquivos.json", "jogadas.json", "mesa.json", "avaliacoes.json", "avisos.json", "email.json",
+            "conversa.json", "assuntos.json", "passos.json", "passos-agora.json", "passos-no-meio.json", "saiu-no-meio.txt", "rotinas.json", "desenhos.json", "desenho-antes.json", "buscas.json", "arquivos.json", "jogadas.json", "mesa.json", "avaliacoes.json", "avisos.json", "email.json",
             "casa.json", "rede.json", "portas.json", "cenas.json", "cameras.json", "ocorrencias.json", "tvs.json", "capa-volta.json",
             "amigos.json", "amigos-horas.json", "desejos.json", "desejos-gog.json", "epic-contas.json", "steam-direto.json", "steam-horas.json", "steam-visto.json", "steam-cartas.json", "steam-vendas.json", "steam-conquistas.json" };
         static readonly HashSet<string> names = new HashSet<string>(Names, StringComparer.OrdinalIgnoreCase);
