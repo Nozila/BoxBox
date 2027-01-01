@@ -10,14 +10,14 @@ namespace BoxBox
     {
         const string Ask_ = "^ (?:(?:pode|por favor|box|me diz|me fala|me mostra|mostra|lista|ve|olha|veja) )*", Until = "(?: agora| ai| por favor)*[ ]*$"; internal const string Id = "porta"; // Id: the question about a door, waiting for a yes
         /// Something that takes time, with what goes wrong said in words.
-        static Reply Later(Func<string> what) { Reply r = new Reply(Lang.T("Um instante…")); r.Later = delegate { try { return what(); } catch (HomeTrouble e) { return e.Message; } catch (PortalTrouble e) { return e.Message; } catch (CamTrouble e) { return e.Message; } catch (UriFormatException) { return Lang.T("O aparelho não respondeu. Ele está ligado?"); } catch (Exception e) { return Ui.Broke_(e); } }; return r; }
+        internal static Reply Later(Func<string> what) { Reply r = new Reply(Lang.T("Um instante…")); r.Later = delegate { try { return what(); } catch (HomeTrouble e) { return e.Message; } catch (PortalTrouble e) { return e.Message; } catch (CamTrouble e) { return e.Message; } catch (UriFormatException) { return Lang.T("O aparelho não respondeu. Ele está ligado?"); } catch (Exception e) { return Ui.Broke_(e); } }; return r; }
         static string Names(List<Thing> l) { List<string> n = l.ConvertAll<string>(delegate(Thing t) { return t.Title + (t.Kind != null && t.Name == null && t.Nick == null ? " (" + Lan.Kind(t.Kind) + ")" : ""); }); int more = n.Count - 15; if (more > 0) { n.RemoveRange(15, more); n.Add(Lang.T("e mais ") + more); } return string.Join(", ", n.ToArray()); }
         /// The device or the camera whose name has all these words. More than one, and only an exact name decides.
         internal static T Named<T>(List<T> l, string words, Func<T, string> name) where T : class { List<string> w = Talk.Words(words); w.RemoveAll(delegate(string x) { return Talk.In(x, "a o as os da do das dos de no na meu minha camera cameras tv televisao"); }); if (w.Count == 0) return l.Count == 1 ? l[0] : null; List<T> f = l.FindAll(delegate(T x) { List<string> n = Talk.Words(name(x)); return w.TrueForAll(delegate(string y) { return n.Contains(y); }); }); return f.Count == 1 ? f[0] : null; }
 
         internal static Reply Answer(string text, string all, Diary d, Around a)
         {
-            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? CastInfo(all) ?? HomeScenes.Answer(text, all, Meant, Later) ?? Done_(Meant(all), d, a);
+            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? CastInfo(all) ?? TvTalk.Answer(text, all, d, a, Later) ?? HomeScenes.Answer(text, all, Meant, Later) ?? Done_(Meant(all), d, a);
         }
         /// The same requests in English, turned into the ones the rules know.
         static string Turn(string all)
@@ -134,7 +134,7 @@ namespace BoxBox
         {
             Match m = Regex.Match(all, @"^ (?:pode )?(?:muda|mude|troca|troque|coloca|coloque|poe|bota|deixa|deixe) (?:a cor d[ao] |a |o )?(.+?)(?: (?:para|pra|em|na cor|de))? (vermelh[ao]|verde|azul|amarel[ao]|laranja|rox[ao]|rosa|ciano|branc[ao] quente|luz quente|quente|branc[ao] neutr[ao]|luz neutra|neutra|branc[ao] fri[ao]|luz fria|fria|branc[ao]|(\d{4}) ?k)" + Until);
             if (!m.Success) return null;
-            List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { string w = Smart.Way(t); return (w == "yeelight" || w == "hue" || w == "wled") && t.Here; });
+            List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { string w = Smart.Way(t); return (w == "yeelight" || w == "hue" || w == "wled" || w == "lifx" || w == "elgato" || w == "govee" || w == "nanoleaf") && t.Here; });
             if (l.Count == 0) return null;
             string who = m.Groups[1].Value, tone = m.Groups[2].Value;
             string hex = null; int temp = 0;

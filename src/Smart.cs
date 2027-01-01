@@ -14,10 +14,10 @@ namespace BoxBox
     /// Accessories that answer to anybody in the house, by the way their makers document. The ones that only answer to the account of the maker stay out.
     static class Smart
     {
-        internal const string Hue = "hue"; internal static readonly string[] Ways = { "hue", "shelly", "wled", "tasmota", "yeelight", "kasa" };
+        internal const string Hue = "hue"; internal static readonly string[] Ways = { "hue", "shelly", "wled", "tasmota", "yeelight", "kasa", "lifx", "elgato", "govee", "nanoleaf" };
         internal static string Way(Thing t) { return Array.Find(Ways, delegate(string k) { return t.Door(k) != null; }); }
-        /// A Hue bridge only opens to who pressed its button.
-        internal static bool Waits(Thing t) { return Way(t) == "hue" && Pockets.Get(Hue, t.Id) == null; }
+        /// A Hue bridge or Nanoleaf controller only opens to who pressed its button.
+        internal static bool Waits(Thing t) { string w = Way(t); return (w == "hue" && Pockets.Get(Hue, t.Id) == null) || (w == "nanoleaf" && Nanoleaf.Waits(t)); }
         static HomeTrouble Silent { get { return new HomeTrouble(Lang.T("O aparelho não respondeu. Ele está ligado?")); } }
         internal static string Port = ""; // the tests put the one of their invented devices
         static object Ask(Thing t, string method, string path, object body)
@@ -36,10 +36,10 @@ namespace BoxBox
         static int Number(object o) { try { return o == null ? 0 : (int)Math.Round(Convert.ToDouble(o, CultureInfo.InvariantCulture)); } catch (InvalidCastException) { return 0; } catch (FormatException) { return 0; } catch (OverflowException) { return 0; } }
         static int Part(object o, int of) { return Math.Max(1, Math.Min(100, (int)Math.Round(Number(o) * 100.0 / of))); }
 
-        /// After the button of the bridge is pressed. null when it worked.
-        internal static string Pair(Thing t) { bool press; return Pair(t, out press); }
-        /// One click, and then the button of the bridge in the time it needs. Asks every two seconds.
-        internal static string Pair(Thing t, int seconds, Action<int> sleep) { bool press; for (int gone = 0; ; gone += 2) { string bad = Pair(t, out press); if (bad == null || !press || gone >= seconds) return bad; sleep(2000); } }
+        /// After the button of the bridge or Nanoleaf controller is pressed. null when it worked.
+        internal static string Pair(Thing t) { if (Way(t) == "nanoleaf") return Nanoleaf.Pair(t); bool press; return Pair(t, out press); }
+        /// One click, and then the button of the bridge or Nanoleaf controller in the time it needs. Asks every two seconds.
+        internal static string Pair(Thing t, int seconds, Action<int> sleep) { if (Way(t) == "nanoleaf") return Nanoleaf.Pair(t, seconds, sleep); bool press; for (int gone = 0; ; gone += 2) { string bad = Pair(t, out press); if (bad == null || !press || gone >= seconds) return bad; sleep(2000); } }
         static string Pair(Thing t, out bool press)
         {
             object[] l = Ai.List(Ask(t, "POST", "/api", Ai.Map("devicetype", "boxbox#pc"))); object o = l.Length == 0 ? null : l[0]; string key = Ai.Get(Ai.Get(o, "success"), "username") as string; press = false; if (key != null && Regex.IsMatch(key, @"^[\w-]{10,100}$")) return Pockets.Put(Hue, t.Id, key) ? null : Lang.T("Não consegui gravar. Tente de novo."); press = Number(Ai.Get(Ai.Get(o, "error"), "type")) == 101; return press ? Lang.T("Não percebi o botão da ponte Hue. Toque em Ligar de novo e aperte o botão redondo dela.") : Lang.T("A ponte Hue recusou o pedido.");
@@ -47,7 +47,7 @@ namespace BoxBox
         internal static List<Switch_> List(Thing t)
         {
             Lan.Settle(t);
-            List<Switch_> l = new List<Switch_>(); string w = Way(t); if (w == null || Waits(t)) return l; if (w == "hue") { Dictionary<string, object> d = Ask(t, "GET", "/api/" + Pockets.Get(Hue, t.Id) + "/lights", null) as Dictionary<string, object>; if (d == null) { Pockets.Put(Hue, t.Id, null); throw new HomeTrouble(Lang.T("A ponte Hue esqueceu este computador. Ligue de novo.")); } foreach (KeyValuePair<string, object> x in d) { if (!Regex.IsMatch(x.Key, @"^\d{1,4}$") || l.Count >= 100) continue; object s = Ai.Get(x.Value, "state"); Switch_ sw = new Switch_ { Id = x.Key, Name = Yard.Clean(Ai.Get(x.Value, "name") as string) ?? x.Key, On = Ai.Yes(s, "on"), Bright = Ai.Get(s, "bri") == null ? -1 : Part(Ai.Get(s, "bri"), 254) }; string cm = Ai.Get(s, "colormode") as string; sw.ColorMode = cm == "ct" ? 2 : cm == "hs" || cm == "xy" ? 1 : 0; int ct = Number(Ai.Get(s, "ct")); if (Ai.Get(s, "ct") != null && ct >= 153 && ct <= 500) sw.Temp = (int)Math.Round(1000000.0 / ct); if (Ai.Get(s, "hue") != null && Ai.Get(s, "sat") != null) { Rgb c = Rgb.Hsv((Number(Ai.Get(s, "hue")) & 65535) / 65535.0, Math.Max(0, Math.Min(254, Number(Ai.Get(s, "sat")))) / 254.0, 1); sw.Color = c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2); } l.Add(sw); } Learn(t, l); return l; }
+            List<Switch_> l = new List<Switch_>(); string w = Way(t); if (w == null || Waits(t)) return l; if (w == "lifx") return Lifx.List(t); if (w == "elgato") return Elgato.List(t); if (w == "govee") return Govee.List(t); if (w == "nanoleaf") return Nanoleaf.List(t); if (w == "hue") { Dictionary<string, object> d = Ask(t, "GET", "/api/" + Pockets.Get(Hue, t.Id) + "/lights", null) as Dictionary<string, object>; if (d == null) { Pockets.Put(Hue, t.Id, null); throw new HomeTrouble(Lang.T("A ponte Hue esqueceu este computador. Ligue de novo.")); } foreach (KeyValuePair<string, object> x in d) { if (!Regex.IsMatch(x.Key, @"^\d{1,4}$") || l.Count >= 100) continue; object s = Ai.Get(x.Value, "state"); Switch_ sw = new Switch_ { Id = x.Key, Name = Yard.Clean(Ai.Get(x.Value, "name") as string) ?? x.Key, On = Ai.Yes(s, "on"), Bright = Ai.Get(s, "bri") == null ? -1 : Part(Ai.Get(s, "bri"), 254) }; string cm = Ai.Get(s, "colormode") as string; sw.ColorMode = cm == "ct" ? 2 : cm == "hs" || cm == "xy" ? 1 : 0; int ct = Number(Ai.Get(s, "ct")); if (Ai.Get(s, "ct") != null && ct >= 153 && ct <= 500) sw.Temp = (int)Math.Round(1000000.0 / ct); if (Ai.Get(s, "hue") != null && Ai.Get(s, "sat") != null) { Rgb c = Rgb.Hsv((Number(Ai.Get(s, "hue")) & 65535) / 65535.0, Math.Max(0, Math.Min(254, Number(Ai.Get(s, "sat")))) / 254.0, 1); sw.Color = c.Byte(0) << 16 | c.Byte(1) << 8 | c.Byte(2); } l.Add(sw); } Learn(t, l); return l; }
             Switch_ one = new Switch_ { Id = "0", Name = t.Title }; if (w == "wled") { object o = Ask(t, "GET", "/json/state", null); if (o == null) throw Silent; one.On = Ai.Yes(o, "on"); one.Bright = Part(Ai.Get(o, "bri"), 255); object[] seg = Ai.List(Ai.Get(o, "seg")); if (seg.Length > 0) { object[] cols = Ai.List(Ai.Get(seg[0], "col")); object[] c0 = cols.Length > 0 ? Ai.List(cols[0]) : new object[0]; if (c0.Length >= 3) { int rr = Math.Max(0, Math.Min(255, Number(c0[0]))), gg = Math.Max(0, Math.Min(255, Number(c0[1]))), bb = Math.Max(0, Math.Min(255, Number(c0[2]))); one.Color = (rr << 16) | (gg << 8) | bb; one.ColorMode = 1; } } }
             else if (w == "shelly") { if (t.Door("shelly") == "1") { object o = Ask(t, "GET", "/status", null); object[] r = Ai.List(Ai.Get(o, "relays")), g = Ai.List(Ai.Get(o, "lights")); if (r.Length == 0 && g.Length == 0) return l; for (int i = 0; i < r.Length && i < 8; i++) l.Add(new Switch_ { Id = i.ToString(), Name = t.Title + (r.Length > 1 ? " " + (i + 1) : ""), On = Ai.Yes(r[i], "ison") }); if (r.Length == 0) l.Add(new Switch_ { Id = "light", Name = t.Title, On = Ai.Yes(g[0], "ison"), Bright = Ai.Get(g[0], "brightness") == null ? -1 : Part(Ai.Get(g[0], "brightness"), 100) }); return l; } Dictionary<string, object> all = Ask(t, "GET", "/rpc/Shelly.GetStatus", null) as Dictionary<string, object>; if (all == null) throw Silent; foreach (KeyValuePair<string, object> x in all) { Match m = Regex.Match(x.Key, @"^(switch|light):(\d)$"); if (m.Success) l.Add(new Switch_ { Id = x.Key, Name = t.Title, On = Ai.Yes(x.Value, "output"), Bright = m.Groups[1].Value == "light" ? Part(Ai.Get(x.Value, "brightness"), 100) : -1 }); } if (l.Count > 1) for (int i = 0; i < l.Count; i++) l[i].Name += " " + (i + 1); return l; }
             else if (w == "tasmota") one.On = (Ai.Get(Ask(t, "GET", "/cm?cmnd=Power", null), "POWER") as string ?? Ai.Get(Ask(t, "GET", "/cm?cmnd=Power1", null), "POWER1") as string) == "ON";
@@ -61,6 +61,10 @@ namespace BoxBox
         {
             Lan.Settle(t);
             string w = Way(t), word = on ? "on" : "off"; if (w == null || !Regex.IsMatch(id ?? "", @"^(?:\d{1,4}|light|(?:switch|light):\d)$")) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (Guards(t)) throw new HomeTrouble(Shut); if (!id.StartsWith("light", StringComparison.Ordinal) && Vague(t)) throw new HomeTrouble(Unsure(t) + Lang.T(" Confirme uma vez em Rede de casa, na linha dele.")); if (bright > 100) bright = 100; if (bright == 0) { on = false; word = "off"; bright = -1; }
+            if (w == "lifx") { Lifx.Set(t, on, bright); return; }
+            if (w == "elgato") { Elgato.Set(t, id, on, bright); return; }
+            if (w == "govee") { Govee.Set(t, on, bright); return; }
+            if (w == "nanoleaf") { Nanoleaf.Set(t, on, bright); return; }
             if (w == "hue") { string key = Pockets.Get(Hue, t.Id); if (key == null) throw new HomeTrouble(Lang.T("Ligue a ponte Hue antes, em Rede de casa.")); Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 254 / 100); object[] r = Ai.List(Ask(t, "PUT", "/api/" + key + "/lights/" + id + "/state", s)); if (r.Length > 0 && Ai.Get(r[0], "error") != null) throw new HomeTrouble(Lang.T("O aparelho recusou o pedido.")); }
             else if (w == "wled") { Dictionary<string, object> s = Ai.Map("on", on); if (on && bright > 0) s["bri"] = Math.Max(1, bright * 255 / 100); Ask(t, "POST", "/json/state", s); }
             else if (w == "shelly") { Match m = Regex.Match(id, @"^(switch|light):(\d)$"); if (m.Success) Ask(t, "GET", "/rpc/" + (m.Groups[1].Value == "light" ? "Light" : "Switch") + ".Set?id=" + m.Groups[2].Value + "&on=" + (on ? "true" : "false") + (on && bright > 0 && m.Groups[1].Value == "light" ? "&brightness=" + bright : ""), null); else if (id == "light") Ask(t, "GET", "/light/0?turn=" + word + (on && bright > 0 ? "&brightness=" + bright : ""), null); else Ask(t, "GET", "/relay/" + id + "?turn=" + word, null); }
@@ -81,10 +85,14 @@ namespace BoxBox
         /// Changes the RGB color of a Yeelight, Philips Hue or WLED light (turns it on if needed). id: light number for Hue, ignored for Yeelight/WLED.
         internal static void SetColor(Thing t, string id, int r, int g, int b, int bright = -1, int ms = 400)
         {
-            string w = Way(t); if (w != "yeelight" && w != "hue" && w != "wled") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            string w = Way(t); if (w != "yeelight" && w != "hue" && w != "wled" && w != "lifx" && w != "elgato" && w != "govee" && w != "nanoleaf") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
             Lan.Settle(t);
             r = Math.Max(0, Math.Min(255, r)); g = Math.Max(0, Math.Min(255, g)); b = Math.Max(0, Math.Min(255, b));
             if (bright > 100) bright = 100;
+            if (w == "lifx") { Lifx.SetColor(t, r, g, b, bright, ms); return; }
+            if (w == "elgato") { Elgato.SetColor(t, id, r, g, b, bright); return; }
+            if (w == "govee") { Govee.SetColor(t, r, g, b, bright); return; }
+            if (w == "nanoleaf") { Nanoleaf.SetColor(t, r, g, b, bright); return; }
             if (w == "yeelight")
             {
                 int rgb = Math.Max(1, (r << 16) | (g << 8) | b); // some Yeelight firmwares reject 0 as invalid params
@@ -117,10 +125,14 @@ namespace BoxBox
         /// Changes the color temperature of a Yeelight, Philips Hue or WLED light in Kelvin (clamped to 1700..6500 K).
         internal static void SetTemp(Thing t, string id, int kelvin, int bright = -1, int ms = 400)
         {
-            string w = Way(t); if (w != "yeelight" && w != "hue" && w != "wled") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            string w = Way(t); if (w != "yeelight" && w != "hue" && w != "wled" && w != "lifx" && w != "elgato" && w != "govee" && w != "nanoleaf") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
             Lan.Settle(t);
-            kelvin = Math.Max(YeelightMinK, Math.Min(YeelightMaxK, kelvin));
             if (bright > 100) bright = 100;
+            if (w == "lifx") { Lifx.SetTemp(t, kelvin, bright, ms); return; }
+            if (w == "elgato") { Elgato.SetTemp(t, id, kelvin, bright); return; }
+            if (w == "govee") { Govee.SetTemp(t, kelvin, bright); return; }
+            if (w == "nanoleaf") { Nanoleaf.SetTemp(t, kelvin, bright); return; }
+            kelvin = Math.Max(YeelightMinK, Math.Min(YeelightMaxK, kelvin));
             if (w == "yeelight")
             {
                 string effect = ms < 30 ? "sudden" : "smooth"; int dur = ms < 30 ? 0 : Math.Min(60000, ms);

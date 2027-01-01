@@ -398,6 +398,8 @@ namespace BoxBox
                 FieldStart = Proto.IntOf(tf, 3, FieldStart);
                 FieldEnd = Proto.IntOf(tf, 4, FieldEnd);
             }
+            /// Closing with something of the television still unread can throw away the key that was just sent: hears what is left before hanging up.
+            internal void Rest() { try { for (int i = 0; i < 6 && Poll(150); i++) { } } catch (HomeTrouble) { } }
             internal bool Poll(int timeoutMs)
             {
                 int prev = tcp.ReceiveTimeout;
@@ -502,9 +504,9 @@ namespace BoxBox
                 throw Map(e);
             }
         }
-        internal static void SendKey(Thing t, int keyCode) { using (RemoteSession s = Connect(t)) s.SendKey(keyCode); }
-        internal static void SendAction(Thing t, string action) { using (RemoteSession s = Connect(t)) s.SendAction(action); }
-        internal static void LaunchApp(Thing t, string link) { using (RemoteSession s = Connect(t)) s.LaunchApp(link); }
-        internal static void SendText(Thing t, string text) { using (RemoteSession s = Connect(t)) s.SendText(text); }
+        internal static void SendKey(Thing t, int keyCode) { using (RemoteSession s = Connect(t)) { s.SendKey(keyCode); s.Rest(); } }
+        internal static void SendAction(Thing t, string action) { using (RemoteSession s = Connect(t)) { s.SendAction(action); s.Rest(); } }
+        internal static void LaunchApp(Thing t, string link) { using (RemoteSession s = Connect(t)) { s.LaunchApp(link); s.Rest(); } }
+        internal static void SendText(Thing t, string text) { using (RemoteSession s = Connect(t)) { s.SendText(text); s.Rest(); } }
     }
 }

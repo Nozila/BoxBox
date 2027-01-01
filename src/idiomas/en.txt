@@ -11668,3 +11668,35 @@ O código não confere. Confira na tela da TV e tente de novo.	The code doesn't 
 A TV recusou o pareamento.	The TV refused pairing.
 Anterior	Previous
 : cor ajustada.	: color updated.
+ ainda não está pareada. Diga “parear 	 isn't paired yet. Say “pair 
+” e digite o código que aparecer na tela.	” and type the code shown on screen.
+O prazo para digitar o código da TV expirou. Peça para parear de novo.	The time to enter the TV code expired. Ask to pair again.
+Pareamento cancelado.	Pairing canceled.
+O código da TV tem 6 caracteres (letras de A a F e números). Tente de novo ou diga cancelar.	The TV code has 6 characters (letters A to F and numbers). Try again or say cancel.
+TV pareada: 	TV paired: 
+Não achei nenhuma Android TV na rede. Olhe a rede em Rede de casa.	I didn't find any Android TV on the network. Check your network under Home network.
+Qual TV? Tem 	Which TV? Available: 
+ está mostrando um código de 6 caracteres. Digite o código aqui para terminar ou diga cancelar.	 is showing a 6-character code. Type the code here to finish or say cancel.
+: texto enviado.	: text sent.
+Não conheço o endereço desse app na TV. Diga YouTube, Netflix, Prime Video, Disney+, Spotify, Globoplay, Twitch, Max ou um link https://.	I don't know that app's address on the TV. Say YouTube, Netflix, Prime Video, Disney+, Spotify, Globoplay, Twitch, Max or an https:// link.
+: abrindo 	: opening 
+ligando	turning on
+desligando	turning off
+seta para cima	up arrow
+seta para baixo	down arrow
+seta para a esquerda	left arrow
+seta para a direita	right arrow
+volume aumentado	volume up
+volume diminuído	volume down
+Essa luz Elgato só muda brilho e temperatura de cor.	This Elgato light only changes brightness and color temperature.
+Segure o botão de ligar no Nanoleaf por 5 segundos até piscar e tente de novo.	Hold the power button on the Nanoleaf for 5 seconds until it blinks and try again.
+O Nanoleaf esqueceu este computador. Pareie de novo segurando o botão dele.	The Nanoleaf forgot this computer. Pair again by holding its button.
+Respondeu como luz LIFX.	Answered as a LIFX light.
+Respondeu como luz Govee.	Answered as a Govee light.
+Já há lembretes de assunto demais. Apague um antes.	There are too many topic reminders already. Delete one first.
+Combinado. Quando você falar de 	Got it. When you mention 
+, eu te lembro: 	, I'll remind you: 
+Você não tem nenhum lembrete ligado a assunto.	You don't have any topic reminders yet.
+Seus lembretes por assunto:	Your topic reminders:
+Apaguei o lembrete sobre 	Deleted the reminder about 
+Lembrete sobre 	Reminder about 
