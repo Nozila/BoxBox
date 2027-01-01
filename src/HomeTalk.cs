@@ -17,11 +17,16 @@ namespace BoxBox
 
         internal static Reply Answer(string text, string all, Diary d, Around a)
         {
-            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? HomeScenes.Answer(text, all, Meant, Later) ?? Done_(Meant(all), d, a);
+            if (Lang.En) all = Turn(all); return Door(all, d, a) ?? Lend.Came(text, d, a) ?? Who(all, a.Now) ?? Camera(all, a.Now) ?? CastInfo(all) ?? HomeScenes.Answer(text, all, Meant, Later) ?? Done_(Meant(all), d, a);
         }
         /// The same requests in English, turned into the ones the rules know.
         static string Turn(string all)
         {
+            all = Regex.Replace(all, "^ (?:please |can you )?what (?:s|is) playing on (?:the |my )?(.+?)(?: please| now)* $", " o que esta tocando na $1 ");
+            all = Regex.Replace(all, "^ (?:please |can you )?(?:next (?:track|song)|skip(?: (?:the )?(?:track|song))?) on (?:the |my )?(.+?)(?: please| now)* $", " proxima musica na $1 ");
+            all = Regex.Replace(all, "^ (?:please |can you )?previous (?:track|song) on (?:the |my )?(.+?)(?: please| now)* $", " musica anterior na $1 ");
+            all = Regex.Replace(all, @"^ (?:please |can you )?(?:skip |go )?(forward|back)(?: (\d{1,4})(?: ?s| seconds?))? on (?:the |my )?(.+?)(?: please| now)* $", delegate(Match m) { return " " + (m.Groups[1].Value == "forward" ? "avanca" : "volta") + (m.Groups[2].Success ? " " + m.Groups[2].Value : "") + " na " + m.Groups[3].Value + " "; });
+            all = Regex.Replace(all, "^ (?:please |can you )?(?:set|change) (?:the |my )?(.+?) (?:color )?to (red|green|blue|yellow|orange|purple|pink|cyan|warm white|neutral white|cool white|white)(?: please| now)* $", delegate(Match m) { string col = m.Groups[2].Value; string pt = col == "red" ? "vermelho" : col == "green" ? "verde" : col == "blue" ? "azul" : col == "yellow" ? "amarelo" : col == "orange" ? "laranja" : col == "purple" ? "roxo" : col == "pink" ? "rosa" : col == "cyan" ? "ciano" : col == "warm white" ? "branco quente" : col == "neutral white" ? "branco neutro" : col == "cool white" ? "branco frio" : "branco"; return " deixa " + m.Groups[1].Value + " " + pt + " "; });
             all = Regex.Replace(all, "^ (?:please |can you )?turn (on|off) (?:the |my )?(.+?)(?: please| now)* $", delegate(Match m) { return " " + (m.Groups[1].Value == "on" ? "liga " : "desliga ") + m.Groups[2].Value + " "; }); all = Regex.Replace(all, @"^ (?:please |can you )?set (?:the |my )?(.+?) (?:to|at) (\d+)(?: percent)? $", " coloca $1 em $2 ");
             all = Regex.Replace(all, "^ (?:please |can you )?(?:who|what) (?:s|is|are)? ?(?:on|connected to|using) (?:my |the )?(?:network|wifi|wi fi) $", " quem esta na minha rede "); all = Regex.Replace(all, "^ (?:please |can you )?(?:open|show|show me) (?:my |the )?(.+?) camera $", " abre a camera $1 "); all = Regex.Replace(all, "^ (?:please |can you )?(?:what did (?:the |my )?(.+?) camera see|(?:show|open)(?: me)? (?:the |my )?(.+?) camera)( yesterday| today)? at (.+?) $", delegate(Match m) { return " mostra a camera " + m.Groups[1].Value + m.Groups[2].Value + (m.Groups[3].Value == " yesterday" ? " ontem" : "") + " as " + m.Groups[4].Value + " "; }); all = Regex.Replace(all, "^ (?:please |can you )?(?:tell|warn|alert|notify) me (?:when|if) (.+?) (?:on|at|in) the (.+?) camera $", " me avisa se $1 na camera $2 "); all = Regex.Replace(all, @"^ (?:please |can you )?open port (\d+)(?: (tcp|udp))?(?: for (?!\d|an? hour|a day)(?:the |my )?(.+?))?(?: for (\d+|an?|one) (hour|minute|day)s?)?(?: please| now)* $", delegate(Match m) { string n = m.Groups[4].Value, u = m.Groups[5].Value; return " abre a porta " + m.Groups[1].Value + " " + m.Groups[2].Value + (m.Groups[3].Success ? " para " + m.Groups[3].Value : "") + (n == "" ? "" : " por " + (n[0] == 'a' || n == "one" ? "1" : n) + (u == "hour" ? " horas" : u == "day" ? " dias" : " minutos")) + " "; }); all = Regex.Replace(all, @"^ (?:please |can you )?close port (\d+)(?: (tcp|udp))? $", " fecha a porta $1 $2 "); return Regex.Replace(all, " +", " ");
         }
@@ -87,14 +92,77 @@ namespace BoxBox
         {
             string id = Ai.Get(o, "id") as string; Thing t = Lan.Now.Find(id); if (t == null) return Lang.T("Esse aparelho não está mais na lista da rede."); if (!Smart.Allow(id)) return Lang.T("Não consegui gravar. Tente de novo."); try { return HomeScenes.Do(new HomeAct { Thing = id, Name = t.Title, On = Ai.Yes(o, "on"), Bright = Convert.ToInt32(Ai.Get(o, "bright") ?? -1) }); } catch (HomeTrouble e) { return e.Message; }
         }
+        static string ClockPos(double sec) { int t = Math.Max(0, (int)Math.Round(sec)); return (t / 60) + ":" + (t % 60).ToString("00"); }
+        static Reply CastInfo(string all)
+        {
+            Match m = Regex.Match(all, "^ (?:(?:pode|por favor|me diz|me fala) )*(?:o que|oq|que)(?: musica| video| filme)? (?:esta |ta )?tocando (?:n[ao] )?(.+?)" + Until);
+            if (!m.Success) return null;
+            List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { return t.Door("cast") != null && t.Here; });
+            Thing one = Named(l, m.Groups[1].Value, delegate(Thing x) { return x.Title; });
+            if (one == null) return null;
+            return Later(delegate
+            {
+                CastNow st = Telly.CastStatus(one);
+                if (!st.HasMedia) return one.Title + ": " + Lang.T("Nada está tocando nele agora.");
+                string what = st.Title ?? st.App ?? Lang.T("Tocando");
+                if (st.Artist != null) what += " — " + st.Artist;
+                string time = st.Position >= 0 ? " (" + ClockPos(st.Position) + (st.Duration > 0 ? " / " + ClockPos(st.Duration) : "") + ")" : "";
+                return one.Title + ": " + what + time + ".";
+            });
+        }
         static HomeAct Remote(string all)
         {
+            Match skip = Regex.Match(all, "^ (?:pode )?(pula(?: a musica| o video| de faixa)?|proxima(?: musica| faixa)?|passa(?: a musica| de faixa)?|musica anterior|faixa anterior|volta(?: a musica| de faixa)) (?:n[ao] |d[ao] )?(.+?)" + Until);
+            if (skip.Success)
+            {
+                List<Thing> cl = Lan.Now.All.FindAll(delegate(Thing t) { return t.Door("cast") != null && t.Here; });
+                Thing cOne = Named(cl, skip.Groups[2].Value, delegate(Thing x) { return x.Title; });
+                if (cOne != null) { bool next = !Regex.IsMatch(skip.Groups[1].Value, "anterior|^volta"); return new HomeAct { Thing = cOne.Id, Name = cOne.Title, What = next ? "next" : "prev" }; }
+            }
+            Match step = Regex.Match(all, @"^ (?:pode )?(avanca|avance|avancar|adianta|volta|volte|voltar|retrocede|retroceda)(?: (\d{1,4}) ?(?:s|seg|segundos?))? (?:n[ao] |d[ao] |a |o )?(.+?)" + Until);
+            if (step.Success)
+            {
+                List<Thing> cl = Lan.Now.All.FindAll(delegate(Thing t) { return t.Door("cast") != null && t.Here; });
+                Thing cOne = Named(cl, step.Groups[3].Value, delegate(Thing x) { return x.Title; });
+                if (cOne != null) { int sec = step.Groups[2].Success ? Math.Max(1, int.Parse(step.Groups[2].Value)) : 15; bool fwd = Regex.IsMatch(step.Groups[1].Value, "^(?:av|ad)"); return new HomeAct { Thing = cOne.Id, Name = cOne.Title, What = fwd ? "forward" : "rewind", Value = sec }; }
+            }
             Match v = Regex.Match(all, @"^ (?:pode )?(?:coloca|coloque|poe|bota|deixa) (?:o )?volume d[ao] (.+?) (?:em|a|pra|para) (\d{1,3})(?: por cento)?" + Until), m = Regex.Match(all, "^ (?:pode )?(aumenta|abaixa|diminui|pausa|pause|continua|liga|ligue|desliga|desligue|silencia) (?:o |a )?(?:volume d[ao] |som d[ao] )?(.+?)" + Until); if (!v.Success && !m.Success) return null; List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { return Telly.Can(t).Length > 0 && (t.Kind == "tv" || t.Kind == "speaker"); }); if (l.Count == 0) return null; string who = v.Success ? v.Groups[1].Value : m.Groups[2].Value; if (!Regex.IsMatch(" " + who + " ", " (?:tv|televisao|caixa|chromecast|som) ") && l.Find(delegate(Thing x) { return Talk.Plain(x.Title) == who; }) == null) return null; Thing one = Named(l, who, delegate(Thing x) { return x.Title; }); if (one == null) return null;
             if (v.Success) return new HomeAct { Thing = one.Id, Name = one.Title, What = "volume", Value = Math.Min(100, int.Parse(v.Groups[2].Value)) }; string verb = m.Groups[1].Value, what = verb.StartsWith("aum") ? "up" : verb.StartsWith("aba") || verb.StartsWith("dim") ? "down" : verb.StartsWith("pau") ? "pause" : verb == "continua" ? "play" : verb.StartsWith("des") ? "off" : verb.StartsWith("lig") ? "wake" : "mute"; return new HomeAct { Thing = one.Id, Name = one.Title, What = what };
         }
         // ---- lights and plugs of the network
+        static HomeAct LightColor(string all)
+        {
+            Match m = Regex.Match(all, @"^ (?:pode )?(?:muda|mude|troca|troque|coloca|coloque|poe|bota|deixa|deixe) (?:a cor d[ao] |a |o )?(.+?)(?: (?:para|pra|em|na cor|de))? (vermelh[ao]|verde|azul|amarel[ao]|laranja|rox[ao]|rosa|ciano|branc[ao] quente|luz quente|quente|branc[ao] neutr[ao]|luz neutra|neutra|branc[ao] fri[ao]|luz fria|fria|branc[ao]|(\d{4}) ?k)" + Until);
+            if (!m.Success) return null;
+            List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { string w = Smart.Way(t); return (w == "yeelight" || w == "hue" || w == "wled") && t.Here; });
+            if (l.Count == 0) return null;
+            string who = m.Groups[1].Value, tone = m.Groups[2].Value;
+            string hex = null; int temp = 0;
+            if (m.Groups[3].Success) temp = Math.Max(Smart.YeelightMinK, Math.Min(Smart.YeelightMaxK, int.Parse(m.Groups[3].Value)));
+            else if (tone.Contains("quente")) temp = 2700;
+            else if (tone.Contains("neutr")) temp = 4000;
+            else if (tone.Contains("fri")) temp = 6500;
+            else if (tone.StartsWith("vermelh")) hex = "#FF0000";
+            else if (tone == "verde") hex = "#00FF00";
+            else if (tone == "azul") hex = "#0000FF";
+            else if (tone.StartsWith("amarel")) hex = "#FFFF00";
+            else if (tone == "laranja") hex = "#FF8000";
+            else if (tone.StartsWith("rox")) hex = "#8000FF";
+            else if (tone == "rosa") hex = "#FF40A0";
+            else if (tone == "ciano") hex = "#00FFFF";
+            else if (tone.StartsWith("branc")) hex = "#FFFFFF";
+            if (hex == null && temp == 0) return null;
+            Thing one = Named(l, who, delegate(Thing x) { return x.Title; });
+            List<string> said = Talk.Words(who); said.RemoveAll(delegate(string x) { return Talk.In(x, "a o da do de luz lampada fita"); });
+            if (one != null && Smart.Way(one) != "hue") return new HomeAct { Thing = one.Id, Name = one.Title, On = true, Color = hex, Temp = temp };
+            if (said.Count == 0) return null;
+            string known; Thing hub = Bridge(l, said, out known);
+            if (hub == null) return null;
+            return new HomeAct { Thing = hub.Id, Name = hub.Door("lamp " + known), Switch = known, On = true, Color = hex, Temp = temp };
+        }
         static HomeAct Light(string all)
         {
+            HomeAct col = LightColor(all); if (col != null) return col;
             Match m = Regex.Match(all, @"^ (?:pode )?(liga|ligue|acende|acenda|desliga|desligue|apaga|apague|coloca|coloque|poe|deixa) (?:a |o )?(.+?)(?: (?:em|a) (\d{1,3})(?: por cento)?)?" + Until); if (!m.Success) return null; bool set = Regex.IsMatch(m.Groups[1].Value, "^(?:coloc|poe|deix)"); if (set && !m.Groups[3].Success) return null; List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { return Smart.Way(t) != null && t.Here; }); if (l.Count == 0) return null; string who = m.Groups[2].Value; int bright = m.Groups[3].Success ? Math.Min(100, int.Parse(m.Groups[3].Value)) : -1; bool on = !Regex.IsMatch(m.Groups[1].Value, "^(?:desl|apag)"); Thing one = Named(l, who, delegate(Thing x) { return x.Title; }); List<string> said = Talk.Words(who); said.RemoveAll(delegate(string x) { return Talk.In(x, "a o da do de luz lampada tomada"); }); if (said.Count == 0) return null;
             if (one != null && Smart.Way(one) != "hue") return new HomeAct { Thing = one.Id, Name = one.Title, On = on, Bright = bright };
             string known; Thing hub = Bridge(l, said, out known); if (hub == null) return null; return new HomeAct { Thing = hub.Id, Name = hub.Door("lamp " + known), Switch = known, On = on, Bright = bright };

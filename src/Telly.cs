@@ -44,6 +44,18 @@ namespace BoxBox
         public void Dispose() { c.Close(); }
     }
 
+    /// What a Google Cast device is playing right now. Position and Duration are in seconds, -1 when unavailable.
+    sealed class CastNow
+    {
+        internal string App, Title, Artist, State;
+        internal double Position = -1, Duration = -1;
+        internal int Volume = -1, Commands;
+        internal bool Muted;
+        internal long MediaSessionId = -1;
+        internal bool Playing { get { return State == "PLAYING" || State == "BUFFERING"; } }
+        internal bool HasMedia { get { return State != null && MediaSessionId >= 0; } }
+    }
+
     /// Televisions, TV boxes and speakers, each one in its own language. The first time a Samsung or an LG asks on its own screen if this computer may, and that is the only way in.
     static class Telly
     {
@@ -51,11 +63,12 @@ namespace BoxBox
         static string Way(Thing t) { foreach (string k in new string[] { "roku", "samsung", "lg", "cast", "av" }) if (t.Door(k) != null) return k; return null; }
         /// What can be asked of it, in the order of the buttons.
         internal static string[] Can(Thing t) { string w = Way(t); List<string> l = new List<string>(); if (w == "roku" || w == "samsung") l.AddRange(new string[] { "down", "up", "mute", "play", "home", "off" }); else if (w == "lg") l.AddRange(new string[] { "volume", "mute", "play", "pause", "stop", "off" }); else if (w == "cast" || w == "av") l.AddRange(new string[] { "volume", "mute", "play", "pause", "stop" }); if (t.Mac != null && !Lan.Invented(t.Mac) && (w != null || t.Kind == "tv" || t.Kind == "computer")) l.Add("wake"); return l.ToArray(); }
-        internal static string Name(string what) { return what == "down" ? Lang.T("Volume −") : what == "up" ? Lang.T("Volume +") : what == "mute" ? Lang.T("Mudo") : what == "play" ? Lang.T("Tocar") : what == "pause" ? Lang.T("Pausar") : what == "stop" ? Lang.T("Parar") : what == "home" ? Lang.T("Início") : what == "off" ? Lang.T("Desligar") : what == "wake" ? Lang.T("Ligar pela rede") : Lang.T("Volume"); }
-        /// Does it and gives back what to say, null when there is nothing to say. value: only for the volume, 0 to 100, or -1 to ask how it is.
+        internal static string Name(string what) { return what == "down" ? Lang.T("Volume −") : what == "up" ? Lang.T("Volume +") : what == "mute" ? Lang.T("Mudo") : what == "play" ? Lang.T("Tocar") : what == "pause" ? Lang.T("Pausar") : what == "stop" ? Lang.T("Parar") : what == "home" ? Lang.T("Início") : what == "off" ? Lang.T("Desligar") : what == "wake" ? Lang.T("Ligar pela rede") : what == "seek" ? Lang.T("Posição") : what == "forward" ? Lang.T("Avançar") : what == "rewind" ? Lang.T("Voltar") : what == "next" ? Lang.T("Próximo") : what == "prev" ? Lang.T("Anterior") : Lang.T("Volume"); }
+        static bool CastExtra(string what) { return what == "seek" || what == "forward" || what == "rewind" || what == "next" || what == "prev"; }
+        /// Does it and gives back what to say, null when there is nothing to say. value: only for the volume, 0 to 100, or -1 to ask how it is; for Cast seek/forward/rewind, seconds.
         internal static string Do(Thing t, string what, int value, out int volume)
         {
-            volume = -1; if (Array.IndexOf(Can(t), what) < 0) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (what == "wake") { Wake(t.Mac); return Lang.T("Chamei. Ela só liga se “ligar pela rede” estiver ativado nos ajustes dela."); } Lan.Settle(t); try { string w = Way(t); if (w == "roku") Roku(t, what); else if (w == "samsung") return Samsung(t, what); else if (w == "lg") return Lg(t, what, value, out volume); else if (w == "cast") Cast(t, what, value, out volume); else Av(t, what, value, out volume); return null; }
+            volume = -1; string w = Way(t); if (Array.IndexOf(Can(t), what) < 0 && !(w == "cast" && CastExtra(what))) throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede.")); if (what == "wake") { Wake(t.Mac); return Lang.T("Chamei. Ela só liga se “ligar pela rede” estiver ativado nos ajustes dela."); } Lan.Settle(t); try { if (w == "roku") Roku(t, what); else if (w == "samsung") return Samsung(t, what); else if (w == "lg") return Lg(t, what, value, out volume); else if (w == "cast") Cast(t, what, value, out volume); else Av(t, what, value, out volume); return null; }
             catch (IOException) { throw new HomeTrouble(Lang.T("O aparelho parou de responder.")); } catch (SocketException) { throw new HomeTrouble(Lang.T("O aparelho parou de responder.")); } catch (ObjectDisposedException) { throw new HomeTrouble(Lang.T("O aparelho parou de responder.")); } catch (FormatException) { throw new HomeTrouble(Lang.T("O aparelho respondeu algo que eu não entendo.")); } catch (OverflowException) { throw new HomeTrouble(Lang.T("O aparelho respondeu algo que eu não entendo.")); } catch (System.Security.Authentication.AuthenticationException) { throw new HomeTrouble(Lang.T("O aparelho recusou a conversa.")); }
         }
         // ---- waking up
@@ -102,6 +115,115 @@ namespace BoxBox
         {
             try { Soap(t, "AVTransport", "Stop", ""); } catch (HomeTrouble) { } /* some only take a new one when nothing is playing */ Soap(t, "AVTransport", "SetAVTransportURI", "<CurrentURI>" + Yard.Safe(address) + "</CurrentURI><CurrentURIMetaData>" + Yard.Safe(sheet) + "</CurrentURIMetaData>"); for (int i = 0; ; i++) try { Soap(t, "AVTransport", "Play", "<Speed>1</Speed>"); return; } catch (HomeTrouble) { if (i == 3) throw; Thread.Sleep(700); } // it takes a moment to be ready
         }
+        static double CastNum(object o, double fallback) { if (o == null) return fallback; try { double v = Convert.ToDouble(o, CultureInfo.InvariantCulture); return double.IsNaN(v) || double.IsInfinity(v) ? fallback : v; } catch (InvalidCastException) { return fallback; } catch (FormatException) { return fallback; } catch (OverflowException) { return fallback; } }
+        static long CastLong(object o, long fallback) { if (o == null) return fallback; try { return Convert.ToInt64(o, CultureInfo.InvariantCulture); } catch (InvalidCastException) { return fallback; } catch (FormatException) { return fallback; } catch (OverflowException) { return fallback; } }
+        static void CastFill(CastNow n, object item)
+        {
+            if (item == null) return;
+            n.MediaSessionId = CastLong(Ai.Get(item, "mediaSessionId"), -1);
+            n.State = Yard.Clean(Ai.Get(item, "playerState") as string);
+            double pos = CastNum(Ai.Get(item, "currentTime"), -1); n.Position = pos < 0 ? -1 : pos;
+            n.Commands = (int)CastLong(Ai.Get(item, "supportedMediaCommands"), 0);
+            object m = Ai.Get(item, "media");
+            if (m != null)
+            {
+                double dur = CastNum(Ai.Get(m, "duration"), -1); n.Duration = dur <= 0 ? -1 : dur;
+                object meta = Ai.Get(m, "metadata");
+                if (meta != null)
+                {
+                    n.Title = Yard.Clean(Ai.Get(meta, "title") as string ?? Ai.Get(meta, "seriesTitle") as string);
+                    n.Artist = Yard.Clean(Ai.Get(meta, "artist") as string ?? Ai.Get(meta, "subtitle") as string ?? Ai.Get(meta, "albumArtist") as string ?? Ai.Get(meta, "albumName") as string);
+                }
+            }
+        }
+        static CastNow CastRead(Cast_ c, out string transportId, out object mediaItem)
+        {
+            transportId = null; mediaItem = null; CastNow n = new CastNow();
+            c.Say("receiver-0", hello, Ai.Map("type", "CONNECT"));
+            c.Say("receiver-0", own, Ai.Map("type", "GET_STATUS", "requestId", 1));
+            object now = Ai.Get(c.Hear("RECEIVER_STATUS"), "status"), loud = Ai.Get(now, "volume");
+            object[] apps = Ai.List(Ai.Get(now, "applications"));
+            double level = CastNum(Ai.Get(loud, "level"), -1);
+            if (level >= 0) n.Volume = (int)Math.Round(Math.Max(0, Math.Min(1, level)) * 100);
+            n.Muted = Ai.Yes(loud, "muted");
+            if (apps.Length == 0) return n;
+            n.App = Yard.Clean(Ai.Get(apps[0], "displayName") as string ?? Ai.Get(apps[0], "statusText") as string);
+            transportId = Ai.Get(apps[0], "transportId") as string;
+            if (string.IsNullOrEmpty(transportId)) return n;
+            c.Say(transportId, hello, Ai.Map("type", "CONNECT"));
+            c.Say(transportId, media, Ai.Map("type", "GET_STATUS", "requestId", 3));
+            object[] all = Ai.List(Ai.Get(c.Hear("MEDIA_STATUS"), "status"));
+            if (all.Length > 0) { mediaItem = all[0]; CastFill(n, all[0]); }
+            return n;
+        }
+        static CastNow CastCall(Thing t, Func<CastNow> body)
+        {
+            if (Way(t) != "cast") throw new HomeTrouble(Lang.T("Esse aparelho não aceita isso pela rede."));
+            Lan.Settle(t);
+            try { return body(); }
+            catch (IOException) { throw new HomeTrouble(Lang.T("O aparelho parou de responder.")); }
+            catch (SocketException) { throw new HomeTrouble(Lang.T("O aparelho parou de responder.")); }
+            catch (ObjectDisposedException) { throw new HomeTrouble(Lang.T("O aparelho parou de responder.")); }
+            catch (FormatException) { throw new HomeTrouble(Lang.T("O aparelho respondeu algo que eu não entendo.")); }
+            catch (OverflowException) { throw new HomeTrouble(Lang.T("O aparelho respondeu algo que eu não entendo.")); }
+            catch (System.Security.Authentication.AuthenticationException) { throw new HomeTrouble(Lang.T("O aparelho recusou a conversa.")); }
+        }
+        /// Reads what is playing, playback state, position, duration, volume and mute from a Google Cast device.
+        internal static CastNow CastStatus(Thing t)
+        {
+            return CastCall(t, delegate
+            {
+                using (Cast_ c = new Cast_(t, 5000)) { string id; object item; return CastRead(c, out id, out item); }
+            });
+        }
+        static CastNow CastSeekOn(Cast_ c, CastNow n, string id, double seconds)
+        {
+            if (id == null || !n.HasMedia) throw new HomeTrouble(Lang.T("Nada está tocando nele agora."));
+            double target = Math.Max(0, seconds);
+            if (n.Duration > 0 && target > n.Duration) target = n.Duration;
+            c.Say(id, media, Ai.Map("type", "SEEK", "requestId", 4, "mediaSessionId", n.MediaSessionId, "currentTime", target));
+            object[] after = Ai.List(Ai.Get(c.Hear("MEDIA_STATUS"), "status"));
+            if (after.Length > 0) CastFill(n, after[0]); else n.Position = target;
+            return n;
+        }
+        static CastNow CastQueueOn(Cast_ c, CastNow n, string id, bool next)
+        {
+            if (id == null || !n.HasMedia) throw new HomeTrouble(Lang.T("Nada está tocando nele agora."));
+            c.Say(id, media, Ai.Map("type", next ? "QUEUE_NEXT" : "QUEUE_PREV", "requestId", 4, "mediaSessionId", n.MediaSessionId));
+            object[] after = Ai.List(Ai.Get(c.Hear("MEDIA_STATUS"), "status"));
+            if (after.Length > 0) CastFill(n, after[0]);
+            return n;
+        }
+        /// Jumps to an absolute position in seconds (clamped between 0 and duration when known).
+        internal static CastNow CastSeek(Thing t, double seconds)
+        {
+            return CastCall(t, delegate
+            {
+                using (Cast_ c = new Cast_(t, 5000)) { string id; object item; CastNow n = CastRead(c, out id, out item); return CastSeekOn(c, n, id, seconds); }
+            });
+        }
+        /// Steps forward or backward by deltaSeconds relative to the current position.
+        internal static CastNow CastStep(Thing t, double deltaSeconds)
+        {
+            return CastCall(t, delegate
+            {
+                using (Cast_ c = new Cast_(t, 5000)) { string id; object item; CastNow n = CastRead(c, out id, out item); if (id == null || !n.HasMedia) throw new HomeTrouble(Lang.T("Nada está tocando nele agora.")); return CastSeekOn(c, n, id, Math.Max(0, n.Position) + deltaSeconds); }
+            });
+        }
+        internal static CastNow CastNext(Thing t)
+        {
+            return CastCall(t, delegate
+            {
+                using (Cast_ c = new Cast_(t, 5000)) { string id; object item; CastNow n = CastRead(c, out id, out item); return CastQueueOn(c, n, id, true); }
+            });
+        }
+        internal static CastNow CastPrev(Thing t)
+        {
+            return CastCall(t, delegate
+            {
+                using (Cast_ c = new Cast_(t, 5000)) { string id; object item; CastNow n = CastRead(c, out id, out item); return CastQueueOn(c, n, id, false); }
+            });
+        }
         static void Cast(Thing t, string what, int value, out int volume)
         {
             volume = -1; using (Cast_ c = new Cast_(t, 5000))
@@ -110,7 +232,14 @@ namespace BoxBox
                 say("receiver-0", hello, Ai.Map("type", "CONNECT")); say("receiver-0", own, Ai.Map("type", "GET_STATUS", "requestId", 1)); object now = Ai.Get(hear("RECEIVER_STATUS"), "status"), loud = Ai.Get(now, "volume"); object[] apps = Ai.List(Ai.Get(now, "applications")); double level; try { level = Convert.ToDouble(Ai.Get(loud, "level") ?? 0, CultureInfo.InvariantCulture); } catch (InvalidCastException) { level = 0; } volume = (int)Math.Round(Math.Max(0, Math.Min(1, level)) * 100);
                 if (what == "volume") { if (value < 0) return; volume = Math.Min(100, value); say("receiver-0", own, Ai.Map("type", "SET_VOLUME", "requestId", 2, "volume", Ai.Map("level", volume / 100.0))); hear("RECEIVER_STATUS"); return; } if (what == "mute") { say("receiver-0", own, Ai.Map("type", "SET_VOLUME", "requestId", 2, "volume", Ai.Map("muted", !Ai.Yes(loud, "muted")))); hear("RECEIVER_STATUS"); return; }
                 string id = apps.Length == 0 ? null : Ai.Get(apps[0], "transportId") as string, run = apps.Length == 0 ? null : Ai.Get(apps[0], "sessionId") as string; if (id == null || run == null) throw new HomeTrouble(Lang.T("Nada está tocando nele agora.")); if (what == "stop") { say("receiver-0", own, Ai.Map("type", "STOP", "requestId", 2, "sessionId", run)); hear("RECEIVER_STATUS"); return; }
-                say(id, hello, Ai.Map("type", "CONNECT")); say(id, media, Ai.Map("type", "GET_STATUS", "requestId", 3)); object[] all = Ai.List(Ai.Get(hear("MEDIA_STATUS"), "status")); if (all.Length == 0) throw new HomeTrouble(Lang.T("Nada está tocando nele agora.")); say(id, media, Ai.Map("type", what == "play" ? "PLAY" : "PAUSE", "requestId", 4, "mediaSessionId", Ai.Get(all[0], "mediaSessionId"))); hear("MEDIA_STATUS");
+                say(id, hello, Ai.Map("type", "CONNECT")); say(id, media, Ai.Map("type", "GET_STATUS", "requestId", 3)); object[] all = Ai.List(Ai.Get(hear("MEDIA_STATUS"), "status")); if (all.Length == 0) throw new HomeTrouble(Lang.T("Nada está tocando nele agora."));
+                CastNow cur = new CastNow(); CastFill(cur, all[0]);
+                if (what == "seek") { CastSeekOn(c, cur, id, value < 0 ? 0 : value); return; }
+                if (what == "forward") { CastSeekOn(c, cur, id, Math.Max(0, cur.Position) + (value > 0 ? value : 15)); return; }
+                if (what == "rewind") { CastSeekOn(c, cur, id, Math.Max(0, cur.Position) - (value > 0 ? value : 15)); return; }
+                if (what == "next") { CastQueueOn(c, cur, id, true); return; }
+                if (what == "prev") { CastQueueOn(c, cur, id, false); return; }
+                say(id, media, Ai.Map("type", what == "play" ? "PLAY" : "PAUSE", "requestId", 4, "mediaSessionId", Ai.Get(all[0], "mediaSessionId"))); hear("MEDIA_STATUS");
             }
         }
         static byte[] Full(Stream s, int n) { byte[] b = new byte[n]; int have = 0; while (have < n) { int k = s.Read(b, have, n - have); if (k <= 0) throw new IOException(); have += k; } return b; }

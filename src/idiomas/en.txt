@@ -11664,3 +11664,7 @@ Abra para começar o seu perfil.	Open to start your profile.
 Não consegui ler as suas contas	I could not read your accounts
 Falta só você ler o aviso e ligar, em Perfil, Cartas e mercado.	Now just read the notice and turn it on, in Profile, Cards and market.
 Contas e horas	Accounts and hours
+O código não confere. Confira na tela da TV e tente de novo.	The code doesn't match. Check the TV screen and try again.
+A TV recusou o pareamento.	The TV refused pairing.
+Anterior	Previous
+: cor ajustada.	: color updated.
