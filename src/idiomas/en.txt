@@ -11700,3 +11700,4 @@ Você não tem nenhum lembrete ligado a assunto.	You don't have any topic remind
 Seus lembretes por assunto:	Your topic reminders:
 Apaguei o lembrete sobre 	Deleted the reminder about 
 Lembrete sobre 	Reminder about 
+Não guardei: a minha memória está cheia. Apague alguma lembrança que não serve mais, que eu guardo esta.	Not saved: my memory is full. Delete something you no longer need and I will keep this one.

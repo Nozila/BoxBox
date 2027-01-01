@@ -93,6 +93,17 @@ namespace BoxBox
             Func<string, string, object, string> profile = delegate(string said, string key, object v) { return new Kit(a, said).Run("perfil", Ai.Map("acao", "mudar", key, v)); }; profile("procura um hotel em Recife", "cidade", "Recife"); profile("lê essa página", "nome", "Caio"); profile("quanto custa um café de 1500", "orcamento", 1500); Check("o perfil também só muda com o que a pessoa disse", string.IsNullOrEmpty(d.City) && string.IsNullOrEmpty(d.Setup.Name) && d.Budget == 0);
             profile("moro em Recife", "cidade", "Recife"); profile("me chama de Nina", "apelidos", "Nina"); profile("meu orçamento é de 1.500 por mês", "orcamento", 1500); Check("e muda quando ela disse: " + d.City + ", " + d.Setup.Nick + ", " + d.Budget, d.City == "Recife" && d.Setup.Nick == "Nina" && d.Budget == 1500); profile("meu orçamento agora é 2 mil", "orcamento", 2000); Check("dois mil escrito com palavra", d.Budget == 2000);
         }
+        /// One talk in a row is one conversation: a hello, a question and "take me to them".
+        static void Tied_()
+        {
+            Diary d = new Diary(); DateTime n = new DateTime(2026, 3, 2, 10, 0, 0); Action<string, string, int> talk = delegate(string me, string box, int minutes) { n = n.AddMinutes(minutes); d.Heard(true, me, n); d.Heard(false, box, n); };
+            talk("Abre a Steam e vê se tem alguém online", "Estão on-line: Leo, Ana e mais três.", 0); string steam = Topic.Now(d); d.Into = Topic.New; talk("e ae. de boas? oq vc faz?", "Cuido do computador, dos jogos e da casa.", 200); string one = Topic.Now(d);
+            talk("teve algo estranho na minha rede nos ultimos dias", "Vi seis aparelhos conectados, dois sem nome.", 1); Check("depois do oi, o primeiro assunto fica na mesma conversa", one != steam && Topic.Now(d) == one); Check("e a conversa ganha o nome do assunto: " + Topic.Title(d, one), Talk.Plain(Topic.Title(d, one)).Contains("rede"));
+            talk("me leva ate eles", "Abri a sua rede.", 1); Check("\"me leva até eles\" é sobre o que acabou de ser dito, e não sobre os amigos da Steam", Topic.Now(d) == one && !d.Unsure && Topic.Get(d, one).Count == 6);
+            Check("dois dias depois, \"eles\" ainda é o que foi dito por último: o relógio não decide", Topic.Tied(d, "me leva ate eles", n.AddDays(2), d.Talk.Count - 1) == one); Check("o que a IA aponta tem de ter sido dito ali", Topic.Shown(d, one, "seis aparelhos", null) && !Topic.Shown(d, steam, "seis aparelhos", null) && !Topic.Shown(d, one, "", null));
+            d.Into = Topic.New; talk("me mostra eles", "Quem?", 1); Check("conversa nova pedida pela pessoa continua nova", Topic.Now(d) != one && Topic.Now(d) != steam);
+            foreach (string s in new string[] { "manda mensagem pra ele", "fecha isso", "quanto custa cada um deles?" }) Check("aponta para trás: " + s, Topic.Leans(s)); foreach (string s in new string[] { "qual a capital do Chile?", "procura o Leo na lista de amigos e manda oi pra ele", "abre o bloco de receitas" }) Check("não precisa do que veio antes: " + s, !Topic.Leans(s));
+        }
         static Around Talks_(Diary d, DateTime now) { Around a = new Around(); a.Config.Repair(); a.Now = now; a.Read = delegate { return d; }; a.Edit = delegate(Action<Diary> c) { c(d); }; return a; }
         /// What is remembered about somebody: only what they said, theirs to put right and to erase, and what was erased stays erased. The person is invented.
         static void Refused_()
