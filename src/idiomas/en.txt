@@ -11688,3 +11688,8 @@ seta para a esquerda	left arrow
 seta para a direita	right arrow
 volume aumentado	volume up
 volume diminuído	volume down
+Essa luz Elgato só muda brilho e temperatura de cor.	This Elgato light only changes brightness and color temperature.
+Segure o botão de ligar no Nanoleaf por 5 segundos até piscar e tente de novo.	Hold the power button on the Nanoleaf for 5 seconds until it blinks and try again.
+O Nanoleaf esqueceu este computador. Pareie de novo segurando o botão dele.	The Nanoleaf forgot this computer. Pair again by holding its button.
+Respondeu como luz LIFX.	Answered as a LIFX light.
+Respondeu como luz Govee.	Answered as a Govee light.

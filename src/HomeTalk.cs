@@ -134,7 +134,7 @@ namespace BoxBox
         {
             Match m = Regex.Match(all, @"^ (?:pode )?(?:muda|mude|troca|troque|coloca|coloque|poe|bota|deixa|deixe) (?:a cor d[ao] |a |o )?(.+?)(?: (?:para|pra|em|na cor|de))? (vermelh[ao]|verde|azul|amarel[ao]|laranja|rox[ao]|rosa|ciano|branc[ao] quente|luz quente|quente|branc[ao] neutr[ao]|luz neutra|neutra|branc[ao] fri[ao]|luz fria|fria|branc[ao]|(\d{4}) ?k)" + Until);
             if (!m.Success) return null;
-            List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { string w = Smart.Way(t); return (w == "yeelight" || w == "hue" || w == "wled") && t.Here; });
+            List<Thing> l = Lan.Now.All.FindAll(delegate(Thing t) { string w = Smart.Way(t); return (w == "yeelight" || w == "hue" || w == "wled" || w == "lifx" || w == "elgato" || w == "govee" || w == "nanoleaf") && t.Here; });
             if (l.Count == 0) return null;
             string who = m.Groups[1].Value, tone = m.Groups[2].Value;
             string hex = null; int temp = 0;
